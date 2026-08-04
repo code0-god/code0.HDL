@@ -1,5 +1,6 @@
 import './globals.css'
 import type { Metadata } from 'next'
+import LabPanel from '@/components/lab/LabPanel'
 
 export const metadata: Metadata = {
   title: 'code0.HDL - HDL Syntax & Live Execution',
@@ -21,10 +22,13 @@ export default function RootLayout({
               <p className="text-sm text-slate-600 dark:text-slate-400">HDL Syntax Documentation & Live Execution</p>
             </div>
           </header>
-          <main className="flex-1 overflow-auto">
+          {/* pb-11 keeps the collapsed lab bar from covering the last line of a doc. */}
+          <main className="flex-1 overflow-auto pb-11">
             {children}
           </main>
         </div>
+        {/* Rendered by the root layout so it survives navigation between docs. */}
+        <LabPanel />
       </body>
     </html>
   )

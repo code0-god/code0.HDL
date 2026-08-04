@@ -1,7 +1,7 @@
-import { readFileSync } from 'fs'
-import { join } from 'path'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
+import { readDoc } from '@/lib/docs'
+import RunInPanel from '@/components/lab/RunInPanel'
 
 // Strips the YAML frontmatter block and enables GFM tables in the doc bodies.
 const mdxOptions = {
@@ -37,18 +37,26 @@ export default async function DocsPage({ params }: DocsPageProps) {
     return <div className="p-4 text-red-600">Invalid language or topic</div>
   }
 
-  const mdxPath = join(process.cwd(), 'docs', language, `${topic}.mdx`)
-
   try {
-    const mdxContent = readFileSync(mdxPath, 'utf-8')
+    const doc = readDoc(language, topic)
 
     return (
       <div className="space-y-6">
-        <MDXRemote source={mdxContent} options={mdxOptions} />
+        {doc.example && (
+          <RunInPanel
+            load={{
+              label: doc.title,
+              runtime: doc.example.runtime,
+              command: doc.example.command,
+              files: doc.example.files,
+            }}
+          />
+        )}
+        <MDXRemote source={doc.source} options={mdxOptions} />
       </div>
     )
   } catch (err) {
-    console.error(`Failed to load MDX: ${mdxPath}`, err)
+    console.error(`Failed to load doc: ${language}/${topic}`, err)
     return <div className="p-4 text-red-600">Failed to load documentation</div>
   }
 }
