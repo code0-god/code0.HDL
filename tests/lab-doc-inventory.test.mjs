@@ -1,80 +1,84 @@
 /**
- * Verifies that code0.HDL carries exactly the 12 required HDL docs
- * (3 languages × 4 topics) and each holds a runnable example.
- * No running server required — purely static checks.
+ * Shape checks on the doc tree. No server or Piston needed — that a doc runs is
+ * lab-doc-examples' job; this is about the tree being well formed.
+ *
+ * Topics are discovered rather than listed. BSV follows the BSV Language
+ * Reference Guide and will outgrow the other two, and a hard-coded roster would
+ * stop covering the docs it exists to guard the moment a chapter lands.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { LANGUAGES, LOCALES, DEFAULT_LOCALE, allDocs, readDocExample } from "./lab-helpers.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const docs = allDocs();
 
-const REQUIRED_DOCS = [
-  "docs/verilog/basic-syntax.mdx",
-  "docs/verilog/module.mdx",
-  "docs/verilog/testbench.mdx",
-  "docs/verilog/waveform.mdx",
-  "docs/bsv/basic-syntax.mdx",
-  "docs/bsv/module.mdx",
-  "docs/bsv/testbench.mdx",
-  "docs/bsv/waveform.mdx",
-  "docs/chisel/basic-syntax.mdx",
-  "docs/chisel/module.mdx",
-  "docs/chisel/testbench.mdx",
-  "docs/chisel/waveform.mdx",
-];
-
-/** Extract key: value pairs from YAML frontmatter (between --- markers). */
-function parseFrontmatter(content) {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const result = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const kv = line.match(/^([\w-]+):\s*(.+)/);
-    if (kv) result[kv[1]] = kv[2].trim();
-  }
-  return result;
-}
-
-test("exactly 12 HDL docs exist (3 languages × 4 topics)", () => {
-  assert.equal(REQUIRED_DOCS.length, 12, "constant must list 12 docs");
-  for (const rel of REQUIRED_DOCS) {
-    assert.ok(existsSync(resolve(ROOT, rel)), `missing doc: ${rel}`);
+test("every language carries at least one doc", () => {
+  for (const language of LANGUAGES) {
+    const own = docs.filter((d) => d.language === language);
+    assert.ok(own.length > 0, `${language} has no docs`);
   }
 });
 
-test("every doc has valid frontmatter with runtime and command", () => {
-  for (const rel of REQUIRED_DOCS) {
-    const content = readFileSync(resolve(ROOT, rel), "utf8");
-    const fm = parseFrontmatter(content);
-    assert.ok(fm.runtime, `${rel}: missing 'runtime' in frontmatter`);
-    assert.ok(fm.command, `${rel}: missing 'command' in frontmatter`);
-    assert.ok(fm.language, `${rel}: missing 'language' in frontmatter`);
-    assert.ok(fm.topic, `${rel}: missing 'topic' in frontmatter`);
+test("every doc has prose in the default locale", () => {
+  for (const { language, topic } of docs) {
+    const path = join("docs", language, topic, `${DEFAULT_LOCALE}.mdx`);
+    assert.ok(existsSync(path), `missing ${path}`);
+    assert.match(readFileSync(path, "utf-8"), /^---\ntitle:/, `${path} has no title`);
   }
 });
 
-test("every doc contains at least one fenced code block (runnable example)", () => {
-  for (const rel of REQUIRED_DOCS) {
-    const content = readFileSync(resolve(ROOT, rel), "utf8");
-    assert.ok(
-      /^```/m.test(content),
-      `${rel}: no fenced code block found — doc must include a runnable example`
-    );
+test("translations carry a title too", () => {
+  for (const { language, topic } of docs) {
+    for (const locale of LOCALES) {
+      const path = join("docs", language, topic, `${locale}.mdx`);
+      if (!existsSync(path)) continue;
+      assert.match(readFileSync(path, "utf-8"), /^---\ntitle:/, `${path} has no title`);
+    }
   }
 });
 
-test("doc filenames match expected language/topic matrix", () => {
-  const LANGUAGES = ["verilog", "bsv", "chisel"];
-  const TOPICS = ["basic-syntax", "module", "testbench", "waveform"];
-  for (const lang of LANGUAGES) {
-    for (const topic of TOPICS) {
-      const rel = `docs/${lang}/${topic}.mdx`;
-      assert.ok(
-        REQUIRED_DOCS.includes(rel),
-        `${rel} missing from REQUIRED_DOCS`
+test("every doc declares a runnable example", () => {
+  for (const { language, topic } of docs) {
+    const example = readDocExample(language, topic);
+    assert.ok(example.runtime, `${language}/${topic} declares no runtime`);
+    assert.ok(example.command, `${language}/${topic} declares no command`);
+    assert.ok(example.files.length > 0, `${language}/${topic} declares no files`);
+    for (const file of example.files) {
+      assert.ok(file.content.trim().length > 0, `${language}/${topic}:${file.name} is empty`);
+    }
+  }
+});
+
+test("prose renders every file the example declares", () => {
+  for (const { language, topic } of docs) {
+    const example = readDocExample(language, topic);
+    for (const locale of LOCALES) {
+      const path = join("docs", language, topic, `${locale}.mdx`);
+      if (!existsSync(path)) continue;
+      const prose = readFileSync(path, "utf-8");
+      for (const file of example.files) {
+        assert.ok(
+          prose.includes(`<Example file="${file.name}" />`),
+          `${path} never shows ${file.name}`
+        );
+      }
+    }
+  }
+});
+
+test("examples are shared, not copied per locale", () => {
+  for (const { language, topic } of docs) {
+    for (const locale of LOCALES) {
+      const path = join("docs", language, topic, `${locale}.mdx`);
+      if (!existsSync(path)) continue;
+      // A fenced block naming a file would be a second copy of code that lives
+      // in example/, free to drift away from the one CI actually runs.
+      assert.doesNotMatch(
+        readFileSync(path, "utf-8"),
+        /^```[a-zA-Z0-9+#-]*[ \t]+[^\s`]+[ \t]*$/m,
+        `${path} carries its own copy of an example file`
       );
     }
   }

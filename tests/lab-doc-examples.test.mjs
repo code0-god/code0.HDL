@@ -9,15 +9,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   LANGUAGES,
-  TOPICS,
+  allDocs,
   readDocExample,
   runDocExample,
   combinedOutput,
   extractWaveform,
 } from "./lab-helpers.mjs";
 
-for (const language of LANGUAGES) {
-  for (const topic of TOPICS) {
+for (const { language, topic } of allDocs()) {
+  {
     test(`${language}/${topic} example executes`, { timeout: 300_000 }, async () => {
       const example = readDocExample(language, topic);
 

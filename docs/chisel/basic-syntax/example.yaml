@@ -1,0 +1,6 @@
+runtime: chisel
+command: "bash build.sh"
+files:
+  - Passthrough.scala
+  - Tb.scala
+  - build.sh

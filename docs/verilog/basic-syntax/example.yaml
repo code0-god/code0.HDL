@@ -1,0 +1,4 @@
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp hello.v && vvp sim.vvp"
+files:
+  - hello.v

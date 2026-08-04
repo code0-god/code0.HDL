@@ -1,0 +1,53 @@
+---
+title: "Verilog — Basic Syntax"
+---
+
+# Verilog — Basic Syntax
+
+Verilog describes hardware as a set of **modules**. Every module declares its
+ports (inputs and outputs) and then describes the logic that connects them.
+Even a trivial program has the full module structure.
+
+## Hello, Verilog
+
+The simplest runnable Verilog: one module, no ports, one `initial` block that
+prints a message and stops the simulation.
+
+<Example file="hello.v" />
+
+Compile and run with Icarus Verilog:
+
+```sh
+iverilog -g2012 -o sim.vvp hello.v && vvp sim.vvp
+```
+
+Expected output:
+
+```
+Hello, Verilog!
+```
+
+## Key constructs
+
+| Construct | Meaning |
+|-----------|---------|
+| `module` / `endmodule` | Encapsulates a piece of hardware |
+| `initial` | Procedural block that runs once at time 0 |
+| `$display` | Format and print to stdout (simulation only) |
+| `$finish` | End the simulation |
+
+`$display` and `$finish` are **system tasks** — they exist only in simulation
+and are ignored or removed when synthesizing to real hardware. All system tasks
+start with `$`.
+
+## Data types at a glance
+
+```verilog
+reg  [7:0] count;   // 8-bit storage element (driven procedurally)
+wire [7:0] out;     // combinational net (driven by assign or module output)
+integer    i;       // 32-bit signed integer, handy inside initial/always
+```
+
+`wire` cannot hold state — it updates continuously from its driver. `reg`
+holds its value between assignments and is used inside `always` and `initial`
+blocks.

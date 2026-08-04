@@ -1,0 +1,75 @@
+---
+title: "Chisel — Waveform"
+---
+
+# Chisel — Waveform
+
+chiseltest can write a VCD file by adding `WriteVcdAnnotation` to the test
+options. The VCD records every signal in the treadle simulation — ports,
+internal registers, and wires — at each clock step.
+
+## Counter DUT
+
+<Example file="Counter.scala" />
+
+## Testbench with VCD output
+
+`WriteVcdAnnotation` tells chiseltest to open a VCD file before simulation
+starts. The file is written under `test_run_dir/<test-name>/`. The build
+script copies it to `dump.vcd` where the lab's waveform viewer expects it.
+
+<Example file="Tb.scala" />
+
+## Build script
+
+The last line finds the VCD that chiseltest wrote and copies it to `dump.vcd`
+so the lab's waveform viewer can pick it up.
+
+<Example file="build.sh" />
+
+Run:
+
+```sh
+bash build.sh
+```
+
+Expected output:
+
+```
+count = 0
+count = 1
+count = 2
+count = 3
+count = 4
+count = 5
+```
+
+The file `dump.vcd` is written after the run. Load it in GTKWave or the
+built-in waveform viewer to see `clock`, `reset`, `count`, and the treadle
+internal nodes.
+
+## WriteVcdAnnotation options
+
+```scala
+// Default: one VCD in test_run_dir/<name>/
+test(new MyModule, Seq(WriteVcdAnnotation), "test-name") { dut => ... }
+
+// No VCD (default when annotation is omitted)
+test(new MyModule) { dut => ... }
+```
+
+The third argument to `test` is the directory name inside `test_run_dir`. If
+omitted, chiseltest uses a default derived from the module class name. Naming
+it explicitly (`"tb"`) makes the VCD path predictable for the `find` command
+in `build.sh`.
+
+## Waveform content
+
+chiseltest records:
+- All `io` ports of the top-level module
+- All internal `Reg` and `Wire` nodes that treadle tracks
+- The implicit `clock` and `reset` signals
+
+The VCD starts at time 0 with `reset` high (active), matching the Chisel
+reset convention. The lab's viewer reads `startTime` from the VCD header so
+the waveform timeline is correctly offset.

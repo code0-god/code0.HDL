@@ -1,0 +1,61 @@
+---
+title: "Verilog — Waveform"
+---
+
+# Verilog — Waveform
+
+Verilog simulators can write **VCD** (Value Change Dump) files that record
+every signal transition. A VCD viewer renders this as a waveform — the same
+view a logic analyser gives on real hardware.
+
+## Counter with VCD capture
+
+The counter and testbench are the same as in the Testbench doc. Two system
+tasks added to the testbench enable recording:
+
+- `$dumpfile("dump.vcd")` — set the output filename
+- `$dumpvars(0, tb)` — record all variables in the `tb` scope (depth 0 = all
+  levels below `tb`)
+
+<Example file="counter.v" />
+
+<Example file="tb.v" />
+
+Compile and run:
+
+```sh
+iverilog -g2012 -o sim.vvp counter.v tb.v && vvp sim.vvp
+```
+
+The simulator writes `dump.vcd` alongside the output. Load it in GTKWave or
+any VCD viewer to see `clock`, `reset`, and `count` as waveforms.
+
+## VCD format basics
+
+```
+$timescale 1s $end
+$var wire 1 ! clock $end
+$var reg 1 " reset $end
+$var reg 8 # count $end
+$enddefinitions $end
+#0
+$dumpvars
+b00000000 #
+...
+```
+
+- `$timescale` — simulator time unit
+- `$var` — each signal: type, width, identifier, name
+- `#N` — absolute time of the next batch of changes
+- `bXXX id` — binary value for a multi-bit signal
+
+The lab's waveform viewer parses this format and renders it as an SVG diagram.
+
+## Scoping `$dumpvars`
+
+| Call | What is recorded |
+|------|-----------------|
+| `$dumpvars(0, tb)` | All signals in `tb` and all sub-modules |
+| `$dumpvars(1, tb)` | Only signals directly in `tb` |
+| `$dumpvars(0, tb.dut)` | All signals in the DUT sub-module only |
+| `$dumpvars` | Everything (entire simulation) |

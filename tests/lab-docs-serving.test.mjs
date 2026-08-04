@@ -12,8 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 3100 + Math.floor(Math.random() * 400);
 const BASE = `http://127.0.0.1:${PORT}`;
 
-const LANGUAGES = ["verilog", "bsv", "chisel"];
-const TOPICS = ["basic-syntax", "module", "testbench", "waveform"];
+import { LANGUAGES, DEFAULT_LOCALE, allDocs } from "./lab-helpers.mjs";
 
 let server;
 
@@ -44,18 +43,18 @@ after(() => server?.kill("SIGTERM"));
 
 test("index page is served and links every language", async () => {
   const html = await (await fetch(BASE)).text();
-  assert.match(html, /HDL Documentation/);
-  for (const language of LANGUAGES) {
-    for (const topic of TOPICS) {
-      assert(html.includes(`/docs/${language}/${topic}`), `missing link ${language}/${topic}`);
+  assert.match(html, /HDL syntax you can run/);
+  for (const { language, topic } of allDocs()) {
+    {
+      assert(html.includes(`/docs/${DEFAULT_LOCALE}/${language}/${topic}`), `missing link ${language}/${topic}`);
     }
   }
 });
 
 test("all 12 docs pages are served as rendered HTML", async () => {
-  for (const language of LANGUAGES) {
-    for (const topic of TOPICS) {
-      const url = `${BASE}/docs/${language}/${topic}`;
+  for (const { language, topic } of allDocs()) {
+    {
+      const url = `${BASE}/docs/${DEFAULT_LOCALE}/${language}/${topic}`;
       const res = await fetch(url);
       assert.equal(res.status, 200, `${url} -> ${res.status}`);
       const html = await res.text();
@@ -70,13 +69,15 @@ test("all 12 docs pages are served as rendered HTML", async () => {
 });
 
 test("GFM tables in docs render as tables", async () => {
-  const html = await (await fetch(`${BASE}/docs/verilog/basic-syntax`)).text();
+  const html = await (await fetch(`${BASE}/docs/en/verilog/basic-syntax`)).text();
   assert.match(html, /<table/);
 });
 
-test("unknown language/topic does not render a doc", async () => {
-  const html = await (await fetch(`${BASE}/docs/verilog/nope`)).text();
-  assert.match(html, /Invalid language or topic/);
+test("unknown language/topic is a 404, not a rendered page", async () => {
+  // The route calls notFound() rather than rendering an error string, so the
+  // status is the thing to check.
+  const res = await fetch(`${BASE}/docs/en/verilog/nope`);
+  assert.equal(res.status, 404);
 });
 
 test("docs and /api/lab/execute are served from the same origin", async () => {

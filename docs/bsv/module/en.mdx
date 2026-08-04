@@ -1,0 +1,60 @@
+---
+title: "BSV — Module"
+---
+
+# BSV — Module
+
+A BSV **module** encapsulates state (registers, submodules) and behaviour
+(rules, methods). Modules communicate through **interfaces** — typed
+collections of methods. The module implementation is hidden; callers see only
+the interface.
+
+## Counter module
+
+An 8-bit counter with a single method that reads the current value. The
+counter increments itself every clock cycle via an `inc` rule.
+
+<Example file="CounterUnit.bsv" />
+
+## Testbench that uses it
+
+The testbench instantiates `mkCounter` through its `CounterUnit` interface.
+The `-u` flag tells `bsc` to also compile `CounterUnit.bsv` (pulled in by the
+`import` statement).
+
+<Example file="Tb.bsv" />
+
+Compile and simulate:
+
+```sh
+bsc -verilog -u -g mkTb Tb.bsv
+bsc -verilog -e mkTb -vsim iverilog -o sim.out
+vvp sim.out
+```
+
+Expected output:
+
+```
+count = 0
+count = 1
+count = 2
+count = 3
+count = 4
+count = 5
+```
+
+## Module anatomy
+
+| Element | Role |
+|---------|------|
+| `interface I; method ...; endinterface` | Declares what callers may invoke |
+| `module mkFoo(I);` | Module with interface `I` |
+| `Reg#(t) r <- mkReg(init)` | Instantiate a register (submodule) |
+| `rule name [guard];` | Fires every cycle the guard holds |
+| `method t name() = expr;` | Inline read method |
+
+## Interface vs Empty
+
+`Empty` means the module exposes no methods — it runs autonomously (a
+testbench). A module with a meaningful interface (like `CounterUnit`) can be
+composed into larger designs, while its internals stay private.

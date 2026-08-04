@@ -34,10 +34,18 @@ binaries run under Docker's emulation).
 | BSV      | ✓ | ✓ | ✓ | ✓ |
 | Chisel   | ✓ | ✓ | ✓ | ✓ |
 
-Each doc carries its runnable example as fenced code blocks that name a file,
-plus a `command` in its frontmatter. CI executes all twelve against a live
-backend on every push — a doc whose example stops working fails the build
-rather than sitting there broken.
+BSV goes deeper than the other two, following the [BSV Language Reference
+Guide](https://github.com/B-Lang-org/bsc). Topics are read off disk, so a
+chapter appears in the nav and in CI the moment its directory exists.
+
+Every doc carries a runnable example, and CI executes each one against a live
+backend on every push — a doc whose example stops working fails the build rather
+than sitting there broken.
+
+Pages are served per locale at `/docs/<locale>/<language>/<topic>`, English and
+Korean, switchable from the rail. The prose is translated; the example is not.
+It lives on disk once and every translation points at that copy, so the two
+languages cannot drift into running different code.
 
 ## How execution works
 
@@ -60,10 +68,24 @@ per-job uid, and CPU, memory, process and output ceilings.
 
 ## Adding a doc
 
-Add the `.mdx` under `docs/<language>/<topic>/`, give it `runtime` and `command`
-frontmatter, and name a file on each fenced block that belongs to the example.
-`tests/lab-doc-examples.test.mjs` picks it up automatically — but it has to pass
-there, because a doc without a passing example is not part of a release.
+A doc is a directory:
+
+```
+docs/<language>/<topic>/
+  example.yaml    runtime, command, and the files in order
+  example/        the source files themselves
+  en.mdx          prose, with <Example file="…" /> where a file should appear
+  ko.mdx          optional; without it the page serves English and says so
+```
+
+Nothing lists the topics, so the directory is all it takes. The suites pick it
+up on their own — and it has to pass there, because a doc whose example does not
+run is not part of a release.
+
+When following the BSV reference guide, write the explanation rather than
+copying it. bsc is BSD-3-Clause, which asks for the notice to travel with
+redistributed text; describing a rule in your own words and citing the section
+avoids the question and makes a better doc.
 
 ## Tests
 

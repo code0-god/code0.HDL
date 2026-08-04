@@ -1,0 +1,57 @@
+---
+title: "Verilog — Module"
+---
+
+# Verilog — Module
+
+A **module** is Verilog's unit of encapsulation. It declares named ports,
+hides internal logic, and is instantiated by other modules. The same module
+can be reused many times in a design.
+
+## Half-adder module
+
+A half-adder computes the 1-bit sum and carry of two bits. It has no internal
+state — outputs follow inputs combinationally via `assign`.
+
+<Example file="half_adder.v" />
+
+## Testbench that instantiates it
+
+To verify the module, a testbench drives `a` and `b` and checks `sum` and
+`carry`. The testbench itself is a module (with no ports) that contains only
+simulation logic — it is never synthesized.
+
+<Example file="tb.v" />
+
+Compile and run:
+
+```sh
+iverilog -g2012 -o sim.vvp half_adder.v tb.v && vvp sim.vvp
+```
+
+Expected output:
+
+```
+0+0: sum=0 carry=0
+0+1: sum=1 carry=0
+1+1: sum=0 carry=1
+```
+
+## Port and instance syntax
+
+```verilog
+// Port declaration styles
+input  wire clk;          // explicit wire (default for inputs)
+output reg  [7:0] count;  // reg means the output is driven procedurally
+output wire [7:0] data;   // wire means driven by assign
+
+// Instantiation
+module_name #(.PARAM(value))   // parameter override (optional)
+  instance_name (
+    .port_a(signal_a),         // named connections
+    .port_b(signal_b)
+  );
+```
+
+Named connections (`.port(signal)`) are preferred over positional ones because
+they survive port reordering and make the wiring self-documenting.

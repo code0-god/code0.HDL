@@ -1,29 +1,80 @@
-import { readFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
+import { parse } from "yaml";
 import type { LabFile } from "@/lib/lab/runtimes";
 
-export const LANGUAGES = ["verilog", "bsv", "chisel"] as const;
-export const TOPICS = ["basic-syntax", "module", "testbench", "waveform"] as const;
+export {
+  LOCALES,
+  DEFAULT_LOCALE,
+  LOCALE_LABEL,
+  LANGUAGES,
+  LANGUAGE_LABEL,
+  topicLabel,
+} from "@/lib/i18n";
+export type { Locale, Language } from "@/lib/i18n";
+
+import { LANGUAGES, DEFAULT_LOCALE, type Locale, type Language } from "@/lib/i18n";
+
+const DOCS_DIR = join(process.cwd(), "docs");
+
+/**
+ * Topics are read off disk rather than declared, because BSV follows the BSV
+ * Language Reference Guide and will not stay in step with the other two. A
+ * fixed list here would have to be edited every time a chapter lands.
+ */
+export function topicsFor(language: string): string[] {
+  const dir = join(DOCS_DIR, language);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
+    .map((e) => e.name)
+    .sort();
+}
+
+export function allDocs(): { language: Language; topic: string }[] {
+  return LANGUAGES.flatMap((language) =>
+    topicsFor(language).map((topic) => ({ language, topic }))
+  );
+}
 
 export interface DocExample {
-  /** Piston runtime the example is executed under. */
   runtime: string;
-  /** Shell line the panel runs once the files are in place. */
   command: string;
   files: LabFile[];
 }
 
 export interface Doc {
-  source: string;
   title: string;
-  example: DocExample | null;
+  /** MDX body with the prose only; examples are spliced in by <Example/>. */
+  source: string;
+  /** The locale actually rendered, which is not always the one requested. */
+  locale: Locale;
+  /** True when the requested locale had no file and English was served. */
+  fellBack: boolean;
+  example: DocExample;
 }
 
 /**
- * A fenced block carries its filename in the info string: ```verilog tb.v.
- * Blocks without one are prose illustrations, not part of the runnable set.
+ * One copy of the runnable code, shared by every translation. Two copies drift,
+ * and CI would run the same program once per locale to learn nothing.
  */
-const FENCE_RE = /^```[a-zA-Z0-9+#-]*[ \t]+([^\s`]+)[ \t]*\n([\s\S]*?)^```/gm;
+export function readExample(language: string, topic: string): DocExample {
+  const dir = join(DOCS_DIR, language, topic);
+  const meta = parse(readFileSync(join(dir, "example.yaml"), "utf-8")) as {
+    runtime: string;
+    command: string;
+    files: string[];
+  };
+
+  return {
+    runtime: meta.runtime,
+    command: meta.command,
+    files: meta.files.map((name) => ({
+      name,
+      content: readFileSync(join(dir, "example", name), "utf-8"),
+    })),
+  };
+}
 
 function frontmatter(source: string): Record<string, string> {
   const match = /^---\n([\s\S]*?)\n---/.exec(source);
@@ -36,21 +87,18 @@ function frontmatter(source: string): Record<string, string> {
   return out;
 }
 
-export function readDoc(language: string, topic: string): Doc {
-  const source = readFileSync(join(process.cwd(), "docs", language, `${topic}.mdx`), "utf-8");
-  const meta = frontmatter(source);
+export function readDoc(locale: Locale, language: string, topic: string): Doc {
+  const dir = join(DOCS_DIR, language, topic);
+  const wanted = join(dir, `${locale}.mdx`);
+  const fellBack = !existsSync(wanted);
+  const path = fellBack ? join(dir, `${DEFAULT_LOCALE}.mdx`) : wanted;
 
-  const files: LabFile[] = [];
-  for (const match of source.matchAll(FENCE_RE)) {
-    files.push({ name: match[1], content: match[2] });
-  }
-
+  const source = readFileSync(path, "utf-8");
   return {
+    title: frontmatter(source).title ?? `${language} — ${topic}`,
     source,
-    title: meta.title ?? `${language} — ${topic}`,
-    example:
-      meta.runtime && meta.command && files.length > 0
-        ? { runtime: meta.runtime, command: meta.command, files }
-        : null,
+    locale: fellBack ? DEFAULT_LOCALE : locale,
+    fellBack,
+    example: readExample(language, topic),
   };
 }

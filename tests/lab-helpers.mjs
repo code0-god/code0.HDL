@@ -1,10 +1,29 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 export const BASE = process.env.LAB_BASE_URL ?? "http://localhost:3000";
 
 export const LANGUAGES = ["verilog", "bsv", "chisel"];
-export const TOPICS = ["basic-syntax", "module", "testbench", "waveform"];
+export const LOCALES = ["en", "ko"];
+export const DEFAULT_LOCALE = "en";
+
+/**
+ * Topics are discovered rather than declared. BSV follows the BSV Language
+ * Reference Guide and will outgrow the other two, so a fixed list here would
+ * quietly stop covering the docs it is meant to guard.
+ */
+export function topicsFor(language) {
+  const dir = join(process.cwd(), "docs", language);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
+    .map((e) => e.name)
+    .sort();
+}
+
+export function allDocs() {
+  return LANGUAGES.flatMap((language) => topicsFor(language).map((topic) => ({ language, topic })));
+}
 
 // The execute route refuses a request with no Origin, so every call declares
 // one. BASE is same-origin, which the route allows without an allowlist entry.
@@ -49,27 +68,26 @@ export function extractWaveform(stdout) {
   return match ? Buffer.from(match[1], "base64") : null;
 }
 
-// Kept in step with lib/docs.ts. Duplicated rather than imported because the
-// suites run under plain node, with no TypeScript or path aliases.
-const FENCE_RE = /^```[a-zA-Z0-9+#-]*[ \t]+([^\s`]+)[ \t]*\n([\s\S]*?)^```/gm;
-
-function frontmatter(source) {
-  const match = /^---\n([\s\S]*?)\n---/.exec(source);
-  if (!match) return {};
-  const out = {};
-  for (const line of match[1].split("\n")) {
-    const kv = /^([a-zA-Z_]+):\s*(.*)$/.exec(line);
-    if (kv) out[kv[1]] = kv[2].trim().replace(/^"(.*)"$/, "$1");
-  }
-  return out;
-}
-
-/** The runnable example a doc carries: its command plus every named block. */
+/**
+ * One copy of the runnable code, shared by every translation — the same file
+ * lib/docs.ts reads. Parsed here with a two-line YAML reader rather than a
+ * dependency, because example.yaml is three keys.
+ */
 export function readDocExample(language, topic) {
-  const source = readFileSync(join(process.cwd(), "docs", language, `${topic}.mdx`), "utf-8");
-  const meta = frontmatter(source);
-  const files = [...source.matchAll(FENCE_RE)].map((m) => ({ name: m[1], content: m[2] }));
-  return { runtime: meta.runtime, command: meta.command, files };
+  const dir = join(process.cwd(), "docs", language, topic);
+  const meta = readFileSync(join(dir, "example.yaml"), "utf-8");
+  const runtime = /^runtime:\s*(.+)$/m.exec(meta)?.[1].trim();
+  const command = /^command:\s*"(.*)"$/m.exec(meta)?.[1];
+  const files = [...meta.matchAll(/^  - (.+)$/gm)].map((m) => m[1].trim());
+
+  return {
+    runtime,
+    command,
+    files: files.map((name) => ({
+      name,
+      content: readFileSync(join(dir, "example", name), "utf-8"),
+    })),
+  };
 }
 
 /**

@@ -1,0 +1,67 @@
+---
+title: "Chisel — Testbench"
+---
+
+# Chisel — Testbench
+
+Chisel testbenches are written in Scala using **chiseltest**, which simulates
+the circuit on the JVM through treadle. No Verilog is emitted and no external
+simulator is invoked — the test drives the circuit directly through a Scala API.
+
+## Counter DUT
+
+<Example file="Counter.scala" />
+
+## Testbench
+
+`chiseltest.RawTester.test` creates the module, connects a clock, and hands a
+`dut` handle to the body block. `clock.step(n)` advances simulation by `n`
+cycles, updating all registers.
+
+<Example file="Tb.scala" />
+
+## Build script
+
+<Example file="build.sh" />
+
+Run:
+
+```sh
+bash build.sh
+```
+
+Expected output:
+
+```
+count = 0
+count = 1
+count = 2
+count = 3
+count = 4
+count = 5
+```
+
+## Testbench API
+
+| Method | Description |
+|--------|-------------|
+| `port.poke(value)` | Drive an input port to `value` |
+| `port.peek()` | Read an output port; returns a `Data` |
+| `.litValue` | Convert `Data` to a Scala `BigInt` |
+| `port.expect(value)` | Assert port equals `value`; throws on mismatch |
+| `clock.step(n)` | Advance simulation by `n` rising clock edges |
+| `clock.setTimeout(n)` | Fail after `n` steps without assertion (deadlock guard) |
+
+## Why JVM simulation
+
+chiseltest runs on treadle, a Scala FIRRTL interpreter. Compared to Verilog
+simulators (iverilog, verilator):
+
+- **No Verilog emission**: circuit stays in FIRRTL IR
+- **No C++ compilation**: verilator's 30–60 s compile overhead is avoided
+- **Scala API**: testbench is ordinary Scala — no hardware simulation language
+- **Constraint**: treadle was maintained through Chisel 6; Chisel 7+ uses
+  verilator
+
+This lab pins Chisel 6 precisely because chiseltest is the only pure-JVM
+simulator and keeps total run time within the sandbox limits.

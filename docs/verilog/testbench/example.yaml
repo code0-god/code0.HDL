@@ -1,0 +1,5 @@
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp counter.v tb.v && vvp sim.vvp"
+files:
+  - counter.v
+  - tb.v
