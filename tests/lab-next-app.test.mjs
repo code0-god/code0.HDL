@@ -75,13 +75,14 @@ test('Docs page route handler exists', () => {
   const routePath = join(process.cwd(), 'app', 'docs', '[language]', '[topic]', 'page.tsx')
   const content = readFileSync(routePath, 'utf-8')
   assert(content.includes('generateStaticParams'))
-  assert(content.includes('verilog'))
-  assert(content.includes('bsv'))
-  assert(content.includes('chisel'))
-  assert(content.includes('basic-syntax'))
-  assert(content.includes('module'))
-  assert(content.includes('testbench'))
-  assert(content.includes('waveform'))
+
+  // The matrix lives in lib/docs.ts and the page maps over it, so asserting on
+  // literals in the page would only prove where the strings are typed. What
+  // matters is that the one list every route comes from is complete.
+  const docs = readFileSync(join(process.cwd(), 'lib', 'docs.ts'), 'utf-8')
+  for (const value of ['verilog', 'bsv', 'chisel', 'basic-syntax', 'module', 'testbench', 'waveform']) {
+    assert(docs.includes(`"${value}"`), `lib/docs.ts is missing ${value}`)
+  }
 })
 
 test('Build completes successfully', async () => {
