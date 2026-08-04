@@ -1,0 +1,78 @@
+---
+title: "BSV — Basic Syntax"
+language: bsv
+topic: basic-syntax
+runtime: bsv
+command: "bsc -verilog -g mkTop Hello.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+---
+
+# BSV — Basic Syntax
+
+**Bluespec SystemVerilog (BSV)** is a high-level hardware description language
+with a Haskell-derived type system. It compiles to Verilog. Unlike Verilog,
+BSV describes behaviour as **rules** that fire atomically when their guard is
+satisfied — the compiler works out the clocking and priority arbitration.
+
+## Hello, BSV
+
+The simplest BSV program: one module with one rule that prints and stops.
+
+```bsv Hello.bsv
+package Hello;
+
+(* synthesize *)
+module mkTop(Empty);
+
+  rule go;
+    $display("Hello, BSV!");
+    $finish(0);
+  endrule
+
+endmodule
+
+endpackage
+```
+
+Compile and simulate:
+
+```sh
+bsc -verilog -g mkTop Hello.bsv
+bsc -verilog -e mkTop -vsim iverilog -o sim.out
+vvp sim.out
+```
+
+Expected output:
+
+```
+Hello, BSV!
+```
+
+## What each line means
+
+| Element | Meaning |
+|---------|---------|
+| `package Hello;` | Package declaration (must match filename) |
+| `(* synthesize *)` | Attribute: emit a standalone Verilog module |
+| `module mkTop(Empty);` | Module named `mkTop`, no interface (`Empty`) |
+| `rule go;` | A rule named `go`, fires when its implicit guard is `True` |
+| `$display(...)` | Print (simulation system task, same as Verilog) |
+| `$finish(0)` | End simulation with exit code 0 |
+| `endrule` / `endmodule` / `endpackage` | Close the corresponding block |
+
+## Packages and naming
+
+BSV file `Foo.bsv` must declare `package Foo;`. Module names conventionally
+start with `mk` (short for "make"), matching Haskell's constructor convention.
+
+## Types at a glance
+
+```bsv
+Bit#(8)    // 8-bit unsigned integer — the hardware bit vector
+Bool       // True / False
+UInt#(8)   // unsigned integer, arithmetic interpretation
+Int#(8)    // signed integer (two's complement)
+Maybe#(t)  // Optional: tagged_valid(value) | tagged_invalid
+```
+
+Type parameters use `#(...)` rather than `<>`. The `Bit#(n)` type maps
+directly to `n`-bit Verilog wires or registers.

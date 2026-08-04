@@ -1,0 +1,101 @@
+---
+title: "BSV — Waveform"
+language: bsv
+topic: waveform
+runtime: bsv
+command: "bsc -verilog -u -g mkTb Tb.bsv && bsc -verilog -e mkTb -vsim iverilog -o sim.out && vvp sim.out"
+---
+
+# BSV — Waveform
+
+BSV compiles to Verilog and simulates under Icarus Verilog, so VCD waveform
+capture uses the same `$dumpfile` / `$dumpvars` system tasks as native
+Verilog. The challenge is timing: `$dumpvars` must be called before the
+counter is first observed, otherwise the first transition is missed.
+
+## Example
+
+`$dumpfile` and `$dumpvars` are placed in a one-shot `dump` rule that fires
+on cycle 0 (guarded by `!started`). The `watch` rule fires in the same cycle,
+so the first count value in the trace is 0.
+
+```bsv CounterUnit.bsv
+package CounterUnit;
+
+interface CounterUnit;
+  method Bit#(8) value();
+endinterface
+
+(* synthesize *)
+module mkCounter(CounterUnit);
+  Reg#(Bit#(8)) count <- mkReg(0);
+
+  rule inc;
+    count <= count + 1;
+  endrule
+
+  method Bit#(8) value() = count;
+
+endmodule
+
+endpackage
+```
+
+```bsv Tb.bsv
+package Tb;
+
+import CounterUnit::*;
+
+(* synthesize *)
+module mkTb(Empty);
+  CounterUnit dut     <- mkCounter;
+  Reg#(Bool) started  <- mkReg(False);
+
+  // $dumpvars must run once, before the counter is observed.
+  rule dump (!started);
+    $dumpfile("dump.vcd");
+    $dumpvars;
+    started <= True;
+  endrule
+
+  // No guard: dump and watch fire in the same cycle, so the first observed
+  // value is 0. Gating this on `started` costs a cycle and the trace begins at 1.
+  rule watch;
+    $display("count = %0d", dut.value);
+    if (dut.value == 5) $finish(0);
+  endrule
+
+endmodule
+
+endpackage
+```
+
+Compile and simulate:
+
+```sh
+bsc -verilog -u -g mkTb Tb.bsv
+bsc -verilog -e mkTb -vsim iverilog -o sim.out
+vvp sim.out
+```
+
+The simulation writes `dump.vcd`. Load it in GTKWave or the built-in waveform
+viewer to inspect `clock`, `reset`, and the counter signals.
+
+## bsc's clock model
+
+`bsc -e mkTop` generates a top-level wrapper that injects a clock and reset
+into the synthesised Verilog. The wrapper's reset holds for a few cycles,
+which is why `bsc` waveforms do not start at time 0 — there is a non-zero
+offset before the first data edge. The lab's waveform viewer reads `$timescale`
+from the VCD to account for this.
+
+## Compile flags recap
+
+| Flag | Effect |
+|------|--------|
+| `-verilog` | Compile to Verilog (not Bluesim) |
+| `-u` | Also compile imported packages |
+| `-g mkFoo` | Generate top-level Verilog for `mkFoo` |
+| `-e mkFoo` | Elaborate (link) with `mkFoo` as entry point |
+| `-vsim iverilog` | Use Icarus Verilog as the simulation back-end |
+| `-o sim.out` | Output binary name |

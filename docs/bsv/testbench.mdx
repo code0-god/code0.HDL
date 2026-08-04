@@ -1,0 +1,110 @@
+---
+title: "BSV — Testbench"
+language: bsv
+topic: testbench
+runtime: bsv
+command: "bsc -verilog -u -g mkTb Tb.bsv && bsc -verilog -e mkTb -vsim iverilog -o sim.out && vvp sim.out"
+---
+
+# BSV — Testbench
+
+A BSV **testbench** is a module with the `Empty` interface — it has no ports
+because it drives itself. The testbench instantiates the design under test
+(DUT) via its interface and uses rules to sequence stimulus and checks.
+
+## Counter DUT
+
+The counter module being tested. Its interface exposes a single read method.
+
+```bsv CounterUnit.bsv
+package CounterUnit;
+
+interface CounterUnit;
+  method Bit#(8) value();
+endinterface
+
+(* synthesize *)
+module mkCounter(CounterUnit);
+  Reg#(Bit#(8)) count <- mkReg(0);
+
+  rule inc;
+    count <= count + 1;
+  endrule
+
+  method Bit#(8) value() = count;
+
+endmodule
+
+endpackage
+```
+
+## Testbench
+
+The testbench uses two rules that coordinate through a `started` flag:
+`dump` fires once on the first cycle to set up VCD recording, then `watch`
+fires every cycle to observe and eventually stop the simulation.
+
+```bsv Tb.bsv
+package Tb;
+
+import CounterUnit::*;
+
+(* synthesize *)
+module mkTb(Empty);
+  CounterUnit dut     <- mkCounter;
+  Reg#(Bool) started  <- mkReg(False);
+
+  // Fires exactly once — sets up VCD recording on cycle 0
+  rule dump (!started);
+    $dumpfile("dump.vcd");
+    $dumpvars;
+    started <= True;
+  endrule
+
+  // No guard: fires every cycle. Because dump and watch fire in the same cycle,
+  // the first observed value is 0 — not 1.
+  rule watch;
+    $display("count = %0d", dut.value);
+    if (dut.value == 5) $finish(0);
+  endrule
+
+endmodule
+
+endpackage
+```
+
+Compile and simulate:
+
+```sh
+bsc -verilog -u -g mkTb Tb.bsv
+bsc -verilog -e mkTb -vsim iverilog -o sim.out
+vvp sim.out
+```
+
+Expected output:
+
+```
+count = 0
+count = 1
+count = 2
+count = 3
+count = 4
+count = 5
+```
+
+## Testbench patterns
+
+| Pattern | Use |
+|---------|-----|
+| `rule once (!done);` | One-shot initialisation: fires on cycle 0 |
+| `rule watch;` | Every-cycle observer: no guard, always ready to fire |
+| `if (cond) $finish(0)` | Stop when done; exit 0 = clean |
+| `$display("v = %0d", x)` | Print a value every cycle |
+
+## Rule scheduling
+
+BSV rules fire **atomically**: within a single rule, reads and writes see a
+consistent snapshot. The `dump` and `watch` rules fire in the same cycle
+because neither conflicts with the other — both are read-only with respect to
+`dut.value`, and `dump` writes only `started`. The compiler schedules them
+both at time 0.

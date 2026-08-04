@@ -1,0 +1,100 @@
+---
+title: "Chisel — Basic Syntax"
+language: chisel
+topic: basic-syntax
+runtime: chisel
+command: "bash build.sh"
+---
+
+# Chisel — Basic Syntax
+
+**Chisel** (Constructing Hardware in a Scala Embedded Language) is an
+open-source HDL embedded in Scala. You write Scala that builds a circuit
+description; Chisel converts it to FIRRTL and then to Verilog.
+
+Because Chisel is a library, the smallest runnable example still needs a Scala
+build environment, JVM, and the Chisel jars. In this lab those are provided
+by the sandbox — `build.sh` sets up the classpath and invokes `scalac`.
+
+## Passthrough module
+
+A combinational module that routes one input directly to one output:
+
+```scala Passthrough.scala
+import chisel3._
+
+class Passthrough extends Module {
+  val io = IO(new Bundle {
+    val in  = Input(UInt(8.W))
+    val out = Output(UInt(8.W))
+  })
+
+  io.out := io.in   // := is Chisel's hardware assignment, not Scala assignment
+}
+```
+
+## Testbench
+
+`chiseltest` simulates the circuit on the JVM through treadle — no Verilog
+compilation, no verilator. This keeps run time short.
+
+```scala Tb.scala
+import chisel3._
+import chiseltest._
+import chiseltest.RawTester.test
+
+object Main extends App {
+  test(new Passthrough) { dut =>
+    dut.io.in.poke(42.U)                                  // drive input
+    dut.io.out.expect(42.U)                               // check output
+    println(s"out = ${dut.io.out.peek().litValue}")       // print it
+  }
+}
+```
+
+## Build script
+
+```sh build.sh
+set -e
+
+CP=$(ls $CHISEL_JARS/*.jar | tr '\n' ':')
+PLUGIN=$(ls $CHISEL_JARS/chisel-plugin*.jar | head -1)
+
+mkdir -p classes
+java -cp "$CP" scala.tools.nsc.Main \
+  -classpath "$CP" -Xplugin:"$PLUGIN" -d classes \
+  Passthrough.scala Tb.scala
+
+java -cp "$CP:classes" Main
+```
+
+Run:
+
+```sh
+bash build.sh
+```
+
+Expected output:
+
+```
+out = 42
+```
+
+## Key Chisel concepts
+
+| Concept | Meaning |
+|---------|---------|
+| `class Foo extends Module` | Hardware module (not a software class) |
+| `val io = IO(new Bundle {...})` | Declares port bundle for the module |
+| `Input(UInt(8.W))` | 8-bit unsigned input port |
+| `Output(UInt(8.W))` | 8-bit unsigned output port |
+| `io.out := io.in` | Hardware wire connection (`:=`) |
+| `poke(v)` | Drive a port in simulation |
+| `peek()` | Read a port in simulation |
+| `expect(v)` | Assert a port equals `v` |
+
+## `:=` vs `=`
+
+Scala's `=` assigns a Scala variable; Chisel's `:=` connects two hardware
+nodes. Mixing them up is the most common beginner mistake. The rule: if it
+describes circuit wiring, use `:=`.

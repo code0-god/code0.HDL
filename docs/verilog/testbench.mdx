@@ -1,0 +1,97 @@
+---
+title: "Verilog — Testbench"
+language: verilog
+topic: testbench
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp counter.v tb.v && vvp sim.vvp"
+---
+
+# Verilog — Testbench
+
+A **testbench** is a Verilog module with no ports that instantiates the design
+under test (DUT), drives its inputs, and checks its outputs. It lives entirely
+in simulation — none of it goes to hardware.
+
+## Counter design under test
+
+An 8-bit synchronous counter with active-high reset. This is what the
+testbench will drive.
+
+```verilog counter.v
+module counter (
+  input             clock,
+  input             reset,
+  output reg [7:0]  count
+);
+  always @(posedge clock) begin
+    if (reset) count <= 0;
+    else       count <= count + 1;
+  end
+endmodule
+```
+
+## Testbench
+
+The testbench generates a clock, holds reset for a few cycles, then watches
+the counter increment. It stops when `count` reaches 5.
+
+```verilog tb.v
+module tb;
+  reg        clock = 0;
+  reg        reset = 1;   // start in reset
+  wire [7:0] count;
+
+  // Instantiate the DUT
+  counter dut (
+    .clock(clock),
+    .reset(reset),
+    .count(count)
+  );
+
+  // Free-running 10-time-unit clock (5 high, 5 low)
+  always #5 clock = ~clock;
+
+  // Release reset after 1.2 clock periods
+  initial #12 reset = 0;
+
+  // Check: print count on every rising edge, stop at 5
+  always @(posedge clock) begin
+    if (!reset) begin
+      $display("count = %0d", count);
+      if (count == 5) $finish;
+    end
+  end
+endmodule
+```
+
+Compile and run:
+
+```sh
+iverilog -g2012 -o sim.vvp counter.v tb.v && vvp sim.vvp
+```
+
+Expected output:
+
+```
+count = 0
+count = 1
+count = 2
+count = 3
+count = 4
+count = 5
+```
+
+## Testbench anatomy
+
+| Pattern | Purpose |
+|---------|---------|
+| `reg clock = 0` | Initialize before time 0 |
+| `always #5 clock = ~clock` | Generate a periodic clock |
+| `initial #N reset = 0` | Apply stimulus at a specific time |
+| `always @(posedge clock)` | Sample outputs on the clock edge |
+| `$display` | Print observed values |
+| `$finish` | End simulation cleanly |
+
+A well-structured testbench separates clock generation, stimulus application,
+and result checking into distinct blocks so each concern is easy to modify.
+The DUT itself never changes — only the stimulus does.

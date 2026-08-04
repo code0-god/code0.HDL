@@ -1,0 +1,85 @@
+/**
+ * Verifies the Next.js app actually serves the 12 docs pages over HTTP,
+ * from the same origin as /api/lab/execute. Builds and starts the real server.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, execFileSync } from "node:child_process";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const PORT = 3100 + Math.floor(Math.random() * 400);
+const BASE = `http://127.0.0.1:${PORT}`;
+
+const LANGUAGES = ["verilog", "bsv", "chisel"];
+const TOPICS = ["basic-syntax", "module", "testbench", "waveform"];
+
+let server;
+
+async function waitForServer(timeoutMs = 90_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(BASE, { signal: AbortSignal.timeout(5000) });
+      if (res.ok) return;
+    } catch {
+      /* not up yet */
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`server did not come up on ${BASE}`);
+}
+
+before(async () => {
+  execFileSync("npx", ["next", "build"], { cwd: ROOT, stdio: "inherit" });
+  server = spawn("npx", ["next", "start", "-p", String(PORT)], {
+    cwd: ROOT,
+    stdio: "ignore",
+  });
+  await waitForServer();
+}, { timeout: 300_000 });
+
+after(() => server?.kill("SIGTERM"));
+
+test("index page is served and links every language", async () => {
+  const html = await (await fetch(BASE)).text();
+  assert.match(html, /HDL Documentation/);
+  for (const language of LANGUAGES) {
+    for (const topic of TOPICS) {
+      assert(html.includes(`/docs/${language}/${topic}`), `missing link ${language}/${topic}`);
+    }
+  }
+});
+
+test("all 12 docs pages are served as rendered HTML", async () => {
+  for (const language of LANGUAGES) {
+    for (const topic of TOPICS) {
+      const url = `${BASE}/docs/${language}/${topic}`;
+      const res = await fetch(url);
+      assert.equal(res.status, 200, `${url} -> ${res.status}`);
+      const html = await res.text();
+      // MDX body compiled, not echoed raw
+      assert.match(html, /<h1/, `${url}: no rendered heading`);
+      assert.match(html, /<pre/, `${url}: no rendered code block`);
+      // YAML frontmatter must not leak into the page body
+      assert(!html.includes(`topic: ${topic}`), `${url}: frontmatter leaked`);
+      assert(!html.includes("runtime:"), `${url}: frontmatter leaked`);
+    }
+  }
+});
+
+test("GFM tables in docs render as tables", async () => {
+  const html = await (await fetch(`${BASE}/docs/verilog/basic-syntax`)).text();
+  assert.match(html, /<table/);
+});
+
+test("unknown language/topic does not render a doc", async () => {
+  const html = await (await fetch(`${BASE}/docs/verilog/nope`)).text();
+  assert.match(html, /Invalid language or topic/);
+});
+
+test("docs and /api/lab/execute are served from the same origin", async () => {
+  const res = await fetch(`${BASE}/api/lab/execute`, { method: "POST" });
+  assert.notEqual(res.status, 404, "execute route not mounted on the docs origin");
+});
