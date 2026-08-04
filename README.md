@@ -87,6 +87,11 @@ copying it. bsc is BSD-3-Clause, which asks for the notice to travel with
 redistributed text; describing a rule in your own words and citing the section
 avoids the question and makes a better doc.
 
+`ko.mdx` follows [STYLE-ko.md](STYLE-ko.md). The Korean pages are not
+translations of the English ones — a Korean reference states the rule and then
+explains it, where English prose builds toward it, so the two are shaped
+differently on purpose. The example is the one thing they share.
+
 ## Tests
 
 ```sh
