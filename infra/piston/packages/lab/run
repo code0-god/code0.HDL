@@ -1,0 +1,57 @@
+#!/bin/bash
+# The multi-toolchain shell. Piston hands the entry filename as $1.
+#
+# WHAT THE COMMAND LIST IS
+#
+# PATH (set in `environment`) contains only this package's bin/, so the command
+# names that resolve are exactly the ones bundled: the compilers, simulators,
+# and a handful of coreutils. Anything else is "command not found".
+#
+# WHAT IT IS NOT
+#
+# It is not a security boundary, for two independent reasons. Absolute paths
+# still reach the container's /usr/bin, and more fundamentally g++, cargo and
+# java are on the list by necessity — any of them compiles and runs arbitrary
+# code. Narrowing PATH scopes what a user can *type*, not what they can *do*.
+#
+# The actual boundary is the sandbox: no network, read-only filesystem outside
+# the job directory, a per-job uid, and CPU/memory/process/output ceilings. All
+# of that is asserted in tests/lab-security.test.mjs.
+#
+# `bash -r` was tried here and removed. It forbids output redirection and any
+# command name containing "/", which means a user can neither write a source
+# file nor run `./a.out` — it makes the lab unusable rather than safer.
+# The sandbox has no HOME and its uid is not in /etc/passwd, so the JVM
+# resolves user.home to "?" — any Scala program using os-lib then dies in a
+# static initialiser with "? is not an absolute path", an error that names
+# nothing near the cause. HOME alone does not fix it because the JVM reads
+# passwd, not the environment, so the property is injected directly. Doing it
+# here rather than in a user-editable build script means deleting a line from
+# an example cannot bring the failure back.
+export HOME="$PWD"
+export JAVA_TOOL_OPTIONS="-Duser.home=$PWD${JAVA_TOOL_OPTIONS:+ $JAVA_TOOL_OPTIONS}"
+
+entry=$1
+shift
+
+if [ ! -f "$entry" ]; then
+    echo "no entry script found" >&2
+    exit 1
+fi
+
+# The JVM announces JAVA_TOOL_OPTIONS on stderr for every process it starts.
+# That is our plumbing, not the program's output, so it is filtered out.
+bash "$entry" "$@" 2> >(grep -v "^Picked up JAVA_TOOL_OPTIONS:" >&2)
+status=$?
+
+# Piston returns stdout and stderr but never files, so a waveform produced by
+# whatever the user ran has to leave through stdout. Same markers the bsv and
+# chisel packages use, so one client-side parser handles all three.
+if [ -f dump.vcd ]; then
+    echo "---BEGIN VCD---"
+    base64 -w0 dump.vcd 2>/dev/null || base64 dump.vcd
+    echo
+    echo "---END VCD---"
+fi
+
+exit $status

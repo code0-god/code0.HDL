@@ -1,0 +1,57 @@
+#!/bin/bash
+# Chisel emits FIRRTL, not Verilog, so the chain is four stages:
+#   scalac -> run (emits .fir) -> firtool (.fir -> .v) -> iverilog
+#
+# Everything runs offline: the sandbox has no network, so every jar was baked
+# into the package by stage-chisel-jars.sh.
+set -e
+
+# Same reason as the lab package: the sandbox uid is not in /etc/passwd,
+# so the JVM resolves user.home to "?" and os-lib dies in a static
+# initialiser. HOME alone does not help; the property has to be injected.
+export HOME="$PWD"
+export JAVA_TOOL_OPTIONS="-Duser.home=$PWD${JAVA_TOOL_OPTIONS:+ $JAVA_TOOL_OPTIONS}"
+
+shopt -s nullglob
+scala_files=(*.scala)
+
+if [ ${#scala_files[@]} -eq 0 ]; then
+    echo "no .scala source found" >&2
+    exit 1
+fi
+
+CP=$(ls "$CHISEL_JARS"/*.jar | tr '\n' ':')
+PLUGIN=$(ls "$CHISEL_JARS"/chisel-plugin*.jar 2>/dev/null | head -1)
+
+mkdir -p classes
+
+# scalac is invoked through java because the package ships jars, not the
+# scala launcher scripts.
+java -cp "$CP" scala.tools.nsc.Main \
+    -classpath "$CP" \
+    ${PLUGIN:+-Xplugin:"$PLUGIN"} \
+    -d classes \
+    "${scala_files[@]}"
+
+# The user's Main is expected to write FIRRTL via ChiselStage.emitCHIRRTL.
+java -cp "$CP:classes" Main
+
+fir_files=(*.fir)
+if [ ${#fir_files[@]} -eq 0 ]; then
+    echo "no .fir produced — Main must write FIRRTL, e.g." >&2
+    echo "  java.nio.file.Files.write(java.nio.file.Paths.get(\"Top.fir\")," >&2
+    echo "    circt.stage.ChiselStage.emitCHIRRTL(new YourModule).getBytes)" >&2
+    exit 1
+fi
+
+# Stock firtool output does not compile under iverilog 11. These flags strip the
+# SystemVerilog it cannot parse. Layer specialization must be *enable*: with
+# disable the design still simulates and dumps VCD, but Chisel's printf lives in
+# the Verification layer and silently vanishes.
+firtool --format=fir --verilog \
+    --disable-all-randomization \
+    --default-layer-specialization=enable \
+    --lowering-options=disallowLocalVariables,disallowPackedArrays,locationInfoStyle=none,disallowDeclAssignments \
+    "${fir_files[0]}" -o generated.v
+
+iverilog -g2012 -o a.out *.v

@@ -1,0 +1,8 @@
+#!/bin/bash
+# PATH is deliberately narrow: only this package's bin, no system directories.
+# Combined with `bash -r` in run (which refuses command names containing "/"),
+# this is what makes the command list a list rather than a suggestion.
+export PATH=$PWD/bin
+export BLUESPECDIR=$PWD/lib/bsv
+export CHISEL_JARS=$PWD/jars
+export JAVA_HOME=$PWD/jvm

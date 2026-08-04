@@ -1,0 +1,9 @@
+{
+  "language": "lab",
+  "version": "1.0.0",
+  "aliases": [
+    "shell",
+    "labshell"
+  ],
+  "build_platform": "docker-debian"
+}

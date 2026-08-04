@@ -10,3 +10,7 @@ dist
 *.swp
 *.swo
 *~
+
+# bootstrap runtime artifacts
+.bootstrap-site.pid
+.bootstrap-site.log

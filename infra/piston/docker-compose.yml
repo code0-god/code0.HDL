@@ -1,0 +1,46 @@
+services:
+  api:
+    image: ghcr.io/engineer-man/piston:latest
+    container_name: piston_api
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "2000:2000"
+    volumes:
+      - ./data:/piston
+    environment:
+      # Limits tuned for anonymous public traffic; raise only with evidence.
+      #
+      # The CPU limits are separate from the wall-clock ones and default to 10s.
+      # A Chisel job spends ~10s of CPU in scalac plus Chisel elaboration before
+      # firtool even starts, so the stock ceiling kills every JVM-backed run with
+      # "Time limit exceeded" while wall time still looks fine.
+      PISTON_COMPILE_TIMEOUT: "60000"
+      PISTON_RUN_TIMEOUT: "30000"
+      PISTON_COMPILE_CPU_TIME: "60000"
+      # CPU time is above wall time on purpose: the JVM is multi-threaded, so a
+      # Chisel run burns ~15s of CPU in 8s of wall clock. Wall clock is what
+      # actually bounds a runaway loop, and it stays tight.
+      PISTON_RUN_CPU_TIME: "45000"
+      PISTON_OUTPUT_MAX_SIZE: "65536"
+      PISTON_MAX_PROCESS_COUNT: "64"
+      PISTON_MAX_OPEN_FILES: "2048"
+      PISTON_MAX_FILE_SIZE: "10485760"
+      PISTON_DISABLE_NETWORKING: "true"
+
+      # Memory defaults to -1 (unlimited) in Piston. Measured: one anonymous
+      # bash job allocated 1.77 GB unopposed, so a handful of concurrent
+      # requests would OOM the container. Chisel's compile stage peaks around
+      # 450 MB of JVM, which sets the floor for these numbers.
+      PISTON_COMPILE_MEMORY_LIMIT: "1610612736"
+      PISTON_RUN_MEMORY_LIMIT: "1073741824"
+      # Bounds total exposure: max_concurrent_jobs * compile limit must stay
+      # under the container's mem_limit below.
+      PISTON_MAX_CONCURRENT_JOBS: "4"
+    tmpfs:
+      - /tmp:exec,size=256M
+    # Hard ceiling independent of Piston's own accounting — if the per-job
+    # limits above are ever misconfigured, the container dies instead of the
+    # host swapping.
+    mem_limit: 6g
+    pids_limit: 2048

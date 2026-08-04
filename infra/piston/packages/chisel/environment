@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=$PWD/bin:$PATH
+export CHISEL_JARS=$PWD/jars
+export JAVA_HOME=$PWD

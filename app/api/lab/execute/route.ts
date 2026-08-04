@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveLanguage, validateFiles, LIMITS } from "@/lib/lab/runtimes";
+import { rateLimit, clientIp } from "@/lib/lab/rateLimit";
 
 const PISTON_URL = process.env.PISTON_URL ?? "http://localhost:2000";
 
@@ -72,6 +73,21 @@ export async function POST(request: NextRequest) {
   }
 
   const cors = corsHeaders(request);
+
+  // Origin gating decides *which sites* may call in; this decides how hard any
+  // one caller may lean on the shared slots. An allowed origin is still an
+  // anonymous public page, so both are needed.
+  const limit = rateLimit(clientIp(request));
+  if (!limit.ok) {
+    return NextResponse.json(
+      {
+        error: "rate_limited",
+        message: `Too many requests. Retry in ${limit.retryAfterSeconds}s.`,
+        retryAfter: limit.retryAfterSeconds,
+      },
+      { status: 429, headers: { ...cors, "Retry-After": String(limit.retryAfterSeconds) } }
+    );
+  }
 
   if (activeJobs >= MAX_CONCURRENT_JOBS) {
     return NextResponse.json(

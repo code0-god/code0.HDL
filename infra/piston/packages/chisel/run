@@ -1,0 +1,15 @@
+#!/bin/bash
+# First argument is the entry filename Piston picked; the simulation binary is
+# always a.out from compile.
+shift
+
+vvp a.out "$@"
+
+# Piston returns stdout/stderr only, so a waveform has to leave through stdout.
+# The marker lets the caller split it back out.
+if [ -f dump.vcd ]; then
+    echo "---BEGIN VCD---"
+    base64 -w0 dump.vcd 2>/dev/null || base64 dump.vcd
+    echo
+    echo "---END VCD---"
+fi
