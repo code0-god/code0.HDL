@@ -1,26 +1,35 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* Everything below must sit inside a layer. Tailwind v4 puts its own rules in
+   cascade layers, and an unlayered rule beats every layered one regardless of
+   specificity — a bare `* { margin: 0; padding: 0 }` here silently cancelled
+   mx-auto, px-4 and every prose spacing rule on the page. Tailwind's preflight
+   already resets margins and sets border-box, so that rule was redundant on top
+   of being destructive. */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+  }
+
+  code {
+    font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+  }
+
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  line-height: 1.5;
-}
-
-code {
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 0.9em;
-}
-
-pre {
-  overflow-x: auto;
+/* Typography wraps inline code in decorative backticks. These docs are dense
+   with it, and the quotes read as if they were part of the code — `tb` renders
+   as `` `tb` ``. Deliberately unlayered: the plugin's rule sits in a later layer
+   than base, and an unlayered rule outranks every layer. That is the same
+   mechanism a blanket `* { margin: 0 }` abused here; one narrow selector aimed
+   at one plugin default is what it is actually for. */
+.prose :where(code):not(:where([class~="not-prose"] *))::before,
+.prose :where(code):not(:where([class~="not-prose"] *))::after {
+  content: none;
 }

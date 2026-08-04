@@ -19,6 +19,8 @@ function splitWaveform(stdout: string): { text: string; vcd: string | null } {
 }
 
 export interface LabLoad {
+  /** Stable per doc — decides whether an arriving example is the one on screen. */
+  id: string;
   label: string;
   runtime: string;
   command: string;
@@ -28,8 +30,8 @@ export interface LabLoad {
 export const LAB_LOAD_EVENT = "code0hdl:load";
 
 /**
- * The panel lives in the root layout, so navigating between docs re-renders the
- * page beneath it while this component — and every edit in it — stays mounted.
+ * The terminal lives in the root layout, so moving between docs re-renders the
+ * page beneath it while this — and every edit in it — stays mounted.
  */
 export default function LabPanel() {
   const [open, setOpen] = useState(false);
@@ -40,42 +42,108 @@ export default function LabPanel() {
   const [vcd, setVcd] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  /** Set by any keystroke in the editor; cleared whenever a load is applied. */
+  /** Set by any keystroke in the editor; cleared when a fresh example lands. */
   const [dirty, setDirty] = useState(false);
-  /** A load that arrived while the panel held unsaved edits, awaiting a choice. */
+  /** A different example that arrived while edits were unsaved, awaiting a choice. */
   const [pending, setPending] = useState<LabLoad | null>(null);
 
-  // `dirty` is read inside an event listener that must not be re-bound on every
-  // keystroke, so the listener reads it through a ref instead of a dependency.
-  const dirtyRef = useRef(dirty);
-  dirtyRef.current = dirty;
+  // The load listener must not be rebound on every keystroke, so it reads the
+  // live values through refs rather than through its dependency list.
+  const state = useRef({ dirty, load, files });
+  state.current = { dirty, load, files };
 
-  const apply = useCallback((next: LabLoad) => {
-    setLoad(next);
-    setFiles(next.files);
-    setActive(0);
-    setLines([]);
-    setVcd(null);
-    setDirty(false);
-    setPending(null);
-    setOpen(true);
+  const run = useCallback(async (command: string, withFiles: LabFile[]) => {
+    setBusy(true);
+    setLines((prev) => [...prev, { kind: "command", text: command }]);
+
+    // Everything goes through the lab shell: the only runtime carrying both the
+    // JVM setup Chisel needs and the VCD marker wrapper the viewer reads.
+    const payload = {
+      language: "lab",
+      files: [{ name: "main.sh", content: command }, ...withFiles],
+    };
+
+    try {
+      const res = await fetch("/api/lab/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await res.json();
+
+      if (!res.ok || body.error) {
+        setLines((prev) => [
+          ...prev,
+          { kind: "stderr", text: body.message ?? body.error ?? `request failed (${res.status})` },
+        ]);
+        return;
+      }
+
+      // Exit status decides severity: a successful run's stderr is warnings or
+      // program output, not a failure.
+      const failed = body.run?.code !== 0 || body.run?.signal;
+      const errKind = failed ? "stderr" : "warn";
+
+      const compileErr = body.compile?.stderr?.trim();
+      if (compileErr) setLines((prev) => [...prev, { kind: errKind, text: compileErr }]);
+
+      const { text, vcd: waveform } = splitWaveform(body.run?.stdout ?? "");
+      const stderr = body.run?.stderr ?? "";
+
+      setVcd(waveform);
+      if (text.trim()) setLines((prev) => [...prev, { kind: "stdout", text: text.trimEnd() }]);
+      if (stderr.trim()) setLines((prev) => [...prev, { kind: errKind, text: stderr.trimEnd() }]);
+
+      const limit = body.run?.message ?? body.compile?.message;
+      if (limit) setLines((prev) => [...prev, { kind: "note", text: limit }]);
+    } catch (e) {
+      setLines((prev) => [...prev, { kind: "stderr", text: String(e) }]);
+    } finally {
+      setBusy(false);
+    }
   }, []);
+
+  /** Loads an example over whatever is there and runs it in the same gesture. */
+  const applyAndRun = useCallback(
+    (next: LabLoad) => {
+      setLoad(next);
+      setFiles(next.files);
+      setActive(0);
+      setLines([]);
+      setVcd(null);
+      setDirty(false);
+      setPending(null);
+      setOpen(true);
+      void run(next.command, next.files);
+    },
+    [run]
+  );
 
   useEffect(() => {
     function onLoad(e: Event) {
       const next = (e as CustomEvent<LabLoad>).detail;
-      // Replacing edited files without asking is the one thing this panel must
-      // never do, so a load lands in `pending` and the user decides.
-      if (dirtyRef.current) {
+      const { dirty: isDirty, load: current, files: edited } = state.current;
+
+      // Same example, edited: Run means run what the reader wrote. Asking here
+      // would put a dialog in front of the one gesture this page is built on.
+      if (isDirty && current?.id === next.id) {
+        setOpen(true);
+        void run(next.command, edited);
+        return;
+      }
+
+      // A different example would take the edits with it, so it waits.
+      if (isDirty) {
         setPending(next);
         setOpen(true);
         return;
       }
-      apply(next);
+
+      applyAndRun(next);
     }
     window.addEventListener(LAB_LOAD_EVENT, onLoad);
     return () => window.removeEventListener(LAB_LOAD_EVENT, onLoad);
-  }, [apply]);
+  }, [applyAndRun, run]);
 
   const activeFile = files[active] ?? files[0];
 
@@ -83,60 +151,6 @@ export default function LabPanel() {
     setDirty(true);
     setFiles((prev) => prev.map((f, i) => (i === active ? { ...f, content } : f)));
   }
-
-  const run = useCallback(
-    async (command: string) => {
-      setBusy(true);
-      setLines((prev) => [...prev, { kind: "command", text: command }]);
-
-      // Everything goes through the lab shell: it is the only runtime carrying
-      // the JVM setup Chisel needs and the VCD marker wrapper the viewer reads.
-      const payload = {
-        language: "lab",
-        files: [{ name: "main.sh", content: command }, ...files],
-      };
-
-      try {
-        const res = await fetch("/api/lab/execute", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const body = await res.json();
-
-        if (!res.ok || body.error) {
-          setLines((prev) => [
-            ...prev,
-            { kind: "stderr", text: body.message ?? body.error ?? `request failed (${res.status})` },
-          ]);
-          return;
-        }
-
-        // Exit status decides severity: a successful run's stderr is warnings
-        // or program output, not a failure.
-        const failed = body.run?.code !== 0 || body.run?.signal;
-        const errKind = failed ? "stderr" : "warn";
-
-        const compileErr = body.compile?.stderr?.trim();
-        if (compileErr) setLines((prev) => [...prev, { kind: errKind, text: compileErr }]);
-
-        const { text, vcd: waveform } = splitWaveform(body.run?.stdout ?? "");
-        const stderr = body.run?.stderr ?? "";
-
-        setVcd(waveform);
-        if (text.trim()) setLines((prev) => [...prev, { kind: "stdout", text: text.trimEnd() }]);
-        if (stderr.trim()) setLines((prev) => [...prev, { kind: errKind, text: stderr.trimEnd() }]);
-
-        const limit = body.run?.message ?? body.compile?.message;
-        if (limit) setLines((prev) => [...prev, { kind: "note", text: limit }]);
-      } catch (e) {
-        setLines((prev) => [...prev, { kind: "stderr", text: String(e) }]);
-      } finally {
-        setBusy(false);
-      }
-    },
-    [files]
-  );
 
   function downloadVcd() {
     if (!vcd) return;
@@ -149,75 +163,92 @@ export default function LabPanel() {
     URL.revokeObjectURL(url);
   }
 
-  const hasContent = files.length > 0;
+  const loaded = files.length > 0;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#2b3138] bg-[#1b1f24] text-[#d5dae1] shadow-[0_-8px_24px_rgba(0,0,0,0.35)]">
-      {/* Collapsed bar. Always present, so the panel is reachable from any doc. */}
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#2b3138] bg-[#1b1f24] text-[#d5dae1] shadow-[0_-12px_32px_-12px_rgba(0,0,0,0.55)]">
       <div className="flex items-center gap-3 h-11 px-4">
-        <span className="font-mono text-sm text-[#00ADB5]">lab</span>
-        <span className="text-xs text-[#7d8792] truncate">
-          {load ? load.label : "Run an example from any doc to load it here"}
+        <span className="font-mono text-sm font-medium tracking-tight text-[#00ADB5]">lab</span>
+
+        <span className="min-w-0 truncate text-xs text-[#8b95a1]">
+          {load ? load.label : "Run any example and it opens here"}
         </span>
-        {dirty && <span className="text-[11px] text-[#d7a65b]">edited</span>}
-        {hasContent && (
-          <button
-            onClick={() => run(load?.command ?? "")}
-            disabled={busy || !load}
-            className="ml-auto text-xs px-3 py-1.5 rounded bg-[#00ADB5] text-[#14181d] font-medium hover:bg-[#00c3cc] disabled:opacity-40"
-          >
-            {busy ? "running…" : "▶ Run"}
-          </button>
+
+        {busy && (
+          <span className="flex items-center gap-1.5 text-[11px] text-[#00ADB5]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
+            running
+          </span>
         )}
-        <button
-          onClick={() => setOpen((v) => !v)}
-          className={`text-xs px-2 py-1 text-[#7d8792] hover:text-[#d5dae1] ${hasContent ? "" : "ml-auto"}`}
-          aria-expanded={open}
-        >
-          {open ? "▾ collapse" : "▴ expand"}
-        </button>
+        {!busy && dirty && <span className="text-[11px] text-[#d7a65b]">edited</span>}
+
+        <div className="ml-auto flex items-center gap-1">
+          {loaded && (
+            <button
+              onClick={() => load && run(load.command, files)}
+              disabled={busy}
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-[#d5dae1] transition-colors hover:bg-[#262c33] disabled:opacity-40"
+            >
+              Run again
+            </button>
+          )}
+          <button
+            onClick={() => setOpen((v) => !v)}
+            disabled={!loaded}
+            aria-expanded={open}
+            className="rounded-md px-2.5 py-1 text-xs text-[#8b95a1] transition-colors hover:bg-[#262c33] hover:text-[#d5dae1] disabled:opacity-40"
+          >
+            {open ? "Collapse" : "Expand"}
+          </button>
+        </div>
       </div>
 
-      {/* An incoming example must not silently overwrite work in progress. */}
+      {/* A different example would carry the reader's edits away with it. */}
       {pending && (
-        <div className="flex items-center gap-3 px-4 py-2 text-xs bg-[#2a2318] border-t border-[#4a3a1c]">
+        <div className="flex flex-wrap items-center gap-3 border-t border-[#4a3a1c] bg-[#251f14] px-4 py-2.5 text-xs">
           <span className="text-[#d7a65b]">
-            “{pending.label}” wants to replace your edits.
+            Loading “{pending.label}” replaces the edits you made here.
           </span>
-          <button
-            onClick={() => apply(pending)}
-            className="px-2 py-1 rounded bg-[#00ADB5] text-[#14181d] font-medium"
-          >
-            Replace
-          </button>
-          <button
-            onClick={() => setPending(null)}
-            className="px-2 py-1 rounded border border-[#4a3a1c] text-[#d5dae1]"
-          >
-            Keep mine
-          </button>
+          <div className="ml-auto flex gap-2">
+            <button
+              onClick={() => setPending(null)}
+              className="rounded-md border border-[#4a3a1c] px-2.5 py-1 font-medium text-[#d5dae1] transition-colors hover:bg-[#2f2718]"
+            >
+              Keep mine
+            </button>
+            <button
+              onClick={() => applyAndRun(pending)}
+              className="rounded-md bg-[#00ADB5] px-2.5 py-1 font-medium text-[#14181d] transition-colors hover:bg-[#28c8d0]"
+            >
+              Replace and run
+            </button>
+          </div>
         </div>
       )}
 
-      {open && hasContent && (
-        <div className="flex flex-col lg:flex-row h-[60vh] border-t border-[#2b3138]">
-          <div className="flex flex-col min-h-0 flex-1 lg:w-1/2 lg:border-r border-[#2b3138]">
-            <div className="flex items-center border-b border-[#2b3138] overflow-x-auto shrink-0">
+      {open && loaded && (
+        /* Stacked on a phone the editor, terminal and waveform share the height
+           three ways, so 58vh leaves the terminal a single visible line. */
+        <div className="flex h-[78vh] flex-col border-t border-[#2b3138] lg:h-[58vh] lg:flex-row">
+          <div className="flex min-h-0 flex-1 flex-col lg:w-1/2 lg:border-r lg:border-[#2b3138]">
+            <div className="flex shrink-0 items-center overflow-x-auto border-b border-[#2b3138]">
               {files.map((f, i) => (
                 <button
                   key={f.name}
                   onClick={() => setActive(i)}
-                  className={`h-8 px-3 text-xs font-mono whitespace-nowrap border-r border-[#2b3138] ${
-                    i === active ? "bg-[#1b1f24] text-[#00ADB5]" : "text-[#7d8792] hover:text-[#d5dae1]"
+                  className={`h-8 whitespace-nowrap border-r border-[#2b3138] px-3 font-mono text-xs transition-colors ${
+                    i === active
+                      ? "bg-[#1b1f24] text-[#00ADB5]"
+                      : "text-[#8b95a1] hover:text-[#d5dae1]"
                   }`}
                 >
                   {f.name}
                 </button>
               ))}
             </div>
-            <div className="flex-1 min-h-0 overflow-hidden">
+            <div className="min-h-0 flex-1 overflow-hidden">
               <CodeEditor
-                key={`${load?.label}:${activeFile?.name}`}
+                key={`${load?.id}:${activeFile?.name}`}
                 value={activeFile?.content ?? ""}
                 onChange={updateActive}
                 mode={modeForFile(activeFile?.name ?? "")}
@@ -228,31 +259,34 @@ export default function LabPanel() {
             </div>
           </div>
 
-          <div className="flex flex-col min-h-0 flex-1 lg:w-1/2 border-t lg:border-t-0 border-[#2b3138]">
-            <section className="flex flex-col min-h-0 flex-[3]">
-              <div className="h-8 flex items-center px-3 text-[11px] font-mono text-[#7d8792] border-b border-[#2b3138] shrink-0">
+          <div className="flex min-h-0 flex-1 flex-col border-t border-[#2b3138] lg:w-1/2 lg:border-t-0">
+            <section className="flex min-h-0 flex-[3] flex-col">
+              <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
                 terminal
               </div>
-              <div className="flex-1 min-h-0">
+              <div className="min-h-0 flex-1">
                 <Terminal
                   lines={lines}
                   busy={busy}
                   suggestion={load?.command ?? ""}
-                  onSubmit={run}
+                  onSubmit={(cmd) => run(cmd, files)}
                   onClear={() => setLines([])}
                 />
               </div>
             </section>
 
             {vcd && (
-              <section className="flex flex-col min-h-0 flex-[4] border-t border-[#2b3138]">
-                <div className="h-8 flex items-center px-3 text-[11px] font-mono text-[#7d8792] border-b border-[#2b3138] shrink-0">
+              <section className="flex min-h-0 flex-[4] flex-col border-t border-[#2b3138]">
+                <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
                   waveform
-                  <button onClick={downloadVcd} className="ml-auto hover:text-[#d5dae1]">
+                  <button
+                    onClick={downloadVcd}
+                    className="ml-auto transition-colors hover:text-[#d5dae1]"
+                  >
                     download .vcd
                   </button>
                 </div>
-                <div className="flex-1 min-h-0 bg-[#14181d]">
+                <div className="min-h-0 flex-1 bg-[#14181d]">
                   <WaveformView vcd={vcd} />
                 </div>
               </section>
