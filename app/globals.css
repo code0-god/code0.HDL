@@ -17,10 +17,121 @@
       "Helvetica Neue", Arial, sans-serif;
   }
 
-  code {
-    font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+  /* Kept in step with MONO in lib/syntax.ts, which the doc blocks and the
+     panel's editor both use. Inline code in prose is the third place the same
+     letterforms have to show up. */
+  code,
+  kbd,
+  samp {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo,
+      Consolas, monospace;
   }
 
+}
+
+@layer components {
+  /* The terminal is one object: parked in the corner, or grown from that corner
+     to the middle of the page. Starting the window small and offset toward
+     where the pill sits is what makes the second state read as the first one
+     opening rather than a rectangle appearing over the doc. */
+  @keyframes lab-grow {
+    from {
+      opacity: 0;
+      transform: translate(22vw, 30vh) scale(0.34);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Closing runs the same path backwards, so the window returns to the corner
+     it came from rather than blinking out from the middle of the page. */
+  @keyframes lab-shrink {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translate(22vw, 30vh) scale(0.34);
+    }
+  }
+
+  @keyframes lab-dim {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes lab-undim {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  .lab-window {
+    transform-origin: bottom right;
+    /* Exponential ease-out: nearly all the distance is covered early, so it
+       arrives rather than drifts. Leaving takes the mirrored ease-in and a
+       little less time — an exit that lingers reads as hesitation. */
+    animation: lab-grow 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .lab-window-closing {
+    animation-name: lab-shrink;
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+  }
+
+  .lab-backdrop {
+    animation: lab-dim 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .lab-backdrop-closing {
+    animation-name: lab-undim;
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+  }
+
+  /* A blinking block caret is most of what makes the parked pill read as a
+     terminal rather than a toast. */
+  @keyframes lab-caret {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .lab-caret {
+    animation: lab-caret 1.1s steps(1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Collapsed to a single frame rather than removed: the window unmounts on
+       its own animationend, and `animation: none` never fires one, which would
+       leave the terminal stuck open for anyone who asked for less motion. */
+    .lab-window,
+    .lab-window-closing,
+    .lab-backdrop,
+    .lab-backdrop-closing {
+      animation-duration: 1ms;
+    }
+
+    .lab-caret {
+      animation: none;
+    }
+  }
 }
 
 /* Typography wraps inline code in decorative backticks. These docs are dense

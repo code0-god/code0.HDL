@@ -1,7 +1,7 @@
 import { codeToHtml } from "shiki";
 import RunExample from "@/components/lab/RunExample";
 import type { LabLoad } from "@/components/lab/LabPanel";
-import { shikiTheme, SYNTAX } from "@/lib/syntax";
+import { shikiTheme, SYNTAX, MONO } from "@/lib/syntax";
 
 /**
  * Shiki has no Bluespec grammar. Verilog is the closest thing that exists and
@@ -60,7 +60,8 @@ export default async function CodeBlock({ children, example, ...rest }: Props) {
         </figcaption>
       )}
       <div
-        className="overflow-x-auto px-4 py-3 text-[13px] leading-relaxed [&_pre]:bg-transparent"
+        className="overflow-x-auto px-4 py-3 [&_pre]:bg-transparent"
+        style={{ fontFamily: MONO, fontSize: "13px", lineHeight: 1.5 }}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </figure>

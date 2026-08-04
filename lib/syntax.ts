@@ -6,6 +6,14 @@
  * change as the code moves from the page into the terminal, which reads as two
  * different programs. Both are built from the table below so they cannot drift.
  */
+/**
+ * One typeface too. Matching colours across two different mono stacks still
+ * reads as two different renderings of the same code — the letterforms carry
+ * more of that impression than the palette does.
+ */
+export const MONO =
+  'ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace';
+
 export const SYNTAX = {
   bg: "#1b1f24",
   fg: "#d5dae1",

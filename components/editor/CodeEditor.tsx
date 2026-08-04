@@ -6,7 +6,7 @@ import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { syntaxHighlighting, HighlightStyle, StreamLanguage } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
-import { SYNTAX } from "@/lib/syntax";
+import { SYNTAX, MONO } from "@/lib/syntax";
 import { cpp } from "@codemirror/lang-cpp";
 import { rust } from "@codemirror/lang-rust";
 import { verilog } from "@codemirror/legacy-modes/mode/verilog";
@@ -90,7 +90,7 @@ const CodeEditor = forwardRef<CodeEditorRef, Props>(
         {
           "&": { backgroundColor: c.bg, color: c.fg, height: "100%", minHeight },
           ".cm-scroller": {
-            fontFamily: "ui-monospace, 'Cascadia Code', monospace",
+            fontFamily: MONO,
             fontSize: "13px",
             lineHeight: "1.5",
           },
