@@ -1,0 +1,102 @@
+---
+title: "BSV — Modules and Interfaces"
+---
+
+# BSV — Modules and Interfaces
+
+An interface is a type. A module is a thing that provides one. Instantiating a
+module gives you a value of that interface type, and everything you can do with
+the instance is a method the interface declares. This is §5 of the *BSV Language
+Reference Guide*.
+
+## Interfaces
+
+```
+interface StackIfc#(type element_type);
+  method Action push(element_type x);
+  method Action pop;
+  method element_type top;
+  method Bool notEmpty;
+endinterface
+```
+
+Methods come in two kinds, and the return type is what tells them apart.
+
+| Return type | Kind | Effect |
+|---|---|---|
+| `Action` | Action method | Changes state. Callable only from a rule or another Action |
+| Anything else | Value method | Reads state. No side effect |
+
+`top` returns a value and changes nothing. `pop` returns `Action` and does. The
+distinction is not documentation — the compiler enforces where each can be
+called.
+
+## Modules
+
+```
+module mkStack(StackIfc#(element_type))
+  provisos (Bits#(element_type, element_width));
+```
+
+The module's argument position holds the interface it provides. A **proviso** is
+a constraint the compiler must be able to discharge for the body to be legal —
+here, that the element type can be represented as bits, with `element_width`
+naming how many. Without it the `Reg` inside would not typecheck, because a
+register can only hold something storable.
+
+Provisos are checked at every instantiation, not at the definition. `mkStack`
+compiles once and is legal for any element type that satisfies them.
+
+## Instantiation
+
+```
+StackIfc#(Bit#(8)) s <- mkStack;
+```
+
+`<-` is instantiation, not assignment. It runs the module's body, creating
+hardware, and binds the resulting interface. The element type is fixed here, at
+the point of use.
+
+## Implicit conditions
+
+A method may carry a condition:
+
+```
+method Action push(element_type x) if (depth < 4);
+```
+
+When it is false the method is **not ready**, and any rule that calls it cannot
+fire that cycle. The caller writes no check. A rule calling `push` on a full
+stack simply does not run, and the compiler arranges that.
+
+This is the thing worth taking from the chapter. Readiness composes: a rule
+calling three methods fires only when all three are ready, and nobody had to
+write the conjunction.
+
+## A stack
+
+<Example file="Stack.bsv" />
+
+<Example file="Top.bsv" />
+
+Running it prints:
+
+```
+pushed 10
+pushed 11
+pushed 12
+top = 12
+top = 11
+top = 10
+empty
+```
+
+**Note.** `pop` shifts the vector as well as decrementing the depth. Decrementing
+alone would leave `top` returning the same element every time — the stack would
+report a shrinking depth while handing back the same value. Worth noticing
+because the type system does not catch it: both versions typecheck.
+
+## Reference
+
+*BSV Language Reference Guide* §5 "Modules and interfaces, and their instances".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

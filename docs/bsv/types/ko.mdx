@@ -1,0 +1,105 @@
+---
+title: "BSV — 타입"
+---
+
+# BSV — 타입
+
+BSV는 정적 타입 언어이며, 값의 타입이 그 값이 차지하는 비트 수를 결정한다. 합성
+시점에 새로 정해지는 것은 없고 모두 컴파일 시점에 확정된다. *BSV Language
+Reference Guide* §4에 해당한다.
+
+레지스터에 담기거나 선을 통해 전달되는 타입은 비트로 변환 가능해야 한다. BSV는
+이를 가정하지 않고 근거를 요구하며, `deriving`이 그 근거를 제공한다.
+
+## 1. 타입 동의어
+
+```
+typedef Bit#(8) Byte;
+```
+
+새로운 타입을 만들지 않는다. `Byte`와 `Bit#(8)`은 이름이 둘인 같은 타입이며 오류
+메시지를 포함해 어디서든 교환된다.
+
+## 2. 열거
+
+```
+typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
+```
+
+세 레이블만을 값으로 갖는 새 타입을 만든다. `Stage`에 숫자를 대입하거나 정수와
+비교할 수 없다.
+
+인코딩은 컴파일러가 결정한다. 레이블 셋에는 2비트가 필요하며, 어느 레이블이 어느
+비트 패턴을 갖는지는 소스에 나타나지 않는다.
+
+## 3. 구조체
+
+```
+typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
+```
+
+이름 붙은 필드를 묶는다. 생성 시 필드 이름을 명시한다.
+
+```
+Request req = Request { addr: 8'h40, write: True };
+```
+
+구조체의 폭은 각 필드 폭의 합이다.
+
+## 4. 태그 유니온
+
+```
+typedef union tagged { Byte Immediate; Byte Register; } Operand deriving (…);
+```
+
+대안 중 정확히 하나를 담되 **어느 것인지를 함께 기억한다.** C의 union과 다른
+지점이다. 태그가 저장되므로 값 자체가 무엇인지를 설명한다.
+
+읽을 때는 태그로 분기한다.
+
+```
+case (op) matches
+  tagged Immediate .v : …   // .v 가 담긴 값에 결합된다
+  tagged Register  .r : …
+endcase
+```
+
+컴파일러가 분기의 완전성을 검사한다. 대안을 빠뜨리면 조용히 지나가지 않고 오류가
+발생한다.
+
+## 5. `deriving`이 제공하는 것
+
+| 타입클래스 | 제공 |
+|---|---|
+| `Bits` | 비트 패턴과의 변환. 하드웨어에 저장하려면 필요하다 |
+| `Eq` | `==`, `!=` |
+| `FShow` | `fshow(x)`. 인코딩 대신 레이블과 필드 이름을 출력한다 |
+
+`Bits`가 없어도 타입 자체는 유효하다. 다만 `Reg`에 담거나 인터페이스로 전달할 수
+없다. 컴파일 시점에만 존재하는 타입에는 필요하지 않다.
+
+## 6. 예제
+
+<Example file="Types.bsv" />
+
+실행 결과는 다음과 같다.
+
+```
+b        = 200
+stage    = Decode
+request  = Request { addr: 'h40, write: True }
+operand  = tagged Register 'h07
+register number 7
+bits in a Byte = 8
+```
+
+**참고.** 가운데 세 줄이 읽을 만한 형태로 나오는 것은 `fshow` 덕분이다.
+`deriving (FShow)`가 없으면 인코딩이 그대로 출력된다.
+
+**참고.** `valueOf(SizeOf#(Byte))`는 수치 타입을 값으로 끌어올린 것이다. BSV에서
+폭은 타입이며, 이것이 실행 시점에 폭을 읽는 방법이다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §4 "Types".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

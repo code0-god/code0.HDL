@@ -8,7 +8,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  LANGUAGES,
   allDocs,
   readDocExample,
   runDocExample,
@@ -38,12 +37,12 @@ for (const { language, topic } of allDocs()) {
   }
 }
 
-// The seed verifies execution success for all twelve and the waveform path for
-// the three that claim one. Values are deliberately not pinned: a VCD that
-// parses into signals is the contract, the numbers inside it are not.
-for (const language of LANGUAGES) {
-  test(`${language}/waveform emits a parseable VCD`, { timeout: 300_000 }, async () => {
-    const { body } = await runDocExample(readDocExample(language, "waveform"));
+// Which docs produce a waveform is declared in example.yaml, not guessed from
+// a topic name — the BSV chapters follow the reference guide's sections and are
+// not named after what they demonstrate.
+for (const { language, topic } of allDocs().filter((d) => readDocExample(d.language, d.topic).waveform)) {
+  test(`${language}/${topic} emits a parseable VCD`, { timeout: 300_000 }, async () => {
+    const { body } = await runDocExample(readDocExample(language, topic));
     const vcd = extractWaveform(body.run?.stdout);
 
     assert.ok(vcd, "no ---BEGIN VCD--- block on stdout");

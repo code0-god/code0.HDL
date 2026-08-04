@@ -1,0 +1,87 @@
+---
+title: "BSV — Packages"
+---
+
+# BSV — Packages
+
+A BSV file is a package, and a package is the unit of separate compilation and
+of name visibility. This is §3 of the *BSV Language Reference Guide*.
+
+## The outermost structure
+
+Every file has the same shape:
+
+```
+package Name;
+  … definitions …
+endpackage
+```
+
+**The package name must match the file name.** `Tally.bsv` holds `package Tally`
+and nothing else. `bsc` finds a package by looking for a file of that name, so
+the two cannot disagree.
+
+Definitions at package level — types, interfaces, modules, functions, constants
+— may appear in any order. A definition can refer to one that appears later in
+the file.
+
+## Importing
+
+```
+import Tally::*;
+```
+
+brings every exported name of `Tally` into scope. The `::*` is not optional;
+BSV has no form that imports a package without saying what to take from it.
+
+## Exporting
+
+Without an `export` clause a package exports everything defined in it. With one,
+it exports exactly what is listed:
+
+```
+export TallyIfc(..), mkTally;
+```
+
+The `(..)` after an interface name exports its methods along with the type.
+Exporting `TallyIfc` alone would give callers a type they could hold but not
+call — occasionally what you want, usually not.
+
+Anything omitted is private. In the example below `limit` is a package-level
+constant that callers cannot see or depend on.
+
+## Two files
+
+<Example file="Tally.bsv" />
+
+<Example file="Top.bsv" />
+
+`mkTally` is not marked `(* synthesize *)`, so it is inlined into whatever
+instantiates it. Only `mkTop` becomes a Verilog module of its own. That is the
+usual arrangement: mark the boundary you want to see in the generated Verilog,
+and let the compiler flatten the rest.
+
+Compiling the top file with `-u` makes `bsc` follow imports and rebuild what it
+needs, which is why the command names only `Top.bsv`.
+
+Running it prints:
+
+```
+value = 0
+value = 1
+value = 2
+value = 3
+value = 4
+stopped at 5
+```
+
+**Note.** `increment` carries an implicit condition — `if (count < limit)` on
+the method itself. When it is false the method is not ready, and the `drive`
+rule that calls it cannot fire. The rule was not written to check anything; the
+readiness travelled with the method. This is the mechanism §5 builds on.
+
+## Reference
+
+*BSV Language Reference Guide* §3 "Packages and the outermost structure of a BSV
+design". [B-Lang-org/bsc](https://github.com/B-Lang-org/bsc),
+`doc/BSV_ref_guide`.

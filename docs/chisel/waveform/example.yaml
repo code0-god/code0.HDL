@@ -1,3 +1,4 @@
+waveform: true
 runtime: chisel
 command: "bash build.sh"
 files:

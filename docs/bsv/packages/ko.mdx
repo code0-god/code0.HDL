@@ -1,0 +1,84 @@
+---
+title: "BSV — 패키지"
+---
+
+# BSV — 패키지
+
+BSV 파일 하나가 패키지 하나다. 패키지는 분리 컴파일의 단위이자 이름 가시성의
+단위다. *BSV Language Reference Guide* §3에 해당한다.
+
+## 1. 최외곽 구조
+
+모든 파일은 같은 형태를 갖는다.
+
+```
+package 이름;
+  … 정의 …
+endpackage
+```
+
+**패키지 이름은 파일 이름과 일치해야 한다.** `Tally.bsv`에는 `package Tally`만
+올 수 있다. `bsc`는 그 이름의 파일을 찾아 패키지를 해석하므로 둘이 어긋날 수 없다.
+
+패키지 수준의 정의 — 타입, 인터페이스, 모듈, 함수, 상수 — 는 순서에 제약이 없다.
+뒤에 나오는 정의를 앞에서 참조해도 된다.
+
+## 2. import
+
+```
+import Tally::*;
+```
+
+`Tally`가 내보낸 모든 이름을 현재 범위로 들여온다. `::*`는 생략할 수 없다. BSV에는
+가져올 대상을 명시하지 않는 import 형태가 없다.
+
+## 3. export
+
+`export` 절이 없으면 패키지에 정의된 모든 것이 내보내진다. 있으면 나열된 것만
+내보내진다.
+
+```
+export TallyIfc(..), mkTally;
+```
+
+인터페이스 이름 뒤의 `(..)`는 타입과 함께 그 메서드까지 내보낸다. `TallyIfc`만
+내보내면 호출자는 타입을 보유할 수는 있으나 메서드를 호출할 수 없다. 의도한
+경우도 있으나 대개는 아니다.
+
+나열되지 않은 것은 비공개다. 아래 예제의 `limit`은 패키지 수준 상수이며 호출자가
+볼 수도 의존할 수도 없다.
+
+## 4. 예제
+
+<Example file="Tally.bsv" />
+
+<Example file="Top.bsv" />
+
+`mkTally`에는 `(* synthesize *)`가 없다. 따라서 인스턴스화하는 쪽에 인라인되며,
+독립된 Verilog 모듈이 되는 것은 `mkTop`뿐이다. 생성된 Verilog에서 보고 싶은
+경계에만 표시하고 나머지는 컴파일러가 평탄화하도록 두는 것이 일반적인 구성이다.
+
+최상위 파일을 `-u`로 컴파일하면 `bsc`가 import를 따라가며 필요한 것을 다시
+빌드한다. 명령에 `Top.bsv`만 적히는 이유다.
+
+실행 결과는 다음과 같다.
+
+```
+value = 0
+value = 1
+value = 2
+value = 3
+value = 4
+stopped at 5
+```
+
+**참고.** `increment` 메서드에는 암묵 조건 `if (count < limit)`이 붙어 있다. 조건이
+거짓이면 메서드는 준비되지 않은 상태가 되고, 그 메서드를 호출하는 `drive` 규칙은
+실행될 수 없다. 규칙 쪽에는 아무 검사도 쓰지 않았다. 준비 여부가 메서드를 따라
+전달된 것이다. §5가 이 기제 위에 세워진다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §3 "Packages and the outermost structure of a BSV
+design". [B-Lang-org/bsc](https://github.com/B-Lang-org/bsc),
+`doc/BSV_ref_guide`.

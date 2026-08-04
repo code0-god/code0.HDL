@@ -1,0 +1,66 @@
+---
+title: "BSV — Introduction"
+---
+
+# BSV — Introduction
+
+Bluespec SystemVerilog is a hardware description language that compiles to
+Verilog. What it changes is not the target but the unit you write in.
+
+In Verilog you describe what happens on a clock edge, and the ordering between
+concurrent blocks is yours to get right. In BSV you write **rules**: a condition
+and a body. When the condition holds the body may fire, atomically. You do not
+say when, and you do not say in what order relative to other rules — the
+compiler builds a schedule that preserves the atomicity you were promised.
+
+That is the whole trade. You give up direct control of the schedule and get back
+a design where "these two things never happen half-done" is a property the
+compiler enforces rather than one you maintain by hand.
+
+## A first design
+
+<Example file="Intro.bsv" />
+
+Two rules, both able to fire on any cycle their condition allows. Nothing
+sequences them. `step` runs while `count` is below 5; `finish` becomes ready
+only once `count` reaches 5, which happens exactly once.
+
+Running it prints:
+
+```
+count = 0
+count = 1
+count = 2
+count = 3
+count = 4
+done at count = 5
+```
+
+The count printed is the value *before* the update. `count <= count + 1` is a
+register assignment: it takes effect at the end of the cycle, so within a rule
+body `count` still reads as it was on entry. This is the same non-blocking
+assignment Verilog spells the same way.
+
+## What the type system is for
+
+`Reg#(Bit#(4))` is a type, and BSV checks it. Widths are part of the type, so a
+4-bit register cannot silently accept a 5-bit value; the compiler objects rather
+than truncating. The `#(...)` is parameterisation — `Reg` is an interface
+parameterised by what it holds.
+
+This is the second thing BSV is doing: static checking of things Verilog leaves
+to simulation or to synthesis warnings.
+
+## Where the rest of this goes
+
+The chapters that follow track the *BSV Language Reference Guide*:
+
+1. **Lexical elements** — what the compiler sees when it reads a file
+2. **Packages** — how a design is split across files
+3. **Types** — enums, structs, tagged unions, and what `deriving` supplies
+4. **Modules and interfaces** — how a design is built from parts
+
+## Reference
+
+*BSV Language Reference Guide* §1 "Introduction".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

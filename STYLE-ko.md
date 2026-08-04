@@ -75,6 +75,17 @@
 | interface | 인터페이스 |
 | module | 모듈 |
 | rule | 규칙(rule) — 이후 `rule`로 표기 |
+| type synonym | 타입 동의어 |
+| enum | 열거 |
+| struct | 구조체 |
+| tagged union | 태그 유니온 |
+| deriving | `deriving` — 번역하지 않는다 |
+| Action method / value method | 액션 메서드 / 값 메서드 |
+| implicit condition | 암묵 조건 |
+| proviso | 프로비소(proviso) |
+| instantiation | 인스턴스화 |
+| separate compilation | 분리 컴파일 |
+| export / import | 내보내기 / 들여오기 — 절 이름은 `export`, `import` 그대로 |
 
 새 용어를 정할 때 이 표에 추가한다.
 

@@ -80,9 +80,12 @@ export function readDocExample(language, topic) {
   const command = /^command:\s*"(.*)"$/m.exec(meta)?.[1];
   const files = [...meta.matchAll(/^  - (.+)$/gm)].map((m) => m[1].trim());
 
+  const waveform = /^waveform:\s*true\s*$/m.test(meta);
+
   return {
     runtime,
     command,
+    waveform,
     files: files.map((name) => ({
       name,
       content: readFileSync(join(dir, "example", name), "utf-8"),

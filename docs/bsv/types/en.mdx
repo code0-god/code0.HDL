@@ -1,0 +1,105 @@
+---
+title: "BSV — Types"
+---
+
+# BSV — Types
+
+BSV is statically typed, and the type of a value determines how many bits it
+occupies. Nothing is inferred at synthesis time that was not already settled at
+compile time. This is §4 of the *BSV Language Reference Guide*.
+
+Every type that can be held in a register or sent through a wire has to be
+convertible to bits. BSV does not assume this — it asks for evidence, and
+`deriving` is how a declaration supplies it.
+
+## Type synonyms
+
+```
+typedef Bit#(8) Byte;
+```
+
+introduces no new type. `Byte` and `Bit#(8)` are the same type under two names,
+interchangeable everywhere, including in error messages.
+
+## Enums
+
+```
+typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
+```
+
+introduces a genuinely new type whose values are exactly the three labels. You
+cannot assign a number to a `Stage` or compare one to an integer.
+
+The encoding is the compiler's business. Three labels need two bits, and which
+label gets which pattern is not something the source says.
+
+## Structs
+
+```
+typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
+```
+
+groups named fields. Construction names them:
+
+```
+Request req = Request { addr: 8'h40, write: True };
+```
+
+The width of the struct is the sum of its fields' widths.
+
+## Tagged unions
+
+```
+typedef union tagged { Byte Immediate; Byte Register; } Operand deriving (…);
+```
+
+holds exactly one of its alternatives **and remembers which**. That is the
+difference from a C union: the tag is stored, so the value is self-describing.
+
+You read one by matching on the tag:
+
+```
+case (op) matches
+  tagged Immediate .v : …   // .v binds the payload
+  tagged Register  .r : …
+endcase
+```
+
+The compiler checks the match is exhaustive. Forgetting an alternative is an
+error, not a silent fall-through.
+
+## What `deriving` supplies
+
+| Typeclass | Gives you |
+|---|---|
+| `Bits` | Conversion to and from a bit pattern — required to store the value in hardware |
+| `Eq` | `==` and `!=` |
+| `FShow` | `fshow(x)`, which prints the label or field names rather than the encoding |
+
+Without `Bits` a type is still legal; it just cannot be put in a `Reg` or sent
+through an interface. Types that only exist at compile time do not need it.
+
+## All of it at once
+
+<Example file="Types.bsv" />
+
+Running it prints:
+
+```
+b        = 200
+stage    = Decode
+request  = Request { addr: 'h40, write: True }
+operand  = tagged Register 'h07
+register number 7
+bits in a Byte = 8
+```
+
+**Note.** `fshow` is what makes the middle three lines readable — without
+`deriving (FShow)` you would be printing the encoding. And `valueOf(SizeOf#(Byte))`
+is a numeric type being lifted into a value: widths are types in BSV, and this is
+how you read one at runtime.
+
+## Reference
+
+*BSV Language Reference Guide* §4 "Types".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

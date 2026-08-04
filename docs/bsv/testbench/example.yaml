@@ -1,6 +1,0 @@
-order: 8
-runtime: bsv
-command: "bsc -verilog -u -g mkTb Tb.bsv && bsc -verilog -e mkTb -vsim iverilog -o sim.out && vvp sim.out"
-files:
-  - CounterUnit.bsv
-  - Tb.bsv
