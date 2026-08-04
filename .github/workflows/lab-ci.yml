@@ -1,0 +1,74 @@
+name: lab
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    # Piston downloads language packages and the bsc/firtool tarballs, and a
+    # Chisel example spends several seconds in the JVM. The default 360 is not
+    # enough for a cold cache.
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # sbt resolves the Chisel classpath that gets baked into the package; the
+      # sandbox has no network, so nothing can be fetched at run time.
+      - name: Install sbt
+        run: |
+          curl -fsSL https://github.com/sbt/sbt/releases/download/v1.10.7/sbt-1.10.7.tgz \
+            | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/sbt/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Piston runtimes and staged jars
+        uses: actions/cache@v4
+        with:
+          path: |
+            infra/piston/data
+            infra/piston/.cache
+          key: piston-${{ hashFiles('infra/piston/**/*.sh', 'infra/piston/docker-compose.yml', 'infra/piston/packages/**') }}
+
+      # The same entry point a clone uses: backend, install, build, serve.
+      # Exercising it here is what keeps the self-hosting path honest.
+      - name: Bootstrap
+        run: ./bootstrap.sh
+
+      # Named individually rather than globbed so a suite silently disappearing
+      # shows up as a missing step, not a smaller pass count.
+      - name: Doc examples execute against Piston
+        run: node --test tests/lab-doc-examples.test.mjs
+
+      - name: Doc inventory
+        run: node --test tests/lab-doc-inventory.test.mjs
+
+      - name: No database dependency
+        run: node --test tests/lab-no-database.test.mjs
+
+      - name: Execute API contract
+        run: node --test tests/lab-execute-api.test.mjs
+
+      - name: Docs serving
+        run: node --test tests/lab-docs-serving.test.mjs
+
+      - name: Next app shape
+        run: node --test tests/lab-next-app.test.mjs
+
+      - name: Dump logs on failure
+        if: failure()
+        run: |
+          echo "--- site ---"; tail -50 .bootstrap-site.log || true
+          echo "--- piston ---"; docker logs --tail 80 piston_api || true
