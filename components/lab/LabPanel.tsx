@@ -165,47 +165,85 @@ export default function LabPanel() {
 
   const loaded = files.length > 0;
 
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#2b3138] bg-[#1b1f24] text-[#d5dae1] shadow-[0_-12px_32px_-12px_rgba(0,0,0,0.55)]">
-      <div className="flex items-center gap-3 h-11 px-4">
+
+  // Collapsed, this is a small thing parked in the corner of the page; opened,
+  // it grows from that same corner into a window over the doc rather than
+  // docking to an edge. Both states are the one floating object.
+  if (!open) {
+    return (
+      <button
+        onClick={() => loaded && setOpen(true)}
+        disabled={!loaded}
+        aria-expanded={false}
+        className="group fixed bottom-5 right-5 z-50 flex max-w-[min(22rem,calc(100vw-2.5rem))] items-center gap-2.5 rounded-xl border border-[#2b3138] bg-[#1b1f24]/95 py-2.5 pl-3.5 pr-3 text-left shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)] backdrop-blur-sm transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[#3a434e] disabled:cursor-default disabled:opacity-90 disabled:hover:translate-y-0"
+      >
         <span className="font-mono text-sm font-medium tracking-tight text-[#00ADB5]">lab</span>
 
-        <span className="min-w-0 truncate text-xs text-[#8b95a1]">
-          {load ? load.label : "Run any example and it opens here"}
-        </span>
-
-        {busy && (
+        {busy ? (
           <span className="flex items-center gap-1.5 text-[11px] text-[#00ADB5]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
             running
           </span>
+        ) : (
+          <span className="min-w-0 truncate text-xs text-[#8b95a1]">
+            {load ? load.label : "Run any example to open"}
+          </span>
         )}
-        {!busy && dirty && <span className="text-[11px] text-[#d7a65b]">edited</span>}
 
-        <div className="ml-auto flex items-center gap-1">
-          {loaded && (
-            <button
-              onClick={() => load && run(load.command, files)}
-              disabled={busy}
-              className="rounded-md px-2.5 py-1 text-xs font-medium text-[#d5dae1] transition-colors hover:bg-[#262c33] disabled:opacity-40"
-            >
-              Run again
-            </button>
-          )}
+        {!busy && dirty && <span className="shrink-0 text-[11px] text-[#d7a65b]">edited</span>}
+
+        {loaded && (
+          <span className="shrink-0 text-[#5a636e] transition-colors group-hover:text-[#d5dae1]" aria-hidden>
+            <svg viewBox="0 0 12 12" className="h-3 w-3 fill-none stroke-current stroke-[1.5]">
+              <path d="M7.5 4.5 4 8M4.5 1.5h6v6" strokeLinecap="round" />
+            </svg>
+          </span>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-label="lab terminal"
+      className="fixed bottom-5 right-5 z-50 flex h-[min(38rem,calc(100vh-2.5rem))] w-[min(72rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-[#2b3138] bg-[#1b1f24] text-[#d5dae1] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.75)]"
+    >
+      <div className="flex h-11 shrink-0 items-center gap-3 border-b border-[#2b3138] px-4">
+        <span className="font-mono text-sm font-medium tracking-tight text-[#00ADB5]">lab</span>
+        <span className="min-w-0 truncate text-xs text-[#8b95a1]">{load?.label}</span>
+
+        {busy && (
+          <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-[#00ADB5]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
+            running
+          </span>
+        )}
+        {!busy && dirty && <span className="shrink-0 text-[11px] text-[#d7a65b]">edited</span>}
+
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <button
-            onClick={() => setOpen((v) => !v)}
-            disabled={!loaded}
-            aria-expanded={open}
-            className="rounded-md px-2.5 py-1 text-xs text-[#8b95a1] transition-colors hover:bg-[#262c33] hover:text-[#d5dae1] disabled:opacity-40"
+            onClick={() => load && run(load.command, files)}
+            disabled={busy}
+            className="rounded-md px-2.5 py-1 text-xs font-medium text-[#d5dae1] transition-colors hover:bg-[#262c33] disabled:opacity-40"
           >
-            {open ? "Collapse" : "Expand"}
+            Run again
+          </button>
+          <button
+            onClick={() => setOpen(false)}
+            aria-label="Minimise the terminal"
+            className="rounded-md px-2 py-1 text-xs text-[#8b95a1] transition-colors hover:bg-[#262c33] hover:text-[#d5dae1]"
+          >
+            <svg viewBox="0 0 12 12" className="h-3 w-3 fill-none stroke-current stroke-[1.5]" aria-hidden>
+              <path d="M4.5 7.5 8 4M7.5 10.5h-6v-6" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
       </div>
 
       {/* A different example would carry the reader's edits away with it. */}
       {pending && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-[#4a3a1c] bg-[#251f14] px-4 py-2.5 text-xs">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[#4a3a1c] bg-[#251f14] px-4 py-2.5 text-xs">
           <span className="text-[#d7a65b]">
             Loading “{pending.label}” replaces the edits you made here.
           </span>
@@ -226,74 +264,65 @@ export default function LabPanel() {
         </div>
       )}
 
-      {open && loaded && (
-        /* Stacked on a phone the editor, terminal and waveform share the height
-           three ways, so 58vh leaves the terminal a single visible line. */
-        <div className="flex h-[78vh] flex-col border-t border-[#2b3138] lg:h-[58vh] lg:flex-row">
-          <div className="flex min-h-0 flex-1 flex-col lg:w-1/2 lg:border-r lg:border-[#2b3138]">
-            <div className="flex shrink-0 items-center overflow-x-auto border-b border-[#2b3138]">
-              {files.map((f, i) => (
-                <button
-                  key={f.name}
-                  onClick={() => setActive(i)}
-                  className={`h-8 whitespace-nowrap border-r border-[#2b3138] px-3 font-mono text-xs transition-colors ${
-                    i === active
-                      ? "bg-[#1b1f24] text-[#00ADB5]"
-                      : "text-[#8b95a1] hover:text-[#d5dae1]"
-                  }`}
-                >
-                  {f.name}
-                </button>
-              ))}
-            </div>
-            <div className="min-h-0 flex-1 overflow-hidden">
-              <CodeEditor
-                key={`${load?.id}:${activeFile?.name}`}
-                value={activeFile?.content ?? ""}
-                onChange={updateActive}
-                mode={modeForFile(activeFile?.name ?? "")}
-                dark
-                minHeight="100%"
-                className="h-full"
-              />
-            </div>
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col lg:w-1/2 lg:border-r lg:border-[#2b3138]">
+          <div className="flex shrink-0 items-center overflow-x-auto border-b border-[#2b3138]">
+            {files.map((f, i) => (
+              <button
+                key={f.name}
+                onClick={() => setActive(i)}
+                className={`h-8 whitespace-nowrap border-r border-[#2b3138] px-3 font-mono text-xs transition-colors ${
+                  i === active ? "bg-[#1b1f24] text-[#00ADB5]" : "text-[#8b95a1] hover:text-[#d5dae1]"
+                }`}
+              >
+                {f.name}
+              </button>
+            ))}
           </div>
-
-          <div className="flex min-h-0 flex-1 flex-col border-t border-[#2b3138] lg:w-1/2 lg:border-t-0">
-            <section className="flex min-h-0 flex-[3] flex-col">
-              <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
-                terminal
-              </div>
-              <div className="min-h-0 flex-1">
-                <Terminal
-                  lines={lines}
-                  busy={busy}
-                  suggestion={load?.command ?? ""}
-                  onSubmit={(cmd) => run(cmd, files)}
-                  onClear={() => setLines([])}
-                />
-              </div>
-            </section>
-
-            {vcd && (
-              <section className="flex min-h-0 flex-[4] flex-col border-t border-[#2b3138]">
-                <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
-                  waveform
-                  <button
-                    onClick={downloadVcd}
-                    className="ml-auto transition-colors hover:text-[#d5dae1]"
-                  >
-                    download .vcd
-                  </button>
-                </div>
-                <div className="min-h-0 flex-1 bg-[#14181d]">
-                  <WaveformView vcd={vcd} />
-                </div>
-              </section>
-            )}
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <CodeEditor
+              key={`${load?.id}:${activeFile?.name}`}
+              value={activeFile?.content ?? ""}
+              onChange={updateActive}
+              mode={modeForFile(activeFile?.name ?? "")}
+              dark
+              minHeight="100%"
+              className="h-full"
+            />
           </div>
         </div>
-      )}
+
+        <div className="flex min-h-0 flex-1 flex-col border-t border-[#2b3138] lg:w-1/2 lg:border-t-0">
+          <section className="flex min-h-0 flex-[3] flex-col">
+            <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
+              terminal
+            </div>
+            <div className="min-h-0 flex-1">
+              <Terminal
+                lines={lines}
+                busy={busy}
+                suggestion={load?.command ?? ""}
+                onSubmit={(cmd) => run(cmd, files)}
+                onClear={() => setLines([])}
+              />
+            </div>
+          </section>
+
+          {vcd && (
+            <section className="flex min-h-0 flex-[4] flex-col border-t border-[#2b3138]">
+              <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
+                waveform
+                <button onClick={downloadVcd} className="ml-auto transition-colors hover:text-[#d5dae1]">
+                  download .vcd
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 bg-[#14181d]">
+                <WaveformView vcd={vcd} />
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

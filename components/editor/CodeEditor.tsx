@@ -4,12 +4,32 @@ import { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
 import { EditorState, Transaction } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { syntaxHighlighting, defaultHighlightStyle, StreamLanguage } from "@codemirror/language";
+import { syntaxHighlighting, HighlightStyle, StreamLanguage } from "@codemirror/language";
+import { tags as t } from "@lezer/highlight";
+import { SYNTAX } from "@/lib/syntax";
 import { cpp } from "@codemirror/lang-cpp";
 import { rust } from "@codemirror/lang-rust";
 import { verilog } from "@codemirror/legacy-modes/mode/verilog";
 import { scala } from "@codemirror/legacy-modes/mode/clike";
 import { shell } from "@codemirror/legacy-modes/mode/shell";
+
+/**
+ * The editor half of lib/syntax. CodeMirror's defaultHighlightStyle is tuned for
+ * a light background and washes out on this one, and it would not have matched
+ * the docs in any case.
+ */
+const code0Highlight = HighlightStyle.define([
+  { tag: [t.comment, t.lineComment, t.blockComment], color: SYNTAX.comment, fontStyle: "italic" },
+  { tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.definitionKeyword, t.modifier], color: SYNTAX.keyword },
+  { tag: [t.string, t.special(t.string)], color: SYNTAX.string },
+  { tag: [t.number, t.bool, t.literal], color: SYNTAX.number },
+  { tag: [t.typeName, t.className, t.namespace], color: SYNTAX.type },
+  { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: SYNTAX.func },
+  { tag: [t.variableName, t.propertyName, t.attributeName], color: SYNTAX.variable },
+  { tag: [t.operator, t.punctuation, t.separator, t.bracket], color: SYNTAX.operator },
+  { tag: [t.meta, t.processingInstruction, t.annotation], color: SYNTAX.meta },
+  { tag: [t.invalid], color: SYNTAX.invalid },
+]);
 
 /** Modes are keyed by the strings modeForFile() in lib/lab/presets returns. */
 function languageExtension(mode?: string) {
@@ -60,7 +80,7 @@ const CodeEditor = forwardRef<CodeEditorRef, Props>(
         selection: "#b3d4fd",
       };
       const darkPalette = {
-        bg: "#1b1f24", fg: "#d5dae1", gutterBg: "#1b1f24", gutterFg: "#5a636e",
+        bg: SYNTAX.bg, fg: SYNTAX.fg, gutterBg: SYNTAX.bg, gutterFg: "#5a636e",
         gutterBorder: "#2b3138", activeLine: "#22272e", activeGutter: "#22272e",
         selection: "#2d4f67",
       };
@@ -96,7 +116,7 @@ const CodeEditor = forwardRef<CodeEditorRef, Props>(
         keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
         lineNumbers(),
         theme,
-        syntaxHighlighting(defaultHighlightStyle),
+        syntaxHighlighting(code0Highlight),
         EditorView.lineWrapping,
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {

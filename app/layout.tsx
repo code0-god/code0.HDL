@@ -22,8 +22,7 @@ export default function RootLayout({
               <p className="text-sm text-slate-600 dark:text-slate-400">HDL Syntax Documentation & Live Execution</p>
             </div>
           </header>
-          {/* pb-11 keeps the collapsed lab bar from covering the last line of a doc. */}
-          <main className="flex-1 overflow-auto pb-11">
+          <main className="flex-1 overflow-auto">
             {children}
           </main>
         </div>

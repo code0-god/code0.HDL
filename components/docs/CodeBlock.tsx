@@ -1,6 +1,7 @@
 import { codeToHtml } from "shiki";
 import RunExample from "@/components/lab/RunExample";
 import type { LabLoad } from "@/components/lab/LabPanel";
+import { shikiTheme, SYNTAX } from "@/lib/syntax";
 
 /**
  * Shiki has no Bluespec grammar. Verilog is the closest thing that exists and
@@ -14,9 +15,6 @@ const GRAMMAR: Record<string, string> = {
   sh: "bash",
   bash: "bash",
 };
-
-/** The docs page is light; code carries the dark of the terminal it runs in. */
-const SURFACE = "#1b1f24";
 
 interface Props {
   children?: React.ReactNode;
@@ -38,18 +36,19 @@ export default async function CodeBlock({ children, example, ...rest }: Props) {
   const lang = rest["data-lang"] ?? "text";
   const code = textOf(children).replace(/\n$/, "");
 
-  const html = await codeToHtml(code, {
-    lang: GRAMMAR[lang] ?? "text",
-    theme: "github-dark-default",
-    colorReplacements: { "#0d1117": SURFACE },
-  });
+  // Same theme the panel's editor is built from, so the code a reader is looking
+  // at does not change colour when it lands in the terminal.
+  const html = await codeToHtml(code, { lang: GRAMMAR[lang] ?? "text", theme: shikiTheme });
 
   // A block with no filename is prose — a command being described, an expected
   // output. It is shown, not offered as something to run.
   const runnable = Boolean(file && example);
 
   return (
-    <figure className="not-prose my-6 overflow-hidden rounded-lg border border-slate-800/60 bg-[#1b1f24]">
+    <figure
+      className="not-prose my-6 overflow-hidden rounded-lg border border-slate-800/60"
+      style={{ background: SYNTAX.bg }}
+    >
       {(file || runnable) && (
         <figcaption className="flex items-center gap-3 border-b border-slate-800/60 px-4 py-2">
           <span className="font-mono text-xs text-slate-400">{file}</span>
