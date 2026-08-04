@@ -1,0 +1,98 @@
+---
+title: "BSV — Lexical Elements"
+---
+
+# BSV — Lexical Elements
+
+Before any of the interesting parts of BSV — rules, interfaces, the type system
+— there is the question of what the compiler sees when it reads a file. This is
+§2 of the *BSV Language Reference Guide*, and it is worth reading early because
+one of its rules is not a convention you can ignore: **capitalisation carries
+meaning in BSV.**
+
+Whitespace is not significant. Indentation is for you, not for `bsc`.
+
+## Comments
+
+Two forms, both borrowed from C:
+
+- `//` runs to the end of the line.
+- `/* … */` spans lines and **does not nest**. A `/*` inside a block comment is
+  just characters; the first `*/` ends the comment.
+
+That second point is worth knowing before you try to comment out a region that
+already contains a block comment.
+
+## Identifiers and the case rule
+
+BSV decides what kind of thing an identifier names by its first letter.
+
+| Starts with | Names |
+|---|---|
+| Uppercase | Types, interfaces, packages, enum labels, typeclasses |
+| Lowercase | Variables, functions, modules, rules, methods |
+
+So `State` is a type and `current` is a variable, and the compiler will not let
+you swap them. This is why module names conventionally begin with `mk` — a
+module is a lowercase thing that *makes* an uppercase interface. `mkTop` returns
+`Empty`; the case tells you which is which before you read either definition.
+
+## Integer literals
+
+A **sized** literal states its width and base:
+
+```
+width ' base value
+```
+
+where the base is `d` decimal, `b` binary, `h` hexadecimal, or `o` octal.
+Underscores may appear anywhere in the digits and are ignored, which is how
+`8'b1010_1010` stays readable.
+
+An **unsized** literal is just the number. It takes its width from wherever it
+is used, so the same `7` fits a `Bit#(8)` or a `Bit#(32)` depending on what it
+is assigned to.
+
+`'0` and `'1` are fill literals: every bit of whatever width is required,
+cleared or set. They save you from writing the width twice.
+
+## String literals
+
+Double quotes, with the escapes you would expect — `\n`, `\t`, `\\`, `\"`.
+Strings appear mostly in `$display` and friends, which are system tasks
+inherited from Verilog and are spelled with a leading `$`.
+
+## Attributes
+
+`(* … *)` attaches a directive to the declaration that follows it.
+`(* synthesize *)` is the one you meet first: it tells `bsc` to emit this module
+as a separate Verilog module rather than inlining it into its caller. Attributes
+are not comments — the compiler reads them.
+
+## All of it at once
+
+<Example file="Lexical.bsv" />
+
+Running it prints:
+
+```
+byteValue   = 42
+mask        = 10101010
+address     = beef
+octal       = 42
+fromUnsized = 7
+allZeros    = 000
+allOnes     = fff
+current     = Busy
+a string with a tab	and a newline follows
+```
+
+Two things to notice. `octal` prints as 42 in decimal because `6'o52` is 42 —
+the base is how you wrote it, not how it is stored. And `fshow(current)` prints
+the enum label `Busy` rather than its encoding, which is what `deriving (FShow)`
+bought.
+
+## Reference
+
+*BSV Language Reference Guide*, §2 "Lexical elements" —
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

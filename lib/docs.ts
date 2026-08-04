@@ -25,10 +25,21 @@ const DOCS_DIR = join(process.cwd(), "docs");
 export function topicsFor(language: string): string[] {
   const dir = join(DOCS_DIR, language);
   if (!existsSync(dir)) return [];
+
+  // A reference has an order, and it is not alphabetical. `order` in a topic's
+  // example.yaml places it; topics without one sort by name after the placed
+  // ones, which keeps a half-ordered language readable while it is being
+  // reorganised.
   return readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
-    .map((e) => e.name)
-    .sort();
+    .map((e) => {
+      const meta = parse(readFileSync(join(dir, e.name, "example.yaml"), "utf-8")) as {
+        order?: number;
+      };
+      return { name: e.name, order: meta.order ?? Number.MAX_SAFE_INTEGER };
+    })
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
+    .map((t) => t.name);
 }
 
 export function allDocs(): { language: Language; topic: string }[] {
