@@ -5,12 +5,38 @@ title: "BSV — Types"
 # BSV — Types
 
 BSV is statically typed, and the type of a value determines how many bits it
-occupies. Nothing is inferred at synthesis time that was not already settled at
+occupies. Nothing is settled at synthesis time that was not already settled at
 compile time. This is §4 of the *BSV Language Reference Guide*.
 
-Every type that can be held in a register or sent through a wire has to be
-convertible to bits. BSV does not assume this — it asks for evidence, and
-`deriving` is how a declaration supplies it.
+## Types and bits
+
+A value held in a register or sent down a wire is bits. So a type used in those
+places needs a defined way of converting **to and from** a bit pattern.
+
+BSV does not generate that conversion automatically, and the reason is worth
+knowing: sometimes the encoding is not yours to choose. A protocol fixes a bit
+layout, or a field order has to match hardware on the other side of a boundary,
+and whatever the compiler would have picked is no use.
+
+So there are two routes:
+
+| Route | When |
+|---|---|
+| `deriving (Bits)` | The default packing is fine. The compiler writes it |
+| A hand-written `instance Bits#(T, n)` | The layout is specified elsewhere |
+
+Everything in this chapter takes the first. A `deriving` clause after a
+`typedef` is a request: **write me the standard implementation for this type.**
+
+| Typeclass | What it writes |
+|---|---|
+| `Bits` | Conversion to and from a bit pattern — needed to store the value in hardware |
+| `Eq` | `==` and `!=` |
+| `FShow` | `fshow(x)`, which prints labels and field names rather than the encoding |
+
+**Note.** A type without `Bits` is still a legal type. It just cannot go in a
+`Reg` or through an interface. Types that exist only at compile time never need
+it.
 
 ## Type synonyms
 
@@ -18,8 +44,9 @@ convertible to bits. BSV does not assume this — it asks for evidence, and
 typedef Bit#(8) Byte;
 ```
 
-introduces no new type. `Byte` and `Bit#(8)` are the same type under two names,
-interchangeable everywhere, including in error messages.
+introduces no new type. `Byte` and `Bit#(8)` are one type under two names,
+interchangeable everywhere including in error messages. That is also why there
+is no `deriving` here — it already has whatever `Bit#(8)` has.
 
 ## Enums
 
@@ -28,10 +55,10 @@ typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
 ```
 
 introduces a genuinely new type whose values are exactly the three labels. You
-cannot assign a number to a `Stage` or compare one to an integer.
+cannot assign a number to a `Stage` or compare one against an integer.
 
-The encoding is the compiler's business. Three labels need two bits, and which
-label gets which pattern is not something the source says.
+Which label gets which bit pattern is the compiler's business and appears
+nowhere in the source. Only the width is pinned: three labels need two bits.
 
 ## Structs
 
@@ -39,13 +66,14 @@ label gets which pattern is not something the source says.
 typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
 ```
 
-groups named fields. Construction names them:
+groups named fields, and construction names them:
 
 ```
 Request req = Request { addr: 8'h40, write: True };
 ```
 
-The width of the struct is the sum of its fields' widths.
+Under the default packing a struct is as wide as its fields together — eight
+bits of `Byte` and one of `Bool` make nine.
 
 ## Tagged unions
 
@@ -53,31 +81,45 @@ The width of the struct is the sum of its fields' widths.
 typedef union tagged { Byte Immediate; Byte Register; } Operand deriving (…);
 ```
 
-holds exactly one of its alternatives **and remembers which**. That is the
-difference from a C union: the tag is stored, so the value is self-describing.
+holds exactly one of its alternatives **and remembers which**. That is where it
+parts company with a C union: the tag is stored alongside the value, so the
+value describes itself.
 
-You read one by matching on the tag:
+The width includes that tag. Two alternatives need one bit to distinguish them,
+plus eight for the payload — nine again, for a different reason than the struct.
+
+Reading one means matching on the tag:
 
 ```
 case (op) matches
-  tagged Immediate .v : …   // .v binds the payload
+  tagged Immediate .v : …
   tagged Register  .r : …
 endcase
 ```
 
-The compiler checks the match is exhaustive. Forgetting an alternative is an
-error, not a silent fall-through.
+`.v` and `.r` are not variables declared earlier. They are names introduced at
+that spot: if the tag matches, the payload is bound to that name for the length
+of that arm.
 
-## What `deriving` supplies
+The compiler checks the match is exhaustive. A missing alternative is an error,
+not a silent fall-through.
 
-| Typeclass | Gives you |
-|---|---|
-| `Bits` | Conversion to and from a bit pattern — required to store the value in hardware |
-| `Eq` | `==` and `!=` |
-| `FShow` | `fshow(x)`, which prints the label or field names rather than the encoding |
+## Widths are types
 
-Without `Bits` a type is still legal; it just cannot be put in a `Reg` or sent
-through an interface. Types that only exist at compile time do not need it.
+The `8` in `Bit#(8)` is not a value. It is a **numeric type**, and that is what
+lets the compiler catch a width mismatch as a type error rather than leaving it
+to synthesis.
+
+Being a type, it cannot be printed directly. `valueOf` brings one down into a
+value:
+
+```
+valueOf(SizeOf#(Byte))   // 8
+```
+
+`SizeOf#(T)` is the numeric type standing for the width of `T`, and `valueOf`
+turns it into an integer. The example uses this to print the width of every type
+it defines.
 
 ## All of it at once
 
@@ -91,13 +133,18 @@ stage    = Decode
 request  = Request { addr: 'h40, write: True }
 operand  = tagged Register 'h07
 register number 7
-bits in a Byte = 8
+width Byte    = 8
+width Stage   = 2
+width Request = 9
+width Operand = 9
 ```
 
-**Note.** `fshow` is what makes the middle three lines readable — without
-`deriving (FShow)` you would be printing the encoding. And `valueOf(SizeOf#(Byte))`
-is a numeric type being lifted into a value: widths are types in BSV, and this is
-how you read one at runtime.
+The first four lines are readable because of `fshow`; without `deriving (FShow)`
+you would be looking at the encoding.
+
+The last four check the widths claimed above rather than asking you to take them
+on faith — two bits for the enum, nine for the struct as the sum of its fields,
+nine for the tagged union with its tag included.
 
 ## Reference
 

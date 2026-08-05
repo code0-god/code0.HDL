@@ -41,8 +41,12 @@ module mkTop(Empty);
       tagged Register  .r : $display("register number %0d", r);
     endcase
 
-    // valueOf lifts a numeric type into a value.
-    $display("bits in a Byte = %0d", valueOf(SizeOf#(Byte)));
+    // SizeOf#(T) is a numeric *type*; valueOf turns it into an integer.
+    // This is how a width becomes something you can print.
+    $display("width Byte    = %0d", valueOf(SizeOf#(Byte)));
+    $display("width Stage   = %0d", valueOf(SizeOf#(Stage)));
+    $display("width Request = %0d", valueOf(SizeOf#(Request)));
+    $display("width Operand = %0d", valueOf(SizeOf#(Operand)));
     $finish(0);
   endrule
 
