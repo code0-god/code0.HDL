@@ -28,15 +28,15 @@ binaries run under Docker's emulation).
 
 ## What the docs cover
 
-|          | basic-syntax | module | testbench | waveform |
-|----------|--------------|--------|-----------|----------|
-| Verilog  | ✓ | ✓ | ✓ | ✓ |
-| BSV      | ✓ | ✓ | ✓ | ✓ |
-| Chisel   | ✓ | ✓ | ✓ | ✓ |
+**BSV** follows the [BSV Language Reference
+Guide](https://github.com/B-Lang-org/bsc) section by section: introduction,
+lexical elements, packages, types, modules and interfaces.
 
-BSV goes deeper than the other two, following the [BSV Language Reference
-Guide](https://github.com/B-Lang-org/bsc). Topics are read off disk, so a
-chapter appears in the nav and in CI the moment its directory exists.
+**Verilog** and **Chisel** each cover basic syntax, modules, testbenches and
+waveforms — enough to read a design and see it run.
+
+Topics are read off disk, so a chapter appears in the nav and in CI the moment
+its directory exists. Nothing lists them.
 
 Every doc carries a runnable example, and CI executes each one against a live
 backend on every push — a doc whose example stops working fails the build rather
@@ -101,3 +101,8 @@ node --test tests/lab-*.test.mjs   # needs the app and Piston up
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+`vendor/bsv-grammar/` carries the Bluespec TextMate grammar from
+[mchanphilly/vscode-bsv](https://github.com/mchanphilly/vscode-bsv), also MIT,
+with its own licence file beside it. Shiki ships no Bluespec grammar and Verilog
+was standing in for one.

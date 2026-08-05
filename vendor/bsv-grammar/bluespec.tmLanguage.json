@@ -1,0 +1,684 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Bluespec SystemVerilog",
+  "injectionSelector": "L:meta.embedded.block.bluespec",
+  "patterns": [
+    {
+      "include": "#always"
+    },
+    {
+      "include": "#remainder"
+    },
+    {
+      "include": "#catch_error"
+    }
+  ],
+  "repository": {
+    "always": {
+      "patterns": [
+        {
+          "include": "#whitespace"
+        },
+        {
+          "include": "#directives"
+        },
+        {
+          "include": "#groupings"
+        },
+        {
+          "include": "#keyword"
+        },
+        {
+          "include": "#literal"
+        }
+      ]
+    },
+    "remainder": {
+      "patterns": [
+        {
+          "include": "#declarations"
+        },
+        {
+          "include": "#action_analysis"
+        },
+        {
+          "include": "#enum_detect"
+        },
+        {
+          "include": "#identifier"
+        }
+      ]
+    },
+    "catch_error": {
+      "patterns": [
+        {
+          "name": "invalid.question.bluespec",
+          "match": "(\\?)"
+        },
+        {
+          "name": "invalid.catch_all.bluespec",
+          "match": "\\w+"
+        }
+      ]
+    },
+    "whitespace": {
+      "patterns": [
+        {
+          "include": "pure_whitespace"
+        },
+        {
+          "include": "#ifdef"
+        },
+        {
+          "include": "#block_comment"
+        },
+        {
+          "include": "#single_comment"
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "include": "#import"
+        },
+        {
+          "include": "#export"
+        },
+        {
+          "include": "#include"
+        },
+        {
+          "include": "#attribute"
+        },
+        {
+          "include": "#define"
+        },
+        {
+          "include": "#tagged_tag"
+        }
+      ]
+    },
+    "groupings": {
+      "patterns": [
+        {
+          "include": "#parameter"
+        },
+        {
+          "include": "#conditional"
+        },
+        {
+          "include": "#argument_list"
+        },
+        {
+          "include": "#curly_braces"
+        },
+        {
+          "include": "#case"
+        },
+        {
+          "include": "#index"
+        },
+        {
+          "include": "#equal_assignment"
+        }
+      ]
+    },
+    "keyword": {
+      "patterns": [
+        {
+          "name": "punctuation.bluespec",
+          "match": "[;\\(\\)\\{\\}]"
+        },
+        {
+          "name": "constant.language.void.bluespec",
+          "match": "(void)"
+        },
+        {
+          "include": "#action"
+        },
+        {
+          "include": "#return_statement"
+        },
+        {
+          "include": "#control"
+        },
+        {
+          "include": "#declare_keyword"
+        },
+        {
+          "include": "#minispec"
+        },
+        {
+          "name": "invalid.deprecated.bluespec",
+          "match": "\\b((?:alias|always|always_comb|always_ff|always_latch|and|assert|assert_strobe |assign|assume|automatic|before|begin|end|bind|bins|binsof|bit|break|buf |bufif0|bufif1|byte|casex|casez|cell|chandle|class|endclass |clocking|endclocking|cmos|config|endconfig|const|constraint|context|continue |cover|covergroup|endgroup|coverpoint|cross|deassign|default|defparam|design |disable|dist|do|edge|event|expect|export|extends|extern|final |first_match|force|foreach|forever|fork|forkjoin |generate|endgenerate|genvar|highz0|highz1|iff|ifnone|ignore_bins |illegal_bins|import|incdir|include|initial|inout|inside|instance |int|integer|intersect|join|join_any|join_none |large|liblist|library|local|localparam|logic|longint|macromodule |matches|medium|modport|nand|negedge|new|nmos|nor |noshowcancelled|not|notif0|notif1|null|or|output|package|endpackage |packed|parameter|pmos|posedge|primitive|endprimitive|priority|program |endprogram|property|endproperty|protected|pull0|pull1|pulldown|pullup |pulsestyle_onevent|pulsestyle_ondetect|pure|rand|randc|randcase|randsequence |rcmos|real|realtime|ref|reg|release|repeat|rnmos|rpmos|rtran |rtranif0|rtranif1|scalared|sequence|endsequence|shortint|shortreal |showcancelled|signed|small|solve|specify|endspecify|specparam|static |string|strong0|strong1|super|supply0|supply1|table|endtable |tagged|task|endtask|this|throughout|time|timeprecision|timeunit|tran |tranif0|tranif1|tri|tri0|tri1|triand|trior|trireg|type |union|unique|unsigned|use|var|vectored|virtual|void|wait|wait_order |wand|weak0|weak1|while|wildcard|wire|with|within|wor|xnor|xor))\\b"
+        }
+      ]
+    },
+    "literal": {
+      "patterns": [
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#real"
+        },
+        {
+          "include": "#integer"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "name": "entity.name.function.bluespec",
+          "match": "(?<=module\\s+)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)(#?)"
+        },
+        {
+          "name": "entity.name.function.bluespec",
+          "match": "(?<=rule\\s+)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+        },
+        {
+          "name": "entity.name.function.bluespec",
+          "match": "(?x) (?<=(method|function).*) ((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b) (?=(\\s+if|\\s*[;\\(=]))"
+        },
+        {
+          "include": "#dont_care_equal"
+        },
+        {
+          "include": "#probable_ternary_q"
+        },
+        {
+          "name": "entity.name.function.bluespec",
+          "match": "(?<=interface\\s+)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+        },
+        {
+          "include": "#declare_enum_category"
+        }
+      ]
+    },
+    "action_analysis": {
+      "patterns": [
+        {
+          "include": "#standard_prelude_check"
+        },
+        {
+          "include": "#left_writing"
+        },
+        {
+          "include": "#actionvalue"
+        },
+        {
+          "include": "#dot_access"
+        },
+        {
+          "include": "#standalone_call"
+        }
+      ]
+    },
+    "identifier": {
+      "patterns": [
+        {
+          "include": "#system_task"
+        },
+        {
+          "include": "#operator"
+        },
+        {
+          "include": "#catch_miscase"
+        },
+        {
+          "name": "entity.name.class.catch_all.bluespec",
+          "match": "(?:((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)(\\s*#)?)"
+        },
+        {
+          "name": "variable.catch_all.bluespec",
+          "match": "((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+        }
+      ]
+    },
+    "standard_prelude_check": {
+      "patterns": [
+        {
+          "include": "#prelude_system"
+        },
+        {
+          "include": "#prelude_module"
+        },
+        {
+          "include": "#prelude_pure"
+        },
+        {
+          "include": "#prelude_action"
+        },
+        {
+          "include": "#prelude_actionvalue"
+        }
+      ]
+    },
+    "prelude_pure": {
+      "name": "variable.prelude_pure.bluespec",
+      "match": "(?x)\\b (?:max|min|abs| (un)?signedMul|(un)?signedQuot| compose|composeM|id|constFn|flip| (un)?curry|parity| reverseBits|countOnes|countZeros[ML]SB|truncateLSB| gcd|lcm|while|when| (?:zeroE|signE|e)xtend|truncate| split| mod|quot|rem| strConcat| string(?:Length|Split|Head|Tail|Cons| ToCharList|ListToString|quote|doubleQuote)| charTo(?:String|Integer) integerToChar| is(?:Space|Lower|Upper|Alpha(Num)?|(Oct|Hex)?Digit)| to(?:Upper|Lower)| (?:hexD|d)igitTo(?:Integer|Bits)| (?:integer|bits)To(Hex)?Digit| fromMaybe|isValid| tuple[2-8]|tpl_[1-8] )\\b"
+    },
+    "prelude_action": {
+      "name": "support.function.prelude_action.bluespec",
+      "match": "(?x)\\b (?:hFlush|hSetBuffering)\\b"
+    },
+    "prelude_actionvalue": {
+      "name": "support.function.prelude_action.bluespec",
+      "match": "(?x)\\b (?:hGetBuffering)\\b"
+    },
+    "probable_ternary_q": {
+      "name": "keyword.operator.bluespec",
+      "match": "(?x) (\\?) (?=.*:)"
+    },
+    "declare_enum_category": {
+      "name": "entity.name.class.enum_category_or_struct.bluespec",
+      "match": "((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)(?=\\s+deriving)"
+    },
+    "minispec": {
+      "name": "storage.type.bluespec",
+      "match": "(\\binput\\b)"
+    },
+    "sole_unpack": {
+      "name": "variable.bluespec",
+      "match": "(?x) (?<=tagged\\s+((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)\\s+\\.\\s*) ((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b) (?=\\s*:)"
+    },
+    "operator": {
+      "name": "_OPERATOR",
+      "match": "(?x) ( (?:(\\?(?=\\s*$))) | (?:<-|<=|[\\.,:]) | (?:<<|>>|<=|>=|<|>) | (?:[\\!=]?=) | &&& | [\\|&]{2} | (?:~?[&\\|\\^]) | \\^~ | [\\+\\-!~] | [\\*\\/%] )"
+    },
+    "dont_care_bare": {
+      "name": "constant.language.dont_care.bluespec",
+      "match": "(\\?)"
+    },
+    "dont_care_colon": {
+      "name": "constant.language.dont_care.bluespec",
+      "match": "(?x) (?<=:\\s*) (\\?)"
+    },
+    "dont_care_equal": {
+      "name": "constant.language.dont_care.bluespec",
+      "match": "(?x) (?<==\\s*) (\\?)"
+    },
+    "index": {
+      "begin": "(\\[)",
+      "end": "(\\])",
+      "patterns": [
+        {
+          "include": "#always"
+        },
+        {
+          "include": "#lower_identifier"
+        },
+        {
+          "include": "#dot_access"
+        },
+        {
+          "include": "#catch_error"
+        }
+      ],
+      "captures": {
+        "1": {
+          "name": "punctuation.bluespec"
+        }
+      },
+      "name": "meta.storage.index.bluespec"
+    },
+    "case": {
+      "begin": "(case)",
+      "end": "(endcase)",
+      "patterns": [
+        {
+          "include": "#always"
+        },
+        {
+          "include": "#tagged_tag"
+        },
+        {
+          "name": "variable.other.constant.enum.bluespec",
+          "match": "(?<!:.*)((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)(?=[^;]*:?)"
+        },
+        {
+          "include": "#sole_unpack"
+        },
+        {
+          "include": "#dont_care_colon"
+        },
+        {
+          "include": "#remainder"
+        },
+        {
+          "include": "#catch_error"
+        }
+      ],
+      "captures": {
+        "1": {
+          "name": "keyword.control.bluespec"
+        }
+      },
+      "name": "meta.storage.case.bluespec"
+    },
+    "conditional": {
+      "begin": "(?x) (?<= (?:if | rule.*((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b) | (<?=) ) ) (?:\\s*\\()",
+      "end": "(?x) (?:\\))",
+      "patterns": [
+        {
+          "include": "#always"
+        },
+        {
+          "include": "#dot_read_all"
+        },
+        {
+          "include": "#tagged_tag"
+        },
+        {
+          "name": "variable.other.constant.enum.bluespec",
+          "match": "(?<!tagged\\s+)((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)(?!\\s+((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b))"
+        },
+        {
+          "include": "#remainder"
+        },
+        {
+          "include": "#catch_error"
+        }
+      ],
+      "name": "meta.storage.conditional.bluespec"
+    },
+    "argument_list": {
+      "begin": "(?x) (?<!\\b(?:module|method|function|for|return|deriving)\\b.*) (?<=((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)) (?:\\s*\\()",
+      "end": "(?x) (?:\\))",
+      "patterns": [
+        {
+          "include": "#always"
+        },
+        {
+          "include": "#dot_read_all"
+        },
+        {
+          "include": "#system_task"
+        },
+        {
+          "include": "#lower_identifier"
+        },
+        {
+          "include": "#tagged_union_instantiation"
+        },
+        {
+          "include": "#dont_care_bare"
+        },
+        {
+          "name": "variable.other.constant.enum.bluespec",
+          "match": "((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)(?!\\s*[#\\(\\{])"
+        },
+        {
+          "include": "#type"
+        },
+        {
+          "include": "#catch_error"
+        }
+      ],
+      "name": "meta.storage.argument_list.bluespec"
+    },
+    "curly_braces": {
+      "begin": "(?x) (?<!(?:union\\s+tagged|struct)\\s*) (?:\\{)",
+      "end": "(?:\\})",
+      "patterns": [
+        {
+          "include": "#always"
+        },
+        {
+          "include": "#curly_braces"
+        },
+        {
+          "include": "#dot_read_all"
+        },
+        {
+          "include": "#lower_identifier"
+        },
+        {
+          "name": "variable.other.constant.enum.bluespec",
+          "match": "((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+        },
+        {
+          "include": "#dont_care_colon"
+        },
+        {
+          "include": "#probable_ternary_q"
+        },
+        {
+          "include": "#catch_error"
+        }
+      ],
+      "captures": {
+        "1": {
+          "name": "punctuation.bluespec"
+        }
+      },
+      "name": "meta.storage.curly_braces.bluespec"
+    },
+    "dot_read_all": {
+      "name": "variable.bluespec",
+      "match": "(((?<=\\.\\s*)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)))"
+    },
+    "enum_detect": {
+      "name": "variable.other.constant.enum.bluespec",
+      "match": "(?<=(?:(<?=)|:)\\s*)((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)(?=\\s*;)"
+    },
+    "left_writing": {
+      "name": "entity.name.function.bluespec",
+      "match": "(((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b))(?=\\s*((\\[.*\\]\\s*)*)<=)"
+    },
+    "tagged_tag": {
+      "name": "variable.other.constant.tag.bluespec",
+      "match": "(?<=tagged\\s+)((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+    },
+    "tagged_union_instantiation": {
+      "name": "variable.other.constant.tag.bluespec",
+      "match": "(?x) ((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b) (?=\\s*\\()"
+    },
+    "struct_instantiation": {
+      "name": "entity.name.class.struct.bluespec",
+      "match": "(?x) ((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b) (?=\\s*\\{)"
+    },
+    "dot_access": {
+      "patterns": [
+        {
+          "include": "#interface_dot"
+        },
+        {
+          "include": "#assignment_dot"
+        },
+        {
+          "include": "#lone_dot"
+        },
+        {
+          "include": "#assign_to_dot"
+        },
+        {
+          "include": "#generic_dot"
+        }
+      ]
+    },
+    "lone_dot": {
+      "name": "entity.name.function.bluespec",
+      "match": "(?x) (((?<=\\.\\s*)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)))(?!.*=.*)"
+    },
+    "assign_to_dot": {
+      "name": "variable.bluespec",
+      "match": "(?x) (((?<=\\.\\s*)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)))(?=.*=.*)"
+    },
+    "actionvalue": {
+      "name": "entity.name.function.bluespec",
+      "match": "(?x) (?<=(<-).*) ((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b) (?!\\s*\\.)"
+    },
+    "interface_dot": {
+      "name": "variable.bluespec",
+      "match": "(((?<=\\.\\s*)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)))(?=\\s*\\.)"
+    },
+    "assignment_dot": {
+      "name": "variable.bluespec",
+      "match": "(?x) (?<=([=:]).*) (((?<=\\.\\s*)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)))"
+    },
+    "generic_dot": {
+      "name": "_INVALID",
+      "match": "(((?<=\\.\\s*)((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)))"
+    },
+    "standalone_call_action": {
+      "name": "entity.name.function.bluespec",
+      "match": "((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)(?=\\s*\\()"
+    },
+    "standalone_call_pure": {
+      "name": "variable.bluespec",
+      "match": "((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)(?=\\s*\\()"
+    },
+    "standalone_call": {
+      "name": "entity.name.function.bluespec",
+      "match": "(?x) (?<=(^\\s*|if\\s*\\(.*\\)[^=]*)|interface.*) ((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b) (?=\\s*[;\\(])"
+    },
+    "ifdef": {
+      "patterns": [
+        {
+          "match": "(`ifdef)(?:\\s+)((?:[\\p{Alpha}\\d\\$_])+)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.bluespec"
+            },
+            "2": {
+              "name": "meta.preprocessor.bluespec"
+            }
+          }
+        },
+        {
+          "match": "(`endif)",
+          "name": "keyword.control.bluespec"
+        }
+      ]
+    },
+    "define": {
+      "match": "(`define)(?:\\s+)((?:[\\p{Alpha}\\d\\$_])+)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.bluespec"
+        },
+        "2": {
+          "name": "meta.preprocessor.bluespec"
+        }
+      }
+    },
+    "include": {
+      "name": "keyword.control.bluespec",
+      "match": "(`include)"
+    },
+    "import": {
+      "name": "support.class.bluespec",
+      "match": "(?x) (?<=import\\s+) ((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+    },
+    "export": {
+      "patterns": [
+        {
+          "include": "#export_interface"
+        },
+        {
+          "include": "#export_module"
+        }
+      ]
+    },
+    "export_interface": {
+      "name": "support.class.export.bluespec",
+      "match": "(?x) (?<=export\\s+) ((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+    },
+    "export_module": {
+      "name": "support.function.export.bluespec",
+      "match": "(?x) (?<=export\\s+) ((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)"
+    },
+    "action": {
+      "patterns": [
+        {
+          "name": "constant.language.action.bluespec",
+          "match": "(?:ActionValue\\s*#|Action\\b)"
+        }
+      ]
+    },
+    "control": {
+      "patterns": [
+        {
+          "name": "keyword.control.bluespec",
+          "match": "(?x)\\b (?:case|match|matches|endcase|default|type|else|for|if|return|while|import|export)\\b"
+        }
+      ]
+    },
+    "declare_keyword": {
+      "patterns": [
+        {
+          "name": "storage.type.bluespec",
+          "match": "(?x)\\b (?:function|instance|interface|method|module|package| rule|rules|typeclass|typedef|struct|tagged|union|enum| endfunction|endinstance|endinterface|endmethod|endmodule| endpackage|endrule|endrules|endtypeclass|deriving|begin|end| let|action|endaction|provisos|actionvalue|endactionvalue)\\b"
+        }
+      ]
+    },
+    "pure_whitespace": {
+      "name": "markup.whitespace.bluespec",
+      "match": "\\s+"
+    },
+    "string": {
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.bluespec",
+          "match": "\\\\."
+        },
+        {
+          "name": "constant.other.placeholder.bluespec",
+          "match": "(%[0-9]*[dxhob])"
+        }
+      ],
+      "name": "string.quoted.double.bluespec"
+    },
+    "single_comment": {
+      "name": "comment.line.double-slash.bluespec",
+      "match": "//.*"
+    },
+    "block_comment": {
+      "name": "comment.block.bluespec",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    "attribute": {
+      "name": "meta.preprocessor.bluespec",
+      "match": "\\(\\* .* \\*\\)"
+    },
+    "type": {
+      "name": "entity.name.class.bluespec",
+      "match": "(?:((?:\\b_?[\\p{Upper}](?:[\\p{Alpha}\\d\\$_])*)\\b)(\\s*#)?)"
+    },
+    "lower_identifier": {
+      "name": "variable.bluespec",
+      "match": "(((?:\\b_?[\\p{Lower}](?:[\\p{Alpha}\\d\\$_])*)\\b)\\b)"
+    },
+    "system_task": {
+      "name": "support.function.system.bluespec",
+      "match": "\\$(?:[\\p{Alpha}\\d\\$_])*\\b"
+    },
+    "integer": {
+      "patterns": [
+        {
+          "name": "constant.numeric.bluespec",
+          "match": "\\d*'(?:d[\\d_]+|(h|x)[\\h_]+|o[0-7_]+|b[01_]+)\\b"
+        },
+        {
+          "name": "constant.numeric.bluespec",
+          "match": "\\b\\d+\\b"
+        }
+      ]
+    },
+    "real": {
+      "patterns": [
+        {
+          "name": "constant.numeric.bluespec",
+          "match": "\\b\\d[\\d_]*(?:\\.[\\d_]+)?(?:[Ee][+-]?[\\d_]+)?\\b"
+        }
+      ]
+    }
+  },
+  "scopeName": "source.bsv"
+}

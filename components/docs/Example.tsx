@@ -1,25 +1,9 @@
-import { codeToHtml } from "shiki";
 import RunExample from "@/components/lab/RunExample";
 import type { LabLoad } from "@/components/lab/LabPanel";
 import type { DocExample } from "@/lib/docs";
-import { shikiTheme, SYNTAX, MONO } from "@/lib/syntax";
+import { SYNTAX, MONO } from "@/lib/syntax";
+import { grammarFor, highlight } from "@/lib/highlight";
 
-/**
- * Shiki has no Bluespec grammar. Verilog is the closest that exists and catches
- * the shared skeleton — module, endmodule, the system tasks — which is most of
- * what a reader is scanning for.
- */
-const GRAMMAR: Record<string, string> = {
-  v: "verilog",
-  bsv: "verilog",
-  scala: "scala",
-  sh: "bash",
-  sv: "verilog",
-};
-
-function grammarFor(name: string): string {
-  return GRAMMAR[name.split(".").pop() ?? ""] ?? "text";
-}
 
 /**
  * Renders one file of the doc's runnable example. The file lives on disk once
@@ -45,10 +29,9 @@ export default async function Example({
     );
   }
 
-  const html = await codeToHtml(source.content.replace(/\n$/, ""), {
-    lang: grammarFor(file),
-    theme: shikiTheme,
-  });
+  const code = source.content.replace(/\n$/, "");
+  const grammar = grammarFor(file.split(".").pop());
+  const html = grammar ? await highlight(code, grammar) : null;
 
   return (
     <figure
@@ -61,10 +44,14 @@ export default async function Example({
           <RunExample load={load} />
         </span>
       </figcaption>
+      {/* A file with no grammar — a shell script the toolchain needs, say —
+          still gets the surface; it is simply not coloured. */}
       <div
         className="overflow-x-auto px-4 py-3 [&_pre]:bg-transparent"
         style={{ fontFamily: MONO, fontSize: "13px", lineHeight: 1.5 }}
-        dangerouslySetInnerHTML={{ __html: html }}
+        {...(html
+          ? { dangerouslySetInnerHTML: { __html: html } }
+          : { children: <pre style={{ color: SYNTAX.fg }}>{code}</pre> })}
       />
     </figure>
   );
