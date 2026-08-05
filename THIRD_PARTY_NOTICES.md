@@ -54,10 +54,10 @@ directories under other terms. Before reusing any specific file or directory fro
 ## Reference material
 
 The BSV chapters follow the subject order of the *BSV Language Reference Guide*
-and are informed by the documentation shipped with `bsc`. Following a subject
-order is not reproduction; the explanations and examples here are written for
-code0.HDL. A page that does reproduce or rework material from another source says
-so in its own reference note and carries the original licence and copyright.
+and are informed by the documentation shipped with `bsc`. The explanations and
+examples here are written for code0.HDL. A page that reproduces or reworks
+material from another source says so in its own reference note and carries the
+original licence and copyright.
 
 ## Corrections
 

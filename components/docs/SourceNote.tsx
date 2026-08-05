@@ -22,7 +22,13 @@ export default function SourceNote({
   reference: PageReference;
 }) {
   const t = UI[locale];
-  const reproduces = reference.mode === "adapted" || reference.mode === "quoted";
+
+  // Reworking a source and quoting it are different claims about the same page,
+  // and a page that quotes must not say it reformatted. Both still point at the
+  // licences page, which is what having reproduced anything at all obliges.
+  const quoted = reference.mode === "quoted";
+  const adapted = reference.mode === "adapted";
+  const reproduces = quoted || adapted;
 
   const title = reference.url ? (
     <a
@@ -53,10 +59,10 @@ export default function SourceNote({
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
         {reproduces ? (
           <>
-            {t.sourceNoteAdaptedBefore}
+            {quoted ? t.sourceNoteQuotedBefore : t.sourceNoteAdaptedBefore}
             {title}
             {section}
-            {t.sourceNoteAdaptedAfter}{" "}
+            {quoted ? t.sourceNoteQuotedAfter : t.sourceNoteAdaptedAfter}{" "}
             {t.sourceNoteLicenceBefore}
             <Link
               href={`/${locale}/licenses`}

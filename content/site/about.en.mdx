@@ -17,11 +17,11 @@ page you are reading. Simulation output appears in a terminal, and where a desig
 produces a VCD, the result can be inspected as a waveform.
 
 The text is written in English and Korean. Both versions share the same example
-source, so the code executed does not differ between languages. Only the comments
-inside an example follow the language.
+source, so the code executed does not differ between languages. Only an
+example's comments are shown in the documentation language.
 
-Every example is checked in a real execution environment on each push. A chapter
-whose example fails to run fails the build rather than remaining on the site.
+Every example is checked in a real execution environment on each push. If an
+example fails to run the build stops, so the change is not deployed.
 
 ## How the content is written
 
@@ -50,8 +50,9 @@ Execution requests are subject to time, memory, file size and request rate
 limits, and network access from the sandbox is blocked. The specific limits are
 listed in the [terms of use](/en/terms).
 
-Toolchains are pinned: `bsc` 2026.01 for BSV, Chisel 6.7.0 with `firtool` 1.154.0
-for Chisel, and Icarus Verilog for simulation across all three.
+Toolchains are pinned: `bsc` 2026.01 for BSV, and Chisel 6.7.0 with `firtool`
+1.154.0 for Chisel. Icarus Verilog simulates the Verilog written or generated in
+each of the three languages.
 
 Code is sent to the server in order to run. **Do not submit passwords, API keys,
 proprietary source code, personal information, or other confidential data to the

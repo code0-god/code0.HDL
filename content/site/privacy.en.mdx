@@ -14,13 +14,14 @@ it is kept, and the choices available to you.
 
 ## Information processed
 
-**Reading a page.** There is no account system, no login and no analytics tool.
-Page views are not recorded.
+**Reading a page.** There is no account system, no login and no separate
+analytics tool. No page-view statistics are collected through an analytics
+service.
 
 **Running an example.** Running an example sends the files and any stdin you
-entered to the execution API. To limit excessive requests, the IP address
-observed on the request and the times of its recent requests are held briefly in
-memory. That record contains timing information only — not code, and not results.
+entered to the execution API. To limit excessive requests, the times of recent
+requests are held briefly in memory, keyed by IP address. Submitted code and
+execution results are not part of that record.
 
 **Server access logs.** The web server and container runtime in front of the
 service may produce access logs containing IP address, time, requested URL,

@@ -119,6 +119,8 @@ export interface UiStrings {
   sourceNoteFollowsAfter: string;
   sourceNoteAdaptedBefore: string;
   sourceNoteAdaptedAfter: string;
+  sourceNoteQuotedBefore: string;
+  sourceNoteQuotedAfter: string;
   sourceNoteSection: string;
   sourceNoteLicenceBefore: string;
   sourceNoteLicenceAfter: string;
@@ -142,7 +144,7 @@ export const UI: Record<Locale, UiStrings> = {
     homeAboutLink: "About the project",
 
     footerTagline:
-      "Learning documentation for Verilog, Bluespec SystemVerilog and Chisel.",
+      "Learning documentation for Verilog · Bluespec SystemVerilog · Chisel",
     footerExecution: "Examples run in a self-hosted Piston sandbox.",
 
     footerAbout: "About",
@@ -151,7 +153,7 @@ export const UI: Record<Locale, UiStrings> = {
     footerPrivacy: "Privacy",
     footerTerms: "Terms",
     footerUnofficial:
-      "This site is not affiliated with Bluespec, Inc. and is not an official documentation or support site.",
+      "This site is not affiliated with Bluespec, Inc., and is not Bluespec's official documentation or support site.",
     footerLinksLabel: "Site",
     footerCopyright: "code0.HDL contributors",
 
@@ -164,6 +166,8 @@ export const UI: Record<Locale, UiStrings> = {
       ". Its explanation and runnable examples were written for code0.HDL.",
     sourceNoteAdaptedBefore: "Parts of this page are adapted from the ",
     sourceNoteAdaptedAfter: ", reformatted and annotated for code0.HDL.",
+    sourceNoteQuotedBefore: "Parts of this page are quoted from the ",
+    sourceNoteQuotedAfter: ".",
     sourceNoteSection: "§",
     sourceNoteLicenceBefore: "The original copyright and licence are listed under ",
     sourceNoteLicenceAfter: ".",
@@ -181,11 +185,11 @@ export const UI: Record<Locale, UiStrings> = {
       "Verilog, Bluespec SystemVerilog, Chisel의 문법과 주요 개념을 설명한다. 각 예제는 문서에서 바로 실행할 수 있고, 출력과 파형도 함께 확인할 수 있다.",
     homeFeaturesHeading: "주요 특징",
     homeLanguagesHeading: "언어별 문서",
-    homeNature: "독립적으로 운영하는 오픈소스 교육 프로젝트다.",
+    homeNature: "독립적인 오픈소스 교육 프로젝트다.",
     homeAboutLink: "프로젝트 소개",
 
     footerTagline:
-      "Verilog, Bluespec SystemVerilog, Chisel 학습 문서.",
+      "Verilog · Bluespec SystemVerilog · Chisel 학습 문서",
     footerExecution: "예제는 자체 호스팅한 Piston 샌드박스에서 실행된다.",
 
     footerAbout: "소개",
@@ -194,7 +198,7 @@ export const UI: Record<Locale, UiStrings> = {
     footerPrivacy: "개인정보처리방침",
     footerTerms: "이용 조건",
     footerUnofficial:
-      "이 사이트는 Bluespec, Inc.와 제휴하지 않았으며 공식 문서나 공식 지원 사이트가 아니다.",
+      "이 사이트는 Bluespec, Inc.와 제휴하지 않았고, Bluespec의 공식 문서 또는 지원 사이트도 아니다.",
     footerLinksLabel: "사이트",
     footerCopyright: "code0.HDL contributors",
 
@@ -207,6 +211,8 @@ export const UI: Record<Locale, UiStrings> = {
       "의 주제 순서를 참고한다. 설명과 실행 예제는 code0.HDL을 위해 작성한다.",
     sourceNoteAdaptedBefore: "이 문서의 일부는 ",
     sourceNoteAdaptedAfter: "을 바탕으로 재구성하고 해설을 덧붙인 것이다.",
+    sourceNoteQuotedBefore: "이 문서의 일부는 ",
+    sourceNoteQuotedAfter: "에서 직접 인용했다.",
     sourceNoteSection: "제",
     sourceNoteLicenceBefore: "원 자료의 저작권과 라이선스는 ",
     sourceNoteLicenceAfter: " 페이지에 적혀 있다.",

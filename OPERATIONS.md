@@ -56,3 +56,11 @@ guess. Settle one, then edit both the deployment and the page named beside it.
       `infra/piston/docker-compose.yml`. Change one, change the pages.
 - [ ] `THIRD_PARTY_NOTICES.md` and the site's licences page list the same
       components. Change one, change the other.
+
+## Deliberately not published
+
+- The execution allowlist in `lib/lab/runtimes.ts` also accepts C, C++ and Rust,
+  which the interface offers no way to select. The terms page states only that a
+  language outside the supported list is rejected. Naming the extras there would
+  advertise a use the site does not exist for; if they are ever exposed in the
+  UI, the terms page gains them at the same time.
