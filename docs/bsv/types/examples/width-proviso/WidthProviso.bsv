@@ -1,7 +1,6 @@
 package WidthProviso;
 
-// m is not a free choice. The proviso pins it to n + 4, so the return width
-// is computed from the argument rather than written down.
+// The proviso pins m to n + 4, so the return width comes from the argument.
 function Bit#(m) pad0101(Bit#(n) x) provisos (Add#(n, 4, m));
   return { x, 4'b0101 };
 endfunction

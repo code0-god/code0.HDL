@@ -8,8 +8,7 @@ module mkTop(Empty);
     Bit#(4) nibble = 4'b1100;
     Bit#(8) octet  = 8'h3f;
 
-    // Concatenation adds the widths, so the result type is fixed by the
-    // operands rather than chosen here.
+    // Concatenation adds the widths: 4 + 8 fixes this type, not the declaration.
     Bit#(12) joined = { nibble, octet };
 
     $display("nibble = %b", nibble);

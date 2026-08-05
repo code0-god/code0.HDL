@@ -99,17 +99,6 @@ and let the compiler flatten the rest.
 Compiling the top file with `-u` makes `bsc` follow imports and rebuild what it
 needs, which is why the command names only `Top.bsv`.
 
-Running it prints:
-
-```
-value = 0
-value = 1
-value = 2
-value = 3
-value = 4
-stopped at 5
-```
-
 **Note.** `increment` carries an implicit condition — `if (count < limit)` on
 the method itself. When it is false the method is not ready, and the `drive`
 rule that calls it cannot fire. The rule was not written to check anything; the

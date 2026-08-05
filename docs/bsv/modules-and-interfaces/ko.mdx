@@ -232,22 +232,10 @@ endrule
 
 <Example file="Top.bsv" />
 
-실행 결과는 다음과 같다.
-
-```
-pushed 10
-pushed 11
-pushed 12
-popped 12, top was 12
-popped 11, top was 11
-popped 10, top was 10
-empty
-```
-
 **주의.** `pop`은 `depth`를 줄이면서 벡터도 이동시킨다. 깊이만 줄이면 `top`이 같은
 원소를 계속 반환하는데도 두 구현 모두 타입 검사를 통과한다.
 
-**참고.** 출력의 각 줄에서 `pop`과 `top`은 같은 항목을 읽는다. `top`은 원자적인
+**참고.** 실행해 보면 `pop`과 `top`이 매번 같은 항목을 읽는다. `top`은 원자적인
 `rule` 실행이 시작될 때의 상태를 보며, `pop`의 이동은 그 실행이 끝난 뒤 드러난다.
 
 ## 8. 모듈 합성

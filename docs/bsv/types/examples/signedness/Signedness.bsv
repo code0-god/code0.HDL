@@ -6,8 +6,7 @@ module mkTop(Empty);
   rule show;
     Bit#(4) raw = 4'b1101;
 
-    // The same four bits, read under two types. unpack is what reinterprets
-    // them; it moves no wires.
+    // The same four bits under two types. unpack reinterprets, it moves no wires.
     UInt#(4) asUnsigned = unpack(raw);
     Int#(4)  asSigned   = unpack(raw);
 

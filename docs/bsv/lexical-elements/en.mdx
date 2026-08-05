@@ -155,23 +155,6 @@ nest.
 
 <Example file="Lexical.bsv" />
 
-Running it prints:
-
-```
-byteValue       = 42
-mask            = 10101010
-address         = beef
-octal           = 42
-fromUnsized     = 7
-allZeros        = 000
-allOnes         = fff
-realBits        = 4009000000000000
-macroValue      = 12
-decoded         = 7
-conditional     = a5
-escaped string  = "BSV" \
-```
-
 `realBits` is the IEEE 64-bit encoding of the Real literal `3.125`. `decode`
 returns a fixed value for the input used here. Its `?` arm shows the syntax
 without allowing a don't-care value into the output.

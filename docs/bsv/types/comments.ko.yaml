@@ -1,24 +1,9 @@
-"5'b10101 is five bits wide and the declared type holds four. Nothing here is ambiguous at run time, because there is no run time: bsc rejects the program before a circuit exists.": |
-  5'b10101은 5비트이고 선언한 타입은 4비트를 담는다. 실행 시점에 애매한 것은
-  없다. 실행 시점 자체가 없기 때문이다. bsc가 회로가 만들어지기 전에 이
-  프로그램을 거부한다.
+"Five bits into a four-bit variable: rejected before any circuit exists.": 5비트를 4비트 변수에 대입한다. 회로가 만들어지기 전에 거부된다.
 "The number in Bit#(n) is the width, and it is part of the type.": Bit#(n)의 수는 폭이며 타입의 일부다.
-"Concatenation adds the widths, so the result type is fixed by the operands rather than chosen here.": |
-  결합은 폭을 더한다. 결과 타입은 여기서 고르는 것이 아니라 피연산자가 정한다.
-"The same four bits, read under two types. unpack is what reinterprets them; it moves no wires.": |
-  같은 네 비트를 두 타입으로 읽는다. 다시 해석하는 것은 unpack이며 배선은
-  움직이지 않는다.
-"One definition, no concrete type in it. The proviso is what makes the body legal: pack is defined only on types in the Bits class, and Bits#(t, n) also names their width n, which is where the return type gets its width.": |
-  정의는 하나이고 그 안에 구체적인 타입은 없다. 본문을 유효하게 만드는 것이
-  프로비소다. pack은 Bits 클래스에 속한 타입에만 정의되며, Bits#(t, n)은 그 폭
-  n에 이름을 붙인다. 반환 타입의 폭이 거기서 온다.
-"Three calls, three different t. Each call site settles it alone, and the returned width follows from that type.": |
-  호출은 셋이고 t도 셋이다. 호출 지점마다 따로 확정되며 반환 폭이 그 타입을
-  따라간다.
-"m is not a free choice. The proviso pins it to n + 4, so the return width is computed from the argument rather than written down.": |
-  m은 자유롭게 고르는 값이 아니다. 프로비소가 n + 4로 고정하므로 반환 폭은 적어
-  넣는 것이 아니라 인자로부터 계산된다.
-"n is 4 on the first call and 2 on the second, so m is 8 and then 6.": 첫 호출에서 n은 4, 둘째 호출에서 2다. 따라서 m은 8, 그다음 6이 된다.
-"SizeOf#(T) is a numeric type, not a number, so it cannot be printed. valueOf brings it down to an Integer that $display can take.": |
-  SizeOf#(T)는 수가 아니라 수치 타입이므로 출력할 수 없다. valueOf가 그것을
-  $display가 받을 수 있는 Integer로 내린다.
+"Concatenation adds the widths: 4 + 8 fixes this type, not the declaration.": 결합은 폭을 더한다. 이 타입은 선언이 아니라 4 + 8이 정한다.
+"The same four bits under two types. unpack reinterprets, it moves no wires.": 같은 네 비트를 두 타입으로 읽는다. unpack은 해석만 바꾼다.
+"No concrete type here. The proviso supplies pack and names the width n.": 구체적인 타입이 없다. 프로비소가 pack을 제공하고 폭 n에 이름을 붙인다.
+"Each call site settles t on its own, and the width follows from it.": 호출 지점마다 t가 따로 확정되고 폭이 그것을 따른다.
+"The proviso pins m to n + 4, so the return width comes from the argument.": 프로비소가 m을 n + 4로 고정한다. 반환 폭은 인자에서 나온다.
+"n is 4 on the first call and 2 on the second, so m is 8 and then 6.": 첫 호출에서 n은 4, 둘째에서 2다. 따라서 m은 8, 그다음 6이다.
+"SizeOf#(T) is a type, not a number. valueOf brings it down to an Integer.": SizeOf#(T)는 수가 아니라 타입이다. valueOf가 Integer로 내린다.

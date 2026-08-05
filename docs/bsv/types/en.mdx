@@ -15,26 +15,15 @@ Type checking runs **before elaboration**, which is the step that turns your
 program into a structure of hardware. So a type error is not a bad circuit — it
 is a program that never became a circuit at all.
 
-Here is what that looks like. The example below does not run; it is not meant
-to.
+The example below fails to compile, and the failure is the point of it.
 
 <Example id="narrowing" file="Narrowing.bsv" />
 
-`5'b10101` is five bits wide and the variable it is assigned to holds four. Run
-it and no simulation starts. `bsc` stops with:
-
-```
-Error: "Narrowing.bsv", line 10, column 22: (T0060)
-  Expression could not be compiled because of a bit-size mismatch.
-  The type:
-    Bit#(4)
-  has a bit size of 4 but is either being used as or created by a bit vector
-  of size 5.
-```
-
-Nothing was truncated and nothing wrapped around, because there was no circuit
-in which either could happen. Widen the variable to `Bit#(5)`, or narrow the
-literal to `4'b0101`, and the same program compiles.
+A five-bit literal is assigned to a four-bit variable. Run it and no simulation
+starts: `bsc` reports a bit-size mismatch as `T0060`. Nothing is truncated and
+nothing wraps around, because no circuit in which either could happen was ever
+built. Widen the variable to `Bit#(5)`, or narrow the literal to `4'b0101`, and
+the same program compiles.
 
 That ordering is why the type system is worth the attention this chapter gives
 it. Width mismatches, a value stored somewhere it cannot be represented, a
@@ -64,16 +53,10 @@ bits indexed from `m` down to `0`. Its second index must currently be `0`.
 
 <Example id="bit-width" file="BitWidth.bsv" />
 
-```
-nibble = 1100
-octet  = 00111111
-joined = 110000111111
-```
-
-The width of `joined` is not a choice made in the program. Concatenation adds
-the widths of its operands, so `4 + 8` gives `Bit#(12)` and the declaration only
-has to agree with it. Change `nibble` to `Bit#(5)` and this stops compiling —
-the same `T0060` as above, from the other direction.
+The width of `joined` is not set by its declaration. Concatenation adds the
+widths of its operands, so `4 + 8` gives `Bit#(12)` and the declaration only has
+to agree with it. Change `nibble` to `Bit#(5)` and this stops compiling — the
+same `T0060` as above, from the other direction.
 
 ## The types you will meet
 
@@ -120,15 +103,9 @@ interchangeable. The difference is what the bits are taken to mean.
 
 <Example id="signedness" file="Signedness.bsv" />
 
-```
-raw         = 1101
-as UInt#(4) = 13
-as Int#(4)  = -3
-```
-
-One value, two readings, and no hardware between them: `unpack` reinterprets a
-bit pattern rather than converting anything. Which reading you get is decided by
-the declared type, which is why the choice belongs in the type and not in the
+`unpack` reinterprets a bit pattern rather than converting anything, so there is
+no hardware between the two readings. Which one you get is decided by the
+declared type, which is why the choice belongs in the type and not in the
 expression that uses it.
 
 ## Polymorphism
@@ -180,16 +157,9 @@ is to say certain overloaded operations are defined on it.
 
 <Example id="polymorphism" file="Polymorphism.bsv" />
 
-```
-Bool     -> 1
-UInt#(3) -> 101
-Bit#(4)  -> 1010
-```
-
-Three calls, one function. `t` is `Bool` on the first line and `UInt#(3)` on the
-second, and the returned width follows each time from the same proviso —
-`Bits#(t, n)` names the width `n` as well as supplying `pack`, which is where
-the return type gets its size.
+One function, and `t` settles separately at each call site. The returned width
+follows each time from the same proviso: `Bits#(t, n)` names the width `n` as
+well as supplying `pack`, which is where the return type gets its size.
 
 **Requiring a size relationship.** These constrain numeric types against each
 other.
@@ -206,14 +176,9 @@ A size proviso is how a width gets computed rather than hard-coded.
 
 <Example id="width-proviso" file="WidthProviso.bsv" />
 
-```
-pad0101(1100) = 11000101
-pad0101(11)   = 110101
-```
-
-`m` is not a free choice. The proviso pins it to `n + 4`, so the four-bit call
-returns eight bits and the two-bit call returns six, and neither width is
-written anywhere in the function. Declare the second result as `Bit#(8)` and the
+`m` is not a free choice. The proviso pins it to `n + 4`, so a four-bit argument
+yields eight bits and a two-bit one yields six. Neither width is written
+anywhere in the function. Declare the second result as `Bit#(8)` and the
 compiler rejects the call rather than the definition.
 
 **Note.** Provisos are checked at every use, not at the definition. A
@@ -241,15 +206,9 @@ The two halves point in opposite directions and are easy to confuse:
 
 <Example id="sizeof-valueof" file="TypeSize.bsv" />
 
-```
-Bool     occupies 1 bit(s)
-Bit#(12) occupies 12 bit(s)
-UInt#(5) occupies 5 bit(s)
-```
-
-Drop the `valueOf` from any of those lines and the program stops compiling:
-`$display` takes values, and `SizeOf#(Bool)` is a type. The two are not
-interchangeable, and the error is the reminder.
+Drop the `valueOf` from any of those lines and the program stops compiling.
+`$display` takes values and `SizeOf#(Bool)` is a type; they belong to different
+levels and are not interchangeable.
 
 `stringOf` is the same idea for string types, converting one into a `String`
 value. It appears mostly inside library instances that print a type's own name.

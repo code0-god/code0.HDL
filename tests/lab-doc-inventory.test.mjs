@@ -102,6 +102,40 @@ test("prose renders every file the examples declare", () => {
   }
 });
 
+// CommonMark will not close a `**` run that sits between punctuation and a
+// letter, so `**용어(term)**이다` renders the asterisks literally. Korean hits
+// this constantly, because a 조사 follows the closer with no space.
+test("emphasis closes where the renderer will honour it", () => {
+  for (const { language, topic } of docs) {
+    for (const locale of LOCALES) {
+      const path = join("docs", language, topic, `${locale}.mdx`);
+      if (!existsSync(path)) continue;
+      assert.doesNotMatch(
+        readFileSync(path, "utf-8"),
+        /[)\]}"'][*_]{1,2}[^\s*_.,;:!?)\]}]/,
+        `${path}: emphasis closed after punctuation renders literally. ` +
+          `Move the closer before the bracket: **용어**(term)이다.`
+      );
+    }
+  }
+});
+
+// The panel runs the example and shows what it printed. A copy in the prose is
+// a second version of that output, free to drift from the one CI executes.
+test("prose does not paste an example's output", () => {
+  for (const { language, topic } of docs) {
+    for (const locale of LOCALES) {
+      const path = join("docs", language, topic, `${locale}.mdx`);
+      if (!existsSync(path)) continue;
+      assert.doesNotMatch(
+        readFileSync(path, "utf-8"),
+        /^(Running it prints|Expected output|실행 결과는 다음과 같다)/m,
+        `${path} pastes output the reader can run for themselves`
+      );
+    }
+  }
+});
+
 test("examples are shared, not copied per locale", () => {
   for (const { language, topic } of docs) {
     for (const locale of LOCALES) {

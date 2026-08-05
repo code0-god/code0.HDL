@@ -250,25 +250,13 @@ computations perform work before yielding a value.
 
 <Example file="Top.bsv" />
 
-Running it prints:
-
-```
-pushed 10
-pushed 11
-pushed 12
-popped 12, top was 12
-popped 11, top was 11
-popped 10, top was 10
-empty
-```
-
 `pop` shifts the vector as well as decrementing `depth`. Decrementing alone
 would leave `top` returning the same element while the reported depth shrank,
 and both versions would still typecheck.
 
-Each output line shows `pop` and `top` reading the same entry. `top` observes
-state from the start of the atomic rule execution; the shift performed by
-`pop` becomes visible afterward.
+Run it and `pop` and `top` read the same entry every time. `top` observes state
+from the start of the atomic rule execution; the shift performed by `pop`
+becomes visible afterward.
 
 ## Synthesizing modules
 

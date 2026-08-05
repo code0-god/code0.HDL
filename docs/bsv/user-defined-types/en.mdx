@@ -139,24 +139,11 @@ alternative is an error.
 
 <Example file="UserTypes.bsv" />
 
-Running it prints:
+Run it and the enum, struct and union values print as labels and field names
+rather than as encodings. That is `fshow`; drop `deriving (FShow)` and you would
+be looking at the encodings instead.
 
-```
-b        = 200
-stage    = Decode
-request  = Request { addr: 'h40, write: True }
-operand  = tagged Register 'h7
-register number 7
-width Byte    = 8
-width Stage   = 2
-width Request = 9
-width Operand = 9
-```
-
-The `stage`, `request`, and `operand` lines are readable because of `fshow`;
-without `deriving (FShow)` you would be looking at their encodings.
-
-The last four check the widths claimed above rather than asking you to take them
+The widths print too, so the claims made above can be checked rather than taken
 on faith — two bits for the enum, nine for the struct as the sum of its fields,
 nine for the union as tag plus largest member.
 

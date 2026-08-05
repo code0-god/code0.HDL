@@ -26,17 +26,6 @@ Two rules, both able to fire on any cycle their condition allows. Nothing
 sequences them. `step` runs while `count` is below 5; `finish` becomes ready
 only once `count` reaches 5, which happens exactly once.
 
-Running it prints:
-
-```
-count = 0
-count = 1
-count = 2
-count = 3
-count = 4
-done at count = 5
-```
-
 The count printed is the value *before* the update. `count <= count + 1` is a
 register assignment: it takes effect at the end of the cycle, so within a rule
 body `count` still reads as it was on entry. This is the same non-blocking
