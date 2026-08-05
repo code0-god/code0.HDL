@@ -120,6 +120,36 @@ test("emphasis closes where the renderer will honour it", () => {
   }
 });
 
+// Word-swapping after the fact never sticks; the point is to notice the shape
+// before it ships. These are the phrases STYLE-ko banned outright, each one
+// unambiguous enough that a legitimate use does not exist in this prose.
+const TRANSLATIONESE = [
+  ["내놓", "값을 반환한다 / 코드를 생성한다"],
+  ["박아 넣", "고정값으로 지정한다"],
+  ["감당하", "여러 타입에 사용할 수 있다"],
+  ["돌아온다", "반환된다 / 출력된다"],
+  ["층이 다르", "타입 수준과 값 수준이 다르다"],
+  ["근거가 여기", "결론을 직접 서술한다"],
+  ["여기서 두 가지", "구분 자체를 바로 서술한다"],
+  ["호출 지점마다", "호출할 때마다 / 각 호출에서"],
+  ["살펴보자", "규칙을 바로 서술한다"],
+  ["정리하면", "결론을 바로 서술한다"],
+];
+
+test("Korean prose avoids the phrasings STYLE-ko rules out", () => {
+  for (const { language, topic } of docs) {
+    const path = join("docs", language, topic, "ko.mdx");
+    if (!existsSync(path)) continue;
+    const prose = readFileSync(path, "utf-8");
+    for (const [phrase, instead] of TRANSLATIONESE) {
+      assert.ok(
+        !prose.includes(phrase),
+        `${path}: "${phrase}" — STYLE-ko §3. Use: ${instead}`
+      );
+    }
+  }
+});
+
 // The panel runs the example and shows what it printed. A copy in the prose is
 // a second version of that output, free to drift from the one CI executes.
 test("prose does not paste an example's output", () => {

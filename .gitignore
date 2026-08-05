@@ -17,6 +17,6 @@ dist
 
 # Reference sources consulted while writing, never redistributed. bsc is
 # BSD-3-Clause: shipping the original text carries its copyright notice with
-# it, and STYLE-ko.md 5 says the chapters restate rules rather than copy them.
+# it, and STYLE-ko.md 8 says the chapters restate rules rather than copy them.
 docs/**/*.tex
 docs/**/*.pdf
