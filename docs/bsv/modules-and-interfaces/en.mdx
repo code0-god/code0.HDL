@@ -4,92 +4,248 @@ title: "BSV — Modules and Interfaces"
 
 # BSV — Modules and Interfaces
 
-An interface is a type. A module is a thing that provides one. Instantiating a
-module gives you a value of that interface type, and everything you can do with
-the instance is a method the interface declares. This is §5 of the *BSV Language
-Reference Guide*.
+Modules give a BSV design its state, rules, and external interface. An
+interface is a reusable type whose methods describe the transactions clients
+may perform. A module definition can be instantiated many times, and each
+instance occupies one place in the hardware hierarchy. This chapter follows §5
+of the *BSV Language Reference Guide*.
 
-## Interfaces
+## Explicit state via module instantiation
+
+State is always created explicitly by instantiating a module. Registers,
+FIFOs, memories, and larger components all follow the same pattern:
+
+```bsv
+Reg#(Bit#(8)) count <- mkReg(0);
+FIFO#(Bit#(8)) queue <- mkFIFO;
+```
+
+An ordinary variable never retains a value across cycles. Local variables,
+formal parameters, pattern bindings, and loop iterators are names used during
+elaboration or within a computation. In `let x = queue.first;`, `x` is not a
+new storage element. The `Reg` and `FIFO` instances above are state because
+their modules were instantiated.
+
+## Interface declaration
+
+An interface declaration creates a type that modules can share. Its members
+are method prototypes and, optionally, subinterfaces.
 
 ```bsv
 interface StackIfc#(type element_type);
   method Action push(element_type x);
-  method Action pop;
+  method ActionValue#(element_type) pop;
   method element_type top;
   method Bool notEmpty;
 endinterface
 ```
 
-Methods come in three kinds, and the return type is what tells them apart.
+The type parameter means that each instance chooses one fixed element type.
+For example, `StackIfc#(Bit#(8))` and `StackIfc#(Bool)` are distinct interface
+types. A parameter that is numeric but cannot be inferred as such from its use
+can be written `numeric type depth`.
+
+Methods come in three kinds:
 
 | Return type | Kind | Effect |
 |---|---|---|
-| `Action` | Action method | Changes state, returns nothing |
-| `ActionValue#(t)` | ActionValue method | Changes state and returns a `t` |
-| Anything else | Value method | Reads state. No side effect |
+| `Action` | Action method | May change state and returns no value |
+| `ActionValue#(t)` | ActionValue method | May change state and returns a `t` |
+| Any other type | Value method | Returns a value without changing state |
 
-`push` changes state and hands nothing back. `top` hands a value back and
-changes nothing. `pop` does both — it removes the top element and returns it,
-which is what `ActionValue` exists for. Splitting that into a value method and
-an Action would let a caller read one element and remove a different one.
+An Action or ActionValue method is called from an action context, such as a
+rule or another action. A value method can be used as an expression. Keeping
+`pop` as one ActionValue transaction ensures that the value removed is the
+value returned.
 
-The distinction is not documentation. The compiler enforces where each can be
-called: an Action or ActionValue method only from a rule or another Action, a
-value method anywhere.
-
-Nothing marks a method as one kind or another except what it returns.
-`Action` and `ActionValue` are not special syntax either — they are the
-ordinary types from [the previous chapter](../types).
-
-## Modules
+Interfaces can be hierarchical. A member introduced with `interface` reuses
+an existing interface type, and clients select through it with dot notation.
 
 ```bsv
-module mkStack(StackIfc#(element_type))
-  provisos (Bits#(element_type, element_width));
+interface BufferedStackIfc#(type element_type);
+  interface StackIfc#(element_type) stack;
+  method Action clear;
+endinterface
+
+// Example use
+buffered.stack.push(8'h2a);
 ```
 
-The module's argument position holds the interface it provides. A **proviso** is
-a constraint the compiler must be able to discharge for the body to be legal —
-here, that the element type can be represented as bits, with `element_width`
-naming how many. Without it the `Reg` inside would not typecheck, because a
-register can only hold something storable.
+This lets several modules provide the same contract and lets larger contracts
+be assembled from smaller ones. `Clock` and `Reset` are also interface types,
+so they can appear as subinterfaces. The prelude's `Empty` interface has no
+methods and is useful for top-level modules or modules that expose nothing to a
+client.
 
-Provisos are checked at every instantiation, not at the definition. `mkStack`
-compiles once and is legal for any element type that satisfies them.
+## Module definition
 
-## Instantiation
+A module definition is a reusable construction recipe, not hardware by itself.
+Its header can contain elaboration-time parameters, interface or value
+arguments consumed by the module, the one interface it provides, and provisos.
 
 ```bsv
-StackIfc#(Bit#(8)) s <- mkStack;
+module mkSyncReg#(element_type initialValue)
+                (Clock sourceClock,
+                 Reset sourceReset,
+                 Reg#(element_type) provided)
+  provisos (Bits#(element_type, elementWidth));
+  // module statements
+endmodule
 ```
 
-`<-` is instantiation, not assignment. It runs the module's body, creating
-hardware, and binds the resulting interface. The element type is fixed here, at
-the point of use.
+Parameters follow `#`. Arguments are inputs used by the module, including
+clocks, resets, values, and interfaces. The final header item is the interface
+provided to clients. When that is the only item, only its type is needed, as
+in `module mkStack(StackIfc#(element_type))`. Omitting it is equivalent to
+providing `Empty`.
 
-The same arrow binds what an ActionValue method returns — `let v <- s.pop`.
-In both cases something is performed and its result caught, which is why an
-`=` will not do.
+A `provisos` clause records typeclass constraints required by the body. The
+stack's `Bits#(element_type, elementWidth)` constraint says that an element can
+be represented in hardware and names its bit width. The constraint is checked
+for each concrete use of the module.
 
-## Implicit conditions
+The body may instantiate child modules, define methods and subinterfaces, and
+declare rules. Definitions conventionally start with `mk` to distinguish the
+recipe from its instances. Parameters and arguments may also use one combined
+parenthesized list, without `#`, though the split form makes their roles clear.
 
-A method may carry a condition:
+## Module and interface instantiation
+
+Short-form instantiation creates a child module and binds its provided
+interface in one statement:
+
+```bsv
+StackIfc#(Bit#(8)) stack <- mkStack;
+Reg#(Bit#(8)) count <- mkReg(0);
+```
+
+`<-` performs a module computation, so it is not ordinary `=` assignment.
+Children form a strict hierarchy: every non-root instance has one parent, and
+a module definition may instantiate the same child definition more than once.
+
+If a module has explicit parameters and arguments, short form puts all actual
+values in one parenthesized list. Parameter values come first, followed by
+ordinary arguments, and there is no `#` at the call site:
+
+```bsv
+SomeIfc unit <- mkSomeModule(4, sourceIfc,
+                             clocked_by fastClock,
+                             reset_by fastReset);
+```
+
+Every module has an implicit clock and reset. `clocked_by` and `reset_by`
+override those defaults for an instance.
+
+Long-form instantiation is deprecated. It declares the interface and creates a
+separately named module instance on consecutive lines:
+
+```bsv
+StackIfc#(Bit#(8)) stack();
+mkStack stackModule(stack);
+```
+
+Long form retains separate `#(...)` actual parameters and exists mainly for
+SystemVerilog compatibility. Prefer short form unless old code requires the
+explicit module-instance name.
+
+## Interface and method definition
+
+A module defines every method promised by its provided interface. Types may be
+repeated for readability, but if present they must match the interface
+declaration.
 
 ```bsv
 method Action push(element_type x) if (depth < 4);
+  items <= shiftInAt0(items, x);
+  depth <= depth + 1;
+endmethod
+
+method element_type top if (depth > 0) = items[0];
 ```
 
-When it is false the method is **not ready**, and any rule that calls it cannot
-fire that cycle. The caller writes no check. A rule calling `push` on a full
-stack simply does not run, and the compiler arranges that.
+The body of an `Action` method is shorthand for an `action` block. Likewise,
+an `ActionValue#(t)` method body is shorthand for an `actionvalue` block, so it
+may update state and finish with `return`. Value methods may use the compact
+assignment form shown by `top`. Any method kind can also be assigned an
+expression of its declared result type:
 
-This is the thing worth taking from the chapter. Readiness composes: a rule
-calling three methods fires only when all three are ready, and nobody had to
-write the conjunction.
+```bsv
+method Bool notEmpty = depth > 0;
+method Action clear = action
+  depth <= 0;
+endaction;
+```
 
-## A stack
+A method's optional `if` is its implicit condition, or readiness condition. It
+may refer to names in the surrounding module, but not to that method's formal
+arguments. A missing condition means `True`. If readiness is false, every rule
+that reaches the method call is disabled for that cycle. Readiness composes
+through call chains, keeping client rules free of repeated full and empty
+checks.
+
+Semicolon placement changes the meaning:
+
+```bsv
+method Action guarded() if (ready);
+  work;
+endmethod
+
+method Action conditional();
+  if (ready) work;
+endmethod
+```
+
+In the first method, `if (ready)` appears before the header's semicolon and
+prevents the caller's whole rule from firing. In the second, the method is
+always ready; the `if` controls only `work` after the rule has fired.
+
+A declared subinterface can be defined with a nested `interface` through
+`endinterface` block containing its methods and deeper
+subinterfaces. It can also reuse an interface expression by assignment:
+
+```bsv
+interface Put sink = fifoToPut(queue);
+```
+
+The same assignment style works for methods, as above. It is useful when an
+existing expression or child interface already provides exactly the promised
+behavior.
+
+## Rules in modules
+
+Rules describe a module's internal behavior. A rule has a unique name, an
+optional explicit condition, and an Action body:
+
+```bsv
+rule drain (step == 3 && stack.notEmpty);
+  let value <- stack.pop;
+  $display("%0d", value);
+endrule
+```
+
+The written predicate is the explicit condition. Method calls in its condition
+and body contribute implicit conditions, including those reached through other
+methods. A rule is enabled only when the explicit condition and every implicit
+condition are true.
+
+An enabled rule fires only when the compiler can schedule its actions without
+conflicting with other selected rules. The resulting state transition has
+atomic semantics, even when calls reach state in several child modules. BSV
+generates arbitration, multiplexing, and control needed to preserve that view;
+designers may let multiple rules target shared state rather than hand-building
+that control.
+
+## Examples
+
+The stack below combines explicit register instances, a polymorphic interface,
+method definitions, assignment-form value methods, implicit conditions, and a
+proviso.
 
 <Example file="Stack.bsv" />
+
+The top module instantiates the stack and drives it with rules. The same `<-`
+syntax binds the result of an ActionValue method because both module and action
+computations perform work before yielding a value.
 
 <Example file="Top.bsv" />
 
@@ -105,14 +261,57 @@ popped 10, top was 10
 empty
 ```
 
-**Note.** `pop` shifts the vector as well as decrementing the depth. Decrementing
-alone would leave `top` returning the same element every time — the stack would
-report a shrinking depth while handing back the same value. Worth noticing
-because the type system does not catch it: both versions typecheck.
+`pop` shifts the vector as well as decrementing `depth`. Decrementing alone
+would leave `top` returning the same element while the reported depth shrank,
+and both versions would still typecheck.
 
-The output shows `pop` and `top` agreeing on every line. They read the same
-element because `top` sees the state as it was on entry to the cycle, before
-`pop`'s shift lands.
+Each output line shows `pop` and `top` reading the same entry. `top` observes
+state from the start of the atomic rule execution; the shift performed by
+`pop` becomes visible afterward.
+
+## Synthesizing modules
+
+Code generation selects modules with `(* synthesize *)` or the compiler's
+`-g moduleName` option. A separately synthesized module must have the standard
+`Module` type and a fully concrete interface. A polymorphic definition cannot
+be a synthesis boundary because its wire widths depend on the selected types.
+Keep the generic implementation and add a small concrete wrapper:
+
+```bsv
+(* synthesize *)
+module mkStack8(StackIfc#(Bit#(8)));
+  StackIfc#(Bit#(8)) stack <- mkStack;
+  return stack;
+endmodule
+```
+
+The provided interface must convert to wires. Each method argument must belong
+to `Bits`; ActionValue and value-method results must also belong to `Bits`.
+Subinterfaces must satisfy the same rule. `Clock`, `Reset`, and `Inout`, plus
+vectors of those or bit-convertible values, are supported. Other module
+arguments must likewise be `Clock`, `Reset`, `Inout`, a `Bits` type, or a
+supported vector.
+
+A synthesis boundary can change scheduling. Once a method argument becomes one
+physical input port, two callers that need different argument values may
+conflict in the same cycle. If the module is inlined, the compiler may bypass
+or replicate that path and allow both calls. Treat separate synthesis as both
+a code-generation choice and a possible scheduling constraint.
+
+## Other module types
+
+`Module#(ifc)` is the normal and only synthesizable module type. BSV can infer a
+more general module type when a definition uses no type-specific feature. If a
+body needs one, bracket syntax makes it explicit:
+
+```bsv
+module [Module] mkOrdinary(Empty);
+module [ModuleCollect#(item_type)] mkCollector(Empty);
+```
+
+`ModuleCollect` is an advanced elaboration mechanism that accumulates items
+other than state and rules while building the hierarchy. Most designs need
+only ordinary `Module`.
 
 ## Reference
 
