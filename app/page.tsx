@@ -34,7 +34,7 @@ export default async function Home() {
 
   return (
     <>
-      <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 pb-4 pt-16 sm:px-6">
         <div className="max-w-2xl">
           <h1 className="mb-4 text-3xl font-bold tracking-tight text-balance">{t.homeTitle}</h1>
           <p className="text-lg text-slate-600 dark:text-slate-400">{t.homeLead}</p>
@@ -85,15 +85,16 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Stated on the way in, not only in the footer: a reader who mistakes
-            this for vendor documentation does so on the first page. */}
-        <p className="mt-16 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        {/* What the project is, once. The disclaimer that used to sit here as
+            well is in the footer, a few centimetres below it on this very
+            screen, which is where saying it twice became visible. */}
+        <p className="mt-14 text-sm text-slate-600 dark:text-slate-400">
           {t.homeNature}{' '}
           <Link
             href={`/${locale}/about`}
             className="text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {t.footerAbout}
+            {t.homeAboutLink}
           </Link>
         </p>
       </div>

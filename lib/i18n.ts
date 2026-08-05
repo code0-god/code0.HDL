@@ -97,15 +97,10 @@ export interface UiStrings {
   homeFeaturesHeading: string;
   homeLanguagesHeading: string;
   homeNature: string;
+  homeAboutLink: string;
 
   footerTagline: string;
-  footerExecutionTerm: string;
-  footerExecutionBefore: string;
-  footerExecutionAfter: string;
-  footerExamplesTerm: string;
-  footerExamples: string;
-  footerLanguagesTerm: string;
-  footerLanguages: string;
+  footerExecution: string;
 
   footerAbout: string;
   footerSource: string;
@@ -143,18 +138,12 @@ export const UI: Record<Locale, UiStrings> = {
       "The syntax and core concepts of Verilog, Bluespec SystemVerilog and Chisel. Every example runs directly from the documentation, with output and waveform alongside it.",
     homeFeaturesHeading: "Key features",
     homeLanguagesHeading: "Documentation by language",
-    homeNature:
-      "code0.HDL is an independent open-source educational project. It is not the official documentation site of any language or tool vendor.",
+    homeNature: "An independent, open-source educational project.",
+    homeAboutLink: "About the project",
 
     footerTagline:
-      "Verilog, Bluespec SystemVerilog and Chisel, learned through documentation and runnable examples.",
-    footerExecutionTerm: "Execution",
-    footerExecutionBefore: "Every execution request is routed through ",
-    footerExecutionAfter: " to a self-hosted Piston container.",
-    footerExamplesTerm: "Verification",
-    footerExamples: "Every example is checked in a real execution environment on each push.",
-    footerLanguagesTerm: "Documentation",
-    footerLanguages: "Available in English and Korean; both share the same example code.",
+      "Learning documentation for Verilog, Bluespec SystemVerilog and Chisel.",
+    footerExecution: "Examples run in a self-hosted Piston sandbox.",
 
     footerAbout: "About",
     footerSource: "Source",
@@ -162,7 +151,7 @@ export const UI: Record<Locale, UiStrings> = {
     footerPrivacy: "Privacy",
     footerTerms: "Terms",
     footerUnofficial:
-      "code0.HDL is not affiliated with Bluespec, Inc. and is not an official documentation or support site.",
+      "This site is not affiliated with Bluespec, Inc. and is not an official documentation or support site.",
     footerLinksLabel: "Site",
     footerCopyright: "code0.HDL contributors",
 
@@ -192,18 +181,12 @@ export const UI: Record<Locale, UiStrings> = {
       "Verilog, Bluespec SystemVerilog, Chisel의 문법과 주요 개념을 설명한다. 각 예제는 문서에서 바로 실행할 수 있고, 출력과 파형도 함께 확인할 수 있다.",
     homeFeaturesHeading: "주요 특징",
     homeLanguagesHeading: "언어별 문서",
-    homeNature:
-      "code0.HDL은 독립적인 오픈소스 교육 프로젝트이며, 각 언어와 도구 제공사의 공식 문서 사이트가 아니다.",
+    homeNature: "독립적으로 운영하는 오픈소스 교육 프로젝트다.",
+    homeAboutLink: "프로젝트 소개",
 
     footerTagline:
-      "Verilog, Bluespec SystemVerilog, Chisel을 문서와 실행 예제로 익힌다.",
-    footerExecutionTerm: "실행",
-    footerExecutionBefore: "모든 실행 요청은 ",
-    footerExecutionAfter: "를 통해 자체 호스팅한 Piston 컨테이너로 전달된다.",
-    footerExamplesTerm: "검증",
-    footerExamples: "모든 예제는 변경사항을 푸시할 때마다 실제 실행 환경에서 검증된다.",
-    footerLanguagesTerm: "문서",
-    footerLanguages: "본문은 영어와 한국어로 제공하며, 두 문서는 같은 예제 코드를 공유한다.",
+      "Verilog, Bluespec SystemVerilog, Chisel 학습 문서.",
+    footerExecution: "예제는 자체 호스팅한 Piston 샌드박스에서 실행된다.",
 
     footerAbout: "소개",
     footerSource: "소스",
@@ -211,7 +194,7 @@ export const UI: Record<Locale, UiStrings> = {
     footerPrivacy: "개인정보처리방침",
     footerTerms: "이용 조건",
     footerUnofficial:
-      "code0.HDL은 Bluespec, Inc.와 제휴하지 않았으며 공식 문서나 공식 지원 사이트가 아니다.",
+      "이 사이트는 Bluespec, Inc.와 제휴하지 않았으며 공식 문서나 공식 지원 사이트가 아니다.",
     footerLinksLabel: "사이트",
     footerCopyright: "code0.HDL contributors",
 

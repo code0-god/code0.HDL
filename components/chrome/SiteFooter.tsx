@@ -7,9 +7,9 @@ export const REPO = "https://github.com/code0-god/code0.HDL";
 const FIRST_YEAR = 2025;
 
 /**
- * What the reader is looking at, stated once at the end of the page: what runs
- * the examples, what is translated and what is not, where the source is, and
- * where the operational pages are.
+ * What the reader is looking at, where the examples run, and the way to every
+ * operational page. Short on purpose: it sits under every chapter and under the
+ * home page, and anything it explains twice is explained once too often.
  *
  * Rendered by each route rather than by the root layout, which cannot know the
  * locale without making every page dynamic.
@@ -40,43 +40,24 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
       {/* The parked terminal sits fixed in the bottom-right corner; the extra
           room below keeps it off the last line of this. */}
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6">
-        <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">
-          <div className="max-w-sm">
-            <p className="font-mono text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-              code0<span className="text-accent">.HDL</span>
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              {t.footerTagline}
-            </p>
-          </div>
-
-          <dl className="grid gap-3 text-sm sm:max-w-sm">
-            <div className="flex gap-3">
-              <dt className="w-24 shrink-0 text-slate-500 dark:text-slate-400">
-                {t.footerExecutionTerm}
-              </dt>
-              <dd className="text-slate-700 dark:text-slate-300">
-                {t.footerExecutionBefore}
-                <code className="text-[13px]">/api/lab/execute</code>
-                {t.footerExecutionAfter}
-              </dd>
-            </div>
-            <div className="flex gap-3">
-              <dt className="w-24 shrink-0 text-slate-500 dark:text-slate-400">
-                {t.footerExamplesTerm}
-              </dt>
-              <dd className="text-slate-700 dark:text-slate-300">{t.footerExamples}</dd>
-            </div>
-            <div className="flex gap-3">
-              <dt className="w-24 shrink-0 text-slate-500 dark:text-slate-400">
-                {t.footerLanguagesTerm}
-              </dt>
-              <dd className="text-slate-700 dark:text-slate-300">{t.footerLanguages}</dd>
-            </div>
-          </dl>
+        <div className="max-w-md">
+          <p className="font-mono text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+            code0<span className="text-accent">.HDL</span>
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {t.footerTagline}
+          </p>
+          {/* The one fact worth repeating on a page where Run is reachable.
+              Everything else the footer used to list — the request limits, how
+              examples are verified, how the two languages relate — is on the
+              pages the links below point at, and was word for word what the home
+              page already says above it. */}
+          <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {t.footerExecution}
+          </p>
         </div>
 
-        <div className="mt-10 border-t border-slate-200 pt-5 dark:border-slate-800/70">
+        <div className="mt-8 border-t border-slate-200 pt-5 dark:border-slate-800/70">
           <nav aria-label={t.footerLinksLabel}>
             <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
               {links.map(({ href, label, external }) => (
