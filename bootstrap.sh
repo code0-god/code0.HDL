@@ -56,7 +56,7 @@ cat <<EOF
 Ready.
   docs      $SITE_URL/docs/verilog/basic-syntax
   execute   $SITE_URL/api/lab/execute
-  stop      kill \$(cat $PIDFILE)
+  stop      ./shutdown.sh
 
 Verify the toolchains actually execute:
   node --test tests/lab-*.test.mjs
