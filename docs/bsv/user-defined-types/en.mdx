@@ -1,0 +1,165 @@
+---
+title: "BSV — User-Defined Types"
+---
+
+# BSV — User-Defined Types
+
+[Types](types) covered the types BSV already has. This chapter is how you add
+your own: synonyms for existing types, and the three that introduce genuinely
+new ones — enumerations, structs, and tagged unions. This is §7 of the *BSV
+Language Reference Guide*.
+
+## Two rules that come first
+
+**A user-defined type is declared at the top level of a package**, never inside a
+module. There is no local `typedef`. (A module can introduce a local *name* for
+a type through the `Alias`, `NumAlias` and `StrAlias` provisos, but those
+introduce type variables, so they begin with a lowercase letter.)
+
+**Every enum, struct and union must be named by a `typedef` before it can be
+used.** You cannot declare a variable or an argument as an anonymous struct the
+way C lets you. Naming is not optional decoration here.
+
+The consequence is that each such `typedef` introduces a type distinct from
+every other type. Two structs with identical field names and identical field
+types are still two different types. Only a synonym is interchangeable with
+what it names.
+
+## Type synonyms
+
+```bsv
+typedef Bit#(8) Byte;
+```
+
+introduces no new type. `Byte` and `Bit#(8)` are one type under two names,
+interchangeable everywhere including in error messages. That is also why there
+is no `deriving` here — it already has whatever `Bit#(8)` has.
+
+A synonym can take parameters, which makes it polymorphic:
+
+```bsv
+typedef Int#(n) MyInt#(type n);
+```
+
+and it can name a synonym that was itself defined by one. Since an interface is
+a type, an interface type can be named the same way.
+
+**Note.** Write `numeric type n` when the parameter is a size and the compiler
+cannot tell. Left to itself it assumes a non-numeric type.
+
+## Enumerations
+
+```bsv
+typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
+```
+
+introduces a genuinely new type whose values are exactly the three labels. You
+cannot assign a number to a `Stage` or compare one against an integer. Labels
+begin with an uppercase letter, and two different enums may reuse the same
+label.
+
+Without explicit integer encodings, the compiler assigns zero to the first
+label and increments by one for each label after it. Three labels need two bits.
+
+You can assign explicit encodings when something outside the source depends on
+them:
+
+```bsv
+typedef enum { Idle = 0, Busy = 4, Done = 5 } State deriving (Bits, Eq);
+```
+
+After an explicit encoding, an omitted one is the previous value plus one.
+Giving two labels the same encoding is an error.
+
+## Structs and tagged unions
+
+A struct groups named fields, all of them present at once:
+
+```bsv
+typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
+```
+
+and construction names them:
+
+```bsv
+Request req = Request { addr: 8'h40, write: True };
+```
+
+A tagged union holds **exactly one** of its alternatives and remembers which:
+
+```bsv
+typedef union tagged { Byte Immediate; Bit#(3) Register; } Operand deriving (…);
+```
+
+That memory is the whole point, and it is where BSV parts company with a C
+union. The tag is stored alongside the value, so a value that was written as a
+`Register` cannot be read back as an `Immediate` — the type checker will not
+let you try. SystemVerilog has untagged unions too; BSV has only this kind,
+deliberately.
+
+Field names begin with a lowercase letter, tags with an uppercase one.
+
+### Widths
+
+The two differ, and the difference is easy to get wrong:
+
+| | Width under `deriving (Bits)` |
+|---|---|
+| struct | The sum of its fields |
+| tagged union | Enough bits for the tag, plus its **largest** member |
+
+`Request` is nine bits: eight of `Byte` and one of `Bool`. `Operand` is also
+nine, but for an unrelated reason — one bit of tag plus the eight of
+`Immediate`, its larger alternative. A value tagged `Register` needs only three
+of those eight. The member sits right-justified and the bits above it are
+undefined.
+
+**Note.** A union member may have type `void`, for an alternative that carries
+no payload. `Maybe` in the Prelude is defined that way.
+
+### Reading one back
+
+```bsv
+case (op) matches
+  tagged Immediate .v : …
+  tagged Register  .r : …
+endcase
+```
+
+`.v` and `.r` are not variables declared earlier. They are names introduced at
+that spot: if the tag matches, the payload is bound to that name for the length
+of that arm.
+
+A `case` statement may omit alternatives; if none matches, it performs no
+statement. A `case` expression must produce a value, so reaching an unmatched
+alternative is an error.
+
+## All of it at once
+
+<Example file="UserTypes.bsv" />
+
+Running it prints:
+
+```
+b        = 200
+stage    = Decode
+request  = Request { addr: 'h40, write: True }
+operand  = tagged Register 'h7
+register number 7
+width Byte    = 8
+width Stage   = 2
+width Request = 9
+width Operand = 9
+```
+
+The `stage`, `request`, and `operand` lines are readable because of `fshow`;
+without `deriving (FShow)` you would be looking at their encodings.
+
+The last four check the widths claimed above rather than asking you to take them
+on faith — two bits for the enum, nine for the struct as the sum of its fields,
+nine for the union as tag plus largest member.
+
+## Reference
+
+*BSV Language Reference Guide* §7 "User-defined types (type definitions)".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

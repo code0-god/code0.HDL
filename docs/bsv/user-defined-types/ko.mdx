@@ -1,0 +1,156 @@
+---
+title: "BSV — 사용자 정의 타입"
+---
+
+# BSV — 사용자 정의 타입
+
+[타입](types) 장이 BSV가 이미 가진 타입을 다루었다면, 이 장은 직접 타입을
+만드는 방법이다. 기존 타입에 이름을 붙이는 타입 동의어와, 새 타입을 만드는 열거·
+구조체·태그 유니온이다. *BSV Language Reference Guide* §7에 해당한다.
+
+## 1. 선행 규칙
+
+사용자 정의 타입은 **패키지 최상위에서 선언한다.** 모듈 안에서는 선언할 수 없으며
+지역 `typedef`는 존재하지 않는다.
+
+열거·구조체·유니온은 **`typedef`로 이름을 붙인 뒤에만 쓸 수 있다.** C처럼 익명
+구조체를 변수나 인자의 타입 자리에 바로 적을 수 없다.
+
+이 두 규칙의 결과로, 그런 `typedef` 하나하나가 **다른 모든 타입과 구별되는 새
+타입**을 만든다. 필드 이름과 필드 타입이 완전히 같은 구조체 둘도 서로 다른
+타입이다. 교환 가능한 것은 타입 동의어뿐이다.
+
+**참고.** 모듈 안에서 타입에 지역 이름을 붙여야 할 때는 `Alias`, `NumAlias`,
+`StrAlias` 프로비소를 쓴다. 이들이 도입하는 이름은 타입이 아니라 타입 변수이므로
+소문자로 시작한다.
+
+## 2. 타입 동의어
+
+```bsv
+typedef Bit#(8) Byte;
+```
+
+새 타입을 만들지 않는다. `Byte`와 `Bit#(8)`은 이름이 둘인 같은 타입이며 오류
+메시지를 포함해 어디서든 교환된다. `deriving`이 붙지 않는 이유도 여기 있다.
+`Bit#(8)`이 이미 가진 것을 그대로 쓴다.
+
+매개변수를 받아 다형(polymorphic) 동의어가 될 수 있다.
+
+```bsv
+typedef Int#(n) MyInt#(type n);
+```
+
+동의어로 정의된 이름에 다시 동의어를 붙일 수 있고, 인터페이스도 타입이므로 같은
+방법으로 이름을 붙인다.
+
+**주의.** 매개변수가 크기를 뜻하는데 컴파일러가 판별하지 못하면 `numeric type n`
+이라고 적는다. 명시하지 않으면 수치 타입이 아닌 것으로 가정한다.
+
+## 3. 열거
+
+```bsv
+typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
+```
+
+세 레이블만을 값으로 갖는 **새 타입**이다. `Stage`에 숫자를 대입하거나 정수와
+비교할 수 없다. 열거 레이블은 대문자로 시작한다. 서로 다른 열거가 같은 레이블을
+써도 된다.
+
+정수 인코딩을 명시하지 않으면 컴파일러가 첫 레이블에 0을 배정하고 이후 레이블마다
+1씩 늘린다. 레이블 셋에는 2비트가 필요하다.
+
+외부 규격이 인코딩을 지정하는 경우에는 정수 인코딩을 직접 적는다.
+
+```bsv
+typedef enum { Idle = 0, Busy = 4, Done = 5 } State deriving (Bits, Eq);
+```
+
+명시한 인코딩 뒤에서 번호를 생략하면 앞 값보다 1 큰 값이 배정된다. 두 레이블에
+같은 번호를 주면 오류다.
+
+## 4. 구조체와 태그 유니온
+
+구조체는 이름 붙은 필드를 묶으며, 모든 필드가 동시에 존재한다.
+
+```bsv
+typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
+```
+
+생성 시 필드 이름을 명시한다.
+
+```bsv
+Request req = Request { addr: 8'h40, write: True };
+```
+
+태그 유니온은 대안 중 **정확히 하나**를 담되 어느 것인지를 함께 기억한다.
+
+```bsv
+typedef union tagged { Byte Immediate; Bit#(3) Register; } Operand deriving (…);
+```
+
+이 기억이 핵심이며, C의 union과 갈리는 지점이다. 태그가 값과 함께 저장되므로
+`Register`로 쓴 값을 `Immediate`로 읽을 수 없다. 타입 검사가 그 시도를 막는다.
+SystemVerilog에는 태그 없는 union도 있으나 BSV는 태그 유니온만 둔다.
+
+구조체의 필드 이름은 소문자로, 유니온의 태그는 대문자로 시작한다.
+
+### 4.1 폭
+
+둘의 폭 계산 규칙이 다르며, 이 차이를 자주 혼동한다.
+
+| | `deriving (Bits)`에서의 폭 |
+|---|---|
+| 구조체 | 각 필드 폭의 합 |
+| 태그 유니온 | 태그에 필요한 비트 + **가장 큰** 멤버의 폭 |
+
+`Request`는 `Byte` 8비트와 `Bool` 1비트를 더해 9비트다. `Operand`도 9비트지만
+이유가 다르다. 태그 1비트에 더 큰 대안인 `Immediate`의 8비트를 더한 값이다.
+`Register`로 태그된 값은 그 8비트 중 3비트만 쓴다. 멤버는 오른쪽에 정렬되고 그
+위쪽 비트는 정의되지 않는다.
+
+**참고.** 유니온 멤버의 타입은 `void`일 수 있다. 담을 값이 없는 대안을 나타내며,
+`Prelude`의 `Maybe`가 그렇게 정의되어 있다.
+
+### 4.2 읽기
+
+```bsv
+case (op) matches
+  tagged Immediate .v : …
+  tagged Register  .r : …
+endcase
+```
+
+`.v`와 `.r`은 미리 선언한 변수가 아니라 **그 자리에서 만들어지는 이름**이다. 태그가
+일치하면 담겨 있던 값이 그 이름에 결합되고, 해당 분기 안에서만 쓸 수 있다.
+
+`case` 문은 대안을 생략할 수 있으며, 아무 대안도 맞지 않으면 아무 문장도 실행하지
+않는다. `case` 식은 값을 내놓아야 하므로 일치하는 대안이 없으면 오류다.
+
+## 5. 예제
+
+<Example file="UserTypes.bsv" />
+
+실행 결과는 다음과 같다.
+
+```
+b        = 200
+stage    = Decode
+request  = Request { addr: 'h40, write: True }
+operand  = tagged Register 'h7
+register number 7
+width Byte    = 8
+width Stage   = 2
+width Request = 9
+width Operand = 9
+```
+
+`stage`, `request`, `operand` 줄이 읽을 만한 형태인 것은 `fshow` 덕분이다. `deriving
+(FShow)`가 없으면 각 인코딩이 출력된다.
+
+뒤의 네 줄은 앞에서 서술한 폭을 확인해 준다. 열거는 2비트, 구조체는 필드 폭의 합인
+9비트, 태그 유니온은 태그와 가장 큰 멤버를 더한 9비트다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §7 "User-defined types (type definitions)".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.
