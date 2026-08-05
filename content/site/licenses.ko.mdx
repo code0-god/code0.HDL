@@ -1,0 +1,79 @@
+---
+title: 라이선스 및 제3자 고지
+description: code0.HDL이 MIT로 제공하는 범위, 다른 프로젝트에 속하는 자료, 식별을 위해 쓰는 상표를 구분해 적는다.
+updated: 2026-08-05
+noAds: true
+---
+
+# 라이선스 및 제3자 고지
+
+이 사이트는 하나의 라이선스로 덮이지 않는다. code0.HDL을 위해 쓴 자료와 다른
+프로젝트에 속하는 자료를 구분하며, 이 페이지가 그 경계를 적는다.
+
+## code0.HDL이 작성한 콘텐츠
+
+별도로 표시하지 않은 code0.HDL의 자체 작성 소스 코드, 예제 및 문서는 MIT License에
+따라 제공된다.
+
+라이선스 전문은 저장소 루트의
+[`LICENSE`](https://github.com/code0-god/code0.HDL/blob/main/LICENSE)에 있으며,
+저작권자는 code0.HDL contributors다. 이 페이지와 해당 파일이 어긋나면 파일이
+기준이 된다.
+
+## BSV 및 BSC 참고 자료
+
+BSV 장은 *BSV Language Reference Guide*의 주제 순서를 참고하고,
+[`bsc`](https://github.com/B-Lang-org/bsc)와 함께 배포되는 문서를 참고 자료로
+삼는다.
+
+여기서 두 가지를 구분한다.
+
+- **주제 순서를 따르는 것**은 전재가 아니다. 어떤 장이 레퍼런스가 놓은 자리에
+  있다는 사실은 그 안에 누구의 문장이 있는지를 말해 주지 않는다.
+- **자료를 그대로 옮기는 것** — 문장, 표, 그림, 예제 — 은 원 자료의 라이선스와
+  저작권 고지를 함께 가져온다. 그렇게 한 페이지는 어느 절에서 가져왔는지 표시하고,
+  라이선스는 이 페이지에 적는다.
+
+code0.HDL을 위해 독립적으로 쓴 설명은 code0.HDL의 자체 콘텐츠이며 위 절의 적용을
+받는다.
+
+`bsc`는 저장소 수준에서 BSD-3-Clause로 배포된다. 그것이 저장소 안 모든 개별 파일의
+라이선스를 확정해 주지는 않는다. 저장소에는 벤더링된 코드, 생성된 파일, 다른 조건이
+붙은 제3자 디렉터리가 섞여 있다. `bsc`의 특정 파일이나 디렉터리를 다시 쓰기 전에는
+저장소 최상위의 라이선스가 아니라 그 경로에 적용되는 라이선스를 확인한다.
+
+## 제3자 소프트웨어
+
+아래 구성요소는 이 프로젝트가 재배포하거나, 저장소에 벤더링해 두었거나, 독자에게
+서비스되는 실행 샌드박스에 설치하는 것들이다. 빌드 단계에서만 쓰는 일반 npm 의존성은
+여기에 나열하지 않는다. 유지되는 목록은 저장소의
+[`THIRD_PARTY_NOTICES.md`](https://github.com/code0-god/code0.HDL/blob/main/THIRD_PARTY_NOTICES.md)에
+있다.
+
+| 구성요소 | 용도 | 라이선스 |
+|---|---|---|
+| [Piston](https://github.com/engineer-man/piston) | 자체 호스팅하는 실행 샌드박스 | MIT |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) | 모든 HDL 패키지의 Verilog 시뮬레이션 | GPL-2.0-or-later |
+| [`bsc`](https://github.com/B-Lang-org/bsc) | 샌드박스의 BSV 컴파일 | 저장소 수준 BSD-3-Clause |
+| [Chisel](https://github.com/chipsalliance/chisel) | 샌드박스의 Chisel 엘라보레이션 | Apache-2.0 |
+| [CIRCT `firtool`](https://github.com/llvm/circt) | FIRRTL을 Verilog로 낮춤 | Apache-2.0 with LLVM exceptions |
+| [vscode-bsv 문법](https://github.com/mchanphilly/vscode-bsv) | BSV 구문 강조. `vendor/bsv-grammar`에 벤더링 | MIT, © 2023 Martin Chan |
+| [Next.js](https://github.com/vercel/next.js) · [React](https://github.com/facebook/react) · [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | 사이트 자체 | MIT |
+| [CodeMirror](https://github.com/codemirror) · [Shiki](https://github.com/shikijs/shiki) | 편집기와 페이지의 구문 강조 | MIT |
+| [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) | MDX 문서 렌더링 | MPL-2.0 |
+
+샌드박스의 도구 모음은 독자가 제출한 코드를 실행하는 컨테이너에 설치되며, 이
+사이트가 서비스하는 페이지에 포함되지는 않는다. 그렇더라도 프로젝트가 설치하고
+실행하는 사본에는 각 라이선스가 그대로 적용된다.
+
+## 상표 및 관계 고지
+
+Bluespec은 Bluespec, Inc.의 상표이다. 그 밖의 제품, 프로젝트 및 언어 이름은 각
+권리자의 상표일 수 있다. code0.HDL에서 이러한 이름을 사용하는 것은 식별과 교육적
+설명을 위한 것이며, 제휴·후원 또는 보증을 의미하지 않는다.
+
+## 정정
+
+이 사이트의 자료에 출처가 잘못 표시되어 있거나 표시되어야 할 고지가 빠져 있으면
+[GitHub Issues](https://github.com/code0-god/code0.HDL/issues)에 남긴다. 확인하고
+정정한다.

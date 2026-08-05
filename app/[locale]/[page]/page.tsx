@@ -1,0 +1,87 @@
+import { MDXRemote } from 'next-mdx-remote/rsc'
+import remarkGfm from 'remark-gfm'
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import CodeBlock from '@/components/docs/CodeBlock'
+import SiteFooter from '@/components/chrome/SiteFooter'
+import { readSitePage } from '@/lib/site'
+import { localeAlternates } from '@/lib/seo'
+import { LOCALES, SITE_PAGES, UI, asLocale, asSitePage } from '@/lib/i18n'
+
+/**
+ * The operational pages: about, licences, privacy, terms. They live beside the
+ * chapters rather than inside them — same MDX loader, same prose surface, but
+ * outside the chapter navigation, because they are not part of any HDL's
+ * reading order.
+ *
+ * `/[locale]/[page]` sits under the static `/docs` route, which wins the match,
+ * so the two never collide.
+ */
+interface SitePageProps {
+  params: Promise<{ locale: string; page: string }>
+}
+
+export function generateStaticParams() {
+  return LOCALES.flatMap((locale) => SITE_PAGES.map((page) => ({ locale, page })))
+}
+
+export async function generateMetadata({ params }: SitePageProps): Promise<Metadata> {
+  const { locale, page } = await params
+  const known = asLocale(locale)
+  const slug = asSitePage(page)
+  if (!known || !slug) return {}
+
+  const doc = readSitePage(slug, known)
+  return {
+    title: doc.meta.title,
+    description: doc.meta.description,
+    alternates: localeAlternates((l) => `/${l}/${slug}`, known),
+    openGraph: {
+      title: doc.meta.title,
+      description: doc.meta.description,
+      locale: known,
+      type: 'article',
+    },
+    robots: doc.meta.noIndex ? { index: false, follow: true } : undefined,
+  }
+}
+
+export default async function SiteContentPage({ params }: SitePageProps) {
+  const { locale, page } = await params
+  const known = asLocale(locale)
+  const slug = asSitePage(page)
+  if (!known || !slug) notFound()
+
+  const doc = readSitePage(slug, known)
+  const t = UI[known]
+
+  const dates = [
+    doc.meta.effective && `${t.siteEffective} ${doc.meta.effective}`,
+    doc.meta.updated && `${t.siteUpdated} ${doc.meta.updated}`,
+  ].filter(Boolean)
+
+  return (
+    <>
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
+        <article className="prose prose-slate dark:prose-invert">
+          <MDXRemote
+            source={doc.source}
+            options={{
+              parseFrontmatter: true,
+              mdxOptions: { remarkPlugins: [remarkGfm] },
+            }}
+            components={{ pre: CodeBlock }}
+          />
+        </article>
+
+        {dates.length > 0 && (
+          <p className="mt-10 border-t border-slate-200 pt-5 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            {dates.join(' · ')}
+          </p>
+        )}
+      </div>
+
+      <SiteFooter locale={known} />
+    </>
+  )
+}

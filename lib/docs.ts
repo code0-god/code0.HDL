@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import { parse } from "yaml";
 import { localiseComments } from "@/lib/comments";
+import { parseFrontmatter, type PageMetadata, type PageReference } from "@/lib/content";
 import type { LabFile } from "@/lib/lab/runtimes";
 
 export {
@@ -49,6 +50,24 @@ export function allDocs(): { language: Language; topic: string }[] {
   );
 }
 
+/**
+ * Every BSV chapter follows the reference guide's subject order — that is the
+ * whole reason the BSV side is not four topics like the other two. Saying so on
+ * each page is the honest disclosure, and defaulting it here beats asking every
+ * chapter's frontmatter to repeat the same four lines. A chapter that took
+ * something further from the guide overrides this with its own `reference:`.
+ */
+export const BSV_REFERENCE: PageReference = {
+  title: "BSV Language Reference Guide",
+  url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide",
+  mode: "reference",
+};
+
+function referenceFor(language: string, meta: Partial<PageMetadata>): PageReference | null {
+  if (meta.reference) return meta.reference;
+  return language === "bsv" ? BSV_REFERENCE : null;
+}
+
 export interface DocExample {
   runtime: string;
   command: string;
@@ -57,6 +76,10 @@ export interface DocExample {
 
 export interface Doc {
   title: string;
+  /** The chapter's own frontmatter, for whatever the page needs beyond the title. */
+  meta: Partial<PageMetadata>;
+  /** Where the subject matter came from, and what was done with it. */
+  reference: PageReference | null;
   /** MDX body with the prose only; examples are spliced in by <Example/>. */
   source: string;
   /** The locale actually rendered, which is not always the one requested. */
@@ -109,17 +132,6 @@ export function readExample(
   };
 }
 
-function frontmatter(source: string): Record<string, string> {
-  const match = /^---\n([\s\S]*?)\n---/.exec(source);
-  if (!match) return {};
-  const out: Record<string, string> = {};
-  for (const line of match[1].split("\n")) {
-    const kv = /^([a-zA-Z_]+):\s*(.*)$/.exec(line);
-    if (kv) out[kv[1]] = kv[2].trim().replace(/^"(.*)"$/, "$1");
-  }
-  return out;
-}
-
 export function readDoc(locale: Locale, language: string, topic: string): Doc {
   const dir = join(DOCS_DIR, language, topic);
   const wanted = join(dir, `${locale}.mdx`);
@@ -127,8 +139,11 @@ export function readDoc(locale: Locale, language: string, topic: string): Doc {
   const path = fellBack ? join(dir, `${DEFAULT_LOCALE}.mdx`) : wanted;
 
   const source = readFileSync(path, "utf-8");
+  const meta = parseFrontmatter(source);
   return {
-    title: frontmatter(source).title ?? `${language} — ${topic}`,
+    title: meta.title ?? `${language} — ${topic}`,
+    meta,
+    reference: referenceFor(language, meta),
     source,
     locale: fellBack ? DEFAULT_LOCALE : locale,
     fellBack,

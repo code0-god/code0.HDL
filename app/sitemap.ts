@@ -1,0 +1,33 @@
+import type { MetadataRoute } from 'next'
+import { allDocs } from '@/lib/docs'
+import { SITE_URL } from '@/lib/seo'
+import { LOCALES, SITE_PAGES } from '@/lib/i18n'
+
+/**
+ * Every chapter in every locale, every operational page, and the home page.
+ * Built from the same disk read the nav uses, so a new chapter is listed here
+ * the moment its directory exists.
+ */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const docs = LOCALES.flatMap((locale) =>
+    allDocs().map(({ language, topic }) => ({
+      url: `${SITE_URL}/docs/${locale}/${language}/${topic}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    }))
+  )
+
+  const pages = LOCALES.flatMap((locale) =>
+    SITE_PAGES.map((page) => ({
+      url: `${SITE_URL}/${locale}/${page}`,
+      changeFrequency: 'yearly' as const,
+      priority: 0.3,
+    }))
+  )
+
+  return [
+    { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
+    ...docs,
+    ...pages,
+  ]
+}

@@ -23,7 +23,7 @@ export default async function Example({
 
   if (!source) {
     return (
-      <p className="not-prose my-6 rounded-lg border border-red-900/50 bg-red-950/30 px-4 py-3 text-sm text-red-300">
+      <p className="not-prose my-6 rounded-lg border border-red-300/70 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
         No file named <code>{file}</code> in this example. Check example.yaml.
       </p>
     );

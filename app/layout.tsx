@@ -1,28 +1,59 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import LabPanel from '@/components/lab/LabPanel'
+import SiteHeader from '@/components/chrome/SiteHeader'
+import { SITE_URL } from '@/lib/seo'
+import { LANGUAGES, topicsFor } from '@/lib/docs'
 
 export const metadata: Metadata = {
-  title: 'code0.HDL - HDL Syntax & Live Execution',
+  // Absolute URLs for canonical, alternate and Open Graph tags are resolved
+  // against this; without it Next emits relative ones and a crawler is free to
+  // read /en/about and /ko/about as two copies of the same page.
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'code0.HDL - HDL Syntax & Live Execution',
+    template: '%s | code0.HDL',
+  },
   description: 'HDL syntax documentation and live execution environment for Verilog, BSV, and Chisel',
+  openGraph: {
+    siteName: 'code0.HDL',
+    type: 'website',
+  },
 }
+
+/**
+ * Applies the stored theme before the first paint. A React effect runs after
+ * it, which is one frame of the wrong colour on every load.
+ */
+const THEME_INIT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  // Read off disk, like every other list of topics here, so a new chapter is in
+  // the header menu the moment its directory exists.
+  const tree = LANGUAGES.map((language) => ({
+    language,
+    topics: topicsFor(language),
+  })).filter((entry) => entry.topics.length > 0)
+
   return (
-    <html lang="en">
-      <body className="bg-white dark:bg-slate-950 text-slate-950 dark:text-slate-50">
+    // The header sets `lang` to match the locale in the path; this is the value
+    // before that runs, and the one non-doc pages keep.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
+      <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <div className="flex h-screen flex-col">
-          <header className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
-            <div className="max-w-7xl mx-auto px-4 py-4">
-              <h1 className="text-2xl font-bold">code0.HDL</h1>
-              <p className="text-sm text-slate-600 dark:text-slate-400">HDL Syntax Documentation & Live Execution</p>
-            </div>
-          </header>
-          <main className="flex-1 overflow-auto">
+          <SiteHeader tree={tree} />
+          {/* The footer scrolls with the page; only the header is pinned. Each
+              route renders its own, because the locale it has to be written in
+              is either a segment of that route's path or a cookie, and reading
+              a cookie here would make every doc page dynamic to answer it. */}
+          <main id="content" className="flex-1 overflow-auto">
             {children}
           </main>
         </div>

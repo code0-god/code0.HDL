@@ -1,0 +1,82 @@
+---
+title: Licenses and third-party notices
+description: What code0.HDL licenses under MIT, what belongs to other projects, and which trademarks appear here for identification.
+updated: 2026-08-05
+noAds: true
+---
+
+# Licenses and third-party notices
+
+This site is not covered by a single licence. Material written for code0.HDL and
+material that belongs to other projects are held apart, and this page says which
+is which.
+
+## Content written for code0.HDL
+
+Unless otherwise noted, source code, examples and documentation written
+specifically for code0.HDL are provided under the MIT License.
+
+The text of that licence is in
+[`LICENSE`](https://github.com/code0-god/code0.HDL/blob/main/LICENSE) at the root
+of the repository, copyright the code0.HDL contributors. Where this page and that
+file disagree, the file governs.
+
+## BSV and BSC reference material
+
+The BSV chapters follow the subject order of the *BSV Language Reference Guide*,
+and are informed by the documentation shipped with
+[`bsc`](https://github.com/B-Lang-org/bsc).
+
+Two things are kept separate here:
+
+- **Following a subject order** is not reproduction. That a chapter appears where
+  the guide places it says nothing about whose sentences are in it.
+- **Reproducing material** — a sentence, a table, a figure, an example — carries
+  the original work's licence and copyright notice with it. A page that does so
+  says which section it came from, and this page records the licence.
+
+Explanations written independently for code0.HDL are code0.HDL's own content and
+are covered by the section above.
+
+`bsc` is distributed under BSD-3-Clause at the repository level. That does not
+settle the licence of every individual file inside it: repositories carry vendored
+code, generated files and third-party directories under other terms. Before
+reusing any specific file or directory from `bsc`, check the licence that applies
+to that path rather than the one at the top of the repository.
+
+## Third-party software
+
+The components below are either redistributed by this project, vendored into the
+repository, or installed into the execution sandbox that serves readers. Ordinary
+build-time npm dependencies are not enumerated here; see
+[`THIRD_PARTY_NOTICES.md`](https://github.com/code0-god/code0.HDL/blob/main/THIRD_PARTY_NOTICES.md)
+in the repository for the maintained list.
+
+| Component | Used for | Licence |
+|---|---|---|
+| [Piston](https://github.com/engineer-man/piston) | The execution sandbox, self-hosted | MIT |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) | Verilog simulation in every HDL package | GPL-2.0-or-later |
+| [`bsc`](https://github.com/B-Lang-org/bsc) | Compiling BSV in the sandbox | BSD-3-Clause at repository level |
+| [Chisel](https://github.com/chipsalliance/chisel) | Chisel elaboration in the sandbox | Apache-2.0 |
+| [CIRCT `firtool`](https://github.com/llvm/circt) | Lowering FIRRTL to Verilog | Apache-2.0 with LLVM exceptions |
+| [vscode-bsv grammar](https://github.com/mchanphilly/vscode-bsv) | BSV syntax highlighting; vendored under `vendor/bsv-grammar` | MIT, © 2023 Martin Chan |
+| [Next.js](https://github.com/vercel/next.js) · [React](https://github.com/facebook/react) · [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | The site itself | MIT |
+| [CodeMirror](https://github.com/codemirror) · [Shiki](https://github.com/shikijs/shiki) | The editor and the syntax highlighting on the page | MIT |
+| [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) | Rendering the MDX chapters | MPL-2.0 |
+
+The sandbox toolchains are installed into a container that runs the code readers
+submit; they are not bundled into the pages this site serves. Their licences
+still apply to the copies the project installs and runs.
+
+## Trademarks and affiliation
+
+Bluespec is a trademark of Bluespec, Inc. Other product, project and language
+names may be trademarks of their respective owners. Their use on code0.HDL is for
+identification and educational reference only and does not imply affiliation,
+sponsorship or endorsement.
+
+## Corrections
+
+If material on this site is attributed incorrectly, or if something here should
+carry a notice it does not, open an issue on
+[GitHub](https://github.com/code0-god/code0.HDL/issues) and it will be corrected.
