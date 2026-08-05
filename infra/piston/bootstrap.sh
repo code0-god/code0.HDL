@@ -74,10 +74,11 @@ fi
 # lab is assembled last: it copies from bsv, chisel, rust and gcc.
 log "assembling custom packages"
 for pkg in bsv chisel lab; do
-    if docker exec "$CONTAINER" test -f "/piston/packages/$pkg"/*/.ppman-installed 2>/dev/null; then
+    if docker exec "$CONTAINER" bash -c "test -f /piston/packages/$pkg/*/.ppman-installed" 2>/dev/null; then
         echo "  already assembled: $pkg"
     else
         "$HERE/install-package.sh" "$pkg"
+        wait_for_api
     fi
 done
 
