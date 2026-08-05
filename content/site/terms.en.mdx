@@ -8,22 +8,22 @@ noAds: true
 
 # Terms of use
 
-code0.HDL is a free educational site with a code execution sandbox attached.
-Using the site, and especially running code on it, means working within what is
-described here.
+code0.HDL is a free educational service for learning and experimenting with HDLs.
+The following conditions apply to use of the site and its code execution
+feature.
 
 ## An educational service
 
-The site exists for learning and experimenting with HDL syntax. It is not a
-verification service and not a substitute for a real toolchain on real hardware.
+This service is for learning and experimenting with HDL syntax. It is not a
+verification service and does not replace a development or verification
+environment targeting real hardware.
 
-Results depend on specific tool versions and on the environment they run in. The
-same source can behave differently under another compiler, another version, or a
-different simulator, and nothing here is offered as a guarantee that a design is
-correct.
+Results depend on tool versions and the environment they run in. The same source
+can behave differently under another compiler, another version or a different
+simulator, and a result here is not a guarantee that a design is correct.
 
-The sandbox is best-effort. It can be saturated, restarted or taken offline, and
-availability is not promised.
+The execution feature is provided as available and may be interrupted by
+maintenance, faults or heavy load.
 
 ## What the sandbox is for
 
@@ -54,16 +54,13 @@ You keep whatever rights you have in the code you submit. Sending it here grants
 no licence to it beyond what running it requires.
 
 The service processes submitted code only to execute it and return the result.
-The application stores no submitted code and keeps no database; nothing you run
-is published, and nothing you run is collected as a dataset. What the surrounding
-infrastructure records is stated, as far as it is settled, on the
-[privacy page](/en/privacy) — the two pages are meant to agree, and if they do
-not, treat it as a bug worth reporting.
+Submitted code is not stored, is not published, and is not used as training data.
+How it is handled is described on the [privacy page](/en/privacy).
 
 ## Limits
 
-The execution API enforces these. A request that exceeds one is refused rather
-than queued.
+The following limits apply to the execution API. A request that exceeds one is
+refused rather than queued.
 
 | Limit | Value |
 |---|---|
@@ -78,17 +75,15 @@ than queued.
 | Network access | disabled inside the sandbox |
 
 Supported toolchains are `bsc` 2026.01, Chisel 6.7.0 with `firtool` 1.154.0, and
-Icarus Verilog. The execution API also accepts C, C++ and Rust; anything outside
-its allowlist is rejected before reaching the sandbox.
+Icarus Verilog. The execution API also supports C, C++ and Rust; a language
+outside that list is rejected before reaching the sandbox.
 
-These numbers are set to keep an anonymous public endpoint usable for everyone
-and may change. The current values live in the repository, in
-`lib/lab/runtimes.ts` and `infra/piston/docker-compose.yml`.
+These values exist to keep the service stable and may change.
 
 ## Suspension
 
-Requests that abuse the service may be refused, and execution may be limited or
-switched off to protect it. The reading side of the site is unaffected by that.
+Requests that abuse the service may be refused, and the execution feature may be
+limited or switched off to protect it.
 
 ## Changes
 

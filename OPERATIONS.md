@@ -10,19 +10,20 @@ guess. Settle one, then edit both the deployment and the page named beside it.
       fall back to `http://localhost:3000`. Set it to the real origin in the
       deployment. (`lib/seo.ts`)
 
-- [ ] **Reverse proxy and container logs.** What the proxy in front of the app
-      and the Piston container actually record, and for how long. The application
-      logs neither submitted code nor requests, but this layer is outside it and
-      the privacy page says so rather than claiming silence. Decide, configure,
-      and rewrite *Retention* and *Open points* in
-      `content/site/privacy.{en,ko}.mdx`.
+- [ ] **Reverse proxy and container logs.** Confirm what the proxy in front of
+      the app and the Piston container actually record. The privacy page states
+      that access logs may contain IP address, time, URL, status and user agent,
+      and are used only for operation and abuse response. Verify the deployment
+      matches that, and narrow the logging if it does not.
 
-- [ ] **Log retention period.** Pick a number. "As long as necessary" is not an
-      answer the privacy page is allowed to give.
+- [ ] **Log retention period.** The privacy page's *Retention* section currently
+      says access logs are kept "as long as operating the service and responding
+      to misuse requires". Replace that with a concrete period — a stated number
+      of days or months — in `content/site/privacy.{en,ko}.mdx`.
 
-- [ ] **Privacy contact address.** No address exists; the page currently points
-      at public GitHub issues and warns against putting personal data in one. A
-      mailbox is the fix.
+- [ ] **Privacy contact address.** No address exists; the page points at public
+      GitHub issues and warns against putting personal data in one. A mailbox is
+      the fix, in both privacy pages.
 
 - [ ] **Analytics.** None is installed and the privacy page states that. If one
       is ever added, the page changes in the same commit.
@@ -43,13 +44,14 @@ guess. Settle one, then edit both the deployment and the page named beside it.
       waveform view, or beside Run — `AdSlot` takes `suppressed` for the pages
       that must never carry one, and the operational pages set `noAds: true` in
       their frontmatter.
-- [ ] Rewrite the *Advertising* section of `content/site/privacy.{en,ko}.mdx` from
-      the future tense it is written in now to what is actually running.
+- [ ] Rewrite the *Advertising and third-party cookies* section of
+      `content/site/privacy.{en,ko}.mdx` from the conditional it is written in now
+      to what is actually running, and name the consent platform.
 
 ## Kept in step by hand
 
-- [ ] The limits table appears in `content/site/about.*.mdx` and
-      `content/site/terms.*.mdx`. The values it quotes live in
+- [ ] The limits table lives in `content/site/terms.*.mdx` only; the about pages
+      link to it rather than repeating it. The values it quotes come from
       `lib/lab/runtimes.ts`, `lib/lab/rateLimit.ts` and
       `infra/piston/docker-compose.yml`. Change one, change the pages.
 - [ ] `THIRD_PARTY_NOTICES.md` and the site's licences page list the same

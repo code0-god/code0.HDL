@@ -1,84 +1,62 @@
 ---
 title: About code0.HDL
-description: What code0.HDL is, how its explanations and examples are written, and what the execution sandbox does with the code you send it.
+description: What code0.HDL covers, the principles its documentation is written to, and how examples are executed.
 updated: 2026-08-05
 noAds: true
 ---
 
 # About code0.HDL
 
-## What code0.HDL is
+## What code0.HDL covers
 
 code0.HDL is an educational site for three hardware description languages —
 Verilog, Bluespec SystemVerilog (BSV) and Chisel.
 
-Every chapter carries a runnable example. The example compiles and runs from the
-same page the explanation is on: simulation output comes back in a terminal, and
-a design that dumps a VCD comes back as a waveform you can read alongside the
-prose.
+Each chapter includes a runnable example. The example compiles and runs on the
+page you are reading. Simulation output appears in a terminal, and where a design
+produces a VCD, the result can be inspected as a waveform.
 
-The prose is written in English and Korean. The example is not translated — one
-copy of each source file lives on disk and both languages point at it, so the two
-cannot drift into running different code. Only the comments inside an example are
-carried over per language.
+The text is written in English and Korean. Both versions share the same example
+source, so the code executed does not differ between languages. Only the comments
+inside an example follow the language.
 
-Every example is executed against a live execution backend in CI on each push. A
-chapter whose example stops compiling fails the build rather than sitting on the
-site broken.
+Every example is checked in a real execution environment on each push. A chapter
+whose example fails to run fails the build rather than remaining on the site.
 
 ## How the content is written
 
-The explanations here are written for code0.HDL. They are informed by the
-language specifications and the official tool documentation, and they are not an
-attempt to restate those documents sentence by sentence.
+The explanations here are written for code0.HDL. They draw on the language
+specifications and the official tool documentation, and are not an attempt to
+restate those documents sentence by sentence.
 
 - Language specifications and official tool documentation are used as references.
-- The BSV chapters follow the subject order of the *BSV Language Reference
-  Guide*, because a reference has an order and it is not alphabetical.
-- Following that order is not the same act as reproducing the guide's text. The
-  explanation, the examples, the comments and the way a chapter builds on the one
-  before it are written here.
-- Where material from another source is quoted or reworked, the page says so and
-  the [licences page](/en/licenses) records the original licence.
-- Where the documentation and the tool disagree, the runnable example decides
-  what the page says.
+- The BSV chapters follow the subject structure of the *BSV Language Reference
+  Guide*. The explanations and runnable examples are written to suit code0.HDL's
+  own learning sequence.
+- The explanatory structure, the examples, the comments and the order of study
+  are written here.
+- Where material from another source is quoted or reworked, the page says so, and
+  the original licence is recorded on the [licences page](/en/licenses).
+- Explanations and examples are checked against the actual behaviour of the tool
+  versions this site uses.
 
 ## Execution environment
 
-Code you run on this site is sent to the server. It is executed in a
-[Piston](https://github.com/engineer-man/piston) container the project hosts
-itself, not on a third-party execution service.
+Example code runs in a self-hosted
+[Piston](https://github.com/engineer-man/piston) sandbox. It is not sent to a
+third-party execution service.
 
-`POST /api/lab/execute` is the only route into it. That route holds the language
-allowlist, the filename and size checks, the per-IP rate limit, the origin
-allowlist and an immediate rejection when the backend is saturated, so a client
-that goes around the route goes around all of them.
+Execution requests are subject to time, memory, file size and request rate
+limits, and network access from the sandbox is blocked. The specific limits are
+listed in the [terms of use](/en/terms).
 
-The limits in force are:
+Toolchains are pinned: `bsc` 2026.01 for BSV, Chisel 6.7.0 with `firtool` 1.154.0
+for Chisel, and Icarus Verilog for simulation across all three.
 
-| Limit | Value |
-|---|---|
-| Requests | 12 per minute per client IP |
-| Concurrent jobs | 4; further requests are refused rather than queued |
-| Files per request | 12, each name at most 100 characters |
-| Total payload | 256 KB, plus 16 KB of stdin |
-| Compile | 60 s wall clock, 60 s CPU, 1.5 GiB memory |
-| Run | 30 s wall clock, 45 s CPU, 1 GiB memory |
-| Output | 64 KB per job |
-| Processes / open files | 64 / 2048 |
-| Network access | disabled inside the sandbox |
-
-The toolchains are pinned: `bsc` 2026.01 for BSV, Chisel 6.7.0 with `firtool`
-1.154.0 for Chisel, and Icarus Verilog for simulation in all three.
-
-The site stores no submitted code and keeps no database. A request carries your
-code to the sandbox, the result comes back in the response, and the application
-writes neither to any store. What the surrounding infrastructure — the reverse
-proxy, the container runtime — records is a separate question, answered as far as
-it is settled on the [privacy page](/en/privacy).
-
-**Do not submit passwords, API keys, proprietary source code, personal
-information, or other confidential data to the execution sandbox.**
+Code is sent to the server in order to run. **Do not submit passwords, API keys,
+proprietary source code, personal information, or other confidential data to the
+execution sandbox.** How submitted code is handled is described on the
+[privacy page](/en/privacy).
 
 ## An independent project
 
@@ -86,18 +64,17 @@ code0.HDL is an independent, open-source educational project.
 
 It is not affiliated with Bluespec, Inc., it is not Bluespec's official
 documentation site, and nothing here implies endorsement or approval by Bluespec,
-Inc. or by any other tool vendor. Language, tool and product names appear on this
-site to identify what is being explained.
+Inc. or by any other tool vendor. Language, tool and product names are used to
+identify what is being explained.
 
 ## Contributing and contact
 
 The source is on [GitHub](https://github.com/code0-god/code0.HDL).
 
 Open an issue there for an error in an explanation, an example that no longer
-compiles, a translation that reads wrong, or a licensing or copyright question.
-Including the chapter URL and the output you actually got makes an execution
-report usable.
+runs, a translation problem, or a licensing or copyright question. For execution
+reports, include the page URL, the code you submitted and the output or error
+message, so the problem can be reproduced.
 
-The repository does not yet carry a security policy. Until it does, treat a
-report about the execution sandbox as sensitive and ask on the repository how to
-send it privately rather than posting the details in a public issue.
+For a security issue in the execution sandbox, ask on the repository for a
+private channel rather than posting the details in a public issue.

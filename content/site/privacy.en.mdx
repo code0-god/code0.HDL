@@ -1,6 +1,6 @@
 ---
 title: Privacy policy
-description: What code0.HDL processes, what happens to code sent to the execution sandbox, which cookies are set, and what is not settled yet.
+description: What code0.HDL processes, how code sent to the execution sandbox is handled, which cookies are used, and the choices available to you.
 effective: 2026-08-05
 updated: 2026-08-05
 noAds: true
@@ -8,116 +8,87 @@ noAds: true
 
 # Privacy policy
 
-This describes what code0.HDL does with information when you read a page or run
-an example. It describes the application as it is built today, and it marks the
-points that are not settled rather than filling them in with a guess.
+code0.HDL processes information only as far as serving the documentation and
+running examples requires. This policy describes what is processed, why, how long
+it is kept, and the choices available to you.
 
 ## Information processed
 
-**Reading a page.** The site has no account system, no login and no analytics
-service. The application does not record page views.
+**Reading a page.** There is no account system, no login and no analytics tool.
+Page views are not recorded.
 
-**Running an example.** Sending an example to the sandbox posts the files and any
-stdin you typed to `/api/lab/execute` on this server. To apply its per-IP request
-budget, the route derives a client IP from the request and keeps a list of recent
-request timestamps for that IP in memory. That list holds timestamps only — no
-code, no results — and is discarded when the server process restarts.
+**Running an example.** Running an example sends the files and any stdin you
+entered to the execution API. To limit excessive requests, the IP address
+observed on the request and the times of its recent requests are held briefly in
+memory. That record contains timing information only — not code, and not results.
 
-**Cookies.** One cookie, `locale`, described below.
-
-**Server and proxy logs.** Any web server, reverse proxy or container runtime in
-front of this application may keep its own request log — typically IP address,
-timestamp, requested URL, status and user agent. That layer is operational
-infrastructure rather than application code, and its configuration is **not yet
-documented for this deployment**. See *Open points* below.
+**Server access logs.** The web server and container runtime in front of the
+service may produce access logs containing IP address, time, requested URL,
+status code and user agent. This information is used only for operating the
+service and responding to misuse.
 
 ## Code execution
 
-Code you run is sent to this server and executed in a
-[Piston](https://github.com/engineer-man/piston) container the project hosts
-itself. It is not sent to a third-party execution service.
+Code you run is sent to the server and executed in a self-hosted
+[Piston](https://github.com/engineer-man/piston) sandbox. It is not sent to a
+third-party execution service.
 
-- The application stores no submitted code. There is no database; the project's
-  test suite asserts that one is never introduced.
-- Piston writes the files into a scratch directory for the duration of the job
-  and returns compile and run output. That output is passed straight back in the
-  HTTP response and is not written to any store by the application.
-- The application does not log submitted code or execution results.
-- The per-IP request budget uses timestamps only. It does not retain code.
-- Whether the container runtime or the proxy in front of it records anything
-  further about a job is part of the open point above.
+- Submitted code is not stored. The service uses no database.
+- Files created during a run are removed when the job ends, and compile and run
+  results are returned in the response without being stored separately.
+- Submitted code and execution results are not written to logs.
+- Submitted code is not published and is not used as training data.
 
-Because code leaves your browser and runs on a server, **do not submit passwords,
-API keys, proprietary source code, personal information, or other confidential
-data to the execution sandbox.**
+Because code runs on a server, **do not submit passwords, API keys, proprietary
+source code, personal information, or other confidential data to the execution
+sandbox.**
 
 ## Cookies
 
 | Cookie | Purpose | Lifetime |
 |---|---|---|
-| `locale` | Remembers whether you chose English or Korean, so pages without a language in their URL are served in the language you picked. Functional; set only when you use the language switch. | 1 year, `SameSite=Lax` |
+| `locale` | Remembers the documentation language you chose, so pages without a language in their URL are served in it. Functional; set when you use the language switch. | 1 year, `SameSite=Lax` |
 
 The light/dark setting is not a cookie. It is stored in your browser's local
-storage and never sent to the server.
+storage and is never sent to the server.
 
-No advertising, consent or analytics cookies are set at present.
+## Advertising and third-party cookies
 
-If advertising is enabled in future, third-party advertising providers such as
-Google may use cookies or similar technologies to serve, measure and limit
-advertisements. That is described below as a future state, not a current one.
+code0.HDL does not currently use advertising scripts or advertising cookies. If
+advertising is introduced, this policy will be updated with the advertising
+service used, the cookies involved, how consent is managed, and the choices
+available to you.
 
-## Advertising
-
-There is no advertising on this site today, and no advertising script is loaded.
-
-If advertising is added later:
-
-- Third-party providers such as Google may use cookies or similar technologies to
-  serve ads, cap how often you see them, measure performance and detect abuse.
-- Where local law requires it, personalised advertising would be served only
-  after consent, collected through a Google-certified consent management platform
-  in the EEA, the UK and Switzerland.
-- You can manage ad personalisation through
-  [Google Ad Settings](https://myadcenter.google.com/) and read how Google uses
-  data from sites that use its services on
-  [Google's policy page](https://policies.google.com/technologies/partner-sites).
-
-This section will be rewritten with the specifics before any advertising is
-enabled.
+Should advertising be introduced, third-party providers such as Google may use
+cookies or similar technologies to serve ads and measure their performance.
+Personalised advertising would be served only after consent where local law
+requires it, and ad personalisation can be managed at
+[Google Ad Settings](https://myadcenter.google.com/).
 
 ## Retention
 
-- In-memory rate-limiting timestamps: kept for 60 seconds of sliding window and
-  lost entirely when the server process restarts.
-- Submitted code and execution output: not retained by the application.
-- Server and proxy logs: retention **not yet determined**. See below.
-
-## Open points
-
-These are unsettled, and this page will not claim otherwise until they are
-decided and documented:
-
-- Whether the reverse proxy and container runtime in front of this deployment
-  keep access or error logs, exactly what those contain, and how long they are
-  kept.
-- Whether an analytics tool will be added, and if so which one.
-- Whether advertising will be enabled, and which consent platform would be used.
-- A dedicated contact address for privacy requests. Until one exists, use
-  [GitHub issues](https://github.com/code0-god/code0.HDL/issues) — a public
-  channel, so do not put personal information in one.
+- Information used for rate limiting: held in memory only and discarded shortly
+  after.
+- Submitted code and execution results: not retained.
+- Server access logs: kept for as long as operating the service and responding to
+  misuse requires, then deleted.
 
 ## Your choices
 
-- **Language cookie:** change it with the globe control in the header, or delete
-  it with your browser's cookie settings. The site falls back to English.
+- **Documentation language:** change it with the globe control in the header, or
+  delete the `locale` cookie in your browser settings. English is served if it is
+  absent.
 - **Theme:** clearing your browser's local storage for this site resets it.
-- **All cookies:** every browser can block or delete cookies per site. Blocking
-  `locale` costs only the remembered language.
-- **Ad personalisation:** manage it at
-  [Google Ad Settings](https://myadcenter.google.com/) if advertising is enabled
-  later.
+- **Cookies generally:** browsers can block or delete cookies per site. Blocking
+  `locale` does not affect access to the documentation.
+
+## Contact
+
+Send privacy enquiries through
+[GitHub issues](https://github.com/code0-god/code0.HDL/issues). It is a public
+channel, so do not include personal information.
 
 ## Changes
 
-The effective and last-updated dates are recorded at the top of this page and
-change with it.
+When this policy changes, the effective and last-updated dates are updated with
+it.

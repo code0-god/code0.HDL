@@ -140,21 +140,21 @@ export const UI: Record<Locale, UiStrings> = {
 
     homeTitle: "HDL syntax you can run",
     homeLead:
-      "Verilog, Bluespec SystemVerilog and Chisel, with every example executing in a sandbox on the page you read it on — output and waveform included.",
-    homeFeaturesHeading: "How the docs work",
-    homeLanguagesHeading: "Languages",
+      "The syntax and core concepts of Verilog, Bluespec SystemVerilog and Chisel. Every example runs directly from the documentation, with output and waveform alongside it.",
+    homeFeaturesHeading: "Key features",
+    homeLanguagesHeading: "Documentation by language",
     homeNature:
-      "An open-source educational project, written independently. It is not a vendor documentation site.",
+      "code0.HDL is an independent open-source educational project. It is not the official documentation site of any language or tool vendor.",
 
     footerTagline:
-      "HDL syntax you can run. Verilog, Bluespec SystemVerilog and Chisel, with every example executing in a sandbox on the page you read it on.",
+      "Verilog, Bluespec SystemVerilog and Chisel, learned through documentation and runnable examples.",
     footerExecutionTerm: "Execution",
-    footerExecutionBefore: "A self-hosted Piston container, reached only through ",
-    footerExecutionAfter: ".",
-    footerExamplesTerm: "Examples",
-    footerExamples: "Run against a live backend in CI on every push.",
-    footerLanguagesTerm: "Languages",
-    footerLanguages: "Prose in English and 한국어. The example is shared, not translated.",
+    footerExecutionBefore: "Every execution request is routed through ",
+    footerExecutionAfter: " to a self-hosted Piston container.",
+    footerExamplesTerm: "Verification",
+    footerExamples: "Every example is checked in a real execution environment on each push.",
+    footerLanguagesTerm: "Documentation",
+    footerLanguages: "Available in English and Korean; both share the same example code.",
 
     footerAbout: "About",
     footerSource: "Source",
@@ -162,7 +162,7 @@ export const UI: Record<Locale, UiStrings> = {
     footerPrivacy: "Privacy",
     footerTerms: "Terms",
     footerUnofficial:
-      "An independent, unofficial educational project. Not affiliated with or endorsed by Bluespec, Inc.",
+      "code0.HDL is not affiliated with Bluespec, Inc. and is not an official documentation or support site.",
     footerLinksLabel: "Site",
     footerCopyright: "code0.HDL contributors",
 
@@ -187,23 +187,23 @@ export const UI: Record<Locale, UiStrings> = {
     localeScope: "문서에 적용된다.",
     chapters: "장",
 
-    homeTitle: "읽으면서 실행하는 HDL 문법",
+    homeTitle: "실행하며 배우는 HDL 문법",
     homeLead:
-      "Verilog, Bluespec SystemVerilog, Chisel을 다룬다. 예제는 모두 읽고 있는 페이지 안의 샌드박스에서 실행되며, 출력과 파형까지 함께 나온다.",
-    homeFeaturesHeading: "문서의 구성",
-    homeLanguagesHeading: "언어",
+      "Verilog, Bluespec SystemVerilog, Chisel의 문법과 주요 개념을 설명한다. 각 예제는 문서에서 바로 실행할 수 있고, 출력과 파형도 함께 확인할 수 있다.",
+    homeFeaturesHeading: "주요 특징",
+    homeLanguagesHeading: "언어별 문서",
     homeNature:
-      "독립적으로 작성하는 오픈소스 교육 프로젝트다. 벤더의 공식 문서 사이트가 아니다.",
+      "code0.HDL은 독립적인 오픈소스 교육 프로젝트이며, 각 언어와 도구 제공사의 공식 문서 사이트가 아니다.",
 
     footerTagline:
-      "읽으면서 실행하는 HDL 문법. Verilog, Bluespec SystemVerilog, Chisel의 예제가 모두 읽고 있는 페이지 안의 샌드박스에서 실행된다.",
+      "Verilog, Bluespec SystemVerilog, Chisel을 문서와 실행 예제로 익힌다.",
     footerExecutionTerm: "실행",
-    footerExecutionBefore: "자체 호스팅한 Piston 컨테이너에서 실행한다. 통로는 ",
-    footerExecutionAfter: " 하나다.",
-    footerExamplesTerm: "예제",
-    footerExamples: "push마다 CI가 실제 백엔드에 대고 실행한다.",
-    footerLanguagesTerm: "언어",
-    footerLanguages: "산문은 영어와 한국어로 쓴다. 예제는 한 벌을 공유하며 번역하지 않는다.",
+    footerExecutionBefore: "모든 실행 요청은 ",
+    footerExecutionAfter: "를 통해 자체 호스팅한 Piston 컨테이너로 전달된다.",
+    footerExamplesTerm: "검증",
+    footerExamples: "모든 예제는 변경사항을 푸시할 때마다 실제 실행 환경에서 검증된다.",
+    footerLanguagesTerm: "문서",
+    footerLanguages: "본문은 영어와 한국어로 제공하며, 두 문서는 같은 예제 코드를 공유한다.",
 
     footerAbout: "소개",
     footerSource: "소스",
@@ -211,7 +211,7 @@ export const UI: Record<Locale, UiStrings> = {
     footerPrivacy: "개인정보처리방침",
     footerTerms: "이용 조건",
     footerUnofficial:
-      "독립적으로 운영되는 비공식 교육 프로젝트이며 Bluespec, Inc.와 제휴하거나 공식적인 보증을 받은 사이트가 아니다.",
+      "code0.HDL은 Bluespec, Inc.와 제휴하지 않았으며 공식 문서나 공식 지원 사이트가 아니다.",
     footerLinksLabel: "사이트",
     footerCopyright: "code0.HDL contributors",
 
@@ -242,46 +242,38 @@ export interface HomeFeature {
 export const HOME_FEATURES: Record<Locale, HomeFeature[]> = {
   en: [
     {
-      term: "Runnable examples",
-      body: "Every chapter carries an example that compiles and runs from the page you read it on.",
+      term: "Run from the documentation",
+      body: "Compile and run each chapter's example directly on the page you are reading.",
     },
     {
-      term: "Output and waveform",
-      body: "Simulation output comes back in a terminal, and a design that dumps VCD comes back as a waveform.",
+      term: "Output and waveforms",
+      body: "Simulation output appears in a terminal, and a design that produces a VCD is shown as a waveform.",
     },
     {
       term: "Verified in CI",
-      body: "Every example is executed against a live backend on each push, so a chapter whose example breaks fails the build.",
+      body: "Every example is checked in a real execution environment on each push. An example that fails to run fails the build.",
     },
     {
       term: "English and Korean",
-      body: "The prose is written per language rather than machine-translated, and falls back to English where a chapter is not written yet.",
-    },
-    {
-      term: "One shared example",
-      body: "Both languages point at the same source file, so the two cannot drift into running different code.",
+      body: "The text is written per language, and both versions share the same example code.",
     },
   ],
   ko: [
     {
-      term: "실행되는 예제",
-      body: "장마다 예제가 하나씩 붙어 있고, 읽고 있는 페이지에서 그대로 컴파일하고 실행한다.",
+      term: "문서에서 바로 실행",
+      body: "각 장의 예제를 페이지에서 바로 컴파일하고 실행할 수 있다.",
     },
     {
-      term: "출력과 파형",
-      body: "시뮬레이션 출력은 터미널로 돌아오고, VCD를 남기는 설계는 파형으로 돌아온다.",
+      term: "출력과 파형 확인",
+      body: "시뮬레이션 출력은 터미널에 표시되고, VCD가 생성되면 파형으로 시각화된다.",
     },
     {
-      term: "CI 검증",
-      body: "push마다 모든 예제를 실제 백엔드에 대고 실행한다. 예제가 깨진 장은 빌드가 실패한다.",
+      term: "CI로 검증",
+      body: "변경사항을 푸시할 때마다 모든 예제를 실제 실행 환경에서 검증한다. 실행에 실패하면 빌드도 실패한다.",
     },
     {
-      term: "영어와 한국어",
-      body: "산문은 기계 번역이 아니라 언어별로 쓴다. 아직 쓰지 않은 장은 영어 원문을 보여준다.",
-    },
-    {
-      term: "예제는 한 벌",
-      body: "두 언어가 같은 소스 파일을 가리킨다. 서로 다른 코드를 실행하는 상태로 갈라지지 않는다.",
+      term: "영어·한국어 문서",
+      body: "본문은 언어별로 작성하며, 영어와 한국어 문서는 같은 예제 코드를 공유한다.",
     },
   ],
 };
