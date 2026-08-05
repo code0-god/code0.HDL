@@ -4,134 +4,205 @@ title: "BSV — Types"
 
 # BSV — Types
 
-BSV is statically typed, and the type of a value determines how many bits it
-occupies. Nothing is settled at synthesis time that was not already settled at
-compile time. This is §4 of the *BSV Language Reference Guide*.
+BSV is strongly and statically typed. Every variable and every expression has a
+type. For a hardware-representable value, that type determines its bit width
+before elaboration. This is §4 of the *BSV Language Reference Guide*.
 
-## Types and bits
+## Type checking happens before anything is built
 
-A value held in a register or sent down a wire is bits. So a type used in those
-places needs a defined way of converting **to and from** a bit pattern.
+Type checking runs **before elaboration**, which is the step that turns your
+program into a structure of hardware. So a type error is not a bad circuit — it
+is a program that never became a circuit at all.
 
-BSV does not generate that conversion automatically, and the reason is worth
-knowing: sometimes the encoding is not yours to choose. A protocol fixes a bit
-layout, or a field order has to match hardware on the other side of a boundary,
-and whatever the compiler would have picked is no use.
+That ordering is why the type system is worth the attention this chapter gives
+it. Width mismatches, a value stored somewhere it cannot be represented, a
+function applied to something it was not written for: all of it is caught while
+the design is still text.
 
-So there are two routes:
+## Writing a type
 
-| Route | When |
+A type name is almost always capitalised. The exceptions are `int` and `bit`,
+lowercase for compatibility with Verilog.
+
+Types take parameters with `#(…)`:
+
+```bsv
+Bit#(8)              // 8 bits
+Vector#(4, Bit#(8))  // four of them
+Bit#(n)              // n bits, where n is not yet known
+```
+
+Case is not a convention here. Type constructors such as `Bit` begin uppercase;
+type variables such as `n` begin lowercase. In `Bit#(8)` the parameter is a
+numeric constant, while in `Bit#(n)` it is a numeric type variable whose value
+is fixed by context.
+
+The Verilog-compatible form `bit[m:0]` is also a bit-vector type, with `m + 1`
+bits indexed from `m` down to `0`. Its second index must currently be `0`.
+
+## The types you will meet
+
+The Standard Prelude and Foundation library packages define these and many more.
+
+| Bit type | Meaning |
 |---|---|
-| `deriving (Bits)` | The default packing is fine. The compiler writes it |
-| A hand-written `instance Bits#(T, n)` | The layout is specified elsewhere |
+| `Bit#(n)` | `n` raw bits |
+| `UInt#(n)` | An unsigned integer in `n` bits |
+| `Int#(n)` | A signed integer in `n` bits |
+| `Bool` | `True` or `False` |
+| `Maybe#(t)` | An `Invalid` value or a `Valid` value containing a `t` |
+| `Tuple2#(a, b)`, ... | A small fixed group of values |
 
-Everything in this chapter takes the first. A `deriving` clause after a
-`typedef` is a request: **write me the standard implementation for this type.**
-
-| Typeclass | What it writes |
+| Non-bit type | Meaning |
 |---|---|
-| `Bits` | Conversion to and from a bit pattern — needed to store the value in hardware |
-| `Eq` | `==` and `!=` |
-| `FShow` | `fshow(x)`, which prints labels and field names rather than the encoding |
+| `Integer` | Non-synthesizable integer values and functions |
+| `Real` | Non-synthesizable numbers with a fractional part |
+| `String`, `Char` | String and character values |
+| `Fmt` | Arguments for the `$display` family of tasks |
 
-**Note.** A type without `Bits` is still a legal type. It just cannot go in a
-`Reg` or through an interface. Types that exist only at compile time never need
-it.
+| Interface type | Meaning |
+|---|---|
+| `Reg#(t)` | A register holding a `t` |
+| `FIFO#(t)` | A FIFO of `t` |
+| `Clock`, `Reset` | A clock, a reset |
+| `Inout#(t)` | A Verilog inout carrying `t` through a BSV module |
 
-## Type synonyms
+Then there are the types the compiler uses to describe your program to itself:
 
-```bsv
-typedef Bit#(8) Byte;
-```
+| Compiler type | Meaning |
+|---|---|
+| `Action` | An expression that acts on the state of the circuit |
+| `ActionValue#(t)` | Acts on the state, and yields a `t` |
+| `Rules` | One or more rules, as a value |
+| `Module#(ifc)` | A module providing the interface `ifc` |
 
-introduces no new type. `Byte` and `Bit#(8)` are one type under two names,
-interchangeable everywhere including in error messages. That is also why there
-is no `deriving` here — it already has whatever `Bit#(8)` has.
+`Action` and `ActionValue#(t)` are worth naming here because they turn up in
+every interface you will read. They are ordinary types, not syntax. What they
+do in an interface is [Modules and Interfaces](modules-and-interfaces).
 
-## Enums
+## Polymorphism
 
-```bsv
-typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
-```
-
-introduces a genuinely new type whose values are exactly the three labels. You
-cannot assign a number to a `Stage` or compare one against an integer.
-
-Which label gets which bit pattern is the compiler's business and appears
-nowhere in the source. Only the width is pinned: three labels need two bits.
-
-## Structs
+A type is **polymorphic** when it is written with type variables in place of
+some of its parameters:
 
 ```bsv
-typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
+Vector#(n, t)   // n items of some type t
+List#(List#(b)) // lists of lists of some type b
 ```
 
-groups named fields, and construction names them:
+A type variable stands for one specific type that is not known yet — not for
+"any type, varying per element". `List#(a)` is a list whose elements all have
+the same type `a`. It is never a list of mixed things.
+
+Where the variable gets fixed is the point: not at the definition, at each use.
+One `mkFIFO` definition serves every element type, and each instantiation
+settles `t` on its own.
+
+## Provisos
+
+A polymorphic definition usually cannot be written for *literally* any type.
+Storing a value in a register needs a type that has a bit representation.
+Adding two values needs a type that has `+`. A **proviso** states that
+requirement:
 
 ```bsv
-Request req = Request { addr: 8'h40, write: True };
+function Bit#(n) bitsOf(t x) provisos (Bits#(t, n));
 ```
 
-Under the default packing a struct is as wide as its fields together — eight
-bits of `Byte` and one of `Bool` make nine.
+Provisos come in two kinds.
 
-## Tagged unions
+**Requiring a typeclass.** The type must belong to an overloading group, which
+is to say certain overloaded operations are defined on it.
+
+| Proviso | What it gives you |
+|---|---|
+| `Bits#(t, n)` | `pack` and `unpack`, between `t` and `Bit#(n)` |
+| `Eq#(t)` | `==` and `!=` |
+| `Ord#(t)` | `<`, `<=`, `>`, `>=` |
+| `Arith#(t)` | `+`, `-`, `*`, and unary `-` |
+| `Literal#(t)` | `fromInteger`, so integer literals can mean a `t` |
+| `Bounded#(t)` | `minBound` and `maxBound` |
+| `BitExtend#(t)` | `extend`, `zeroExtend`, `signExtend`, `truncate` |
+
+**Requiring a size relationship.** These constrain numeric types against each
+other.
+
+| Proviso | Asserts |
+|---|---|
+| `Add#(n1, n2, n3)` | `n1 + n2 = n3` |
+| `Mul#(n1, n2, n3)` | `n1 × n2 = n3` |
+| `Div#(n1, n2, n3)` | `⌈n1 / n2⌉ = n3` |
+| `Max#(n1, n2, n3)` | `max(n1, n2) = n3` |
+| `Log#(n1, n2)` | `⌈log₂ n1⌉ = n2` |
+
+A size proviso is how a width gets computed rather than hard-coded:
 
 ```bsv
-typedef union tagged { Byte Immediate; Byte Register; } Operand deriving (…);
+function Bit#(m) pad0101(Bit#(n) x) provisos (Add#(n, 4, m));
+  return { x, 4'b0101 };
+endfunction
 ```
 
-holds exactly one of its alternatives **and remembers which**. That is where it
-parts company with a C union: the tag is stored alongside the value, so the
-value describes itself.
+`m` is not a free choice. The proviso pins it to `n + 4`, so a call passing a
+four-bit value returns eight bits, and the compiler verifies that at the call
+site rather than trusting it.
 
-The width includes that tag. Two alternatives need one bit to distinguish them,
-plus eight for the payload — nine again, for a different reason than the struct.
+**Note.** Provisos are checked at every use, not at the definition. A
+polymorphic function compiles once and is legal wherever its provisos can be
+discharged.
 
-Reading one means matching on the tag:
+## Bringing a type down to a value
+
+`Bit#(8)` has an `8` in it, and that `8` is a **numeric type**, not a number.
+That is exactly what lets a width mismatch be a type error.
+
+Being a type, it cannot be printed or added. `valueOf` converts one into an
+`Integer`:
 
 ```bsv
-case (op) matches
-  tagged Immediate .v : …
-  tagged Register  .r : …
-endcase
+valueOf(SizeOf#(Bool))   // 1
 ```
 
-`.v` and `.r` are not variables declared earlier. They are names introduced at
-that spot: if the tag matches, the payload is bound to that name for the length
-of that arm.
+The two halves point in opposite directions and are easy to confuse:
 
-The compiler checks the match is exhaustive. A missing alternative is an error,
-not a silent fall-through.
+| | Takes | Gives |
+|---|---|---|
+| `SizeOf#(T)` | a type | the numeric type of its width |
+| `valueOf(n)` | a numeric type | an `Integer` value |
 
-## Types the compiler knows about
+`stringOf` is the same idea for string types, converting one into a `String`
+value. It appears mostly inside library instances that print a type's own name.
 
-Two types get used before they get explained, because they appear in every
-interface: `Action` and `ActionValue#(t)`. Both are ordinary types the
-compiler defines rather than syntax.
+**Note.** Both are spelled either way — `valueof` and `valueOf`, `stringof` and
+`stringOf`. Both are correct.
 
-An expression of type `Action` performs a state change. One of type
-`ActionValue#(t)` performs a state change and yields a `t`.
+## deriving
 
-What they do in an interface is [the next chapter](../modules-and-interfaces).
-The point here is only that they are types, not syntax.
+A `deriving` clause on a type definition asks the compiler to write certain
+overloaded functions for that type rather than making you write them:
 
-## Widths are types
+| Clause | What it defines |
+|---|---|
+| `deriving (Bits)` | `pack` and `unpack` — needed to store the value in hardware |
+| `deriving (Eq)` | `==` and `!=` |
+| `deriving (FShow)` | `fshow`, which prints labels and field names rather than the encoding |
+| `deriving (Bounded)` | `minBound` and `maxBound` |
 
-The `8` in `Bit#(8)` is not a value. It is a **numeric type**, and that is what
-lets the compiler catch a width mismatch as a type error rather than leaving it
-to synthesis.
+They combine: `deriving (Bits, Eq, FShow)`.
 
-Being a type, it cannot be printed directly. `valueOf` brings one down into a
-value:
+The compiler does not do this uninvited, and the reason is worth knowing:
+sometimes the encoding is not yours to choose. A protocol fixes a bit layout,
+or a field order has to match hardware across a boundary, and whatever the
+compiler would have picked is no use. Then you write an `instance Bits#(T, n)`
+by hand instead.
 
-```bsv
-valueOf(SizeOf#(Byte))   // 8
-```
+**Note.** A type without `Bits` is still legal. It cannot go in a `Reg` or cross
+a separately synthesized interface boundary, where a wire representation is
+required. Internal, inlined interfaces can still carry such values. Types that
+exist only during elaboration never need `Bits`.
 
-`SizeOf#(T)` is the numeric type standing for the width of `T`, and `valueOf`
-turns it into an integer. The example uses this to print the width of every type
-it defines.
+Where a `deriving` clause is written — on `typedef` — is
+[User-Defined Types](user-defined-types).
 
 ## All of it at once
 
@@ -140,23 +211,21 @@ it defines.
 Running it prints:
 
 ```
-b        = 200
-stage    = Decode
-request  = Request { addr: 'h40, write: True }
-operand  = tagged Register 'h07
-register number 7
-width Byte    = 8
-width Stage   = 2
-width Request = 9
-width Operand = 9
+urgent
+severity     = Urgent
+bits of s    = 2
+bits of True = 1
+padded       = 11000101
+width Severity = 2
+width Bool     = 1
 ```
 
-The first four lines are readable because of `fshow`; without `deriving (FShow)`
-you would be looking at the encoding.
+`bitsOf` is called twice with different argument types and both calls are the
+same function. `t` becomes `Severity` on one line and `Bool` on the next, and
+the returned width follows from `Bits#(t, n)` each time — two bits, then one.
 
-The last four check the widths claimed above rather than asking you to take them
-on faith — two bits for the enum, nine for the struct as the sum of its fields,
-nine for the tagged union with its tag included.
+`padded` is `1100` followed by `0101`. The eight came from `Add#(n, 4, m)` with
+`n` fixed at four by the argument, never from anything written down.
 
 ## Reference
 

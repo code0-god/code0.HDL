@@ -1,52 +1,50 @@
 package Types;
 
-// A type synonym names an existing type. It introduces no new type:
-// Byte and Bit#(8) are interchangeable everywhere.
-typedef Bit#(8) Byte;
+// deriving asks the compiler to write the standard implementations for a
+// type: Bits to convert it to and from bits, Eq for == and !=, FShow for
+// printing. User-defined types are covered in a later chapter; this one
+// needs a type to convert, compare and print.
+typedef enum { Low, Normal, Urgent } Severity deriving (Bits, Eq, FShow);
 
-// An enum introduces a new type whose values are the listed labels.
-// deriving supplies the instances the compiler needs to store it in
-// hardware (Bits), compare it (Eq), and print it (FShow).
-typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
+// A polymorphic function. The type variable t is fixed at each call site,
+// not here. The proviso is what makes the body legal: pack is defined only
+// on types in the Bits class, and Bits#(t, n) also names their width n,
+// which is where the return type gets its width from.
+function Bit#(n) bitsOf(t x) provisos (Bits#(t, n));
+  return pack(x);
+endfunction
 
-// A struct groups named fields.
-typedef struct {
-  Byte   addr;
-  Bool   write;
-} Request deriving (Bits, Eq, FShow);
-
-// A tagged union holds exactly one of its alternatives, and remembers which.
-typedef union tagged {
-  Byte Immediate;
-  Byte Register;
-} Operand deriving (Bits, Eq, FShow);
+// A size-relationship proviso. m is not free: it is pinned to n + 4, so
+// every call site can be width-checked at compile time.
+function Bit#(m) pad0101(Bit#(n) x) provisos (Add#(n, 4, m));
+  return { x, 4'b0101 };
+endfunction
 
 (* synthesize *)
 module mkTop(Empty);
 
   rule show;
-    Byte     b   = 8'd200;
-    Stage    st  = Decode;
-    Request  req = Request { addr: 8'h40, write: True };
-    Operand  op  = tagged Register 8'd7;
+    Severity s = Urgent;
 
-    $display("b        = %0d", b);
-    $display("stage    = ", fshow(st));
-    $display("request  = ", fshow(req));
-    $display("operand  = ", fshow(op));
+    // == exists because of deriving (Eq).
+    if (s == Urgent) $display("urgent");
 
-    // A tagged union is read by matching on the tag.
-    case (op) matches
-      tagged Immediate .v : $display("immediate value %0d", v);
-      tagged Register  .r : $display("register number %0d", r);
-    endcase
+    // fshow exists because of deriving (FShow): the label, not the encoding.
+    $display("severity     = ", fshow(s));
 
-    // SizeOf#(T) is a numeric *type*; valueOf turns it into an integer.
-    // This is how a width becomes something you can print.
-    $display("width Byte    = %0d", valueOf(SizeOf#(Byte)));
-    $display("width Stage   = %0d", valueOf(SizeOf#(Stage)));
-    $display("width Request = %0d", valueOf(SizeOf#(Request)));
-    $display("width Operand = %0d", valueOf(SizeOf#(Operand)));
+    // One function, two argument types. Each call fixes t on its own.
+    $display("bits of s    = %0d", bitsOf(s));
+    $display("bits of True = %0d", bitsOf(True));
+
+    // n is 4 here, so the proviso fixes m at 8.
+    Bit#(4) nibble = 4'b1100;
+    Bit#(8) padded = pad0101(nibble);
+    $display("padded       = %b", padded);
+
+    // A numeric type is a type, so it cannot be printed. valueOf brings one
+    // down to an Integer.
+    $display("width Severity = %0d", valueOf(SizeOf#(Severity)));
+    $display("width Bool     = %0d", valueOf(SizeOf#(Bool)));
     $finish(0);
   endrule
 
