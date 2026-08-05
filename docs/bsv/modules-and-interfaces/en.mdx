@@ -25,7 +25,7 @@ Methods come in three kinds, and the return type is what tells them apart.
 | Return type | Kind | Effect |
 |---|---|---|
 | `Action` | Action method | Changes state, returns nothing |
-| `ActionValue#(t)` | ActionValue method | Changes state **and** returns a `t` |
+| `ActionValue#(t)` | ActionValue method | Changes state and returns a `t` |
 | Anything else | Value method | Reads state. No side effect |
 
 `push` changes state and hands nothing back. `top` hands a value back and
@@ -37,9 +37,9 @@ The distinction is not documentation. The compiler enforces where each can be
 called: an Action or ActionValue method only from a rule or another Action, a
 value method anywhere.
 
-`Action` and `ActionValue` are ordinary types, defined among the types the
-compiler knows about — see [Types](../types). Nothing marks a method as one
-kind or another except what it returns.
+Nothing marks a method as one kind or another except what it returns.
+`Action` and `ActionValue` are not special syntax either — they are the
+ordinary types from [the previous chapter](../types).
 
 ## Modules
 

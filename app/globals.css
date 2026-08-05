@@ -27,6 +27,13 @@
       Consolas, monospace;
   }
 
+  /* Typography sets inline code semibold. In pages this dense with identifiers
+     that reads as emphasis, and beside a real **bold** the two merge into one
+     run — which is how a table cell here came to look like it was shouting. */
+  .prose :where(code):not(:where([class~="not-prose"] *)) {
+    font-weight: 400;
+  }
+
 }
 
 @layer components {

@@ -111,9 +111,10 @@ interface: `Action` and `ActionValue#(t)`. Both are ordinary types the
 compiler defines rather than syntax.
 
 An expression of type `Action` performs a state change. One of type
-`ActionValue#(t)` performs a state change and yields a `t`. Nothing else
-distinguishes a method that writes state from one that reads it — the return
-type is the whole of it. See [Modules and interfaces](../modules-and-interfaces).
+`ActionValue#(t)` performs a state change and yields a `t`.
+
+What they do in an interface is [the next chapter](../modules-and-interfaces).
+The point here is only that they are types, not syntax.
 
 ## Widths are types
 
