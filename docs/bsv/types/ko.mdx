@@ -65,7 +65,7 @@ typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
 
 이름 붙은 필드를 묶는다. 생성 시 필드 이름을 명시한다.
 
-```
+```bsv
 Request req = Request { addr: 8'h40, write: True };
 ```
 

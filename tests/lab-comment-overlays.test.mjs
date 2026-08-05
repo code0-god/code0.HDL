@@ -47,6 +47,15 @@ for (const { language, topic } of allDocs()) {
     const path = join("docs", language, topic, `comments.${locale}.yaml`);
     if (!existsSync(path)) continue;
 
+    test(`${language}/${topic} ${locale} overlay is valid YAML`, async () => {
+      // The loader now falls back to English on a parse error rather than
+      // taking the page down, so a broken file is silent at runtime. It has to
+      // be loud here. A value beginning with an apostrophe — '0 and '1 — is
+      // how this was found.
+      const { parse } = await import("yaml");
+      assert.doesNotThrow(() => parse(readFileSync(path, "utf-8")), `${path} is not valid YAML`);
+    });
+
     test(`${language}/${topic} ${locale} overlay keys all match a comment`, () => {
       const source = readDocExample(language, topic)
         .files.map((f) => f.content)

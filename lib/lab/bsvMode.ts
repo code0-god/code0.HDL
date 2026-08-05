@@ -1,4 +1,5 @@
 import { StreamLanguage, type StreamParser } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import grammar from "@/vendor/bsv-grammar/bluespec.tmLanguage.json";
 
 /**
@@ -64,10 +65,10 @@ const KEYWORDS = new Set([
 
 const CONSTANTS = new Set(["True", "False", "Action", "ActionValue", "Empty", "Bool", "Integer"]);
 
-const parser: StreamParser<{ inBlockComment: boolean }> = {
+const parser: StreamParser<{ inBlockComment: boolean; afterDeclarator: boolean }> = {
   name: "bsv",
 
-  startState: () => ({ inBlockComment: false }),
+  startState: () => ({ inBlockComment: false, afterDeclarator: false }),
 
   token(stream, state) {
     if (state.inBlockComment) {
@@ -107,11 +108,26 @@ const parser: StreamParser<{ inBlockComment: boolean }> = {
     const word = stream.match(/^[A-Za-z_][A-Za-z0-9_$]*/) as RegExpMatchArray | null;
     if (word) {
       const w = word[0];
+      const declaring = state.afterDeclarator;
+
+      // `method` and `rule` name the thing that follows, possibly past its
+      // return type — method Action push, method Bool notEmpty. The flag holds
+      // until a lowercase identifier arrives, which is that name.
+      state.afterDeclarator = w === "method" || w === "rule" || w === "function";
+
       if (KEYWORDS.has(w)) return "keyword";
       if (CONSTANTS.has(w)) return "atom";
+
       // BSV decides by case: an initial capital names a type, an interface, a
       // package or an enum label. See the Lexical elements chapter.
-      if (/^[A-Z]/.test(w)) return "typeName";
+      if (/^[A-Z]/.test(w)) {
+        state.afterDeclarator = declaring; // a return type, not the name yet
+        return "typeName";
+      }
+
+      // A name being declared, or one being called. The docs' grammar colours
+      // both as functions and the two views have to agree.
+      if (declaring || stream.peek() === "(") return "function";
       return "variableName";
     }
 
@@ -124,6 +140,23 @@ const parser: StreamParser<{ inBlockComment: boolean }> = {
 
   languageData: {
     commentTokens: { line: "//", block: { open: "/*", close: "*/" } },
+  },
+
+  // Spelled out rather than leaning on the default table, which is keyed by
+  // CodeMirror 5 mode names. These are the tags lib/syntax colours.
+  tokenTable: {
+    keyword: tags.keyword,
+    comment: tags.comment,
+    string: tags.string,
+    number: tags.number,
+    atom: tags.atom,
+    typeName: tags.typeName,
+    variableName: tags.variableName,
+    function: tags.function(tags.variableName),
+    macroName: tags.macroName,
+    meta: tags.meta,
+    operator: tags.operator,
+    punctuation: tags.punctuation,
   },
 };
 

@@ -84,11 +84,20 @@ export function readExample(
 
   // Only the comment text is per-locale; the code itself is the one copy CI
   // runs. See lib/comments.ts for why that line is drawn where it is.
+  //
+  // A malformed overlay falls back to English rather than propagating. Comment
+  // translation is a finish on the page, and one bad quote in a YAML value took
+  // a whole chapter to a 404 before this was here — the suite catches the file,
+  // but a reader should never lose the page over it.
   const overlayPath = join(dir, `comments.${locale}.yaml`);
-  const overlay =
-    locale !== DEFAULT_LOCALE && existsSync(overlayPath)
-      ? (parse(readFileSync(overlayPath, "utf-8")) as Record<string, string>)
-      : null;
+  let overlay: Record<string, string> | null = null;
+  if (locale !== DEFAULT_LOCALE && existsSync(overlayPath)) {
+    try {
+      overlay = parse(readFileSync(overlayPath, "utf-8")) as Record<string, string>;
+    } catch (err) {
+      console.error(`Ignoring malformed ${overlayPath}:`, err);
+    }
+  }
 
   return {
     runtime: meta.runtime,

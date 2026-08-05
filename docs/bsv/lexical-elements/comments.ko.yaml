@@ -7,4 +7,4 @@
   열거 레이블을 가리킨다. 나머지는 소문자로 시작한다.
 "A sized literal states its width and base: width'base value.": 크기 지정 리터럴은 폭과 진법을 함께 쓴다. 폭'진법 값.
 "An unsized literal takes its width from context.": 크기 미지정 리터럴은 문맥에서 폭을 가져온다.
-"'0 and '1 fill every bit of whatever width is required.": '0과 '1은 요구되는 폭 전체를 채운다.
+"'0 and '1 fill every bit of whatever width is required.": "'0과 '1은 요구되는 폭 전체를 채운다."

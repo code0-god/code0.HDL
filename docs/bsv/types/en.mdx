@@ -68,7 +68,7 @@ typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
 
 groups named fields, and construction names them:
 
-```
+```bsv
 Request req = Request { addr: 8'h40, write: True };
 ```
 
