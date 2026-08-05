@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { LOCALES, DEFAULT_LOCALE, allDocs, readDocExample } from "./lab-helpers.mjs";
+import { LOCALES, DEFAULT_LOCALE, allDocs, readDocExamples } from "./lab-helpers.mjs";
 
 /** Mirrors lib/comments.ts. Duplicated because the suites run under plain node. */
 const COMMENT_RE = /^([ \t]*)((?:\/\/[^\n]*(?:\n[ \t]*\/\/[^\n]*)*)|\/\*[\s\S]*?\*\/)$/gm;
@@ -34,10 +34,21 @@ function commentKeys(source) {
   return [...source.matchAll(COMMENT_RE)].map((m) => textOf(m[2]));
 }
 
-/** example.yaml is three keys; a full YAML parser is not worth a dependency. */
+/** Keys only, so the quoting rules of one YAML level are all this has to know. */
 function overlayKeys(path) {
   const raw = readFileSync(path, "utf-8");
   return [...raw.matchAll(/^"((?:[^"\\]|\\.)*)":/gm)].map((m) => m[1]);
+}
+
+/**
+ * One overlay covers a whole chapter, so the keys are checked against every
+ * example in it. A comment repeated across two examples is translated once, and
+ * that is the intended behaviour rather than an omission.
+ */
+function chapterSource(language, topic) {
+  return readDocExamples(language, topic)
+    .flatMap((example) => example.files.map((f) => f.content))
+    .join("\n");
 }
 
 const translated = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
@@ -57,10 +68,7 @@ for (const { language, topic } of allDocs()) {
     });
 
     test(`${language}/${topic} ${locale} overlay keys all match a comment`, () => {
-      const source = readDocExample(language, topic)
-        .files.map((f) => f.content)
-        .join("\n");
-      const present = new Set(commentKeys(source));
+      const present = new Set(commentKeys(chapterSource(language, topic)));
 
       for (const key of overlayKeys(path)) {
         assert.ok(
@@ -72,12 +80,9 @@ for (const { language, topic } of allDocs()) {
     });
 
     test(`${language}/${topic} ${locale} overlay covers every comment`, () => {
-      const source = readDocExample(language, topic)
-        .files.map((f) => f.content)
-        .join("\n");
       const mapped = new Set(overlayKeys(path));
 
-      for (const key of commentKeys(source)) {
+      for (const key of commentKeys(chapterSource(language, topic))) {
         assert.ok(mapped.has(key), `${path}: no ${locale} text for\n  ${key}`);
       }
     });

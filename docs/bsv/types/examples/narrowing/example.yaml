@@ -1,0 +1,11 @@
+order: 0
+runtime: bsv
+# Stops at bsc. There is nothing to simulate, and the diagnostic is the point.
+command: "bsc -verilog -g mkTop Narrowing.bsv"
+files:
+  - Narrowing.bsv
+# The failure is the demonstration, so the check names it. Without the pattern
+# a typo would pass here just as loudly as the width error does.
+expect:
+  code: nonzero
+  stderr: "T0060[\\s\\S]*bit-size mismatch"

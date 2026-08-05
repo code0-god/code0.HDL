@@ -8,41 +8,53 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  allDocs,
-  readDocExample,
+  allExamples,
   runDocExample,
   combinedOutput,
   extractWaveform,
 } from "./lab-helpers.mjs";
 
-for (const { language, topic } of allDocs()) {
+for (const { language, topic, example } of allExamples()) {
   {
-    test(`${language}/${topic} example executes`, { timeout: 300_000 }, async () => {
-      const example = readDocExample(language, topic);
-
-      assert.ok(example.command, "doc frontmatter must carry a command");
-      assert.ok(example.files.length > 0, "doc must contain at least one named code block");
+    test(`${language}/${topic}#${example.id} example executes`, { timeout: 300_000 }, async () => {
+      assert.ok(example.command, "example.yaml must carry a command");
+      assert.ok(example.files.length > 0, "an example must name at least one file");
 
       const { status, body } = await runDocExample(example);
       assert.equal(status, 200, `execute API returned ${status}: ${body.message ?? body.error}`);
 
       const output = combinedOutput(body.run);
-      assert.equal(
-        body.run?.code,
-        0,
+      const detail =
         `exited ${body.run?.code}${body.run?.signal ? ` (${body.run.signal})` : ""}\n` +
-          `${body.compile?.stderr ?? ""}\n${output}`
-      );
+        `${body.compile?.stderr ?? ""}\n${output}`;
+
+      // An example that means to fail has to say what the failure looks like.
+      // "exited non-zero" alone passes on a typo and on a toolchain that moved
+      // under the example, which is the opposite of what it demonstrates.
+      if (example.expect?.code === "nonzero") {
+        assert.notEqual(body.run?.code, 0, `expected a failure but it succeeded\n${output}`);
+        assert.ok(
+          example.expect.stderr,
+          "an example expecting failure must also declare expect.stderr"
+        );
+        assert.match(output, new RegExp(example.expect.stderr), detail);
+        return;
+      }
+
+      assert.equal(body.run?.code, 0, detail);
+      if (example.expect?.stderr) {
+        assert.match(output, new RegExp(example.expect.stderr), detail);
+      }
     });
   }
 }
 
-// Which docs produce a waveform is declared in example.yaml, not guessed from
-// a topic name — the BSV chapters follow the reference guide's sections and are
-// not named after what they demonstrate.
-for (const { language, topic } of allDocs().filter((d) => readDocExample(d.language, d.topic).waveform)) {
-  test(`${language}/${topic} emits a parseable VCD`, { timeout: 300_000 }, async () => {
-    const { body } = await runDocExample(readDocExample(language, topic));
+// Which examples produce a waveform is declared in example.yaml, not guessed
+// from a topic name — the BSV chapters follow the reference guide's sections
+// and are not named after what they demonstrate.
+for (const { language, topic, example } of allExamples().filter((e) => e.example.waveform)) {
+  test(`${language}/${topic}#${example.id} emits a parseable VCD`, { timeout: 300_000 }, async () => {
+    const { body } = await runDocExample(example);
     const vcd = extractWaveform(body.run?.stdout);
 
     assert.ok(vcd, "no ---BEGIN VCD--- block on stdout");

@@ -23,21 +23,23 @@ const DOCS_DIR = join(process.cwd(), "docs");
  * Topics are read off disk rather than declared, because BSV follows the BSV
  * Language Reference Guide and will not stay in step with the other two. A
  * fixed list here would have to be edited every time a chapter lands.
+ *
+ * A directory is a chapter when it has prose in the default locale. What it
+ * carries beside that — one `example.yaml` or an `examples/` directory of them —
+ * is the example loader's business, not this one's.
  */
 export function topicsFor(language: string): string[] {
   const dir = join(DOCS_DIR, language);
   if (!existsSync(dir)) return [];
 
-  // A reference has an order, and it is not alphabetical. `order` in a topic's
-  // example.yaml places it; topics without one sort by name after the placed
-  // ones, which keeps a half-ordered language readable while it is being
-  // reorganised.
   return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
+    .filter(
+      (e) => e.isDirectory() && existsSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`))
+    )
     .map((e) => {
-      const meta = parse(readFileSync(join(dir, e.name, "example.yaml"), "utf-8")) as {
-        order?: number;
-      };
+      const meta = parseFrontmatter(
+        readFileSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`), "utf-8")
+      );
       return { name: e.name, order: meta.order ?? Number.MAX_SAFE_INTEGER };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
@@ -68,10 +70,35 @@ function referenceFor(language: string, meta: Partial<PageMetadata>): PageRefere
   return language === "bsv" ? BSV_REFERENCE : null;
 }
 
+/**
+ * What a run has to produce to count. Absent means the ordinary case: the
+ * command succeeds.
+ *
+ * `stderr` is not optional decoration on a failing example. Without a pattern,
+ * "exited non-zero" passes when the example fails for a typo or because a
+ * toolchain moved under it, which is the opposite of what an intentional
+ * compile error is there to demonstrate.
+ */
+export interface ExampleExpect {
+  code?: "zero" | "nonzero";
+  stderr?: string;
+}
+
 export interface DocExample {
+  /** Unique within the chapter. `default` for a chapter carrying only one. */
+  id: string;
   runtime: string;
   command: string;
   files: LabFile[];
+  /** True when the run emits a VCD the viewer should show. */
+  waveform?: boolean;
+  expect?: ExampleExpect;
+  /**
+   * Only for an example actually derived from another source. A chapter that
+   * follows a reference's subject order says so at the page level; this says
+   * the code itself came from somewhere.
+   */
+  provenance?: PageReference;
 }
 
 export interface Doc {
@@ -86,50 +113,132 @@ export interface Doc {
   locale: Locale;
   /** True when the requested locale had no file and English was served. */
   fellBack: boolean;
-  example: DocExample;
+  /** In reading order. Never empty for a chapter the router will serve. */
+  examples: DocExample[];
+}
+
+/** The shape of one `example.yaml`, before its files are read off disk. */
+interface ExampleMeta {
+  order?: number;
+  runtime: string;
+  command: string;
+  files: string[];
+  waveform?: boolean;
+  expect?: ExampleExpect;
+  provenance?: PageReference;
 }
 
 /**
- * One copy of the runnable code, shared by every translation. Two copies drift,
- * and CI would run the same program once per locale to learn nothing.
+ * Only the comment text is per-locale; the code itself is the one copy CI runs.
+ * See lib/comments.ts for why that line is drawn where it is.
+ *
+ * A malformed overlay falls back to English rather than propagating. Comment
+ * translation is a finish on the page, and one bad quote in a YAML value took a
+ * whole chapter to a 404 before this was here — the suite catches the file, but
+ * a reader should never lose the page over it.
+ *
+ * One overlay covers the whole chapter, so a comment repeated across two of its
+ * examples is translated once.
  */
-export function readExample(
+function readOverlay(dir: string, locale: Locale): Record<string, string> | null {
+  const path = join(dir, `comments.${locale}.yaml`);
+  if (locale === DEFAULT_LOCALE || !existsSync(path)) return null;
+  try {
+    return parse(readFileSync(path, "utf-8")) as Record<string, string>;
+  } catch (err) {
+    console.error(`Ignoring malformed ${path}:`, err);
+    return null;
+  }
+}
+
+function loadExample(
+  id: string,
+  dir: string,
+  filesDir: string,
+  overlay: Record<string, string> | null
+): DocExample & { order: number } {
+  const meta = parse(readFileSync(join(dir, "example.yaml"), "utf-8")) as ExampleMeta;
+  return {
+    id,
+    order: meta.order ?? Number.MAX_SAFE_INTEGER,
+    runtime: meta.runtime,
+    command: meta.command,
+    waveform: meta.waveform,
+    expect: meta.expect,
+    provenance: meta.provenance,
+    files: meta.files.map((name) => ({
+      name,
+      content: localiseComments(readFileSync(join(filesDir, name), "utf-8"), overlay),
+    })),
+  };
+}
+
+/**
+ * A chapter's runnable examples, in reading order.
+ *
+ * Two shapes are accepted. `examples/<id>/` gives a chapter several examples,
+ * each in its own directory so two of them may hold a file of the same name — a
+ * `Top.bsv` per example is the normal case, not an edge one. A chapter with a
+ * single example keeps the flat `example.yaml` beside `example/`, and its id is
+ * `default`.
+ *
+ * Carrying both is an error rather than a merge: which one a bare
+ * `<Example file="…" />` means would be a coin toss, and a chapter that wants a
+ * combined example can put it in `examples/summary/`.
+ */
+export function readExamples(
   language: string,
   topic: string,
   locale: Locale = DEFAULT_LOCALE
-): DocExample {
+): DocExample[] {
   const dir = join(DOCS_DIR, language, topic);
-  const meta = parse(readFileSync(join(dir, "example.yaml"), "utf-8")) as {
-    runtime: string;
-    command: string;
-    files: string[];
-  };
+  const multiDir = join(dir, "examples");
+  const hasMulti = existsSync(multiDir);
+  const hasSingle = existsSync(join(dir, "example.yaml"));
 
-  // Only the comment text is per-locale; the code itself is the one copy CI
-  // runs. See lib/comments.ts for why that line is drawn where it is.
-  //
-  // A malformed overlay falls back to English rather than propagating. Comment
-  // translation is a finish on the page, and one bad quote in a YAML value took
-  // a whole chapter to a 404 before this was here — the suite catches the file,
-  // but a reader should never lose the page over it.
-  const overlayPath = join(dir, `comments.${locale}.yaml`);
-  let overlay: Record<string, string> | null = null;
-  if (locale !== DEFAULT_LOCALE && existsSync(overlayPath)) {
-    try {
-      overlay = parse(readFileSync(overlayPath, "utf-8")) as Record<string, string>;
-    } catch (err) {
-      console.error(`Ignoring malformed ${overlayPath}:`, err);
-    }
+  if (hasMulti && hasSingle) {
+    throw new Error(
+      `${language}/${topic} has both example.yaml and examples/. Move the single ` +
+        `example into examples/ (summary/ if it is the combined one).`
+    );
   }
 
-  return {
-    runtime: meta.runtime,
-    command: meta.command,
-    files: meta.files.map((name) => ({
-      name,
-      content: localiseComments(readFileSync(join(dir, "example", name), "utf-8"), overlay),
-    })),
-  };
+  const overlay = readOverlay(dir, locale);
+
+  if (!hasMulti) {
+    const [example] = [loadExample("default", dir, join(dir, "example"), overlay)];
+    return [example];
+  }
+
+  return readdirSync(multiDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(multiDir, e.name, "example.yaml")))
+    .map((e) => loadExample(e.name, join(multiDir, e.name), join(multiDir, e.name), overlay))
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
+/**
+ * The one example named by an `<Example>` block. A chapter with a single
+ * example needs no id; one with several must name which, because the block sits
+ * under the prose that explains that example and nothing else.
+ */
+export function pickExample(examples: DocExample[], id?: string): DocExample {
+  if (id) {
+    const found = examples.find((e) => e.id === id);
+    if (!found) {
+      throw new Error(
+        `No example "${id}". This chapter has: ${examples.map((e) => e.id).join(", ")}`
+      );
+    }
+    return found;
+  }
+  if (examples.length !== 1) {
+    throw new Error(
+      `<Example> needs an id where a chapter has several: ${examples
+        .map((e) => e.id)
+        .join(", ")}`
+    );
+  }
+  return examples[0];
 }
 
 export function readDoc(locale: Locale, language: string, topic: string): Doc {
@@ -147,6 +256,6 @@ export function readDoc(locale: Locale, language: string, topic: string): Doc {
     source,
     locale: fellBack ? DEFAULT_LOCALE : locale,
     fellBack,
-    example: readExample(language, topic, fellBack ? DEFAULT_LOCALE : locale),
+    examples: readExamples(language, topic, fellBack ? DEFAULT_LOCALE : locale),
   };
 }

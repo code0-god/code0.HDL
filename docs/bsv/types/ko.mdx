@@ -14,6 +14,25 @@ BSV는 강한 정적 타입 언어다. 모든 변수와 모든 식에 타입이 
 구조로 바꾸는 단계다. 따라서 타입 오류는 잘못된 회로가 아니라 **회로가 되지 못한
 프로그램**이다.
 
+아래 예제는 실행되지 않는다. 실행되지 않는 것이 이 예제가 보여 주려는 것이다.
+
+<Example id="narrowing" file="Narrowing.bsv" />
+
+`5'b10101`은 5비트이고 대입 대상은 4비트를 담는다. 실행하면 시뮬레이션이 시작되지
+않고 `bsc`가 멈춘다.
+
+```
+Error: "Narrowing.bsv", line 10, column 22: (T0060)
+  Expression could not be compiled because of a bit-size mismatch.
+  The type:
+    Bit#(4)
+  has a bit size of 4 but is either being used as or created by a bit vector
+  of size 5.
+```
+
+잘린 값도 넘친 값도 없다. 그런 일이 일어날 회로 자체가 만들어지지 않았기 때문이다.
+변수를 `Bit#(5)`로 넓히거나 리터럴을 `4'b0101`로 줄이면 같은 프로그램이 컴파일된다.
+
 이 순서가 타입 체계에 이 장만큼의 분량을 들이는 이유다. 폭 불일치, 표현할 수 없는
 자리에 저장된 값, 대상이 아닌 타입에 적용된 함수가 모두 설계가 아직 텍스트인
 동안에 걸린다.
@@ -37,6 +56,18 @@ Bit#(n)              // n비트. n은 아직 정해지지 않았다
 
 Verilog 호환 표기 `bit[m:0]`도 비트 벡터 타입이다. `m`부터 `0`까지 인덱스를 갖는
 `m + 1`비트이며, 현재 두 번째 인덱스에는 `0`만 쓸 수 있다.
+
+<Example id="bit-width" file="BitWidth.bsv" />
+
+```
+nibble = 1100
+octet  = 00111111
+joined = 110000111111
+```
+
+`joined`의 폭은 프로그램이 고른 값이 아니다. 결합은 피연산자의 폭을 더하므로
+`4 + 8`이 `Bit#(12)`를 정하고, 선언은 그 결과에 맞기만 하면 된다. `nibble`을
+`Bit#(5)`로 바꾸면 컴파일되지 않는다. 1절과 같은 `T0060`이 반대 방향에서 나온다.
 
 ## 3. 자주 만나는 타입
 
@@ -78,6 +109,21 @@ Verilog 호환 표기 `bit[m:0]`도 비트 벡터 타입이다. `m`부터 `0`까
 등장하기 때문이다. 특별한 문법이 아니라 보통의 타입이다. 이 둘이 인터페이스에서
 하는 일은 [모듈과 인터페이스](modules-and-interfaces) 장에서 다룬다.
 
+`Bit#(n)`, `UInt#(n)`, `Int#(n)`은 모두 `n`비트이며 서로 바꿔 쓸 수 없다. 차이는
+그 비트를 무엇으로 읽느냐다.
+
+<Example id="signedness" file="Signedness.bsv" />
+
+```
+raw         = 1101
+as UInt#(4) = 13
+as Int#(4)  = -3
+```
+
+값 하나를 두 가지로 읽었고 그 사이에 하드웨어는 없다. `unpack`은 비트 패턴을 다시
+해석할 뿐 변환하지 않는다. 어느 쪽으로 읽을지는 선언한 타입이 정한다. 그 선택이
+식이 아니라 타입에 있는 이유다.
+
 ## 4. 다형성
 
 매개변수 자리에 타입 변수를 쓴 타입을 **다형(polymorphic) 타입**이라 한다.
@@ -94,6 +140,9 @@ List#(List#(b)) // 어떤 타입 b를 담는 리스트들의 리스트
 핵심은 그 변수가 언제 확정되는가다. 정의 시점이 아니라 **사용 시점마다** 확정된다.
 `mkFIFO` 정의 하나가 모든 원소 타입을 감당하고, 인스턴스화할 때마다 `t`가 따로
 정해진다.
+
+다형 **함수**를 쓰려면 대개 프로비소가 먼저 필요하다. 그래서 실행 예제는 다음
+절에 있다.
 
 ## 5. 프로비소
 
@@ -120,6 +169,18 @@ function Bit#(n) bitsOf(t x) provisos (Bits#(t, n));
 | `Bounded#(t)` | `minBound`, `maxBound` |
 | `BitExtend#(t)` | `extend`, `zeroExtend`, `signExtend`, `truncate` |
 
+<Example id="polymorphism" file="Polymorphism.bsv" />
+
+```
+Bool     -> 1
+UInt#(3) -> 101
+Bit#(4)  -> 1010
+```
+
+호출은 셋이고 함수는 하나다. `t`는 첫 줄에서 `Bool`, 둘째 줄에서 `UInt#(3)`으로
+확정된다. 반환 폭도 매번 같은 프로비소를 따라 정해진다. `Bits#(t, n)`은 `pack`을
+제공하는 동시에 그 폭 `n`에 이름을 붙이며, 반환 타입의 크기가 거기서 온다.
+
 **크기 관계를 요구한다.** 수치 타입들 사이의 관계를 고정한다.
 
 | 프로비소 | 단언하는 것 |
@@ -132,14 +193,16 @@ function Bit#(n) bitsOf(t x) provisos (Bits#(t, n));
 
 크기 프로비소는 폭을 상수로 박아 넣는 대신 계산되게 하는 수단이다.
 
-```bsv
-function Bit#(m) pad0101(Bit#(n) x) provisos (Add#(n, 4, m));
-  return { x, 4'b0101 };
-endfunction
+<Example id="width-proviso" file="WidthProviso.bsv" />
+
+```
+pad0101(1100) = 11000101
+pad0101(11)   = 110101
 ```
 
-`m`은 자유롭게 고르는 값이 아니다. 프로비소가 `n + 4`로 고정하므로 4비트 값을
-넘기면 8비트가 돌아오며, 컴파일러가 그것을 호출 지점에서 검증한다.
+`m`은 자유롭게 고르는 값이 아니다. 프로비소가 `n + 4`로 고정하므로 4비트 호출은
+8비트를, 2비트 호출은 6비트를 돌려주며 두 폭 모두 함수 안에 적혀 있지 않다. 두
+번째 결과를 `Bit#(8)`로 선언하면 컴파일러는 정의가 아니라 **그 호출**을 거부한다.
 
 **주의.** 프로비소는 정의 시점이 아니라 **사용할 때마다** 검사된다. 다형 함수는 한
 번 컴파일되고, 프로비소를 해결할 수 있는 모든 자리에서 유효하다.
@@ -161,6 +224,17 @@ valueOf(SizeOf#(Bool))   // 1
 |---|---|---|
 | `SizeOf#(T)` | 타입 | 그 폭을 나타내는 수치 타입 |
 | `valueOf(n)` | 수치 타입 | `Integer` 값 |
+
+<Example id="sizeof-valueof" file="TypeSize.bsv" />
+
+```
+Bool     occupies 1 bit(s)
+Bit#(12) occupies 12 bit(s)
+UInt#(5) occupies 5 bit(s)
+```
+
+세 줄 중 어디서든 `valueOf`를 빼면 컴파일되지 않는다. `$display`는 값을 받고
+`SizeOf#(Bool)`은 타입이다. 둘은 바꿔 쓸 수 없으며 그 오류가 그것을 상기시킨다.
 
 `stringOf`는 같은 구조를 문자열 타입에 적용해 `String` 값을 내놓는다. 타입 자신의
 이름을 출력하는 라이브러리 인스턴스에서 주로 쓰인다.
@@ -191,31 +265,9 @@ Bits#(T, n)`을 직접 작성한다.
 인터페이스 경계를 넘길 수 없을 뿐이다. 내부에서 인라인되는 인터페이스는 그런 값도
 전달할 수 있다. 정련 시점에만 존재하는 타입에는 `Bits`가 필요하지 않다.
 
-`deriving` 절을 어디에 쓰는지, 곧 `typedef`는
-[사용자 정의 타입](user-defined-types) 장에서 다룬다.
-
-## 8. 예제
-
-<Example file="Types.bsv" />
-
-실행 결과는 다음과 같다.
-
-```
-urgent
-severity     = Urgent
-bits of s    = 2
-bits of True = 1
-padded       = 11000101
-width Severity = 2
-width Bool     = 1
-```
-
-`bitsOf`는 서로 다른 타입의 인자로 두 번 호출되지만 같은 함수다. `t`가 한 줄에서는
-`Severity`, 다음 줄에서는 `Bool`로 확정되고, 반환 폭은 그때마다 `Bits#(t, n)`을
-따라 2비트와 1비트가 된다.
-
-`padded`는 `1100` 뒤에 `0101`이 붙은 값이다. 8이라는 폭은 인자가 `n`을 4로
-확정하면서 `Add#(n, 4, m)`이 계산한 것이며, 어디에도 적혀 있지 않다.
+이 절에는 실행 예제가 없다. `deriving` 절은 직접 정의한 타입에 붙는 것이고, 타입을
+정의하는 일이 다음 장의 주제이기 때문이다. `deriving` 절을 어디에 쓰는지, 곧
+`typedef`는 [사용자 정의 타입](user-defined-types) 장에서 다룬다.
 
 ## 참고 문헌
 

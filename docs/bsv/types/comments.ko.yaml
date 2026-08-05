@@ -1,20 +1,24 @@
-"deriving asks the compiler to write the standard implementations for a type: Bits to convert it to and from bits, Eq for == and !=, FShow for printing. User-defined types are covered in a later chapter; this one needs a type to convert, compare and print.": |
-  deriving은 그 타입에 대한 기본 구현을 컴파일러에게 만들게 한다.
-  비트와의 상호 변환은 Bits, ==와 !=는 Eq, 출력은 FShow가 맡는다.
-  사용자 정의 타입은 뒤의 장에서 다룬다. 여기서는 변환하고 비교하고
-  출력할 타입이 필요해서 하나 두었다.
-"A polymorphic function. The type variable t is fixed at each call site, not here. The proviso is what makes the body legal: pack is defined only on types in the Bits class, and Bits#(t, n) also names their width n, which is where the return type gets its width from.": |
-  다형 함수다. 타입 변수 t는 여기가 아니라 호출 지점마다 확정된다.
-  본문을 유효하게 만드는 것이 프로비소다. pack은 Bits 클래스에 속한
-  타입에만 정의되며, Bits#(t, n)은 그 폭 n에 이름을 붙인다.
-  반환 타입의 폭이 거기서 온다.
-"A size-relationship proviso. m is not free: it is pinned to n + 4, so every call site can be width-checked at compile time.": |
-  크기 관계 프로비소다. m은 자유롭지 않고 n + 4로 고정된다.
-  그래서 모든 호출 지점의 폭을 컴파일 시점에 검사할 수 있다.
-"== exists because of deriving (Eq).": ==가 있는 것은 deriving (Eq) 덕분이다.
-"fshow exists because of deriving (FShow): the label, not the encoding.": fshow가 있는 것은 deriving (FShow) 덕분이다. 인코딩이 아니라 레이블을 출력한다.
-"One function, two argument types. Each call fixes t on its own.": 함수 하나에 인자 타입은 둘이다. 호출마다 t가 따로 확정된다.
-"n is 4 here, so the proviso fixes m at 8.": 여기서 n이 4이므로 프로비소가 m을 8로 고정한다.
-"A numeric type is a type, so it cannot be printed. valueOf brings one down to an Integer.": |
-  수치 타입은 타입이므로 출력할 수 없다.
-  valueOf가 그것을 Integer로 내린다.
+"5'b10101 is five bits wide and the declared type holds four. Nothing here is ambiguous at run time, because there is no run time: bsc rejects the program before a circuit exists.": |
+  5'b10101은 5비트이고 선언한 타입은 4비트를 담는다. 실행 시점에 애매한 것은
+  없다. 실행 시점 자체가 없기 때문이다. bsc가 회로가 만들어지기 전에 이
+  프로그램을 거부한다.
+"The number in Bit#(n) is the width, and it is part of the type.": Bit#(n)의 수는 폭이며 타입의 일부다.
+"Concatenation adds the widths, so the result type is fixed by the operands rather than chosen here.": |
+  결합은 폭을 더한다. 결과 타입은 여기서 고르는 것이 아니라 피연산자가 정한다.
+"The same four bits, read under two types. unpack is what reinterprets them; it moves no wires.": |
+  같은 네 비트를 두 타입으로 읽는다. 다시 해석하는 것은 unpack이며 배선은
+  움직이지 않는다.
+"One definition, no concrete type in it. The proviso is what makes the body legal: pack is defined only on types in the Bits class, and Bits#(t, n) also names their width n, which is where the return type gets its width.": |
+  정의는 하나이고 그 안에 구체적인 타입은 없다. 본문을 유효하게 만드는 것이
+  프로비소다. pack은 Bits 클래스에 속한 타입에만 정의되며, Bits#(t, n)은 그 폭
+  n에 이름을 붙인다. 반환 타입의 폭이 거기서 온다.
+"Three calls, three different t. Each call site settles it alone, and the returned width follows from that type.": |
+  호출은 셋이고 t도 셋이다. 호출 지점마다 따로 확정되며 반환 폭이 그 타입을
+  따라간다.
+"m is not a free choice. The proviso pins it to n + 4, so the return width is computed from the argument rather than written down.": |
+  m은 자유롭게 고르는 값이 아니다. 프로비소가 n + 4로 고정하므로 반환 폭은 적어
+  넣는 것이 아니라 인자로부터 계산된다.
+"n is 4 on the first call and 2 on the second, so m is 8 and then 6.": 첫 호출에서 n은 4, 둘째 호출에서 2다. 따라서 m은 8, 그다음 6이 된다.
+"SizeOf#(T) is a numeric type, not a number, so it cannot be printed. valueOf brings it down to an Integer that $display can take.": |
+  SizeOf#(T)는 수가 아니라 수치 타입이므로 출력할 수 없다. valueOf가 그것을
+  $display가 받을 수 있는 Integer로 내린다.

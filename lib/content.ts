@@ -26,6 +26,13 @@ export interface PageReference {
 export interface PageMetadata {
   title: string;
   description?: string;
+  /**
+   * Where the chapter sits in its language's reading order. A reference has an
+   * order and it is not alphabetical; a chapter without one sorts by name after
+   * the placed ones. Lives here rather than beside an example because it
+   * describes the chapter, and a chapter may carry several examples.
+   */
+  order?: number;
   /** ISO date. Shown on the operational pages, which have to say when they changed. */
   updated?: string;
   /** ISO date, for the pages that take effect on one — privacy and terms. */

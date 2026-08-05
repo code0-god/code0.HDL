@@ -1,7 +1,7 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
 import { notFound } from 'next/navigation'
-import { LOCALES, LANGUAGES, allDocs, readDoc, type Locale } from '@/lib/docs'
+import { LOCALES, LANGUAGES, allDocs, readDoc, pickExample, type DocExample, type Locale } from '@/lib/docs'
 import Example from '@/components/docs/Example'
 import CodeBlock from '@/components/docs/CodeBlock'
 import SourceNote from '@/components/docs/SourceNote'
@@ -58,15 +58,16 @@ export default async function DocsPage({ params }: DocsPageProps) {
     notFound()
   }
 
-  // Every block of this example runs the same thing, so the reader does not
-  // have to find one blessed block to start from.
-  const load: LabLoad = {
-    id: `${language}/${topic}`,
+  // A chapter may carry several examples, each answering one question. The id
+  // is what the panel compares to decide whether an arriving example is the one
+  // already on screen, so it has to name the example, not just the chapter.
+  const loadFor = (example: DocExample): LabLoad => ({
+    id: `${language}/${topic}#${example.id}`,
     label: doc.title,
-    runtime: doc.example.runtime,
-    command: doc.example.command,
-    files: doc.example.files,
-  }
+    runtime: example.runtime,
+    command: example.command,
+    files: example.files,
+  })
 
   return (
     <>
@@ -84,9 +85,12 @@ export default async function DocsPage({ params }: DocsPageProps) {
         components={{
           // The example files are shared across locales, so the prose only
           // names one and the component pulls it from the single copy on disk.
-          Example: ({ file }: { file: string }) => (
-            <Example file={file} example={doc.example} load={load} />
-          ),
+          // `id` picks which of the chapter's examples; a chapter with one may
+          // leave it off.
+          Example: ({ id, file }: { id?: string; file: string }) => {
+            const example = pickExample(doc.examples, id)
+            return <Example file={file} example={example} load={loadFor(example)} />
+          },
           // Fenced blocks in the prose: same surface as the runnable ones,
           // without the filename or the Run they would imply.
           pre: CodeBlock,

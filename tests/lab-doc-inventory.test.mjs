@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { LANGUAGES, LOCALES, DEFAULT_LOCALE, allDocs, readDocExample } from "./lab-helpers.mjs";
+import { LANGUAGES, LOCALES, DEFAULT_LOCALE, allDocs, readDocExamples } from "./lab-helpers.mjs";
 
 const docs = allDocs();
 
@@ -39,30 +39,64 @@ test("translations carry a title too", () => {
   }
 });
 
-test("every doc declares a runnable example", () => {
+test("every doc declares at least one runnable example", () => {
   for (const { language, topic } of docs) {
-    const example = readDocExample(language, topic);
-    assert.ok(example.runtime, `${language}/${topic} declares no runtime`);
-    assert.ok(example.command, `${language}/${topic} declares no command`);
-    assert.ok(example.files.length > 0, `${language}/${topic} declares no files`);
-    for (const file of example.files) {
-      assert.ok(file.content.trim().length > 0, `${language}/${topic}:${file.name} is empty`);
+    const examples = readDocExamples(language, topic);
+    assert.ok(examples.length > 0, `${language}/${topic} declares no example`);
+    for (const example of examples) {
+      const where = `${language}/${topic}#${example.id}`;
+      assert.ok(example.runtime, `${where} declares no runtime`);
+      assert.ok(example.command, `${where} declares no command`);
+      assert.ok(example.files.length > 0, `${where} declares no files`);
+      for (const file of example.files) {
+        assert.ok(file.content.trim().length > 0, `${where}:${file.name} is empty`);
+      }
     }
   }
 });
 
-test("prose renders every file the example declares", () => {
+test("example ids are unique within a chapter", () => {
   for (const { language, topic } of docs) {
-    const example = readDocExample(language, topic);
+    const ids = readDocExamples(language, topic).map((e) => e.id);
+    assert.equal(new Set(ids).size, ids.length, `${language}/${topic} repeats an example id`);
+  }
+});
+
+// A chapter with several examples cannot leave the block ambiguous, and one
+// with a single example does not need the noise.
+test("Example blocks name an id exactly when the chapter has several", () => {
+  for (const { language, topic } of docs) {
+    const several = readDocExamples(language, topic).length > 1;
     for (const locale of LOCALES) {
       const path = join("docs", language, topic, `${locale}.mdx`);
       if (!existsSync(path)) continue;
       const prose = readFileSync(path, "utf-8");
-      for (const file of example.files) {
-        assert.ok(
-          prose.includes(`<Example file="${file.name}" />`),
-          `${path} never shows ${file.name}`
+      for (const block of prose.match(/<Example[^>]*\/>/g) ?? []) {
+        assert.equal(
+          /\bid="/.test(block),
+          several,
+          `${path}: ${block} ${several ? "must name an id" : "names an id it does not need"}`
         );
+      }
+    }
+  }
+});
+
+test("prose renders every file the examples declare", () => {
+  for (const { language, topic } of docs) {
+    const examples = readDocExamples(language, topic);
+    for (const locale of LOCALES) {
+      const path = join("docs", language, topic, `${locale}.mdx`);
+      if (!existsSync(path)) continue;
+      const prose = readFileSync(path, "utf-8");
+      for (const example of examples) {
+        for (const file of example.files) {
+          assert.match(
+            prose,
+            new RegExp(`<Example[^>]*file="${file.name.replace(/[.]/g, "\\.")}"`),
+            `${path} never shows ${example.id}:${file.name}`
+          );
+        }
       }
     }
   }

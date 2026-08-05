@@ -1,5 +1,0 @@
-order: 3
-runtime: bsv
-command: "bsc -verilog -g mkTop Types.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
-files:
-  - Types.bsv
