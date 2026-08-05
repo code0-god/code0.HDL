@@ -17,8 +17,13 @@ export function topicsFor(language) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
-    .map((e) => e.name)
-    .sort();
+    .map((e) => {
+      const meta = readFileSync(join(dir, e.name, "example.yaml"), "utf-8");
+      const order = Number(/^order:\s*(\d+)$/m.exec(meta)?.[1] ?? Number.MAX_SAFE_INTEGER);
+      return { name: e.name, order };
+    })
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
+    .map((topic) => topic.name);
 }
 
 export function allDocs() {

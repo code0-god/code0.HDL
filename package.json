@@ -8,7 +8,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/lab-*.test.mjs"
+    "test": "node --test --test-concurrency=1 tests/lab-*.test.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.10.3",

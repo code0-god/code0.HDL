@@ -1,5 +1,5 @@
 /**
- * Verifies the Next.js app actually serves the 12 docs pages over HTTP,
+ * Verifies the Next.js app actually serves every discovered docs page over HTTP,
  * from the same origin as /api/lab/execute. Builds and starts the real server.
  */
 import { test, before, after } from "node:test";
@@ -44,14 +44,19 @@ after(() => server?.kill("SIGTERM"));
 test("index page is served and links every language", async () => {
   const html = await (await fetch(BASE)).text();
   assert.match(html, /HDL syntax you can run/);
+  let previous = -1;
   for (const { language, topic } of allDocs()) {
     {
-      assert(html.includes(`/docs/${DEFAULT_LOCALE}/${language}/${topic}`), `missing link ${language}/${topic}`);
+      const href = `/docs/${DEFAULT_LOCALE}/${language}/${topic}`;
+      const position = html.indexOf(href);
+      assert(position >= 0, `missing link ${language}/${topic}`);
+      assert(position > previous, `out-of-order link ${language}/${topic}`);
+      previous = position;
     }
   }
 });
 
-test("all 12 docs pages are served as rendered HTML", async () => {
+test("all discovered docs pages are served as rendered HTML", async () => {
   for (const { language, topic } of allDocs()) {
     {
       const url = `${BASE}/docs/${DEFAULT_LOCALE}/${language}/${topic}`;

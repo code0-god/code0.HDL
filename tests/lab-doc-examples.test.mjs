@@ -1,6 +1,6 @@
 /**
- * Every doc ships a runnable example, and this is what keeps that true: each of
- * the twelve is executed against a live Piston, not parsed. A toolchain version
+ * Every doc ships a runnable example, and this is what keeps that true: each is
+ * executed against a live Piston, not parsed. A toolchain version
  * moving under a doc fails here rather than in front of a reader.
  *
  * Requires the app and Piston to be up (./bootstrap.sh).
