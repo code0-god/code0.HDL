@@ -1,8 +1,9 @@
 # code0.HDL
 
-HDL syntax notes you can run. Verilog, Bluespec SystemVerilog and Chisel, four
-topics each, and every example executes in a sandbox on the same page you read
-it on — output and waveform included.
+HDL syntax notes you can run. Verilog and Chisel each cover four topics;
+Bluespec SystemVerilog follows its reference guide chapter by chapter. Every
+example executes in a sandbox on the same page you read it on — output and
+waveform included.
 
 The editor and terminal live in a panel that stays with you as you move between
 docs, so an example you edited on one page is still edited on the next.
@@ -28,9 +29,10 @@ binaries run under Docker's emulation).
 
 ## What the docs cover
 
-**BSV** follows the [BSV Language Reference
-Guide](https://github.com/B-Lang-org/bsc) section by section: introduction,
-lexical elements, packages, types, modules and interfaces.
+**BSV** follows selected sections of the [BSV Language Reference
+Guide](https://github.com/B-Lang-org/bsc): introduction,
+lexical elements, packages, types, modules and interfaces, and user-defined
+types.
 
 **Verilog** and **Chisel** each cover basic syntax, modules, testbenches and
 waveforms — enough to read a design and see it run.
