@@ -84,6 +84,8 @@
 | implicit condition | 암묵 조건 |
 | proviso | 프로비소(proviso) |
 | instantiation | 인스턴스화 |
+| ActionValue method | 액션값 메서드 |
+| value method | 값 메서드 |
 | separate compilation | 분리 컴파일 |
 | export / import | 내보내기 / 들여오기 — 절 이름은 `export`, `import` 그대로 |
 

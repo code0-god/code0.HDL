@@ -8,9 +8,13 @@
 "An implicit condition. Callers cannot push a full stack; the compiler makes any rule that tries wait instead.": |
   암묵 조건. 가득 찬 스택에는 push할 수 없다.
   시도하는 rule은 컴파일러가 기다리게 만든다.
-"Shifting toward index 0 is what makes the next element the new top; decrementing depth alone would leave top returning the same value.": |
+"An ActionValue method does both: it changes state and returns a value. Shifting toward index 0 is what makes the next element the new top; decrementing depth alone would leave top returning the same value.": |
+  액션값 메서드는 둘 다 한다. 상태를 바꾸면서 값을 반환한다.
   인덱스 0 쪽으로 밀어야 다음 원소가 새 top이 된다.
   깊이만 줄이면 top이 계속 같은 값을 반환한다.
 "Instantiation binds a module to an interface with <-. The element type is inferred from how the stack is used.": |
   <- 는 모듈을 인터페이스에 결합하는 인스턴스화다.
   원소 타입은 스택이 쓰이는 방식에서 추론된다.
+"<- binds what an ActionValue method returns, the same arrow that instantiates a module. A plain = would not compile here.": |
+  <- 는 액션값 메서드의 반환값을 결합한다. 모듈을 인스턴스화하는 그 화살표다.
+  여기서 =는 컴파일되지 않는다.

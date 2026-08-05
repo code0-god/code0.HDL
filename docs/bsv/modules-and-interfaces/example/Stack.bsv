@@ -9,7 +9,7 @@ export StackIfc(..), mkStack;
 // stored in hardware.
 interface StackIfc#(type element_type);
   method Action push(element_type x);
-  method Action pop;
+  method ActionValue#(element_type) pop;
   method element_type top;
   method Bool notEmpty;
 endinterface
@@ -30,11 +30,13 @@ module mkStack(StackIfc#(element_type))
     depth <= depth + 1;
   endmethod
 
+  // An ActionValue method does both: it changes state and returns a value.
   // Shifting toward index 0 is what makes the next element the new top;
   // decrementing depth alone would leave top returning the same value.
-  method Action pop if (depth > 0);
+  method ActionValue#(element_type) pop if (depth > 0);
     items <= shiftInAtN(items, ?);
     depth <= depth - 1;
+    return items[0];
   endmethod
 
   method element_type top if (depth > 0) = items[0];

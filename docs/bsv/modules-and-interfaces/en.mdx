@@ -20,16 +20,26 @@ interface StackIfc#(type element_type);
 endinterface
 ```
 
-Methods come in two kinds, and the return type is what tells them apart.
+Methods come in three kinds, and the return type is what tells them apart.
 
 | Return type | Kind | Effect |
 |---|---|---|
-| `Action` | Action method | Changes state. Callable only from a rule or another Action |
+| `Action` | Action method | Changes state, returns nothing |
+| `ActionValue#(t)` | ActionValue method | Changes state **and** returns a `t` |
 | Anything else | Value method | Reads state. No side effect |
 
-`top` returns a value and changes nothing. `pop` returns `Action` and does. The
-distinction is not documentation — the compiler enforces where each can be
-called.
+`push` changes state and hands nothing back. `top` hands a value back and
+changes nothing. `pop` does both — it removes the top element and returns it,
+which is what `ActionValue` exists for. Splitting that into a value method and
+an Action would let a caller read one element and remove a different one.
+
+The distinction is not documentation. The compiler enforces where each can be
+called: an Action or ActionValue method only from a rule or another Action, a
+value method anywhere.
+
+`Action` and `ActionValue` are ordinary types, defined among the types the
+compiler knows about — see [Types](../types). Nothing marks a method as one
+kind or another except what it returns.
 
 ## Modules
 
@@ -56,6 +66,10 @@ StackIfc#(Bit#(8)) s <- mkStack;
 `<-` is instantiation, not assignment. It runs the module's body, creating
 hardware, and binds the resulting interface. The element type is fixed here, at
 the point of use.
+
+The same arrow binds what an ActionValue method returns — `let v <- s.pop`.
+In both cases something is performed and its result caught, which is why an
+`=` will not do.
 
 ## Implicit conditions
 
@@ -85,9 +99,9 @@ Running it prints:
 pushed 10
 pushed 11
 pushed 12
-top = 12
-top = 11
-top = 10
+popped 12, top was 12
+popped 11, top was 11
+popped 10, top was 10
 empty
 ```
 
@@ -95,6 +109,10 @@ empty
 alone would leave `top` returning the same element every time — the stack would
 report a shrinking depth while handing back the same value. Worth noticing
 because the type system does not catch it: both versions typecheck.
+
+The output shows `pop` and `top` agreeing on every line. They read the same
+element because `top` sees the state as it was on entry to the cycle, before
+`pop`'s shift lands.
 
 ## Reference
 

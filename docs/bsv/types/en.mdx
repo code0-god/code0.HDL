@@ -104,6 +104,17 @@ of that arm.
 The compiler checks the match is exhaustive. A missing alternative is an error,
 not a silent fall-through.
 
+## Types the compiler knows about
+
+Two types get used before they get explained, because they appear in every
+interface: `Action` and `ActionValue#(t)`. Both are ordinary types the
+compiler defines rather than syntax.
+
+An expression of type `Action` performs a state change. One of type
+`ActionValue#(t)` performs a state change and yields a `t`. Nothing else
+distinguishes a method that writes state from one that reads it — the return
+type is the whole of it. See [Modules and interfaces](../modules-and-interfaces).
+
 ## Widths are types
 
 The `8` in `Bit#(8)` is not a value. It is a **numeric type**, and that is what

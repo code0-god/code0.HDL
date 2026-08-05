@@ -19,8 +19,10 @@ module mkTop(Empty);
   endrule
 
   rule drain (step == 3 && s.notEmpty);
-    $display("top = %0d", s.top);
-    s.pop;
+    // <- binds what an ActionValue method returns, the same arrow that
+    // instantiates a module. A plain = would not compile here.
+    let v <- s.pop;
+    $display("popped %0d, top was %0d", v, s.top);
   endrule
 
   rule done (step == 3 && !s.notEmpty);
