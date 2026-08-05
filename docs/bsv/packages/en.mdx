@@ -9,23 +9,54 @@ of name visibility. This is §3 of the *BSV Language Reference Guide*.
 
 ## The outermost structure
 
-Every file has the same shape:
+A package is a namespace for source code, not a hardware boundary. Each file
+contains one package, and its outer structure puts exports first, imports next,
+then top-level definitions:
 
 ```bsv
 package Name;
+  export exportedName;
+  import Other::*;
   … definitions …
-endpackage
+endpackage: Name
 ```
 
 **The package name must match the file name.** `Tally.bsv` holds `package Tally`
 and nothing else. `bsc` finds a package by looking for a file of that name, so
 the two cannot disagree.
 
+The name after `endpackage:` is optional. The opening `package` line and closing
+`endpackage` line may also be omitted together; when they are absent, the file
+name supplies the package name.
+
 Definitions at package level — types, interfaces, modules, functions, constants
 — may appear in any order. A definition can refer to one that appears later in
 the file.
 
-## Importing
+### Exporting
+
+Without an `export` declaration, a package exports every name it defines itself,
+but none of the names it imported. Once any `export` declaration is present,
+only the listed items are exported.
+
+```bsv
+export TallyIfc(..), mkTally;
+```
+
+An imported name can be listed to re-export it. `export P::*;` re-exports every
+name that package `P` exports, so users of the current package need not import
+`P` separately.
+
+The `(..)` suffix exports a type's representation as well as its name. For a
+structure or tagged union, that makes its fields or tags visible. Current `bsc`
+also requires it to expose enum labels and interface methods; without it, the
+imported type is abstract. The language guide describes `(..)` only for
+structures and unions, but the runnable example follows compiler behavior.
+
+Anything omitted by an explicit export list is private. In the example below,
+`limit` is a package-level constant that callers cannot see or depend on.
+
+### Importing
 
 ```bsv
 import Tally::*;
@@ -34,21 +65,24 @@ import Tally::*;
 brings every exported name of `Tally` into scope. The `::*` is not optional;
 BSV has no form that imports a package without saying what to take from it.
 
-## Exporting
+## Scopes, clashes, and qualified names
 
-Without an `export` clause a package exports everything defined in it. With one,
-it exports exactly what is listed:
+BSV uses static, or lexical, scope. A name refers to the nearest declaration in
+the surrounding source text, so a declaration in a nested scope hides one with
+the same name farther out. Packages are the outermost scopes; modules,
+interfaces, functions, methods, rules, action blocks, loops, and other blocks
+introduce nested scopes.
 
-```bsv
-export TallyIfc(..), mkTally;
-```
+Every reference must still identify one declaration. If a local definition and
+one or more imports make `x` ambiguous, `P::x` selects the `x` exported by
+package `P`.
 
-The `(..)` after an interface name exports its methods along with the type.
-Exporting `TallyIfc` alone would give callers a type they could hold but not
-call — occasionally what you want, usually not.
+## The Standard Prelude
 
-Anything omitted is private. In the example below `limit` is a package-level
-constant that callers cannot see or depend on.
+The Standard Prelude is imported into every package automatically, with no
+`import` declaration. Every other library package needs an explicit import.
+Defining a new name that clashes with a Prelude name forces qualified references
+and makes the source harder to read, so such names are best avoided.
 
 ## Two files
 
