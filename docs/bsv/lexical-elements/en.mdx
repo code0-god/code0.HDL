@@ -4,95 +4,178 @@ title: "BSV — Lexical Elements"
 
 # BSV — Lexical Elements
 
-Before any of the interesting parts of BSV — rules, interfaces, the type system
-— there is the question of what the compiler sees when it reads a file. This is
-§2 of the *BSV Language Reference Guide*, and it is worth reading early because
-one of its rules is not a convention you can ignore: **capitalisation carries
-meaning in BSV.**
+Lexical rules describe how `bsc` divides source text into tokens. This chapter
+follows §2 of the *BSV Language Reference Guide*.
 
-Whitespace is not significant. Indentation is for you, not for `bsc`.
+## Whitespace and comments
 
-## Comments
+Spaces, tabs, newlines, form feeds, and carriage returns may separate tokens.
+Comments count as whitespace, so they can appear between tokens but not inside
+one.
 
-Two forms, both borrowed from C:
+- `//` starts a comment that ends at the newline.
+- `/* ... */` encloses a comment that may span lines.
 
-- `//` runs to the end of the line.
-- `/* … */` spans lines and **does not nest**. A `/*` inside a block comment is
-  just characters; the first `*/` ends the comment.
+Block comments do not nest. Within a line comment, comment markers are plain
+text. Within a block comment, `//` and another `/*` are plain text, and the
+first `*/` closes the comment.
 
-That second point is worth knowing before you try to comment out a region that
-already contains a block comment.
+## Identifiers and keywords
 
-## Identifiers and the case rule
+An identifier contains letters, digits, `$`, and `_`, and its first character
+cannot be a digit. Identifiers are case-sensitive. BSV also assigns meaning to
+the case of the first letter:
 
-BSV decides what kind of thing an identifier names by its first letter.
-
-| Starts with | Names |
+| First letter | Required for |
 |---|---|
-| Uppercase | Types, interfaces, packages, enum labels, typeclasses |
-| Lowercase | Variables, functions, modules, rules, methods |
+| Uppercase | Packages, types, enum labels, union members, and typeclasses |
+| Lowercase | Variables, modules, interfaces, rules, methods, and most other names |
 
-So `State` is a type and `current` is a variable, and the compiler will not let
-you swap them. This is why module names conventionally begin with `mk` — a
-module is a lowercase thing that *makes* an uppercase interface. `mkTop` returns
-`Empty`; the case tells you which is which before you read either definition.
+Names beginning with `$` are reserved for system tasks and functions. An
+instance name beginning with `_` is omitted from the generated Verilog
+hierarchy name.
+
+Keywords cannot be reused as identifiers. BSV includes the SystemVerilog
+keywords; they are generally lowercase, with `valueOf` as the exception.
+`Action` and `ActionValue` are special type names and cannot be redefined.
 
 ## Integer literals
 
-A **sized** literal states its width and base:
+Sized literals state a width and base, as in `8'd42`, `8'b1010_1010`,
+`16'hBEEF`, and `6'o52`. The base letter may be `d`, `h`, `o`, or `b`, in
+either case. Underscores may group digits without changing the value.
 
-```
-width ' base value
-```
+Unsized literals omit the width, as in `125`, `-16`, or `'h48454a`. A sign is
+part of an unsized literal. Sized literals have no sign in their syntax;
+`-8'd1` applies unary minus to a sized literal. This distinction lets an
+unsized value such as `-8` fit `Int#(4)`, even though positive `8` does not.
 
-where the base is `d` decimal, `b` binary, `h` hexadecimal, or `o` octal.
-Underscores may appear anywhere in the digits and are ignored, which is how
-`8'b1010_1010` stays readable.
+The context-sized literals `'0` and `'1` fill the required width with zeroes or
+ones.
 
-An **unsized** literal is just the number. It takes its width from wherever it
-is used, so the same `7` fits a `Bit#(8)` or a `Bit#(32)` depending on what it
-is assigned to.
+### Type conversion of integer literals
 
-`'0` and `'1` are fill literals: every bit of whatever width is required,
-cleared or set. They save you from writing the width twice.
+A sized literal starts as `bit[w-1:0]`. The compiler applies
+`fromSizedInteger` from the `SizedLiteral` typeclass when the context requires
+another type. Standard instances cover `Bit`, `UInt`, and `Int`.
+
+An unsized literal starts as `Integer`. Its contextual conversion uses
+`fromInteger` from the `Literal` typeclass, so user-defined types can accept
+integer literals by defining the corresponding instance.
+
+## Real literals
+
+A Real literal either contains a decimal point with digits after it, such as
+`1.2`, or an exponent, such as `5e-3`. An exponent uses `e` or `E`, then an
+optional sign, then at least one digit. Numeric components may contain
+underscores, but the literal cannot begin with one. A leading `+` or `-` is a
+unary operator, not part of Real literal syntax.
+
+Real literals have limited precision and use the 64-bit IEEE floating-point
+representation.
+
+### Type conversion of real literals
+
+A Real literal defaults to `Real`. The compiler implicitly calls `fromReal` to
+produce the type required by its context. A type can accept Real literals by
+providing a `RealLiteral` instance; the library `FixedPoint` type does so.
 
 ## String literals
 
-Double quotes, with the escapes you would expect — `\n`, `\t`, `\\`, `\"`.
-Strings appear mostly in `$display` and friends, which are system tasks
-inherited from Verilog and are spelled with a leading `$`.
+A string is enclosed in double quotes and must stay on one source line. Escape
+sequences supply characters that cannot be written directly:
 
-## Attributes
+| Escape | Character |
+|---|---|
+| `\n`, `\t` | Newline, horizontal tab |
+| `\\`, `\"` | Backslash, double quote |
+| `\v`, `\f`, `\a` | Vertical tab, form feed, bell |
+| `\OOO` | 8-bit character code using exactly three octal digits |
+| `\xHH` | 8-bit character code using exactly two hexadecimal digits |
 
-`(* … *)` attaches a directive to the declaration that follows it.
-`(* synthesize *)` is the one you meet first: it tells `bsc` to emit this module
-as a separate Verilog module rather than inlining it into its caller. Attributes
-are not comments — the compiler reads them.
+### Type conversion of string literals
 
-## All of it at once
+A string literal defaults to `String`. The compiler implicitly applies
+`fromString`, allowing another type to accept string literals through the
+usual overloaded conversion mechanism.
+
+## Don't-care values
+
+A lone `?` is a don't-care expression. It is useful where a value is provably
+unreachable or irrelevant, such as the unreachable arm of a `case` expression.
+The compiler may choose any convenient value for `?`, so code must not read it
+or depend on its printed representation. In particular, initializing a
+register with `?` does not define a predictable reset value.
+
+## Compiler directives
+
+Compiler directives perform source preprocessing. They may appear anywhere
+outside strings and comments and need not start in the first column or occupy
+their own line.
+
+### File inclusion: `` `include `` and `` `line ``
+
+`` `include "file" `` and `` `include <file> `` insert another file's text at
+that point; BSV currently treats both forms alike. The operand may also be a
+macro that expands to either form. Paths may be absolute or relative to the
+current directory, and included files may contain directives.
+
+`` `line number "file" level `` changes the source location assigned to the
+next line, mainly so external preprocessors can preserve useful diagnostics.
+Nothing may follow `level` before the newline. Level `1` marks entry into an
+included file, `2` marks exit, and `0` covers other location changes.
+
+### Macro definition and substitution: `` `define `` and related directives
+
+`` `define NAME text `` creates a macro, optionally with comma-separated formal
+arguments immediately after its name. Names and formals are case-sensitive and
+may use either case, but a macro name cannot be a directive name. A bare newline
+ends the definition; a backslash before the newline continues it.
+
+Invoking `` `NAME `` substitutes the stored text. Actual arguments may span
+lines, and commas nested in strings, comments, or grouped text do not split
+arguments. Line comments are removed from replacement text. Block comments are
+replaced by one space. Inside macro text, `` `" `` emits a quote, `` `\`" ``
+emits a backslash and quote, and `` `` `` joins adjacent text without
+whitespace. The predefined macros are `` `bluespec `` and `` `BLUESPEC ``.
+
+`` `undef NAME `` removes one definition from following source text.
+`` `resetall `` removes all current macro definitions.
+
+### Conditional compilation: `` `ifdef `` and related directives
+
+`` `ifdef NAME `` keeps its first branch when `NAME` is defined;
+`` `ifndef NAME `` reverses that first test. Zero or more `` `elsif NAME ``
+branches may follow, then at most one `` `else ``, and `` `endif `` closes the
+sequence. Only the first matching branch is processed. Conditional groups may
+nest.
+
+## Example
 
 <Example file="Lexical.bsv" />
 
 Running it prints:
 
 ```
-byteValue   = 42
-mask        = 10101010
-address     = beef
-octal       = 42
-fromUnsized = 7
-allZeros    = 000
-allOnes     = fff
-current     = Busy
-a string with a tab	and a newline follows
+byteValue       = 42
+mask            = 10101010
+address         = beef
+octal           = 42
+fromUnsized     = 7
+allZeros        = 000
+allOnes         = fff
+realBits        = 4009000000000000
+macroValue      = 12
+decoded         = 7
+conditional     = a5
+escaped string  = "BSV" \
 ```
 
-Two things to notice. `octal` prints as 42 in decimal because `6'o52` is 42 —
-the base is how you wrote it, not how it is stored. And `fshow(current)` prints
-the enum label `Busy` rather than its encoding, which is what `deriving (FShow)`
-bought.
+`realBits` is the IEEE 64-bit encoding of the Real literal `3.125`. `decode`
+returns a fixed value for the input used here. Its `?` arm shows the syntax
+without allowing a don't-care value into the output.
 
 ## Reference
 
-*BSV Language Reference Guide*, §2 "Lexical elements" —
+*BSV Language Reference Guide*, §2 "Lexical elements".
 [B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.
