@@ -40,6 +40,15 @@ Keywords cannot be reused as identifiers. BSV includes the SystemVerilog
 keywords; they are generally lowercase, with `valueOf` as the exception.
 `Action` and `ActionValue` are special type names and cannot be redefined.
 
+The example below uses a keyword as a variable name, and fails to compile
+because of it.
+
+<Example id="keyword-as-identifier" file="KeywordAsIdentifier.bsv" />
+
+`rule` is a keyword, so `bsc` does not read the line as a declaration. It
+reports `P0005`, saying it expected an identifier starting with lowercase.
+Rename the variable to something that is not a keyword and it compiles.
+
 ## Integer literals
 
 Sized literals state a width and base, as in `8'd42`, `8'b1010_1010`,
@@ -53,6 +62,12 @@ unsized value such as `-8` fit `Int#(4)`, even though positive `8` does not.
 
 The context-sized literals `'0` and `'1` fill the required width with zeroes or
 ones.
+
+<Example id="integer-literals" file="IntegerLiterals.bsv" />
+
+The decimal `8'd42` and the octal `6'o52` are the same value written two ways.
+The underscores in `8'b1010_1010` do not affect it. `'0` and `'1` take their
+width from the declaration, giving `000` and `fff` in a `Bit#(12)`.
 
 ### Type conversion of integer literals
 
@@ -81,6 +96,12 @@ A Real literal defaults to `Real`. The compiler implicitly calls `fromReal` to
 produce the type required by its context. A type can accept Real literals by
 providing a `RealLiteral` instance; the library `FixedPoint` type does so.
 
+<Example id="real-literals" file="RealLiterals.bsv" />
+
+A `Real` is not synthesizable and cannot go into a circuit directly.
+`$realtobits` returns its IEEE 64-bit encoding as a `Bit#(64)`, which the
+example prints for `3.125` and `5e-3`.
+
 ## String literals
 
 A string is enclosed in double quotes and must stay on one source line. Escape
@@ -100,6 +121,12 @@ A string literal defaults to `String`. The compiler implicitly applies
 `fromString`, allowing another type to accept string literals through the
 usual overloaded conversion mechanism.
 
+<Example id="string-literals" file="StringLiterals.bsv" />
+
+`\102\123\126` and `\x42\x53\x56` both spell `BSV`. The digit counts are exact —
+three for an octal escape, two for a hexadecimal one — so `\10` and `\x4` are
+errors rather than shorter forms.
+
 ## Don't-care values
 
 A lone `?` is a don't-care expression. It is useful where a value is provably
@@ -108,11 +135,24 @@ The compiler may choose any convenient value for `?`, so code must not read it
 or depend on its printed representation. In particular, initializing a
 register with `?` does not define a predictable reset value.
 
+<Example id="dont-care" file="DontCare.bsv" />
+
+`decode` takes two bits and the `case` covers all four values, so the `default`
+arm is unreachable and its `?` never reaches the output. Replacing it with
+`4'h0` would behave identically; `?` says that no particular value is needed.
+
 ## Compiler directives
 
 Compiler directives perform source preprocessing. They may appear anywhere
 outside strings and comments and need not start in the first column or occupy
 their own line.
+
+<Example id="directives" file="Directives.bsv" />
+
+`` `DOUBLE(8'd6) `` substitutes to `((8'd6) + (8'd6))`, giving 12. Because
+`` `USE_FEATURE `` is defined, only the first arm of the `` `ifdef `` reaches the
+compiler and `selected` is `a5`. Delete the `` `define USE_FEATURE `` line and
+the `` `else `` arm is taken instead.
 
 ### File inclusion: `` `include `` and `` `line ``
 
@@ -150,14 +190,6 @@ whitespace. The predefined macros are `` `bluespec `` and `` `BLUESPEC ``.
 branches may follow, then at most one `` `else ``, and `` `endif `` closes the
 sequence. Only the first matching branch is processed. Conditional groups may
 nest.
-
-## Example
-
-<Example file="Lexical.bsv" />
-
-`realBits` is the IEEE 64-bit encoding of the Real literal `3.125`. `decode`
-returns a fixed value for the input used here. Its `?` arm shows the syntax
-without allowing a don't-care value into the output.
 
 ## Reference
 

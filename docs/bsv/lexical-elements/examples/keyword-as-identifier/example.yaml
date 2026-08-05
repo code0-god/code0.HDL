@@ -1,0 +1,9 @@
+order: 0
+runtime: bsv
+# Stops at bsc. The diagnostic is what the example demonstrates.
+command: "bsc -verilog -g mkTop KeywordAsIdentifier.bsv"
+files:
+  - KeywordAsIdentifier.bsv
+expect:
+  code: nonzero
+  stderr: "P0005[\\s\\S]*keyword"

@@ -46,6 +46,11 @@ typedef Int#(n) MyInt#(type n);
 **주의.** 매개변수가 크기를 뜻하는데 컴파일러가 판별하지 못하면 `numeric type n`
 이라고 적는다. 명시하지 않으면 수치 타입이 아닌 것으로 가정한다.
 
+<Example id="type-synonym" file="TypeSynonym.bsv" />
+
+`Byte` 값을 `Bit#(8)` 변수에 대입할 때 변환이 일어나지 않는다. 두 이름이 같은
+타입이기 때문이다. `Wider#(4)`는 매개변수를 받는 동의어이며 `Bit#(5)`로 전개된다.
+
 ## 3. 열거
 
 ```bsv
@@ -68,6 +73,12 @@ typedef enum { Idle = 0, Busy = 4, Done = 5 } State deriving (Bits, Eq);
 명시한 인코딩 뒤에서 번호를 생략하면 앞 값보다 1 큰 값이 배정된다. 두 레이블에
 같은 번호를 주면 오류다.
 
+<Example id="enum" file="EnumType.bsv" />
+
+`fshow`는 레이블 이름 `Decode`를 출력하고 `pack`은 컴파일러가 배정한 인코딩 `01`을
+출력한다. 두 함수는 각각 `deriving (FShow)`와 `deriving (Bits)`가 제공한다.
+`deriving` 절에서 `FShow`를 빼면 `fshow` 호출에서 컴파일 오류가 발생한다.
+
 ## 4. 구조체와 태그 유니온
 
 구조체는 이름 붙은 필드를 묶으며, 모든 필드가 동시에 존재한다.
@@ -82,6 +93,11 @@ typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
 Request req = Request { addr: 8'h40, write: True };
 ```
 
+<Example id="struct" file="StructType.bsv" />
+
+필드는 `req.addr`처럼 점 표기로 읽는다. `fshow(req)`는 필드 이름과 값을 함께
+출력하므로 인코딩을 직접 해석하지 않아도 된다.
+
 태그 유니온은 대안 중 **정확히 하나**를 담되 어느 것인지를 함께 기억한다.
 
 ```bsv
@@ -93,6 +109,11 @@ typedef union tagged { Byte Immediate; Bit#(3) Register; } Operand deriving (…
 SystemVerilog에는 태그 없는 union도 있으나 BSV는 태그 유니온만 둔다.
 
 구조체의 필드 이름은 소문자로, 유니온의 태그는 대문자로 시작한다.
+
+<Example id="tagged-union" file="TaggedUnion.bsv" />
+
+같은 `Operand` 타입의 두 값이 각각 다른 대안을 담는다. `fshow`가 태그 이름까지
+출력하므로 어느 대안인지 값 자체에서 알 수 있다.
 
 ### 4.1 폭
 
@@ -111,6 +132,12 @@ SystemVerilog에는 태그 없는 union도 있으나 BSV는 태그 유니온만 
 **참고.** 유니온 멤버의 타입은 `void`일 수 있다. 담을 값이 없는 대안을 나타내며,
 `Prelude`의 `Maybe`가 그렇게 정의되어 있다.
 
+<Example id="widths" file="Widths.bsv" />
+
+세 타입의 폭이 위 규칙과 일치한다. `Stage`는 레이블 셋을 담는 2비트, `Request`는
+8비트와 1비트를 더한 9비트, `Operand`는 태그 1비트에 가장 큰 멤버 8비트를 더한
+9비트다. `Register` 대안은 3비트만 사용하지만 폭은 줄어들지 않는다.
+
 ### 4.2 읽기
 
 ```bsv
@@ -127,15 +154,20 @@ endcase
 않는다. 반면 `case` 식은 값을 반환해야 하므로 일치하는 대안이 없으면 컴파일 오류가
 발생한다.
 
-## 5. 예제
+<Example id="pattern-matching" file="PatternMatching.bsv" />
 
-<Example file="UserTypes.bsv" />
+`resolve`는 두 대안을 각각 처리한다. `Immediate` 대안의 값은 이미 8비트이고,
+`Register` 대안의 3비트 값은 `zeroExtend`로 8비트로 넓힌다. 패턴이 도입한 `.value`와
+`.number`는 각자의 분기 안에서만 사용할 수 있다.
 
-실행하면 열거, 구조체, 태그 유니온 값이 인코딩이 아니라 레이블과 필드 이름으로
-출력된다. `fshow`가 하는 일이며, `deriving (FShow)`를 빼면 인코딩이 나온다.
+## 5. 종합 예제
 
-폭도 함께 출력된다. 앞에서 서술한 값을 그대로 확인할 수 있다. 열거는 2비트,
-구조체는 필드 폭의 합인 9비트, 태그 유니온은 태그와 가장 큰 멤버를 더한 9비트다.
+앞의 예제들이 각각 다룬 네 가지를 한 프로그램에서 함께 사용한다.
+
+<Example id="summary" file="UserTypes.bsv" />
+
+동의어 `Byte`가 구조체 필드와 유니온 멤버의 타입으로 쓰이고, 유니온은 `case`
+패턴으로 읽는다. 마지막 네 줄은 네 타입의 폭을 출력한다.
 
 ## 참고 문헌
 

@@ -1,17 +1,28 @@
 "A type synonym names an existing type. It introduces no new type: Byte and Bit#(8) are interchangeable everywhere.": |
-  타입 동의어는 기존 타입에 이름을 붙인다. 새 타입을 만들지 않는다.
-  Byte와 Bit#(8)은 어디서든 교환된다.
+  타입 동의어는 기존 타입에 이름을 붙인다. 새 타입을 만들지 않으며 Byte와
+  Bit#(8)은 어디서든 서로 대체할 수 있다.
+"A synonym may take parameters, which makes it polymorphic.": 동의어는 매개변수를 받을 수 있고, 그때 다형 타입이 된다.
 "An enum introduces a new type whose values are the listed labels. deriving supplies the instances the compiler needs to store it in hardware (Bits), compare it (Eq), and print it (FShow).": |
-  열거는 나열된 레이블만을 값으로 갖는 새 타입을 만든다.
-  deriving은 컴파일러가 필요로 하는 구현을 제공한다.
-  하드웨어에 담기(Bits), 비교하기(Eq), 출력하기(FShow).
+  열거는 나열한 레이블만을 값으로 갖는 새 타입을 만든다. deriving은 하드웨어에
+  저장하는 Bits, 비교하는 Eq, 출력하는 FShow 인스턴스를 생성한다.
+"fshow prints the label; pack shows the encoding the compiler chose.": fshow는 레이블을, pack은 컴파일러가 배정한 인코딩을 출력한다.
 "A struct groups named fields. Field names start lowercase.": 구조체는 이름 붙은 필드를 묶는다. 필드 이름은 소문자로 시작한다.
+"A field is read with dot notation.": 필드는 점 표기로 읽는다.
+"The width is the sum of the field widths: 8 + 1.": 폭은 필드 폭의 합인 8 + 1이다.
+"A tagged union holds exactly one of its alternatives, and remembers which. Tag names start uppercase. The two alternatives have deliberately different widths.": |
+  태그 유니온은 대안 중 정확히 하나를 담고 어느 것인지 함께 기억한다. 태그
+  이름은 대문자로 시작한다. 두 대안의 폭을 일부러 다르게 두었다.
+"1 tag bit plus the largest member, which is Immediate at 8 bits.": 태그 1비트에 가장 큰 멤버인 8비트 Immediate를 더한다.
+"The pattern introduces .value and .number; each is visible only in its own arm.": 패턴이 .value와 .number를 도입한다. 각각 자기 분기 안에서만 보인다.
+"An enum takes as many bits as its label count needs.": 열거는 레이블 개수가 요구하는 만큼의 비트를 쓴다.
+"A struct is the sum of its fields.": 구조체는 필드 폭의 합이다.
+"A union is its tag plus its largest member, not the one it holds.": 유니온은 담고 있는 멤버가 아니라 태그와 가장 큰 멤버를 더한 값이다.
 "A tagged union holds exactly one of its alternatives, and remembers which. Tag names start uppercase. The two alternatives have deliberately different widths: the union is as wide as its tag plus its *largest* member, not the member currently in it.": |
-  태그 유니온은 대안 중 하나만 담고, 어느 것인지를 기억한다.
-  태그 이름은 대문자로 시작한다. 두 대안의 폭을 일부러 다르게 두었다.
-  유니온의 폭은 태그와 가장 큰 멤버의 합이며, 지금 담긴 멤버와는 무관하다.
-"A tagged union is read by matching on the tag.": 태그 유니온은 태그로 분기해 읽는다.
+  태그 유니온은 대안 중 정확히 하나를 담고 어느 것인지 함께 기억한다. 태그
+  이름은 대문자로 시작한다. 두 대안의 폭을 일부러 다르게 두었다. 유니온의 폭은
+  지금 담고 있는 멤버가 아니라 태그와 가장 큰 멤버를 더한 값이다.
+"A tagged union is read by matching on the tag.": 태그 유니온은 태그를 대조해 읽는다.
 "SizeOf#(T) is a numeric *type*; valueOf turns it into an integer. This is how a width becomes something you can print.": |
-  SizeOf#(T)는 수치 타입이며, valueOf가 그것을 정수로 바꾼다.
-  폭을 출력 가능한 값으로 만드는 방법이다.
-"1 tag bit + 8 for Immediate, the larger member. Register needs 3.": 태그 1비트에 더 큰 멤버인 Immediate의 8비트. Register는 3비트다.
+  SizeOf#(T)는 수치 타입이며 valueOf가 이를 정수로 변환한다. 폭을 출력할 수
+  있게 되는 경로다.
+"1 tag bit + 8 for Immediate, the larger member. Register needs 3.": 태그 1비트에 더 큰 멤버인 Immediate의 8비트를 더한다. Register는 3비트를 쓴다.

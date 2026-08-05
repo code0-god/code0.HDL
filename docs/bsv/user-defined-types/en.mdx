@@ -48,6 +48,11 @@ a type, an interface type can be named the same way.
 **Note.** Write `numeric type n` when the parameter is a size and the compiler
 cannot tell. Left to itself it assumes a non-numeric type.
 
+<Example id="type-synonym" file="TypeSynonym.bsv" />
+
+Assigning a `Byte` to a `Bit#(8)` converts nothing, because the two names are
+the same type. `Wider#(4)` is a parameterised synonym and expands to `Bit#(5)`.
+
 ## Enumerations
 
 ```bsv
@@ -71,6 +76,13 @@ typedef enum { Idle = 0, Busy = 4, Done = 5 } State deriving (Bits, Eq);
 
 After an explicit encoding, an omitted one is the previous value plus one.
 Giving two labels the same encoding is an error.
+
+<Example id="enum" file="EnumType.bsv" />
+
+`fshow` prints the label `Decode` while `pack` prints the encoding `01` the
+compiler assigned. The two come from `deriving (FShow)` and `deriving (Bits)`
+respectively; remove `FShow` from the clause and the `fshow` call stops
+compiling.
 
 ## Structs and tagged unions
 
@@ -100,6 +112,17 @@ deliberately.
 
 Field names begin with a lowercase letter, tags with an uppercase one.
 
+<Example id="struct" file="StructType.bsv" />
+
+A field is read with dot notation, as in `req.addr`. `fshow(req)` prints the
+field names alongside the values, so the encoding does not have to be decoded
+by hand.
+
+<Example id="tagged-union" file="TaggedUnion.bsv" />
+
+Two values of the same `Operand` type each hold a different alternative, and
+`fshow` prints the tag, so which one is in there is visible in the value itself.
+
 ### Widths
 
 The two differ, and the difference is easy to get wrong:
@@ -118,6 +141,13 @@ undefined.
 **Note.** A union member may have type `void`, for an alternative that carries
 no payload. `Maybe` in the Prelude is defined that way.
 
+<Example id="widths" file="Widths.bsv" />
+
+The three widths match the rule above: two bits for `Stage` to hold three
+labels, nine for `Request` as eight plus one, and nine for `Operand` as one tag
+bit plus its largest member. The `Register` alternative uses only three of those
+bits, and the width does not shrink for it.
+
 ### Reading one back
 
 ```bsv
@@ -135,17 +165,23 @@ A `case` statement may omit alternatives; if none matches, it performs no
 statement. A `case` expression must produce a value, so reaching an unmatched
 alternative is an error.
 
+<Example id="pattern-matching" file="PatternMatching.bsv" />
+
+`resolve` handles both alternatives. The `Immediate` payload is already eight
+bits; the three-bit `Register` payload is widened with `zeroExtend`. The names
+`.value` and `.number` introduced by the patterns are usable only inside their
+own arms.
+
 ## All of it at once
 
-<Example file="UserTypes.bsv" />
+The four kinds the sections above introduced separately, used together in one
+program.
 
-Run it and the enum, struct and union values print as labels and field names
-rather than as encodings. That is `fshow`; drop `deriving (FShow)` and you would
-be looking at the encodings instead.
+<Example id="summary" file="UserTypes.bsv" />
 
-The widths print too, so the claims made above can be checked rather than taken
-on faith — two bits for the enum, nine for the struct as the sum of its fields,
-nine for the union as tag plus largest member.
+The synonym `Byte` serves as both a struct field type and a union member type,
+and the union is read back with a `case` pattern. The last four lines print the
+width of each type.
 
 ## Reference
 

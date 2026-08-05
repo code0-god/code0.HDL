@@ -1,0 +1,5 @@
+order: 0
+runtime: bsv
+command: "bsc -verilog -g mkTop TypeSynonym.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+files:
+  - TypeSynonym.bsv

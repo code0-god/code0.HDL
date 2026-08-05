@@ -78,6 +78,12 @@ so they can appear as subinterfaces. The prelude's `Empty` interface has no
 methods and is useful for top-level modules or modules that expose nothing to a
 client.
 
+<Example id="value-method" file="ValueMethod.bsv" />
+
+The `Counter` interface declares one value method and `mkCounter` provides it.
+`mkTop` instantiates the module with `<-`, and what comes back is the
+interface. A value method only reads state, so a rule may call it freely.
+
 ## Module definition
 
 A module definition is a reusable construction recipe, not hardware by itself.
@@ -212,6 +218,26 @@ The same assignment style works for methods, as above. It is useful when an
 existing expression or child interface already provides exactly the promised
 behavior.
 
+<Example id="action-method" file="ActionMethod.bsv" />
+
+`bump` is an Action method: it changes state and returns nothing. The `drive`
+rule prints `c.value` before calling `c.bump`, and the value printed is the one
+from before the update — a value method reads the state as it stood when the
+atomic rule execution began.
+
+<Example id="actionvalue-method" file="ActionValueMethod.bsv" />
+
+`take` is an ActionValue method, changing state and returning a value. Binding
+its result uses `<-`, the same operator as module instantiation, because both
+perform work before yielding a value.
+
+<Example id="implicit-condition" file="ImplicitCondition.bsv" />
+
+The `if (depth < 2)` on `push` is an implicit condition. The `fill` rule
+carries no condition on `depth` at all, yet it stops after two executions:
+once `push` is not ready, no rule calling it is enabled either. Change the
+condition to `depth < 3` and the rule fires three times.
+
 ## Rules in modules
 
 Rules describe a module's internal behavior. A rule has a unique name, an
@@ -242,13 +268,13 @@ The stack below combines explicit register instances, a polymorphic interface,
 method definitions, assignment-form value methods, implicit conditions, and a
 proviso.
 
-<Example file="Stack.bsv" />
+<Example id="summary" file="Stack.bsv" />
 
 The top module instantiates the stack and drives it with rules. The same `<-`
 syntax binds the result of an ActionValue method because both module and action
 computations perform work before yielding a value.
 
-<Example file="Top.bsv" />
+<Example id="summary" file="Top.bsv" />
 
 `pop` shifts the vector as well as decrementing `depth`. Decrementing alone
 would leave `top` returning the same element while the reported depth shrank,

@@ -73,6 +73,12 @@ buffered.stack.push(8'h2a);
 인터페이스로 선언할 수 있다. 프렐류드의 `Empty`는 메서드가 없는 인터페이스다.
 외부에 기능을 제공하지 않는 최상위 모듈이나 연결 모듈에 사용한다.
 
+<Example id="value-method" file="ValueMethod.bsv" />
+
+`Counter` 인터페이스는 값 메서드 하나를 선언하고 `mkCounter`가 이를 구현한다.
+`mkTop`은 `<-`로 모듈을 인스턴스화하며, 그 결과로 얻는 것이 인터페이스다. 값
+메서드는 상태를 읽기만 하므로 `rule` 안에서 자유롭게 호출할 수 있다.
+
 ## 3. 모듈 정의
 
 모듈 정의는 재사용할 수 있는 구성 명세이며 그 자체는 하드웨어 인스턴스가 아니다.
@@ -198,6 +204,24 @@ interface Put sink = fifoToPut(queue);
 메서드에도 같은 대입 형식을 쓸 수 있다. 기존 식이나 자식 인터페이스가 약속한 동작을
 이미 정확히 제공할 때 유용하다.
 
+<Example id="action-method" file="ActionMethod.bsv" />
+
+`bump`는 상태를 바꾸고 값을 반환하지 않는 액션 메서드다. `drive` 규칙은 `c.value`를
+먼저 출력한 뒤 `c.bump`를 호출하는데, 출력되는 값은 갱신 전의 값이다. 값 메서드는
+원자적인 `rule` 실행이 시작될 때의 상태를 읽는다.
+
+<Example id="actionvalue-method" file="ActionValueMethod.bsv" />
+
+`take`는 상태를 바꾸고 값을 함께 반환하는 액션값 메서드다. 결과를 받을 때는 모듈
+인스턴스화와 같은 `<-`를 사용한다. 두 경우 모두 동작을 수행한 뒤 값을 반환하기
+때문이다.
+
+<Example id="implicit-condition" file="ImplicitCondition.bsv" />
+
+`push`의 `if (depth < 2)`가 암묵 조건이다. `fill` 규칙에는 `depth`를 검사하는 조건이
+없지만 두 번 실행한 뒤 멈춘다. `push`가 준비되지 않은 상태가 되면 그 메서드를
+호출하는 규칙도 활성화되지 않는다. 조건을 `depth < 3`으로 바꾸면 세 번 실행된다.
+
 ## 6. 모듈 안의 `rule`
 
 `rule`은 모듈의 내부 동작을 정의한다. 고유한 이름, 선택적인
@@ -220,18 +244,18 @@ endrule
 여러 `rule`이 같은 상태를 갱신하도록 작성해도 설계자가 그 제어를 직접 만들 필요가
 없다.
 
-## 7. 예제
+## 7. 종합 예제
 
 다음 스택은 명시적인 레지스터 인스턴스, 다형 인터페이스, 메서드 정의, 대입 형식 값
 메서드, 암묵 조건, 프로비소를 함께 사용한다.
 
-<Example file="Stack.bsv" />
+<Example id="summary" file="Stack.bsv" />
 
 최상위 모듈은 스택을 인스턴스화하고 `rule`로 구동한다. 액션값 메서드의 결과도 같은
 `<-`로 결합한다. 모듈 인스턴스화와 액션값 메서드는 모두 동작을 수행한 뒤 값을
 반환하므로 같은 연산자를 사용한다.
 
-<Example file="Top.bsv" />
+<Example id="summary" file="Top.bsv" />
 
 **주의.** `pop`은 `depth`를 줄이면서 벡터도 이동시킨다. 깊이만 줄이면 `top`이 같은
 원소를 계속 반환하는데도 두 구현 모두 타입 검사를 통과한다.
