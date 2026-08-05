@@ -51,14 +51,63 @@ parameterised by what it holds.
 This is the second thing BSV is doing: static checking of things Verilog leaves
 to simulation or to synthesis warnings.
 
+## Libraries and the Standard Prelude
+
+The language is only one part of the BSV toolset. `bsc` also ships with package
+libraries for common hardware work, including registers, wires, FIFOs, memories,
+vectors, arithmetic, counters, interconnects, and clock and reset handling. The
+separate *BSC Libraries Reference Guide* documents that collection.
+
+One part of the library, the **Standard Prelude**, is imported into every BSV
+design automatically. It supplies basic definitions that nearly every design
+needs. The `bsc-contrib` repository contains additional community packages, but
+those packages are provided as-is and are not covered by `bsc`'s regular
+regression tests.
+
+## BSV and BH
+
+BSV and BH, also called Bluespec Haskell or Bluespec Classic, are two syntaxes
+for the same language semantics. `bsc` parses `.bsv` files with the
+SystemVerilog-like syntax and `.bs` files with the Haskell-like syntax. Packages
+written in either form can be mixed in one design. The reference guide notes
+that a small set of features is available only through BSV syntax.
+
+## Grammar notation
+
+The reference grammar uses an extended BNF. A vertical bar separates choices,
+square brackets mark an optional item, and braces mark an item that may repeat
+zero or more times.
+
+Some productions are parameterised by context instead of being repeated. For
+example, `<ctxt>If` stands for closely related forms such as `moduleIf` and
+`actionIf`; `<ctxt>Stmt` then means the statement form allowed in that context.
+
+## Program structure and static elaboration
+
+A complete design is a set of files, with one package in each file. Packages
+import names from one another and hold top-level definitions such as types,
+interfaces, modules, functions, and values.
+
+An interface declares methods and may contain subinterfaces. A module defines
+the state, functions, submodules, rules, methods, and subinterfaces that
+implement an interface. Each rule has a condition and a body whose actions
+perform its state transition. A method definition has a similar condition and
+body and acts as the part of a rule contributed when a caller invokes it.
+
+That source layout is not the final hardware hierarchy. During **static
+elaboration**, `bsc` starts from the top-level module and recursively
+instantiates its submodules. The result is the fixed module tree that will be
+compiled into hardware.
+
 ## Where the rest of this goes
 
 The chapters that follow track the *BSV Language Reference Guide*:
 
 1. **Lexical elements** — what the compiler sees when it reads a file
 2. **Packages** — how a design is split across files
-3. **Types** — enums, structs, tagged unions, and what `deriving` supplies
+3. **Types** — parameterised types, polymorphism, provisos, and `deriving`
 4. **Modules and interfaces** — how a design is built from parts
+5. **User-defined types** — type synonyms, enums, structs, and tagged unions
 
 ## Reference
 
