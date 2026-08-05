@@ -37,8 +37,15 @@ function textOf(comment: string): string {
     .trim();
 }
 
-/** Re-wraps translated text in the marker style the original used. */
+/**
+ * Re-wraps translated text in the marker style the original used.
+ *
+ * The translation is trimmed first: a YAML block scalar keeps the newline that
+ * ends it, and splitting on that produced one empty line, which came out as a
+ * bare `//` under every translated comment.
+ */
 function render(original: string, indent: string, translated: string): string {
+  translated = translated.replace(/\s+$/, "");
   if (original.startsWith("//")) {
     return translated
       .split("\n")

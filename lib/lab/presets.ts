@@ -256,6 +256,6 @@ export function modeForFile(name: string): string {
   if (/\.(v|sv)$/.test(name)) return "verilog";
   if (/\.(scala|sc)$/.test(name)) return "scala";
   if (/\.(sh|bash)$/.test(name)) return "shell";
-  if (/\.bsv$/.test(name)) return "verilog";
+  if (/\.bsv$/.test(name)) return "bsv";
   return "text";
 }

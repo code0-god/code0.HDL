@@ -12,6 +12,7 @@ import { rust } from "@codemirror/lang-rust";
 import { verilog } from "@codemirror/legacy-modes/mode/verilog";
 import { scala } from "@codemirror/legacy-modes/mode/clike";
 import { shell } from "@codemirror/legacy-modes/mode/shell";
+import { bsv } from "@/lib/lab/bsvMode";
 
 /**
  * The editor half of lib/syntax. CodeMirror's defaultHighlightStyle is tuned for
@@ -22,7 +23,7 @@ const code0Highlight = HighlightStyle.define([
   { tag: [t.comment, t.lineComment, t.blockComment], color: SYNTAX.comment, fontStyle: "italic" },
   { tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.definitionKeyword, t.modifier], color: SYNTAX.keyword },
   { tag: [t.string, t.special(t.string)], color: SYNTAX.string },
-  { tag: [t.number, t.bool, t.literal], color: SYNTAX.number },
+  { tag: [t.number, t.bool, t.literal, t.atom], color: SYNTAX.number },
   { tag: [t.typeName, t.className, t.namespace], color: SYNTAX.type },
   { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: SYNTAX.func },
   { tag: [t.variableName, t.propertyName, t.attributeName], color: SYNTAX.variable },
@@ -37,6 +38,7 @@ function languageExtension(mode?: string) {
     case "cpp": return cpp();
     case "rust": return rust();
     case "verilog": return StreamLanguage.define(verilog);
+    case "bsv": return bsv();
     case "scala": return StreamLanguage.define(scala);
     case "shell": return StreamLanguage.define(shell);
     default: return null;
