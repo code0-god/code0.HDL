@@ -11,7 +11,7 @@ BSV 파일 하나가 패키지 하나다. 패키지는 분리 컴파일의 단�
 
 모든 파일은 같은 형태를 갖는다.
 
-```
+```bsv
 package 이름;
   … 정의 …
 endpackage
@@ -25,7 +25,7 @@ endpackage
 
 ## 2. import
 
-```
+```bsv
 import Tally::*;
 ```
 
@@ -37,7 +37,7 @@ import Tally::*;
 `export` 절이 없으면 패키지에 정의된 모든 것이 내보내진다. 있으면 나열된 것만
 내보내진다.
 
-```
+```bsv
 export TallyIfc(..), mkTally;
 ```
 

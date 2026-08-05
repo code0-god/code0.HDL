@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import { parse } from "yaml";
+import { localiseComments } from "@/lib/comments";
 import type { LabFile } from "@/lib/lab/runtimes";
 
 export {
@@ -69,7 +70,11 @@ export interface Doc {
  * One copy of the runnable code, shared by every translation. Two copies drift,
  * and CI would run the same program once per locale to learn nothing.
  */
-export function readExample(language: string, topic: string): DocExample {
+export function readExample(
+  language: string,
+  topic: string,
+  locale: Locale = DEFAULT_LOCALE
+): DocExample {
   const dir = join(DOCS_DIR, language, topic);
   const meta = parse(readFileSync(join(dir, "example.yaml"), "utf-8")) as {
     runtime: string;
@@ -77,12 +82,20 @@ export function readExample(language: string, topic: string): DocExample {
     files: string[];
   };
 
+  // Only the comment text is per-locale; the code itself is the one copy CI
+  // runs. See lib/comments.ts for why that line is drawn where it is.
+  const overlayPath = join(dir, `comments.${locale}.yaml`);
+  const overlay =
+    locale !== DEFAULT_LOCALE && existsSync(overlayPath)
+      ? (parse(readFileSync(overlayPath, "utf-8")) as Record<string, string>)
+      : null;
+
   return {
     runtime: meta.runtime,
     command: meta.command,
     files: meta.files.map((name) => ({
       name,
-      content: readFileSync(join(dir, "example", name), "utf-8"),
+      content: localiseComments(readFileSync(join(dir, "example", name), "utf-8"), overlay),
     })),
   };
 }
@@ -110,6 +123,6 @@ export function readDoc(locale: Locale, language: string, topic: string): Doc {
     source,
     locale: fellBack ? DEFAULT_LOCALE : locale,
     fellBack,
-    example: readExample(language, topic),
+    example: readExample(language, topic, fellBack ? DEFAULT_LOCALE : locale),
   };
 }

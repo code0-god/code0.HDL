@@ -10,7 +10,7 @@ title: "BSV — 모듈과 인터페이스"
 
 ## 1. 인터페이스
 
-```
+```bsv
 interface StackIfc#(type element_type);
   method Action push(element_type x);
   method Action pop;
@@ -32,7 +32,7 @@ endinterface
 
 ## 2. 모듈
 
-```
+```bsv
 module mkStack(StackIfc#(element_type))
   provisos (Bits#(element_type, element_width));
 ```
@@ -60,7 +60,7 @@ StackIfc#(Bit#(8)) s <- mkStack;
 
 메서드는 조건을 가질 수 있다.
 
-```
+```bsv
 method Action push(element_type x) if (depth < 4);
 ```
 

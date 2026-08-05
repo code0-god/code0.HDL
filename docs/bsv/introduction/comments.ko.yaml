@@ -1,0 +1,9 @@
+"A register holding a 4-bit value, starting at 0. Reg is an interface; mkReg is the module that provides one.": |
+  4비트 값을 담는 레지스터. 초기값은 0.
+  Reg는 인터페이스이고, 그것을 제공하는 모듈이 mkReg다.
+"Rules fire when their condition holds. Nothing here says when or in what order — the compiler schedules them.": |
+  rule은 조건이 성립할 때 실행된다. 언제, 어떤 순서로
+  실행되는지는 여기 적혀 있지 않다. 컴파일러가 정한다.
+"Two rules whose conditions overlap on no cycle: count reaches 5 exactly once, and only then does this one become ready.": |
+  두 rule의 조건은 어느 사이클에도 겹치지 않는다. count가 5에
+  도달하는 시점은 한 번뿐이고, 그때에야 이 rule이 준비된다.

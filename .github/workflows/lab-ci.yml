@@ -55,6 +55,9 @@ jobs:
       - name: Doc inventory
         run: node --test tests/lab-doc-inventory.test.mjs
 
+      - name: Comment overlays
+        run: node --test tests/lab-comment-overlays.test.mjs
+
       - name: No database dependency
         run: node --test tests/lab-no-database.test.mjs
 

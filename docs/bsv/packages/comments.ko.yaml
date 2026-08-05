@@ -1,0 +1,6 @@
+"The package name must match the file name: Tally.bsv holds package Tally.": 패키지 이름은 파일 이름과 일치해야 한다. Tally.bsv에는 package Tally가 온다.
+"Only what is exported can be seen from outside. Without an export clause everything defined here is visible.": |
+  내보낸 것만 바깥에서 보인다. export 절이 없으면
+  여기 정의된 모든 것이 보인다.
+"Not exported: visible inside this package only.": 내보내지 않음. 이 패키지 안에서만 보인다.
+"Brings every exported name of Tally into scope. The ::* is required.": Tally가 내보낸 모든 이름을 들여온다. ::* 는 생략할 수 없다.

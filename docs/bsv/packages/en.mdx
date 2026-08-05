@@ -11,7 +11,7 @@ of name visibility. This is §3 of the *BSV Language Reference Guide*.
 
 Every file has the same shape:
 
-```
+```bsv
 package Name;
   … definitions …
 endpackage
@@ -27,7 +27,7 @@ the file.
 
 ## Importing
 
-```
+```bsv
 import Tally::*;
 ```
 
@@ -39,7 +39,7 @@ BSV has no form that imports a package without saying what to take from it.
 Without an `export` clause a package exports everything defined in it. With one,
 it exports exactly what is listed:
 
-```
+```bsv
 export TallyIfc(..), mkTally;
 ```
 

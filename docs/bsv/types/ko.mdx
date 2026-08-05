@@ -37,7 +37,7 @@ BSV는 이 변환을 자동으로 만들지 않는다. 인코딩을 직접 정�
 
 ## 2. 타입 동의어
 
-```
+```bsv
 typedef Bit#(8) Byte;
 ```
 
@@ -47,7 +47,7 @@ typedef Bit#(8) Byte;
 
 ## 3. 열거
 
-```
+```bsv
 typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
 ```
 
@@ -59,7 +59,7 @@ typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
 
 ## 4. 구조체
 
-```
+```bsv
 typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
 ```
 
@@ -74,7 +74,7 @@ Request req = Request { addr: 8'h40, write: True };
 
 ## 5. 태그 유니온
 
-```
+```bsv
 typedef union tagged { Byte Immediate; Byte Register; } Operand deriving (…);
 ```
 
@@ -86,7 +86,7 @@ typedef union tagged { Byte Immediate; Byte Register; } Operand deriving (…);
 
 읽을 때는 태그로 분기한다.
 
-```
+```bsv
 case (op) matches
   tagged Immediate .v : …
   tagged Register  .r : …
@@ -106,7 +106,7 @@ endcase
 
 수치 타입은 타입이므로 그대로 출력할 수 없다. 값으로 바꾸는 함수가 `valueOf`다.
 
-```
+```bsv
 valueOf(SizeOf#(Byte))   // 8
 ```
 

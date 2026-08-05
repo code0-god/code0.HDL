@@ -40,7 +40,7 @@ it.
 
 ## Type synonyms
 
-```
+```bsv
 typedef Bit#(8) Byte;
 ```
 
@@ -50,7 +50,7 @@ is no `deriving` here — it already has whatever `Bit#(8)` has.
 
 ## Enums
 
-```
+```bsv
 typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
 ```
 
@@ -62,7 +62,7 @@ nowhere in the source. Only the width is pinned: three labels need two bits.
 
 ## Structs
 
-```
+```bsv
 typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
 ```
 
@@ -77,7 +77,7 @@ bits of `Byte` and one of `Bool` make nine.
 
 ## Tagged unions
 
-```
+```bsv
 typedef union tagged { Byte Immediate; Byte Register; } Operand deriving (…);
 ```
 
@@ -90,7 +90,7 @@ plus eight for the payload — nine again, for a different reason than the struc
 
 Reading one means matching on the tag:
 
-```
+```bsv
 case (op) matches
   tagged Immediate .v : …
   tagged Register  .r : …
@@ -113,7 +113,7 @@ to synthesis.
 Being a type, it cannot be printed directly. `valueOf` brings one down into a
 value:
 
-```
+```bsv
 valueOf(SizeOf#(Byte))   // 8
 ```
 

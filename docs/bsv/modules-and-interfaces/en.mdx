@@ -11,7 +11,7 @@ Reference Guide*.
 
 ## Interfaces
 
-```
+```bsv
 interface StackIfc#(type element_type);
   method Action push(element_type x);
   method Action pop;
@@ -33,7 +33,7 @@ called.
 
 ## Modules
 
-```
+```bsv
 module mkStack(StackIfc#(element_type))
   provisos (Bits#(element_type, element_width));
 ```
@@ -61,7 +61,7 @@ the point of use.
 
 A method may carry a condition:
 
-```
+```bsv
 method Action push(element_type x) if (depth < 4);
 ```
 

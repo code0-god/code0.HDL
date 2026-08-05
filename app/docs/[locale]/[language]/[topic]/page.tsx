@@ -3,6 +3,7 @@ import remarkGfm from 'remark-gfm'
 import { notFound } from 'next/navigation'
 import { LOCALES, LANGUAGES, allDocs, readDoc, type Locale } from '@/lib/docs'
 import Example from '@/components/docs/Example'
+import CodeBlock from '@/components/docs/CodeBlock'
 import type { LabLoad } from '@/components/lab/LabPanel'
 
 interface DocsPageProps {
@@ -58,6 +59,9 @@ export default async function DocsPage({ params }: DocsPageProps) {
           Example: ({ file }: { file: string }) => (
             <Example file={file} example={doc.example} load={load} />
           ),
+          // Fenced blocks in the prose: same surface as the runnable ones,
+          // without the filename or the Run they would imply.
+          pre: CodeBlock,
         }}
       />
     </>
