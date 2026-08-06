@@ -203,14 +203,18 @@ export default function HomeDemoClient({
 
       {/* The result pane is the wider half: a waveform needs the room and a
           twenty-line file does not. */}
-      <div className="grid lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      <div className="grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
         {/* Code. Static and highlighted until the reader clicks into it, at
             which point CodeMirror loads over the top with the same text. */}
         <div className="border-b border-[#2b3138] lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between border-b border-[#2b3138]/70 px-3 py-1.5">
-            <span className="font-mono text-[11px] text-[#8b95a1]">{tab.editable}</span>
+            <span className="truncate font-mono text-[11px] text-[#8b95a1]">
+              {tab.editable}
+            </span>
             {!editing && (
-              <span className="font-mono text-[11px] text-[#8b95a1]">{t.demoEditHint}</span>
+              <span className="shrink-0 pl-3 font-mono text-[11px] text-[#8b95a1]">
+                {t.demoEditHint}
+              </span>
             )}
           </div>
 
@@ -228,7 +232,7 @@ export default function HomeDemoClient({
             <button
               onClick={() => setEditing(true)}
               aria-label={t.demoEditHint}
-              className="code-gutter no-scrollbar block h-64 w-full cursor-text overflow-auto py-3 text-left [&_pre]:whitespace-pre-wrap [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5] lg:h-[19rem]"
+              className="code-gutter no-scrollbar block h-64 w-full cursor-text overflow-auto py-3 text-left [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5] lg:h-[19rem]"
               /* 13px at 1.5 and 12px of padding: CodeEditor's own theme. */
               style={{ fontFamily: MONO, fontSize: "13px", lineHeight: 1.5 }}
               {...(tab.html

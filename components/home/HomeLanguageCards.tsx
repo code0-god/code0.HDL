@@ -43,12 +43,12 @@ export default function HomeLanguageCards({ locale }: { locale: Locale }) {
             {LANGUAGE_BLURB[locale][language]}
           </p>
 
-          <ul className="mt-4 space-y-px">
+          <ul className="-mx-2 mt-4 space-y-px">
             {topics.slice(0, SHOWN).map((topic) => (
               <li key={topic}>
                 <Link
                   href={`/docs/${locale}/${language}/${topic}`}
-                  className="-mx-2 block rounded-md px-2 py-1 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
+                  className="block rounded-md px-2 py-1 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
                 >
                   {topicLabel(topic, locale)}
                 </Link>

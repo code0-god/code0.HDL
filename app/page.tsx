@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import type { Metadata } from 'next'
 import SiteFooter from '@/components/chrome/SiteFooter'
 import HomeDemo from '@/components/home/HomeDemo'
+import HomeStage from '@/components/home/HomeStage'
 import HomeLanguageCards from '@/components/home/HomeLanguageCards'
 import { topicsFor } from '@/lib/docs'
 import { SITE_URL } from '@/lib/seo'
@@ -23,12 +24,12 @@ export default async function Home() {
 
   return (
     <>
-      {/* The hero is wider than the rest of the page: the copy and a working
-          window have to sit side by side, and the measure below stays where a
-          list of links reads best. */}
-      <div className="mx-auto max-w-[86rem] px-4 pt-16 sm:px-6 lg:pt-20">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10">
-          <div>
+      {/* Two planes on one stage. HomeStage overlaps them so the pair keeps to
+          the page width, and moves whichever has the reader's attention to the
+          front. */}
+      <HomeStage
+        copy={
+          <>
             <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
               {t.homeTitle}
             </h1>
@@ -52,13 +53,12 @@ export default async function Home() {
                 {t.homeBrowse}
               </a>
             </div>
-          </div>
+          </>
+        }
+        demo={<HomeDemo locale={locale} />}
+      />
 
-          <HomeDemo locale={locale} />
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-5xl px-4 pb-4 pt-20 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-4 pt-20 sm:px-6">
         <section id="languages" className="scroll-mt-20">
           <h2 className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {t.homeLanguagesHeading}

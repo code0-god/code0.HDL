@@ -285,3 +285,15 @@
 .demo-editor .cm-line {
   padding: 0;
 }
+
+/* The same wrapping rules CodeMirror wraps by. Identical widths and fonts were
+   not enough: pre-wrap and break-spaces disagree about trailing whitespace, so
+   a comment that filled the line in one view lost a word to the next line in
+   the other, and clicking the code reflowed the paragraph. */
+.code-gutter pre,
+.code-gutter .line {
+  white-space: break-spaces;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}

@@ -338,7 +338,7 @@ export default function WaveformView({ vcd, only }: Props) {
   // One pixel of slack: at an exact fit a rounding error puts a horizontal
   // scrollbar under the svg, which shortens the pane, which changes the
   // measurement — the bar would flicker in and out on every frame.
-  const traceRoom = Math.max(240, (available ?? 640) - labelW - PAD * 2 - TAIL - 1);
+  const traceRoom = Math.max(180, (available ?? 640) - labelW - PAD * 2 - TAIL - 1);
   const scale = (traceRoom / span) * zoom;
   const rowH = ROW_H;
 
@@ -407,7 +407,12 @@ export default function WaveformView({ vcd, only }: Props) {
         </div>
       </div>
 
-      <div ref={shellRef} className="flex-1 min-h-0 overflow-auto">
+      {/* The demo hides its scrollbar tracks; the lab panel keeps them, because
+          there a long trace is expected to scroll and the bar says so. */}
+      <div
+        ref={shellRef}
+        className={`flex-1 min-h-0 overflow-auto${only ? " no-scrollbar" : ""}`}
+      >
         {signals.length === 0 ? (
           <div className="h-full flex items-center justify-center text-xs text-[#7d8792]">
             표시할 신호가 없습니다 — internal 을 켜보세요
