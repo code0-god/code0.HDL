@@ -2,7 +2,13 @@ import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import { parse } from "yaml";
 import { localiseComments } from "@/lib/comments";
-import { parseFrontmatter, type PageMetadata, type PageReference } from "@/lib/content";
+import { z } from "zod";
+import {
+  PageReferenceSchema,
+  parseFrontmatter,
+  type PageMetadata,
+  type PageReference,
+} from "@/lib/content";
 import type { LabFile } from "@/lib/lab/runtimes";
 
 export {
@@ -37,9 +43,8 @@ export function topicsFor(language: string): string[] {
       (e) => e.isDirectory() && existsSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`))
     )
     .map((e) => {
-      const meta = parseFrontmatter(
-        readFileSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`), "utf-8")
-      );
+      const mdx = join(dir, e.name, `${DEFAULT_LOCALE}.mdx`);
+      const meta = parseFrontmatter(readFileSync(mdx, "utf-8"), mdx);
       return { name: e.name, order: meta.order ?? Number.MAX_SAFE_INTEGER };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
@@ -79,26 +84,36 @@ function referenceFor(language: string, meta: Partial<PageMetadata>): PageRefere
  * toolchain moved under it, which is the opposite of what an intentional
  * compile error is there to demonstrate.
  */
-export interface ExampleExpect {
-  code?: "zero" | "nonzero";
-  stderr?: string;
-}
+export const ExampleExpectSchema = z.object({
+  code: z.enum(["zero", "nonzero"]).optional(),
+  stderr: z.string().optional(),
+});
 
-export interface DocExample {
-  /** Unique within the chapter. `default` for a chapter carrying only one. */
-  id: string;
-  runtime: string;
-  command: string;
-  files: LabFile[];
+export type ExampleExpect = z.infer<typeof ExampleExpectSchema>;
+
+/** One `example.yaml`, before its files are read off disk. */
+export const ExampleMetaSchema = z.object({
+  order: z.number().int().optional(),
+  runtime: z.string().min(1),
+  command: z.string().min(1),
+  files: z.array(z.string().min(1)).min(1),
   /** True when the run emits a VCD the viewer should show. */
-  waveform?: boolean;
-  expect?: ExampleExpect;
+  waveform: z.boolean().optional(),
+  expect: ExampleExpectSchema.optional(),
   /**
    * Only for an example actually derived from another source. A chapter that
    * follows a reference's subject order says so at the page level; this says
    * the code itself came from somewhere.
    */
-  provenance?: PageReference;
+  provenance: PageReferenceSchema.optional(),
+});
+
+export type ExampleMeta = z.infer<typeof ExampleMetaSchema>;
+
+export interface DocExample extends Omit<ExampleMeta, "order" | "files"> {
+  /** Unique within the chapter. `default` for a chapter carrying only one. */
+  id: string;
+  files: LabFile[];
 }
 
 export interface Doc {
@@ -115,17 +130,6 @@ export interface Doc {
   fellBack: boolean;
   /** In reading order. Never empty for a chapter the router will serve. */
   examples: DocExample[];
-}
-
-/** The shape of one `example.yaml`, before its files are read off disk. */
-interface ExampleMeta {
-  order?: number;
-  runtime: string;
-  command: string;
-  files: string[];
-  waveform?: boolean;
-  expect?: ExampleExpect;
-  provenance?: PageReference;
 }
 
 /**
@@ -157,7 +161,14 @@ function loadExample(
   filesDir: string,
   overlay: Record<string, string> | null
 ): DocExample & { order: number } {
-  const meta = parse(readFileSync(join(dir, "example.yaml"), "utf-8")) as ExampleMeta;
+  // A build input, so a malformed one fails the build naming its path rather
+  // than yielding an example with no command that only breaks in the suite.
+  const path = join(dir, "example.yaml");
+  const parsed = ExampleMetaSchema.safeParse(parse(readFileSync(path, "utf-8")));
+  if (!parsed.success) {
+    throw new Error(`${path} is not a valid example\n${z.prettifyError(parsed.error)}`);
+  }
+  const meta = parsed.data;
   return {
     id,
     order: meta.order ?? Number.MAX_SAFE_INTEGER,
@@ -248,7 +259,7 @@ export function readDoc(locale: Locale, language: string, topic: string): Doc {
   const path = fellBack ? join(dir, `${DEFAULT_LOCALE}.mdx`) : wanted;
 
   const source = readFileSync(path, "utf-8");
-  const meta = parseFrontmatter(source);
+  const meta = parseFrontmatter(source, path);
   return {
     title: meta.title ?? `${language} — ${topic}`,
     meta,

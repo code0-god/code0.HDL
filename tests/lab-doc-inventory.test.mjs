@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES, LOCALES, DEFAULT_LOCALE, allDocs, readDocExamples } from "./lab-helpers.mjs";
 
@@ -82,20 +82,29 @@ test("Example blocks name an id exactly when the chapter has several", () => {
   }
 });
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Two examples in one chapter may hold a file of the same name — that is the
+// point of giving each its own directory. Matching on the filename alone would
+// let one chapter's `<Example file="Top.bsv" />` satisfy the check for another
+// example's Top.bsv, so both attributes have to be on the same tag.
 test("prose renders every file the examples declare", () => {
   for (const { language, topic } of docs) {
     const examples = readDocExamples(language, topic);
+    const several = examples.length > 1;
     for (const locale of LOCALES) {
       const path = join("docs", language, topic, `${locale}.mdx`);
       if (!existsSync(path)) continue;
       const prose = readFileSync(path, "utf-8");
       for (const example of examples) {
         for (const file of example.files) {
-          assert.match(
-            prose,
-            new RegExp(`<Example[^>]*file="${file.name.replace(/[.]/g, "\\.")}"`),
-            `${path} never shows ${example.id}:${file.name}`
-          );
+          const tag = several
+            ? new RegExp(
+                `<Example(?=[^>]*\\bid="${escapeRe(example.id)}")` +
+                  `(?=[^>]*\\bfile="${escapeRe(file.name)}")[^>]*/>`
+              )
+            : new RegExp(`<Example(?=[^>]*\\bfile="${escapeRe(file.name)}")[^>]*/>`);
+          assert.match(prose, tag, `${path} never shows ${example.id}:${file.name}`);
         }
       }
     }
@@ -136,17 +145,23 @@ const TRANSLATIONESE = [
   ["정리하면", "결론을 바로 서술한다"],
 ];
 
+function checkKoreanProse(path) {
+  if (!existsSync(path)) return;
+  const prose = readFileSync(path, "utf-8");
+  for (const [phrase, instead] of TRANSLATIONESE) {
+    assert.ok(!prose.includes(phrase), `${path}: "${phrase}" — STYLE-ko §3. Use: ${instead}`);
+  }
+}
+
+// The chapters and the operational pages. STYLE-ko.md and EXAMPLES.md are
+// exempt by design: they name every banned phrase in their own ✘ examples, and
+// a rulebook that cannot quote its rules is worse than an unchecked one.
 test("Korean prose avoids the phrasings STYLE-ko rules out", () => {
   for (const { language, topic } of docs) {
-    const path = join("docs", language, topic, "ko.mdx");
-    if (!existsSync(path)) continue;
-    const prose = readFileSync(path, "utf-8");
-    for (const [phrase, instead] of TRANSLATIONESE) {
-      assert.ok(
-        !prose.includes(phrase),
-        `${path}: "${phrase}" — STYLE-ko §3. Use: ${instead}`
-      );
-    }
+    checkKoreanProse(join("docs", language, topic, "ko.mdx"));
+  }
+  for (const page of readdirSync(join("content", "site"))) {
+    if (page.endsWith(".ko.mdx")) checkKoreanProse(join("content", "site", page));
   }
 });
 

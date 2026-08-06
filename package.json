@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "typecheck": "tsc --noEmit",
     "start": "next start",
     "test": "node --test --test-concurrency=1 tests/lab-*.test.mjs"
   },

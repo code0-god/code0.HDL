@@ -27,7 +27,7 @@ export function readSitePage(page: SitePage, locale: Locale): SiteDoc {
   const path = fellBack ? join(SITE_DIR, `${page}.${DEFAULT_LOCALE}.mdx`) : wanted;
 
   const source = readFileSync(path, "utf-8");
-  const meta = parseFrontmatter(source);
+  const meta = parseFrontmatter(source, path);
 
   return {
     meta: { ...meta, title: meta.title ?? page },

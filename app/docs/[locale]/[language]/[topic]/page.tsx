@@ -21,6 +21,21 @@ export async function generateStaticParams() {
   )
 }
 
+/**
+ * The search-result line for a chapter that declared no description of its own.
+ * Per locale, because a Korean page whose snippet ends in English reads as a
+ * machine translation of an English site, which is the opposite of what these
+ * pages are.
+ */
+function docDescription(locale: Locale, language: string, topic: string): string {
+  const chapter = topicLabel(topic, locale)
+  const label = LANGUAGE_LABEL[language as keyof typeof LANGUAGE_LABEL] ?? language
+
+  return locale === 'ko'
+    ? `${chapter} — 실행 예제가 포함된 ${label} 문서.`
+    : `${chapter} — ${label} documentation with runnable examples.`
+}
+
 export async function generateMetadata({ params }: DocsPageProps): Promise<Metadata> {
   const { locale, language, topic } = await params
   if (!LOCALES.includes(locale as Locale) || !LANGUAGES.includes(language as never)) {
@@ -36,9 +51,7 @@ export async function generateMetadata({ params }: DocsPageProps): Promise<Metad
 
   return {
     title: doc.title,
-    description:
-      doc.meta.description ??
-      `${topicLabel(topic, locale as Locale)} — ${LANGUAGE_LABEL[language as keyof typeof LANGUAGE_LABEL] ?? language}, with a runnable example.`,
+    description: doc.meta.description ?? docDescription(locale as Locale, language, topic),
     alternates: localeAlternates((l) => `/docs/${l}/${language}/${topic}`, locale as Locale),
     openGraph: { title: doc.title, locale, type: 'article' },
   }
@@ -73,7 +86,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
     <>
       {doc.fellBack && (
         <p className="not-prose mb-8 rounded-lg border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200/90">
-          이 문서는 아직 한국어로 번역되지 않아 영어 원문을 보여줍니다.
+          이 문서는 아직 한국어판이 없어 영어 문서를 표시한다.
         </p>
       )}
       <MDXRemote

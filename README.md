@@ -45,7 +45,9 @@ backend on every push — a doc whose example stops working fails the build rath
 than sitting there broken.
 
 Pages are served per locale at `/docs/<locale>/<language>/<topic>`, English and
-Korean, switchable from the rail. The prose is translated; the example is not.
+Korean, switchable from the globe in the header. English and Korean prose are
+written independently for each locale; they share the same runnable example
+sources.
 It lives on disk once and every translation points at that copy, so the two
 languages cannot drift into running different code.
 
@@ -70,7 +72,7 @@ per-job uid, and CPU, memory, process and output ceilings.
 
 ## Adding a doc
 
-A doc is a directory:
+A doc is a directory. A chapter with one example keeps it flat:
 
 ```
 docs/<language>/<topic>/
@@ -79,6 +81,24 @@ docs/<language>/<topic>/
   en.mdx          prose, with <Example file="…" /> where a file should appear
   ko.mdx          optional; without it the page serves English and says so
 ```
+
+A chapter whose sections each deserve their own example uses `examples/`, one
+directory per example. The directory name is the example's id, and each has its
+own namespace, so two of them may contain a file of the same name:
+
+```
+docs/<language>/<topic>/
+  examples/
+    <example-id>/
+      example.yaml
+      the source files themselves
+  en.mdx          <Example id="<example-id>" file="…" />
+  ko.mdx
+```
+
+Carrying both shapes is an error. [EXAMPLES.md](EXAMPLES.md) has the schema, the
+rule for splitting a chapter, and what an intentional compile-error example has
+to declare.
 
 Nothing lists the topics, so the directory is all it takes. The suites pick it
 up on their own — and it has to pass there, because a doc whose example does not
