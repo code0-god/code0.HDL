@@ -182,7 +182,11 @@ tunnels:
     addr: 3000
     domain: YOUR-DOMAIN.ngrok-free.app
 EOF
-sudo chmod 0600 /etc/ngrok.yml            # it holds an account credential
+# Same shape as /etc/code0-hdl.env: root owns it, the service account reads it.
+# 0600 root-only looks safer and is not — the unit runs as you, and ngrok exits
+# 1 on a config it cannot open, with the reason only in the journal.
+sudo chown root:"$USER" /etc/ngrok.yml
+sudo chmod 0640 /etc/ngrok.yml
 ngrok config check --config /etc/ngrok.yml
 sudo systemctl enable --now code0-hdl-tunnel
 ```
