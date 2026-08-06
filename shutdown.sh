@@ -8,7 +8,22 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 PIDFILE="$HERE/.bootstrap-site.pid"
 PORT=${PORT:-3000}
 
-port_holder() { lsof -ti "tcp:$PORT" 2>/dev/null || true; }
+# lsof is not installed everywhere — Ubuntu server does not ship it — and the
+# first version of this swallowed "command not found" along with everything
+# else, so a held port read as a free one and shutdown reported success while
+# the old server kept serving. Whichever of the three is present will do.
+port_holder() {
+    if command -v lsof >/dev/null 2>&1; then
+        lsof -ti "tcp:$PORT" 2>/dev/null || true
+    elif command -v ss >/dev/null 2>&1; then
+        # || true: pipefail is on, and grep exits 1 when the port is free.
+        { ss -ltnp "sport = :$PORT" 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u; } || true
+    elif command -v fuser >/dev/null 2>&1; then
+        fuser "$PORT/tcp" 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+$' || true
+    else
+        echo "cannot tell whether port $PORT is free: none of lsof, ss or fuser is installed" >&2
+    fi
+}
 
 if [ -f "$PIDFILE" ]; then
     pid=$(cat "$PIDFILE")
