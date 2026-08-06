@@ -67,13 +67,20 @@ one and try again.
 
 ### `NEXT_PUBLIC_SITE_URL`
 
-The public origin, baked into the bundle at **build** time — canonical links,
-`hreflang` alternates, `sitemap.xml`, `robots.txt`. Changing it means a deploy,
-not a restart.
+The public origin — the address ngrok answers on, which is **not** something
+this repository can know. Claim it before writing the environment file:
+<https://dashboard.ngrok.com/domains> gives one static domain on the free plan,
+of the form `something.ngrok-free.app`.
 
-On ngrok's free tier the address changes every time the tunnel restarts, so
-every tunnel restart needs a deploy. Get a reserved domain before leaving this
-running unattended.
+It is baked into the bundle at **build** time — canonical links, `hreflang`
+alternates, `sitemap.xml`, `robots.txt` — so changing it means a deploy, not a
+restart. That is the reason to claim a domain rather than take the random
+address: without one, ngrok hands out a new address every time the tunnel
+restarts, and every restart becomes a deploy with a stale sitemap in between.
+
+The same address goes in `/etc/ngrok.yml`. If the two disagree, the browser's
+`Origin` stops matching the `Host` the app sees and every execution request is
+rejected as cross-origin.
 
 ### `LAB_ALLOWED_ORIGINS`
 
@@ -162,20 +169,26 @@ sudo ./svc.sh start
 
 ### 5. The tunnel
 
+Token from <https://dashboard.ngrok.com/get-started/your-authtoken>, domain from
+<https://dashboard.ngrok.com/domains>.
+
 ```sh
 sudo tee /etc/ngrok.yml >/dev/null <<'EOF'
-version: 3
-agent:
-  authtoken: YOUR_TOKEN
-endpoints:
-  - name: site
-    url: https://YOUR-RESERVED-DOMAIN     # omit for a random free address
-    upstream:
-      url: 3000
+version: "2"
+authtoken: YOUR_TOKEN
+tunnels:
+  site:
+    proto: http
+    addr: 3000
+    domain: YOUR-DOMAIN.ngrok-free.app
 EOF
 sudo chmod 0600 /etc/ngrok.yml            # it holds an account credential
+ngrok config check --config /etc/ngrok.yml
 sudo systemctl enable --now code0-hdl-tunnel
 ```
+
+`domain:` and nothing else — no `host_header`. Rewriting the Host is what breaks
+the same-origin match the execution API depends on.
 
 If ngrok was not installed when `install-units.sh` ran, install it and run the
 installer again — it skips the tunnel unit when it cannot find the binary.
@@ -195,8 +208,13 @@ Only two things, and one of them is already true.
 
    ```sh
    ./config.sh --url https://github.com/code0-god/code0.HDL \
+               --token THE-TOKEN-THE-PAGE-SHOWS \
                --labels code0-hdl --name code0-hdl-prod
    ```
+
+   `--labels code0-hdl` is not on the command the page shows, and without it the
+   workflow — which asks for `[self-hosted, code0-hdl]` — never finds this
+   runner and the job queues forever.
 
    Register it **for the repository**, not the organisation, and do not reuse a
    runner other repositories can schedule onto — their workflows would run on
