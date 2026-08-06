@@ -325,6 +325,24 @@ echo "DEPLOY_ROOT=/path/to/code0.HDL" >> ~/actions-runner/.env
 sudo ./svc.sh stop && sudo ./svc.sh start
 ```
 
+## When the port is held by something else
+
+`next start` cannot bind a port another process already has, so the unit dies
+with `EADDRINUSE` while the port keeps answering 200 — the site looks fine and
+is being served by whatever got there first, usually a `npm start` left behind
+by `bootstrap.sh`. The deploy refuses to run in that state now, and its health
+check asks systemd before it asks the port.
+
+```sh
+sudo ss -ltnp | grep ':3000'
+./shutdown.sh                      # stops the site and clears the port
+sudo systemctl start code0-hdl
+systemctl is-active code0-hdl      # must say active, not activating
+```
+
+`bootstrap.sh` and the units both want port 3000, so run only one of them.
+Production runs the units.
+
 ## Checking a deploy by hand
 
 ```sh

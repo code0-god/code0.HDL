@@ -60,6 +60,15 @@ esac
 curl -fsS --max-time 5 "$PISTON_URL/api/v2/runtimes" >/dev/null 2>&1 \
     || die "the execution backend is not answering at $PISTON_URL — start code0-hdl-piston before deploying"
 
+# Anything on the port that is not the service will make the restart fail with
+# EADDRINUSE while the port keeps answering, so say so now rather than after the
+# swap. A leftover `npm start` from bootstrap.sh is the usual one.
+if ! systemctl is-active --quiet "$SERVICE" && curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
+    die "something is serving $HEALTH_URL but $SERVICE is not running — the restart would fail with EADDRINUSE.
+   Find it:  sudo ss -ltnp | grep ':${PORT}'
+   Then:     ./shutdown.sh   (it clears the port), and start $SERVICE"
+fi
+
 log "deploying $(git rev-parse --short HEAD) to $NEXT_PUBLIC_SITE_URL"
 
 # --------------------------------------------------------------- verify, build
@@ -91,10 +100,15 @@ restart_service() {
     sudo systemctl restart "$SERVICE"
 }
 
+# Both, and in this order. A stray process on the port answers exactly like a
+# healthy deploy — and one did: the site replied 200 for seventeen minutes while
+# the unit sat failed behind it, having lost the port to an older process it did
+# not start. Asking systemd first is what tells those two apart.
 wait_healthy() {
     local counting=0 waited=0
     while [ "$waited" -lt "$HEALTH_TIMEOUT" ]; do
-        if curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
+        if systemctl is-active --quiet "$SERVICE" \
+           && curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
             [ "$counting" -eq 1 ] && progress_done
             return 0
         fi
