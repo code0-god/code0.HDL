@@ -48,28 +48,43 @@ export default function HomeDemoClient({
   const t = UI[locale];
   const [active, setActive] = useState(0);
   const [edits, setEdits] = useState<Record<string, string>>({});
-  const [editing, setEditing] = useState(false);
+  const [editorReady, setEditorReady] = useState(false);
   const [view, setView] = useState<"waveform" | "output">("waveform");
   const [status, setStatus] = useState<Status>("ready");
   const [results, setResults] = useState<Record<string, { stdout: string; vcd: string | null }>>(
     {}
   );
 
-  // CodeMirror is a separate chunk, so the first click on the code spent a
-  // frame downloading it — the static view vanished, the panel went dark, then
-  // the editor appeared. Fetching it once the page is idle means the swap is
-  // just a re-render. Idle rather than on mount: a visitor who never edits
-  // should not pay for it during the first paint.
+  /**
+   * Shiki renders the first paint; CodeMirror takes over once its chunk has
+   * arrived, and from then on nothing about the code changes when it is
+   * clicked.
+   *
+   * The two disagree about colour — one reads TextMate grammars, the other
+   * stream modes, and no shared palette makes them classify the same token the
+   * same way — so swapping them on click meant the highlighting changed under
+   * the reader's cursor. Swapping at idle instead means the change happens once
+   * and before anyone has touched anything, and the click does nothing at all.
+   *
+   * Idle rather than on mount, so the code is on screen before the chunk is
+   * asked for.
+   */
   useEffect(() => {
-    const warm = () => void loadEditor();
+    let live = true;
+    const warm = () => void loadEditor().then(() => live && setEditorReady(true));
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number })
       .requestIdleCallback;
     if (idle) {
       idle(warm);
-      return;
+      return () => {
+        live = false;
+      };
     }
-    const timer = window.setTimeout(warm, 1500);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(warm, 1200);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const tab = languages[active];
@@ -79,7 +94,6 @@ export default function HomeDemoClient({
 
   function select(index: number) {
     setActive(index);
-    setEditing(false);
     setStatus("ready");
     setView("waveform");
   }
@@ -116,7 +130,6 @@ export default function HomeDemoClient({
       delete next[tab.id];
       return next;
     });
-    setEditing(false);
     setStatus("ready");
     setView("waveform");
   }
@@ -211,14 +224,12 @@ export default function HomeDemoClient({
             <span className="truncate font-mono text-[11px] text-[#8b95a1]">
               {tab.editable}
             </span>
-            {!editing && (
-              <span className="shrink-0 pl-3 font-mono text-[11px] text-[#8b95a1]">
-                {t.demoEditHint}
-              </span>
-            )}
+            <span className="shrink-0 pl-3 font-mono text-[11px] text-[#8b95a1]">
+              {t.demoEditHint}
+            </span>
           </div>
 
-          {editing ? (
+          {editorReady ? (
             <div className="demo-editor h-64 overflow-auto lg:h-[19rem] no-scrollbar">
               <CodeEditor
                 value={code}
@@ -229,10 +240,8 @@ export default function HomeDemoClient({
               />
             </div>
           ) : (
-            <button
-              onClick={() => setEditing(true)}
-              aria-label={t.demoEditHint}
-              className="code-gutter no-scrollbar block h-64 w-full cursor-text overflow-auto py-3 text-left [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5] lg:h-[19rem]"
+            <div
+              className="code-gutter no-scrollbar block h-64 w-full overflow-auto py-3 text-left [&_pre]:bg-transparent lg:h-[19rem]"
               /* 13px at 1.5 and 12px of padding: CodeEditor's own theme. */
               style={{ fontFamily: MONO, fontSize: "13px", lineHeight: 1.5 }}
               {...(tab.html
