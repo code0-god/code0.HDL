@@ -94,10 +94,25 @@ export interface UiStrings {
 
   homeTitle: string;
   homeLead: string;
-  homeFeaturesHeading: string;
+  homeStart: string;
+  homeBrowse: string;
   homeLanguagesHeading: string;
+  homeLanguagesLead: string;
+  homeChaptersLink: string;
   homeNature: string;
   homeAboutLink: string;
+
+  demoRun: string;
+  demoReset: string;
+  demoOpenLab: string;
+  demoOutput: string;
+  demoWaveform: string;
+  demoEditHint: string;
+  demoNoWaveform: string;
+  demoStatusReady: string;
+  demoStatusRunning: string;
+  demoStatusPassed: string;
+  demoStatusFailed: string;
 
   footerTagline: string;
   footerExecution: string;
@@ -135,13 +150,28 @@ export const UI: Record<Locale, UiStrings> = {
     localeScope: "Applies to the docs.",
     chapters: "Chapters",
 
-    homeTitle: "HDL syntax you can run",
+    homeTitle: "Read HDL, change it, run it",
     homeLead:
-      "The syntax and core concepts of Verilog, Bluespec SystemVerilog and Chisel. Every example runs directly from the documentation, with output and waveform alongside it.",
-    homeFeaturesHeading: "Key features",
+      "The syntax and hardware behaviour of Verilog, Bluespec SystemVerilog and Chisel, learned from small examples. Edit one and the compiler output and the waveform follow.",
+    homeStart: "Start with BSV",
+    homeBrowse: "Browse the documentation",
     homeLanguagesHeading: "Documentation by language",
+    homeLanguagesLead: "The same counter above, written three ways. Each language has its own chapters.",
+    homeChaptersLink: "All chapters",
     homeNature: "An independent, open-source educational project.",
     homeAboutLink: "About the project",
+
+    demoRun: "Run",
+    demoReset: "Reset",
+    demoOpenLab: "Open in the lab",
+    demoOutput: "output",
+    demoWaveform: "waveform",
+    demoEditHint: "Click the code to edit it, then run.",
+    demoNoWaveform: "This run produced no waveform.",
+    demoStatusReady: "ready",
+    demoStatusRunning: "running",
+    demoStatusPassed: "passed",
+    demoStatusFailed: "failed",
 
     footerTagline:
       "Learning documentation for Verilog · Bluespec SystemVerilog · Chisel",
@@ -180,13 +210,28 @@ export const UI: Record<Locale, UiStrings> = {
     localeScope: "문서에 적용된다.",
     chapters: "장",
 
-    homeTitle: "실행하며 배우는 HDL 문법",
+    homeTitle: "HDL을 읽고, 바꾸고, 실행한다",
     homeLead:
-      "Verilog, Bluespec SystemVerilog, Chisel의 문법과 주요 개념을 설명한다. 각 예제는 문서에서 바로 실행할 수 있고, 출력과 파형도 함께 확인할 수 있다.",
-    homeFeaturesHeading: "주요 특징",
+      "Verilog, Bluespec SystemVerilog, Chisel의 문법과 하드웨어 동작을 작은 예제로 익힌다. 코드를 수정하면 컴파일 출력과 파형이 따라 바뀐다.",
+    homeStart: "BSV로 시작",
+    homeBrowse: "문서 둘러보기",
     homeLanguagesHeading: "언어별 문서",
+    homeLanguagesLead: "위의 카운터를 세 언어로 쓴 것이다. 언어마다 별도의 장을 제공한다.",
+    homeChaptersLink: "전체 장",
     homeNature: "독립적인 오픈소스 교육 프로젝트다.",
     homeAboutLink: "프로젝트 소개",
+
+    demoRun: "실행",
+    demoReset: "초기화",
+    demoOpenLab: "전체 화면에서 열기",
+    demoOutput: "출력",
+    demoWaveform: "파형",
+    demoEditHint: "코드를 눌러 수정한 뒤 실행한다.",
+    demoNoWaveform: "이번 실행은 파형을 만들지 않았다.",
+    demoStatusReady: "준비됨",
+    demoStatusRunning: "실행 중",
+    demoStatusPassed: "성공",
+    demoStatusFailed: "실패",
 
     footerTagline:
       "Verilog · Bluespec SystemVerilog · Chisel 학습 문서",
@@ -219,52 +264,18 @@ export const UI: Record<Locale, UiStrings> = {
   },
 };
 
-/**
- * The home page's short list of what the docs actually do. Structured rather
- * than flattened into UiStrings: it is a list, and the page renders it as one.
- */
-export interface HomeFeature {
-  term: string;
-  body: string;
-}
-
-export const HOME_FEATURES: Record<Locale, HomeFeature[]> = {
-  en: [
-    {
-      term: "Run from the documentation",
-      body: "Compile and run each chapter's example directly on the page you are reading.",
-    },
-    {
-      term: "Output and waveforms",
-      body: "Simulation output appears in a terminal, and a design that produces a VCD is shown as a waveform.",
-    },
-    {
-      term: "Verified in CI",
-      body: "Every example is checked in a real execution environment on each push. An example that fails to run fails the build.",
-    },
-    {
-      term: "English and Korean",
-      body: "The text is written per language, and both versions share the same example code.",
-    },
-  ],
-  ko: [
-    {
-      term: "문서에서 바로 실행",
-      body: "각 장의 예제를 페이지에서 바로 컴파일하고 실행할 수 있다.",
-    },
-    {
-      term: "출력과 파형 확인",
-      body: "시뮬레이션 출력은 터미널에 표시되고, VCD가 생성되면 파형으로 시각화된다.",
-    },
-    {
-      term: "CI로 검증",
-      body: "변경사항을 푸시할 때마다 모든 예제를 실제 실행 환경에서 검증한다. 실행에 실패하면 빌드도 실패한다.",
-    },
-    {
-      term: "영어·한국어 문서",
-      body: "본문은 언어별로 작성하며, 영어와 한국어 문서는 같은 예제 코드를 공유한다.",
-    },
-  ],
+/** One line per language on the home page's navigation cards. */
+export const LANGUAGE_BLURB: Record<Locale, Record<Language, string>> = {
+  en: {
+    verilog: "RTL syntax and the shape of a simulation.",
+    bsv: "Rules, types, modules and interfaces.",
+    chisel: "Hardware generators written in Scala.",
+  },
+  ko: {
+    verilog: "RTL 문법과 시뮬레이션의 흐름.",
+    bsv: "rule, 타입, 모듈과 인터페이스.",
+    chisel: "Scala로 작성하는 하드웨어 생성기.",
+  },
 };
 
 /**

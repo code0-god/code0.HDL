@@ -41,18 +41,33 @@ before(async () => {
 
 after(() => server?.kill("SIGTERM"));
 
-test("index page is served and links every language", async () => {
+// The home page is a way in, not the index. It leads with a running example
+// and gives each language a card naming its first few chapters; the complete
+// list lives in the rail, the header menu, and the sitemap. This checks the way
+// in, and the sitemap check below covers what the home page stopped promising.
+test("index page is served and leads into every language", async () => {
   const html = await (await fetch(BASE)).text();
-  assert.match(html, /HDL syntax you can run/);
-  let previous = -1;
+
+  // No ordering assertion: the hero promotes BSV above the cards on purpose,
+  // so document order stopped meaning reading order the moment the home page
+  // stopped being the index.
+  for (const language of LANGUAGES) {
+    const first = allDocs().find((d) => d.language === language);
+    if (!first) continue;
+    assert.ok(
+      html.includes(`/docs/${DEFAULT_LOCALE}/${language}/${first.topic}`),
+      `home page does not link into ${language}`
+    );
+  }
+});
+
+test("the sitemap lists every chapter", async () => {
+  const xml = await (await fetch(`${BASE}/sitemap.xml`)).text();
   for (const { language, topic } of allDocs()) {
-    {
-      const href = `/docs/${DEFAULT_LOCALE}/${language}/${topic}`;
-      const position = html.indexOf(href);
-      assert(position >= 0, `missing link ${language}/${topic}`);
-      assert(position > previous, `out-of-order link ${language}/${topic}`);
-      previous = position;
-    }
+    assert.ok(
+      xml.includes(`/docs/${DEFAULT_LOCALE}/${language}/${topic}`),
+      `sitemap is missing ${language}/${topic}`
+    );
   }
 });
 

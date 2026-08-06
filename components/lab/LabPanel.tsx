@@ -5,18 +5,10 @@ import dynamic from "next/dynamic";
 import Terminal, { type TerminalLine } from "./Terminal";
 import WaveformView from "./WaveformView";
 import { modeForFile } from "@/lib/lab/presets";
+import { executeLab } from "@/lib/lab/client";
 import type { LabFile } from "@/lib/lab/runtimes";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
-
-const VCD_RE = /---BEGIN VCD---\n([\s\S]*?)\n---END VCD---/;
-
-/** Splits the base64 waveform back out of stdout; Piston returns no files. */
-function splitWaveform(stdout: string): { text: string; vcd: string | null } {
-  const match = VCD_RE.exec(stdout);
-  if (!match) return { text: stdout, vcd: null };
-  return { text: stdout.replace(VCD_RE, "").trimEnd(), vcd: match[1] };
-}
 
 export interface LabLoad {
   /** Stable per doc — decides whether an arriving example is the one on screen. */
@@ -58,51 +50,24 @@ export default function LabPanel() {
     setBusy(true);
     setLines((prev) => [...prev, { kind: "command", text: command }]);
 
-    // Everything goes through the lab shell: the only runtime carrying both the
-    // JVM setup Chisel needs and the VCD marker wrapper the viewer reads.
-    const payload = {
-      language: "lab",
-      files: [{ name: "main.sh", content: command }, ...withFiles],
-    };
+    // Shared with the home page's preview, so a failure reads the same in both.
+    const result = await executeLab(command, withFiles);
+    const errKind = result.failed ? "stderr" : "warn";
 
-    try {
-      const res = await fetch("/api/lab/execute", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const body = await res.json();
-
-      if (!res.ok || body.error) {
-        setLines((prev) => [
-          ...prev,
-          { kind: "stderr", text: body.message ?? body.error ?? `request failed (${res.status})` },
-        ]);
-        return;
-      }
-
-      // Exit status decides severity: a successful run's stderr is warnings or
-      // program output, not a failure.
-      const failed = body.run?.code !== 0 || body.run?.signal;
-      const errKind = failed ? "stderr" : "warn";
-
-      const compileErr = body.compile?.stderr?.trim();
-      if (compileErr) setLines((prev) => [...prev, { kind: errKind, text: compileErr }]);
-
-      const { text, vcd: waveform } = splitWaveform(body.run?.stdout ?? "");
-      const stderr = body.run?.stderr ?? "";
-
-      setVcd(waveform);
-      if (text.trim()) setLines((prev) => [...prev, { kind: "stdout", text: text.trimEnd() }]);
-      if (stderr.trim()) setLines((prev) => [...prev, { kind: errKind, text: stderr.trimEnd() }]);
-
-      const limit = body.run?.message ?? body.compile?.message;
-      if (limit) setLines((prev) => [...prev, { kind: "note", text: limit }]);
-    } catch (e) {
-      setLines((prev) => [...prev, { kind: "stderr", text: String(e) }]);
-    } finally {
-      setBusy(false);
+    if (result.compileStderr) {
+      setLines((prev) => [...prev, { kind: errKind, text: result.compileStderr }]);
     }
+
+    setVcd(result.vcd);
+    if (result.stdout.trim()) {
+      setLines((prev) => [...prev, { kind: "stdout", text: result.stdout.trimEnd() }]);
+    }
+    if (result.stderr.trim()) {
+      setLines((prev) => [...prev, { kind: errKind, text: result.stderr.trimEnd() }]);
+    }
+    if (result.message) setLines((prev) => [...prev, { kind: "note", text: result.message! }]);
+
+    setBusy(false);
   }, []);
 
   /** Loads an example over whatever is there and runs it in the same gesture. */

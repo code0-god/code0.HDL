@@ -280,7 +280,39 @@ order: 3
 `order`가 없는 장은 이름 순으로 뒤에 붙는다. Verilog와 Chisel이 그렇게 정렬되고
 있으며, 알파벳 순서가 곧 읽는 순서라 문제가 없다.
 
-## 12. 현재 구현 상태
+## 12. 홈 화면의 데모
+
+홈은 문서 색인이 아니라 **작동하는 첫 화면**이다. 예제 하나를 세 언어로 쓴 것을
+코드·출력·파형과 함께 보여 준다. 자산은 `content/home/`에 있으며 `docs/`의 장
+구조와 별개다.
+
+```text
+content/home/
+├── demo.yaml       언어별 command, files, editable
+├── preview.json    생성물. 각 언어가 마지막으로 출력한 내용과 VCD
+├── bsv/  verilog/  chisel/
+```
+
+**첫 화면은 샌드박스를 호출하지 않는다.** `preview.json`에 담긴 결과를 그대로
+그린다. 봇과 단순 방문이 실행 슬롯을 쓰지 않고, 백엔드가 잠시 죽어도 홈은 유지된다.
+`실행`을 누른 사람만 `/api/lab/execute`에 닿는다.
+
+```sh
+node scripts/generate-home-preview.mjs   # preview.json 재생성
+```
+
+`tests/lab-home-demo.test.mjs`가 세 언어를 다시 실행해 `preview.json`과 대조한다.
+녹화본은 사본이므로 갈라진다. 도구 버전이 바뀌거나 예제를 고치면 이 검사가 실패하며,
+그때 위 명령으로 다시 만든다.
+
+세 언어의 `count` 출력이 서로 달라지면 검사가 실패한다. 탭을 바꿔도 같은 회로여야
+비교가 성립한다.
+
+홈 데모는 `LabPanel`과 분리된 가벼운 컴포넌트다. 여러 파일 편집과 편집 상태 유지는
+`전체 화면에서 열기`가 기존 패널로 넘긴다. 실행 요청과 VCD 분리는 두 화면이
+`lib/lab/client.ts`를 함께 쓴다.
+
+## 13. 현재 구현 상태
 
 복수 예제 형식은 다음 BSV 장에 적용되어 있다.
 

@@ -1,0 +1,31 @@
+# The home page runs one circuit, written three ways: a two-bit counter that
+# wraps at three. Switching tabs changes the language, not the behaviour, so
+# the output and the waveform stay comparable across all three.
+#
+# `editable` is the file the home editor shows. The others ride along because
+# the toolchain needs them — a Chisel run needs its testbench and build script
+# — and putting them in the editor would make the preview an IDE.
+#
+# preview.json beside this file holds what each of these printed the last time
+# `node scripts/generate-home-preview.mjs` ran, so the first paint needs no
+# sandbox. tests/lab-home-demo.test.mjs re-runs them and fails if it drifted.
+languages:
+  - id: bsv
+    editable: Counter.bsv
+    command: "bsc -verilog -g mkTop Counter.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out +bscvcd"
+    files:
+      - Counter.bsv
+
+  - id: verilog
+    editable: counter.v
+    command: "iverilog -g2012 -o sim.vvp counter.v && vvp sim.vvp"
+    files:
+      - counter.v
+
+  - id: chisel
+    editable: Counter.scala
+    command: "bash build.sh"
+    files:
+      - Counter.scala
+      - Tb.scala
+      - build.sh
