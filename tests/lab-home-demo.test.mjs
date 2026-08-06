@@ -13,6 +13,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { readDemo, runDemoLanguage } from "../scripts/generate-home-preview.mjs";
 
 const PREVIEW = join(process.cwd(), "content", "home", "preview.json");
@@ -38,7 +39,13 @@ test("every demo language names an editable file it actually ships", () => {
 // A path that no longer matches drops the trace silently: the tab renders with
 // two signals instead of three and nothing says why.
 test("every named signal is in the recorded waveform", async () => {
-  const { parseVcd } = await import("../lib/lab/vcd.ts");
+  const source = readFileSync(join(process.cwd(), "lib", "lab", "vcd.ts"), "utf-8");
+  const javascript = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
+  }).outputText;
+  const { parseVcd } = await import(
+    `data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`
+  );
   const preview = JSON.parse(readFileSync(PREVIEW, "utf-8"));
 
   for (const language of demo) {
