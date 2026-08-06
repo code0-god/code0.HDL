@@ -79,15 +79,15 @@
      page changing its mind. Shiki wraps every line in `.line`, which is the
      only hook this needs. */
   .code-gutter {
-    --gutter: 46px;
+    --gutter: 44px;
     /* The rule beside the numbers. Drawn on the container rather than on each
        line: a per-line border breaks wherever a long line wraps. */
     background-image: linear-gradient(
       to right,
-      transparent 34px,
-      #2b3138 34px,
-      #2b3138 35px,
-      transparent 35px
+      transparent 32px,
+      #2b3138 32px,
+      #2b3138 33px,
+      transparent 33px
     );
     background-repeat: no-repeat;
   }
@@ -107,7 +107,7 @@
     counter-increment: code-line;
     content: counter(code-line);
     display: inline-block;
-    width: 26px;
+    width: 24px;
     padding-right: 8px;
     margin-right: 12px;
     text-align: right;

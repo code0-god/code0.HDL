@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import WaveformView from "@/components/lab/WaveformView";
 import { LAB_LOAD_EVENT, type LabLoad } from "@/components/lab/LabPanel";
@@ -10,7 +10,8 @@ import { SYNTAX, MONO } from "@/lib/syntax";
 import { UI, type Locale } from "@/lib/i18n";
 import type { LabFile } from "@/lib/lab/runtimes";
 
-const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
+const loadEditor = () => import("@/components/editor/CodeEditor");
+const CodeEditor = dynamic(loadEditor, { ssr: false });
 
 export interface DemoTab {
   id: string;
@@ -53,6 +54,23 @@ export default function HomeDemoClient({
   const [results, setResults] = useState<Record<string, { stdout: string; vcd: string | null }>>(
     {}
   );
+
+  // CodeMirror is a separate chunk, so the first click on the code spent a
+  // frame downloading it — the static view vanished, the panel went dark, then
+  // the editor appeared. Fetching it once the page is idle means the swap is
+  // just a re-render. Idle rather than on mount: a visitor who never edits
+  // should not pay for it during the first paint.
+  useEffect(() => {
+    const warm = () => void loadEditor();
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number })
+      .requestIdleCallback;
+    if (idle) {
+      idle(warm);
+      return;
+    }
+    const timer = window.setTimeout(warm, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const tab = languages[active];
   const code = edits[tab.id] ?? tab.code;
@@ -185,7 +203,7 @@ export default function HomeDemoClient({
 
       {/* The result pane is the wider half: a waveform needs the room and a
           twenty-line file does not. */}
-      <div className="grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
+      <div className="grid lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
         {/* Code. Static and highlighted until the reader clicks into it, at
             which point CodeMirror loads over the top with the same text. */}
         <div className="border-b border-[#2b3138] lg:border-b-0 lg:border-r">

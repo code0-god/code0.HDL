@@ -19,8 +19,8 @@ interface Props {
 
 /** Floor for a row. Rows grow past it to fill a pane taller than the trace. */
 const ROW_H = 34;
-/** Ceiling, so three signals in a tall pane do not become three fat bands. */
-const ROW_MAX = 62;
+/** Ceiling. Past this a trace stops reading as a trace and becomes a band. */
+const ROW_MAX = 44;
 const PAD = 20;
 /** Room on the right so the last time label is not clipped by the edge. */
 const TAIL = 40;
@@ -88,9 +88,14 @@ function clockCycle(signals: VcdSignal[]): { period: number; origin: number } | 
   const [half, seen] = [...tally].sort((a, b) => b[1] - a[1])[0];
   if (half <= 0 || seen < gaps.length * 0.6) return null;
 
-  // Anchor on an edge that is actually on the grid: the first one the steady
-  // gap follows. Pinning to t=0 puts every line a unit off in two of the three.
-  const settled = gaps.findIndex((gap) => gap === half);
+  // Anchor on a rising edge, not on whichever edge comes first.
+  //
+  // Registers update on the posedge, so that is where a value boundary falls.
+  // Anchoring on any steady edge put the grid on the negedge for two of the
+  // three languages, and every count box then straddled a line by half a cycle
+  // — the picture said the value changed between cycles.
+  const settled = clock.changes.findIndex((change, i) => change[1] === "1" && gaps[i] === half);
+  if (settled < 0) return null;
 
   // A change is an edge; a cycle is two of them.
   return { period: half * 2, origin: clock.changes[settled][0] };
@@ -328,24 +333,27 @@ export default function WaveformView({ vcd, only }: Props) {
   const origin = cycle ? cycle.origin : startTime;
 
   const ticks: number[] = [];
-  for (let t = origin; t >= startTime; t -= tickStep) ticks.unshift(t);
-  for (let t = origin + tickStep; t <= endTime; t += tickStep) ticks.push(t);
+  // Forward from the anchor only. Whatever was dumped before the first rising
+  // edge belongs to no cycle — a clock that has not ticked and a reset still
+  // held — and numbering it -1 said it did.
+  if (!cycle) for (let t = origin; t >= startTime; t -= tickStep) ticks.unshift(t);
+  for (let t = cycle ? origin : origin + tickStep; t <= endTime; t += tickStep) ticks.push(t);
 
-  // Cycle zero is the first clock edge, so anything dumped before it — the
-  // reset that has not been released yet — counts backwards from there.
-  const zeroth = ticks.indexOf(origin);
-  const labelFor = (t: number, i: number) => (cycle ? String(i - zeroth) : String(t));
+  const zeroth = cycle ? 0 : ticks.indexOf(origin);
+  const labelFor = (t: number, i: number) => (cycle ? String(i) : String(t));
   // At this scale a label every cycle would collide; thin them, never the grid.
   const labelEvery = Math.max(1, Math.ceil((ticks.length * 26) / Math.max(traceRoom, 1)));
 
   return (
     <div className="h-full flex flex-col min-h-0">
       <div className="flex items-center gap-3 px-3 py-1.5 border-b border-[#2b3138] text-[11px] text-[#7d8792] shrink-0">
+        {/* No cycle total here. Where each toolchain places its first rising
+            edge differs, so the same eight-value counter came out as seven
+            cycles in one tab and nine in another — a number three tabs meant
+            for comparison could not agree on. The axis numbers the cycles. */}
         <span>
-          {signals.length} signals ·{" "}
-          {cycle
-            ? `${Math.max(0, ticks.length - 1 - zeroth)} cycles`
-            : `${startTime}–${endTime} ${timescale}`}
+          {signals.length} signals
+          {cycle ? "" : ` · ${startTime}–${endTime} ${timescale}`}
         </span>
 
         {internalCount > 0 && (
@@ -394,6 +402,11 @@ export default function WaveformView({ vcd, only }: Props) {
             표시할 신호가 없습니다 — internal 을 켜보세요
           </div>
         ) : (
+          /* Centred rather than pinned to the top: three traces in a pane built
+             for a dozen otherwise sit in the corner with a hole under them. The
+             auto margins collapse the moment the drawing is taller than the
+             pane, so a long trace still scrolls from its first row. */
+          <div className="flex min-h-full items-center">
           <svg width={width} height={height} className="block">
             <defs>
               <clipPath id="labelClip">
@@ -453,10 +466,10 @@ export default function WaveformView({ vcd, only }: Props) {
                   y1={18}
                   x2={labelW + PAD + (t - startTime) * scale}
                   y2={height}
-                  /* Gold is the one hue in this palette the teal traces never
-                     use, so a boundary crossing a trace stays a boundary. */
-                  stroke="#f2b866"
-                  strokeOpacity="0.45"
+                  /* Yellow is the one hue in this palette the teal traces
+                     never use, so a boundary crossing a trace stays one. */
+                  stroke="#ffd93d"
+                  strokeOpacity="0.5"
                   strokeWidth="1"
                   shapeRendering="crispEdges"
                 />
@@ -465,8 +478,8 @@ export default function WaveformView({ vcd, only }: Props) {
                     x={labelW + PAD + (t - startTime) * scale + 3}
                     y={12}
                     fontSize="9"
-                    fill="#f2b866"
-                    fillOpacity="0.85"
+                    fill="#ffd93d"
+                    fillOpacity="0.9"
                     fontFamily="ui-monospace, monospace"
                   >
                     {labelFor(t, i)}
@@ -508,6 +521,7 @@ export default function WaveformView({ vcd, only }: Props) {
               );
             })}
           </svg>
+          </div>
         )}
       </div>
     </div>
