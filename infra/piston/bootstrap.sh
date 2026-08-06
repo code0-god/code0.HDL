@@ -23,6 +23,7 @@ JARS="$HERE/.cache/chisel-jars"
 staging_needed() { [ ! -d "$JARS" ] || [ -z "$(ls -A "$JARS" 2>/dev/null)" ]; }
 
 . "$HERE/preflight.sh"
+. "$HERE/progress.sh"
 require docker docker-compose docker-daemon curl python3
 # An `a && b` here would take the whole script down under set -e the moment the
 # jars turn out to be staged already.
@@ -42,14 +43,28 @@ STOCK_PACKAGES=(
 
 log() { printf '\n== %s\n' "$*"; }
 
+mkdir -p "$HERE/.cache"
+
+# Usually instant, and sometimes not: a container that has just had packages
+# added restarts and rescans them, which is the ten-minute silence this counter
+# exists for. Nothing is printed until the first probe misses, so the calls that
+# return immediately stay quiet.
 wait_for_api() {
-    for _ in $(seq 1 90); do
+    local counting=0
+    for _ in $(seq 1 300); do
         if curl -fsS --max-time 3 "$PISTON_URL/api/v2/runtimes" >/dev/null 2>&1; then
+            [ "$counting" -eq 1 ] && progress_done
             return 0
         fi
+        if [ "$counting" -eq 0 ]; then
+            progress_start "waiting for the Piston API at $PISTON_URL"
+            counting=1
+        fi
+        progress_tick
         sleep 2
     done
-    echo "piston API did not come up at $PISTON_URL" >&2
+    [ "$counting" -eq 1 ] && progress_fail
+    echo "piston API did not answer at $PISTON_URL" >&2
     exit 1
 }
 
@@ -74,10 +89,11 @@ for entry in "${STOCK_PACKAGES[@]}"; do
         echo "  already installed: $lang $version"
         continue
     fi
-    echo "  installing $lang $version (this downloads and can take minutes)"
-    curl -fsS --max-time 1800 -X POST "$PISTON_URL/api/v2/packages" \
-        -H 'Content-Type: application/json' \
-        -d "{\"language\":\"$lang\",\"version\":\"$version\"}" >/dev/null
+    progress_run "installing $lang $version (downloads, takes minutes)" \
+        "$HERE/.cache/install-$lang.log" \
+        curl -fsS --max-time 1800 -X POST "$PISTON_URL/api/v2/packages" \
+            -H 'Content-Type: application/json' \
+            -d "{\"language\":\"$lang\",\"version\":\"$version\"}"
 done
 
 log "staging Chisel jars"

@@ -48,6 +48,7 @@ trap on_error ERR
 # Piston's own bootstrap checks what it needs; these are the site's half. Both
 # report before either starts anything, so one run names every missing tool.
 . "$HERE/infra/piston/preflight.sh"
+. "$HERE/infra/piston/progress.sh"
 require node npm curl
 preflight_report
 
@@ -78,14 +79,22 @@ else
     ( cd "$HERE" && PORT="$PORT" nohup npm start >"$HERE/.bootstrap-site.log" 2>&1 & echo $! >"$PIDFILE" )
 fi
 
+counting=0
 for _ in $(seq 1 60); do
     if up "$SITE_URL"; then
+        [ "$counting" -eq 1 ] && progress_done
         break
     fi
+    if [ "$counting" -eq 0 ]; then
+        progress_start "waiting for the docs site at $SITE_URL"
+        counting=1
+    fi
+    progress_tick
     sleep 1
 done
 
 if ! up "$SITE_URL"; then
+    [ "$counting" -eq 1 ] && progress_fail
     echo "site did not answer at $SITE_URL within 60s; last lines of .bootstrap-site.log:" >&2
     tail -20 "$HERE/.bootstrap-site.log" >&2 2>/dev/null || true
     exit 1

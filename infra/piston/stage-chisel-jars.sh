@@ -19,6 +19,7 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/progress.sh"
 OUT="$HERE/.cache/chisel-jars"
 WORK="$HERE/.cache/chisel-stage"
 
@@ -52,13 +53,12 @@ ensure_sbt() {
     command -v java >/dev/null || { echo "java not found on PATH — sbt needs a JDK 17+" >&2; exit 1; }
 
     local url="https://github.com/sbt/sbt/releases/download/v$SBT_VERSION/sbt-$SBT_VERSION.tgz"
-    echo "downloading sbt ${SBT_VERSION}…"
     rm -rf "$SBT_DIR"
     mkdir -p "$SBT_DIR"
     # Straight into tar: nothing else needs the file, and it unpacks to ~165 MB
     # under .cache, which infra/piston/.gitignore already covers.
-    curl -fsSL --max-time 600 "$url" | tar -xz -C "$SBT_DIR" || {
-        echo "could not download sbt $SBT_VERSION from $url" >&2
+    _fetch_sbt() { curl -fsSL --max-time 600 "$url" | tar -xz -C "$SBT_DIR"; }
+    progress_run "downloading sbt $SBT_VERSION (~165 MB)" "$HERE/.cache/sbt-download.log" _fetch_sbt || {
         rm -rf "$SBT_DIR"
         exit 1
     }
@@ -96,12 +96,10 @@ printClasspath := {
 }
 EOF
 
-echo "resolving chisel $CHISEL_VERSION + chiseltest $CHISELTEST_VERSION / scala $SCALA_VERSION via sbt ${SBT_VERSION}…"
-( cd "$WORK" && "$SBT" -batch printClasspath ) > "$WORK/cp.log" 2>&1 || {
-    tail -30 "$WORK/cp.log" >&2
-    echo "sbt failed — see $WORK/cp.log" >&2
-    exit 1
-}
+_resolve() { cd "$WORK" && "$SBT" -batch printClasspath; }
+progress_run \
+    "resolving chisel $CHISEL_VERSION + chiseltest $CHISELTEST_VERSION / scala $SCALA_VERSION via sbt $SBT_VERSION" \
+    "$WORK/cp.log" _resolve || exit 1
 
 rm -f "$OUT"/*.jar
 count=0
