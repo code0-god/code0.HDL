@@ -171,6 +171,38 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt-get install -y nodejs
 ```
 
+### When apt cannot install it
+
+One broken package blocks every dpkg operation on the machine, and an unrelated
+one — a kernel module that will not build, say — is enough to stop Node being
+installed at all. The official tarball goes around apt entirely and lands on a
+path this repository controls:
+
+```sh
+cd /tmp
+FILE=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/ \
+       | grep -o 'node-v22\.[0-9.]*-linux-x64\.tar\.xz' | head -1)
+curl -fsSLO "https://nodejs.org/dist/latest-v22.x/$FILE"
+
+sudo mkdir -p /usr/local/lib/nodejs
+sudo tar -xJf "$FILE" -C /usr/local/lib/nodejs
+sudo ln -sfn "/usr/local/lib/nodejs/${FILE%.tar.xz}" /usr/local/lib/nodejs/current
+for b in node npm npx; do
+    sudo ln -sfn "/usr/local/lib/nodejs/current/bin/$b" "/usr/local/bin/$b"
+done
+/usr/local/bin/node --version
+```
+
+The `current` symlink is the point: upgrading is a re-extract and a retarget,
+and the path the unit holds never changes.
+
+Name the paths when reinstalling the units, since a version manager earlier in
+your `PATH` would otherwise win:
+
+```sh
+sudo NODE=/usr/local/bin/node NPM=/usr/local/bin/npm ./infra/deploy/install-units.sh
+```
+
 Re-run it after editing a template or moving the checkout.
 
 ```sh
