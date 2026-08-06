@@ -215,7 +215,7 @@ export default function HomeDemoClient({
           </div>
 
           {editing ? (
-            <div className="h-64 overflow-auto lg:h-[19rem] no-scrollbar">
+            <div className="demo-editor h-64 overflow-auto lg:h-[19rem] no-scrollbar">
               <CodeEditor
                 value={code}
                 dark

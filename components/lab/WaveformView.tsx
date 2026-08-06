@@ -17,10 +17,7 @@ interface Props {
   only?: string[];
 }
 
-/** Floor for a row. Rows grow past it to fill a pane taller than the trace. */
-const ROW_H = 34;
-/** Ceiling. Past this a trace stops reading as a trace and becomes a band. */
-const ROW_MAX = 44;
+const ROW_H = 28;
 const PAD = 20;
 /** Room on the right so the last time label is not clipped by the edge. */
 const TAIL = 40;
@@ -99,6 +96,26 @@ function clockCycle(signals: VcdSignal[]): { period: number; origin: number } | 
 
   // A change is an edge; a cycle is two of them.
   return { period: half * 2, origin: clock.changes[settled][0] };
+}
+
+/**
+ * The trace as it stands from `from` onward, with whatever value was in effect
+ * at that moment carried in as its first.
+ *
+ * Cycle zero is the first rising edge, and everything a simulator dumps before
+ * it — a clock that has not started, a reset still held, a register showing its
+ * power-on value — happened in no cycle at all. Drawing it put activity to the
+ * left of the axis, which said the circuit did something before it began.
+ */
+function clipFrom(signal: VcdSignal, from: number): VcdSignal {
+  if (signal.changes.length === 0 || signal.changes[0][0] >= from) return signal;
+
+  const after = signal.changes.filter(([t]) => t > from);
+  const carried = signal.changes.filter(([t]) => t <= from).at(-1);
+  return {
+    ...signal,
+    changes: carried ? [[from, carried[1]], ...after] : after,
+  };
 }
 
 /** Fallback for a trace with no clock in it: a round step in raw time. */
@@ -255,14 +272,12 @@ export default function WaveformView({ vcd, only }: Props) {
    */
   const shellRef = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState<number | null>(null);
-  const [availableH, setAvailableH] = useState<number | null>(null);
 
   useEffect(() => {
     const el = shellRef.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       setAvailable(entry.contentRect.width);
-      setAvailableH(entry.contentRect.height);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -285,7 +300,6 @@ export default function WaveformView({ vcd, only }: Props) {
   }
 
   const { startTime, endTime, timescale } = data;
-  const span = Math.max(endTime - startTime, 1);
   const path = (signal: VcdSignal) =>
     `${signal.scope ? `${signal.scope}.` : ""}${signal.name.replace(/^\\/, "")}`;
 
@@ -297,6 +311,17 @@ export default function WaveformView({ vcd, only }: Props) {
     : showInternal
       ? data.signals
       : data.signals.filter((s) => !isInternal(s));
+
+  // Cycles when the trace has a clock, raw time when it does not. Read before
+  // anything is measured, because with a clock the drawing starts at cycle zero
+  // rather than at whatever the dump happens to open on.
+  const cycle = clockCycle(signals);
+  const tickStep = cycle ? cycle.period : timeStep(startTime, endTime);
+  const origin = cycle ? cycle.origin : startTime;
+  const viewStart = cycle ? origin : startTime;
+  const drawn = cycle ? signals.map((signal) => clipFrom(signal, viewStart)) : signals;
+
+  const span = Math.max(endTime - viewStart, 1);
 
   // Sized to the widest label actually on screen rather than to a constant.
   const labelChars = signals.reduce((widest, signal) => {
@@ -314,23 +339,11 @@ export default function WaveformView({ vcd, only }: Props) {
   // scrollbar under the svg, which shortens the pane, which changes the
   // measurement — the bar would flicker in and out on every frame.
   const traceRoom = Math.max(240, (available ?? 640) - labelW - PAD * 2 - TAIL - 1);
-  const baseScale = traceRoom / span;
-  const scale = baseScale * zoom;
-  // Three signals in a pane built for a dozen left two thirds of it empty. The
-  // rows grow into the space instead, up to a ceiling — past that they stop
-  // being traces and become bands.
-  const rowH =
-    availableH && signals.length > 0
-      ? Math.min(ROW_MAX, Math.max(ROW_H, Math.floor((availableH - 26) / signals.length)))
-      : ROW_H;
+  const scale = (traceRoom / span) * zoom;
+  const rowH = ROW_H;
 
   const width = labelW + PAD * 2 + span * scale + TAIL;
   const height = signals.length * rowH + 26;
-
-  // Cycles when the trace has a clock, raw time when it does not.
-  const cycle = clockCycle(signals);
-  const tickStep = cycle ? cycle.period : timeStep(startTime, endTime);
-  const origin = cycle ? cycle.origin : startTime;
 
   const ticks: number[] = [];
   // Forward from the anchor only. Whatever was dumped before the first rising
@@ -339,9 +352,7 @@ export default function WaveformView({ vcd, only }: Props) {
   if (!cycle) for (let t = origin; t >= startTime; t -= tickStep) ticks.unshift(t);
   for (let t = cycle ? origin : origin + tickStep; t <= endTime; t += tickStep) ticks.push(t);
 
-  const zeroth = cycle ? 0 : ticks.indexOf(origin);
   const labelFor = (t: number, i: number) => (cycle ? String(i) : String(t));
-  // At this scale a label every cycle would collide; thin them, never the grid.
   const labelEvery = Math.max(1, Math.ceil((ticks.length * 26) / Math.max(traceRoom, 1)));
 
   return (
@@ -402,11 +413,6 @@ export default function WaveformView({ vcd, only }: Props) {
             표시할 신호가 없습니다 — internal 을 켜보세요
           </div>
         ) : (
-          /* Centred rather than pinned to the top: three traces in a pane built
-             for a dozen otherwise sit in the corner with a hole under them. The
-             auto margins collapse the moment the drawing is taller than the
-             pane, so a long trace still scrolls from its first row. */
-          <div className="flex min-h-full items-center">
           <svg width={width} height={height} className="block">
             <defs>
               <clipPath id="labelClip">
@@ -462,9 +468,9 @@ export default function WaveformView({ vcd, only }: Props) {
                     t=0 to avoid doubling the label divider left the run looking
                     like it began between cycles. */}
                 <line
-                  x1={labelW + PAD + (t - startTime) * scale}
+                  x1={labelW + PAD + (t - viewStart) * scale}
                   y1={18}
-                  x2={labelW + PAD + (t - startTime) * scale}
+                  x2={labelW + PAD + (t - viewStart) * scale}
                   y2={height}
                   /* Yellow is the one hue in this palette the teal traces
                      never use, so a boundary crossing a trace stays one. */
@@ -473,9 +479,9 @@ export default function WaveformView({ vcd, only }: Props) {
                   strokeWidth="1"
                   shapeRendering="crispEdges"
                 />
-                {(i - zeroth) % labelEvery === 0 && (
+                {i % labelEvery === 0 && (
                   <text
-                    x={labelW + PAD + (t - startTime) * scale + 3}
+                    x={labelW + PAD + (t - viewStart) * scale + 3}
                     y={12}
                     fontSize="9"
                     fill="#ffd93d"
@@ -488,7 +494,7 @@ export default function WaveformView({ vcd, only }: Props) {
               </g>
             ))}
 
-            {signals.map((s, i) => {
+            {drawn.map((s, i) => {
               const y = 22 + i * rowH;
               return (
                 <g key={s.id + s.scope + s.name}>
@@ -509,7 +515,7 @@ export default function WaveformView({ vcd, only }: Props) {
                   </text>
                   <SignalRow
                     signal={s}
-                    startTime={startTime}
+                    startTime={viewStart}
                     endTime={endTime}
                     scale={scale}
                     y={y}
@@ -521,7 +527,6 @@ export default function WaveformView({ vcd, only }: Props) {
               );
             })}
           </svg>
-          </div>
         )}
       </div>
     </div>

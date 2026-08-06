@@ -107,7 +107,10 @@
     counter-increment: code-line;
     content: counter(code-line);
     display: inline-block;
-    width: 24px;
+    /* border-box, so this is the whole number field including its padding:
+       32px to the rule, then 12px to the first character, exactly where
+       CodeMirror puts it. */
+    width: 32px;
     padding-right: 8px;
     margin-right: 12px;
     text-align: right;
@@ -253,4 +256,32 @@
 .prose :where(code):not(:where([class~="not-prose"] *))::before,
 .prose :where(code):not(:where([class~="not-prose"] *))::after {
   content: none;
+}
+
+/* The editor that loads over .code-gutter, pinned to the same geometry.
+   CodeMirror's defaults put 6px on every line and let the gutter size itself,
+   which moved the first character 14px to the right the instant the reader
+   clicked — the static view and the editor have to be the same picture.
+   Scoped to the demo: the lab panel's files run past 99 lines and need a
+   gutter that can grow.
+
+   Deliberately unlayered. CodeMirror injects its theme into the document
+   without a layer, and an unlayered rule outranks every layered one however
+   specific — the same mechanism this file's other unlayered rule exists for.
+   Written inside @layer components, all of this lost. */
+.demo-editor .cm-gutters {
+  width: 32px;
+  min-width: 32px;
+}
+
+.demo-editor .cm-lineNumbers .cm-gutterElement {
+  padding: 0 8px;
+}
+
+.demo-editor .cm-content {
+  padding: 12px 0 12px 12px;
+}
+
+.demo-editor .cm-line {
+  padding: 0;
 }
