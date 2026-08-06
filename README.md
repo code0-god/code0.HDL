@@ -46,10 +46,9 @@ than sitting there broken.
 
 Pages are served per locale at `/docs/<locale>/<language>/<topic>`, English and
 Korean, switchable from the globe in the header. English and Korean prose are
-written independently for each locale; they share the same runnable example
-sources.
-It lives on disk once and every translation points at that copy, so the two
-languages cannot drift into running different code.
+written independently for each locale. The runnable example sources live on disk
+once and both locales reference the same files, so the two languages cannot
+drift into running different code.
 
 ## How execution works
 
@@ -112,7 +111,7 @@ avoids the question and makes a better doc.
 `ko.mdx` follows [STYLE-ko.md](STYLE-ko.md). The Korean pages are not
 translations of the English ones — a Korean reference states the rule and then
 explains it, where English prose builds toward it, so the two are shaped
-differently on purpose. The example is the one thing they share.
+differently on purpose. The example sources are the part the two share.
 
 ## Tests
 

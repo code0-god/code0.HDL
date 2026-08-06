@@ -164,7 +164,18 @@ function loadExample(
   // A build input, so a malformed one fails the build naming its path rather
   // than yielding an example with no command that only breaks in the suite.
   const path = join(dir, "example.yaml");
-  const parsed = ExampleMetaSchema.safeParse(parse(readFileSync(path, "utf-8")));
+
+  // Two failures, both naming the file: YAML that does not parse, and YAML that
+  // parses into the wrong shape. Letting parse() throw on its own would report
+  // the first without saying which of thirty example.yaml files it came from.
+  let raw: unknown;
+  try {
+    raw = parse(readFileSync(path, "utf-8"));
+  } catch (err) {
+    throw new Error(`${path} is not valid YAML\n${String(err)}`);
+  }
+
+  const parsed = ExampleMetaSchema.safeParse(raw);
   if (!parsed.success) {
     throw new Error(`${path} is not a valid example\n${z.prettifyError(parsed.error)}`);
   }
