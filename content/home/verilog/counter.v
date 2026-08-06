@@ -2,9 +2,7 @@
 module counter (
   input            clock,
   input            reset,
-  // Initialised so the trace starts at a known value rather than at x, the
-  // way the other two languages' registers do.
-  output reg [1:0] count = 0
+  output reg [1:0] count = 0   // 0, not x, before the first edge
 );
   always @(posedge clock) begin
     if (reset) count <= 0;

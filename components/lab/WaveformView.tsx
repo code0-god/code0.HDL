@@ -17,7 +17,10 @@ interface Props {
   only?: string[];
 }
 
+/** Floor for a row. Rows grow past it to fill a pane taller than the trace. */
 const ROW_H = 34;
+/** Ceiling, so three signals in a tall pane do not become three fat bands. */
+const ROW_MAX = 62;
 const PAD = 20;
 /** Room on the right so the last time label is not clipped by the edge. */
 const TAIL = 40;
@@ -134,6 +137,7 @@ function SignalRow({
   y,
   hex,
   labelW,
+  rowH,
 }: {
   signal: VcdSignal;
   startTime: number;
@@ -142,9 +146,10 @@ function SignalRow({
   y: number;
   hex: boolean;
   labelW: number;
+  rowH: number;
 }) {
   const top = y + 6;
-  const bottom = y + ROW_H - 6;
+  const bottom = y + rowH - 6;
   const mid = (top + bottom) / 2;
   const x = (t: number) => labelW + PAD + (t - startTime) * scale;
 
@@ -245,12 +250,14 @@ export default function WaveformView({ vcd, only }: Props) {
    */
   const shellRef = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState<number | null>(null);
+  const [availableH, setAvailableH] = useState<number | null>(null);
 
   useEffect(() => {
     const el = shellRef.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       setAvailable(entry.contentRect.width);
+      setAvailableH(entry.contentRect.height);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -304,8 +311,16 @@ export default function WaveformView({ vcd, only }: Props) {
   const traceRoom = Math.max(240, (available ?? 640) - labelW - PAD * 2 - TAIL - 1);
   const baseScale = traceRoom / span;
   const scale = baseScale * zoom;
+  // Three signals in a pane built for a dozen left two thirds of it empty. The
+  // rows grow into the space instead, up to a ceiling — past that they stop
+  // being traces and become bands.
+  const rowH =
+    availableH && signals.length > 0
+      ? Math.min(ROW_MAX, Math.max(ROW_H, Math.floor((availableH - 26) / signals.length)))
+      : ROW_H;
+
   const width = labelW + PAD * 2 + span * scale + TAIL;
-  const height = signals.length * ROW_H + 26;
+  const height = signals.length * rowH + 26;
 
   // Cycles when the trace has a clock, raw time when it does not.
   const cycle = clockCycle(signals);
@@ -392,9 +407,9 @@ export default function WaveformView({ vcd, only }: Props) {
                 <rect
                   key={`band-${i}`}
                   x={0}
-                  y={22 + i * ROW_H}
+                  y={22 + i * rowH}
                   width={width}
-                  height={ROW_H}
+                  height={rowH}
                   fill="#1c2229"
                 />
               ) : null
@@ -406,9 +421,9 @@ export default function WaveformView({ vcd, only }: Props) {
               <line
                 key={`sep-${i}`}
                 x1={0}
-                y1={22 + (i + 1) * ROW_H}
+                y1={22 + (i + 1) * rowH}
                 x2={width}
-                y2={22 + (i + 1) * ROW_H}
+                y2={22 + (i + 1) * rowH}
                 stroke="#242b33"
                 strokeWidth="1"
               />
@@ -461,7 +476,7 @@ export default function WaveformView({ vcd, only }: Props) {
             ))}
 
             {signals.map((s, i) => {
-              const y = 22 + i * ROW_H;
+              const y = 22 + i * rowH;
               return (
                 <g key={s.id + s.scope + s.name}>
                   <title>
@@ -469,7 +484,7 @@ export default function WaveformView({ vcd, only }: Props) {
                   </title>
                   <text
                     x={PAD}
-                    y={y + ROW_H / 2 + 3.5}
+                    y={y + rowH / 2 + 3.5}
                     fontSize="11"
                     fill="#d5dae1"
                     fontFamily="ui-monospace, monospace"
@@ -487,6 +502,7 @@ export default function WaveformView({ vcd, only }: Props) {
                     y={y}
                     hex={hex}
                     labelW={labelW}
+                    rowH={rowH}
                   />
                 </g>
               );

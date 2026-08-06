@@ -12,6 +12,10 @@ import HomeDemoClient, { type DemoTab } from "./HomeDemoClient";
  * run before the first click, and the execution API is spent only by someone
  * who presses Run.
  */
+function stripLineBreaks(html: string): string {
+  return html.replace(/<\/span>\n<span class="line">/g, '</span><span class="line">');
+}
+
 export default async function HomeDemo({ locale }: { locale: Locale }) {
   const languages = await Promise.all(
     readHomeDemo().map(async (language): Promise<DemoTab> => {
@@ -30,7 +34,11 @@ export default async function HomeDemo({ locale }: { locale: Locale }) {
         // Server-rendered Shiki, the same surface the chapters use, so the
         // first paint is the real thing rather than a placeholder that the
         // editor replaces a moment later.
-        html: grammar ? await highlight(code, grammar) : null,
+        //
+        // Shiki separates its line spans with a newline, which inside a <pre>
+        // is a line of its own. Harmless while the spans were inline; with the
+        // gutter they are blocks, and every line came out double spaced.
+        html: grammar ? stripLineBreaks(await highlight(code, grammar)) : null,
         stdout: language.stdout,
         vcd: language.vcd,
       };
