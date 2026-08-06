@@ -6,6 +6,13 @@
 # the toolchain needs them — a Chisel run needs its testbench and build script
 # — and putting them in the editor would make the preview an IDE.
 #
+# `signals` is the full scope.name path of each trace the waveform shows, in
+# order. Three toolchains dumping the same circuit disagree about what else
+# belongs in the file — bsc adds its harness and both register inputs, iverilog
+# repeats the instance under the testbench, chiseltest wires the register out to
+# a port — and three tabs that are meant to be compared have to show the same
+# three traces. lib/home.ts checks the paths against the recorded VCD.
+#
 # preview.json beside this file holds what each of these printed the last time
 # `node scripts/generate-home-preview.mjs` ran, so the first paint needs no
 # sandbox. tests/lab-home-demo.test.mjs re-runs them and fails if it drifted.
@@ -15,12 +22,14 @@ languages:
     command: "bsc -verilog -g mkTop Counter.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out +bscvcd"
     files:
       - Counter.bsv
+    signals: [main.CLK, main.RST, main.top.count]
 
   - id: verilog
     editable: counter.v
     command: "iverilog -g2012 -o sim.vvp counter.v && vvp sim.vvp"
     files:
       - counter.v
+    signals: [tb.clock, tb.reset, tb.count]
 
   - id: chisel
     editable: Counter.scala
@@ -29,3 +38,4 @@ languages:
       - Counter.scala
       - Tb.scala
       - build.sh
+    signals: [Counter.clock, Counter.reset, Counter.count]

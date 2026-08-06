@@ -25,6 +25,7 @@ export default async function HomeDemo({ locale }: { locale: Locale }) {
         editable: language.editable,
         command: language.command,
         files: language.files,
+        signals: language.signals,
         code,
         // Server-rendered Shiki, the same surface the chapters use, so the
         // first paint is the real thing rather than a placeholder that the

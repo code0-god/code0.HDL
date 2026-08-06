@@ -20,6 +20,8 @@ const DemoLanguageSchema = z.object({
   editable: z.string().min(1),
   command: z.string().min(1),
   files: z.array(z.string().min(1)).min(1),
+  /** Full scope.name paths the waveform shows, in order. */
+  signals: z.array(z.string().min(1)).min(1),
 });
 
 const DemoSchema = z.object({
@@ -32,6 +34,7 @@ export interface HomeDemoLanguage {
   editable: string;
   command: string;
   files: LabFile[];
+  signals: string[];
   /** stdout from the last generator run, VCD block already split off. */
   stdout: string;
   /** base64 VCD from the last generator run, or null if it produced none. */

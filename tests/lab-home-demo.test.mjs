@@ -35,6 +35,34 @@ test("every demo language names an editable file it actually ships", () => {
   }
 });
 
+// A path that no longer matches drops the trace silently: the tab renders with
+// two signals instead of three and nothing says why.
+test("every named signal is in the recorded waveform", async () => {
+  const { parseVcd } = await import("../lib/lab/vcd.ts");
+  const preview = JSON.parse(readFileSync(PREVIEW, "utf-8"));
+
+  for (const language of demo) {
+    const recorded = preview[language.id]?.vcd;
+    if (!recorded) continue;
+    const present = new Set(
+      parseVcd(Buffer.from(recorded, "base64").toString()).signals.map(
+        (s) => `${s.scope ? `${s.scope}.` : ""}${s.name.replace(/^\\/, "")}`
+      )
+    );
+    for (const wanted of language.signals) {
+      assert.ok(present.has(wanted), `${language.id}: ${wanted} is not in its VCD`);
+    }
+  }
+});
+
+// The three tabs are there to be compared, so they show the same traces in the
+// same order with the same widths — only the names stay language-idiomatic.
+test("the demo languages show the same three traces", () => {
+  const counts = demo.map((language) => language.signals.length);
+  for (const n of counts) assert.equal(n, counts[0], "the tabs show different trace counts");
+  assert.equal(counts[0], 3, "expected clock, reset and count");
+});
+
 for (const language of demo) {
   test(`home demo ${language.id} still prints what is recorded`, { timeout: 300_000 }, async () => {
     const preview = JSON.parse(readFileSync(PREVIEW, "utf-8"))[language.id];

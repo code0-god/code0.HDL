@@ -18,6 +18,7 @@ export interface DemoTab {
   editable: string;
   command: string;
   files: LabFile[];
+  signals: string[];
   code: string;
   html: string | null;
   stdout: string;
@@ -196,7 +197,7 @@ export default function HomeDemoClient({
           </div>
 
           {editing ? (
-            <div className="h-64 lg:h-[23rem] overflow-auto">
+            <div className="h-64 overflow-auto lg:h-[23rem] no-scrollbar">
               <CodeEditor
                 value={code}
                 dark
@@ -209,7 +210,7 @@ export default function HomeDemoClient({
             <button
               onClick={() => setEditing(true)}
               aria-label={t.demoEditHint}
-              className="block h-64 lg:h-[23rem] w-full cursor-text overflow-auto px-3 py-2.5 text-left [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5]"
+              className="code-gutter no-scrollbar block h-64 w-full cursor-text overflow-auto px-3 py-2.5 text-left [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5] lg:h-[23rem]"
               style={{ fontFamily: MONO, fontSize: "12.5px", lineHeight: 1.55 }}
               {...(tab.html
                 ? { dangerouslySetInnerHTML: { __html: tab.html } }
@@ -236,10 +237,10 @@ export default function HomeDemoClient({
             ))}
           </div>
 
-          <div className="h-64 lg:h-[23rem] overflow-auto">
+          <div className="h-64 overflow-auto lg:h-[23rem] no-scrollbar">
             {view === "waveform" ? (
               result.vcd ? (
-                <WaveformView vcd={result.vcd} />
+                <WaveformView vcd={result.vcd} only={tab.signals} />
               ) : (
                 <p className="px-3 py-2.5 font-mono text-[12px] text-[#8b95a1]">
                   {t.demoNoWaveform}

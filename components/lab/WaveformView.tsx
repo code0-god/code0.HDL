@@ -6,6 +6,15 @@ import { parseVcd, type VcdSignal } from "@/lib/lab/vcd";
 interface Props {
   /** Base64 VCD as it came back from the runner. */
   vcd: string;
+  /**
+   * Full `scope.name` paths to show, in this order. Three toolchains dumping
+   * the same circuit disagree about what else belongs in the file — bsc adds
+   * its harness, iverilog repeats the instance under the testbench, chiseltest
+   * wires the register out to a port — and a demo comparing them has to compare
+   * the same three traces. Omit it and every non-internal signal is shown, as
+   * the lab panel wants.
+   */
+  only?: string[];
 }
 
 const ROW_H = 34;
@@ -44,39 +53,52 @@ function isInternal(signal: VcdSignal): boolean {
 }
 
 /**
- * Grid spacing derived from the clock rather than from the total duration.
+ * The clock, and one full cycle of it, read off the trace.
  *
- * A step of endTime/10 is arbitrary: with a 5-unit clock over 60 units it lands
- * on 6, so every gridline sits between clock edges and the whole picture reads
- * as misaligned even though the data is exact. Locking the grid to the clock
- * period makes edges fall on lines.
+ * The axis used to be raw simulation time in steps of a tenth of the run, which
+ * answered a question nobody asked: 0, 10, 20 in units the three toolchains do
+ * not even agree on — bsc says 1s where chiseltest says 1ns for the same eight
+ * cycles. What a reader counts is cycles, so that is what the grid and the
+ * labels are, and the three become comparable.
+ *
+ * Null when no periodic 1-bit signal is there to call a clock; the caller falls
+ * back to time.
  */
-function gridStep(signals: VcdSignal[], startTime: number, endTime: number) {
+function clockCycle(signals: VcdSignal[]): { period: number; origin: number } | null {
   const clock = signals
     .filter((s) => s.width === 1 && s.changes.length > 4)
     .sort((a, b) => b.changes.length - a.changes.length)[0];
+  if (!clock) return null;
 
-  if (clock) {
-    const gaps: number[] = [];
-    for (let i = 1; i < clock.changes.length; i++) {
-      gaps.push(clock.changes[i][0] - clock.changes[i - 1][0]);
-    }
-    // Ignore the first gap: the initial value is dumped at t=0 regardless of
-    // when the clock actually starts toggling.
-    const steady = gaps.slice(1);
-    if (steady.length > 0 && steady.every((g) => g === steady[0]) && steady[0] > 0) {
-      const period = steady[0];
-      const mult = Math.max(1, Math.round((endTime - startTime) / period / 10));
-      // Anchor on a real clock edge. treadle starts toggling at t=1, so a grid
-      // pinned to 0 sits one unit off every edge in the trace.
-      return { step: period * mult, origin: clock.changes[1][0] };
-    }
+  const gaps: number[] = [];
+  for (let i = 1; i < clock.changes.length; i++) {
+    gaps.push(clock.changes[i][0] - clock.changes[i - 1][0]);
   }
+  if (gaps.length < 4) return null;
 
+  // The most common gap, not the first few. Every toolchain here starts
+  // irregularly — the value at t=0 is dumped whenever the file opens, and bsc
+  // then takes 1 and 4 before settling into 5 — so requiring every gap to match
+  // rejected a perfectly regular clock on the strength of its first two edges.
+  const tally = new Map<number, number>();
+  for (const gap of gaps) tally.set(gap, (tally.get(gap) ?? 0) + 1);
+  const [half, seen] = [...tally].sort((a, b) => b[1] - a[1])[0];
+  if (half <= 0 || seen < gaps.length * 0.6) return null;
+
+  // Anchor on an edge that is actually on the grid: the first one the steady
+  // gap follows. Pinning to t=0 puts every line a unit off in two of the three.
+  const settled = gaps.findIndex((gap) => gap === half);
+
+  // A change is an edge; a cycle is two of them.
+  return { period: half * 2, origin: clock.changes[settled][0] };
+}
+
+/** Fallback for a trace with no clock in it: a round step in raw time. */
+function timeStep(startTime: number, endTime: number) {
   const raw = (endTime - startTime) / 10;
   const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
   const norm = raw / mag;
-  return { step: (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag, origin: startTime };
+  return (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
 }
 
 /**
@@ -208,7 +230,7 @@ function SignalRow({
   );
 }
 
-export default function WaveformView({ vcd }: Props) {
+export default function WaveformView({ vcd, only }: Props) {
   const [zoom, setZoom] = useState(1);
   const [hex, setHex] = useState(true);
   const [showInternal, setShowInternal] = useState(false);
@@ -252,8 +274,17 @@ export default function WaveformView({ vcd }: Props) {
 
   const { startTime, endTime, timescale } = data;
   const span = Math.max(endTime - startTime, 1);
-  const internalCount = data.signals.filter(isInternal).length;
-  const signals = showInternal ? data.signals : data.signals.filter((s) => !isInternal(s));
+  const path = (signal: VcdSignal) =>
+    `${signal.scope ? `${signal.scope}.` : ""}${signal.name.replace(/^\\/, "")}`;
+
+  const internalCount = only ? 0 : data.signals.filter(isInternal).length;
+  const signals = only
+    ? (only
+        .map((wanted) => data.signals.find((signal) => path(signal) === wanted))
+        .filter(Boolean) as VcdSignal[])
+    : showInternal
+      ? data.signals
+      : data.signals.filter((s) => !isInternal(s));
 
   // Sized to the widest label actually on screen rather than to a constant.
   const labelChars = signals.reduce((widest, signal) => {
@@ -276,16 +307,30 @@ export default function WaveformView({ vcd }: Props) {
   const width = labelW + PAD * 2 + span * scale + TAIL;
   const height = signals.length * ROW_H + 26;
 
-  const { step: tickStep, origin } = gridStep(signals, startTime, endTime);
+  // Cycles when the trace has a clock, raw time when it does not.
+  const cycle = clockCycle(signals);
+  const tickStep = cycle ? cycle.period : timeStep(startTime, endTime);
+  const origin = cycle ? cycle.origin : startTime;
+
   const ticks: number[] = [];
   for (let t = origin; t >= startTime; t -= tickStep) ticks.unshift(t);
   for (let t = origin + tickStep; t <= endTime; t += tickStep) ticks.push(t);
+
+  // Cycle zero is the first clock edge, so anything dumped before it — the
+  // reset that has not been released yet — counts backwards from there.
+  const zeroth = ticks.indexOf(origin);
+  const labelFor = (t: number, i: number) => (cycle ? String(i - zeroth) : String(t));
+  // At this scale a label every cycle would collide; thin them, never the grid.
+  const labelEvery = Math.max(1, Math.ceil((ticks.length * 26) / Math.max(traceRoom, 1)));
 
   return (
     <div className="h-full flex flex-col min-h-0">
       <div className="flex items-center gap-3 px-3 py-1.5 border-b border-[#2b3138] text-[11px] text-[#7d8792] shrink-0">
         <span>
-          {signals.length} signals · {startTime}–{endTime} {timescale}
+          {signals.length} signals ·{" "}
+          {cycle
+            ? `${Math.max(0, ticks.length - 1 - zeroth)} cycles`
+            : `${startTime}–${endTime} ${timescale}`}
         </span>
 
         {internalCount > 0 && (
@@ -381,33 +426,37 @@ export default function WaveformView({ vcd }: Props) {
               strokeWidth="1"
             />
 
-            {ticks.map((t) => (
+            {ticks.map((t, i) => (
               <g key={t}>
                 {/* t=0 sits next to the label divider; drawing both puts two
                     vertical rules a few pixels apart. */}
-                {t !== 0 && <line
+                {/* One line per cycle boundary, including the first. Skipping
+                    t=0 to avoid doubling the label divider left the run looking
+                    like it began between cycles. */}
+                <line
                   x1={labelW + PAD + (t - startTime) * scale}
                   y1={18}
                   x2={labelW + PAD + (t - startTime) * scale}
                   y2={height}
-                  /* The grid is locked to the clock period, so these lines are
-                     where the edges are. In slate they were invisible against
-                     the row bands and the picture read as ungridded; gold is
-                     the one hue in this palette the teal traces never use. */
+                  /* Gold is the one hue in this palette the teal traces never
+                     use, so a boundary crossing a trace stays a boundary. */
                   stroke="#f2b866"
-                  strokeOpacity="0.32"
+                  strokeOpacity="0.45"
                   strokeWidth="1"
                   shapeRendering="crispEdges"
-                />}
-                <text
-                  x={labelW + PAD + (t - startTime) * scale + 3}
-                  y={12}
-                  fontSize="9"
-                  fill="#8b95a1"
-                  fontFamily="ui-monospace, monospace"
-                >
-                  {t}
-                </text>
+                />
+                {(i - zeroth) % labelEvery === 0 && (
+                  <text
+                    x={labelW + PAD + (t - startTime) * scale + 3}
+                    y={12}
+                    fontSize="9"
+                    fill="#f2b866"
+                    fillOpacity="0.85"
+                    fontFamily="ui-monospace, monospace"
+                  >
+                    {labelFor(t, i)}
+                  </text>
+                )}
               </g>
             ))}
 

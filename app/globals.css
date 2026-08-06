@@ -61,6 +61,35 @@
 }
 
 @layer components {
+  /* The demo panel scrolls, and a scrollbar track across a dark working window
+     reads as a seam in it. Wheel, trackpad and keyboard still scroll. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Line numbers on Shiki's static output, so the gutter does not appear for
+     the first time when CodeMirror loads over it. Shiki wraps every line in
+     `.line`, which is the only hook this needs. */
+  .code-gutter code {
+    counter-reset: code-line;
+  }
+
+  .code-gutter .line::before {
+    counter-increment: code-line;
+    content: counter(code-line);
+    display: inline-block;
+    width: 2ch;
+    margin-right: 1.25ch;
+    text-align: right;
+    color: #5a636e;
+    user-select: none;
+  }
+
   /* A header menu belongs to the control that opened it, so it grows down out
      of that control rather than fading in over the page. Short, and on the same
      exponential ease-out the terminal uses. */
