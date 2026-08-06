@@ -30,24 +30,44 @@ SERVICE_USER=${SERVICE_USER:-${SUDO_USER:-}}
 [ -n "$SERVICE_USER" ] || die "cannot tell which user to run as — set SERVICE_USER=someone"
 id "$SERVICE_USER" >/dev/null 2>&1 || die "no such user: $SERVICE_USER"
 
-need() {
-    local path
-    path=$(command -v "$1" 2>/dev/null || true)
-    [ -n "$path" ] || die "$1 is not on PATH — install it, or pass ${2}=/path/to/$1"
+# This script runs under sudo, so its own PATH is root's — and root's node is
+# not necessarily the one the service user builds with. A distro `nodejs`
+# package and an nvm install happily coexist, and picking the wrong one gives a
+# service that dies on syntax the old node cannot parse while everything the
+# maintainer types by hand works fine.
+as_user() { su - "$SERVICE_USER" -c "command -v $1" 2>/dev/null || true; }
+
+find_tool() {
+    local tool=$1 var=$2 path
+    path=$(as_user "$tool")
+    [ -n "$path" ] || path=$(command -v "$tool" 2>/dev/null || true)
+    [ -n "$path" ] || die "$tool is not on PATH for $SERVICE_USER or for root — install it, or pass $var=/path/to/$tool"
     echo "$path"
 }
 
-DOCKER=${DOCKER:-$(need docker DOCKER)}
-NPM=${NPM:-$(need npm NPM)}
-SYSTEMCTL=${SYSTEMCTL:-$(need systemctl SYSTEMCTL)}
-JOURNALCTL=${JOURNALCTL:-$(need journalctl JOURNALCTL)}
+DOCKER=${DOCKER:-$(find_tool docker DOCKER)}
+NPM=${NPM:-$(find_tool npm NPM)}
+NODE=${NODE:-$(find_tool node NODE)}
+SYSTEMCTL=${SYSTEMCTL:-$(command -v systemctl)}
+JOURNALCTL=${JOURNALCTL:-$(command -v journalctl)}
 # The tunnel is optional: the site and the backend are useful without it.
-NGROK=${NGROK:-$(command -v ngrok 2>/dev/null || true)}
+NGROK=${NGROK:-$(as_user ngrok)}
+[ -n "$NGROK" ] || NGROK=$(command -v ngrok 2>/dev/null || true)
+
+# npm's shebang is `env node`, so the unit's PATH decides which node actually
+# runs — not the path to npm. This directory goes in front of it.
+NODE_BIN=$(dirname "$NODE")
+
+NODE_MAJOR=$("$NODE" --version | sed 's/^v\([0-9]*\).*/\1/')
+[ "${NODE_MAJOR:-0}" -ge 20 ] 2>/dev/null || die "$NODE is $("$NODE" --version) — Next.js needs 20 or newer.
+   The service would start, fail on syntax this node cannot parse, and restart forever.
+   Install a current Node for $SERVICE_USER, or pass NODE=/path/to/node NPM=/path/to/npm."
 
 printf 'user        %s\n' "$SERVICE_USER"
 printf 'checkout    %s\n' "$ROOT"
 printf 'docker      %s\n' "$DOCKER"
 printf 'npm         %s\n' "$NPM"
+printf 'node        %s (%s)\n' "$NODE" "$("$NODE" --version)"
 printf 'ngrok       %s\n' "${NGROK:-(not installed — skipping the tunnel unit)}"
 
 id -nG "$SERVICE_USER" | tr ' ' '\n' | grep -qx docker \
@@ -60,6 +80,7 @@ render() {
         -e "s|@ROOT@|$ROOT|g" \
         -e "s|@DOCKER@|$DOCKER|g" \
         -e "s|@NPM@|$NPM|g" \
+        -e "s|@NODE_BIN@|$NODE_BIN|g" \
         -e "s|@NGROK@|${NGROK:-/usr/local/bin/ngrok}|g" \
         "$ROOT/infra/deploy/$name.in" > "$UNIT_DIR/$name"
     chmod 0644 "$UNIT_DIR/$name"

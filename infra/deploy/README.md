@@ -142,11 +142,26 @@ path, and the absolute paths to `docker`, `npm` and `ngrok`, then writes a
 sudoers rule allowing exactly two commands — the restart and the journal read
 that `deploy.sh` needs — and validates it before leaving it in place.
 
-None of that is left as a value to remember. systemd does not read a login
-shell's `PATH`, so `npm` installed by nvm or NodeSource is not where a unit
-would guess; and a sudoers rule naming a binary that lives elsewhere is a rule
-that never matches, which shows up as a deploy hanging on a password prompt
-nobody is there to answer.
+None of that is left as a value to remember, and two of them have already bitten
+this setup.
+
+systemd does not read a login shell's `PATH`. A distro `nodejs` package and an
+nvm install coexist happily, and `npm`'s shebang is `env node`, so the unit's
+`PATH` — not the path to npm — decides which node runs. Pick the wrong one and
+the service dies on syntax that node cannot parse (`SyntaxError: Unexpected
+token '?'` for `??` on Node 12) while everything the maintainer types by hand
+works. The installer resolves node and npm **as the service user**, refuses
+anything below Node 20, and writes the node directory into the unit's `PATH`.
+
+A sudoers rule naming a binary that lives elsewhere never matches, which shows
+up as a deploy hanging on a password prompt nobody is there to answer.
+
+The site unit also gives up after five failures in five minutes rather than
+restarting forever. A fault that will not heal otherwise burns a core and
+buries the first error under thousands of identical ones.
+
+If you install a different Node afterwards, run the installer again — the unit
+holds the path it found, not a lookup.
 
 Re-run it after editing a template or moving the checkout.
 

@@ -14,12 +14,21 @@ After=network-online.target code0-hdl-piston.service
 # sandbox is down. A page that renders with a Run button reporting an error
 # beats no page at all.
 Wants=network-online.target code0-hdl-piston.service
+# Give up rather than flap. Restart=on-failure against a fault that will not
+# heal — a node too old to parse the bundle, say — otherwise restarts forever,
+# burning a core and burying the first error under thousands of identical ones.
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
 User=@USER@
 WorkingDirectory=@ROOT@
 EnvironmentFile=/etc/code0-hdl.env
+# npm's shebang is `env node`. Without this, systemd's default PATH decides
+# which node runs, and that is whatever the distro put in /usr/bin — not the one
+# the site was built with.
+Environment=PATH=@NODE_BIN@:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart=@NPM@ start
 Restart=on-failure
 RestartSec=5
