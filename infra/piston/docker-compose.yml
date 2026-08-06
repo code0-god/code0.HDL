@@ -5,7 +5,10 @@ services:
     restart: unless-stopped
     privileged: true
     ports:
-      - "2000:2000"
+      - target: 2000
+        published: "2000"
+        host_ip: 127.0.0.1
+        protocol: tcp
     volumes:
       - ./data:/piston
     environment:
