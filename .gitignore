@@ -20,3 +20,10 @@ dist
 # it, and STYLE-ko.md 8 says the chapters restate rules rather than copy them.
 docs/**/*.tex
 docs/**/*.pdf
+
+# Incremental compiler cache. tsc rewrites it on every typecheck and its
+# contents are absolute paths from whoever ran it last.
+tsconfig.tsbuildinfo
+
+# Scratch state written by local tooling, not part of the site.
+.omo/
