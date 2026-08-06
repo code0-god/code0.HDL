@@ -84,7 +84,7 @@ progress_run() {
     rm -f "$sentinel"
 
     progress_start "$label"
-    ( "$@" >"$log" 2>&1; echo $? >"$sentinel" ) &
+    ( set +e; "$@" >"$log" 2>&1; echo $? >"$sentinel" ) &
 
     while [ ! -f "$sentinel" ]; do
         progress_tick

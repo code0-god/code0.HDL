@@ -73,7 +73,7 @@ log "deploying $(git rev-parse --short HEAD) to $NEXT_PUBLIC_SITE_URL"
 
 # --------------------------------------------------------------- verify, build
 
-progress_run "installing dependencies" "$LOG_DIR/npm-ci.log" npm ci
+progress_run "installing dependencies" "$LOG_DIR/npm-ci.log" npm ci --include=dev
 progress_run "typecheck" "$LOG_DIR/typecheck.log" npm run typecheck
 
 # Against the *running* production instance, deliberately. These tests execute
