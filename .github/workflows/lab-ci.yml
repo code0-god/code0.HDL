@@ -21,18 +21,15 @@ jobs:
           node-version: 22
           cache: npm
 
+      # sbt resolves the Chisel classpath that gets baked into the package (the
+      # sandbox has no network, so nothing can be fetched at run time), and
+      # stage-chisel-jars.sh downloads its own pinned sbt to do it. Only the JDK
+      # underneath is CI's to provide — installing sbt here too would mean a
+      # second version to keep in step with the one the script actually runs.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      # sbt resolves the Chisel classpath that gets baked into the package; the
-      # sandbox has no network, so nothing can be fetched at run time.
-      - name: Install sbt
-        run: |
-          curl -fsSL https://github.com/sbt/sbt/releases/download/v1.10.7/sbt-1.10.7.tgz \
-            | tar xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/sbt/bin" >> "$GITHUB_PATH"
 
       - name: Cache Piston runtimes and staged jars
         uses: actions/cache@v4

@@ -9,11 +9,22 @@
 # The Scala compiler is included deliberately: user code is .scala and has to
 # be compiled inside the sandbox, where sbt does not exist.
 #
+# sbt is downloaded into .cache rather than taken from PATH. The build below is
+# sbt 1 source — `.value.files` on a classpath became a FileConverter call in
+# sbt 2 — and a machine that installed sbt from today's instructions gets sbt 2,
+# which compiled this file into an error. A pinned launcher and a pinned
+# build.properties mean the version that resolves these jars is the version this
+# script was written against, whatever the host happens to have.
+#
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT="$HERE/.cache/chisel-jars"
 WORK="$HERE/.cache/chisel-stage"
+
+# 1, not 2. See the note above.
+SBT_VERSION=${SBT_VERSION:-1.12.14}
+SBT_DIR="$HERE/.cache/sbt/$SBT_VERSION"
 
 # Chisel 6, not 7, on purpose. chiseltest is the only pure-JVM simulator for
 # Chisel and it stopped at 6 — under 7 it dies on a removed internal class.
@@ -24,10 +35,45 @@ CHISELTEST_VERSION=${CHISELTEST_VERSION:-6.0.0}
 # chisel-plugin is published per exact Scala version; 6.7.0 stops at 2.13.16.
 SCALA_VERSION=${SCALA_VERSION:-2.13.16}
 
-command -v sbt >/dev/null || { echo "sbt not found on PATH" >&2; exit 1; }
+# The launcher is a shell script and a jar; everything else it needs it fetches
+# on first run. SBT=/path/to/sbt skips this for anyone who would rather not.
+ensure_sbt() {
+    if [ -n "${SBT:-}" ]; then
+        echo "using SBT=$SBT"
+        return
+    fi
+
+    SBT="$SBT_DIR/sbt/bin/sbt"
+    if [ -x "$SBT" ]; then
+        echo "sbt $SBT_VERSION already in $SBT_DIR"
+        return
+    fi
+
+    command -v java >/dev/null || { echo "java not found on PATH — sbt needs a JDK 17+" >&2; exit 1; }
+
+    local url="https://github.com/sbt/sbt/releases/download/v$SBT_VERSION/sbt-$SBT_VERSION.tgz"
+    echo "downloading sbt ${SBT_VERSION}…"
+    rm -rf "$SBT_DIR"
+    mkdir -p "$SBT_DIR"
+    # Straight into tar: nothing else needs the file, and it unpacks to ~165 MB
+    # under .cache, which infra/piston/.gitignore already covers.
+    curl -fsSL --max-time 600 "$url" | tar -xz -C "$SBT_DIR" || {
+        echo "could not download sbt $SBT_VERSION from $url" >&2
+        rm -rf "$SBT_DIR"
+        exit 1
+    }
+    [ -x "$SBT" ] || { echo "sbt tarball did not contain bin/sbt" >&2; exit 1; }
+}
+
+ensure_sbt
 
 rm -rf "$WORK"
 mkdir -p "$WORK/project" "$OUT"
+
+# The launcher reads this before it reads anything else. Without it the launcher
+# picks its own default, which is how an sbt 2 install ended up compiling an
+# sbt 1 build file.
+echo "sbt.version=$SBT_VERSION" > "$WORK/project/build.properties"
 
 cat > "$WORK/build.sbt" <<EOF
 ThisBuild / scalaVersion := "$SCALA_VERSION"
@@ -50,8 +96,8 @@ printClasspath := {
 }
 EOF
 
-echo "resolving chisel $CHISEL_VERSION + chiseltest $CHISELTEST_VERSION / scala $SCALA_VERSION via sbt…"
-( cd "$WORK" && sbt -batch printClasspath ) > "$WORK/cp.log" 2>&1 || {
+echo "resolving chisel $CHISEL_VERSION + chiseltest $CHISELTEST_VERSION / scala $SCALA_VERSION via sbt ${SBT_VERSION}…"
+( cd "$WORK" && "$SBT" -batch printClasspath ) > "$WORK/cp.log" 2>&1 || {
     tail -30 "$WORK/cp.log" >&2
     echo "sbt failed — see $WORK/cp.log" >&2
     exit 1

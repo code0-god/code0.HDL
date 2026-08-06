@@ -20,9 +20,26 @@ That brings up the execution backend, installs and builds the site, and leaves
 both answering on <http://localhost:3000>. It is idempotent, so re-running after
 a partial failure picks up where it left off.
 
-Needs **docker** (privileged containers), **node**, **npm**, **curl** and
-**sbt**. The first run downloads several GB of language packages and takes a
-while; after that the assembled packages are cached under `infra/piston/data`.
+You need to install, and it checks for all of them before it starts anything:
+
+| | |
+|---|---|
+| **docker** | with the **Compose v2 plugin** — `docker compose version` has to work. The old `docker-compose` v1 script does not, and neither does docker without the plugin. |
+| **node**, **npm** | |
+| **curl**, **python3** | |
+| a **JDK 17 or newer** | first run only, and only if the Chisel jars are not staged yet |
+
+It installs the rest itself. **sbt** in particular is downloaded into
+`infra/piston/.cache/sbt` at a pinned version rather than taken from your PATH:
+the staging build is sbt 1 source, sbt 2 is what a current install gets you, and
+the two disagree about the classpath API. Whatever sbt you have is left alone.
+
+A missing tool is reported before the first container starts, with the command
+that installs it on your system, and every miss is listed at once. If something
+fails later, the message names the step and which of the two services is up.
+
+The first run downloads several GB of language packages and takes a while; after
+that the assembled packages are cached under `infra/piston/data`.
 
 Verified on Linux and on macOS (Apple silicon, where the x86_64 toolchain
 binaries run under Docker's emulation).
@@ -116,8 +133,11 @@ differently on purpose. The example sources are the part the two share.
 ## Tests
 
 ```sh
-node --test tests/lab-*.test.mjs   # needs the app and Piston up
+node --test --test-concurrency=1 tests/lab-*.test.mjs   # needs the app and Piston up
 ```
+
+Serially, because two of the suites shell out to `next build` and race over
+`.next` when run at the same time.
 
 ## License
 

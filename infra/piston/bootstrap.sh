@@ -7,13 +7,29 @@
 # Idempotent: anything already installed is skipped, so it is safe to re-run
 # after a partial failure.
 #
-# Requires: docker, curl, and sbt (only for the Chisel jar staging step).
+# Requires docker with the Compose v2 plugin, curl and python3; a JDK as well
+# the first time, for the Chisel jar staging. sbt itself is downloaded into
+# .cache — see stage-chisel-jars.sh. Everything is checked before the first
+# container starts, so a missing tool costs nothing but the message.
 #
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 PISTON_URL=${PISTON_URL:-http://localhost:2000}
 CONTAINER=${PISTON_CONTAINER:-piston_api}
+
+# Whether the jars are already there decides whether a JDK is needed at all.
+JARS="$HERE/.cache/chisel-jars"
+staging_needed() { [ ! -d "$JARS" ] || [ -z "$(ls -A "$JARS" 2>/dev/null)" ]; }
+
+. "$HERE/preflight.sh"
+require docker docker-compose docker-daemon curl python3
+# An `a && b` here would take the whole script down under set -e the moment the
+# jars turn out to be staged already.
+if staging_needed && [ -z "${SBT:-}" ]; then
+    require java
+fi
+preflight_report
 
 # Stock Piston packages. C++ arrives as part of gcc; java only exists to be
 # copied into the Chisel package.
@@ -65,8 +81,8 @@ for entry in "${STOCK_PACKAGES[@]}"; do
 done
 
 log "staging Chisel jars"
-if [ -d "$HERE/.cache/chisel-jars" ] && [ -n "$(ls -A "$HERE/.cache/chisel-jars" 2>/dev/null)" ]; then
-    echo "  already staged: $(ls "$HERE/.cache/chisel-jars" | wc -l | tr -d ' ') jars"
+if ! staging_needed; then
+    echo "  already staged: $(ls "$JARS" | wc -l | tr -d ' ') jars"
 else
     "$HERE/stage-chisel-jars.sh"
 fi
@@ -91,5 +107,5 @@ curl -fsS --max-time 20 "$PISTON_URL/api/v2/runtimes" \
 cat <<'EOF'
 
 Next: verify the whole set actually executes.
-  node --test tests/lab-*.test.mjs
+  node --test --test-concurrency=1 tests/lab-*.test.mjs
 EOF
