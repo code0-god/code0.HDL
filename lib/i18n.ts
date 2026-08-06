@@ -156,7 +156,8 @@ export const UI: Record<Locale, UiStrings> = {
     homeStart: "Start with BSV",
     homeBrowse: "Browse the documentation",
     homeLanguagesHeading: "Documentation by language",
-    homeLanguagesLead: "The same counter above, written three ways. Each language has its own chapters.",
+    homeLanguagesLead:
+      "Each language has its own chapters. The differences visible in the counter above run through the rest of the syntax.",
     homeChaptersLink: "All chapters",
     homeNature: "An independent, open-source educational project.",
     homeAboutLink: "About the project",
@@ -216,7 +217,8 @@ export const UI: Record<Locale, UiStrings> = {
     homeStart: "BSV로 시작",
     homeBrowse: "문서 둘러보기",
     homeLanguagesHeading: "언어별 문서",
-    homeLanguagesLead: "위의 카운터를 세 언어로 쓴 것이다. 언어마다 별도의 장을 제공한다.",
+    homeLanguagesLead:
+      "세 언어를 각각 별도의 장으로 다룬다. 위 카운터에서 드러난 표현의 차이가 문법 전반에서 이어진다.",
     homeChaptersLink: "전체 장",
     homeNature: "독립적인 오픈소스 교육 프로젝트다.",
     homeAboutLink: "프로젝트 소개",

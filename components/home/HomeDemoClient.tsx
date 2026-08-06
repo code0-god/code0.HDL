@@ -182,7 +182,9 @@ export default function HomeDemoClient({
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2">
+      {/* The result pane is the wider half: a waveform needs the room and a
+          twenty-line file does not. */}
+      <div className="grid lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)]">
         {/* Code. Static and highlighted until the reader clicks into it, at
             which point CodeMirror loads over the top with the same text. */}
         <div className="border-b border-[#2b3138] lg:border-b-0 lg:border-r">
@@ -194,7 +196,7 @@ export default function HomeDemoClient({
           </div>
 
           {editing ? (
-            <div className="h-64 lg:h-[19rem] overflow-auto">
+            <div className="h-64 lg:h-[23rem] overflow-auto">
               <CodeEditor
                 value={code}
                 dark
@@ -207,7 +209,7 @@ export default function HomeDemoClient({
             <button
               onClick={() => setEditing(true)}
               aria-label={t.demoEditHint}
-              className="block h-64 lg:h-[19rem] w-full cursor-text overflow-auto px-3 py-2.5 text-left [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5]"
+              className="block h-64 lg:h-[23rem] w-full cursor-text overflow-auto px-3 py-2.5 text-left [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5]"
               style={{ fontFamily: MONO, fontSize: "12.5px", lineHeight: 1.55 }}
               {...(tab.html
                 ? { dangerouslySetInnerHTML: { __html: tab.html } }
@@ -234,7 +236,7 @@ export default function HomeDemoClient({
             ))}
           </div>
 
-          <div className="h-64 lg:h-[19rem] overflow-auto">
+          <div className="h-64 lg:h-[23rem] overflow-auto">
             {view === "waveform" ? (
               result.vcd ? (
                 <WaveformView vcd={result.vcd} />

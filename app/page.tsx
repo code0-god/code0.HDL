@@ -27,7 +27,7 @@ export default async function Home() {
           window have to sit side by side, and the measure below stays where a
           list of links reads best. */}
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:pt-20">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-10">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
               {t.homeTitle}

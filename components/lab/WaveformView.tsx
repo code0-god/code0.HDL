@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseVcd, type VcdSignal } from "@/lib/lab/vcd";
 
 interface Props {
@@ -9,10 +9,20 @@ interface Props {
 }
 
 const ROW_H = 34;
-const LABEL_W = 200;
 const PAD = 20;
 /** Room on the right so the last time label is not clipped by the edge. */
 const TAIL = 40;
+
+/**
+ * The label column used to be 200px whatever was in it, so `main.top.count[1:0]`
+ * was trimmed from the left while a trace of `clk` alone left half the column
+ * empty. It is measured from the widest label now, between these bounds — a
+ * deeply nested scope still has to stop somewhere before it eats the traces.
+ */
+const LABEL_MIN = 116;
+const LABEL_MAX = 320;
+/** ui-monospace at 11px. Measured, not guessed: 0.6em is the advance width. */
+const CHAR_W = 6.62;
 
 /**
  * Signals the toolchain adds, not the design.
@@ -74,9 +84,9 @@ function gridStep(signals: VcdSignal[], startTime: number, endTime: number) {
  * signal, so it is kept whole and the scope is trimmed from the left — a
  * deeply nested path otherwise runs straight over the traces.
  */
-function labelParts(scope: string, name: string) {
+function labelParts(scope: string, name: string, labelW: number) {
   const clean = name.replace(/^\\/, "");
-  const room = Math.floor((LABEL_W - PAD * 2) / 6.8);
+  const room = Math.floor((labelW - PAD * 2) / CHAR_W);
 
   if (!scope) return { prefix: "", name: clean };
   const full = `${scope}.${clean}`;
@@ -101,6 +111,7 @@ function SignalRow({
   scale,
   y,
   hex,
+  labelW,
 }: {
   signal: VcdSignal;
   startTime: number;
@@ -108,11 +119,12 @@ function SignalRow({
   scale: number;
   y: number;
   hex: boolean;
+  labelW: number;
 }) {
   const top = y + 6;
   const bottom = y + ROW_H - 6;
   const mid = (top + bottom) / 2;
-  const x = (t: number) => LABEL_W + PAD + (t - startTime) * scale;
+  const x = (t: number) => labelW + PAD + (t - startTime) * scale;
 
   if (signal.width === 1) {
     const points: string[] = [];
@@ -201,6 +213,27 @@ export default function WaveformView({ vcd }: Props) {
   const [hex, setHex] = useState(true);
   const [showInternal, setShowInternal] = useState(false);
 
+  /**
+   * The drawing used to assume 600px of trace whatever it was given, so in a
+   * narrow pane the tail ran off the right edge and the reader had to scroll to
+   * learn the run even finished. It fits the pane it is in now, and zoom moves
+   * out from there rather than from a number that was never about this screen.
+   *
+   * Null until measured so the first client render matches the server's.
+   */
+  const shellRef = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = shellRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setAvailable(entry.contentRect.width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const data = useMemo(() => {
     try {
       return parseVcd(atob(vcd));
@@ -222,9 +255,25 @@ export default function WaveformView({ vcd }: Props) {
   const internalCount = data.signals.filter(isInternal).length;
   const signals = showInternal ? data.signals : data.signals.filter((s) => !isInternal(s));
 
-  const baseScale = 600 / span;
+  // Sized to the widest label actually on screen rather than to a constant.
+  const labelChars = signals.reduce((widest, signal) => {
+    const scope = signal.scope ? signal.scope.length + 1 : 0;
+    const bits = signal.width > 1 ? `[${signal.width - 1}:0]`.length : 0;
+    return Math.max(widest, scope + signal.name.replace(/^\\/, "").length + bits);
+  }, 0);
+  const labelW = Math.min(
+    LABEL_MAX,
+    Math.max(LABEL_MIN, Math.ceil(labelChars * CHAR_W) + PAD * 2)
+  );
+
+  // At zoom 1 the whole trace fits the pane; zooming in scrolls, as before.
+  // One pixel of slack: at an exact fit a rounding error puts a horizontal
+  // scrollbar under the svg, which shortens the pane, which changes the
+  // measurement — the bar would flicker in and out on every frame.
+  const traceRoom = Math.max(240, (available ?? 640) - labelW - PAD * 2 - TAIL - 1);
+  const baseScale = traceRoom / span;
   const scale = baseScale * zoom;
-  const width = LABEL_W + PAD * 2 + span * scale + TAIL;
+  const width = labelW + PAD * 2 + span * scale + TAIL;
   const height = signals.length * ROW_H + 26;
 
   const { step: tickStep, origin } = gridStep(signals, startTime, endTime);
@@ -279,7 +328,7 @@ export default function WaveformView({ vcd }: Props) {
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-auto">
+      <div ref={shellRef} className="flex-1 min-h-0 overflow-auto">
         {signals.length === 0 ? (
           <div className="h-full flex items-center justify-center text-xs text-[#7d8792]">
             표시할 신호가 없습니다 — internal 을 켜보세요
@@ -288,7 +337,7 @@ export default function WaveformView({ vcd }: Props) {
           <svg width={width} height={height} className="block">
             <defs>
               <clipPath id="labelClip">
-                <rect x={0} y={0} width={LABEL_W - 4} height={height} />
+                <rect x={0} y={0} width={labelW - 4} height={height} />
               </clipPath>
             </defs>
             {/* Row bands first, then the grid, then the traces — otherwise the
@@ -324,9 +373,9 @@ export default function WaveformView({ vcd }: Props) {
                 the start of the time axis are one line rather than two a few
                 pixels apart. */}
             <line
-              x1={LABEL_W + PAD}
+              x1={labelW + PAD}
               y1={0}
-              x2={LABEL_W + PAD}
+              x2={labelW + PAD}
               y2={height}
               stroke="#2b3138"
               strokeWidth="1"
@@ -337,18 +386,24 @@ export default function WaveformView({ vcd }: Props) {
                 {/* t=0 sits next to the label divider; drawing both puts two
                     vertical rules a few pixels apart. */}
                 {t !== 0 && <line
-                  x1={LABEL_W + PAD + (t - startTime) * scale}
+                  x1={labelW + PAD + (t - startTime) * scale}
                   y1={18}
-                  x2={LABEL_W + PAD + (t - startTime) * scale}
+                  x2={labelW + PAD + (t - startTime) * scale}
                   y2={height}
-                  stroke="#232a31"
+                  /* The grid is locked to the clock period, so these lines are
+                     where the edges are. In slate they were invisible against
+                     the row bands and the picture read as ungridded; gold is
+                     the one hue in this palette the teal traces never use. */
+                  stroke="#f2b866"
+                  strokeOpacity="0.32"
                   strokeWidth="1"
+                  shapeRendering="crispEdges"
                 />}
                 <text
-                  x={LABEL_W + PAD + (t - startTime) * scale + 3}
+                  x={labelW + PAD + (t - startTime) * scale + 3}
                   y={12}
                   fontSize="9"
-                  fill="#5a636e"
+                  fill="#8b95a1"
                   fontFamily="ui-monospace, monospace"
                 >
                   {t}
@@ -371,9 +426,9 @@ export default function WaveformView({ vcd }: Props) {
                     fontFamily="ui-monospace, monospace"
                     clipPath="url(#labelClip)"
                   >
-                    <tspan fill="#4d5661">{labelParts(s.scope, s.name).prefix}</tspan>
-                    {labelParts(s.scope, s.name).name}
-                    {s.width > 1 && <tspan fill="#5a636e">[{s.width - 1}:0]</tspan>}
+                    <tspan fill="#8b95a1">{labelParts(s.scope, s.name, labelW).prefix}</tspan>
+                    {labelParts(s.scope, s.name, labelW).name}
+                    {s.width > 1 && <tspan fill="#8b95a1">[{s.width - 1}:0]</tspan>}
                   </text>
                   <SignalRow
                     signal={s}
@@ -382,6 +437,7 @@ export default function WaveformView({ vcd }: Props) {
                     scale={scale}
                     y={y}
                     hex={hex}
+                    labelW={labelW}
                   />
                 </g>
               );
