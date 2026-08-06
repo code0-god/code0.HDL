@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+#
+# Install the systemd units and the one sudo rule the deploy needs.
+#
+#   sudo ./infra/deploy/install-units.sh
+#
+# Re-runnable: it overwrites what it wrote last time. Run it again after editing
+# a .service.in, or after moving the checkout.
+#
+# Everything that varies between machines is filled in here rather than left as
+# a value to remember: the user, the checkout path, and the absolute paths to
+# docker, npm, ngrok, systemctl and journalctl. systemd does not read a login
+# shell's PATH, and a sudoers rule naming a binary that lives somewhere else is
+# a rule that never matches — a deploy that then sits waiting for a password
+# nobody is there to type.
+#
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+UNIT_DIR=/etc/systemd/system
+SUDOERS=/etc/sudoers.d/code0-hdl
+
+die() { printf '\n!! %s\n' "$*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "run this with sudo — it writes to $UNIT_DIR"
+
+# SUDO_USER is who called sudo. Running the service as root would be a choice,
+# not an accident, so make them say it.
+SERVICE_USER=${SERVICE_USER:-${SUDO_USER:-}}
+[ -n "$SERVICE_USER" ] || die "cannot tell which user to run as — set SERVICE_USER=someone"
+id "$SERVICE_USER" >/dev/null 2>&1 || die "no such user: $SERVICE_USER"
+
+need() {
+    local path
+    path=$(command -v "$1" 2>/dev/null || true)
+    [ -n "$path" ] || die "$1 is not on PATH — install it, or pass ${2}=/path/to/$1"
+    echo "$path"
+}
+
+DOCKER=${DOCKER:-$(need docker DOCKER)}
+NPM=${NPM:-$(need npm NPM)}
+SYSTEMCTL=${SYSTEMCTL:-$(need systemctl SYSTEMCTL)}
+JOURNALCTL=${JOURNALCTL:-$(need journalctl JOURNALCTL)}
+# The tunnel is optional: the site and the backend are useful without it.
+NGROK=${NGROK:-$(command -v ngrok 2>/dev/null || true)}
+
+printf 'user        %s\n' "$SERVICE_USER"
+printf 'checkout    %s\n' "$ROOT"
+printf 'docker      %s\n' "$DOCKER"
+printf 'npm         %s\n' "$NPM"
+printf 'ngrok       %s\n' "${NGROK:-(not installed — skipping the tunnel unit)}"
+
+id -nG "$SERVICE_USER" | tr ' ' '\n' | grep -qx docker \
+    || printf '\n!! %s is not in the docker group; Piston needs it:\n   sudo usermod -aG docker %s\n' \
+       "$SERVICE_USER" "$SERVICE_USER" >&2
+
+render() {
+    local name=$1
+    sed -e "s|@USER@|$SERVICE_USER|g" \
+        -e "s|@ROOT@|$ROOT|g" \
+        -e "s|@DOCKER@|$DOCKER|g" \
+        -e "s|@NPM@|$NPM|g" \
+        -e "s|@NGROK@|${NGROK:-/usr/local/bin/ngrok}|g" \
+        "$ROOT/infra/deploy/$name.in" > "$UNIT_DIR/$name"
+    chmod 0644 "$UNIT_DIR/$name"
+    echo "  wrote $UNIT_DIR/$name"
+}
+
+echo
+render code0-hdl-piston.service
+render code0-hdl.service
+[ -n "$NGROK" ] && render code0-hdl-tunnel.service
+
+# deploy.sh restarts the service and reads its journal. That is the whole list;
+# anything wider would make the deploy a way to become root.
+cat > "$SUDOERS" <<EOF
+# Written by infra/deploy/install-units.sh. Do not edit by hand.
+$SERVICE_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart code0-hdl, $JOURNALCTL -u code0-hdl *
+EOF
+chmod 0440 "$SUDOERS"
+visudo -cf "$SUDOERS" >/dev/null || { rm -f "$SUDOERS"; die "the generated sudoers rule did not validate"; }
+echo "  wrote $SUDOERS"
+
+"$SYSTEMCTL" daemon-reload
+echo "  reloaded systemd"
+
+cat <<EOF
+
+Next:
+
+  1. Write /etc/code0-hdl.env — see infra/deploy/README.md. Without
+     NEXT_PUBLIC_SITE_URL and TRUSTED_PROXY_HOPS the deploy refuses to run.
+
+  2. sudo systemctl enable --now code0-hdl-piston
+     sudo systemctl enable --now code0-hdl
+     curl -fsS http://127.0.0.1:3000 >/dev/null && echo up
+EOF

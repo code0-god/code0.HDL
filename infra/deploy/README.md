@@ -18,6 +18,21 @@ Piston is never tunnelled. It is the part that runs submitted code, and the site
 in front of it is what applies the origin check, the per-caller rate limit and
 the concurrency ceiling. A tunnel straight to port 2000 skips all three.
 
+## Which account runs it
+
+Everything below runs as **your own login account**, from a checkout in your
+home directory. That is the right shape for a private repository with one
+maintainer: a separate service account adds a layer of `sudo -u` to every
+command and buys isolation from a threat you control.
+
+What you give up is worth naming. The runner executes what the workflow says,
+the workflow comes from the repository, and it runs as you — so it can read
+`~/.ssh`, your tokens, and everything else in your home. The bound on that is
+"if my GitHub account is compromised, so is my Linux account".
+
+Split it into a service account when either of those stops being true: someone
+else gains push access, or the repository stops being private.
+
 ## Before anything is public
 
 Three settings decide whether the public instance is safe, and two of them fail
@@ -32,8 +47,8 @@ The number of proxies **you** run in front of the app. With ngrok alone that is
 leftmost entry is whatever the caller typed. The rate limit charges the entry
 `TRUSTED_PROXY_HOPS` from the right, which is the first one a proxy of yours
 wrote. Set it too high and callers share a budget; set it to `0` and they all
-share one; leave the app reading the leftmost entry — which is what it used to
-do — and anyone can mint a fresh budget per request by rotating a header.
+share one; read the leftmost entry — which is what this used to do — and anyone
+mints a fresh budget per request by rotating a header.
 
 Check it once the tunnel is up, from a phone off wifi:
 
@@ -52,9 +67,9 @@ one and try again.
 
 ### `NEXT_PUBLIC_SITE_URL`
 
-The public origin, and it is baked into the bundle at **build** time — canonical
-links, `hreflang` alternates, `sitemap.xml`, `robots.txt`. Changing it means a
-rebuild, not a restart.
+The public origin, baked into the bundle at **build** time — canonical links,
+`hreflang` alternates, `sitemap.xml`, `robots.txt`. Changing it means a deploy,
+not a restart.
 
 On ngrok's free tier the address changes every time the tunnel restarts, so
 every tunnel restart needs a deploy. Get a reserved domain before leaving this
@@ -62,34 +77,35 @@ running unattended.
 
 ### `LAB_ALLOWED_ORIGINS`
 
-Only needed for callers on **other** origins. Same-origin requests are always
-allowed, and through the tunnel the browser's `Origin` and the `Host` the app
-receives are both the tunnel's — so leave this empty unless the blog is calling
-in, and do **not** start ngrok with `--host-header=rewrite`, which replaces the
-Host and breaks the same-origin match.
+Only for callers on **other** origins. Same-origin requests are always allowed,
+and through the tunnel the browser's `Origin` and the `Host` the app receives
+are both the tunnel's — so leave this empty unless the blog is calling in, and
+do **not** start ngrok with `--host-header=rewrite`, which replaces the Host and
+breaks the same-origin match.
 
 ## One-time host setup
 
-```sh
-sudo useradd --system --create-home --home-dir /srv/code0.HDL code0
-sudo usermod -aG docker code0            # Piston needs privileged containers
+### 1. Clone and bootstrap
 
-sudo -u code0 git clone git@github.com:code0-god/code0.HDL.git /srv/code0.HDL
-cd /srv/code0.HDL
-sudo -u code0 ./bootstrap.sh             # first run downloads several GB
+Your account needs to reach the private repository. If `ssh -T git@github.com`
+already answers with your username, nothing more is needed.
+
+```sh
+git clone git@github.com:code0-god/code0.HDL.git ~/code0.HDL
+cd ~/code0.HDL
+./bootstrap.sh                 # first run downloads several GB
 ```
 
 `bootstrap.sh` is the development entry point and starts the site with `nohup`.
 Production does not use that half — stop it and let systemd own the process:
 
 ```sh
-sudo -u code0 ./shutdown.sh              # leaves the Piston data in place
+./shutdown.sh                  # leaves the Piston data in place
 ```
 
-### The environment file
+### 2. The environment file
 
 ```sh
-sudo install -m 0640 -o root -g code0 /dev/null /etc/code0-hdl.env
 sudo tee /etc/code0-hdl.env >/dev/null <<'EOF'
 NODE_ENV=production
 PORT=3000
@@ -98,60 +114,53 @@ PISTON_URL=http://127.0.0.1:2000
 # The public origin. Baked in at build time — a change here needs a deploy.
 NEXT_PUBLIC_SITE_URL=https://YOUR-TUNNEL
 
-# How many proxies you run. ngrok alone is 1. See above before changing.
+# How many proxies you run. ngrok alone is 1. Read the section above first.
 TRUSTED_PROXY_HOPS=1
 
 # Other origins allowed to call the execution API. Same-origin is automatic.
 LAB_ALLOWED_ORIGINS=
 EOF
+sudo chown root:"$USER" /etc/code0-hdl.env
+sudo chmod 0640 /etc/code0-hdl.env
 ```
 
-Mode `0640` and group `code0`: the service reads it, nobody else does.
-
-### The units
+### 3. The units
 
 ```sh
-sudo cp infra/deploy/*.service /etc/systemd/system/
-sudo systemctl daemon-reload
+sudo ~/code0.HDL/infra/deploy/install-units.sh
+```
+
+It renders the three `.service.in` templates with your user, this checkout's
+path, and the absolute paths to `docker`, `npm` and `ngrok`, then writes a
+sudoers rule allowing exactly two commands — the restart and the journal read
+that `deploy.sh` needs — and validates it before leaving it in place.
+
+None of that is left as a value to remember. systemd does not read a login
+shell's `PATH`, so `npm` installed by nvm or NodeSource is not where a unit
+would guess; and a sudoers rule naming a binary that lives elsewhere is a rule
+that never matches, which shows up as a deploy hanging on a password prompt
+nobody is there to answer.
+
+Re-run it after editing a template or moving the checkout.
+
+```sh
 sudo systemctl enable --now code0-hdl-piston
 sudo systemctl enable --now code0-hdl
-curl -fsS http://127.0.0.1:3000 >/dev/null && echo "site up"
+curl -fsS http://127.0.0.1:3000 >/dev/null && echo up
 ```
 
-### The deploy user's one privilege
+### 4. The runner
 
-`deploy.sh` restarts the service and reads its journal. Give it exactly that and
-nothing else:
-
-```sh
-sudo tee /etc/sudoers.d/code0-hdl >/dev/null <<'EOF'
-code0 ALL=(root) NOPASSWD: /bin/systemctl restart code0-hdl, /bin/journalctl -u code0-hdl *
-EOF
-sudo visudo -c
-```
-
-Check the paths against `command -v systemctl journalctl` — a wrong path in a
-sudoers rule is a rule that never matches, and the deploy will ask for a
-password no one is there to type.
-
-### The runner
-
-The repository is private, which is what makes a self-hosted runner acceptable
-at all. Keep it that way: on a public repository a pull request from anyone runs
-their code on this machine, and this machine is production.
-
-Register a runner **for this repository only**, with the labels the workflow
-asks for, and do not reuse one that other repositories can schedule onto:
+See *What to set up on GitHub* below for the registration. Install it as a
+service under your own account, so it works in the same checkout the units run
+from:
 
 ```sh
-# Settings → Actions → Runners → New self-hosted runner
-./config.sh --url https://github.com/code0-god/code0.HDL \
-            --labels code0-hdl --name code0-hdl-prod
-sudo ./svc.sh install code0
+sudo ./svc.sh install "$USER"
 sudo ./svc.sh start
 ```
 
-### The tunnel
+### 5. The tunnel
 
 ```sh
 sudo tee /etc/ngrok.yml >/dev/null <<'EOF'
@@ -168,10 +177,47 @@ sudo chmod 0600 /etc/ngrok.yml            # it holds an account credential
 sudo systemctl enable --now code0-hdl-tunnel
 ```
 
+If ngrok was not installed when `install-units.sh` ran, install it and run the
+installer again — it skips the tunnel unit when it cannot find the binary.
+
+## What to set up on GitHub
+
+Only two things, and one of them is already true.
+
+1. **Keep the repository private.** This is what makes a self-hosted runner
+   acceptable at all: on a public repository, a pull request from anyone runs
+   their code on this machine, and this machine is production. Nothing else in
+   this document matters more.
+
+2. **Register a runner for this repository.** *Settings → Actions → Runners →
+   New self-hosted runner*, Linux x64. Follow the download and `config.sh`
+   commands it shows, adding the label the workflow asks for:
+
+   ```sh
+   ./config.sh --url https://github.com/code0-god/code0.HDL \
+               --labels code0-hdl --name code0-hdl-prod
+   ```
+
+   Register it **for the repository**, not the organisation, and do not reuse a
+   runner other repositories can schedule onto — their workflows would run on
+   the production host.
+
+Not needed:
+
+- **A deploy key.** The workflow fetches with the SSH key already on the
+  account that owns the checkout.
+- **Secrets.** Nothing in the workflow reads one. The public origin and the hop
+  count live in `/etc/code0-hdl.env` on the host, because the build needs them
+  before any secret would be available and because they are not secret.
+- **Workflow permissions.** The deploy never uses `GITHUB_TOKEN`.
+
+Worth checking once: *Settings → Actions → General* has Actions enabled for the
+repository, and *Workflow permissions* can stay at read-only.
+
 ## What a deploy does
 
-`.github/workflows/deploy.yml` on a push to `main` runs
-[`deploy.sh`](deploy.sh), which:
+`.github/workflows/deploy.yml` on a push to `main` runs [`deploy.sh`](deploy.sh),
+which:
 
 1. reads `/etc/code0-hdl.env` and refuses to continue if the public origin or
    the hop count is missing, or if the origin still points at localhost
@@ -186,13 +232,21 @@ sudo systemctl enable --now code0-hdl-tunnel
 7. on any failure past the swap: puts `.next.previous` back and restarts
 
 Everything that can fail happens while the old version is still serving. The
-only irreversible step is a directory rename, and it is reversible until the
+only irreversible step is a directory rename, and it stays reversible until the
 health check passes.
 
 A failed deploy leaves the previous version running and the workflow red. It
 does not leave a half-built site up: overwriting `.next` under a live `next
 start` makes it serve pages whose chunk hashes no longer exist, which is why the
 build goes to a staging directory rather than on top.
+
+The workflow deploys `$HOME/code0.HDL`. If the checkout is somewhere else, tell
+the runner where — its own `.env` file, next to `svc.sh`, is the simplest place:
+
+```sh
+echo "DEPLOY_ROOT=/path/to/code0.HDL" >> ~/actions-runner/.env
+sudo ./svc.sh stop && sudo ./svc.sh start
+```
 
 ## Checking a deploy by hand
 
@@ -203,10 +257,16 @@ curl -fsS http://127.0.0.1:3000 >/dev/null && echo ok
 curl -fsS http://127.0.0.1:2000/api/v2/runtimes | head -c 200
 ```
 
-Rolling back to the previous commit is a deploy like any other:
+The first deploy is worth running by hand rather than by push. It fails safely:
 
 ```sh
-cd /srv/code0.HDL && sudo -u code0 git reset --hard <sha> && sudo -u code0 ./infra/deploy/deploy.sh
+~/code0.HDL/infra/deploy/deploy.sh
+```
+
+Rolling back to an earlier commit is a deploy like any other:
+
+```sh
+cd ~/code0.HDL && git reset --hard <sha> && ./infra/deploy/deploy.sh
 ```
 
 ## From a phone, off wifi, before calling it public

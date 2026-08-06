@@ -1,0 +1,27 @@
+# Rendered by infra/deploy/install-units.sh. Do not edit the copy in
+# /etc/systemd/system — edit this and run the installer again.
+#
+# The execution backend. Separate from the site because it outlives deploys: a
+# push replaces the site, and the sandbox holding several GB of language
+# packages under infra/piston/data keeps running throughout.
+#
+# Compose already carries restart: unless-stopped, so this unit is for the
+# reboot case — bringing the stack up before the site that depends on it.
+
+[Unit]
+Description=code0.HDL execution backend (Piston)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=@USER@
+WorkingDirectory=@ROOT@/infra/piston
+ExecStart=@DOCKER@ compose up -d
+ExecStop=@DOCKER@ compose down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

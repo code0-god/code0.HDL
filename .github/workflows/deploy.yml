@@ -29,18 +29,18 @@ jobs:
       # systemd unit names. Deploying means updating that one.
       - name: Update the production checkout
         run: |
-          cd "${DEPLOY_ROOT:-/srv/code0.HDL}"
+          cd "${DEPLOY_ROOT:-$HOME/code0.HDL}"
           git fetch --prune origin main
           git reset --hard "$GITHUB_SHA"
           git status --short
 
       - name: Deploy
-        run: "${DEPLOY_ROOT:-/srv/code0.HDL}/infra/deploy/deploy.sh"
+        run: "${DEPLOY_ROOT:-$HOME/code0.HDL}/infra/deploy/deploy.sh"
 
       - name: Report what is running
         if: always()
         run: |
-          cd "${DEPLOY_ROOT:-/srv/code0.HDL}"
+          cd "${DEPLOY_ROOT:-$HOME/code0.HDL}"
           echo "commit:  $(git rev-parse --short HEAD)"
           systemctl is-active code0-hdl || true
           systemctl is-active code0-hdl-piston || true

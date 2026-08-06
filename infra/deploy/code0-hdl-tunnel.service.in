@@ -1,15 +1,18 @@
+# Rendered by infra/deploy/install-units.sh. Do not edit the copy in
+# /etc/systemd/system — edit this and run the installer again.
+#
 # The public edge, while the beta is on ngrok.
 #
 # Only the site is tunnelled. Piston stays on 127.0.0.1 — it is the thing that
 # runs submitted code, and the site in front of it is what applies the origin
-# check, the rate limit and the concurrency ceiling. Exposing it directly would
-# skip all three.
+# check, the rate limit and the concurrency ceiling. Exposing it directly skips
+# all three.
 #
 # The tunnel's address must match NEXT_PUBLIC_SITE_URL in /etc/code0-hdl.env,
 # and that is baked in at build time: if the address changes, the site has to be
-# rebuilt, not just restarted. On the free tier the address changes every time
-# this unit restarts, which is why a reserved domain is worth having before this
-# is left running.
+# rebuilt, not just restarted. On the free tier it changes every time this unit
+# restarts, which is why a reserved domain is worth having before this is left
+# running unattended.
 
 [Unit]
 Description=code0.HDL public tunnel
@@ -18,15 +21,12 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=code0
-EnvironmentFile=/etc/code0-hdl-tunnel.env
-ExecStart=/usr/local/bin/ngrok start --all --config /etc/ngrok.yml
+User=@USER@
+ExecStart=@NGROK@ start --all --config /etc/ngrok.yml
 Restart=on-failure
 RestartSec=10
 NoNewPrivileges=yes
 PrivateTmp=yes
-ProtectSystem=strict
-ProtectHome=yes
 
 [Install]
 WantedBy=multi-user.target

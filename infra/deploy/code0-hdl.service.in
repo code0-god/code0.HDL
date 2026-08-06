@@ -1,6 +1,9 @@
+# Rendered by infra/deploy/install-units.sh. Do not edit the copy in
+# /etc/systemd/system — edit this and run the installer again.
+#
 # The docs site.
 #
-# EnvironmentFile carries what the running process needs; the same file is read
+# EnvironmentFile carries what the running process needs. The same file is read
 # by infra/deploy/deploy.sh before it builds, because NEXT_PUBLIC_* is baked
 # into the bundle rather than read at run time.
 
@@ -8,26 +11,28 @@
 Description=code0.HDL docs site
 After=network-online.target code0-hdl-piston.service
 # Wants, not Requires, for the backend: the site should still come up if the
-# sandbox is down. A page that renders with a Run button that reports an error
+# sandbox is down. A page that renders with a Run button reporting an error
 # beats no page at all.
 Wants=network-online.target code0-hdl-piston.service
 
 [Service]
 Type=simple
-User=code0
-WorkingDirectory=/srv/code0.HDL
+User=@USER@
+WorkingDirectory=@ROOT@
 EnvironmentFile=/etc/code0-hdl.env
-ExecStart=/usr/bin/npm start
+ExecStart=@NPM@ start
 Restart=on-failure
 RestartSec=5
 
-# The site serves files it built and talks to loopback. Nothing here needs to
-# write outside its own directory or reach the rest of the filesystem.
+# The site serves what it built and talks to loopback. It needs to write inside
+# its own directory and nowhere else.
+#
+# No ProtectHome here. The checkout usually lives under a home directory, and
+# hiding /home from the service hides the site from itself.
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
-ProtectHome=yes
-ReadWritePaths=/srv/code0.HDL
+ReadWritePaths=@ROOT@
 ProtectKernelTunables=yes
 ProtectControlGroups=yes
 RestrictSUIDSGID=yes
