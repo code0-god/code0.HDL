@@ -1,5 +1,9 @@
 node_modules
 .next
+# The staging and rollback copies a deploy makes beside it.
+.next.staging
+.next.previous
+.deploy-logs
 out
 dist
 *.log

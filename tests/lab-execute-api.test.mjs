@@ -34,6 +34,10 @@ before(async () => {
   server = spawn("npx", ["next", "start", "-p", String(PORT)], {
     cwd: ROOT,
     stdio: "ignore",
+    // One trusted hop, so x-forwarded-for means something here and the tests
+    // below can each speak as a different caller. Without it every request in
+    // the file shares one budget and they exhaust it on each other.
+    env: { ...process.env, TRUSTED_PROXY_HOPS: "1" },
   });
   await waitForServer();
 }, { timeout: 300_000 });
@@ -216,6 +220,34 @@ test("route structure: validates files with validateFiles", async () => {
   const content = readFileSync(routePath, "utf-8");
   assert(content.includes("validateFiles"), "validateFiles import missing");
   assert(content.includes("filesError"), "files validation missing");
+});
+
+// The limit is charged to an address a proxy wrote, not one the caller typed.
+// Before this, x-forwarded-for was read leftmost-first: 12 requests on one
+// forged address hit 429 and the next 6 on fresh forged addresses all passed,
+// which is the whole limit gone the moment anything is in front of this app.
+test("a forged x-forwarded-for prefix cannot mint a fresh budget", async () => {
+  const real = `10.77.${Date.now() % 200}.5`;
+  let sawLimit = false;
+
+  for (let i = 0; i < 20; i++) {
+    const res = await fetch(`${BASE}/api/lab/execute`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        origin: `http://127.0.0.1:${PORT}`,
+        // A different forged head every time, the same real tail throughout.
+        "x-forwarded-for": `203.0.113.${i}, ${real}`,
+      },
+      body: JSON.stringify({ language: "definitely-not-a-language", files: [] }),
+    });
+    if (res.status === 429) {
+      sawLimit = true;
+      break;
+    }
+  }
+
+  assert.ok(sawLimit, "rotating the forged prefix kept resetting the rate limit");
 });
 
 test("route structure: enforces origin allowlist", async () => {

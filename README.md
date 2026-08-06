@@ -44,6 +44,10 @@ that the assembled packages are cached under `infra/piston/data`.
 Verified on Linux and on macOS (Apple silicon, where the x86_64 toolchain
 binaries run under Docker's emulation).
 
+`bootstrap.sh` is the development entry point. Running this in production —
+systemd units, a push-to-deploy workflow, and the two settings that decide
+whether the public instance is safe — is [infra/deploy/README.md](infra/deploy/README.md).
+
 ## What the docs cover
 
 **BSV** follows selected sections of the [BSV Language Reference

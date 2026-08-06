@@ -76,7 +76,12 @@ if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
     echo "  site already running (pid $(cat "$PIDFILE"))"
 else
     log "starting the docs site"
-    ( cd "$HERE" && PORT="$PORT" nohup npm start >"$HERE/.bootstrap-site.log" 2>&1 & echo $! >"$PIDFILE" )
+    # One hop, because this instance is bound to loopback and the only thing
+    # sending x-forwarded-for at it is the test harness, which sends exactly one
+    # entry. A deployment behind a tunnel or a proxy sets its own value; see the
+    # note on clientIp in lib/lab/rateLimit.ts.
+    ( cd "$HERE" && PORT="$PORT" TRUSTED_PROXY_HOPS="${TRUSTED_PROXY_HOPS:-1}" \
+        nohup npm start >"$HERE/.bootstrap-site.log" 2>&1 & echo $! >"$PIDFILE" )
 fi
 
 counting=0

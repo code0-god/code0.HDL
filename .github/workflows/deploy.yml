@@ -1,0 +1,46 @@
+# Production deploy. Push to main, and the machine that serves the site builds
+# the commit and either replaces what it is running or keeps running what it
+# has — infra/deploy/deploy.sh is where that decision lives.
+#
+# This runs on a self-hosted runner, which means the repository must stay
+# private: a public repository lets a pull request from anyone run arbitrary
+# commands on this machine, and the machine is the production host.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  # For redeploying the current main without an empty commit.
+  workflow_dispatch:
+
+# A second push while a deploy is mid-swap would have two processes moving the
+# same directories. Queue them instead, and never cancel one in flight.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, code0-hdl]
+    timeout-minutes: 60
+
+    steps:
+      # The runner works in its own directory; the service runs from the one the
+      # systemd unit names. Deploying means updating that one.
+      - name: Update the production checkout
+        run: |
+          cd "${DEPLOY_ROOT:-/srv/code0.HDL}"
+          git fetch --prune origin main
+          git reset --hard "$GITHUB_SHA"
+          git status --short
+
+      - name: Deploy
+        run: "${DEPLOY_ROOT:-/srv/code0.HDL}/infra/deploy/deploy.sh"
+
+      - name: Report what is running
+        if: always()
+        run: |
+          cd "${DEPLOY_ROOT:-/srv/code0.HDL}"
+          echo "commit:  $(git rev-parse --short HEAD)"
+          systemctl is-active code0-hdl || true
+          systemctl is-active code0-hdl-piston || true

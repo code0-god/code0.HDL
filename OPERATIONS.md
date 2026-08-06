@@ -7,8 +7,20 @@ guess. Settle one, then edit both the deployment and the page named beside it.
 ## Required before advertising is enabled
 
 - [ ] **`NEXT_PUBLIC_SITE_URL`.** Unset, so canonical, alternate and sitemap URLs
-      fall back to `http://localhost:3000`. Set it to the real origin in the
-      deployment. (`lib/seo.ts`)
+      fall back to `http://localhost:3000`. Set it to the real origin in
+      `/etc/code0-hdl.env`. It is baked in at build time, so changing it needs a
+      deploy rather than a restart — and on ngrok's free tier the address changes
+      every time the tunnel restarts. `infra/deploy/deploy.sh` refuses to run
+      without it, and refuses a localhost value. (`lib/seo.ts`,
+      `infra/deploy/README.md`)
+
+- [ ] **`TRUSTED_PROXY_HOPS`.** The number of proxies in front of the app; ngrok
+      alone is `1`. The rate limit is charged to the `x-forwarded-for` entry that
+      many places from the right, because the leftmost entry is the caller's to
+      write. Unset means every caller shares one budget. Set it in
+      `/etc/code0-hdl.env` and check it from outside with the loop in
+      `infra/deploy/README.md` — all 400s and no 429 means it is wrong.
+      (`lib/lab/rateLimit.ts`)
 
 - [ ] **Reverse proxy and container logs.** Confirm what the proxy in front of
       the app and the Piston container actually record. The privacy page states
