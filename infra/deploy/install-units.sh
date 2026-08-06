@@ -35,7 +35,17 @@ id "$SERVICE_USER" >/dev/null 2>&1 || die "no such user: $SERVICE_USER"
 # package and an nvm install happily coexist, and picking the wrong one gives a
 # service that dies on syntax the old node cannot parse while everything the
 # maintainer types by hand works fine.
-as_user() { su - "$SERVICE_USER" -c "command -v $1" 2>/dev/null || true; }
+#
+# A login shell is not enough to see an nvm install: Ubuntu's .bashrc returns on
+# its first line for non-interactive shells, and nvm's setup lives below that.
+# So nvm gets sourced here explicitly when it is there.
+as_user() {
+    su - "$SERVICE_USER" -c '
+        export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" >/dev/null 2>&1
+        command -v '"$1"'
+    ' 2>/dev/null || true
+}
 
 find_tool() {
     local tool=$1 var=$2 path
@@ -69,6 +79,17 @@ printf 'docker      %s\n' "$DOCKER"
 printf 'npm         %s\n' "$NPM"
 printf 'node        %s (%s)\n' "$NODE" "$("$NODE" --version)"
 printf 'ngrok       %s\n' "${NGROK:-(not installed — skipping the tunnel unit)}"
+
+case "$NODE" in
+    */.nvm/*)
+        printf '\n!! %s is an nvm install. The unit holds this exact path, so the next\n' "$NODE" >&2
+        printf '   `nvm install` moves node out from under the running service and it stops\n' >&2
+        printf '   starting. For a machine that serves, a packaged node is steadier:\n' >&2
+        printf '     curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -\n' >&2
+        printf '     sudo apt-get install -y nodejs\n' >&2
+        printf '   then run this installer again.\n\n' >&2
+        ;;
+esac
 
 id -nG "$SERVICE_USER" | tr ' ' '\n' | grep -qx docker \
     || printf '\n!! %s is not in the docker group; Piston needs it:\n   sudo usermod -aG docker %s\n' \

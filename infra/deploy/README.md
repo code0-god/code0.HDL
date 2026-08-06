@@ -161,7 +161,15 @@ restarting forever. A fault that will not heal otherwise burns a core and
 buries the first error under thousands of identical ones.
 
 If you install a different Node afterwards, run the installer again — the unit
-holds the path it found, not a lookup.
+holds the path it found, not a lookup. That is also why a machine that serves
+wants a packaged node rather than one under a version manager: an `nvm install`
+moves node out from under the running service, and the unit keeps pointing at
+where it used to be. The installer says so when it finds one.
+
+```sh
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+```
 
 Re-run it after editing a template or moving the checkout.
 
