@@ -210,8 +210,9 @@ export default function HomeDemoClient({
             <button
               onClick={() => setEditing(true)}
               aria-label={t.demoEditHint}
-              className="code-gutter no-scrollbar block h-64 w-full cursor-text overflow-auto px-3 py-2.5 text-left [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5] lg:h-[23rem]"
-              style={{ fontFamily: MONO, fontSize: "12.5px", lineHeight: 1.55 }}
+              className="code-gutter no-scrollbar block h-64 w-full cursor-text overflow-auto py-3 text-left [&_pre]:whitespace-pre-wrap [&_pre]:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00ADB5] lg:h-[23rem]"
+              /* 13px at 1.5 and 12px of padding: CodeEditor's own theme. */
+              style={{ fontFamily: MONO, fontSize: "13px", lineHeight: 1.5 }}
               {...(tab.html
                 ? { dangerouslySetInnerHTML: { __html: tab.html } }
                 : { children: <pre style={{ color: SYNTAX.fg }}>{code}</pre> })}

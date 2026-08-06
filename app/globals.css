@@ -72,20 +72,46 @@
     display: none;
   }
 
-  /* Line numbers on Shiki's static output, so the gutter does not appear for
-     the first time when CodeMirror loads over it. Shiki wraps every line in
-     `.line`, which is the only hook this needs. */
+  /* Shiki's static output, dressed as the editor that loads over it.
+     Everything here matches components/editor/CodeEditor.tsx — the same 13px
+     at 1.5, the same gutter width and rule, the same wrapping — because the
+     swap happens under the reader's cursor and any difference reads as the
+     page changing its mind. Shiki wraps every line in `.line`, which is the
+     only hook this needs. */
+  .code-gutter {
+    --gutter: 46px;
+    /* The rule beside the numbers. Drawn on the container rather than on each
+       line: a per-line border breaks wherever a long line wraps. */
+    background-image: linear-gradient(
+      to right,
+      transparent 34px,
+      #2b3138 34px,
+      #2b3138 35px,
+      transparent 35px
+    );
+    background-repeat: no-repeat;
+  }
+
   .code-gutter code {
     counter-reset: code-line;
+  }
+
+  /* A wrapped line continues under the code, not under its own number. */
+  .code-gutter .line {
+    display: block;
+    padding-left: var(--gutter);
+    text-indent: calc(-1 * var(--gutter));
   }
 
   .code-gutter .line::before {
     counter-increment: code-line;
     content: counter(code-line);
     display: inline-block;
-    width: 2ch;
-    margin-right: 1.25ch;
+    width: 26px;
+    padding-right: 8px;
+    margin-right: 12px;
     text-align: right;
+    text-indent: 0;
     color: #5a636e;
     user-select: none;
   }
