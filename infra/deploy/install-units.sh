@@ -9,7 +9,7 @@
 #
 # Everything that varies between machines is filled in here rather than left as
 # a value to remember: the user, the checkout path, and the absolute paths to
-# docker, npm, ngrok, systemctl and journalctl. systemd does not read a login
+# docker, npm, cloudflared, systemctl and journalctl. systemd does not read a login
 # shell's PATH, and a sudoers rule naming a binary that lives somewhere else is
 # a rule that never matches — a deploy that then sits waiting for a password
 # nobody is there to type.
@@ -60,9 +60,7 @@ NPM=${NPM:-$(find_tool npm NPM)}
 NODE=${NODE:-$(find_tool node NODE)}
 SYSTEMCTL=${SYSTEMCTL:-$(command -v systemctl)}
 JOURNALCTL=${JOURNALCTL:-$(command -v journalctl)}
-# The tunnel is optional: the site and the backend are useful without it.
-NGROK=${NGROK:-$(as_user ngrok)}
-[ -n "$NGROK" ] || NGROK=$(command -v ngrok 2>/dev/null || true)
+CLOUDFLARED=${CLOUDFLARED:-$(find_tool cloudflared CLOUDFLARED)}
 
 # npm's shebang is `env node`, so the unit's PATH decides which node actually
 # runs — not the path to npm. This directory goes in front of it.
@@ -78,7 +76,7 @@ printf 'checkout    %s\n' "$ROOT"
 printf 'docker      %s\n' "$DOCKER"
 printf 'npm         %s\n' "$NPM"
 printf 'node        %s (%s)\n' "$NODE" "$("$NODE" --version)"
-printf 'ngrok       %s\n' "${NGROK:-(not installed — skipping the tunnel unit)}"
+printf 'cloudflared %s\n' "$CLOUDFLARED"
 
 case "$NODE" in
     */.nvm/*)
@@ -102,7 +100,7 @@ render() {
         -e "s|@DOCKER@|$DOCKER|g" \
         -e "s|@NPM@|$NPM|g" \
         -e "s|@NODE_BIN@|$NODE_BIN|g" \
-        -e "s|@NGROK@|${NGROK:-/usr/local/bin/ngrok}|g" \
+        -e "s|@CLOUDFLARED@|$CLOUDFLARED|g" \
         "$ROOT/infra/deploy/$name.in" > "$UNIT_DIR/$name"
     chmod 0644 "$UNIT_DIR/$name"
     echo "  wrote $UNIT_DIR/$name"
@@ -111,7 +109,7 @@ render() {
 echo
 render code0-hdl-piston.service
 render code0-hdl.service
-[ -n "$NGROK" ] && render code0-hdl-tunnel.service
+render code0-hdl-tunnel.service
 
 # deploy.sh restarts the service and reads its journal. That is the whole list;
 # anything wider would make the deploy a way to become root.

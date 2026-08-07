@@ -13,6 +13,23 @@ test("deploy installs development dependencies in a production environment", () 
   assert.match(deploy, /npm ci --include=dev/);
 });
 
+test("the tunnel unit runs cloudflared with a token file", () => {
+  const unit = readFileSync(
+    join(ROOT, "infra/deploy/code0-hdl-tunnel.service.in"),
+    "utf8"
+  );
+  assert.match(unit, /ExecStart=@CLOUDFLARED@ tunnel --no-autoupdate run/);
+  assert.match(unit, /--token-file \/etc\/code0-hdl-cloudflare\.token/);
+  assert.doesNotMatch(unit, /@NGROK@|\/etc\/ngrok\.yml/);
+});
+
+test("the unit installer renders cloudflared without embedding its token", () => {
+  const installer = readFileSync(join(ROOT, "infra/deploy/install-units.sh"), "utf8");
+  assert.match(installer, /CLOUDFLARED=.*find_tool cloudflared CLOUDFLARED/);
+  assert.match(installer, /s\|@CLOUDFLARED@\|\$CLOUDFLARED\|g/);
+  assert.doesNotMatch(installer, /TUNNEL_TOKEN/);
+});
+
 test("progress_run reports a failed command instead of waiting forever", () => {
   const log = join(tmpdir(), `code0-hdl-progress-${process.pid}.log`);
   const result = spawnSync(
