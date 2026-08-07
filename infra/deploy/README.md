@@ -7,7 +7,7 @@ tunnel, and the GitHub Actions runner that replaces the site on every push to
 ```
 public
   ↓ HTTPS
-ngrok                      code0-hdl-tunnel.service
+Cloudflare Tunnel          code0-hdl-tunnel.service
   ↓ 127.0.0.1:3000
 Next.js                    code0-hdl.service
   ↓ 127.0.0.1:2000
@@ -40,8 +40,9 @@ quietly if they are wrong. `deploy.sh` refuses to run without them.
 
 ### `TRUSTED_PROXY_HOPS`
 
-The number of proxies **you** run in front of the app. With ngrok alone that is
-`1`.
+The number of proxies **you** run in front of the app. With the Cloudflare
+Tunnel connector alone that starts at `1`, then the public check below confirms
+the value against the headers Cloudflare actually sends.
 
 `x-forwarded-for` is a list the caller starts and each proxy appends to, so its
 leftmost entry is whatever the caller typed. The rate limit charges the entry
@@ -67,28 +68,23 @@ one and try again.
 
 ### `NEXT_PUBLIC_SITE_URL`
 
-The public origin — the address ngrok answers on, which is **not** something
-this repository can know. Claim it before writing the environment file:
-<https://dashboard.ngrok.com/domains> gives one static domain on the free plan,
-of the form `something.ngrok-free.app`.
+The public origin — the Cloudflare hostname published to the tunnel, which is
+not something this repository can know. Add the domain to Cloudflare, create a
+named tunnel, and publish a hostname such as `hdl.example.com` to
+`http://127.0.0.1:3000` before writing the environment file.
 
 It is baked into the bundle at **build** time — canonical links, `hreflang`
 alternates, `sitemap.xml`, `robots.txt` — so changing it means a deploy, not a
-restart. That is the reason to claim a domain rather than take the random
-address: without one, ngrok hands out a new address every time the tunnel
-restarts, and every restart becomes a deploy with a stale sitemap in between.
-
-The same address goes in `/etc/ngrok.yml`. If the two disagree, the browser's
-`Origin` stops matching the `Host` the app sees and every execution request is
-rejected as cross-origin.
+restart. The value must match the published hostname exactly; otherwise the
+canonical URLs and sitemap advertise an address different from the one users
+visit.
 
 ### `LAB_ALLOWED_ORIGINS`
 
 Only for callers on **other** origins. Same-origin requests are always allowed,
 and through the tunnel the browser's `Origin` and the `Host` the app receives
-are both the tunnel's — so leave this empty unless the blog is calling in, and
-do **not** start ngrok with `--host-header=rewrite`, which replaces the Host and
-breaks the same-origin match.
+are both the published hostname — so leave this empty unless another site is
+calling in.
 
 ## One-time host setup
 
@@ -119,9 +115,9 @@ PORT=3000
 PISTON_URL=http://127.0.0.1:2000
 
 # The public origin. Baked in at build time — a change here needs a deploy.
-NEXT_PUBLIC_SITE_URL=https://YOUR-TUNNEL
+NEXT_PUBLIC_SITE_URL=https://hdl.example.com
 
-# How many proxies you run. ngrok alone is 1. Read the section above first.
+# Start with one Cloudflare Tunnel hop, then run the public check above.
 TRUSTED_PROXY_HOPS=1
 
 # Other origins allowed to call the execution API. Same-origin is automatic.
@@ -138,7 +134,7 @@ sudo ~/code0.HDL/infra/deploy/install-units.sh
 ```
 
 It renders the three `.service.in` templates with your user, this checkout's
-path, and the absolute paths to `docker`, `npm` and `ngrok`, then writes a
+path, and the absolute paths to `docker`, `npm` and `cloudflared`, then writes a
 sudoers rule allowing exactly two commands — the restart and the journal read
 that `deploy.sh` needs — and validates it before leaving it in place.
 
@@ -224,33 +220,27 @@ sudo ./svc.sh start
 
 ### 5. The tunnel
 
-Token from <https://dashboard.ngrok.com/get-started/your-authtoken>, domain from
-<https://dashboard.ngrok.com/domains>.
+Create a dashboard-managed tunnel under *Networking → Tunnels*, and publish the
+chosen hostname to `http://127.0.0.1:3000`. The connector token is a secret. Put
+only the token itself in a root-owned file; `--token-file` keeps it out of the
+unit and the process command line.
 
 ```sh
-sudo tee /etc/ngrok.yml >/dev/null <<'EOF'
-version: "2"
-authtoken: YOUR_TOKEN
-tunnels:
-  site:
-    proto: http
-    addr: 3000
-    domain: YOUR-DOMAIN.ngrok-free.app
-EOF
-# Same shape as /etc/code0-hdl.env: root owns it, the service account reads it.
-# 0600 root-only looks safer and is not — the unit runs as you, and ngrok exits
-# 1 on a config it cannot open, with the reason only in the journal.
-sudo chown root:"$USER" /etc/ngrok.yml
-sudo chmod 0640 /etc/ngrok.yml
-ngrok config check --config /etc/ngrok.yml
+read -rsp "Cloudflare tunnel token: " TUNNEL_TOKEN; echo
+printf '%s\n' "$TUNNEL_TOKEN" | sudo tee /etc/code0-hdl-cloudflare.token >/dev/null
+unset TUNNEL_TOKEN
+sudo chown root:"$USER" /etc/code0-hdl-cloudflare.token
+sudo chmod 0640 /etc/code0-hdl-cloudflare.token
+
+sudo CLOUDFLARED=/usr/local/bin/cloudflared \
+  NODE=/usr/local/bin/node NPM=/usr/local/bin/npm \
+  ./infra/deploy/install-units.sh
 sudo systemctl enable --now code0-hdl-tunnel
 ```
 
-`domain:` and nothing else — no `host_header`. Rewriting the Host is what breaks
-the same-origin match the execution API depends on.
-
-If ngrok was not installed when `install-units.sh` ran, install it and run the
-installer again — it skips the tunnel unit when it cannot find the binary.
+The dashboard should report the connector as Healthy. Verify the hostname
+before changing `NEXT_PUBLIC_SITE_URL`; the old public route can stay up until
+the new one returns 200 and executes an example.
 
 ## What to set up on GitHub
 
