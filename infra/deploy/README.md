@@ -1,36 +1,97 @@
 # Deploying code0.HDL
 
-Production uses three Linux hosts: one site host and two distinct Piston
-executor hosts. The site host runs the docs site, public tunnel, and GitHub
-Actions runner that replaces the site on every push to `main`.
+Production supports two topologies. The explicit single-host topology runs the
+site and two role-specific Piston containers on one Linux host. The stronger,
+recommended topology moves the site, public executor, and grading executor to
+three Linux hosts with separate kernels, Docker daemons, and storage.
 
 ```
 public
   ↓ HTTPS
 Cloudflare Tunnel          code0-hdl-tunnel.service
   ↓ 127.0.0.1:3000
-Next.js                    code0-hdl.service
-  ├─ PISTON_PUBLIC_URL  →  public Piston host
-  └─ PISTON_GRADING_URL →  grading Piston host
+Next.js                    code0-hdl.service, 127.0.0.1:3000
+  ├─ PISTON_PUBLIC_URL  →  public Piston, 127.0.0.1:2001 or remote
+  └─ PISTON_GRADING_URL →  grading Piston, 127.0.0.1:2002 or remote
 ```
 
-Neither Piston host is tunnelled. The site is the only public entry point and
-applies the origin check, per-caller rate limit, and concurrency ceiling. A
-public route to either Piston port skips all three. Next.js remains bound to
-`127.0.0.1`; public traffic reaches it only through the tunnel.
+Neither Piston endpoint is tunnelled or proxied. The site is the only public
+entry point and applies the origin check, per-caller rate limit, and concurrency
+ceiling. A public route to either Piston port skips all three. Next.js remains
+bound to `127.0.0.1`; public traffic reaches it only through the tunnel.
 
-The repository cannot prove that three endpoint names mean three machines.
-Before release, the operator must place the site host, public executor, and
-grading executor on independent kernels, Docker daemons, and persistent storage.
-Each executor host's firewall must allow its Piston port from only the site
-host's fixed address, with no public or peer-executor access. That firewall is
-the operator-enforced boundary; deployment URL checks cannot replace it.
+## Explicit single-host production
 
-## Executor host setup
+This topology is supported only with the exact opt-in shown below. It uses two
+privileged containers, separate loopback ports, and separate data directories.
+That is routing and state separation, not a security boundary. Both containers
+share one kernel, Docker daemon, and storage host with the site. A container
+compromise, daemon compromise, or resource exhaustion can affect the whole
+host.
+
+Ports `2001` and `2002` must stay bound to loopback. Never tunnel, proxy, or
+otherwise publish either port. The three-host topology in the next section is
+the recommended upgrade when the executors need host-level isolation.
+
+### Start both role-specific executors
+
+Run the existing Piston bootstrap twice from the production checkout. Every
+role-specific value is distinct, including the Compose project, container,
+published port, and data directory.
+
+```sh
+cd ~/code0.HDL/infra/piston
+mkdir -p "$HOME/.local/share/code0-hdl/piston-public" \
+  "$HOME/.local/share/code0-hdl/piston-grading"
+
+COMPOSE_PROJECT_NAME=code0-hdl-piston-public \
+PISTON_CONTAINER=code0-hdl-piston-public \
+PISTON_URL=http://127.0.0.1:2001 \
+PISTON_PUBLISHED_PORT=2001 \
+PISTON_BIND_ADDRESS=127.0.0.1 \
+PISTON_DATA_DIR="$HOME/.local/share/code0-hdl/piston-public" \
+./bootstrap.sh
+
+COMPOSE_PROJECT_NAME=code0-hdl-piston-grading \
+PISTON_CONTAINER=code0-hdl-piston-grading \
+PISTON_URL=http://127.0.0.1:2002 \
+PISTON_PUBLISHED_PORT=2002 \
+PISTON_BIND_ADDRESS=127.0.0.1 \
+PISTON_DATA_DIR="$HOME/.local/share/code0-hdl/piston-grading" \
+./bootstrap.sh
+
+curl -fsS http://127.0.0.1:2001/api/v2/runtimes | head -c 200
+curl -fsS http://127.0.0.1:2002/api/v2/runtimes | head -c 200
+```
+
+`PISTON_URL` above tells each bootstrap which new endpoint to populate and
+verify. It does not belong in `/etc/code0-hdl.env`; production uses the two
+role-specific URL variables.
+
+### Migrate from the legacy local executor
+
+Keep the old service on `127.0.0.1:2000` while starting and verifying the new
+containers on `2001` and `2002` with the commands above. Only after both new
+runtime endpoints answer, stop and remove the legacy service and container:
+
+```sh
+sudo systemctl disable --now code0-hdl-piston.service
+sudo rm -f /etc/systemd/system/code0-hdl-piston.service
+sudo systemctl daemon-reload
+docker rm -f piston_api
+```
+
+Next, replace the executor settings in `/etc/code0-hdl.env` with the exact
+single-host values under *The environment file*. Remove any legacy
+`PISTON_URL` line. Run `~/code0.HDL/infra/deploy/deploy.sh` only after port
+`2000` no longer answers. The deploy refuses a legacy service, `piston_api`
+container, or API still present on that port.
+
+## Recommended three-host executor setup
 
 Build one restricted deployment archive on a trusted workstation or the site
-host, then transfer that archive to **each** executor host. The public executor
-must never receive the full checkout or `practice/` hidden graders.
+host, then transfer that archive to **each** remote executor host. The public
+executor must never receive the full checkout or `practice/` hidden graders.
 
 ```sh
 cd ~/code0.HDL
@@ -65,6 +126,11 @@ curl -fsS http://10.42.0.21:2000/api/v2/runtimes | head -c 200
 curl -fsS http://10.42.0.22:2000/api/v2/runtimes | head -c 200
 ```
 
+This upgrade provides the kernel, Docker daemon, and storage host separation
+that single-host production does not. The repository cannot prove that distinct
+remote names resolve to distinct machines, so the operator must enforce that
+placement and the firewall boundary.
+
 ## Site host account
 
 Everything below runs as **your own login account**, from a checkout in your
@@ -82,20 +148,27 @@ else gains push access, or the repository stops being private.
 
 ## Before anything is public
 
-Four settings decide whether the public instance is safe. `deploy.sh` refuses
-to run without valid values for all of them.
+The public origin, proxy count, and two executor URLs are always required.
+Single-host production also requires its explicit acknowledgement. `deploy.sh`
+refuses to run unless the selected topology matches these values.
 
 ### `PISTON_PUBLIC_URL` and `PISTON_GRADING_URL`
 
-These are distinct remote HTTP(S) origins for the public and grading executor
-hosts. Use only scheme, remote host, and optional port; credentials, non-root
-paths, queries, fragments, localhost-style names, and loopback/link-local
-addresses are rejected before any backend request. `PISTON_ALLOW_INSECURE_LOCAL`
-must be absent in production.
+For the three-host topology, these are distinct remote HTTP(S) origins for the
+public and grading executors. Use only scheme, remote host, and optional port;
+credentials, non-root paths, queries, fragments, localhost-style names, and
+loopback or link-local addresses are rejected before backend I/O.
 
-The deploy check parses literal URLs only. It does not resolve DNS or establish
-machine separation, so release still requires the independent-host and firewall
-boundary above.
+For explicit single-host production, they must be exactly
+`http://127.0.0.1:2001` and `http://127.0.0.1:2002`, and
+`PISTON_ALLOW_SINGLE_HOST_PRODUCTION` must be exactly
+`I_ACCEPT_SHARED_KERNEL_AND_DOCKER_DAEMON`. The check also inspects the named
+containers, their pinned image, loopback port publications, and distinct data
+mounts. `PISTON_ALLOW_INSECURE_LOCAL` must be absent in either production mode.
+
+The remote deploy check parses literal URLs only. It does not resolve DNS or
+prove machine separation, so the recommended three-host topology still depends
+on operator-controlled placement and firewalls.
 
 ### `TRUSTED_PROXY_HOPS`
 
@@ -165,9 +238,10 @@ npm ci
 npm run build
 ```
 
-`bootstrap.sh` remains the local development entry point. Do not run it on the
-site host: it starts a co-hosted Piston stack for local development, not this
-production topology.
+The repository-root `bootstrap.sh` remains the local development entry point.
+Do not run it on the site host because it starts the legacy local stack on port
+`2000`. Explicit single-host production uses `infra/piston/bootstrap.sh` twice,
+with the role-specific settings shown above.
 
 ### 2. The environment file
 
@@ -175,8 +249,9 @@ production topology.
 sudo tee /etc/code0-hdl.env >/dev/null <<'EOF'
 NODE_ENV=production
 PORT=3000
-PISTON_PUBLIC_URL=http://10.42.0.21:2000
-PISTON_GRADING_URL=http://10.42.0.22:2000
+PISTON_PUBLIC_URL=http://127.0.0.1:2001
+PISTON_GRADING_URL=http://127.0.0.1:2002
+PISTON_ALLOW_SINGLE_HOST_PRODUCTION=I_ACCEPT_SHARED_KERNEL_AND_DOCKER_DAEMON
 
 # The public origin. Baked in at build time — a change here needs a deploy.
 NEXT_PUBLIC_SITE_URL=https://hdl.example.com
@@ -190,6 +265,10 @@ EOF
 sudo chown root:"$USER" /etc/code0-hdl.env
 sudo chmod 0640 /etc/code0-hdl.env
 ```
+
+Do not carry a legacy `PISTON_URL` into this file. For the recommended
+three-host topology, replace the two loopback URLs with the distinct remote
+origins and omit `PISTON_ALLOW_SINGLE_HOST_PRODUCTION`.
 
 ### 3. The units
 
@@ -313,16 +392,20 @@ which:
 
 1. reads `/etc/code0-hdl.env` and refuses to continue if the public origin,
    hop count, or either executor origin is missing or unsafe
-2. rejects matching, local, or non-origin executor URLs, then verifies
-   `/api/v2/runtimes` on both remote executors
-3. `npm ci`, `npm run typecheck`, `npm test` — the full suite, against the
+2. validates either two distinct remote origins or the exact single-host
+   opt-in, loopback URLs, named containers, pinned images, private port binds,
+   and separate data mounts
+3. rejects any retired local service, legacy `piston_api` container, or API on
+   port `2000`, then verifies `/api/v2/runtimes` on both selected executors
+4. `npm ci`, `npm run typecheck`, `npm test` — the full suite, against the
    running executors, so a green deploy means the toolchains still execute
-   through their intended executor path
-4. builds into `.next.staging`, leaving the running `.next` untouched
-5. moves the live build aside to `.next.previous` and the staging build into
+   through their intended executor path; test-launched Next.js builds use a
+   disposable `.next.test.<pid>` directory and never overwrite live `.next`
+5. builds into `.next.staging`, leaving the running `.next` untouched
+6. moves the live build aside to `.next.previous` and the staging build into
    place, then restarts the service
-6. waits for it to answer, then runs the execution API checks against it
-7. on any failure past the swap: puts `.next.previous` back and restarts
+7. waits for it to answer, then runs the execution API checks against it
+8. on any failure past the swap: puts `.next.previous` back and restarts
 
 Everything that can fail happens while the old version is still serving. The
 only irreversible step is a directory rename, and it stays reversible until the
