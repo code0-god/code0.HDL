@@ -7,6 +7,8 @@ import CodeBlock from '@/components/docs/CodeBlock'
 import SourceNote from '@/components/docs/SourceNote'
 import { RelatedPracticeProblems } from '@/components/docs/RelatedPracticeProblems'
 import AdSlot from '@/components/ads/AdSlot'
+import { formatCurriculumNumber } from '@/lib/curriculum'
+import { topicsFor } from '@/lib/docs'
 import { localeAlternates } from '@/lib/seo'
 import { LANGUAGE_LABEL, UI, asLocale, topicLabel } from '@/lib/i18n'
 import type { Metadata } from 'next'
@@ -97,9 +99,11 @@ export default async function DocsPage({ params }: DocsPageProps) {
         anchorId: `practice-${problem.id.replace("/", "-")}`,
         title: problem.metadata.title,
         description: problem.metadata.description,
+        order: problem.metadata.order,
         relatedExampleId: problem.metadata.relatedExampleId,
       }))
     : []
+  const docNumber = formatCurriculumNumber(topicsFor(language).indexOf(topic) + 1)
   const relatedByExampleId = new Map<string, (typeof relatedProblems)[number][]>()
   for (const problem of relatedProblems) {
     const problems = relatedByExampleId.get(problem.relatedExampleId)
@@ -125,6 +129,14 @@ export default async function DocsPage({ params }: DocsPageProps) {
           mdxOptions: { remarkPlugins: [remarkGfm] },
         }}
         components={{
+          h1: ({ children }: { children: React.ReactNode }) => (
+            <h1 data-curriculum-number={docNumber} className="flex items-baseline gap-3">
+              <span aria-hidden className="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                {docNumber}
+              </span>
+              <span>{children}</span>
+            </h1>
+          ),
           // The example files are shared across locales, so the prose only
           // names one and the component pulls it from the single copy on disk.
           // `id` picks which of the chapter's examples; a chapter with one may

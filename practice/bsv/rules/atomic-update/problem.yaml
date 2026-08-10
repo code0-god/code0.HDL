@@ -5,7 +5,7 @@ description:
   en: "Use values from the same rule entry state to swap two registers."
   ko: "하나의 rule이 시작할 때의 값으로 두 레지스터를 교환한다."
 kind: implementation
-order: 9
+order: 10
 relatedDocsPath: "bsv/modules-and-interfaces"
 relatedExampleId: "summary"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

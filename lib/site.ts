@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 import type { SitePage } from "@/lib/i18n-pages";
 
 /**
- * The operational pages — about, licences, privacy, terms. Loaded the way the
+ * The operational pages — about, licences, privacy. Loaded the way the
  * chapters are: MDX on disk, one file per locale, English standing in when a
  * translation is missing, so a half-translated site stays readable rather than
  * going blank.

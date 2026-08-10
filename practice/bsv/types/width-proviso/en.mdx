@@ -1,5 +1,7 @@
 # Build a width-checked suffix
 
+## Problem
+
 `appendTag` returns the input bits followed by the suffix `4'hd`. Its `Add`
 proviso fixes the result width to the input width plus four: `4'ha` becomes
 `8'had`.
@@ -14,8 +16,10 @@ for every accepted input width.
 - Return a value whose width is `n + 4`.
 - Keep the input in the high bits and place the fixed suffix in the low four bits.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 `Add#(n, 4, m)` means the result width `m` is four wider than the input width
 `n`.

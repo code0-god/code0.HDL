@@ -1,5 +1,7 @@
 # Read a counter value
 
+## Problem
+
 **Intended behavior.** `Counter.value` must report the register's exact current
 8-bit state without changing it. After `set(8'h2a)`, it must return `8'h2a`.
 
@@ -16,14 +18,16 @@ grader check several states.
 - Do not offset, transform, or update that value.
 - Keep `value` as a value method.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 The counter state is stored in `count`.
 </details>
 
 <details>
-<summary>More help</summary>
+<summary>Hint 2</summary>
 
 A value method can use an expression after `=`. That expression must be the
 register state itself, not a calculation from it.

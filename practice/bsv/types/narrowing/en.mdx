@@ -1,5 +1,7 @@
 # Narrow a byte explicitly
 
+## Problem
+
 **Intended behavior.** `lowNibble` must return only the low four bits of its
 eight-bit input. For example, `8'ha5` must produce `4'h5`.
 
@@ -16,8 +18,10 @@ explicit. Keep the function signature unchanged.
 - Explicitly discard the high four bits.
 - Keep the function signature unchanged.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 The `BitExtend` operations include one that explicitly narrows a bit vector.
 </details>

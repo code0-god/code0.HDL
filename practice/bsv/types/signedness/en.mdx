@@ -1,5 +1,7 @@
 # Sign-extend a four-bit integer
 
+## Problem
+
 **Intended behavior.** `asSignedByte` must preserve the signed value of a
 four-bit two's-complement pattern when returning `Int#(8)`. For example,
 `4'b1101` must remain `-3`.
@@ -16,8 +18,10 @@ sign before its width grows. Keep the function signature unchanged.
 - Keep non-negative four-bit values unchanged.
 - Preserve negative values by extending their sign bit.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 Decide whether bit 3 is data or a sign bit before widening the value.
 </details>

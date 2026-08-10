@@ -8,8 +8,9 @@ import { PRACTICE_COPY } from "@/components/practice/copy";
 import { ProblemRail } from "@/components/practice/ProblemRail";
 import { PracticeSequenceNav } from "@/components/practice/PracticeSequenceNav";
 import { PracticeWorkspace } from "@/components/practice/PracticeWorkspace";
-import { asLocale, LOCALES } from "@/lib/i18n";
-import { listPracticeProblems, loadPracticeProblem } from "@/lib/practice";
+import { formatCurriculumNumber } from "@/lib/curriculum";
+import { asLocale, LOCALES, topicLabel } from "@/lib/i18n";
+import { groupPracticeProblems, listPracticeProblems, loadPracticeProblem } from "@/lib/practice";
 import { localeAlternates } from "@/lib/seo";
 
 type PracticeDetailProps = Readonly<{
@@ -56,16 +57,22 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
   const currentIndex = problems.findIndex((item) => item.id === id);
   const previous = problems[currentIndex - 1];
   const next = problems[currentIndex + 1];
-  const groups = copy.groups.map((group) => ({
-    id: group.id,
-    label: group.label,
-    problems: problems
-      .filter((item) => item.id.startsWith(`${group.id}/`))
-      .map((item) => ({ id: item.id, title: item.metadata.title })),
+  // The rail divides problems by chapter, like Learn, so a group holds every
+  // problem pointing at that chapter whatever directory it sits in.
+  const groups = groupPracticeProblems(known).map((group) => ({
+    id: group.topic,
+    label: topicLabel(group.topic, known),
+    problems: group.problems.map((item) => ({
+      id: item.id,
+      order: item.metadata.order,
+      title: item.metadata.title,
+    })),
   }));
-  const currentGroup = groups.find((group) => group.id === chapter);
-  const previousGroup = previous ? groups.find((group) => previous.id.startsWith(`${group.id}/`)) : undefined;
-  const nextGroup = next ? groups.find((group) => next.id.startsWith(`${group.id}/`)) : undefined;
+  const groupOf = (problemId: string) =>
+    groups.find((group) => group.problems.some((item) => item.id === problemId));
+  const currentGroup = groupOf(id);
+  const previousGroup = previous ? groupOf(previous.id) : undefined;
+  const nextGroup = next ? groupOf(next.id) : undefined;
   if (!currentGroup || (previous && !previousGroup) || (next && !nextGroup)) notFound();
   const sequenceLabels = {
     navigation: copy.railLabel,
@@ -74,11 +81,13 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
   };
   const previousSequence = previous && previousGroup ? {
     href: `/practice/${known}/bsv/${previous.id}`,
+    order: previous.metadata.order,
     title: previous.metadata.title,
     group: previousGroup.label,
   } : undefined;
   const nextSequence = next && nextGroup ? {
     href: `/practice/${known}/bsv/${next.id}`,
+    order: next.metadata.order,
     title: next.metadata.title,
     group: nextGroup.label,
   } : undefined;
@@ -103,8 +112,12 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
           </nav>
           <div className="min-w-0 xl:grid xl:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] xl:items-start xl:gap-6">
             <article id="practice-problem-article" className={`prose prose-slate min-w-0 max-w-none prose-h1:text-2xl dark:prose-invert ${known === "ko" ? "text-pretty [word-break:keep-all]" : "break-words"}`}>
-              <p className="not-prose mb-3 font-mono text-[11px] uppercase tracking-wider text-accent">
-                {problem.metadata.kind === "implementation" ? copy.implementation : copy.verification}
+              <p
+                data-curriculum-number={formatCurriculumNumber(problem.metadata.order)}
+                className="not-prose mb-3 flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-accent"
+              >
+                <span>{formatCurriculumNumber(problem.metadata.order)}</span>
+                <span>{problem.metadata.kind === "implementation" ? copy.implementation : copy.verification}</span>
               </p>
               <MDXRemote source={problem.source} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
             </article>

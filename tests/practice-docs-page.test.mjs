@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { readDocExamples } from "./lab-helpers.mjs";
+import { readDocExamples, topicsFor } from "./lab-helpers.mjs";
 
 const { listPracticeProblems } = await import("../lib/practice.ts");
 const { HOME_PATH } = await import("../lib/i18n.ts");
@@ -29,6 +29,23 @@ test("Practice metadata maps every problem to one exact docs example", () => {
   assert.equal(mappedProblemIds.length, 11);
   assert.equal(new Set(mappedProblemIds).size, problems.length);
   assert.ok(problems.every((problem) => problem.metadata.relatedExampleId.length > 0));
+});
+
+test("Practice launch order follows the mapped Docs examples", () => {
+  // Given every BSV example in chapter and prose order
+  const docsOrder = topicsFor("bsv").flatMap((topic) =>
+    readDocExamples("bsv", topic).map((example) => `bsv/${topic}#${example.id}`)
+  );
+  const docsPosition = new Map(docsOrder.map((identity, index) => [identity, index]));
+
+  // When Practice problems are projected onto their exact Docs examples
+  const problems = listPracticeProblems("en");
+  const practicePositions = problems.map((problem) =>
+    docsPosition.get(`${problem.metadata.relatedDocsPath}#${problem.metadata.relatedExampleId}`)
+  );
+
+  // Then each next problem appears later in the learning documents
+  assert.deepEqual(practicePositions, [...practicePositions].sort((left, right) => left - right));
 });
 
 test("home practice steps link to the same learning chapter as their problem", () => {

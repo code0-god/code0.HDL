@@ -103,7 +103,7 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
       title: "Types",
       description: "Choose widths and numeric types that match the hardware you mean.",
       learnTopic: "types",
-      practiceId: "types/bit-width",
+      practiceId: "types/narrowing",
     },
     {
       title: "Modules and Interfaces",
@@ -112,16 +112,16 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
       practiceId: "modules-and-interfaces/value-method",
     },
     {
-      title: "Rules",
-      description: "Describe atomic actions and the conditions that let them fire.",
-      learnTopic: "modules-and-interfaces",
-      practiceId: "rules/atomic-update",
-    },
-    {
       title: "Scheduling",
       description: "Understand how method readiness controls whether calling rules can run.",
       learnTopic: "modules-and-interfaces",
       practiceId: "scheduling/implicit-condition",
+    },
+    {
+      title: "Rules",
+      description: "Describe atomic actions and the conditions that let them fire.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "rules/atomic-update",
     },
     {
       title: "Data Types",
@@ -140,7 +140,7 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
       title: "타입",
       description: "의도한 하드웨어에 맞는 비트 폭과 수 타입을 고릅니다.",
       learnTopic: "types",
-      practiceId: "types/bit-width",
+      practiceId: "types/narrowing",
     },
     {
       title: "모듈과 인터페이스",
@@ -149,16 +149,16 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
       practiceId: "modules-and-interfaces/value-method",
     },
     {
-      title: "규칙",
-      description: "원자적으로 실행할 동작과 실행 조건을 작성합니다.",
-      learnTopic: "modules-and-interfaces",
-      practiceId: "rules/atomic-update",
-    },
-    {
       title: "스케줄링",
       description: "메서드 준비 조건이 호출 규칙의 실행 여부를 정하는 방식을 이해합니다.",
       learnTopic: "modules-and-interfaces",
       practiceId: "scheduling/implicit-condition",
+    },
+    {
+      title: "규칙",
+      description: "원자적으로 실행할 동작과 실행 조건을 작성합니다.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "rules/atomic-update",
     },
     {
       title: "데이터 타입",
@@ -221,7 +221,6 @@ export interface UiStrings {
   footerAbout: string;
   footerLicenses: string;
   footerPrivacy: string;
-  footerTerms: string;
   footerUnofficial: string;
   footerLinksLabel: string;
   footerCopyright: string;
@@ -287,7 +286,6 @@ export const UI: Record<Locale, UiStrings> = {
     footerAbout: "About",
     footerLicenses: "Licenses & notices",
     footerPrivacy: "Privacy",
-    footerTerms: "Terms",
     footerUnofficial:
       "This site is not affiliated with Bluespec, Inc., and is not Bluespec's official documentation or support site.",
     footerLinksLabel: "Site",
@@ -346,15 +344,14 @@ export const UI: Record<Locale, UiStrings> = {
     demoStatusFailed: "실행 실패 — 코드를 고친 뒤 다시 실행",
 
     footerTagline:
-      "연결된 문서와 실행 예제, 집중된 실습 문제로 BSV를 배웁니다.",
-    footerExecution: "예제는 자체 호스팅한 Piston 샌드박스에서 실행된다.",
+      "문서와 실행 예제, 실습 문제를 이어서 BSV를 배웁니다.",
+    footerExecution: "예제는 자체 호스팅한 Piston 샌드박스에서 실행됩니다.",
 
     footerAbout: "소개",
     footerLicenses: "라이선스 및 고지",
     footerPrivacy: "개인정보처리방침",
-    footerTerms: "이용 조건",
     footerUnofficial:
-      "이 사이트는 Bluespec, Inc.와 제휴하지 않았고, Bluespec의 공식 문서 또는 지원 사이트도 아니다.",
+      "이 사이트는 Bluespec,\u00a0Inc.와 제휴하지 않았으며, Bluespec\u2060의 공식 문서나 지원 사이트가 아닙니다.",
     footerLinksLabel: "사이트",
     footerCopyright: "code0.HDL contributors",
 

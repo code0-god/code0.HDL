@@ -26,7 +26,6 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
     { href: `/${locale}/about`, label: t.footerAbout },
     { href: `/${locale}/licenses`, label: t.footerLicenses },
     { href: `/${locale}/privacy`, label: t.footerPrivacy },
-    { href: `/${locale}/terms`, label: t.footerTerms },
   ];
 
   const linkClass =

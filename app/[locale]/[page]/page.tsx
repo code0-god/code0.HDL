@@ -10,7 +10,7 @@ import { LOCALES, UI, asLocale } from '@/lib/i18n'
 import { SITE_PAGES, asSitePage } from '@/lib/i18n-pages'
 
 /**
- * The operational pages: about, licences, privacy, terms. They live beside the
+ * The operational pages: about, licences, privacy. They live beside the
  * chapters rather than inside them — same MDX loader, same prose surface, but
  * outside the chapter navigation, because they are not part of any HDL's
  * reading order.

@@ -1,19 +1,23 @@
 # 폭 검사를 만족하는 suffix 만들기
 
+## 1. 문제
+
 `appendTag`는 입력 비트 뒤에 고정 suffix `4'hd`를 붙여 반환한다. `Add` proviso는 결과
 폭을 입력 폭보다 4 크게 정하므로 `4'ha`의 결과는 `8'had`이다.
 
 함수에는 필요한 폭 관계가 이미 선언되어 있다. `TODO` 위치의 `taggedValue`를
 완성한다. 표현식은 proviso가 허용하는 모든 입력 폭에서 이 관계를 만족해야 한다.
 
-## 요구 사항
+## 2. 요구 사항
 
 - `Add#(n, 4, m)` proviso를 유지한다.
 - `n + 4`비트 값을 반환한다.
 - 입력은 상위 비트에 두고 고정 suffix는 하위 4비트에 둔다.
 
+## 3. 힌트와 개념
+
 <details>
-<summary>힌트</summary>
+<summary>힌트 1</summary>
 
 `Add#(n, 4, m)`은 결과 폭 `m`이 입력 폭 `n`보다 4 크다는 numeric type 관계다.
 </details>

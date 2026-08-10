@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
+import { formatCurriculumNumber } from "@/lib/curriculum";
 import {
   PRACTICE_PROGRESS_EVENT,
   readPracticeProgress,
@@ -22,7 +23,8 @@ type PracticeListProblem = Readonly<{
 type PracticeListGroup = Readonly<{
   id: string;
   label: string;
-  description: string;
+  /** Absent for a chapter whose problems need no line of their own. */
+  description: string | undefined;
   countLabel: string;
   problems: readonly PracticeListProblem[];
 }>;
@@ -60,17 +62,20 @@ export function PracticeProblemList({
               </h2>
               <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{group.countLabel}</span>
             </div>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">{group.description}</p>
+            {group.description && (
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">{group.description}</p>
+            )}
           </div>
           <ol className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
             {group.problems.map((problem) => (
               <li key={problem.id}>
                 <Link
                   href={`/practice/${locale}/bsv/${problem.id}`}
+                  data-curriculum-number={formatCurriculumNumber(problem.order)}
                   className="group grid min-w-0 gap-2 py-5 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:bg-slate-900/40 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:px-3"
                 >
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    {String(problem.order).padStart(2, "0")}
+                    {formatCurriculumNumber(problem.order)}
                   </span>
                   <span className={`min-w-0 ${locale === "ko" ? "text-pretty [word-break:keep-all]" : ""}`}>
                     <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">

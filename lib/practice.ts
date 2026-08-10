@@ -46,6 +46,12 @@ export type PublicPracticeProblem = Readonly<{
   metadata: PracticeProblemMetadata;
 }>;
 
+export type PracticeGroup = Readonly<{
+  /** The docs topic the group's problems belong to, without the `bsv/` prefix. */
+  topic: string;
+  problems: readonly PublicPracticeProblem[];
+}>;
+
 export type PracticeGrader = Readonly<{
   top: string;
   adapter: Readonly<{ name: "PracticeDut.bsv"; content: string }> | undefined;
@@ -144,6 +150,33 @@ function publicProblem(directory: PracticeDirectory, locale: Locale): PublicPrac
 
 export function listPracticeProblems(locale: Locale): readonly PublicPracticeProblem[] {
   return Object.freeze(practiceDirectories().map((directory) => publicProblem(directory, locale)));
+}
+
+/**
+ * Problems grouped the way the chapters are, because Practice and Learn have to
+ * describe one curriculum. The group is the chapter a problem points at, not the
+ * directory it happens to live in — `rules/atomic-update` teaches part of the
+ * Modules and interfaces chapter and belongs under it.
+ *
+ * Insertion order is launch order, which already follows the chapters, so the
+ * groups come out in chapter order without a second list to keep in step.
+ */
+export function groupPracticeProblems(locale: Locale): readonly PracticeGroup[] {
+  const groups = new Map<string, PublicPracticeProblem[]>();
+
+  for (const problem of listPracticeProblems(locale)) {
+    const topic = problem.metadata.relatedDocsPath.replace(/^bsv\//, "");
+    const problems = groups.get(topic);
+    if (problems) {
+      problems.push(problem);
+    } else {
+      groups.set(topic, [problem]);
+    }
+  }
+
+  return Object.freeze(
+    [...groups].map(([topic, problems]) => Object.freeze({ topic, problems: Object.freeze(problems) }))
+  );
 }
 
 export function loadPracticeProblem(problemId: string, locale: Locale): PublicPracticeProblem {

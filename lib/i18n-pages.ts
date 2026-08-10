@@ -13,11 +13,11 @@ export const LANGUAGE_BLURB: Record<Locale, Record<Language, string>> = {
   },
 };
 
-export const SITE_PAGES = ["about", "licenses", "privacy", "terms"] as const;
+export const SITE_PAGES = ["about", "licenses", "privacy"] as const;
 export type SitePage = (typeof SITE_PAGES)[number];
 
 export function asSitePage(value: string | undefined | null): SitePage | null {
-  if (value === "about" || value === "licenses" || value === "privacy" || value === "terms") {
+  if (value === "about" || value === "licenses" || value === "privacy") {
     return value;
   }
   return null;

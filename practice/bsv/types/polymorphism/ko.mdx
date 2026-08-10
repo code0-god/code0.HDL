@@ -1,17 +1,21 @@
 # 다형 값을 `pack`하기
 
+## 1. 문제
+
 `bitsOf`는 `Bits` proviso를 만족하는 값의 비트 표현을 반환한다. 하나의
 정의가 서로 다른 타입과 폭의 값을 모두 원래 인코딩으로 유지해야 한다.
 proviso가 제공하는 연산을 사용해 `TODO` 위치의 `encoded` 값을 완성한다.
 
-## 요구 사항
+## 2. 요구 사항
 
 - `Bits#(t, n)` proviso를 유지한다.
 - 정확히 `n`비트를 반환한다.
 - 입력을 `pack`한 비트를 모두 유지한다.
 
+## 3. 힌트와 개념
+
 <details>
-<summary>힌트</summary>
+<summary>힌트 1</summary>
 
 `Bits#(t, n)` proviso는 `pack` 연산을 제공하고 반환 폭을 `n`으로 연결한다.
 </details>

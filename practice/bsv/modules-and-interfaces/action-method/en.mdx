@@ -1,5 +1,7 @@
 # Bump a counter
 
+## Problem
+
 `Counter.bump` is an Action method. Each call must change the 8-bit counter by
 exactly one and return no value.
 
@@ -12,14 +14,16 @@ and reads the value after each update.
 - Do not change the `value` method.
 - Keep `bump` as an Action method.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 An Action-method body uses `<=` to schedule the register's next value.
 </details>
 
 <details>
-<summary>More help</summary>
+<summary>Hint 2</summary>
 
 The next value must be computed from the current `count`.
 </details>

@@ -70,8 +70,8 @@ guess. Settle one, then edit both the deployment and the page named beside it.
 
 ## Kept in step by hand
 
-- [ ] The limits table lives in `content/site/terms.*.mdx` only; the about pages
-      link to it rather than repeating it. The values it quotes come from
+- [ ] The limits table lives in `content/site/about.*.mdx` only. The values it
+      quotes come from
       `lib/lab/runtimes.ts`, `lib/lab/rateLimit.ts` and
       `infra/piston/docker-compose.yml`. Change one, change the pages.
 - [ ] `THIRD_PARTY_NOTICES.md` and the site's licences page list the same
@@ -80,7 +80,7 @@ guess. Settle one, then edit both the deployment and the page named beside it.
 ## Deliberately not published
 
 - The execution allowlist in `lib/lab/runtimes.ts` also accepts C, C++ and Rust,
-  which the interface offers no way to select. The terms page states only that a
+  which the interface offers no way to select. The about page states only that a
   language outside the supported list is rejected. Naming the extras there would
   advertise a use the site does not exist for; if they are ever exposed in the
-  UI, the terms page gains them at the same time.
+  UI, the about page gains them at the same time.

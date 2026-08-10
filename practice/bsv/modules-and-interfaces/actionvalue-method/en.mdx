@@ -1,5 +1,7 @@
 # Issue the current ticket
 
+## Problem
+
 **Intended behavior.** `Ticket.take` must issue the current ticket number and
 advance the stored next number in the same call. Starting from one, the first
 call must return `1` and leave `nextValue` equal to `2`.
@@ -16,15 +18,17 @@ keeping the increment. The grader checks both issued numbers and stored state.
 - Advance the stored next number by one.
 - Keep `take` as an ActionValue method.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 `next <= next + 1` schedules the register update for the end of the atomic
 action. Reads of `next` in that action still see the pre-update value.
 </details>
 
 <details>
-<summary>More help</summary>
+<summary>Hint 2</summary>
 
 The return expression should name the current register value, not the value
 computed for the next state.

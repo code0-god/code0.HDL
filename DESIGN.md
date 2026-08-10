@@ -128,8 +128,8 @@ Below the demo, show a compact ordered BSV path:
 1. First Steps
 2. Types
 3. Modules and Interfaces
-4. Rules
-5. Scheduling
+4. Scheduling
+5. Rules
 6. Data Types
 
 Each item names its concept and links to a relevant Learn chapter, Practice group, or both. Use one connected sequence, not six marketing cards. After the path, show quiet text links to Verilog and Chisel references. Do not show CI claims, repository links, quality badges, statistics, or open-source claims.
@@ -139,6 +139,8 @@ Each item names its concept and links to a relevant Learn chapter, Practice grou
 ### Learn callout
 
 Place one related Practice callout after the runnable example that teaches the needed concept. It contains a short sentence, problem title, and `Practice` or `실습` action. Use a quiet site surface, 1px border, 8px radius, and accent link. It must read as the next learning step, not an advertisement.
+
+Number Learn chapters and Practice problems with zero-padded two-digit labels. A chapter keeps its reading-order number in the Docs rail and article heading. A Practice problem keeps its launch-order number on the index, related Learn callout, problem rail, problem heading, and previous or next navigation.
 
 ### Practice concept return
 
@@ -150,16 +152,14 @@ After problem feedback and again at the page end when the workspace is long, pro
 
 ## 7. Practice Index
 
-Practice index title and intro identify BSV clearly. Render six groups in curriculum order:
+Practice index title and intro identify BSV clearly. Use the same chapter
+boundaries and names as Learn, omitting chapters without Practice problems:
 
-1. First Steps: 2 problems
-2. Types: 5 problems
-3. Modules and Interfaces: 3 problems
-4. Rules: 1 problem
-5. Scheduling: 1 problem
-6. Data Types: 1 problem
+1. Types: 5 problems
+2. Modules and Interfaces: 5 problems
+3. User-defined Types: 1 problem
 
-Within each group, preserve PRODUCT.md order. Each row contains problem title, one concise concept description, and solved state when present. Whole row may be a link if semantics remain valid. Solved uses accent check plus `Solved` or `완료`, never color alone. Do not show points, rank, completion percentage, locked problems, streaks, or account prompts.
+Within each group, preserve the related Learn examples' order. Each row contains its two-digit curriculum number, problem title, one concise concept description, and solved state when present. Whole row may be a link if semantics remain valid. Solved uses accent check plus `Solved` or `완료`, never color alone. Do not show points, rank, completion percentage, locked problems, streaks, or account prompts.
 
 Desktop uses a readable grouped list, not a dashboard card grid. Mobile keeps headings and rows in one column. Group labels remain visible so learners understand the curriculum structure.
 

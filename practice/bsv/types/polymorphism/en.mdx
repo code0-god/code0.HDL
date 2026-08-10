@@ -1,5 +1,7 @@
 # Pack a polymorphic value
 
+## Problem
+
 `bitsOf` returns the bit representation of any value that has a `Bits` proviso.
 The same definition must preserve values of different types and widths.
 Complete the local `encoded` value at the `TODO` using the operation provided
@@ -11,8 +13,10 @@ by the proviso.
 - Return exactly `n` bits.
 - Preserve every packed bit of the input.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 The `Bits#(t, n)` proviso provides the `pack` operation and names the result
 width `n`.

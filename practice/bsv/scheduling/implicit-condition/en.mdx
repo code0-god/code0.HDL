@@ -1,5 +1,7 @@
 # Bound a method with readiness
 
+## Problem
+
 **Intended behavior.** `bump` must be ready only while the counter is below
 three. Rules that call it must stop firing once the counter reaches three.
 
@@ -16,20 +18,22 @@ move the counter check into the caller's `drive` rule.
 - Allow `bump` until the value reaches three.
 - Stop rules that call `bump` after the bound.
 
+## Hints and concept
+
 <details>
-<summary>Hint</summary>
+<summary>Hint 1</summary>
 
 Put `if (...)` between the existing `()` and the method header's semicolon.
 </details>
 
 <details>
-<summary>Second hint</summary>
+<summary>Hint 2</summary>
 
 The readiness expression should permit calls only while `count` is below three.
 </details>
 
 <details>
-<summary>Concept: implicit conditions</summary>
+<summary>Concept</summary>
 
 A method readiness condition becomes an implicit condition of every calling
 rule. When readiness is false, BSV disables the whole caller for that cycle.

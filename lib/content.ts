@@ -43,7 +43,7 @@ export const PageMetadataSchema = z.object({
   order: z.number().int().optional(),
   /** ISO date. Shown on the operational pages, which have to say when they changed. */
   updated: z.string().optional(),
-  /** ISO date, for the pages that take effect on one — privacy and terms. */
+  /** ISO date, for the pages that take effect on one — the privacy policy. */
   effective: z.string().optional(),
   /** Pages that must never carry an ad slot, whatever the ad flag says. */
   noAds: z.boolean().optional(),

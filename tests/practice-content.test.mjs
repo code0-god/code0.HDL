@@ -4,19 +4,20 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-const { listPracticeProblems, loadPracticeGrader } = await import("../lib/practice.ts");
+const { groupPracticeProblems, listPracticeProblems, loadPracticeGrader } =
+  await import("../lib/practice.ts");
 
 const expectedIds = [
-  "types/bit-width",
   "types/narrowing",
+  "types/bit-width",
   "types/signedness",
   "types/polymorphism",
   "types/width-proviso",
   "modules-and-interfaces/value-method",
   "modules-and-interfaces/action-method",
   "modules-and-interfaces/actionvalue-method",
-  "rules/atomic-update",
   "scheduling/implicit-condition",
+  "rules/atomic-update",
   "data-types/tagged-union",
 ];
 
@@ -44,6 +45,34 @@ const expectedRelatedExampleIds = {
   "scheduling/implicit-condition": "implicit-condition",
   "data-types/tagged-union": "pattern-matching",
 };
+
+test("Practice groups follow their mapped Learn chapters", () => {
+  // Given problems whose directories and mapped Learn chapters can differ
+  // When the Practice curriculum is grouped
+  const groups = groupPracticeProblems("ko");
+
+  // Then each group identity and membership come from its Learn chapter
+  assert.deepEqual(
+    groups.map((group) => ({
+      topic: group.topic,
+      ids: group.problems.map((problem) => problem.id),
+    })),
+    [
+      {
+        topic: "types",
+        ids: expectedIds.slice(0, 5),
+      },
+      {
+        topic: "modules-and-interfaces",
+        ids: expectedIds.slice(5, 10),
+      },
+      {
+        topic: "user-defined-types",
+        ids: expectedIds.slice(10),
+      },
+    ]
+  );
+});
 
 for (const locale of ["en", "ko"]) {
   test(`practice problems load in ${locale}`, () => {
@@ -78,12 +107,18 @@ for (const locale of ["en", "ko"]) {
       assert.equal("grader" in problem, false);
       assert.equal("graderCommand" in problem, false);
       assert.doesNotMatch(JSON.stringify(problem), /Testbench\.bsv/);
-      assert.match(problem.source, locale === "en" ? /^## Requirements\n\n-/m : /^## 요구 사항\n\n-/m);
-      assert.match(
-        problem.source,
+      // Practice follows the chapter section grammar: numbered sections in
+      // Korean, plain ones in English, in one fixed order.
+      assert.deepEqual(
+        [...problem.source.matchAll(/^## (.+)$/gm)].map((section) => section[1]),
         locale === "en"
-          ? /<details>\n<summary>Hint<\/summary>/
-          : /<details>\n<summary>힌트<\/summary>/
+          ? ["Problem", "Requirements", "Hints and concept"]
+          : ["1. 문제", "2. 요구 사항", "3. 힌트와 개념"]
+      );
+      assert.match(problem.source, locale === "en" ? /^## Requirements\n\n-/m : /^## 2\. 요구 사항\n\n-/m);
+      assert.deepEqual(
+        [...problem.source.matchAll(/^<summary>(.+)<\/summary>$/gm)].map((hint) => hint[1]),
+        locale === "en" ? ["Hint 1", "Hint 2", "Concept"] : ["힌트 1", "힌트 2", "개념 설명"]
       );
       assert.doesNotMatch(problem.source, /Related docs:|관련 문서:/);
       if (problem.metadata.kind === "implementation") {

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import SiteFooter from "@/components/chrome/SiteFooter";
 import { PRACTICE_COPY } from "@/components/practice/copy";
 import { PracticeProblemList } from "@/components/practice/PracticeProblemList";
-import { asLocale, LOCALES } from "@/lib/i18n";
-import { listPracticeProblems } from "@/lib/practice";
+import { asLocale, LOCALES, topicLabel } from "@/lib/i18n";
+import { groupPracticeProblems } from "@/lib/practice";
 import { localeAlternates } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
@@ -33,19 +33,20 @@ export default async function PracticeIndexPage({ params }: PracticeIndexProps) 
   const known = asLocale(locale);
   if (!known) notFound();
   const copy = PRACTICE_COPY[known];
-  const problems = listPracticeProblems(known);
-  const groups = copy.groups.map((group) => ({
-    ...group,
-    countLabel: copy.problemCount(problems.filter((problem) => problem.id.startsWith(`${group.id}/`)).length),
-    problems: problems
-      .filter((problem) => problem.id.startsWith(`${group.id}/`))
-      .map((problem) => ({
-        id: problem.id,
-        order: problem.metadata.order,
-        title: problem.metadata.title,
-        description: problem.metadata.description,
-        kind: problem.metadata.kind,
-      })),
+  // Grouped by chapter, so the index divides the curriculum exactly where Learn
+  // divides it and both surfaces use the same chapter names.
+  const groups = groupPracticeProblems(known).map((group) => ({
+    id: group.topic,
+    label: topicLabel(group.topic, known),
+    description: copy.groupDescriptions[group.topic],
+    countLabel: copy.problemCount(group.problems.length),
+    problems: group.problems.map((problem) => ({
+      id: problem.id,
+      order: problem.metadata.order,
+      title: problem.metadata.title,
+      description: problem.metadata.description,
+      kind: problem.metadata.kind,
+    })),
   }));
 
   return (

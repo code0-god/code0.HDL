@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { formatCurriculumNumber } from "@/lib/curriculum";
 import type { Locale } from "@/lib/i18n";
 import {
   PRACTICE_PROGRESS_EVENT,
@@ -10,7 +11,7 @@ import {
 } from "@/lib/practice-storage";
 import { SolvedMarker } from "./SolvedMarker";
 
-type RailProblem = Readonly<{ id: string; title: string }>;
+type RailProblem = Readonly<{ id: string; order: number; title: string }>;
 type RailGroup = Readonly<{ id: string; label: string; problems: readonly RailProblem[] }>;
 
 export function ProblemRail({
@@ -53,6 +54,7 @@ export function ProblemRail({
                   <li key={problem.id}>
                     <Link
                       href={`/practice/${locale}/bsv/${problem.id}`}
+                      data-curriculum-number={formatCurriculumNumber(problem.order)}
                       aria-current={current ? "page" : undefined}
                       className={`flex items-start justify-between gap-2 rounded-md px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         current
@@ -60,7 +62,12 @@ export function ProblemRail({
                           : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
                       }`}
                     >
-                      <span className={`min-w-0 ${locale === "ko" ? "text-pretty [word-break:keep-all]" : ""}`}>{problem.title}</span>
+                      <span className={`grid min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] gap-1 ${locale === "ko" ? "text-pretty [word-break:keep-all]" : ""}`}>
+                        <span aria-hidden className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                          {formatCurriculumNumber(problem.order)}
+                        </span>
+                        <span>{problem.title}</span>
+                      </span>
                       <SolvedMarker solved={progress[problem.id]?.status === "solved"} label={solvedLabel} />
                     </Link>
                   </li>

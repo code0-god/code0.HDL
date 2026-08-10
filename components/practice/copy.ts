@@ -35,11 +35,11 @@ export type PracticeWorkspaceStrings = Readonly<{
   waveformLabels: WaveformLabels;
 }>;
 
-export type PracticeGroupCopy = Readonly<{
-  id: string;
-  label: string;
-  description: string;
-}>;
+/**
+ * One line per chapter that carries problems. The label is not here: a Practice
+ * group is a chapter, so it takes the name the docs navigation already shows.
+ */
+export type PracticeGroupDescriptions = Readonly<Record<string, string>>;
 
 type PracticeCopy = Readonly<{
   indexTitle: string;
@@ -47,7 +47,7 @@ type PracticeCopy = Readonly<{
   openProblem: string;
   solved: string;
   storageNote: string;
-  groups: readonly PracticeGroupCopy[];
+  groupDescriptions: PracticeGroupDescriptions;
   problemCount: (count: number) => string;
   practiceIndex: string;
   reviewConcept: string;
@@ -68,16 +68,12 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     openProblem: "Practice",
     solved: "Solved",
     storageNote: "Your drafts and solved problems stay in this browser.",
-    groups: [
-      { id: "first-steps", label: "First Steps", description: "Run a counter and control when its state changes." },
-      { id: "lexical-elements", label: "Lexical Elements", description: "Use literal forms the compiler can read exactly as written." },
-      { id: "packages", label: "Packages", description: "Keep a small package-level definition precise and reusable." },
-      { id: "types", label: "Types", description: "Work with bit widths, signed values, polymorphism, and provisos." },
-      { id: "modules-and-interfaces", label: "Modules and Interfaces", description: "Define methods that expose values, actions, and returned results." },
-      { id: "rules", label: "Rules", description: "Apply multiple state updates as one atomic action." },
-      { id: "scheduling", label: "Scheduling", description: "Reason about the conditions that allow methods and rules to run." },
-      { id: "data-types", label: "Data Types", description: "Match tagged unions and handle each alternative safely." },
-    ],
+    groupDescriptions: {
+      types: "Work with bit widths, signed values, polymorphism, and provisos.",
+      "modules-and-interfaces":
+        "Define methods, then drive them from rules that update state atomically and stop when a method is not ready.",
+      "user-defined-types": "Match tagged unions and handle each alternative safely.",
+    },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
     reviewConcept: "Review this concept",
@@ -138,16 +134,12 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     openProblem: "실습",
     solved: "완료",
     storageNote: "작성 중인 코드와 완료한 문제는 이 브라우저에 저장됩니다.",
-    groups: [
-      { id: "first-steps", label: "첫걸음", description: "카운터를 실행하고 조건에 따라 상태를 바꾸는 방법을\u00a0익힙니다." },
-      { id: "lexical-elements", label: "어휘 요소", description: "컴파일러가 정확히 읽는 리터럴 표기를 사용합니다." },
-      { id: "packages", label: "패키지", description: "패키지 수준 정의를 정확하고 재사용 가능하게 작성합니다." },
-      { id: "types", label: "타입", description: "비트 폭, 부호, 다형성, proviso를 다룹니다." },
-      { id: "modules-and-interfaces", label: "모듈과 인터페이스", description: "value method, Action method, ActionValue method를 정의합니다." },
-      { id: "rules", label: "rule", description: "여러 상태 변경을 하나의 원자적 동작으로 적용합니다." },
-      { id: "scheduling", label: "스케줄링", description: "method ready condition이 rule 실행을 제한하는 방식을 살펴봅니다." },
-      { id: "data-types", label: "데이터 타입", description: "tagged union의 각 경우를 안전하게 처리합니다." },
-    ],
+    groupDescriptions: {
+      types: "비트 폭, 부호, 다형성, proviso를 다룹니다.",
+      "modules-and-interfaces":
+        "method를 정의하고, 그 method를 호출하는 rule이 상태를 원자적으로 바꾸거나 준비되지 않으면 멈추도록 만듭니다.",
+      "user-defined-types": "tagged union의 각 경우를 안전하게 처리합니다.",
+    },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",
     reviewConcept: "개념 다시 보기",
