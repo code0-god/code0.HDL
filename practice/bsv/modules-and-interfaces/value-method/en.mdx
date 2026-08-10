@@ -1,0 +1,37 @@
+# Read a counter value
+
+**Intended behavior.** `Counter.value` must report the register's exact current
+8-bit state without changing it. After `set(8'h2a)`, it must return `8'h2a`.
+
+**Current behavior.** The starter returns `count + 1`, so the same state is
+reported as `8'h2b`.
+
+**Fix.** Remove the incorrect transformation and return the stored state
+itself. Keep `value` as a value method. The supplied `set` method lets the
+grader check several states.
+
+## Requirements
+
+- Return the current counter value.
+- Do not offset, transform, or update that value.
+- Keep `value` as a value method.
+
+<details>
+<summary>Hint</summary>
+
+The counter state is stored in `count`.
+</details>
+
+<details>
+<summary>More help</summary>
+
+A value method can use an expression after `=`. That expression must be the
+register state itself, not a calculation from it.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+Value methods are observations: they return a value but perform no state
+update. Action methods are used when a client must change the module state.
+</details>

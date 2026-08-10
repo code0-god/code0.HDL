@@ -1,0 +1,34 @@
+# Swap two registers atomically
+
+`mkAtomicUpdate` demonstrates `leftReg` equal to one and `rightReg` equal to
+nine. Its provided `load` method lets the grader try other pairs. After
+`start`, one rule must exchange the current pair exactly once.
+
+Implement both assignments at the `TODO`. Each destination must receive the
+other register's value from the same rule-entry state.
+
+## Requirements
+
+- Exchange every pair supplied through `load`.
+- Perform the exchange in the `update` rule after `start`.
+- Keep the exchanged values on later cycles.
+
+<details>
+<summary>Hint</summary>
+
+Both right-hand expressions read register state from before the rule updates
+either register.
+</details>
+
+<details>
+<summary>Second hint</summary>
+
+The assignment to `rightReg` should read the register whose old value is one.
+</details>
+
+<details>
+<summary>Concept: atomic rule execution</summary>
+
+A rule computes all of its register replacements from one entry state. Its
+`<=` assignments become visible together at the end of the cycle.
+</details>

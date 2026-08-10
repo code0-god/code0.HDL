@@ -1,0 +1,37 @@
+# Narrow a byte explicitly
+
+**Intended behavior.** `lowNibble` must return only the low four bits of its
+eight-bit input. For example, `8'ha5` must produce `4'h5`.
+
+**Current behavior.** The starter returns the full eight-bit input from a
+function that promises `Bit#(4)`. BSV rejects this implicit narrowing, so the
+starter does not compile.
+
+**Fix.** Find the width mismatch and make the removal of the high four bits
+explicit. Keep the function signature unchanged.
+
+## Requirements
+
+- Return a `Bit#(4)` value.
+- Explicitly discard the high four bits.
+- Keep the function signature unchanged.
+
+<details>
+<summary>Hint</summary>
+
+The `BitExtend` operations include one that explicitly narrows a bit vector.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Use `truncate` when the destination intentionally keeps only the low bits.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+BSV does not narrow a value merely because its destination is smaller. An
+explicit `truncate` records that dropping high bits is intentional and makes
+the result width part of the checked type.
+</details>

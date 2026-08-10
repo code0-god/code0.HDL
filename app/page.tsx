@@ -4,10 +4,16 @@ import type { Metadata } from 'next'
 import SiteFooter from '@/components/chrome/SiteFooter'
 import HomeDemo from '@/components/home/HomeDemo'
 import HomeStage from '@/components/home/HomeStage'
-import HomeLanguageCards from '@/components/home/HomeLanguageCards'
 import { topicsFor } from '@/lib/docs'
 import { SITE_URL } from '@/lib/seo'
-import { DEFAULT_LOCALE, LOCALE_COOKIE, UI, asLocale } from '@/lib/i18n'
+import {
+  DEFAULT_LOCALE,
+  HOME_PATH,
+  LANGUAGE_LABEL,
+  LOCALE_COOKIE,
+  UI,
+  asLocale,
+} from '@/lib/i18n'
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
@@ -20,69 +26,128 @@ export default async function Home() {
   const locale = asLocale((await cookies()).get(LOCALE_COOKIE)?.value) ?? DEFAULT_LOCALE
   const t = UI[locale]
 
-  const firstBsvChapter = topicsFor('bsv')[0]
+  const firstBsvChapter = topicsFor('bsv')[0] ?? 'introduction'
+  const firstVerilogChapter = topicsFor('verilog')[0]
+  const firstChiselChapter = topicsFor('chisel')[0]
 
   return (
     <>
-      {/* Two planes on one stage. HomeStage overlaps them so the pair keeps to
-          the page width, and moves whichever has the reader's attention to the
-          front. */}
       <HomeStage
         copy={
           <>
-            <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            <h1
+              className={`text-3xl font-bold tracking-tight sm:text-4xl ${
+                locale === 'ko' ? 'text-pretty [word-break:keep-all]' : 'text-balance'
+              }`}
+            >
               {t.homeTitle}
             </h1>
-            <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+            <p
+              className={`mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400 ${
+                locale === 'ko' ? 'text-pretty [word-break:keep-all]' : ''
+              }`}
+            >
               {t.homeLead}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              {firstBsvChapter && (
-                <Link
-                  href={`/docs/${locale}/bsv/${firstBsvChapter}`}
-                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  {t.homeStart}
-                </Link>
-              )}
-              <a
-                href="#languages"
+              <Link
+                href={`/docs/${locale}/bsv/${firstBsvChapter}`}
+                className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {t.homeStart}
+              </Link>
+              <Link
+                href={`/practice/${locale}/bsv`}
                 className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
               >
-                {t.homeBrowse}
-              </a>
+                {t.practice}
+              </Link>
             </div>
           </>
         }
         demo={<HomeDemo locale={locale} />}
       />
 
-      <div className="mx-auto max-w-6xl px-4 pb-4 pt-20 sm:px-6">
-        <section id="languages" className="scroll-mt-20">
-          <h2 className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {t.homeLanguagesHeading}
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-            {t.homeLanguagesLead}
-          </p>
-          <div className="mt-6">
-            <HomeLanguageCards locale={locale} />
+      <div className={`mx-auto max-w-6xl px-4 pb-4 pt-20 sm:px-6 ${locale === 'ko' ? 'text-pretty [word-break:keep-all]' : ''}`}>
+        <section aria-labelledby="bsv-path-heading">
+          <div className="max-w-2xl">
+            <h2
+              id="bsv-path-heading"
+              className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+            >
+              {t.homePathHeading}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              {t.homePathLead}
+            </p>
           </div>
+
+          <ol className="relative mt-8 max-w-3xl list-none before:absolute before:bottom-6 before:left-3 before:top-6 before:w-px before:bg-slate-200 dark:before:bg-slate-800">
+            {HOME_PATH[locale].map((step, index) => (
+              <li
+                key={step.title}
+                className="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-4 py-4"
+              >
+                <span
+                  aria-hidden="true"
+                  className="relative z-10 bg-white py-1 text-center font-mono text-[11px] text-slate-500 dark:bg-slate-950 dark:text-slate-400"
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="min-w-0 border-b border-slate-200 pb-4 dark:border-slate-800">
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100">{step.title}</h3>
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {step.description}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                    <Link
+                      href={`/docs/${locale}/bsv/${step.learnTopic}`}
+                      className="rounded-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      {t.homeLearnLink}
+                    </Link>
+                    {step.practiceId && (
+                      <Link
+                        href={`/practice/${locale}/bsv/${step.practiceId}`}
+                        className="rounded-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        {t.homePracticeLink}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* What the project is, once. The disclaimer that used to sit here as
-            well is in the footer, a few centimetres below it on this very
-            screen, which is where saying it twice became visible. */}
-        <p className="mt-16 text-sm text-slate-600 dark:text-slate-400">
-          {t.homeNature}{' '}
-          <Link
-            href={`/${locale}/about`}
-            className="text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            {t.homeAboutLink}
-          </Link>
-        </p>
+        <section className="mt-16 border-t border-slate-200 pt-6 dark:border-slate-800">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {t.homeReferencesHeading}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            {t.homeReferencesLead}
+          </p>
+          <nav aria-label={t.homeReferencesHeading} className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            {firstVerilogChapter && (
+              <Link
+                href={`/docs/${locale}/verilog/${firstVerilogChapter}`}
+                className="rounded-sm text-slate-600 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-400 dark:hover:text-accent"
+              >
+                {LANGUAGE_LABEL.verilog} {t.homeReferenceSuffix}
+              </Link>
+            )}
+            {firstChiselChapter && (
+              <Link
+                href={`/docs/${locale}/chisel/${firstChiselChapter}`}
+                className="rounded-sm text-slate-600 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-400 dark:hover:text-accent"
+              >
+                {LANGUAGE_LABEL.chisel} {t.homeReferenceSuffix}
+              </Link>
+            )}
+          </nav>
+        </section>
       </div>
 
       <SiteFooter locale={locale} />

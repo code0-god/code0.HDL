@@ -1,0 +1,13 @@
+title:
+  en: "Bump a counter"
+  ko: "카운터 증가시키기"
+description:
+  en: "Implement the state update performed by one Action-method call."
+  ko: "Action method 호출 한 번이 수행할 상태 갱신을 구현한다."
+kind: implementation
+order: 7
+relatedDocsPath: "bsv/modules-and-interfaces"
+relatedExampleId: "action-method"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkCounter"

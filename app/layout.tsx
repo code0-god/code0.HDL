@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   // read /en/about and /ko/about as two copies of the same page.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'code0.HDL - HDL Syntax & Live Execution',
+    default: 'code0.HDL — Learn and Run BSV',
     template: '%s | code0.HDL',
   },
-  description: 'HDL syntax documentation and live execution environment for Verilog, BSV, and Chisel',
+  description: 'Learn Bluespec SystemVerilog through connected documentation, runnable examples, and focused practice.',
   openGraph: {
     siteName: 'code0.HDL',
     type: 'website',

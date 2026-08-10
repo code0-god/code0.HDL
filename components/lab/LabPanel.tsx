@@ -1,12 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import Terminal, { type TerminalLine } from "./Terminal";
 import WaveformView from "./WaveformView";
+import { LAB_COPY } from "./copy";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_CHANGE_EVENT,
+  LOCALE_COOKIE,
+  asLocale,
+  type Locale,
+  type LocaleChangeDetail,
+} from "@/lib/i18n";
 import { modeForFile } from "@/lib/lab/presets";
 import { executeLab } from "@/lib/lab/client";
+import { createRunIdentity } from "@/lib/lab/run-identity";
 import type { LabFile } from "@/lib/lab/runtimes";
+import { localeFromPath } from "@/lib/locale-path";
 
 const CodeEditor = dynamic(() => import("@/components/editor/CodeEditor"), { ssr: false });
 
@@ -20,12 +38,16 @@ export interface LabLoad {
 }
 
 export const LAB_LOAD_EVENT = "code0hdl:load";
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]):not([tabindex="-1"]), a[href]:not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), [contenteditable="true"]:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * The terminal lives in the root layout, so moving between docs re-renders the
  * page beneath it while this — and every edit in it — stays mounted.
  */
 export default function LabPanel() {
+  const pathname = usePathname();
+  const [stored, setStored] = useState<Locale | null>(null);
   const [open, setOpen] = useState(false);
   const [load, setLoad] = useState<LabLoad | null>(null);
   const [files, setFiles] = useState<LabFile[]>([]);
@@ -40,18 +62,62 @@ export default function LabPanel() {
   const [pending, setPending] = useState<LabLoad | null>(null);
   /** Held open through the shrink so the window can leave the way it arrived. */
   const [closing, setClosing] = useState(false);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const runIdentity = useRef(createRunIdentity());
+  const pathLocale = localeFromPath(pathname);
+  const locale = pathLocale ?? stored ?? DEFAULT_LOCALE;
+  const copy = LAB_COPY[locale];
+
+  useEffect(() => {
+    if (!open && !closing) return;
+    const content = document.getElementById("content");
+    const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    const previousContentOverflow = content?.style.overflow ?? "";
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    content?.style.setProperty("overflow", "hidden");
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+      content?.style.setProperty("overflow", previousContentOverflow);
+    };
+  }, [open, closing]);
+
+  useEffect(() => {
+    const value = document.cookie
+      .split("; ")
+      .find((entry) => entry.startsWith(`${LOCALE_COOKIE}=`))
+      ?.slice(LOCALE_COOKIE.length + 1);
+    setStored(asLocale(value));
+
+    function onLocaleChange(event: CustomEvent<LocaleChangeDetail>) {
+      setStored(event.detail.locale);
+    }
+    window.addEventListener(LOCALE_CHANGE_EVENT, onLocaleChange);
+    return () => window.removeEventListener(LOCALE_CHANGE_EVENT, onLocaleChange);
+  }, []);
 
   // The load listener must not be rebound on every keystroke, so it reads the
   // live values through refs rather than through its dependency list.
   const state = useRef({ dirty, load, files });
   state.current = { dirty, load, files };
 
+  const rememberOpener = useCallback((candidate: EventTarget | null) => {
+    if (candidate instanceof HTMLElement) openerRef.current = candidate;
+  }, []);
+
   const run = useCallback(async (command: string, withFiles: LabFile[]) => {
+    const identity = runIdentity.current.begin();
     setBusy(true);
     setLines((prev) => [...prev, { kind: "command", text: command }]);
 
     // Shared with the home page's preview, so a failure reads the same in both.
     const result = await executeLab(command, withFiles);
+    if (!runIdentity.current.isCurrent(identity)) return;
     const errKind = result.failed ? "stderr" : "warn";
 
     if (result.compileStderr) {
@@ -91,6 +157,7 @@ export default function LabPanel() {
     function onLoad(e: Event) {
       const next = (e as CustomEvent<LabLoad>).detail;
       const { dirty: isDirty, load: current, files: edited } = state.current;
+      rememberOpener(document.activeElement);
 
       // Same example, edited: Run means run what the reader wrote. Asking here
       // would put a dialog in front of the one gesture this page is built on.
@@ -113,7 +180,29 @@ export default function LabPanel() {
     }
     window.addEventListener(LAB_LOAD_EVENT, onLoad);
     return () => window.removeEventListener(LAB_LOAD_EVENT, onLoad);
-  }, [applyAndRun, run]);
+  }, [applyAndRun, rememberOpener, run]);
+
+  useEffect(() => {
+    if (!open || closing) return;
+    const frame = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [closing, open]);
+
+  useEffect(() => {
+    if (open || closing) return;
+    const opener = openerRef.current;
+    if (!opener) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (opener.isConnected) opener.focus();
+      else launcherRef.current?.focus();
+      openerRef.current = null;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [closing, open]);
+
+  if (pathname.startsWith("/practice/")) return null;
 
   const activeFile = files[active] ?? files[0];
 
@@ -133,8 +222,42 @@ export default function LabPanel() {
     URL.revokeObjectURL(url);
   }
 
+  function beginClose() {
+    setClosing(true);
+  }
+
+  function handleDialogKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      beginClose();
+      return;
+    }
+    if (event.key !== "Tab") return;
+
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+
+    const activeElement = document.activeElement;
+    if (event.shiftKey && (activeElement === first || !dialog.contains(activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (activeElement === last || !dialog.contains(activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   const loaded = files.length > 0;
 
+  if (!load && !open && !closing) return null;
 
   // Collapsed, this is a small thing parked in the corner of the page; opened,
   // it grows from that same corner into a window over the doc rather than
@@ -145,10 +268,16 @@ export default function LabPanel() {
   if (!open && !closing) {
     return (
       <button
-        onClick={() => loaded && (setClosing(false), setOpen(true))}
+        ref={launcherRef}
+        onClick={(event) => {
+          if (!loaded) return;
+          rememberOpener(event.currentTarget);
+          setClosing(false);
+          setOpen(true);
+        }}
         disabled={!loaded}
         aria-expanded={false}
-        aria-label={loaded ? `Open the lab terminal: ${load?.label}` : "The lab terminal is empty"}
+        aria-label={loaded && load ? copy.launcherOpen(load.label) : copy.launcherEmpty}
         className="group fixed bottom-5 right-5 z-50 w-[min(19rem,calc(100vw-2.5rem))] overflow-hidden rounded-lg border border-[#2b3138] bg-[#1b1f24] text-left shadow-[0_16px_40px_-14px_rgba(0,0,0,0.7)] transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-[#3f4956] hover:shadow-[0_20px_48px_-14px_rgba(0,0,0,0.8)] disabled:cursor-default disabled:hover:translate-y-0"
       >
         <span className="flex h-7 items-center gap-1.5 border-b border-[#2b3138] bg-[#171a1f] px-2.5">
@@ -156,7 +285,7 @@ export default function LabPanel() {
           <span className="h-2 w-2 rounded-full bg-[#3f4956]" />
           <span className="h-2 w-2 rounded-full bg-[#3f4956]" />
           <span className="ml-1.5 truncate font-mono text-[11px] text-[#6a7684]">
-            {load ? load.label : "lab"}
+            {load ? load.label : copy.labLabel}
           </span>
           {loaded && (
             <span
@@ -175,11 +304,11 @@ export default function LabPanel() {
           {busy ? (
             <span className="flex items-center gap-1.5 text-[#00ADB5]">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
-              running
+              {copy.running}
             </span>
           ) : (
             <span className="min-w-0 flex-1 truncate text-[#8b95a1]">
-              {load?.command ?? "run an example"}
+              {load?.command ?? copy.emptySuggestion}
             </span>
           )}
           {!busy && (
@@ -189,7 +318,7 @@ export default function LabPanel() {
 
         {dirty && (
           <span className="flex items-center gap-1.5 border-t border-[#2b3138] px-2.5 py-1 font-mono text-[10px] text-[#d7a65b]">
-            edited
+            {copy.edited}
           </span>
         )}
       </button>
@@ -203,7 +332,7 @@ export default function LabPanel() {
         className={`lab-backdrop fixed inset-0 z-40 bg-[#0b0d10]/55 ${
           closing ? "lab-backdrop-closing" : ""
         }`}
-        onClick={() => setClosing(true)}
+        onClick={beginClose}
         aria-hidden
       />
 
@@ -211,9 +340,12 @@ export default function LabPanel() {
           own transform and would cancel a translate placed there. */}
       <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-6">
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label="lab terminal"
+          aria-label={copy.dialogLabel}
+          tabIndex={-1}
+          onKeyDown={handleDialogKeyDown}
           className={`lab-window pointer-events-auto flex h-[min(40rem,calc(100vh-4rem))] w-[min(76rem,calc(100vw-3rem))] flex-col overflow-hidden rounded-xl border border-[#333c47] bg-[#1b1f24] text-[#d5dae1] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)] ${
             closing ? "lab-window-closing" : ""
           }`}
@@ -239,11 +371,11 @@ export default function LabPanel() {
             {busy && (
               <span className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#00ADB5]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
-                running
+                {copy.running}
               </span>
             )}
             {!busy && dirty && (
-              <span className="shrink-0 font-mono text-[11px] text-[#d7a65b]">edited</span>
+              <span className="shrink-0 font-mono text-[11px] text-[#d7a65b]">{copy.edited}</span>
             )}
 
             <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -252,11 +384,12 @@ export default function LabPanel() {
                 disabled={busy}
                 className="rounded-md px-2.5 py-1 font-mono text-[11px] text-[#d5dae1] transition-colors hover:bg-[#262c33] disabled:opacity-40"
               >
-                run again
+                {copy.runAgain}
               </button>
               <button
-                onClick={() => setClosing(true)}
-                aria-label="Park the terminal"
+                ref={closeButtonRef}
+                onClick={beginClose}
+                aria-label={copy.parkTerminal}
                 className="rounded-md px-2 py-1 text-[#8b95a1] transition-colors hover:bg-[#262c33] hover:text-[#d5dae1]"
               >
                 <svg viewBox="0 0 12 12" className="h-3 w-3 fill-none stroke-current stroke-[1.5]" aria-hidden>
@@ -270,20 +403,20 @@ export default function LabPanel() {
           {pending && (
             <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[#4a3a1c] bg-[#251f14] px-4 py-2.5 text-xs">
               <span className="text-[#d7a65b]">
-                Loading “{pending.label}” replaces the edits you made here.
+                {copy.pendingEditWarning(pending.label)}
               </span>
               <div className="ml-auto flex gap-2">
                 <button
                   onClick={() => setPending(null)}
                   className="rounded-md border border-[#4a3a1c] px-2.5 py-1 font-medium text-[#d5dae1] transition-colors hover:bg-[#2f2718]"
                 >
-                  Keep mine
+                  {copy.keepMine}
                 </button>
                 <button
                   onClick={() => applyAndRun(pending)}
                   className="rounded-md bg-[#00ADB5] px-2.5 py-1 font-medium text-[#14181d] transition-colors hover:bg-[#28c8d0]"
                 >
-                  Replace and run
+                  {copy.replaceAndRun}
                 </button>
               </div>
             </div>
@@ -291,7 +424,7 @@ export default function LabPanel() {
 
           <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
             <div className="flex min-h-0 flex-1 flex-col lg:w-1/2 lg:border-r lg:border-[#2b3138]">
-              <div className="flex shrink-0 items-center overflow-x-auto border-b border-[#2b3138]">
+              <div className="no-scrollbar flex shrink-0 items-center overflow-x-auto border-b border-[#2b3138]">
                 {files.map((f, i) => (
                   <button
                     key={f.name}
@@ -322,7 +455,7 @@ export default function LabPanel() {
             <div className="flex min-h-0 flex-1 flex-col border-t border-[#2b3138] lg:w-1/2 lg:border-t-0">
               <section className="flex min-h-0 flex-[3] flex-col">
                 <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
-                  terminal
+                  {copy.terminal}
                 </div>
                 <div className="min-h-0 flex-1">
                   <Terminal
@@ -331,6 +464,7 @@ export default function LabPanel() {
                     suggestion={load?.command ?? ""}
                     onSubmit={(cmd) => run(cmd, files)}
                     onClear={() => setLines([])}
+                    labels={copy.terminalLabels}
                   />
                 </div>
               </section>
@@ -338,16 +472,16 @@ export default function LabPanel() {
               {vcd && (
                 <section className="flex min-h-0 flex-[4] flex-col border-t border-[#2b3138]">
                   <div className="flex h-8 shrink-0 items-center border-b border-[#2b3138] px-3 font-mono text-[11px] text-[#8b95a1]">
-                    waveform
+                    {copy.waveform}
                     <button
                       onClick={downloadVcd}
                       className="ml-auto transition-colors hover:text-[#d5dae1]"
                     >
-                      download .vcd
+                      {copy.downloadVcd}
                     </button>
                   </div>
                   <div className="min-h-0 flex-1 bg-[#14181d]">
-                    <WaveformView vcd={vcd} />
+                    <WaveformView vcd={vcd} labels={copy.waveformLabels} />
                   </div>
                 </section>
               )}

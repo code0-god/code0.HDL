@@ -1,6 +1,8 @@
 import DocNav from '@/components/docs/DocNav'
 import SiteFooter from '@/components/chrome/SiteFooter'
-import { topicsFor, type Locale } from '@/lib/docs'
+import { notFound } from 'next/navigation'
+import { topicsFor } from '@/lib/docs'
+import { asLocale } from '@/lib/i18n'
 
 export default async function DocsLayout({
   children,
@@ -10,6 +12,8 @@ export default async function DocsLayout({
   params: Promise<{ locale: string; language: string }>
 }) {
   const { locale, language } = await params
+  const known = asLocale(locale)
+  if (!known) notFound()
 
   // Read off disk so a new BSV chapter appears in the rail the moment its
   // directory exists, without a list to keep in step.
@@ -23,21 +27,25 @@ export default async function DocsLayout({
             would eat the measure. */}
         <aside className="hidden w-52 shrink-0 lg:block">
           <div className="sticky top-10">
-            <DocNav locale={locale as Locale} language={language} topics={topics} />
+            <DocNav locale={known} language={language} topics={topics} />
           </div>
         </aside>
 
         <div className="min-w-0 flex-1">
           <div className="mb-10 border-b border-slate-200 pb-8 dark:border-slate-800/60 lg:hidden">
-            <DocNav locale={locale as Locale} language={language} topics={topics} />
+            <DocNav locale={known} language={language} topics={topics} />
           </div>
-          <article className="prose prose-slate max-w-none dark:prose-invert">
+          <article
+            className={`prose prose-slate max-w-none prose-h1:text-2xl dark:prose-invert ${
+              known === 'ko' ? 'text-pretty [word-break:keep-all]' : ''
+            }`}
+          >
             {children}
           </article>
         </div>
       </div>
 
-      <SiteFooter locale={locale as Locale} />
+      <SiteFooter locale={known} />
     </>
   )
 }

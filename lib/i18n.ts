@@ -16,6 +16,16 @@ export const DEFAULT_LOCALE: Locale = "en";
  * in the right language on the first paint instead of correcting it after.
  */
 export const LOCALE_COOKIE = "locale";
+export const LOCALE_CHANGE_EVENT = "code0hdl:locale";
+export type LocaleChangeDetail = Readonly<{
+  locale: Locale;
+}>;
+
+declare global {
+  interface WindowEventMap {
+    "code0hdl:locale": CustomEvent<LocaleChangeDetail>;
+  }
+}
 
 /** Narrows anything — a cookie value, a route segment — to a known locale. */
 export function asLocale(value: string | undefined | null): Locale | null {
@@ -27,7 +37,7 @@ export const LOCALE_LABEL: Record<Locale, string> = {
   ko: "한국어",
 };
 
-export const LANGUAGES = ["verilog", "bsv", "chisel"] as const;
+export const LANGUAGES = ["bsv", "verilog", "chisel"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const LANGUAGE_LABEL: Record<Language, string> = {
@@ -75,6 +85,90 @@ export function topicLabel(topic: string, locale: Locale = DEFAULT_LOCALE): stri
   );
 }
 
+export type HomePathStep = Readonly<{
+  title: string;
+  description: string;
+  learnTopic: string;
+  practiceId?: string;
+}>;
+
+export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
+  en: [
+    {
+      title: "First Steps",
+      description: "See how rules turn a clock into clear state changes.",
+      learnTopic: "introduction",
+    },
+    {
+      title: "Types",
+      description: "Choose widths and numeric types that match the hardware you mean.",
+      learnTopic: "types",
+      practiceId: "types/bit-width",
+    },
+    {
+      title: "Modules and Interfaces",
+      description: "Connect stateful modules through explicit methods and contracts.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "modules-and-interfaces/value-method",
+    },
+    {
+      title: "Rules",
+      description: "Describe atomic actions and the conditions that let them fire.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "rules/atomic-update",
+    },
+    {
+      title: "Scheduling",
+      description: "Understand how method readiness controls whether calling rules can run.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "scheduling/implicit-condition",
+    },
+    {
+      title: "Data Types",
+      description: "Model hardware states directly with structs and tagged unions.",
+      learnTopic: "user-defined-types",
+      practiceId: "data-types/tagged-union",
+    },
+  ],
+  ko: [
+    {
+      title: "첫걸음",
+      description: "규칙이 클록에 맞춰 상태를 바꾸는 과정을 살펴봅니다.",
+      learnTopic: "introduction",
+    },
+    {
+      title: "타입",
+      description: "의도한 하드웨어에 맞는 비트 폭과 수 타입을 고릅니다.",
+      learnTopic: "types",
+      practiceId: "types/bit-width",
+    },
+    {
+      title: "모듈과 인터페이스",
+      description: "명확한 메서드와 계약으로 상태가 있는 모듈을 연결합니다.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "modules-and-interfaces/value-method",
+    },
+    {
+      title: "규칙",
+      description: "원자적으로 실행할 동작과 실행 조건을 작성합니다.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "rules/atomic-update",
+    },
+    {
+      title: "스케줄링",
+      description: "메서드 준비 조건이 호출 규칙의 실행 여부를 정하는 방식을 이해합니다.",
+      learnTopic: "modules-and-interfaces",
+      practiceId: "scheduling/implicit-condition",
+    },
+    {
+      title: "데이터 타입",
+        description: "구조체와 tagged union으로 하드웨어 상태를 직접 표현합니다.",
+      learnTopic: "user-defined-types",
+      practiceId: "data-types/tagged-union",
+    },
+  ],
+};
+
 /**
  * The chrome around the prose: the header, the footer, the home page and the
  * notes the layouts attach to a document. Long-form copy is not here — the
@@ -86,30 +180,37 @@ export function topicLabel(topic: string, locale: Locale = DEFAULT_LOCALE): stri
  */
 export interface UiStrings {
   skipToContent: string;
+  learn: string;
   hdls: string;
   darkMode: string;
+  theme: string;
   language: string;
   localeScope: string;
+  siteNavigation: string;
+  practice: string;
   chapters: string;
 
   homeTitle: string;
   homeLead: string;
   homeStart: string;
-  homeBrowse: string;
-  homeLanguagesHeading: string;
-  homeLanguagesLead: string;
+  homePathHeading: string;
+  homePathLead: string;
+  homeLearnLink: string;
+  homePracticeLink: string;
+  homeReferencesHeading: string;
+  homeReferencesLead: string;
+  homeReferenceSuffix: string;
   homeChaptersLink: string;
-  homeNature: string;
-  homeAboutLink: string;
 
   demoRun: string;
   demoReset: string;
   demoOpenLab: string;
   demoOutput: string;
   demoWaveform: string;
+  demoResults: string;
   demoEditHint: string;
   demoNoWaveform: string;
-  demoStatusReady: string;
+  demoStatusPreview: string;
   demoStatusRunning: string;
   demoStatusPassed: string;
   demoStatusFailed: string;
@@ -118,7 +219,6 @@ export interface UiStrings {
   footerExecution: string;
 
   footerAbout: string;
-  footerSource: string;
   footerLicenses: string;
   footerPrivacy: string;
   footerTerms: string;
@@ -144,42 +244,47 @@ export interface UiStrings {
 export const UI: Record<Locale, UiStrings> = {
   en: {
     skipToContent: "Skip to content",
+    learn: "Learn",
     hdls: "HDLs",
     darkMode: "Dark mode",
+    theme: "Theme",
     language: "Language",
-    localeScope: "Applies to the docs.",
+    localeScope: "Applies across this site.",
+    siteNavigation: "Site navigation",
+    practice: "Practice",
     chapters: "Chapters",
 
-    homeTitle: "Read HDL, change it, run it",
+    homeTitle: "Learn BSV, run it, solve it.",
     homeLead:
-      "The syntax and hardware behaviour of Verilog, Bluespec SystemVerilog and Chisel, learned from small examples. Edit one and the compiler output and the waveform follow.",
-    homeStart: "Start with BSV",
-    homeBrowse: "Browse the documentation",
-    homeLanguagesHeading: "Documentation by language",
-    homeLanguagesLead:
-      "Each language has its own chapters. The differences visible in the counter above run through the rest of the syntax.",
+      "Start with a small Bluespec design. Read how it works, run the counter, then use focused problems to make the ideas stick.",
+    homeStart: "Learn BSV",
+    homePathHeading: "A path through BSV",
+    homePathLead: "Follow the concepts in order, moving between explanations and small programs.",
+    homeLearnLink: "Learn",
+    homePracticeLink: "Practice",
+    homeReferencesHeading: "Other HDL references",
+    homeReferencesLead: "Need to read an existing design in another HDL? The earlier reference notes remain available.",
+    homeReferenceSuffix: "reference",
     homeChaptersLink: "All chapters",
-    homeNature: "An independent, open-source educational project.",
-    homeAboutLink: "About the project",
 
     demoRun: "Run",
     demoReset: "Reset",
     demoOpenLab: "Open in the lab",
     demoOutput: "output",
     demoWaveform: "waveform",
+    demoResults: "Counter result",
     demoEditHint: "click to edit",
     demoNoWaveform: "This run produced no waveform.",
-    demoStatusReady: "ready",
+    demoStatusPreview: "example result",
     demoStatusRunning: "running",
     demoStatusPassed: "passed",
-    demoStatusFailed: "failed",
+    demoStatusFailed: "failed — edit the code and run again",
 
     footerTagline:
-      "Learning documentation for Verilog · Bluespec SystemVerilog · Chisel",
+      "Learn BSV through connected documentation, runnable examples, and focused practice.",
     footerExecution: "Examples run in a self-hosted Piston sandbox.",
 
     footerAbout: "About",
-    footerSource: "Source",
     footerLicenses: "Licenses & notices",
     footerPrivacy: "Privacy",
     footerTerms: "Terms",
@@ -205,42 +310,46 @@ export const UI: Record<Locale, UiStrings> = {
   },
   ko: {
     skipToContent: "본문으로 건너뛰기",
+    learn: "학습",
     hdls: "HDLs",
     darkMode: "다크 모드",
+    theme: "테마",
     language: "언어",
-    localeScope: "문서에 적용된다.",
+    localeScope: "사이트 전체에 적용된다.",
+    siteNavigation: "사이트 탐색",
+    practice: "실습",
     chapters: "장",
 
-    homeTitle: "HDL을 읽고, 바꾸고, 실행한다",
-    homeLead:
-      "Verilog, Bluespec SystemVerilog, Chisel의 문법과 하드웨어 동작을 작은 예제로 익힌다. 코드를 수정하면 컴파일 출력과 파형이 따라 바뀐다.",
-    homeStart: "BSV로 시작",
-    homeBrowse: "문서 둘러보기",
-    homeLanguagesHeading: "언어별 문서",
-    homeLanguagesLead:
-      "세 언어를 각각 별도의 장으로 다룬다. 위 카운터에서 드러난 표현의 차이가 문법 전반에서 이어진다.",
+    homeTitle: "BSV를 배우고, 실행하고, 문제로 익힙니다.",
+    homeLead: "작은 Bluespec 설계를 읽고 카운터를 실행한\u00a0뒤, 짧은\u00a0문제로 개념을 익힙니다.",
+    homeStart: "BSV 학습 시작",
+    homePathHeading: "BSV 학습 순서",
+    homePathLead: "개념을 순서대로 살펴보고, 설명과 작은 프로그램을 오가며 익힙니다.",
+    homeLearnLink: "학습",
+    homePracticeLink: "실습",
+    homeReferencesHeading: "다른 HDL 참고 문서",
+    homeReferencesLead: "다른 HDL로 작성된 설계를 읽어야 할 때는 기존 참고 문서를 이용할 수 있습니다.",
+    homeReferenceSuffix: "참고 문서",
     homeChaptersLink: "전체 장",
-    homeNature: "독립적인 오픈소스 교육 프로젝트다.",
-    homeAboutLink: "프로젝트 소개",
 
     demoRun: "실행",
     demoReset: "초기화",
     demoOpenLab: "전체 화면에서 열기",
     demoOutput: "출력",
     demoWaveform: "파형",
+    demoResults: "카운터 결과",
     demoEditHint: "눌러서 수정",
     demoNoWaveform: "이번 실행은 파형을 만들지 않았다.",
-    demoStatusReady: "준비됨",
+    demoStatusPreview: "예시 결과",
     demoStatusRunning: "실행 중",
     demoStatusPassed: "성공",
-    demoStatusFailed: "실패",
+    demoStatusFailed: "실행 실패 — 코드를 고친 뒤 다시 실행",
 
     footerTagline:
-      "Verilog · Bluespec SystemVerilog · Chisel 학습 문서",
+      "연결된 문서와 실행 예제, 집중된 실습 문제로 BSV를 배웁니다.",
     footerExecution: "예제는 자체 호스팅한 Piston 샌드박스에서 실행된다.",
 
     footerAbout: "소개",
-    footerSource: "소스",
     footerLicenses: "라이선스 및 고지",
     footerPrivacy: "개인정보처리방침",
     footerTerms: "이용 조건",
@@ -266,29 +375,4 @@ export const UI: Record<Locale, UiStrings> = {
   },
 };
 
-/** One line per language on the home page's navigation cards. */
-export const LANGUAGE_BLURB: Record<Locale, Record<Language, string>> = {
-  en: {
-    verilog: "RTL syntax and the shape of a simulation.",
-    bsv: "Rules, types, modules and interfaces.",
-    chisel: "Hardware generators written in Scala.",
-  },
-  ko: {
-    verilog: "RTL 문법과 시뮬레이션의 흐름.",
-    bsv: "rule, 타입, 모듈과 인터페이스.",
-    chisel: "Scala로 작성하는 하드웨어 생성기.",
-  },
-};
-
-/**
- * The operational pages — about, licences, privacy, terms. Their bodies are
- * MDX on disk; this is only the routing table and the labels around them.
- */
-export const SITE_PAGES = ["about", "licenses", "privacy", "terms"] as const;
-export type SitePage = (typeof SITE_PAGES)[number];
-
-export function asSitePage(value: string | undefined | null): SitePage | null {
-  return (SITE_PAGES as readonly string[]).includes(value ?? "")
-    ? (value as SitePage)
-    : null;
-}
+export { LANGUAGE_BLURB } from "./i18n-pages.ts";

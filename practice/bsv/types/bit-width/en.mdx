@@ -1,0 +1,37 @@
+# Zero-extend a nibble
+
+`zeroExtendNibble` receives four raw bits and returns the same value in eight
+bits. Build that result from two four-bit fields: a zero-valued high field and
+the unchanged input as the low field.
+
+`4'hf` must become `8'h0f`, not `8'hf0`.
+
+Complete both declarations at the `TODO`. Keep the provided concatenation and
+do not replace the function with a fixed result.
+
+## Requirements
+
+- Return an 8-bit value.
+- Keep the input in the low four bits.
+- Set the high four bits to zero.
+
+<details>
+<summary>Hint</summary>
+
+In `{ upper, lower }`, the first field occupies the high bits and the second
+field occupies the low bits.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The final hexadecimal digit of the result must still be the input nibble.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+The widths of concatenated fields add together. Two `Bit#(4)` fields therefore
+form one `Bit#(8)` result, and their order determines which field occupies each
+half.
+</details>

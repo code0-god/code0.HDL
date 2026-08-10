@@ -1,0 +1,33 @@
+# Pack a polymorphic value
+
+`bitsOf` returns the bit representation of any value that has a `Bits` proviso.
+The same definition must preserve values of different types and widths.
+Complete the local `encoded` value at the `TODO` using the operation provided
+by the proviso.
+
+## Requirements
+
+- Keep the `Bits#(t, n)` proviso.
+- Return exactly `n` bits.
+- Preserve every packed bit of the input.
+
+<details>
+<summary>Hint</summary>
+
+The `Bits#(t, n)` proviso provides the `pack` operation and names the result
+width `n`.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Compare a packed input with the returned bits, not with its complement.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`Bits#(t, n)` connects a type variable `t` to a bit width `n`. Each call fixes
+both variables from its argument, so one function can pack `Bool`, `UInt`, and
+`Bit` values without changing their encodings.
+</details>

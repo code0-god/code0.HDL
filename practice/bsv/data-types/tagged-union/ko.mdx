@@ -1,0 +1,29 @@
+# Maybe 값 읽기
+
+`case ... matches` 패턴 매칭으로 `valueOrZero`를 구현한다. `Maybe#(Bit#(8))`은
+8비트 값을 담은 `Valid` 또는 값이 없는 `Invalid` 대안을 담는다.
+
+## 요구 사항
+
+- 모든 `Valid` 입력에서 저장된 8비트 값을 반환한다.
+- `Invalid`에서는 `8'h00`을 반환한다.
+- 함수 시그니처를 유지한다.
+
+<details>
+<summary>힌트</summary>
+
+`case (value) matches`로 태그를 확인하고 저장된 값에 이름을 붙인다.
+</details>
+
+<details>
+<summary>다음 힌트</summary>
+
+저장된 값에 사용할 이름은 `Valid` 패턴에서만 도입된다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+tagged union은 한 대안과 그 태그를 함께 저장한다. 패턴 매칭은 태그를 확인한 뒤 해당
+분기에서 사용할 값의 이름을 도입한다.
+</details>

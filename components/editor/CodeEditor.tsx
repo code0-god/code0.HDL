@@ -82,7 +82,7 @@ const CodeEditor = forwardRef<CodeEditorRef, Props>(
         selection: "#b3d4fd",
       };
       const darkPalette = {
-        bg: SYNTAX.bg, fg: SYNTAX.fg, gutterBg: SYNTAX.bg, gutterFg: "#5a636e",
+        bg: SYNTAX.bg, fg: SYNTAX.fg, gutterBg: SYNTAX.bg, gutterFg: "#8b95a1",
         gutterBorder: "#2b3138", activeLine: "#22272e", activeGutter: "#22272e",
         selection: "#2d4f67",
       };
@@ -142,7 +142,7 @@ const CodeEditor = forwardRef<CodeEditorRef, Props>(
         viewRef.current = null;
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mode, dark]);
+    }, [mode, dark, readOnly]);
 
     // Sync external value changes
     const lastValueRef = useRef(value);
@@ -171,7 +171,7 @@ const CodeEditor = forwardRef<CodeEditorRef, Props>(
     return (
       <div
         ref={containerRef}
-        className={`overflow-auto ${className}`}
+        className={`no-scrollbar overflow-auto ${className}`}
         style={{ minHeight }}
       />
     );

@@ -7,7 +7,7 @@ import { LAB_LOAD_EVENT, type LabLoad } from "./LabPanel";
  * panel decides what that means when it already holds the reader's own edits —
  * this only announces the example.
  */
-export default function RunExample({ load }: { load: LabLoad }) {
+export default function RunExample({ load, label }: { load: LabLoad; label: string }) {
   return (
     <button
       onClick={() =>
@@ -18,7 +18,7 @@ export default function RunExample({ load }: { load: LabLoad }) {
       <svg viewBox="0 0 12 12" aria-hidden className="h-2.5 w-2.5 fill-current">
         <path d="M3 1.8v8.4a.6.6 0 0 0 .92.5l6.5-4.2a.6.6 0 0 0 0-1L3.92 1.3A.6.6 0 0 0 3 1.8Z" />
       </svg>
-      Run
+      {label}
     </button>
   );
 }

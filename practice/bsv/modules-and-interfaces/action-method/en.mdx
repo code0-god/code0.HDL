@@ -1,0 +1,32 @@
+# Bump a counter
+
+`Counter.bump` is an Action method. Each call must change the 8-bit counter by
+exactly one and return no value.
+
+Complete the state update at the `TODO`. The grader calls the method repeatedly
+and reads the value after each update.
+
+## Requirements
+
+- Increase `count` by one for every `bump` call.
+- Do not change the `value` method.
+- Keep `bump` as an Action method.
+
+<details>
+<summary>Hint</summary>
+
+An Action-method body uses `<=` to schedule the register's next value.
+</details>
+
+<details>
+<summary>More help</summary>
+
+The next value must be computed from the current `count`.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An Action method performs a state update and has no result to bind. Its caller
+uses it as a statement inside a rule or another action context.
+</details>

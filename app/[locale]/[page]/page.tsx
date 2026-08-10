@@ -6,7 +6,8 @@ import CodeBlock from '@/components/docs/CodeBlock'
 import SiteFooter from '@/components/chrome/SiteFooter'
 import { readSitePage } from '@/lib/site'
 import { localeAlternates } from '@/lib/seo'
-import { LOCALES, SITE_PAGES, UI, asLocale, asSitePage } from '@/lib/i18n'
+import { LOCALES, UI, asLocale } from '@/lib/i18n'
+import { SITE_PAGES, asSitePage } from '@/lib/i18n-pages'
 
 /**
  * The operational pages: about, licences, privacy, terms. They live beside the

@@ -1,7 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { allDocs } from '@/lib/docs'
 import { SITE_URL } from '@/lib/seo'
-import { LOCALES, SITE_PAGES } from '@/lib/i18n'
+import { LOCALES } from '@/lib/i18n'
+import { SITE_PAGES } from '@/lib/i18n-pages'
+import { listPracticeProblems } from '@/lib/practice'
 
 /**
  * Every chapter in every locale, every operational page, and the home page.
@@ -25,9 +27,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
   )
 
+  const practice = LOCALES.flatMap((locale) => [
+    {
+      url: `${SITE_URL}/practice/${locale}/bsv`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    },
+    ...listPracticeProblems(locale).map((problem) => ({
+      url: `${SITE_URL}/practice/${locale}/bsv/${problem.id}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ])
+
   return [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
     ...docs,
+    ...practice,
     ...pages,
   ]
 }

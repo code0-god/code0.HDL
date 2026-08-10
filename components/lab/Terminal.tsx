@@ -11,19 +11,50 @@ interface Props {
   lines: TerminalLine[];
   busy: boolean;
   /** Prefilled on mount and after a preset change, so Enter alone runs it. */
-  suggestion: string;
-  onSubmit: (command: string) => void;
-  onClear: () => void;
+  suggestion?: string;
+  onSubmit?: (command: string) => void;
+  onClear?: () => void;
+  labels?: Partial<TerminalLabels>;
+  interactive?: boolean;
 }
 
-export default function Terminal({ lines, busy, suggestion, onSubmit, onClear }: Props) {
+export interface TerminalLabels {
+  instructions: string;
+  historyHint: string;
+  running: string;
+  placeholder: string;
+  inputLabel: string;
+  clear: string;
+}
+
+const DEFAULT_LABELS: TerminalLabels = {
+  instructions: "명령을 입력해 빌드하고 실행합니다. 동작하는 명령이 미리 채워져 있습니다.",
+  historyHint: "Enter 실행 · ↑ ↓ 이전 명령",
+  running: "running…",
+  placeholder: "명령 입력…",
+  inputLabel: "terminal command",
+  clear: "clear",
+};
+
+export default function Terminal({
+  lines,
+  busy,
+  suggestion = "",
+  onSubmit,
+  onClear,
+  labels,
+  interactive = true,
+}: Props) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const [input, setInput] = useState(suggestion);
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setInput(suggestion), [suggestion]);
+  useEffect(() => {
+    if (interactive) setInput(suggestion);
+  }, [interactive, suggestion]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -33,8 +64,8 @@ export default function Terminal({ lines, busy, suggestion, onSubmit, onClear }:
   // Focus returns to the prompt when a run finishes, so arrow-key history works
   // without clicking back into the field.
   useEffect(() => {
-    if (!busy) inputRef.current?.focus();
-  }, [busy]);
+    if (interactive && !busy) inputRef.current?.focus();
+  }, [busy, interactive]);
 
   function submit() {
     const command = input.trim();
@@ -45,7 +76,7 @@ export default function Terminal({ lines, busy, suggestion, onSubmit, onClear }:
     // history look broken: the first entry recalled is the command still
     // sitting there, so nothing appears to happen.
     setInput("");
-    onSubmit(command);
+    onSubmit?.(command);
   }
 
   function handleKey(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -77,13 +108,13 @@ export default function Terminal({ lines, busy, suggestion, onSubmit, onClear }:
     // terminal does.
     <div
       ref={scrollRef}
-      className="h-full overflow-y-auto bg-[#14181d] px-3 py-2 font-mono text-[12px] leading-[1.6]"
-      onClick={() => inputRef.current?.focus()}
+      className="no-scrollbar h-full overflow-y-auto bg-[#14181d] px-3 py-2 font-mono text-[12px] leading-[1.6]"
+      onClick={interactive ? () => inputRef.current?.focus() : undefined}
     >
-      {lines.length === 0 && (
+      {interactive && lines.length === 0 && (
         <div className="text-[#5a636e] mb-2">
-          <div>명령을 입력해 빌드하고 실행합니다. 동작하는 명령이 미리 채워져 있습니다.</div>
-          <div>Enter 실행 · ↑ ↓ 이전 명령</div>
+          <div>{text.instructions}</div>
+          <div>{text.historyHint}</div>
         </div>
       )}
 
@@ -123,13 +154,13 @@ export default function Terminal({ lines, busy, suggestion, onSubmit, onClear }:
 
       {busy && (
         <div className="mt-2 flex items-center gap-2 text-[#5a636e]">
-          <span className="inline-block h-3 w-3 rounded-full border-2 border-[#00ADB5] border-t-transparent animate-spin" />
-          running…
+          <span className="inline-block h-3 w-3 rounded-full border-2 border-[#00ADB5] border-t-transparent animate-spin motion-reduce:animate-none" />
+          {text.running}
         </div>
       )}
 
       {/* Boxed so it reads as the input, not as another command already run. */}
-      <div
+      {interactive && <div
         className={`mt-2 flex items-center gap-2 rounded border px-2 py-1 ${
           busy ? "opacity-40 border-[#2b3138]" : "border-[#00ADB5]/40 bg-[#181d24]"
         }`}
@@ -143,22 +174,22 @@ export default function Terminal({ lines, busy, suggestion, onSubmit, onClear }:
           readOnly={busy}
           spellCheck={false}
           autoComplete="off"
-          placeholder="명령 입력…"
+          placeholder={text.placeholder}
           className="flex-1 min-w-0 bg-transparent text-[#d5dae1] outline-none placeholder:text-[#3f4750]"
-          aria-label="terminal command"
+          aria-label={text.inputLabel}
         />
         {lines.length > 0 && (
           <button
             onClick={(e) => {
               e.stopPropagation();
-              onClear();
+              onClear?.();
             }}
             className="shrink-0 text-[11px] text-[#3f4750] hover:text-[#d5dae1]"
           >
-            clear
+              {text.clear}
           </button>
         )}
-      </div>
+      </div>}
 
     </div>
   );

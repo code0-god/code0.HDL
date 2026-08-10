@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { UI, type Locale } from "@/lib/i18n";
 
-export const REPO = "https://github.com/code0-god/code0.HDL";
-
 /** The year in the LICENSE file. The range below runs from it to the build. */
 const FIRST_YEAR = 2025;
 
@@ -25,11 +23,10 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
   const years = year > FIRST_YEAR ? `${FIRST_YEAR}–${year}` : `${FIRST_YEAR}`;
 
   const links = [
-    { href: `/${locale}/about`, label: t.footerAbout, external: false },
-    { href: REPO, label: t.footerSource, external: true },
-    { href: `/${locale}/licenses`, label: t.footerLicenses, external: false },
-    { href: `/${locale}/privacy`, label: t.footerPrivacy, external: false },
-    { href: `/${locale}/terms`, label: t.footerTerms, external: false },
+    { href: `/${locale}/about`, label: t.footerAbout },
+    { href: `/${locale}/licenses`, label: t.footerLicenses },
+    { href: `/${locale}/privacy`, label: t.footerPrivacy },
+    { href: `/${locale}/terms`, label: t.footerTerms },
   ];
 
   const linkClass =
@@ -60,17 +57,11 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
         <div className="mt-8 border-t border-slate-200 pt-5 dark:border-slate-800/70">
           <nav aria-label={t.footerLinksLabel}>
             <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
-              {links.map(({ href, label, external }) => (
+              {links.map(({ href, label }) => (
                 <li key={href} className="flex items-center gap-4">
-                  {external ? (
-                    <a href={href} rel="noreferrer" className={linkClass}>
-                      {label}
-                    </a>
-                  ) : (
-                    <Link href={href} className={linkClass}>
-                      {label}
-                    </Link>
-                  )}
+                  <Link href={href} className={linkClass}>
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -14,10 +14,12 @@ export default async function Example({
   file,
   example,
   load,
+  label,
 }: {
   file: string;
   example: DocExample;
   load: LabLoad;
+  label: string;
 }) {
   const source = example.files.find((f) => f.name === file);
 
@@ -41,7 +43,7 @@ export default async function Example({
       <figcaption className="flex items-center gap-3 border-b border-slate-800/60 px-4 py-2">
         <span className="font-mono text-xs text-slate-400">{file}</span>
         <span className="ml-auto">
-          <RunExample load={load} />
+          <RunExample load={load} label={label} />
         </span>
       </figcaption>
       {/* A file with no grammar — a shell script the toolchain needs, say —

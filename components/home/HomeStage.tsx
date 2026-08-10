@@ -36,9 +36,9 @@ export default function HomeStage({ copy, demo }: { copy: ReactNode; demo: React
 
   const demoInFront = pointerOnDemo || (focusInDemo && !focusFromPointer);
 
-  const motion = "transition-[filter,opacity] duration-200 ease-out motion-reduce:transition-none";
-  const behind = `blur-[2px] opacity-50 ${motion}`;
-  const front = `blur-0 opacity-100 ${motion}`;
+  const motion = "lg:transition-[filter,opacity] lg:duration-200 lg:ease-out motion-reduce:transition-none";
+  const behind = `lg:blur-[2px] lg:opacity-50 ${motion}`;
+  const front = `lg:blur-0 lg:opacity-100 ${motion}`;
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-20">

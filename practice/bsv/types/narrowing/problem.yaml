@@ -1,0 +1,14 @@
+title:
+  en: "Narrow a byte explicitly"
+  ko: "바이트를 명시적으로\u00A0줄이기"
+description:
+  en: "Find the rejected implicit narrowing and make the conversion explicit."
+  ko: "허용되지 않는 implicit narrowing을 찾아 명시적 변환으로 고친다."
+kind: verification
+order: 2
+relatedDocsPath: "bsv/types"
+relatedExampleId: "narrowing"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

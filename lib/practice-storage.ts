@@ -1,0 +1,114 @@
+import { z } from "zod";
+
+export const PRACTICE_PROGRESS_KEY = "code0hdl:practice-progress:v1";
+export const PRACTICE_DRAFTS_KEY = "code0hdl:practice-drafts:v1";
+export const PRACTICE_PROGRESS_EVENT = "code0hdl:practice-progress";
+
+const ProgressEntrySchema = z.strictObject({
+  status: z.enum(["attempted", "solved"]),
+  attempts: z.number().int().positive(),
+});
+const PracticeProgressSchema = z.record(z.string(), ProgressEntrySchema);
+const PracticeDraftsSchema = z.record(z.string(), z.string());
+
+export type PracticeProgress = Readonly<
+  Record<string, Readonly<z.infer<typeof ProgressEntrySchema>>>
+>;
+
+const EMPTY_PROGRESS: PracticeProgress = Object.freeze({});
+const EMPTY_DRAFTS: Readonly<Record<string, string>> = Object.freeze({});
+
+function parseProgress(raw: string | null): PracticeProgress {
+  if (raw === null) return EMPTY_PROGRESS;
+  try {
+    const value: unknown = JSON.parse(raw);
+    const parsed = PracticeProgressSchema.safeParse(value);
+    return parsed.success ? parsed.data : EMPTY_PROGRESS;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return EMPTY_PROGRESS;
+    throw error;
+  }
+}
+
+function parseDrafts(raw: string | null): Readonly<Record<string, string>> {
+  if (raw === null) return EMPTY_DRAFTS;
+  try {
+    const value: unknown = JSON.parse(raw);
+    const parsed = PracticeDraftsSchema.safeParse(value);
+    return parsed.success ? parsed.data : EMPTY_DRAFTS;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return EMPTY_DRAFTS;
+    throw error;
+  }
+}
+
+export function readPracticeProgress(): PracticeProgress {
+  if (typeof window === "undefined") return EMPTY_PROGRESS;
+  try {
+    return parseProgress(window.localStorage.getItem(PRACTICE_PROGRESS_KEY));
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return EMPTY_PROGRESS;
+    throw error;
+  }
+}
+
+function writePracticeProgress(progress: PracticeProgress): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.localStorage.setItem(PRACTICE_PROGRESS_KEY, JSON.stringify(progress));
+    return true;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return false;
+    throw error;
+  }
+}
+
+export function recordPracticeAttempt(problemId: string, passed: boolean): PracticeProgress {
+  const progress = readPracticeProgress();
+  const previous = progress[problemId];
+  const next: PracticeProgress = {
+    ...progress,
+    [problemId]: {
+      status: passed || previous?.status === "solved" ? "solved" : "attempted",
+      attempts: (previous?.attempts ?? 0) + 1,
+    },
+  };
+  if (!writePracticeProgress(next)) return EMPTY_PROGRESS;
+  window.dispatchEvent(new CustomEvent(PRACTICE_PROGRESS_EVENT));
+  return next;
+}
+
+function readPracticeDrafts(): Readonly<Record<string, string>> {
+  if (typeof window === "undefined") return EMPTY_DRAFTS;
+  try {
+    return parseDrafts(window.localStorage.getItem(PRACTICE_DRAFTS_KEY));
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return EMPTY_DRAFTS;
+    throw error;
+  }
+}
+
+function writePracticeDrafts(drafts: Readonly<Record<string, string>>): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.localStorage.setItem(PRACTICE_DRAFTS_KEY, JSON.stringify(drafts));
+    return true;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return false;
+    throw error;
+  }
+}
+
+export function readPracticeDraft(problemId: string): string | null {
+  return readPracticeDrafts()[problemId] ?? null;
+}
+
+export function savePracticeDraft(problemId: string, source: string): boolean {
+  return writePracticeDrafts({ ...readPracticeDrafts(), [problemId]: source });
+}
+
+export function clearPracticeDraft(problemId: string): boolean {
+  return writePracticeDrafts(
+    Object.fromEntries(Object.entries(readPracticeDrafts()).filter(([id]) => id !== problemId)),
+  );
+}

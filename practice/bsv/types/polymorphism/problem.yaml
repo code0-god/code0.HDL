@@ -1,0 +1,14 @@
+title:
+  en: "Pack a polymorphic value"
+  ko: "다형 값을 pack하기"
+description:
+  en: "Return the packed bits of any value with a Bits proviso."
+  ko: "Bits proviso가 있는 모든 값을 pack한 비트를 반환한다."
+kind: implementation
+order: 4
+relatedDocsPath: "bsv/types"
+relatedExampleId: "polymorphism"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

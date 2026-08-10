@@ -1,0 +1,35 @@
+# ready condition으로 메서드 제한하기
+
+**의도한 동작.** `bump`는 카운터가 3보다 작을 때만 ready 상태여야 한다. 카운터가
+3에 도달하면 `bump`를 호출하는 rule이 더는 실행되지 않아야 한다.
+
+**현재 동작.** starter의 `bump`는 항상 ready 상태다. 따라서 `drive` rule이 다섯 번
+모두 실행되고 카운터가 3에서 멈추지 않고 5까지 증가한다.
+
+**수정할 내용.** method 정의에 누락된 ready condition을 추가한다. 호출자 `drive`
+rule로 카운터 검사를 옮기면 안 된다.
+
+## 요구 사항
+
+- 카운터는 0에서 시작한다.
+- 값이 3에 도달할 때까지 `bump`를 허용한다.
+- 한계 뒤에는 `bump`를 호출하는 rule을 멈춘다.
+
+<details>
+<summary>힌트</summary>
+
+기존 `()`와 메서드 헤더의 세미콜론 사이에 `if (...)`를 쓴다.
+</details>
+
+<details>
+<summary>다음 힌트</summary>
+
+ready condition은 `count`가 3 미만일 때만 호출을 허용해야 한다.
+</details>
+
+<details>
+<summary>개념: implicit condition</summary>
+
+메서드 ready condition은 호출하는 모든 rule의 implicit condition이 된다. ready condition이 거짓이면 BSV는
+해당 사이클에 호출자 전체를 비활성화한다.
+</details>

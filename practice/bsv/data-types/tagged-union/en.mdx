@@ -1,0 +1,29 @@
+# Read a Maybe value
+
+Implement `valueOrZero` with `case ... matches`. A `Maybe#(Bit#(8))` contains
+either an 8-bit `Valid` value or a payloadless `Invalid` alternative.
+
+## Requirements
+
+- Return the stored 8-bit value for every `Valid` input.
+- Return `8'h00` for `Invalid`.
+- Keep the function signature unchanged.
+
+<details>
+<summary>Hint</summary>
+
+Use `case (value) matches` to inspect the tag and bind the stored value.
+</details>
+
+<details>
+<summary>More help</summary>
+
+Only the `Valid` pattern introduces a name for a stored value.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A tagged union stores one alternative together with its tag. Pattern matching
+checks that tag before introducing the value name used by an arm.
+</details>

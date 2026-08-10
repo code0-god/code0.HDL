@@ -1,0 +1,38 @@
+# Sign-extend a four-bit integer
+
+**Intended behavior.** `asSignedByte` must preserve the signed value of a
+four-bit two's-complement pattern when returning `Int#(8)`. For example,
+`4'b1101` must remain `-3`.
+
+**Current behavior.** The starter zero-extends the raw bits before interpreting
+them as signed, so `4'b1101` becomes positive `13`.
+
+**Fix.** Correct the conversion so the four-bit pattern is interpreted with its
+sign before its width grows. Keep the function signature unchanged.
+
+## Requirements
+
+- Return an `Int#(8)` value.
+- Keep non-negative four-bit values unchanged.
+- Preserve negative values by extending their sign bit.
+
+<details>
+<summary>Hint</summary>
+
+Decide whether bit 3 is data or a sign bit before widening the value.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+A negative two's-complement value copies its leading sign bit into each new
+high position.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`unpack` assigns a raw `Bit` pattern a numeric type. Interpreting the source as
+an `Int#(4)` makes bit 3 its sign bit; sign extension then preserves the value
+when the width grows to eight bits.
+</details>

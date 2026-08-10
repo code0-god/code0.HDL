@@ -1,0 +1,37 @@
+# Build a width-checked suffix
+
+`appendTag` returns the input bits followed by the suffix `4'hd`. Its `Add`
+proviso fixes the result width to the input width plus four: `4'ha` becomes
+`8'had`.
+
+The function already declares the required width relationship. Complete the
+local `taggedValue` at the `TODO`; its expression must satisfy that relationship
+for every accepted input width.
+
+## Requirements
+
+- Keep the `Add#(n, 4, m)` proviso.
+- Return a value whose width is `n + 4`.
+- Keep the input in the high bits and place the fixed suffix in the low four bits.
+
+<details>
+<summary>Hint</summary>
+
+`Add#(n, 4, m)` means the result width `m` is four wider than the input width
+`n`.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Concatenation is written from high bits to low bits: the first item occupies
+the high end of the result.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An `Add` proviso is a numeric type relationship, not a runtime calculation.
+It allows the function to accept different input widths while the concatenation
+determines a correctly sized result at every call.
+</details>

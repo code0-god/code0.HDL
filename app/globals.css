@@ -72,6 +72,15 @@
     display: none;
   }
 
+  .no-scrollbar .cm-scroller {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar .cm-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Shiki's static output, dressed as the editor that loads over it.
      Everything here matches components/editor/CodeEditor.tsx — the same 13px
      at 1.5, the same gutter width and rule, the same wrapping — because the

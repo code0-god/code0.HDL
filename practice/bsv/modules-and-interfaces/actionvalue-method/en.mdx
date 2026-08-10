@@ -1,0 +1,39 @@
+# Issue the current ticket
+
+**Intended behavior.** `Ticket.take` must issue the current ticket number and
+advance the stored next number in the same call. Starting from one, the first
+call must return `1` and leave `nextValue` equal to `2`.
+
+**Current behavior.** The starter updates the state correctly but returns
+`next + 1`, so the first call returns `2` and skips the current ticket.
+
+**Fix.** Return the value visible before the scheduled register update while
+keeping the increment. The grader checks both issued numbers and stored state.
+
+## Requirements
+
+- Return the ticket number from before the update.
+- Advance the stored next number by one.
+- Keep `take` as an ActionValue method.
+
+<details>
+<summary>Hint</summary>
+
+`next <= next + 1` schedules the register update for the end of the atomic
+action. Reads of `next` in that action still see the pre-update value.
+</details>
+
+<details>
+<summary>More help</summary>
+
+The return expression should name the current register value, not the value
+computed for the next state.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An ActionValue method combines an update with a result. A caller binds that
+result with `<-`, while the register update becomes visible after the atomic
+action completes.
+</details>

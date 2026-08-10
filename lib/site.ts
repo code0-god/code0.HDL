@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { parseFrontmatter, type PageMetadata } from "@/lib/content";
-import { DEFAULT_LOCALE, type Locale, type SitePage } from "@/lib/i18n";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
+import type { SitePage } from "@/lib/i18n-pages";
 
 /**
  * The operational pages — about, licences, privacy, terms. Loaded the way the

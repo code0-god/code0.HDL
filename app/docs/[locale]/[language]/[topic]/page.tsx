@@ -5,11 +5,14 @@ import { LOCALES, LANGUAGES, allDocs, readDoc, pickExample, type DocExample, typ
 import Example from '@/components/docs/Example'
 import CodeBlock from '@/components/docs/CodeBlock'
 import SourceNote from '@/components/docs/SourceNote'
+import { RelatedPracticeProblems } from '@/components/docs/RelatedPracticeProblems'
 import AdSlot from '@/components/ads/AdSlot'
 import { localeAlternates } from '@/lib/seo'
-import { LANGUAGE_LABEL, topicLabel } from '@/lib/i18n'
+import { LANGUAGE_LABEL, UI, asLocale, topicLabel } from '@/lib/i18n'
 import type { Metadata } from 'next'
 import type { LabLoad } from '@/components/lab/LabPanel'
+import { PRACTICE_COPY } from '@/components/practice/copy'
+import { listPracticeProblems } from '@/lib/practice'
 
 interface DocsPageProps {
   params: Promise<{ locale: string; language: string; topic: string }>
@@ -29,7 +32,8 @@ export async function generateStaticParams() {
  */
 function docDescription(locale: Locale, language: string, topic: string): string {
   const chapter = topicLabel(topic, locale)
-  const label = LANGUAGE_LABEL[language as keyof typeof LANGUAGE_LABEL] ?? language
+  const knownLanguage = LANGUAGES.find((candidate) => candidate === language)
+  const label = knownLanguage ? LANGUAGE_LABEL[knownLanguage] : language
 
   return locale === 'ko'
     ? `${chapter} — 실행 예제가 포함된 ${label} 문서.`
@@ -38,36 +42,40 @@ function docDescription(locale: Locale, language: string, topic: string): string
 
 export async function generateMetadata({ params }: DocsPageProps): Promise<Metadata> {
   const { locale, language, topic } = await params
-  if (!LOCALES.includes(locale as Locale) || !LANGUAGES.includes(language as never)) {
+  const known = asLocale(locale)
+  if (!known || !LANGUAGES.some((candidate) => candidate === language)) {
     return {}
   }
 
   let doc
   try {
-    doc = readDoc(locale as Locale, language, topic)
-  } catch {
+    doc = readDoc(known, language, topic)
+  } catch (error) {
+    if (!(error instanceof Error)) throw error
     return {}
   }
 
   return {
     title: doc.title,
-    description: doc.meta.description ?? docDescription(locale as Locale, language, topic),
-    alternates: localeAlternates((l) => `/docs/${l}/${language}/${topic}`, locale as Locale),
+    description: doc.meta.description ?? docDescription(known, language, topic),
+    alternates: localeAlternates((l) => `/docs/${l}/${language}/${topic}`, known),
     openGraph: { title: doc.title, locale, type: 'article' },
   }
 }
 
 export default async function DocsPage({ params }: DocsPageProps) {
   const { locale, language, topic } = await params
+  const known = asLocale(locale)
 
-  if (!LOCALES.includes(locale as Locale) || !LANGUAGES.includes(language as never)) {
+  if (!known || !LANGUAGES.some((candidate) => candidate === language)) {
     notFound()
   }
 
   let doc
   try {
-    doc = readDoc(locale as Locale, language, topic)
-  } catch {
+    doc = readDoc(known, language, topic)
+  } catch (error) {
+    if (!(error instanceof Error)) throw error
     notFound()
   }
 
@@ -81,6 +89,27 @@ export default async function DocsPage({ params }: DocsPageProps) {
     command: example.command,
     files: example.files,
   })
+  const relatedProblems = language === 'bsv'
+    ? listPracticeProblems(known)
+      .filter((problem) => problem.metadata.relatedDocsPath === `${language}/${topic}`)
+      .map((problem) => ({
+        id: problem.id,
+        anchorId: `practice-${problem.id.replace("/", "-")}`,
+        title: problem.metadata.title,
+        description: problem.metadata.description,
+        relatedExampleId: problem.metadata.relatedExampleId,
+      }))
+    : []
+  const relatedByExampleId = new Map<string, (typeof relatedProblems)[number][]>()
+  for (const problem of relatedProblems) {
+    const problems = relatedByExampleId.get(problem.relatedExampleId)
+    if (problems) {
+      problems.push(problem)
+    } else {
+      relatedByExampleId.set(problem.relatedExampleId, [problem])
+    }
+  }
+  const relatedCopy = PRACTICE_COPY[known]
 
   return (
     <>
@@ -102,7 +131,21 @@ export default async function DocsPage({ params }: DocsPageProps) {
           // leave it off.
           Example: ({ id, file }: { id?: string; file: string }) => {
             const example = pickExample(doc.examples, id)
-            return <Example file={file} example={example} load={loadFor(example)} />
+            const problems = relatedByExampleId.get(example.id)
+            return (
+              <>
+                <Example file={file} example={example} load={loadFor(example)} label={UI[known].demoRun} />
+                {problems && file === example.files.at(-1)?.name && (
+                  <RelatedPracticeProblems
+                    locale={known}
+                    heading={relatedCopy.relatedHeading}
+                    intro={relatedCopy.relatedIntro}
+                    actionLabel={relatedCopy.openProblem}
+                    problems={problems}
+                  />
+                )}
+              </>
+            )
           },
           // Fenced blocks in the prose: same surface as the runnable ones,
           // without the filename or the Run they would imply.

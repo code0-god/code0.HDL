@@ -1,0 +1,13 @@
+title:
+  en: "Read a counter value"
+  ko: "카운터 현재 값 읽기"
+description:
+  en: "Find why the value method reports the wrong state and correct it."
+  ko: "value method가 잘못된 상태를 보고하는 원인을 찾아 고친다."
+kind: verification
+order: 6
+relatedDocsPath: "bsv/modules-and-interfaces"
+relatedExampleId: "value-method"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkCounter"

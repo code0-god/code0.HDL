@@ -61,6 +61,18 @@ test("index page is served and leads into every language", async () => {
   }
 });
 
+test("the parked lab is absent until an example has loaded", async () => {
+  // Given pages before any client-side example load
+  // When rendered by the production server
+  const pages = await Promise.all([
+    fetch(BASE).then((response) => response.text()),
+    fetch(`${BASE}/docs/en/bsv/introduction`).then((response) => response.text()),
+  ]);
+
+  // Then no empty fixed terminal is exposed
+  for (const html of pages) assert.doesNotMatch(html, /The lab terminal is empty/);
+});
+
 test("the sitemap lists every chapter", async () => {
   const xml = await (await fetch(`${BASE}/sitemap.xml`)).text();
   for (const { language, topic } of allDocs()) {
@@ -93,11 +105,15 @@ test("GFM tables in docs render as tables", async () => {
   assert.match(html, /<table/);
 });
 
-test("unknown language/topic is a 404, not a rendered page", async () => {
+test("invalid docs locale, language, and topic return 404", async () => {
   // The route calls notFound() rather than rendering an error string, so the
   // status is the thing to check.
-  const res = await fetch(`${BASE}/docs/en/verilog/nope`);
-  assert.equal(res.status, 404);
+  const responses = await Promise.all([
+    fetch(`${BASE}/docs/fr/verilog/basic-syntax`),
+    fetch(`${BASE}/docs/en/nope/basic-syntax`),
+    fetch(`${BASE}/docs/en/verilog/nope`),
+  ]);
+  for (const response of responses) assert.equal(response.status, 404);
 });
 
 test("docs and /api/lab/execute are served from the same origin", async () => {

@@ -1,0 +1,13 @@
+title:
+  en: "Bound a method with readiness"
+  ko: "ready condition으로 method\u00A0제한하기"
+description:
+  en: "Add the missing method readiness condition so callers stop at the bound."
+  ko: "누락된 method ready condition을 추가해 호출자가 한계에서 멈추게 한다."
+kind: verification
+order: 10
+relatedDocsPath: "bsv/modules-and-interfaces"
+relatedExampleId: "implicit-condition"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkBoundedCounter"
