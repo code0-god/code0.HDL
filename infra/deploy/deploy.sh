@@ -32,43 +32,26 @@ LOG_DIR=${DEPLOY_LOG_DIR:-$ROOT/.deploy-logs}
 STAGING="$ROOT/.next.staging"
 LIVE="$ROOT/.next"
 PREVIOUS="$ROOT/.next.previous"
+TEST_DIST_NAME=".next.test.$$"
+TEST_DIST="$ROOT/$TEST_DIST_NAME"
+NEXT_ENV_BACKUP="$ROOT/$TEST_DIST_NAME.next-env.d.ts"
+TSCONFIG_BACKUP="$ROOT/$TEST_DIST_NAME.tsconfig.json"
 
 mkdir -p "$LOG_DIR"
+cp "$ROOT/next-env.d.ts" "$NEXT_ENV_BACKUP"
+cp "$ROOT/tsconfig.json" "$TSCONFIG_BACKUP"
 
 log() { printf '\n== %s\n' "$*"; }
 die() { printf '\n!! %s\n' "$*" >&2; exit 1; }
-
-executor_origin() {
-    node - "$1" <<'NODE'
-const [value] = process.argv.slice(2)
-
-try {
-  const url = new URL(value)
-  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "")
-  const localName = hostname === "localhost" || hostname === "localhost." ||
-    hostname === "local" || hostname === "localdomain" ||
-    hostname === "host.docker.internal" || hostname === "gateway.docker.internal" ||
-    hostname.endsWith(".localhost") || hostname.endsWith(".localhost.") ||
-    hostname.endsWith(".local") || hostname.endsWith(".local.") ||
-    hostname.endsWith(".localdomain") || hostname.endsWith(".localdomain.")
-  const localIp = hostname === "0.0.0.0" || hostname === "::" ||
-    hostname === "::1" || hostname.startsWith("127.") ||
-    hostname.startsWith("169.254.") || hostname.startsWith("::ffff:")
-  const remoteName = hostname.includes(".") || hostname.includes(":")
-
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password ||
-      url.pathname !== "/" || url.search || url.hash || value.includes("?") ||
-      value.includes("#") || value !== value.trim() || !remoteName || localName || localIp) {
-    process.exit(1)
-  }
-
-  process.stdout.write(url.origin)
-} catch {
-  process.exit(1)
+cleanup_test_build() {
+    cp "$NEXT_ENV_BACKUP" "$ROOT/next-env.d.ts"
+    cp "$TSCONFIG_BACKUP" "$ROOT/tsconfig.json"
+    rm -rf "$TEST_DIST"
+    rm -f "$NEXT_ENV_BACKUP" "$TSCONFIG_BACKUP"
 }
+trap cleanup_test_build EXIT
 
-NODE
-}
+. "$ROOT/infra/deploy/executor-topology.sh"
 
 retired_local_piston() {
     local reason
@@ -76,6 +59,9 @@ retired_local_piston() {
         reason="service is active"
     elif systemctl is-enabled --quiet code0-hdl-piston.service; then
         reason="service is enabled"
+    elif command -v docker >/dev/null 2>&1 \
+        && docker inspect --format '{{.Id}}' piston_api >/dev/null 2>&1; then
+        reason="legacy piston_api container exists"
     elif curl -fsS --max-time 3 http://127.0.0.1:2000/api/v2/runtimes >/dev/null 2>&1; then
         reason="API answers on http://127.0.0.1:2000"
     else
@@ -115,16 +101,12 @@ case "$TRUSTED_PROXY_HOPS" in
     [1-9]|[1-9][0-9]*) ;;
 esac
 
-[ -z "${PISTON_ALLOW_INSECURE_LOCAL:-}" ] \
-    || die "PISTON_ALLOW_INSECURE_LOCAL is not permitted in production"
-
-PISTON_PUBLIC_ORIGIN=$(executor_origin "$PISTON_PUBLIC_URL") \
-    || die "PISTON_PUBLIC_URL must be a remote HTTP(S) origin without credentials, path, query, fragment, or local address"
-PISTON_GRADING_ORIGIN=$(executor_origin "$PISTON_GRADING_URL") \
-    || die "PISTON_GRADING_URL must be a remote HTTP(S) origin without credentials, path, query, fragment, or local address"
-
-[ "$PISTON_PUBLIC_ORIGIN" != "$PISTON_GRADING_ORIGIN" ] \
-    || die "PISTON_PUBLIC_URL and PISTON_GRADING_URL must be distinct remote origins"
+executor_topology=$(validate_executor_topology) || exit 1
+mapfile -t executor_origins <<<"$executor_topology"
+[ "${#executor_origins[@]}" -eq 2 ] \
+    || die "executor topology validation did not return both executor origins"
+PISTON_PUBLIC_ORIGIN=${executor_origins[0]}
+PISTON_GRADING_ORIGIN=${executor_origins[1]}
 
 retired_local_piston
 
@@ -151,8 +133,10 @@ progress_run "typecheck" "$LOG_DIR/typecheck.log" npm run typecheck
 
 # Against the *running* production instance, deliberately. These tests execute
 # real toolchains through the real backend; running them here is what makes a
-# green deploy mean the sandbox still works on this machine.
-progress_run "tests" "$LOG_DIR/test.log" npm test
+# green deploy mean the sandbox still works on this machine. Their own Next.js
+# builds use a disposable directory so they never rewrite the live artifact.
+rm -rf "$TEST_DIST"
+progress_run "tests" "$LOG_DIR/test.log" env NEXT_DIST_DIR="$TEST_DIST_NAME" npm test
 
 rm -rf "$STAGING"
 progress_run "building into $(basename "$STAGING")" "$LOG_DIR/build.log" \
@@ -203,7 +187,7 @@ if wait_healthy; then
     # Serving is not the same as working. One real execution through the new
     # build is what says the whole path is intact.
     log "checking that an example still executes"
-    if node --test tests/lab-execute-api.test.mjs >"$LOG_DIR/post-deploy.log" 2>&1; then
+    if env NEXT_DIST_DIR="$TEST_DIST_NAME" node --test tests/lab-execute-api.test.mjs >"$LOG_DIR/post-deploy.log" 2>&1; then
         log "deployed $(git rev-parse --short HEAD)"
         rm -rf "$PREVIOUS"
         exit 0

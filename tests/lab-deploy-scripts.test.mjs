@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -7,10 +7,57 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SINGLE_HOST_ACK = "I_ACCEPT_SHARED_KERNEL_AND_DOCKER_DAEMON";
+const PISTON_IMAGE = "ghcr.io/engineer-man/piston@sha256:2f66b7456189c4d713aa986d98eccd0b6ee16d26c7ec5f21b30e942756fd127a";
+
+function validateTopology(env, dockerValues = {}) {
+  const sandbox = mkdtempSync(join(tmpdir(), "code0-hdl-topology-"));
+  const docker = join(sandbox, "docker");
+  writeFileSync(docker, `#!/bin/sh
+case "$*" in
+  *code0-hdl-piston-public*) printf '%s\\n' "${dockerValues.public ?? `public-id|true|${PISTON_IMAGE}|127.0.0.1:2001|/srv/public`}" ;;
+  *code0-hdl-piston-grading*) printf '%s\\n' "${dockerValues.grading ?? `grading-id|true|${PISTON_IMAGE}|127.0.0.1:2002|/srv/grading`}" ;;
+  *) exit 1 ;;
+esac
+`);
+  chmodSync(docker, 0o755);
+
+  const result = spawnSync(
+    "/bin/bash",
+    ["-c", `. '${join(ROOT, "infra/deploy/executor-topology.sh")}'; validate_executor_topology`],
+    {
+      encoding: "utf8",
+      env: {
+        PATH: `${sandbox}:${process.env.PATH}`,
+        ...env,
+      },
+    }
+  );
+  rmSync(sandbox, { recursive: true, force: true });
+  return result;
+}
 
 test("deploy installs development dependencies in a production environment", () => {
   const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
   assert.match(deploy, /npm ci --include=dev/);
+});
+
+test("deploy isolates test builds from the live Next.js artifact", () => {
+  // Given: deployment and build-contract sources
+  // When: their test artifact paths are inspected
+  const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
+  const nextAppTest = readFileSync(join(ROOT, "tests/lab-next-app.test.mjs"), "utf8");
+
+  // Then: both test passes use a disposable dist directory, never live .next
+  assert.match(deploy, /TEST_DIST_NAME="\.next\.test\.\$\$"/);
+  assert.match(deploy, /trap cleanup_test_build EXIT/);
+  assert.match(deploy, /cp "\$ROOT\/next-env\.d\.ts" "\$NEXT_ENV_BACKUP"/);
+  assert.match(deploy, /cp "\$ROOT\/tsconfig\.json" "\$TSCONFIG_BACKUP"/);
+  assert.match(deploy, /cp "\$NEXT_ENV_BACKUP" "\$ROOT\/next-env\.d\.ts"/);
+  assert.match(deploy, /cp "\$TSCONFIG_BACKUP" "\$ROOT\/tsconfig\.json"/);
+  assert.match(deploy, /env NEXT_DIST_DIR="\$TEST_DIST_NAME" npm test/);
+  assert.match(deploy, /env NEXT_DIST_DIR="\$TEST_DIST_NAME" node --test tests\/lab-execute-api\.test\.mjs/);
+  assert.match(nextAppTest, /process\.env\.NEXT_DIST_DIR \?\? '\.next'/);
 });
 
 test("the tunnel unit runs cloudflared with a token file", () => {
@@ -42,4 +89,95 @@ test("progress_run reports a failed command instead of waiting forever", () => {
 
   assert.equal(result.error, undefined, "progress_run did not return after the command failed");
   assert.equal(result.status, 1);
+});
+
+test("single-host production requires an explicit shared-kernel acknowledgement", () => {
+  // Given: loopback executor origins without the production acknowledgement
+  // When: the deployment topology is validated
+  const result = validateTopology({
+    PISTON_PUBLIC_URL: "http://127.0.0.1:2001",
+    PISTON_GRADING_URL: "http://127.0.0.1:2002",
+  });
+
+  // Then: deployment is rejected before container inspection
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /PISTON_ALLOW_SINGLE_HOST_PRODUCTION/);
+});
+
+test("single-host production accepts two private role-specific containers", () => {
+  // Given: the exact opt-in, loopback origins, private binds, and separate state
+  // When: the deployment topology is validated
+  const result = validateTopology({
+    PISTON_ALLOW_SINGLE_HOST_PRODUCTION: SINGLE_HOST_ACK,
+    PISTON_PUBLIC_URL: "http://127.0.0.1:2001",
+    PISTON_GRADING_URL: "http://127.0.0.1:2002",
+  });
+
+  // Then: normalized role-specific origins are emitted for deploy.sh
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "http://127.0.0.1:2001\nhttp://127.0.0.1:2002\n");
+});
+
+test("single-host production rejects a public executor bound beyond loopback", () => {
+  // Given: a public container published on every host interface
+  // When: the deployment topology is validated
+  const result = validateTopology(
+    {
+      PISTON_ALLOW_SINGLE_HOST_PRODUCTION: SINGLE_HOST_ACK,
+      PISTON_PUBLIC_URL: "http://127.0.0.1:2001",
+      PISTON_GRADING_URL: "http://127.0.0.1:2002",
+    },
+    { public: `public-id|true|${PISTON_IMAGE}|0.0.0.0:2001|/srv/public` }
+  );
+
+  // Then: deployment is rejected instead of exposing Piston directly
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /loopback/);
+});
+
+test("single-host production rejects shared container identity or state", () => {
+  const env = {
+    PISTON_ALLOW_SINGLE_HOST_PRODUCTION: SINGLE_HOST_ACK,
+    PISTON_PUBLIC_URL: "http://127.0.0.1:2001",
+    PISTON_GRADING_URL: "http://127.0.0.1:2002",
+  };
+
+  // Given: two role names resolving to one container identity
+  // When: the deployment topology is validated
+  const sharedContainer = validateTopology(env, {
+    public: `same-id|true|${PISTON_IMAGE}|127.0.0.1:2001|/srv/public`,
+    grading: `same-id|true|${PISTON_IMAGE}|127.0.0.1:2002|/srv/grading`,
+  });
+
+  // Then: identity reuse is rejected
+  assert.notEqual(sharedContainer.status, 0);
+  assert.match(sharedContainer.stderr, /distinct containers/);
+
+  // Given: distinct containers mounting the same Piston state
+  // When: the deployment topology is validated
+  const sharedState = validateTopology(env, {
+    public: `public-id|true|${PISTON_IMAGE}|127.0.0.1:2001|/srv/shared`,
+    grading: `grading-id|true|${PISTON_IMAGE}|127.0.0.1:2002|/srv/shared`,
+  });
+
+  // Then: state reuse is rejected
+  assert.notEqual(sharedState.status, 0);
+  assert.match(sharedState.stderr, /distinct data/);
+});
+
+test("single-host production rejects an unpinned executor image", () => {
+  // Given: a role container running a mutable image tag
+  // When: the deployment topology is validated
+  const result = validateTopology(
+    {
+      PISTON_ALLOW_SINGLE_HOST_PRODUCTION: SINGLE_HOST_ACK,
+      PISTON_PUBLIC_URL: "http://127.0.0.1:2001",
+      PISTON_GRADING_URL: "http://127.0.0.1:2002",
+    },
+    { public: "public-id|true|ghcr.io/engineer-man/piston:latest|127.0.0.1:2001|/srv/public" }
+  );
+
+  // Then: deployment is rejected before backend requests
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /pinned Piston image/);
 });

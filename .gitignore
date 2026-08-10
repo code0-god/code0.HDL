@@ -3,6 +3,8 @@ node_modules
 # The staging and rollback copies a deploy makes beside it.
 .next.staging
 .next.previous
+# Per-deploy Next.js builds used by the test suite.
+.next.test.*
 .deploy-logs
 out
 dist

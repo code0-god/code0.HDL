@@ -86,7 +86,8 @@ test('the locale route generates its own params', () => {
 test('Build completes successfully', async () => {
   // This just tests that npm run build works (run manually with: npm run build)
   // The test scaffold file ensures the build succeeded
-  const buildInfo = readFileSync(join(process.cwd(), '.next', 'BUILD_ID'), 'utf-8')
+  const distDir = process.env.NEXT_DIST_DIR ?? '.next'
+  const buildInfo = readFileSync(join(process.cwd(), distDir, 'BUILD_ID'), 'utf-8')
   assert(buildInfo.length > 0)
 })
 
@@ -127,6 +128,8 @@ test('production deployment rejects noncanonical trusted proxy hop counts before
         encoding: 'utf-8',
         env: {
           ...process.env,
+          PISTON_ALLOW_SINGLE_HOST_PRODUCTION: '',
+          PISTON_ALLOW_INSECURE_LOCAL: '',
           CURL_MARKER: curlMarker,
           DEPLOY_ENV_FILE: environmentFile,
           DEPLOY_LOG_DIR: temporaryDirectory,
@@ -151,6 +154,8 @@ test('production deployment rejects noncanonical trusted proxy hop counts before
         encoding: 'utf-8',
         env: {
           ...process.env,
+          PISTON_ALLOW_SINGLE_HOST_PRODUCTION: '',
+          PISTON_ALLOW_INSECURE_LOCAL: '',
           CURL_MARKER: curlMarker,
           DEPLOY_ENV_FILE: environmentFile,
           DEPLOY_LOG_DIR: temporaryDirectory,
@@ -203,6 +208,8 @@ test('production deployment validates distinct remote executor origins before ba
         encoding: 'utf-8',
         env: {
           ...process.env,
+          PISTON_ALLOW_SINGLE_HOST_PRODUCTION: '',
+          PISTON_ALLOW_INSECURE_LOCAL: '',
           CURL_MARKER: curlMarker,
           DEPLOY_ENV_FILE: environmentFile,
           DEPLOY_LOG_DIR: temporaryDirectory,
