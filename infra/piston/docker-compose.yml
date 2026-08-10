@@ -31,15 +31,13 @@ services:
       PISTON_MAX_FILE_SIZE: "10485760"
       PISTON_DISABLE_NETWORKING: "true"
 
-      # Memory defaults to -1 (unlimited) in Piston. Measured: one anonymous
-      # bash job allocated 1.77 GB unopposed, so a handful of concurrent
-      # requests would OOM the container. Chisel's compile stage peaks around
-      # 450 MB of JVM, which sets the floor for these numbers.
-      PISTON_COMPILE_MEMORY_LIMIT: "1610612736"
-      PISTON_RUN_MEMORY_LIMIT: "1073741824"
-      # Bounds total exposure: max_concurrent_jobs * compile limit must stay
-      # under the container's mem_limit below.
-      PISTON_MAX_CONCURRENT_JOBS: "4"
+      # The app narrows these per request by logical toolchain. These defaults
+      # are the conservative Chisel ceiling, so bypassing that selection still
+      # keeps every stage bounded to 704 MiB.
+      PISTON_COMPILE_MEMORY_LIMIT: "738197504"
+      PISTON_RUN_MEMORY_LIMIT: "738197504"
+      # Eight worst-case jobs consume 5.5 GiB, below the container ceiling.
+      PISTON_MAX_CONCURRENT_JOBS: "8"
     tmpfs:
       - /tmp:exec,size=256M
     # Hard ceiling independent of Piston's own accounting — if the per-job

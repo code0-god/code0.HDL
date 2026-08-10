@@ -1,4 +1,4 @@
-import type { LabFile } from "@/lib/lab/runtimes";
+import type { LabFile, LabToolchain } from "@/lib/lab/runtimes";
 
 /**
  * The browser's half of the execution API, in one place.
@@ -56,7 +56,8 @@ const failure = (stderr: string): LabExecutionResult => ({
  */
 export async function executeLab(
   command: string,
-  files: LabFile[]
+  files: LabFile[],
+  toolchain?: LabToolchain
 ): Promise<LabExecutionResult> {
   let body: {
     error?: string;
@@ -73,6 +74,7 @@ export async function executeLab(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         language: "lab",
+        ...(toolchain === undefined ? {} : { toolchain }),
         files: [{ name: "main.sh", content: command }, ...files],
       }),
     });

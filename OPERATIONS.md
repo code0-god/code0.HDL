@@ -73,7 +73,9 @@ guess. Settle one, then edit both the deployment and the page named beside it.
 - [ ] The limits table lives in `content/site/about.*.mdx` only. The values it
       quotes come from
       `lib/lab/runtimes.ts`, `lib/lab/rateLimit.ts` and
-      `infra/piston/docker-compose.yml`. Change one, change the pages.
+      `infra/piston/docker-compose.yml`. Runtime memory profiles come from
+      `lib/lab/runtimes.ts`; concurrency and the container ceiling must preserve
+      their documented aggregate bound. Change one, change the pages.
 - [ ] `THIRD_PARTY_NOTICES.md` and the site's licences page list the same
       components. Change one, change the other.
 

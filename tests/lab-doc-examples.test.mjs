@@ -7,12 +7,23 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   allExamples,
   runDocExample,
   combinedOutput,
   extractWaveform,
 } from "./lab-helpers.mjs";
+
+test("docs send their logical language as the lab memory profile", () => {
+  const route = readFileSync(
+    new URL("../app/docs/[locale]/[language]/[topic]/page.tsx", import.meta.url),
+    "utf8"
+  );
+
+  assert.match(route, /runtime:\s*language\b/);
+  assert.doesNotMatch(route, /runtime:\s*example\.runtime\b/);
+});
 
 for (const { language, topic, example } of allExamples()) {
   {

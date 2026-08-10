@@ -49,11 +49,12 @@ refused rather than queued.
 | Limit | Value |
 |---|---|
 | Requests | 12 per minute per client IP |
-| Concurrent jobs | 4 |
+| Concurrent jobs | 8 |
 | Files per request | 12, each name at most 100 characters |
 | Total payload | 256 KB, plus 16 KB of stdin |
-| Compile | 60 s wall clock, 60 s CPU, 1.5 GiB memory |
-| Run | 30 s wall clock, 45 s CPU, 1 GiB memory |
+| Compile | 60 s wall clock, 60 s CPU |
+| Run | 30 s wall clock, 45 s CPU |
+| Memory per job | 256 MiB for Verilog; 512 MiB for BSV; up to 704 MiB for Chisel and other supported or unclassified lab requests |
 | Output | 64 KB per job |
 | Processes / open files | 64 / 2048 |
 | Network access | disabled inside the sandbox |

@@ -16,6 +16,7 @@ const DUT_TOP = "mkPracticeDut";
 const DUT_VERILOG = "`ifdef BSV_NO_INITIAL_BLOCKS\n`else\n`endif\nmodule mkPracticeDut(CLK, RST_N); input CLK; input RST_N; endmodule\n";
 const DUT_BASE64 = Buffer.from(DUT_VERILOG).toString("base64");
 const DUT_FRAME = `---BEGIN DUT VERILOG---\n${DUT_TOP}.v\n${Buffer.byteLength(DUT_VERILOG)}\n${DUT_BASE64}\n---END DUT VERILOG---\n`;
+const MIB = 1024 * 1024;
 
 let app;
 let publicPiston;
@@ -201,7 +202,7 @@ before(async () => {
     env: {
       ...process.env,
       ...pistonEnvironment,
-      PISTON_MAX_CONCURRENT_JOBS: "4",
+      PISTON_MAX_CONCURRENT_JOBS: "8",
       TRUSTED_PROXY_HOPS: "1",
       LAB_ALLOWED_ORIGINS: ALLOWED_ORIGIN,
     },
@@ -338,6 +339,8 @@ test("grade isolates learner Verilog from trusted grading files and strips an ex
   assert.equal(compilePayload.language, "lab");
   assert.equal(compilePayload.version, "*");
   assert.equal(compilePayload.stdin, "");
+  assert.equal(compilePayload.compile_memory_limit, 256 * MIB);
+  assert.equal(compilePayload.run_memory_limit, 512 * MIB);
   assert.deepEqual(
     compilePayload.files.map((file) => file.name),
     ["main.sh", "Main.bsv", "PracticeDut.bsv"]
@@ -356,6 +359,8 @@ test("grade isolates learner Verilog from trusted grading files and strips an ex
     gradePayload.files.map((file) => file.name),
     ["main.sh", "TrustedTestbench.v", "mkPracticeDut.v"]
   );
+  assert.equal(gradePayload.compile_memory_limit, 256 * MIB);
+  assert.equal(gradePayload.run_memory_limit, 512 * MIB);
   assert.equal(gradePayload.files.some((file) => file.name === "Main.bsv"), false);
   assert.equal(gradePayload.files[2].content, DUT_VERILOG);
   assert.match(gradePayload.files[0].content, /mv -- TrustedTestbench\.v mkTestbench\.v/);
@@ -522,8 +527,8 @@ test("grade reports phase-one compile failures without invoking the hidden grade
 });
 
 test("grade validation completes before execution slot acquisition", async () => {
-  const held = waitForHeldPistonRequests(4);
-  const labRequests = Array.from({ length: 4 }, (_, index) =>
+  const held = waitForHeldPistonRequests(8);
+  const labRequests = Array.from({ length: 8 }, (_, index) =>
     executeLab(
       { language: "lab", files: [{ name: "main.sh", content: "true" }] },
       `198.51.100.${index + 1}`

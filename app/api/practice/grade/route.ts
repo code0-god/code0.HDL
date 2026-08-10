@@ -190,7 +190,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     return withExecutionSlot(cors, client, async () => {
-      const phaseOneExecution = await executePiston("public", { language: "lab", files: phaseOneFilesResult.files, stdin: "" });
+      const phaseOneExecution = await executePiston("public", {
+        language: "lab",
+        files: phaseOneFilesResult.files,
+        stdin: "",
+        toolchain: "bsv",
+      });
       if (phaseOneExecution.kind === "backend_error") return pistonErrorResponse(phaseOneExecution, cors);
 
       const phaseOne = PistonGradeResultSchema.safeParse(phaseOneExecution.result);
@@ -231,7 +236,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         );
       }
 
-      const phaseTwoExecution = await executePiston("grading", { language: "lab", files: phaseTwoFilesResult.files, stdin: "" });
+      const phaseTwoExecution = await executePiston("grading", {
+        language: "lab",
+        files: phaseTwoFilesResult.files,
+        stdin: "",
+        toolchain: "bsv",
+      });
       if (phaseTwoExecution.kind === "backend_error") return pistonErrorResponse(phaseTwoExecution, cors);
 
       const phaseTwo = PistonGradeResultSchema.safeParse(phaseTwoExecution.result);

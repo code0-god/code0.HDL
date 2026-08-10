@@ -14,7 +14,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let PORT = 0;
 let BASE = "";
-const MAX_CONCURRENT_JOBS = 4;
+const MAX_CONCURRENT_JOBS = 8;
+const MIB = 1024 * 1024;
 
 let server;
 let piston;
@@ -455,8 +456,124 @@ test("POST routes Run execution to configured public Piston", async () => {
     run: { code: 0, stdout: "", stderr: "" },
   });
   assert.deepEqual(pistonPayloads.slice(beforePayloads), [
-    { language: "iverilog", version: "*", files, stdin: "input" },
+    {
+      language: "iverilog",
+      version: "*",
+      files,
+      stdin: "input",
+      compile_memory_limit: 256 * MIB,
+      run_memory_limit: 256 * MIB,
+    },
   ]);
+});
+
+test("language-specific memory caps put dedicated compiler memory in the compile stage", async () => {
+  const beforePayloads = pistonPayloads.length;
+  const cases = [
+    ["bsv", 512 * MIB],
+    ["chisel", 704 * MIB],
+    ["rust", 704 * MIB],
+  ];
+
+  for (const [language, compileMemory] of cases) {
+    const response = await fetch(`${BASE}/api/lab/execute`, {
+      method: "POST",
+      headers: {
+        origin: `http://127.0.0.1:${PORT}`,
+        "Content-Type": "application/json",
+        "x-forwarded-for": `10.93.0.${pistonPayloads.length + 1}`,
+      },
+      body: JSON.stringify({ language, files: [{ name: "source", content: "source" }] }),
+    });
+    assert.equal(response.status, 200);
+  }
+
+  assert.deepEqual(
+    pistonPayloads.slice(beforePayloads).map(({ language, compile_memory_limit, run_memory_limit }) => ({
+      language,
+      compile_memory_limit,
+      run_memory_limit,
+    })),
+    [
+      { language: "bsv", compile_memory_limit: 512 * MIB, run_memory_limit: 256 * MIB },
+      { language: "chisel", compile_memory_limit: 704 * MIB, run_memory_limit: 256 * MIB },
+      { language: "rust", compile_memory_limit: 704 * MIB, run_memory_limit: 256 * MIB },
+    ]
+  );
+});
+
+test("lab runtime uses allowlisted logical toolchain caps in the run stage", async () => {
+  const beforePayloads = pistonPayloads.length;
+  for (const toolchain of ["verilog", "bsv", "chisel"]) {
+    const response = await fetch(`${BASE}/api/lab/execute`, {
+      method: "POST",
+      headers: {
+        origin: `http://127.0.0.1:${PORT}`,
+        "Content-Type": "application/json",
+        "x-forwarded-for": `10.94.0.${pistonPayloads.length + 1}`,
+      },
+      body: JSON.stringify({
+        language: "lab",
+        toolchain,
+        files: [{ name: "main.sh", content: "true" }],
+      }),
+    });
+    assert.equal(response.status, 200);
+  }
+
+  assert.deepEqual(
+    pistonPayloads.slice(beforePayloads).map(({ compile_memory_limit, run_memory_limit }) => ({
+      compile_memory_limit,
+      run_memory_limit,
+    })),
+    [
+      { compile_memory_limit: 256 * MIB, run_memory_limit: 256 * MIB },
+      { compile_memory_limit: 256 * MIB, run_memory_limit: 512 * MIB },
+      { compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB },
+    ]
+  );
+});
+
+test("lab runtime without toolchain metadata uses the conservative Chisel profile", async () => {
+  const beforePayloads = pistonPayloads.length;
+  const response = await fetch(`${BASE}/api/lab/execute`, {
+    method: "POST",
+    headers: {
+      origin: `http://127.0.0.1:${PORT}`,
+      "Content-Type": "application/json",
+      "x-forwarded-for": "10.95.0.1",
+    },
+    body: JSON.stringify({ language: "lab", files: [{ name: "main.sh", content: "true" }] }),
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(pistonPayloads.slice(beforePayloads).map(({ compile_memory_limit, run_memory_limit }) => ({
+    compile_memory_limit,
+    run_memory_limit,
+  })), [{ compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB }]);
+});
+
+test("malformed or unknown lab toolchain metadata is rejected before backend I/O", async () => {
+  for (const toolchain of ["python", 7, null]) {
+    const beforePayloads = pistonPayloads.length;
+    const response = await fetch(`${BASE}/api/lab/execute`, {
+      method: "POST",
+      headers: {
+        origin: `http://127.0.0.1:${PORT}`,
+        "Content-Type": "application/json",
+        "x-forwarded-for": `10.96.0.${beforePayloads + 1}`,
+      },
+      body: JSON.stringify({
+        language: "lab",
+        toolchain,
+        files: [{ name: "main.sh", content: "true" }],
+      }),
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "unsupported lab toolchain");
+    assert.equal(pistonPayloads.length, beforePayloads);
+  }
 });
 
 test("missing public Piston configuration returns a backend error", { timeout: 30_000 }, async () => {
@@ -516,7 +633,7 @@ test("saturation: concurrent request count enforces MAX_CONCURRENT_JOBS", async 
       headers: {
         origin: `http://127.0.0.1:${PORT}`,
         "Content-Type": "application/json",
-        "x-forwarded-for": "10.89.0.5",
+        "x-forwarded-for": `10.89.0.${MAX_CONCURRENT_JOBS + 1}`,
       },
       body: JSON.stringify({
         language: "verilog",
@@ -683,6 +800,7 @@ test("route structure: enforces saturation reject", async () => {
   const { readFileSync } = await import("fs");
   const content = readFileSync(routePath, "utf-8");
   assert(content.includes("activeJobs >= MAX_CONCURRENT_JOBS"), "saturation check missing");
+  assert.match(content, /PISTON_MAX_CONCURRENT_JOBS\s*\?\?\s*8/, "default concurrency is not 8");
   assert(content.includes("server_busy"), "saturation error missing");
   assert(content.includes("status: 503"), "saturation HTTP status missing");
 });

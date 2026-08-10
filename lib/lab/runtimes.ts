@@ -31,6 +31,61 @@ export function resolveLanguage(input: string): string | null {
   return LAB_LANGUAGES[input.trim().toLowerCase()] ?? null;
 }
 
+export type LabToolchain = "c" | "c++" | "rust" | "verilog" | "bsv" | "chisel";
+
+const LAB_TOOLCHAINS: ReadonlySet<string> = new Set<LabToolchain>([
+  "c",
+  "c++",
+  "rust",
+  "verilog",
+  "bsv",
+  "chisel",
+]);
+
+export function isLabToolchain(value: unknown): value is LabToolchain {
+  return typeof value === "string" && LAB_TOOLCHAINS.has(value);
+}
+
+export function toolchainForRuntime(runtime: string): LabToolchain | undefined {
+  const normalized = runtime.trim().toLowerCase();
+  if (isLabToolchain(normalized)) return normalized;
+  if (normalized === "iverilog") return "verilog";
+  return undefined;
+}
+
+export interface PistonMemoryLimits {
+  readonly compile_memory_limit: number;
+  readonly run_memory_limit: number;
+}
+
+const MIB = 1024 * 1024;
+const BASE_MEMORY = 256 * MIB;
+const TOOLCHAIN_MEMORY: Readonly<Record<LabToolchain, number>> = {
+  c: 704 * MIB,
+  "c++": 704 * MIB,
+  rust: 704 * MIB,
+  verilog: BASE_MEMORY,
+  bsv: 512 * MIB,
+  chisel: 704 * MIB,
+};
+
+/**
+ * Dedicated Piston packages compile in Piston's compile stage. The `lab`
+ * package is a shell wrapper, so its compiler runs during Piston's run stage.
+ */
+export function pistonMemoryLimits(language: string, toolchain?: LabToolchain): PistonMemoryLimits {
+  if (language === "lab") {
+    const runMemory = TOOLCHAIN_MEMORY[toolchain ?? "chisel"];
+    return { compile_memory_limit: BASE_MEMORY, run_memory_limit: runMemory };
+  }
+
+  const dedicatedToolchain = toolchainForRuntime(language) ?? "chisel";
+  return {
+    compile_memory_limit: TOOLCHAIN_MEMORY[dedicatedToolchain],
+    run_memory_limit: BASE_MEMORY,
+  };
+}
+
 /** Input caps. Piston enforces its own output/CPU/process limits container-side. */
 export const LIMITS = {
   maxFiles: 12,

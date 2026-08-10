@@ -8,7 +8,13 @@ import {
   withExecutionBoundary,
   withExecutionSlot,
 } from "@/lib/lab/server";
-import { LIMITS, resolveLanguage, utf8ByteLength, validateFiles } from "@/lib/lab/runtimes";
+import {
+  LIMITS,
+  isLabToolchain,
+  resolveLanguage,
+  utf8ByteLength,
+  validateFiles,
+} from "@/lib/lab/runtimes";
 
 export { OPTIONS } from "@/lib/lab/server";
 
@@ -36,6 +42,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
+    const requestedToolchain = "toolchain" in body ? body.toolchain : undefined;
+    if (language === "lab" && requestedToolchain !== undefined && !isLabToolchain(requestedToolchain)) {
+      return NextResponse.json({ error: "unsupported lab toolchain" }, { status: 400, headers: cors });
+    }
+    const toolchain = language === "lab" && isLabToolchain(requestedToolchain)
+      ? requestedToolchain
+      : undefined;
+
     const filesResult = validateFiles("files" in body ? body.files : undefined);
     if (!filesResult.ok) {
       return NextResponse.json({ error: filesResult.error }, { status: 400, headers: cors });
@@ -48,7 +62,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     return withExecutionSlot(cors, client, async () => {
-      const execution = await executePiston("public", { language, files: filesResult.files, stdin });
+      const execution = await executePiston("public", {
+        language,
+        files: filesResult.files,
+        stdin,
+        toolchain,
+      });
       if (execution.kind === "backend_error") return pistonErrorResponse(execution, cors);
 
       const result = pistonResultParts(execution.result);

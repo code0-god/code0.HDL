@@ -23,6 +23,7 @@ import {
 import { modeForFile } from "@/lib/lab/presets";
 import { executeLab } from "@/lib/lab/client";
 import { createRunIdentity } from "@/lib/lab/run-identity";
+import { toolchainForRuntime } from "@/lib/lab/runtimes";
 import type { LabFile } from "@/lib/lab/runtimes";
 import { localeFromPath } from "@/lib/locale-path";
 
@@ -110,13 +111,13 @@ export default function LabPanel() {
     if (candidate instanceof HTMLElement) openerRef.current = candidate;
   }, []);
 
-  const run = useCallback(async (command: string, withFiles: LabFile[]) => {
+  const run = useCallback(async (command: string, withFiles: LabFile[], runtime: string) => {
     const identity = runIdentity.current.begin();
     setBusy(true);
     setLines((prev) => [...prev, { kind: "command", text: command }]);
 
     // Shared with the home page's preview, so a failure reads the same in both.
-    const result = await executeLab(command, withFiles);
+    const result = await executeLab(command, withFiles, toolchainForRuntime(runtime));
     if (!runIdentity.current.isCurrent(identity)) return;
     const errKind = result.failed ? "stderr" : "warn";
 
@@ -148,7 +149,7 @@ export default function LabPanel() {
       setPending(null);
       setClosing(false);
       setOpen(true);
-      void run(next.command, next.files);
+      void run(next.command, next.files, next.runtime);
     },
     [run]
   );
@@ -164,7 +165,7 @@ export default function LabPanel() {
       if (isDirty && current?.id === next.id) {
         setClosing(false);
         setOpen(true);
-        void run(next.command, edited);
+        void run(next.command, edited, next.runtime);
         return;
       }
 
@@ -380,7 +381,7 @@ export default function LabPanel() {
 
             <div className="ml-auto flex shrink-0 items-center gap-1">
               <button
-                onClick={() => load && run(load.command, files)}
+                onClick={() => load && run(load.command, files, load.runtime)}
                 disabled={busy}
                 className="rounded-md px-2.5 py-1 font-mono text-[11px] text-[#d5dae1] transition-colors hover:bg-[#262c33] disabled:opacity-40"
               >
@@ -462,7 +463,7 @@ export default function LabPanel() {
                     lines={lines}
                     busy={busy}
                     suggestion={load?.command ?? ""}
-                    onSubmit={(cmd) => run(cmd, files)}
+                    onSubmit={(cmd) => run(cmd, files, load?.runtime ?? "lab")}
                     onClear={() => setLines([])}
                     labels={copy.terminalLabels}
                   />

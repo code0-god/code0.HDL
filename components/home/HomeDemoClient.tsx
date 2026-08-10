@@ -68,7 +68,7 @@ export default function HomeDemoClient({
   async function run() {
     setStatus("running");
     setView("output");
-    const outcome = await executeLab(demo.command, filesWithEdit());
+    const outcome = await executeLab(demo.command, filesWithEdit(), "bsv");
     const stdout = [outcome.compileStderr, outcome.stdout, outcome.stderr]
       .filter((part) => part.trim())
       .join("\n")
@@ -90,7 +90,7 @@ export default function HomeDemoClient({
     const load: LabLoad = {
       id: `home/${demo.id}`,
       label: demo.label,
-      runtime: "lab",
+      runtime: "bsv",
       command: demo.command,
       files: filesWithEdit(),
     };

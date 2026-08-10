@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { clientIp, rateLimit, TRUSTED_PROXY_HOPS } from "./rateLimit";
-import type { LabFile } from "./runtimes";
+import { pistonMemoryLimits } from "./runtimes";
+import type { LabFile, LabToolchain } from "./runtimes";
 
 const PISTON_URLS: Readonly<Record<PistonTarget, string | undefined>> = {
   public: process.env.PISTON_PUBLIC_URL,
   grading: process.env.PISTON_GRADING_URL,
 };
-const MAX_CONCURRENT_JOBS = Number(process.env.PISTON_MAX_CONCURRENT_JOBS ?? 4);
+const MAX_CONCURRENT_JOBS = Number(process.env.PISTON_MAX_CONCURRENT_JOBS ?? 8);
 const PISTON_FETCH_TIMEOUT_MS = 120_000;
 const JSON_BODY_TIMEOUT_MS = 5_000;
 // Covers six-byte JSON escapes for 256 KiB source, 16 KiB stdin, and metadata.
@@ -191,10 +192,11 @@ export async function withExecutionSlot(
 
 export async function executePiston(
   target: PistonTarget,
-  { language, files, stdin }: Readonly<{
+  { language, files, stdin, toolchain }: Readonly<{
     readonly language: string;
     readonly files: readonly LabFile[];
     readonly stdin: string;
+    readonly toolchain?: LabToolchain;
   }>
 ): Promise<PistonExecution> {
   const pistonUrl = PISTON_URLS[target];
@@ -207,7 +209,13 @@ export async function executePiston(
     response = await fetch(`${pistonUrl}/api/v2/execute`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language, version: "*", files, stdin }),
+      body: JSON.stringify({
+        language,
+        version: "*",
+        files,
+        stdin,
+        ...pistonMemoryLimits(language, toolchain),
+      }),
       signal: AbortSignal.timeout(PISTON_FETCH_TIMEOUT_MS),
     });
   } catch (error) {

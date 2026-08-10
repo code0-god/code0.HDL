@@ -87,7 +87,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
   const loadFor = (example: DocExample): LabLoad => ({
     id: `${language}/${topic}#${example.id}`,
     label: doc.title,
-    runtime: example.runtime,
+    runtime: language,
     command: example.command,
     files: example.files,
   })

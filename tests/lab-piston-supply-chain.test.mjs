@@ -28,6 +28,14 @@ test("Piston Compose uses immutable image and private configurable bind address"
   assert.match(compose, /host_ip: "\$\{PISTON_BIND_ADDRESS:-127\.0\.0\.1\}"/);
 });
 
+test("Piston defaults cap every job stage at 704 MiB and allow eight concurrent jobs", () => {
+  const compose = read("infra/piston/docker-compose.yml");
+  assert.match(compose, /PISTON_COMPILE_MEMORY_LIMIT: "738197504"/);
+  assert.match(compose, /PISTON_RUN_MEMORY_LIMIT: "738197504"/);
+  assert.match(compose, /PISTON_MAX_CONCURRENT_JOBS: "8"/);
+  assert.match(compose, /mem_limit: 6g/);
+});
+
 test("BSC and firtool archives use upstream hashes before atomic cache replacement", () => {
   const installer = read("infra/piston/install-package.sh");
   assert.match(installer, /BSC_SHA256=6ca042bfb7b536ee23e9cffca2d3b8fbe72b851c6628c0b97f6ac9558291bc3e/);

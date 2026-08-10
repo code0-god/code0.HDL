@@ -90,7 +90,11 @@ export function PracticeWorkspace({
     setBusy("running");
     setResultsOpen(true);
     setActiveTab("output");
-    const outcome = await executeLab(runCommand, [{ name: "Main.bsv", content: source }]);
+    const outcome = await executeLab(
+      runCommand,
+      [{ name: "Main.bsv", content: source }],
+      "bsv"
+    );
     const errorKind = outcome.failed ? "stderr" : "warn";
     const nextLines: TerminalLine[] = [{ kind: "command", text: runCommand }];
     if (outcome.compileStderr) nextLines.push({ kind: errorKind, text: outcome.compileStderr });
