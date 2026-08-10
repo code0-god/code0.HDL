@@ -165,12 +165,16 @@ function closeSocket(socket) {
 
 function clientIdentityForTrustedProxyHops(trustedProxyHops) {
   const script = [
-    'import { clientIp } from "./lib/lab/rateLimit.ts";',
+    'import { readFileSync } from "node:fs";',
+    'import ts from "typescript";',
+    'const source = readFileSync("./lib/lab/rateLimit.ts", "utf8");',
+    'const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;',
+    'const { clientIp } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);',
     'console.log(clientIp(new Request("http://lab.test", { headers: { "x-forwarded-for": "203.0.113.1, 198.51.100.1" } })));',
   ].join(" ");
   return execFileSync(
     process.execPath,
-    ["--experimental-strip-types", "--input-type=module", "--eval", script],
+    ["--input-type=module", "--eval", script],
     {
       cwd: ROOT,
       env: { ...process.env, TRUSTED_PROXY_HOPS: trustedProxyHops },
