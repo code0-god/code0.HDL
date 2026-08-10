@@ -31,3 +31,9 @@ tsconfig.tsbuildinfo
 
 # Scratch state written by local tooling, not part of the site.
 .omo/
+.playwright-mcp/
+
+# BSV compiler output from local Practice checks.
+practice/**/*.bo
+practice/**/mk*.v
+practice/**/sim.out

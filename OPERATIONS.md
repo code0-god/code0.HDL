@@ -19,23 +19,31 @@ guess. Settle one, then edit both the deployment and the page named beside it.
       many places from the right, because the leftmost entry is the caller's to
       write. Unset means every caller shares one budget. Set it in
       `/etc/code0-hdl.env` and check it from outside with the loop in
-      `infra/deploy/README.md` — all 400s and no 429 means it is wrong.
-      (`lib/lab/rateLimit.ts`)
+       `infra/deploy/README.md` — all 400s and no 429 means it is wrong.
+       (`lib/lab/rateLimit.ts`)
 
-- [ ] **Reverse proxy and container logs.** Confirm what the proxy in front of
-      the app and the Piston container actually record. The privacy page states
-      that access logs may contain IP address, time, URL, status and user agent,
-      and are used only for operation and abuse response. Verify the deployment
-      matches that, and narrow the logging if it does not.
+- [ ] **Remote executor boundary.** Set distinct `PISTON_PUBLIC_URL` and
+      `PISTON_GRADING_URL` origins in `/etc/code0-hdl.env`; production deploys
+      reject local, loopback, credentialed, path-bearing, queried, fragmented,
+      or equal values before backend I/O. `PISTON_ALLOW_INSECURE_LOCAL` must be
+      absent. Before release, use separate kernels, Docker daemons, and storage
+      for site, public executor, and grading executor hosts, then firewall each
+      executor Piston port to allow only the site host's fixed address. This
+      repository cannot prove that machine separation. (`infra/deploy/README.md`)
+
+- [ ] **Reverse proxy and executor logs.** Confirm what the proxy in front of
+       the app and both Piston executor containers actually record. The privacy
+       page states that access logs may contain IP address, time, URL, status and
+       user agent, and are used only for operation and abuse response. Verify the
+       deployment matches that, and narrow the logging if it does not.
 
 - [ ] **Log retention period.** The privacy page's *Retention* section currently
       says access logs are kept "as long as operating the service and responding
       to misuse requires". Replace that with a concrete period — a stated number
       of days or months — in `content/site/privacy.{en,ko}.mdx`.
 
-- [ ] **Privacy contact address.** No address exists; the page points at public
-      GitHub issues and warns against putting personal data in one. A mailbox is
-      the fix, in both privacy pages.
+- [ ] **Privacy contact address.** No public address exists. Configure a mailbox
+      before launch, then add it to both privacy pages.
 
 - [ ] **Analytics.** None is installed and the privacy page states that. If one
       is ever added, the page changes in the same commit.
@@ -44,9 +52,8 @@ guess. Settle one, then edit both the deployment and the page named beside it.
       required for the EEA, the UK and Switzerland. Choose it before the script
       goes in, and name it on the privacy page.
 
-- [ ] **Security reporting.** The repository has no `SECURITY.md`, so the about
-      page tells readers to ask for a private channel before filing sandbox
-      findings publicly. Add the file and simplify that paragraph.
+- [ ] **Security reporting.** Define a private reporting channel before launch
+      and publish only that channel in the About page.
 
 ## When ads go in
 

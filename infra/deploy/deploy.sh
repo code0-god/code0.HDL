@@ -23,7 +23,8 @@ cd "$ROOT"
 SERVICE=${DEPLOY_SERVICE:-code0-hdl}
 ENV_FILE=${DEPLOY_ENV_FILE:-/etc/code0-hdl.env}
 PORT=${PORT:-3000}
-PISTON_URL=${PISTON_URL:-http://127.0.0.1:2000}
+PISTON_PUBLIC_URL=${PISTON_PUBLIC_URL:-}
+PISTON_GRADING_URL=${PISTON_GRADING_URL:-}
 HEALTH_URL="http://127.0.0.1:$PORT"
 HEALTH_TIMEOUT=${DEPLOY_HEALTH_TIMEOUT:-90}
 LOG_DIR=${DEPLOY_LOG_DIR:-$ROOT/.deploy-logs}
@@ -36,6 +37,58 @@ mkdir -p "$LOG_DIR"
 
 log() { printf '\n== %s\n' "$*"; }
 die() { printf '\n!! %s\n' "$*" >&2; exit 1; }
+
+executor_origin() {
+    node - "$1" <<'NODE'
+const [value] = process.argv.slice(2)
+
+try {
+  const url = new URL(value)
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "")
+  const localName = hostname === "localhost" || hostname === "localhost." ||
+    hostname === "local" || hostname === "localdomain" ||
+    hostname === "host.docker.internal" || hostname === "gateway.docker.internal" ||
+    hostname.endsWith(".localhost") || hostname.endsWith(".localhost.") ||
+    hostname.endsWith(".local") || hostname.endsWith(".local.") ||
+    hostname.endsWith(".localdomain") || hostname.endsWith(".localdomain.")
+  const localIp = hostname === "0.0.0.0" || hostname === "::" ||
+    hostname === "::1" || hostname.startsWith("127.") ||
+    hostname.startsWith("169.254.") || hostname.startsWith("::ffff:")
+  const remoteName = hostname.includes(".") || hostname.includes(":")
+
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password ||
+      url.pathname !== "/" || url.search || url.hash || value.includes("?") ||
+      value.includes("#") || value !== value.trim() || !remoteName || localName || localIp) {
+    process.exit(1)
+  }
+
+  process.stdout.write(url.origin)
+} catch {
+  process.exit(1)
+}
+
+NODE
+}
+
+retired_local_piston() {
+    local reason
+    if systemctl is-active --quiet code0-hdl-piston.service; then
+        reason="service is active"
+    elif systemctl is-enabled --quiet code0-hdl-piston.service; then
+        reason="service is enabled"
+    elif curl -fsS --max-time 3 http://127.0.0.1:2000/api/v2/runtimes >/dev/null 2>&1; then
+        reason="API answers on http://127.0.0.1:2000"
+    else
+        return 0
+    fi
+
+    die "retired local Piston $reason. Disable and remove it manually before deploying:
+   sudo systemctl disable --now code0-hdl-piston.service
+   sudo rm -f /etc/systemd/system/code0-hdl-piston.service
+   sudo systemctl daemon-reload
+   docker rm -f piston_api
+This deploy does not remove services, containers, or data automatically."
+}
 
 # ---------------------------------------------------------------- preconditions
 
@@ -57,8 +110,28 @@ esac
 
 [ -n "${TRUSTED_PROXY_HOPS:-}" ] || die "TRUSTED_PROXY_HOPS is not set in $ENV_FILE — without it every caller shares one rate-limit budget; with the wrong value the limit is bypassable. See lib/lab/rateLimit.ts"
 
-curl -fsS --max-time 5 "$PISTON_URL/api/v2/runtimes" >/dev/null 2>&1 \
-    || die "the execution backend is not answering at $PISTON_URL — start code0-hdl-piston before deploying"
+case "$TRUSTED_PROXY_HOPS" in
+    ''|0|0[0-9]*|*[!0-9]*) die "TRUSTED_PROXY_HOPS must be a positive integer in $ENV_FILE" ;;
+    [1-9]|[1-9][0-9]*) ;;
+esac
+
+[ -z "${PISTON_ALLOW_INSECURE_LOCAL:-}" ] \
+    || die "PISTON_ALLOW_INSECURE_LOCAL is not permitted in production"
+
+PISTON_PUBLIC_ORIGIN=$(executor_origin "$PISTON_PUBLIC_URL") \
+    || die "PISTON_PUBLIC_URL must be a remote HTTP(S) origin without credentials, path, query, fragment, or local address"
+PISTON_GRADING_ORIGIN=$(executor_origin "$PISTON_GRADING_URL") \
+    || die "PISTON_GRADING_URL must be a remote HTTP(S) origin without credentials, path, query, fragment, or local address"
+
+[ "$PISTON_PUBLIC_ORIGIN" != "$PISTON_GRADING_ORIGIN" ] \
+    || die "PISTON_PUBLIC_URL and PISTON_GRADING_URL must be distinct remote origins"
+
+retired_local_piston
+
+curl -fsS --max-time 5 "$PISTON_PUBLIC_ORIGIN/api/v2/runtimes" >/dev/null 2>&1 \
+    || die "the public execution backend is not answering at $PISTON_PUBLIC_ORIGIN"
+curl -fsS --max-time 5 "$PISTON_GRADING_ORIGIN/api/v2/runtimes" >/dev/null 2>&1 \
+    || die "the grading execution backend is not answering at $PISTON_GRADING_ORIGIN"
 
 # Anything on the port that is not the service will make the restart fail with
 # EADDRINUSE while the port keeps answering, so say so now rather than after the

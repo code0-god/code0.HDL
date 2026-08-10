@@ -1,13 +1,13 @@
 services:
   api:
-    image: ghcr.io/engineer-man/piston:latest
+    image: ghcr.io/engineer-man/piston@sha256:2f66b7456189c4d713aa986d98eccd0b6ee16d26c7ec5f21b30e942756fd127a
     container_name: piston_api
     restart: unless-stopped
     privileged: true
     ports:
       - target: 2000
         published: "2000"
-        host_ip: 127.0.0.1
+        host_ip: "${PISTON_BIND_ADDRESS:-127.0.0.1}"
         protocol: tcp
     volumes:
       - ./data:/piston

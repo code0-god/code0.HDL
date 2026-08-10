@@ -1,9 +1,9 @@
 # code0.HDL
 
-HDL syntax notes you can run. Verilog and Chisel each cover four topics;
-Bluespec SystemVerilog follows its reference guide chapter by chapter. Every
-example executes in a sandbox on the same page you read it on — output and
-waveform included.
+Learn Bluespec SystemVerilog through connected documentation, runnable examples,
+and 13 focused Practice problems. BSV is the primary learning path; existing
+Verilog and Chisel reference chapters remain available. Examples execute in a
+sandbox on the page you read them on, with output and waveform where supported.
 
 The editor and terminal live in a panel that stays with you as you move between
 docs, so an example you edited on one page is still edited on the next.
@@ -11,7 +11,7 @@ docs, so an example you edited on one page is still edited on the next.
 ## Run it yourself
 
 ```sh
-git clone https://github.com/code0-god/code0.HDL.git
+git clone <private-repository-url> code0.HDL
 cd code0.HDL
 ./bootstrap.sh
 ```

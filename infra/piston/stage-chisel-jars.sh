@@ -20,12 +20,16 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/progress.sh"
+. "$HERE/verified-download.sh"
 OUT="$HERE/.cache/chisel-jars"
 WORK="$HERE/.cache/chisel-stage"
 
 # 1, not 2. See the note above.
-SBT_VERSION=${SBT_VERSION:-1.12.14}
+SBT_VERSION=1.12.14
 SBT_DIR="$HERE/.cache/sbt/$SBT_VERSION"
+SBT_ARCHIVE="$HERE/.cache/sbt-$SBT_VERSION.tgz"
+# Upstream checksum asset: https://github.com/sbt/sbt/releases/download/v1.12.14/sbt-1.12.14.tgz.sha256
+SBT_SHA256=cd17daae220ff264faa4251334522444518584f0eb2ee82da01523a9b9002b7e
 
 # Chisel 6, not 7, on purpose. chiseltest is the only pure-JVM simulator for
 # Chisel and it stopped at 6 — under 7 it dies on a removed internal class.
@@ -36,8 +40,22 @@ CHISELTEST_VERSION=${CHISELTEST_VERSION:-6.0.0}
 # chisel-plugin is published per exact Scala version; 6.7.0 stops at 2.13.16.
 SCALA_VERSION=${SCALA_VERSION:-2.13.16}
 
-# The launcher is a shell script and a jar; everything else it needs it fetches
-# on first run. SBT=/path/to/sbt skips this for anyone who would rather not.
+download_sbt() {
+    curl -fsSL --max-time 600 -o "$2" "$1"
+}
+
+ensure_sbt_archive() {
+    local url=$1
+    if verified_cache_valid "$SBT_ARCHIVE" "$SBT_SHA256"; then
+        echo "sbt $SBT_VERSION archive cached"
+        return
+    fi
+    if [ -e "$SBT_ARCHIVE" ]; then
+        echo "cached checksum mismatch: $(basename "$SBT_ARCHIVE"); replacing" >&2
+    fi
+    progress_run "downloading sbt $SBT_VERSION (~165 MB)" "$HERE/.cache/sbt-download.log" verified_download "$SBT_ARCHIVE" "$SBT_SHA256" download_sbt "$url" || exit 1
+}
+
 ensure_sbt() {
     if [ -n "${SBT:-}" ]; then
         echo "using SBT=$SBT"
@@ -45,6 +63,8 @@ ensure_sbt() {
     fi
 
     SBT="$SBT_DIR/sbt/bin/sbt"
+    local url="https://github.com/sbt/sbt/releases/download/v$SBT_VERSION/sbt-$SBT_VERSION.tgz"
+    ensure_sbt_archive "$url"
     if [ -x "$SBT" ]; then
         echo "sbt $SBT_VERSION already in $SBT_DIR"
         return
@@ -52,16 +72,9 @@ ensure_sbt() {
 
     command -v java >/dev/null || { echo "java not found on PATH — sbt needs a JDK 17+" >&2; exit 1; }
 
-    local url="https://github.com/sbt/sbt/releases/download/v$SBT_VERSION/sbt-$SBT_VERSION.tgz"
     rm -rf "$SBT_DIR"
     mkdir -p "$SBT_DIR"
-    # Straight into tar: nothing else needs the file, and it unpacks to ~165 MB
-    # under .cache, which infra/piston/.gitignore already covers.
-    _fetch_sbt() { curl -fsSL --max-time 600 "$url" | tar -xz -C "$SBT_DIR"; }
-    progress_run "downloading sbt $SBT_VERSION (~165 MB)" "$HERE/.cache/sbt-download.log" _fetch_sbt || {
-        rm -rf "$SBT_DIR"
-        exit 1
-    }
+    tar -xzf "$SBT_ARCHIVE" -C "$SBT_DIR" || { rm -rf "$SBT_DIR"; exit 1; }
     [ -x "$SBT" ] || { echo "sbt tarball did not contain bin/sbt" >&2; exit 1; }
 }
 

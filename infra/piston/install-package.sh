@@ -23,21 +23,34 @@ CONTAINER=${PISTON_CONTAINER:-piston_api}
 HERE=$(cd "$(dirname "$0")" && pwd)
 CACHE="$HERE/.cache"
 mkdir -p "$CACHE"
+. "$HERE/verified-download.sh"
 
 BSC_URL=https://github.com/B-Lang-org/bsc/releases/download/2026.01/bsc-2026.01-centos-7.9.2009.tar.gz
+# Upstream checksum discussion: https://github.com/B-Lang-org/bsc/discussions/946
+BSC_SHA256=6ca042bfb7b536ee23e9cffca2d3b8fbe72b851c6628c0b97f6ac9558291bc3e
 FIRTOOL_URL=https://github.com/llvm/circt/releases/download/firtool-1.154.0/firrtl-bin-linux-x64.tar.gz
+# Upstream checksum asset: https://github.com/llvm/circt/releases/download/firtool-1.154.0/firrtl-bin-linux-x64.tar.gz.sha256
+FIRTOOL_SHA256=11eed2d6487bd547fc024905d9f92b205e5f69d4967668f5eb0ce1a91a91da8b
 
 die() { echo "error: $*" >&2; exit 1; }
 
-fetch() {  # fetch <url> <cache-filename>
-    local url=$1 out="$CACHE/$2"
-    if [ -s "$out" ]; then
-        echo "  cached: $2"
-    else
-        echo "  downloading: $2"
-        curl -fsSL --max-time 1800 -o "$out" "$url"
+fetch() {
+    local url=$1 filename=$2 expected=$3
+    local out="$CACHE/$filename"
+    if verified_cache_valid "$out" "$expected"; then
+        echo "  cached: $filename" >&2
+        printf '%s\n' "$out"
+        return
     fi
-    echo "$out"
+    if [ -e "$out" ]; then
+        echo "  cached checksum mismatch: $filename; replacing" >&2
+    fi
+    echo "  downloading: $filename" >&2
+    download_url() { curl -fsSL --max-time 1800 -o "$1" "$url"; }
+    if ! verified_download "$out" "$expected" download_url; then
+        die "download or checksum failed: $filename"
+    fi
+    printf '%s\n' "$out"
 }
 
 in_container() { docker exec "$CONTAINER" bash -c "$1"; }
@@ -101,7 +114,7 @@ install_bsv() {
     echo "installing bsv $version"
 
     local tarball
-    tarball=$(fetch "$BSC_URL" bsc.tar.gz | tail -1)
+    tarball=$(fetch "$BSC_URL" bsc.tar.gz "$BSC_SHA256")
 
     in_container "rm -rf $pkg && mkdir -p $pkg/bin $pkg/lib"
     copy_in "$tarball" bsc.tar.gz
@@ -123,7 +136,7 @@ install_chisel() {
     [ -d "$jars" ] || die "chisel jars not staged — run ./stage-chisel-jars.sh first"
 
     local firtool
-    firtool=$(fetch "$FIRTOOL_URL" firtool.tar.gz | tail -1)
+    firtool=$(fetch "$FIRTOOL_URL" firtool.tar.gz "$FIRTOOL_SHA256")
 
     in_container "rm -rf $pkg && mkdir -p $pkg/bin $pkg/lib $pkg/jars"
 
@@ -229,4 +242,4 @@ esac
 
 echo "restarting $CONTAINER so ppman rescans packages"
 docker restart "$CONTAINER" >/dev/null
-echo "done — check: curl -s localhost:2000/api/v2/runtimes"
+echo "done — check this executor's /api/v2/runtimes endpoint"

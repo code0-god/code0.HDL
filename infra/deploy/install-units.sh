@@ -9,7 +9,7 @@
 #
 # Everything that varies between machines is filled in here rather than left as
 # a value to remember: the user, the checkout path, and the absolute paths to
-# docker, npm, cloudflared, systemctl and journalctl. systemd does not read a login
+# npm, cloudflared, systemctl and journalctl. systemd does not read a login
 # shell's PATH, and a sudoers rule naming a binary that lives somewhere else is
 # a rule that never matches — a deploy that then sits waiting for a password
 # nobody is there to type.
@@ -55,7 +55,6 @@ find_tool() {
     echo "$path"
 }
 
-DOCKER=${DOCKER:-$(find_tool docker DOCKER)}
 NPM=${NPM:-$(find_tool npm NPM)}
 NODE=${NODE:-$(find_tool node NODE)}
 SYSTEMCTL=${SYSTEMCTL:-$(command -v systemctl)}
@@ -73,7 +72,6 @@ NODE_MAJOR=$("$NODE" --version | sed 's/^v\([0-9]*\).*/\1/')
 
 printf 'user        %s\n' "$SERVICE_USER"
 printf 'checkout    %s\n' "$ROOT"
-printf 'docker      %s\n' "$DOCKER"
 printf 'npm         %s\n' "$NPM"
 printf 'node        %s (%s)\n' "$NODE" "$("$NODE" --version)"
 printf 'cloudflared %s\n' "$CLOUDFLARED"
@@ -82,22 +80,15 @@ case "$NODE" in
     */.nvm/*)
         printf '\n!! %s is an nvm install. The unit holds this exact path, so the next\n' "$NODE" >&2
         printf '   `nvm install` moves node out from under the running service and it stops\n' >&2
-        printf '   starting. For a machine that serves, a packaged node is steadier:\n' >&2
-        printf '     curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -\n' >&2
-        printf '     sudo apt-get install -y nodejs\n' >&2
+        printf '   starting. Install a maintained Node 20+ with the host package manager,\n' >&2
         printf '   then run this installer again.\n\n' >&2
         ;;
 esac
-
-id -nG "$SERVICE_USER" | tr ' ' '\n' | grep -qx docker \
-    || printf '\n!! %s is not in the docker group; Piston needs it:\n   sudo usermod -aG docker %s\n' \
-       "$SERVICE_USER" "$SERVICE_USER" >&2
 
 render() {
     local name=$1
     sed -e "s|@USER@|$SERVICE_USER|g" \
         -e "s|@ROOT@|$ROOT|g" \
-        -e "s|@DOCKER@|$DOCKER|g" \
         -e "s|@NPM@|$NPM|g" \
         -e "s|@NODE_BIN@|$NODE_BIN|g" \
         -e "s|@CLOUDFLARED@|$CLOUDFLARED|g" \
@@ -107,7 +98,6 @@ render() {
 }
 
 echo
-render code0-hdl-piston.service
 render code0-hdl.service
 render code0-hdl-tunnel.service
 
@@ -128,10 +118,10 @@ cat <<EOF
 
 Next:
 
-  1. Write /etc/code0-hdl.env — see infra/deploy/README.md. Without
-     NEXT_PUBLIC_SITE_URL and TRUSTED_PROXY_HOPS the deploy refuses to run.
+   1. Write /etc/code0-hdl.env — see infra/deploy/README.md. Without
+      NEXT_PUBLIC_SITE_URL, TRUSTED_PROXY_HOPS, PISTON_PUBLIC_URL, and
+      PISTON_GRADING_URL the deploy refuses to run.
 
-  2. sudo systemctl enable --now code0-hdl-piston
-     sudo systemctl enable --now code0-hdl
-     curl -fsS http://127.0.0.1:3000 >/dev/null && echo up
+   2. sudo systemctl enable --now code0-hdl
+      curl -fsS http://127.0.0.1:3000 >/dev/null && echo up
 EOF

@@ -1,8 +1,8 @@
 # Deploying code0.HDL
 
-One Linux host runs everything: the docs site, the execution backend, the public
-tunnel, and the GitHub Actions runner that replaces the site on every push to
-`main`.
+Production uses three Linux hosts: one site host and two distinct Piston
+executor hosts. The site host runs the docs site, public tunnel, and GitHub
+Actions runner that replaces the site on every push to `main`.
 
 ```
 public
@@ -10,15 +10,62 @@ public
 Cloudflare Tunnel          code0-hdl-tunnel.service
   ↓ 127.0.0.1:3000
 Next.js                    code0-hdl.service
-  ↓ 127.0.0.1:2000
-Piston (docker)            code0-hdl-piston.service
+  ├─ PISTON_PUBLIC_URL  →  public Piston host
+  └─ PISTON_GRADING_URL →  grading Piston host
 ```
 
-Piston is never tunnelled. It is the part that runs submitted code, and the site
-in front of it is what applies the origin check, the per-caller rate limit and
-the concurrency ceiling. A tunnel straight to port 2000 skips all three.
+Neither Piston host is tunnelled. The site is the only public entry point and
+applies the origin check, per-caller rate limit, and concurrency ceiling. A
+public route to either Piston port skips all three. Next.js remains bound to
+`127.0.0.1`; public traffic reaches it only through the tunnel.
 
-## Which account runs it
+The repository cannot prove that three endpoint names mean three machines.
+Before release, the operator must place the site host, public executor, and
+grading executor on independent kernels, Docker daemons, and persistent storage.
+Each executor host's firewall must allow its Piston port from only the site
+host's fixed address, with no public or peer-executor access. That firewall is
+the operator-enforced boundary; deployment URL checks cannot replace it.
+
+## Executor host setup
+
+Build one restricted deployment archive on a trusted workstation or the site
+host, then transfer that archive to **each** executor host. The public executor
+must never receive the full checkout or `practice/` hidden graders.
+
+```sh
+cd ~/code0.HDL
+./infra/deploy/create-executor-bundle.sh /tmp/code0-hdl-piston.tar.gz
+scp /tmp/code0-hdl-piston.tar.gz EXECUTOR_USER@10.42.0.21:/tmp/
+```
+
+`scp` is only an example transfer method; the bundle script, not its transport,
+is the boundary. Do not copy the repository, `practice/`, `data`, or `.cache`.
+Both hosts receive the same `infra/piston` bundle, then independently create
+their own `infra/piston/data` and `.cache` storage while bootstrapping.
+
+On each executor, replace `EXECUTOR_IP` with that host's private address. The
+public executor example is `10.42.0.21`; repeat with `10.42.0.22` for grading.
+
+```sh
+mkdir -p ~/code0-hdl-executor
+tar -xzf /tmp/code0-hdl-piston.tar.gz -C ~/code0-hdl-executor
+cd ~/code0-hdl-executor/infra/piston
+PISTON_BIND_ADDRESS=10.42.0.21 PISTON_URL=http://10.42.0.21:2000 ./bootstrap.sh
+curl -fsS http://10.42.0.21:2000/api/v2/runtimes | head -c 200
+```
+
+Before bootstrapping, configure each executor firewall to allow TCP port `2000`
+from only the site host's fixed private address, for example `10.42.0.10`, and
+deny every other source. The Compose restart policy keeps the independently
+bootstrapped executor running after Docker restarts. From the site host, verify
+both endpoints before configuring the site:
+
+```sh
+curl -fsS http://10.42.0.21:2000/api/v2/runtimes | head -c 200
+curl -fsS http://10.42.0.22:2000/api/v2/runtimes | head -c 200
+```
+
+## Site host account
 
 Everything below runs as **your own login account**, from a checkout in your
 home directory. That is the right shape for a private repository with one
@@ -35,14 +82,32 @@ else gains push access, or the repository stops being private.
 
 ## Before anything is public
 
-Three settings decide whether the public instance is safe, and two of them fail
-quietly if they are wrong. `deploy.sh` refuses to run without them.
+Four settings decide whether the public instance is safe. `deploy.sh` refuses
+to run without valid values for all of them.
+
+### `PISTON_PUBLIC_URL` and `PISTON_GRADING_URL`
+
+These are distinct remote HTTP(S) origins for the public and grading executor
+hosts. Use only scheme, remote host, and optional port; credentials, non-root
+paths, queries, fragments, localhost-style names, and loopback/link-local
+addresses are rejected before any backend request. `PISTON_ALLOW_INSECURE_LOCAL`
+must be absent in production.
+
+The deploy check parses literal URLs only. It does not resolve DNS or establish
+machine separation, so release still requires the independent-host and firewall
+boundary above.
 
 ### `TRUSTED_PROXY_HOPS`
 
 The number of proxies **you** run in front of the app. With the Cloudflare
 Tunnel connector alone that starts at `1`, then the public check below confirms
 the value against the headers Cloudflare actually sends.
+
+Production accepts only a canonical positive integer (`1`, `2`, ...). It rejects
+`0`, leading zeroes, signs, decimals and whitespace, because each either means
+no trusted proxy or obscures the topology this value must describe. Local
+`bootstrap.sh` remains loopback-only and may deliberately run unproxied with
+`TRUSTED_PROXY_HOPS=0 ./bootstrap.sh`; do not use that setting in production.
 
 `x-forwarded-for` is a list the caller starts and each proxy appends to, so its
 leftmost entry is whatever the caller typed. The rate limit charges the entry
@@ -86,9 +151,9 @@ and through the tunnel the browser's `Origin` and the `Host` the app receives
 are both the published hostname — so leave this empty unless another site is
 calling in.
 
-## One-time host setup
+## Site host setup
 
-### 1. Clone and bootstrap
+### 1. Check out and build the site host
 
 Your account needs to reach the private repository. If `ssh -T git@github.com`
 already answers with your username, nothing more is needed.
@@ -96,15 +161,13 @@ already answers with your username, nothing more is needed.
 ```sh
 git clone git@github.com:code0-god/code0.HDL.git ~/code0.HDL
 cd ~/code0.HDL
-./bootstrap.sh                 # first run downloads several GB
+npm ci
+npm run build
 ```
 
-`bootstrap.sh` is the development entry point and starts the site with `nohup`.
-Production does not use that half — stop it and let systemd own the process:
-
-```sh
-./shutdown.sh                  # leaves the Piston data in place
-```
+`bootstrap.sh` remains the local development entry point. Do not run it on the
+site host: it starts a co-hosted Piston stack for local development, not this
+production topology.
 
 ### 2. The environment file
 
@@ -112,7 +175,8 @@ Production does not use that half — stop it and let systemd own the process:
 sudo tee /etc/code0-hdl.env >/dev/null <<'EOF'
 NODE_ENV=production
 PORT=3000
-PISTON_URL=http://127.0.0.1:2000
+PISTON_PUBLIC_URL=http://10.42.0.21:2000
+PISTON_GRADING_URL=http://10.42.0.22:2000
 
 # The public origin. Baked in at build time — a change here needs a deploy.
 NEXT_PUBLIC_SITE_URL=https://hdl.example.com
@@ -133,10 +197,11 @@ sudo chmod 0640 /etc/code0-hdl.env
 sudo ~/code0.HDL/infra/deploy/install-units.sh
 ```
 
-It renders the three `.service.in` templates with your user, this checkout's
-path, and the absolute paths to `docker`, `npm` and `cloudflared`, then writes a
+It renders the site and Cloudflare tunnel units with your user, this checkout's
+path, and the absolute paths to `npm` and `cloudflared`, then writes a
 sudoers rule allowing exactly two commands — the restart and the journal read
-that `deploy.sh` needs — and validates it before leaving it in place.
+that `deploy.sh` needs — and validates it before leaving it in place. It does
+not install, render, enable, or require Docker access for a local Piston unit.
 
 None of that is left as a value to remember, and two of them have already bitten
 this setup.
@@ -156,53 +221,13 @@ The site unit also gives up after five failures in five minutes rather than
 restarting forever. A fault that will not heal otherwise burns a core and
 buries the first error under thousands of identical ones.
 
-If you install a different Node afterwards, run the installer again — the unit
-holds the path it found, not a lookup. That is also why a machine that serves
-wants a packaged node rather than one under a version manager: an `nvm install`
-moves node out from under the running service, and the unit keeps pointing at
-where it used to be. The installer says so when it finds one.
-
-```sh
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs
-```
-
-### When apt cannot install it
-
-One broken package blocks every dpkg operation on the machine, and an unrelated
-one — a kernel module that will not build, say — is enough to stop Node being
-installed at all. The official tarball goes around apt entirely and lands on a
-path this repository controls:
-
-```sh
-cd /tmp
-FILE=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/ \
-       | grep -o 'node-v22\.[0-9.]*-linux-x64\.tar\.xz' | head -1)
-curl -fsSLO "https://nodejs.org/dist/latest-v22.x/$FILE"
-
-sudo mkdir -p /usr/local/lib/nodejs
-sudo tar -xJf "$FILE" -C /usr/local/lib/nodejs
-sudo ln -sfn "/usr/local/lib/nodejs/${FILE%.tar.xz}" /usr/local/lib/nodejs/current
-for b in node npm npx; do
-    sudo ln -sfn "/usr/local/lib/nodejs/current/bin/$b" "/usr/local/bin/$b"
-done
-/usr/local/bin/node --version
-```
-
-The `current` symlink is the point: upgrading is a re-extract and a retarget,
-and the path the unit holds never changes.
-
-Name the paths when reinstalling the units, since a version manager earlier in
-your `PATH` would otherwise win:
-
-```sh
-sudo NODE=/usr/local/bin/node NPM=/usr/local/bin/npm ./infra/deploy/install-units.sh
-```
+Install a maintained Node 20+ through the host's normal package manager, then
+run the installer again. It resolves Node for the service user and refuses a
+version below 20; do not use mutable download or `curl | shell` recipes here.
 
 Re-run it after editing a template or moving the checkout.
 
 ```sh
-sudo systemctl enable --now code0-hdl-piston
 sudo systemctl enable --now code0-hdl
 curl -fsS http://127.0.0.1:3000 >/dev/null && echo up
 ```
@@ -286,12 +311,13 @@ repository, and *Workflow permissions* can stay at read-only.
 `.github/workflows/deploy.yml` on a push to `main` runs [`deploy.sh`](deploy.sh),
 which:
 
-1. reads `/etc/code0-hdl.env` and refuses to continue if the public origin or
-   the hop count is missing, or if the origin still points at localhost
-2. refuses to continue if the execution backend is not answering
+1. reads `/etc/code0-hdl.env` and refuses to continue if the public origin,
+   hop count, or either executor origin is missing or unsafe
+2. rejects matching, local, or non-origin executor URLs, then verifies
+   `/api/v2/runtimes` on both remote executors
 3. `npm ci`, `npm run typecheck`, `npm test` — the full suite, against the
-   running backend, so a green deploy means the toolchains still execute on this
-   machine
+   running executors, so a green deploy means the toolchains still execute
+   through their intended executor path
 4. builds into `.next.staging`, leaving the running `.next` untouched
 5. moves the live build aside to `.next.previous` and the staging build into
    place, then restarts the service
@@ -339,7 +365,9 @@ Production runs the units.
 systemctl status code0-hdl
 sudo journalctl -u code0-hdl -n 50
 curl -fsS http://127.0.0.1:3000 >/dev/null && echo ok
-curl -fsS http://127.0.0.1:2000/api/v2/runtimes | head -c 200
+set -a; . /etc/code0-hdl.env; set +a
+curl -fsS "$PISTON_PUBLIC_URL/api/v2/runtimes" | head -c 200
+curl -fsS "$PISTON_GRADING_URL/api/v2/runtimes" | head -c 200
 ```
 
 The first deploy is worth running by hand rather than by push. It fails safely:

@@ -44,6 +44,9 @@ jobs:
       - name: Bootstrap
         run: ./bootstrap.sh
 
+      - name: Executor bundle isolation
+        run: node --test --test-name-pattern='executor bundle' tests/lab-next-app.test.mjs
+
       # Named individually rather than globbed so a suite silently disappearing
       # shows up as a missing step, not a smaller pass count.
       - name: Doc examples execute against Piston
@@ -66,6 +69,30 @@ jobs:
 
       - name: Next app shape
         run: node --test tests/lab-next-app.test.mjs
+
+      - name: Piston supply chain
+        run: node --test tests/lab-piston-supply-chain.test.mjs
+
+      - name: Next frontend blockers
+        run: node --test tests/frontend-blockers.test.mjs
+
+      - name: Practice content, persistence, and visual contracts
+        run: npm run test:practice
+
+      - name: Practice home demo
+        run: node --test tests/lab-home-demo.test.mjs
+
+      - name: Practice graders execute against Piston
+        run: node --test tests/lab-practice-graders.test.mjs
+
+      - name: Practice grade API contract
+        run: node --test tests/lab-practice-grade-api.test.mjs
+
+      - name: Practice pages
+        run: node --test tests/lab-practice-pages.test.mjs
+
+      - name: Practice trusted Verilog
+        run: bash scripts/regenerate-practice-trusted-verilog.sh --check
 
       - name: Dump logs on failure
         if: failure()

@@ -3,13 +3,19 @@
   "version": "0.1.0",
   "description": "HDL syntax docs + live execution environment, no database required",
   "license": "MIT",
-  "private": false,
+  "private": true,
+  "files": [
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "start": "next start",
-    "test": "node --test --test-concurrency=1 tests/lab-*.test.mjs"
+    "test": "node --test --test-concurrency=1 tests/lab-*.test.mjs",
+    "test:practice": "node --experimental-strip-types --test tests/practice-*.test.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.10.3",

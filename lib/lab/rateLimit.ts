@@ -50,7 +50,16 @@ export function rateLimit(
  * 0 means nothing in front, and then no entry in the header is worth anything —
  * see clientIp.
  */
-const TRUSTED_PROXY_HOPS = Number(process.env.TRUSTED_PROXY_HOPS ?? 0);
+function parseTrustedProxyHops(value: string | undefined): number {
+  const trimmed = value?.trim() ?? "";
+  if (!/^\d+$/.test(trimmed)) return 0;
+
+  const hops = Number(trimmed);
+  return Number.isSafeInteger(hops) ? hops : 0;
+}
+
+export const TRUSTED_PROXY_HOPS = parseTrustedProxyHops(process.env.TRUSTED_PROXY_HOPS);
+const UNTRUSTED_PROXY_CHAIN = "untrusted-proxy-chain";
 
 /**
  * The address the rate limit is charged to.
@@ -75,10 +84,10 @@ export function clientIp(req: Request): string {
     .map((entry) => entry.trim())
     .filter(Boolean);
 
-  // Shorter than promised: something in the chain did not append. Charge the
-  // leftmost rather than nothing — it is the most specific value present.
+  // Shorter than promised: no client-supplied address is trustworthy. Charge
+  // every such request to one shared sentinel instead.
   if (chain.length < TRUSTED_PROXY_HOPS) {
-    return chain[0] ?? req.headers.get("x-real-ip") ?? "unproxied";
+    return UNTRUSTED_PROXY_CHAIN;
   }
   return chain[chain.length - TRUSTED_PROXY_HOPS];
 }

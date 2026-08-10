@@ -61,5 +61,5 @@ original licence and copyright.
 
 ## Corrections
 
-If something here is attributed incorrectly, or a component is missing, open an
-issue at <https://github.com/code0-god/code0.HDL/issues>.
+If something here is attributed incorrectly, or a component is missing, contact
+the project maintainer.

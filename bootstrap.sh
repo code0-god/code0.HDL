@@ -14,7 +14,8 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=${PORT:-3000}
 SITE_URL="http://localhost:$PORT"
-PISTON_URL=${PISTON_URL:-http://localhost:2000}
+PISTON_PUBLIC_URL=${PISTON_PUBLIC_URL:-http://localhost:2000}
+PISTON_GRADING_URL=${PISTON_GRADING_URL:-"$PISTON_PUBLIC_URL"}
 
 log() { printf '\n== %s\n' "$*"; }
 
@@ -29,10 +30,10 @@ on_error() {
     {
         printf '\n!! bootstrap failed while: %s\n\n' "$STAGE"
         printf 'where things stand:\n'
-        if up "$PISTON_URL/api/v2/runtimes"; then
-            printf '  running      execution backend  %s\n' "$PISTON_URL"
+        if up "$PISTON_PUBLIC_URL/api/v2/runtimes"; then
+            printf '  running      execution backend  %s\n' "$PISTON_PUBLIC_URL"
         else
-            printf '  NOT running  execution backend  %s\n' "$PISTON_URL"
+            printf '  NOT running  execution backend  %s\n' "$PISTON_PUBLIC_URL"
         fi
         if up "$SITE_URL"; then
             printf '  running      docs site          %s\n' "$SITE_URL"
@@ -66,7 +67,7 @@ fi
 
 STAGE="building the docs site"
 log "building the docs site"
-( cd "$HERE" && npm run build )
+( cd "$HERE" && PISTON_PUBLIC_URL="$PISTON_PUBLIC_URL" PISTON_GRADING_URL="$PISTON_GRADING_URL" npm run build )
 
 # The site is started in the background so one invocation can leave both halves
 # answering. The pidfile is what a second run uses to notice it is already up.
@@ -80,8 +81,8 @@ else
     # sending x-forwarded-for at it is the test harness, which sends exactly one
     # entry. A deployment behind a tunnel or a proxy sets its own value; see the
     # note on clientIp in lib/lab/rateLimit.ts.
-    ( cd "$HERE" && PORT="$PORT" TRUSTED_PROXY_HOPS="${TRUSTED_PROXY_HOPS:-1}" \
-        nohup npm start >"$HERE/.bootstrap-site.log" 2>&1 & echo $! >"$PIDFILE" )
+    ( cd "$HERE" && PORT="$PORT" TRUSTED_PROXY_HOPS="${TRUSTED_PROXY_HOPS:-1}" PISTON_PUBLIC_URL="$PISTON_PUBLIC_URL" PISTON_GRADING_URL="$PISTON_GRADING_URL" \
+        nohup npm start -- -H 127.0.0.1 >"$HERE/.bootstrap-site.log" 2>&1 & echo $! >"$PIDFILE" )
 fi
 
 counting=0

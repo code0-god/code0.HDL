@@ -9,11 +9,8 @@
 
 [Unit]
 Description=code0.HDL docs site
-After=network-online.target code0-hdl-piston.service
-# Wants, not Requires, for the backend: the site should still come up if the
-# sandbox is down. A page that renders with a Run button reporting an error
-# beats no page at all.
-Wants=network-online.target code0-hdl-piston.service
+After=network-online.target
+Wants=network-online.target
 # Give up rather than flap. Restart=on-failure against a fault that will not
 # heal — a node too old to parse the bundle, say — otherwise restarts forever,
 # burning a core and burying the first error under thousands of identical ones.
@@ -29,12 +26,12 @@ EnvironmentFile=/etc/code0-hdl.env
 # which node runs, and that is whatever the distro put in /usr/bin — not the one
 # the site was built with.
 Environment=PATH=@NODE_BIN@:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=@NPM@ start
+ExecStart=@NPM@ start -- -H 127.0.0.1
 Restart=on-failure
 RestartSec=5
 
-# The site serves what it built and talks to loopback. It needs to write inside
-# its own directory and nowhere else.
+# The site serves what it built and reaches remote executors. It needs to write
+# inside its own directory and nowhere else.
 #
 # No ProtectHome here. The checkout usually lives under a home directory, and
 # hiding /home from the service hides the site from itself.

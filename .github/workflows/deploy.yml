@@ -40,7 +40,6 @@ jobs:
       - name: Report what is running
         if: always()
         run: |
-          cd "${DEPLOY_ROOT:-$HOME/code0.HDL}"
-          echo "commit:  $(git rev-parse --short HEAD)"
-          systemctl is-active code0-hdl || true
-          systemctl is-active code0-hdl-piston || true
+           cd "${DEPLOY_ROOT:-$HOME/code0.HDL}"
+           echo "commit:  $(git rev-parse --short HEAD)"
+           systemctl is-active code0-hdl || true
