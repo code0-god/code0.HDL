@@ -16,7 +16,8 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 PISTON_URL=${PISTON_URL:-http://localhost:2000}
-CONTAINER=${PISTON_CONTAINER:-piston_api}
+PISTON_CONTAINER=${PISTON_CONTAINER:-piston_api}
+export PISTON_CONTAINER
 
 # Whether the jars are already there decides whether a JDK is needed at all.
 JARS="$HERE/.cache/chisel-jars"
@@ -106,7 +107,7 @@ fi
 # lab is assembled last: it copies from bsv, chisel, rust and gcc.
 log "assembling custom packages"
 for pkg in bsv chisel lab; do
-    if docker exec "$CONTAINER" bash -c "test -f /piston/packages/$pkg/*/.ppman-installed" 2>/dev/null; then
+    if docker exec "$PISTON_CONTAINER" bash -c "test -f /piston/packages/$pkg/*/.ppman-installed" 2>/dev/null; then
         echo "  already assembled: $pkg"
     else
         "$HERE/install-package.sh" "$pkg"
