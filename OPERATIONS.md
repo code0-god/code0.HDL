@@ -6,30 +6,31 @@ guess. Settle one, then edit both the deployment and the page named beside it.
 
 ## Required before advertising is enabled
 
-- [ ] **`NEXT_PUBLIC_SITE_URL`.** Unset, so canonical, alternate and sitemap URLs
-      fall back to `http://localhost:3000`. Set it to the real origin in
+- [x] **`NEXT_PUBLIC_SITE_URL`.** Set to `https://hdl.code0.ai.kr` in
       `/etc/code0-hdl.env`. It is baked in at build time, so changing it needs a
-      deploy rather than a restart — and on ngrok's free tier the address changes
-      every time the tunnel restarts. `infra/deploy/deploy.sh` refuses to run
+      deploy rather than a restart. `infra/deploy/deploy.sh` refuses to run
       without it, and refuses a localhost value. (`lib/seo.ts`,
       `infra/deploy/README.md`)
 
-- [ ] **`TRUSTED_PROXY_HOPS`.** The number of proxies in front of the app; ngrok
-      alone is `1`. The rate limit is charged to the `x-forwarded-for` entry that
-      many places from the right, because the leftmost entry is the caller's to
-      write. Unset means every caller shares one budget. Set it in
-      `/etc/code0-hdl.env` and check it from outside with the loop in
-       `infra/deploy/README.md` — all 400s and no 429 means it is wrong.
-       (`lib/lab/rateLimit.ts`)
+- [x] **`TRUSTED_PROXY_HOPS`.** Set to `1` for the Cloudflare Tunnel connector.
+      The rate limit is charged to the `x-forwarded-for` entry that many places
+      from the right, because the leftmost entry is the caller's to write. The
+      external forged-prefix check reaches 429, confirming callers cannot mint
+      a fresh budget by rotating that header. (`lib/lab/rateLimit.ts`,
+      `infra/deploy/README.md`)
 
-- [ ] **Remote executor boundary.** Set distinct `PISTON_PUBLIC_URL` and
-      `PISTON_GRADING_URL` origins in `/etc/code0-hdl.env`; production deploys
-      reject local, loopback, credentialed, path-bearing, queried, fragmented,
-      or equal values before backend I/O. `PISTON_ALLOW_INSECURE_LOCAL` must be
-      absent. Before release, use separate kernels, Docker daemons, and storage
-      for site, public executor, and grading executor hosts, then firewall each
-      executor Piston port to allow only the site host's fixed address. This
-      repository cannot prove that machine separation. (`infra/deploy/README.md`)
+- [x] **Executor boundary.** The chosen deployment is explicit single-host
+      production: Next.js on `127.0.0.1:3000`, public Piston on
+      `127.0.0.1:2001`, and grading Piston on `127.0.0.1:2002`. The Piston roles
+      use distinct privileged containers and data directories, with
+      `PISTON_ALLOW_SINGLE_HOST_PRODUCTION=I_ACCEPT_SHARED_KERNEL_AND_DOCKER_DAEMON`.
+      This separates routing and state, not trust. Both executors share the
+      site's kernel, Docker daemon, and storage host, so compromise or resource
+      exhaustion can affect the whole machine. Keep both Piston ports
+      loopback-only and never tunnel or proxy them. Three hosts with separate
+      kernels, daemons, storage, and executor firewalls remain the recommended
+      upgrade.
+      (`infra/deploy/README.md`)
 
 - [ ] **Reverse proxy and executor logs.** Confirm what the proxy in front of
        the app and both Piston executor containers actually record. The privacy

@@ -44,9 +44,12 @@ that the assembled packages are cached under `infra/piston/data`.
 Verified on Linux and on macOS (Apple silicon, where the x86_64 toolchain
 binaries run under Docker's emulation).
 
-`bootstrap.sh` is the development entry point. Running this in production —
-systemd units, a push-to-deploy workflow, and the two settings that decide
-whether the public instance is safe — is [infra/deploy/README.md](infra/deploy/README.md).
+`bootstrap.sh` is the development entry point. Production supports an explicit
+single-host setup with two role-specific, loopback-only Piston containers. Three
+hosts, with separate site, public executor, and grading executor boundaries,
+remain the recommended upgrade. The systemd units, migration steps, topology
+opt-in, and push-to-deploy workflow are documented in
+[infra/deploy/README.md](infra/deploy/README.md).
 
 ## What the docs cover
 
@@ -73,8 +76,9 @@ drift into running different code.
 
 ## How execution works
 
-Code runs on a self-hosted [Piston](https://github.com/engineer-man/piston)
-container, not a third-party service.
+Code runs on self-hosted [Piston](https://github.com/engineer-man/piston)
+containers, not a third-party service. Public examples and hidden grading use
+separate role-specific endpoints.
 
 `POST /api/lab/execute` is the only path to it. The language allowlist, filename
 checks, size caps, per-IP rate limit, origin allowlist and the immediate
@@ -89,6 +93,10 @@ It narrows `PATH` to its own commands, which is UX scoping and **not** a
 security boundary — `g++`, `cargo` and `java` all run arbitrary code. The
 boundary is the sandbox: no network, read-only outside the job directory, a
 per-job uid, and CPU, memory, process and output ceilings.
+
+Those per-job controls do not give single-host production separate kernels,
+Docker daemons, or storage hosts for its executor roles. A failure or compromise
+can affect the whole machine; the three-host topology is the stronger boundary.
 
 ## Adding a doc
 
