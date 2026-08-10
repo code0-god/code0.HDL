@@ -34,7 +34,7 @@ test("progress_run reports a failed command instead of waiting forever", () => {
   const log = join(tmpdir(), `code0-hdl-progress-${process.pid}.log`);
   const result = spawnSync(
     "/bin/bash",
-    ["-c", `. '${join(ROOT, "infra/piston/progress.sh")}'; progress_run test '${log}' /bin/false`],
+    ["-c", `. '${join(ROOT, "infra/piston/progress.sh")}'; progress_run test '${log}' false`],
     { encoding: "utf8", timeout: 3_000 }
   );
   rmSync(log, { force: true });
