@@ -25,6 +25,11 @@ nothing wraps around, because no circuit in which either could happen was ever
 built. Widen the variable to `Bit#(5)`, or narrow the literal to `4'b0101`, and
 the same program compiles.
 
+When the source is already a wider value and dropping its high bits is
+intentional, write that choice explicitly: `truncate(value)` returns the low
+bits required by its destination type. BSV never inserts this narrowing merely
+because the destination is smaller.
+
 That ordering is why the type system is worth the attention this chapter gives
 it. Width mismatches, a value stored somewhere it cannot be represented, a
 function applied to something it was not written for: all of it is caught while
@@ -107,6 +112,10 @@ interchangeable. The difference is what the bits are taken to mean.
 no hardware between the two readings. Which one you get is decided by the
 declared type, which is why the choice belongs in the type and not in the
 expression that uses it.
+
+Width conversion is a separate step. To preserve a four-bit two's-complement
+value in eight bits, first interpret the bits as `Int#(4)` with `unpack`, then
+apply `signExtend`; reversing those operations loses the original sign.
 
 ## Polymorphism
 

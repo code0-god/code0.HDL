@@ -231,6 +231,10 @@ atomic rule execution began.
 its result uses `<-`, the same operator as module instantiation, because both
 perform work before yielding a value.
 
+The method returns the register value from the start of the atomic action.
+Its `<=` assignment schedules the next register value, which becomes visible
+only after that action completes.
+
 <Example id="implicit-condition" file="ImplicitCondition.bsv" />
 
 The `if (depth < 2)` on `push` is an implicit condition. The `fill` rule

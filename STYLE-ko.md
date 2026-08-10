@@ -93,7 +93,7 @@
 ✘  타입클래스를 요구한다. 해당 타입이 특정 오버로딩 그룹에 속해야 한다는,
    곧 특정 연산이 그 타입에 정의되어 있어야 한다는 제약이다.
 
-✔  타입클래스 프로비소는 특정 연산을 지원하는 타입만 허용한다.
+✔  타입클래스 proviso는 특정 연산을 지원하는 타입만 허용한다.
    예를 들어 `Eq#(t)`가 있으면 타입 `t`에 `==`와 `!=`를 사용할 수 있다.
 ```
 
@@ -103,8 +103,8 @@
 구체적인 명사로 바꾼다.
 
 ```
-✘  프로비소가 반환 폭에 n이라는 이름을 붙인다.
-✔  `Bits#(t, n)` 프로비소는 타입 `t`의 비트 폭을 수치 타입 변수 `n`과 연결한다.
+✘  proviso가 반환 폭에 n이라는 이름을 붙인다.
+✔  `Bits#(t, n)` proviso는 타입 `t`의 비트 폭을 `numeric type` 변수 `n`과 연결한다.
 ```
 
 ### 메타 문장 대신 결론
@@ -129,8 +129,8 @@
 
 ```
 ✘  `SizeOf#(Bool)`과 `$display`는 층이 다르다.
-✔  `SizeOf#(Bool)`은 수치 타입이고 `$display`는 값을 인자로 받는다.
-   `valueOf`로 수치 타입을 `Integer` 값으로 변환해야 한다.
+✔  `SizeOf#(Bool)`은 `numeric type`이고 `$display`는 값을 인자로 받는다.
+   `valueOf`로 `numeric type`을 `Integer` 값으로 변환해야 한다.
 ```
 
 ### 문단은 독립적으로
@@ -150,10 +150,10 @@
 
 | 피할 제목 | 권장 제목 |
 |---|---|
-| 타입을 값으로 내리기 | 수치 타입을 값으로 변환하기 |
+| 타입을 값으로 내리기 | `numeric type`을 값으로 변환하기 |
 | 타입이 하는 일 | 타입 검사가 확인하는 것 |
 | 값이 흐르는 방법 | 값의 전달 과정 |
-| 프로비소가 푸는 문제 | 프로비소로 타입 제약 표현하기 |
+| proviso가 푸는 문제 | `proviso`로 타입 제약 표현하기 |
 
 ## 6. 표기
 
@@ -161,15 +161,14 @@
   띄어 쓰면 코드 스팬이 아니라 오타로 읽힌다.
 - **코드 식별자, 키워드, 파일명은 번역하지 않는다.** `module`, `rule`,
   `deriving`, `Bit#(8)`은 영어 그대로 둔다.
-- 용어는 **첫 등장에 한국어(영어) 병기**, 이후 한국어만 쓴다. 병기는 원어를 알아야
-  공식 문서나 오류 메시지를 찾을 수 있는 경우로 제한한다.
-  예: 정련(elaboration), 다형 타입(polymorphic type), 프로비소(proviso).
+- 자연스러운 한국어가 없거나 번역어가 원어보다 불명확한 기술 용어는 **영문 용어를
+  그대로 쓴다.** 억지 번역이나 한국어(영어) 병기를 만들지 않는다.
+  예: `suffix`, `proviso`, `tagged union`, `ActionValue method`.
 - **어절 중간에서 강조를 열지 않는다.** 한국어는 어절 안에 공백이 없어 `바꾸**면서**`
   같은 표기가 생기는데, 강조 구간이 인접한 인라인 코드와 한 덩어리로 읽힌다. 강조는
   어절 앞에서 열고 뒤에서 닫는다.
 - **강조는 괄호 앞에서 닫는다.** CommonMark는 구두점과 글자 사이에 낀 `**`를 닫는
-  표시로 인정하지 않으므로 `**프로비소(proviso)**는`은 별표가 그대로 출력된다.
-  `**프로비소**(proviso)는`으로 쓴다.
+  표시로 인정하지 않으므로 영문 용어를 한국어와 괄호로 중복 병기하지 않는다.
 - 여러 어절로 된 용어는 **줄바꿈으로 가르지 않는다.** `시스템 태스크`가 줄 끝에서
   갈리면 사람이 읽기에는 문제없지만 용어 검색과 일관성 점검이 걸리지 않는다.
 
@@ -182,29 +181,32 @@
 | sized / unsized literal | 크기 지정 / 크기 미지정 리터럴 |
 | fill literal | 채움 리터럴 |
 | attribute | 어트리뷰트 |
-| enum label | 열거 레이블 |
+| enum label | `enum label` |
 | system task | 시스템 태스크 |
 | typeclass | 타입클래스 |
 | interface | 인터페이스 |
 | module | 모듈 |
 | rule | 규칙(rule) — 이후 `rule`로 표기 |
 | type synonym | 타입 동의어 |
-| enum | 열거 |
+| enum | `enum` |
 | struct | 구조체 |
-| tagged union | 태그 유니온 |
+| tagged union | `tagged union` |
 | deriving | `deriving` — 번역하지 않는다 |
-| Action method / value method | 액션 메서드 / 값 메서드 |
-| implicit condition | 암묵 조건 |
-| proviso | 프로비소(proviso) |
+| Action method / value method | `Action method` / `value method` |
+| implicit condition | `implicit condition` |
+| proviso | `proviso` |
 | instantiation | 인스턴스화 |
-| ActionValue method | 액션값 메서드 |
-| value method | 값 메서드 |
+| ActionValue method | `ActionValue method` |
+| value method | `value method` |
 | separate compilation | 분리 컴파일 |
 | export / import | 내보내기 / 들여오기 — 절 이름은 `export`, `import` 그대로 |
-| elaboration | 정련(elaboration) |
-| numeric type | 수치 타입(numeric type) |
-| polymorphic type | 다형 타입(polymorphic type) |
+| elaboration | `elaboration` |
+| numeric type | `numeric type` |
+| polymorphic type | `polymorphic type` |
 | call site | 호출 위치 |
+| suffix | `suffix` |
+| don't-care value | `don't-care value` |
+| pack / payload | `pack` / `payload` |
 
 새 용어를 정할 때 이 표에 추가한다.
 

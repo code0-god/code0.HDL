@@ -105,10 +105,10 @@ typedef union tagged { Byte Immediate; Bit#(3) Register; } Operand deriving (…
 ```
 
 That memory is the whole point, and it is where BSV parts company with a C
-union. The tag is stored alongside the value, so a value that was written as a
-`Register` cannot be read back as an `Immediate` — the type checker will not
-let you try. SystemVerilog has untagged unions too; BSV has only this kind,
-deliberately.
+union. The tag is stored alongside the value. Direct member selection such as
+`op.Immediate` is legal, but its result is undefined when `op` carries another
+tag. Pattern matching checks the tag before binding a member. SystemVerilog has
+untagged unions too; BSV has only tagged unions, deliberately.
 
 Field names begin with a lowercase letter, tags with an uppercase one.
 
