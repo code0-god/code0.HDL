@@ -1,0 +1,17 @@
+"Priority groups one overloaded operation. Every instance must implement priorityOf for its own type.": |
+  Priority는 오버로드 연산 하나를 묶는다. 각 instance는 자기 타입에 맞는
+  priorityOf를 구현해야 한다.
+"Two concrete instances give the same operation name different type-specific behavior.": |
+  두 구체적인 instance가 같은 연산 이름에 타입별로 다른 동작을 제공한다.
+"One polymorphic body uses whichever Priority instance its argument type selects.": |
+  다형 본문 하나가 인자 타입이 선택한 Priority instance를 사용한다.
+"This enum does not derive Bits because the wire protocol fixes different codes.": |
+  외부 wire 프로토콜이 다른 코드를 지정하므로 이 enum은 Bits를 derive하지 않는다.
+"pack maps semantic values to the protocol encoding.": pack은 의미 있는 값을 프로토콜 인코딩으로 변환한다.
+"unpack defines the reverse mapping. The unused code becomes Idle.": |
+  unpack은 역방향 변환을 정의한다. 사용하지 않는 코드는 Idle로 처리한다.
+"A one-field struct is isomorphic to its field type, so compatible instances can be derived through the wrapper.": |
+  필드 하나인 구조체는 필드 타입과 동형이므로 호환되는 instance를 wrapper를 통해
+  derive할 수 있다.
+"Credits is distinct from UInt#(8), but literals and arithmetic reuse the field's behavior.": |
+  Credits는 UInt#(8)과 구별되지만 literal과 산술 동작은 필드의 구현을 재사용한다.

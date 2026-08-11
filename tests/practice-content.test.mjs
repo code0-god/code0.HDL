@@ -18,7 +18,9 @@ const expectedIds = [
   "modules-and-interfaces/actionvalue-method",
   "scheduling/implicit-condition",
   "rules/atomic-update",
+  "static-and-dynamic-semantics/ordered-rule-transitions",
   "data-types/tagged-union",
+  "typeclasses-and-provisos/priority-instance",
 ];
 
 const expectedMetadataKeys = [
@@ -33,7 +35,8 @@ const expectedMetadataKeys = [
 ];
 
 const expectedRelatedExampleIds = {
-  "rules/atomic-update": "summary",
+  "rules/atomic-update": "atomic-update",
+  "static-and-dynamic-semantics/ordered-rule-transitions": "ordered-rule-transitions",
   "types/bit-width": "bit-width",
   "types/narrowing": "narrowing",
   "types/signedness": "signedness",
@@ -44,6 +47,7 @@ const expectedRelatedExampleIds = {
   "modules-and-interfaces/actionvalue-method": "actionvalue-method",
   "scheduling/implicit-condition": "implicit-condition",
   "data-types/tagged-union": "pattern-matching",
+  "typeclasses-and-provisos/priority-instance": "priority-instance",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -64,11 +68,19 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "modules-and-interfaces",
-        ids: expectedIds.slice(5, 10),
+        ids: expectedIds.slice(5, 9),
+      },
+      {
+        topic: "static-and-dynamic-semantics",
+        ids: expectedIds.slice(9, 11),
       },
       {
         topic: "user-defined-types",
-        ids: expectedIds.slice(10),
+        ids: expectedIds.slice(11, 12),
+      },
+      {
+        topic: "typeclasses-and-provisos",
+        ids: expectedIds.slice(12),
       },
     ]
   );

@@ -10,9 +10,41 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { LANGUAGES, LOCALES, DEFAULT_LOCALE, allDocs, readDocExamples } from "./lab-helpers.mjs";
+import {
+  LANGUAGES,
+  LOCALES,
+  DEFAULT_LOCALE,
+  allDocs,
+  readDocExamples,
+  topicsFor,
+} from "./lab-helpers.mjs";
+import { topicLabel } from "../lib/i18n.ts";
 
 const docs = allDocs();
+const BSV_CHAPTERS = [
+  ["introduction", "Introduction", "소개"],
+  ["lexical-elements", "Lexical Elements", "어휘 요소"],
+  ["packages", "Packages", "패키지"],
+  ["types", "Types", "타입"],
+  ["modules-and-interfaces", "Modules and Interfaces", "모듈과 인터페이스"],
+  ["static-and-dynamic-semantics", "Static and Dynamic Semantics", "정적·동적 의미론"],
+  ["user-defined-types", "User-Defined Types", "사용자 정의 타입"],
+  ["typeclasses-and-provisos", "Typeclasses and Provisos", "타입클래스와 proviso"],
+];
+
+test("BSV chapters follow the reference guide through section 8", () => {
+  assert.deepEqual(
+    topicsFor("bsv"),
+    BSV_CHAPTERS.map(([topic]) => topic)
+  );
+});
+
+test("BSV navigation labels match chapter titles", () => {
+  for (const [topic, en, ko] of BSV_CHAPTERS) {
+    assert.equal(topicLabel(topic, "en"), en);
+    assert.equal(topicLabel(topic, "ko"), ko);
+  }
+});
 
 test("every language carries at least one doc", () => {
   for (const language of LANGUAGES) {

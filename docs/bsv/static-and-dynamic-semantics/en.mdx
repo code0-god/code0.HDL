@@ -1,0 +1,142 @@
+---
+title: "BSV — Static and Dynamic Semantics"
+order: 5
+---
+
+# BSV — Static and Dynamic Semantics
+
+Modules and interfaces describe the parts of a design. Semantics determines
+which source programs are legal and which behaviors their generated hardware
+may exhibit. This chapter connects source checking, elaboration, rule
+execution, and hardware scheduling. It follows §6 of the *BSV Language
+Reference Guide*.
+
+## Three processing phases
+
+A BSV design passes through three conceptually separate phases:
+
+1. **Static checking** verifies syntax, types, provisos, and bit-width
+   constraints.
+2. **Static elaboration** instantiates the top module and its descendants,
+   propagates parameters, and unfolds structural loops and functions.
+3. **Execution** runs the elaborated design in simulation or hardware.
+
+The first two form the static phase. Type errors and unresolved provisos stop
+the design before hardware exists. Execution begins only after elaboration has
+produced a fixed structure.
+
+## What remains after elaboration
+
+A fully elaborated design contains:
+
+- one module instance hierarchy rooted at the top module;
+- one interface instance presented by each module;
+- method definitions and their implicit readiness conditions;
+- rules with conditions and actions.
+
+Method calls may reach other interfaces, and those methods may call still more
+methods. A rule's behavior can therefore cross module boundaries even though
+the module hierarchy itself is fixed.
+
+## Composite conditions and enabled rules
+
+Every rule has an explicit condition. Every method it calls contributes an
+implicit condition, including conditions reached through nested method calls.
+Their logical AND is the rule's **composite condition**.
+
+A rule is **enabled** when its composite condition is true. Enabled does not
+yet mean fired: the scheduler must also choose a conflict-free set of enabled
+rules for the cycle.
+
+## Sequential reference semantics
+
+The simplest legal execution model repeats one operation:
+
+> Pick any one enabled rule and perform its action.
+
+This reference step is not a clock cycle. It is a reasoning model in which
+each rule execution is an indivisible, atomic state transition. An invariant
+can be checked one rule at a time because the model never exposes a state where
+half of one rule has executed.
+
+The model may permit several legal behaviors because it does not prescribe
+which enabled rule is picked. It is also called the **TRS semantics**, after
+Term Rewriting Systems.
+
+<Example id="atomic-update" file="AtomicUpdate.bsv" />
+
+The `swap` rule reads both registers from one entry state and commits both
+replacement values together. No observer can see only one side changed.
+Multiple nonblocking assignments in one rule describe one atomic transition,
+not a sequence of software assignments.
+
+## Mapping rules to parallel hardware
+
+Generated hardware may fire several rules in one clock cycle. The compiler
+allows a set only when its rules can be ordered as a legal sequence of
+reference steps and the parallel circuit has the same net effect on state as
+that sequence.
+
+This mapping respects two facts about synchronous hardware:
+
+- persistent state changes at a clock edge;
+- reads during a cycle observe values registered at the previous edge.
+
+Rule conditions become combinational enable logic. Rule actions become
+next-state logic. The generated scheduler selects which enabled actions reach
+the state elements at the next edge.
+
+## How rules are chosen
+
+Unless an explicit annotation says otherwise, `bsc` follows two scheduling
+principles:
+
+1. Every enabled rule fires in the cycle, or compilation reports a warning.
+2. A rule fires at most once in one cycle.
+
+When enabled rules conflict over a resource or cannot have a legal combined
+effect, the compiler makes a deterministic but otherwise arbitrary priority
+choice and warns. That choice may change after an unrelated source edit or a
+compiler upgrade. A warning therefore identifies behavior the design has not
+fully specified. With no scheduling warnings, the compiler made no arbitrary
+choice about which enabled rule to suppress.
+
+<Example id="rule-conflict" file="RuleConflict.bsv" />
+
+Both rules are enabled in the initial state and both write the same registers.
+They cannot fire together, so `bsc` warns and selects one. The program reports
+which rule fired, but correct logic must not depend on that arbitrary winner.
+Mutually exclusive predicates or an intentional scheduling annotation remove
+the ambiguity.
+
+<Example id="ordered-rule-transitions" file="OrderedRuleTransitions.bsv" />
+
+`addFirst` and `doubleSecond` use different `Phase` values, so only one is
+enabled in each state. Their rule bodies remain atomic, while the explicit
+intermediate state guarantees their order across two transitions.
+
+## Scheduling relations
+
+Primitive modules tell the compiler how their methods may share a cycle:
+
+| Relation | Meaning |
+|---|---|
+| `C` | calls conflict |
+| `CF` | calls are conflict-free |
+| `SB` | first call must be sequenced before the second |
+| `SBR` | first is before the second, and both cannot occur in one rule |
+
+For a register, reads are conflict-free with other reads and sequence before a
+write. Two writes have an `SBR` relation, so one rule cannot perform both and
+two competing rules need scheduling arbitration. `SA` and `SAR` describe the
+reverse directions in documentation but are not BSV language annotations.
+
+Modules with identical storage behavior can expose different scheduling
+relations. `mkReg` and `mkConfigReg`, for example, differ in the scheduling
+model presented to the compiler. Method scheduling is therefore part of a
+module's contract, not merely an implementation detail.
+
+## Reference
+
+*BSV Language Reference Guide* §6 "Static and dynamic semantics".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

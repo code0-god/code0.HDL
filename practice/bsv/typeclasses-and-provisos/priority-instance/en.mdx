@@ -1,0 +1,41 @@
+# Implement a typeclass instance
+
+## Problem
+
+`Priority` declares one overloaded operation, `priorityOf`. The supplied
+`Bool` instance shows one implementation, while the `RequestKind` instance
+still returns zero for every value.
+
+Implement the `RequestKind` instance at the `TODO`. Its semantic priority from
+lowest to highest is `Refresh`, `Read`, `Write`, then `Reset`. Keep the generic
+`requestPriority` function unchanged so its proviso selects the correct
+instance for each argument type.
+
+## Requirements
+
+- Return 0 for `Refresh`, 1 for `Read`, 2 for `Write`, and 3 for `Reset`.
+- Implement the behavior inside `Priority#(RequestKind)`.
+- Preserve polymorphic dispatch for both `RequestKind` and `Bool`.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Use a `case` expression or statement that handles all four enum labels.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Do not use `pack(value)`. Enum declaration order differs from the required
+semantic priority.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A typeclass declares overloaded operations. An instance supplies those
+operations for one concrete type, and a proviso lets polymorphic code require
+the matching instance.
+</details>

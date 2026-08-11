@@ -51,7 +51,10 @@ Each related BSV example ends with one concise Practice callout containing:
 - a direct action labeled `Practice` in English or `실습` in Korean,
 - no progress claim or grading promise.
 
-Related Practice problems may return to existing BSV chapters for introduction, types, modules and interfaces, and user-defined types. A problem only links to a chapter that helps solve or review its concept.
+Related Practice problems may return to existing BSV chapters for introduction,
+types, modules and interfaces, static and dynamic semantics, user-defined types,
+and typeclasses and provisos. A problem only links to a chapter that helps
+solve or review its concept.
 
 ### Practice
 
@@ -73,12 +76,12 @@ The problem page keeps the learning loop visible:
 
 ## Initial Practice Curriculum
 
-Launch contains exactly these 11 problems in this order. IDs are stable route and storage keys.
+Launch contains exactly these 13 problems in this order. IDs are stable route and storage keys.
 
 ### Types
 
-1. `types/bit-width`
-2. `types/narrowing`
+1. `types/narrowing`
+2. `types/bit-width`
 3. `types/signedness`
 4. `types/polymorphism`
 5. `types/width-proviso`
@@ -88,20 +91,25 @@ Launch contains exactly these 11 problems in this order. IDs are stable route an
 6. `modules-and-interfaces/value-method`
 7. `modules-and-interfaces/action-method`
 8. `modules-and-interfaces/actionvalue-method`
+9. `scheduling/implicit-condition`
 
-### Rules
+### Static and Dynamic Semantics
 
-9. `rules/atomic-update`
+10. `rules/atomic-update`
+11. `static-and-dynamic-semantics/ordered-rule-transitions`
 
-### Scheduling
+### User-Defined Types
 
-10. `scheduling/implicit-condition`
+12. `data-types/tagged-union`
 
-### Data Types
+### Typeclasses and Provisos
 
-11. `data-types/tagged-union`
+13. `typeclasses-and-provisos/priority-instance`
 
-Related documentation can point to existing introduction, types, modules-and-interfaces, and user-defined-types chapters. Problem copy must not imply that each problem has a unique grader type or waveform-based assessment.
+Related documentation can point to existing introduction, types,
+modules-and-interfaces, static-and-dynamic-semantics, user-defined-types, and
+typeclasses-and-provisos chapters. Problem copy must not imply that each
+problem has a unique grader type or waveform-based assessment.
 
 ## Language and Voice
 

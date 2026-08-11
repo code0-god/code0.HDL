@@ -1,0 +1,13 @@
+title:
+  en: "Order two rule transitions"
+  ko: "두 rule 전이의 순서 정하기"
+description:
+  en: "Replace a scheduling conflict with two explicit atomic state transitions."
+  ko: "scheduling 충돌을 두 개의 명시적인 원자적 상태 전이로 바꾼다."
+kind: implementation
+order: 11
+relatedDocsPath: "bsv/static-and-dynamic-semantics"
+relatedExampleId: "ordered-rule-transitions"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"

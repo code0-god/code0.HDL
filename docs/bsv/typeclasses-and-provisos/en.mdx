@@ -1,0 +1,163 @@
+---
+title: "BSV — Typeclasses and Provisos"
+order: 7
+---
+
+# BSV — Typeclasses and Provisos
+
+`+` works on `Integer`, `UInt#(8)`, and `Int#(16)`, but it denotes a different
+implementation for each type. One name with several implementations, selected
+by type at compile time, is overloading. BSV organises overloaded operations
+with typeclasses.
+
+[Types](types) introduced provisos, while
+[User-Defined Types](user-defined-types) used `deriving` to obtain operations
+such as `pack`, `==`, and `fshow`. This chapter explains their common
+mechanism: an instance supplies operations for one type, and a proviso requires
+that an instance exists. It follows §8 of the *BSV Language Reference Guide*.
+
+This is advanced material. Most designs can use predefined typeclasses and
+`deriving`. Hand-written declarations and instances matter when a protocol
+needs an encoding or operation different from the compiler's default.
+
+## Overloading is not polymorphism
+
+**Polymorphism** uses one implementation at many types. The `bitsOf` function
+from the Types chapter has one body, and its type variable is fixed separately
+at each call.
+
+**Overloading** uses one operation name for several type-specific
+implementations. The symbol `+` names different addition operations for
+`Integer`, `UInt#(n)`, `Int#(n)`, and other types. A typeclass groups related
+overloaded operations under one constraint.
+
+For example, `Ord#(t)` groups `<`, `<=`, `>`, and `>=`. Saying that a type is
+an instance of `Ord` means those operations have implementations for that
+type.
+
+## Provisos require instances
+
+```bsv
+function List#(t) sort(List#(t) values)
+  provisos (Ord#(t));
+```
+
+The proviso is a static requirement: every use of `sort` must choose a type
+`t` with an `Ord#(t)` instance. The function may then use the comparison
+operators without knowing the concrete type.
+
+A proviso is also called a **context**. If the context is too weak to select an
+overloaded implementation, `bsc` reports that it cannot resolve the
+overloading. Add a type annotation where the expression is ambiguous, or pass
+the needed proviso outward to the surrounding polymorphic definition.
+
+## Declaring a typeclass
+
+A typeclass declaration names its type parameters and the operations every
+instance must provide:
+
+```bsv
+typeclass Priority#(type value_type);
+  function Bit#(2) priorityOf(value_type value);
+endtypeclass
+```
+
+Members may be functions, modules, or plain values. The predefined `Bounded`
+class, for example, declares `minBound` and `maxBound` values. A declaration
+describes the contract; it does not implement the operation for any type.
+
+A proviso on a typeclass declaration names a superclass requirement:
+
+```bsv
+typeclass Arith#(type value_type)
+  provisos (Literal#(value_type));
+  // arithmetic operations
+endtypeclass
+```
+
+Every `Arith` instance must therefore also have a `Literal` instance.
+
+<Example id="priority-instance" file="PriorityInstance.bsv" />
+
+`Priority` has two instances. The polymorphic `requestPriority` function has
+one body, while `priorityOf` dispatches to the implementation selected by its
+argument type. The proviso is what makes that call legal inside a definition
+that does not yet know `t`.
+
+## Declaring an instance
+
+An instance names a typeclass and concrete type, then defines every required
+member:
+
+```bsv
+instance Priority#(RequestKind);
+  function Bit#(2) priorityOf(RequestKind value);
+    // implementation
+  endfunction
+endinstance
+```
+
+The instance is selected statically. No runtime tag or virtual dispatch is
+added to the circuit. If no matching instance exists, compilation fails.
+
+Operator members use escaped identifiers. A custom `Eq` instance defines
+`\==` and `\!=`; the whitespace ending an escaped identifier is required BSV
+syntax. For that reason, a trailing space after `\==` is significant even
+though formatters normally remove trailing whitespace.
+
+## Hand-written `Bits` instances
+
+The predefined `Bits#(value_type, width)` class provides:
+
+```bsv
+function Bit#(width) pack(value_type value);
+function value_type unpack(Bit#(width) bits);
+```
+
+Its type dependency says that `value_type` determines `width`. Knowing
+`UInt#(16)` fixes its packed width at 16, but knowing only that a value occupies
+16 bits does not identify its type.
+
+`deriving (Bits)` chooses the ordinary encoding. A hand-written instance is
+needed when an external protocol fixes different bit patterns.
+
+<Example id="custom-bits" file="CustomBits.bsv" />
+
+`Command` deliberately maps its three labels to protocol codes `01`, `10`, and
+`11`, rather than the default enum encodings `00`, `01`, and `10`. Both `pack`
+and `unpack` belong to the same instance so the conversion remains explicit in
+both directions.
+
+## `deriving` writes ordinary instances
+
+For enums, structs, and tagged unions, `deriving` is shorthand for instance
+declarations generated by the compiler.
+
+- `Bits` gives an enum its encodings, concatenates struct fields, and stores a
+  tagged union as a tag plus space for its largest member.
+- `Eq` compares values structurally. Tagged-union values must have both the
+  same tag and equal payloads.
+- `Bounded` supplies minimum and maximum values when the component types also
+  have bounds.
+- `FShow` builds the structured representation used by `fshow`.
+
+Those defaults are useful because they are predictable, not because they are
+mandatory. Write an explicit instance when the desired behavior differs.
+
+## Deriving through an isomorphic wrapper
+
+A single-field struct or single-member tagged union contains exactly the same
+information as its member type. BSV can derive any compatible typeclass
+through this isomorphism, not only the four general derivations above.
+
+<Example id="isomorphic-wrapper" file="IsomorphicWrapper.bsv" />
+
+`Credits` remains distinct from `UInt#(8)`, preventing accidental mixing, but
+inherits literal and arithmetic behavior from its single field. The wrapper
+adds type safety without requiring repetitive forwarding instances.
+
+## Reference
+
+*BSV Language Reference Guide* §8 "Type classes (overloading groups) and
+provisos". [B-Lang-org/bsc](https://github.com/B-Lang-org/bsc),
+`doc/BSV_ref_guide`.

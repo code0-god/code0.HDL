@@ -60,6 +60,21 @@ const graders = [
     to: "leftReg <= rightReg;\n    rightReg <= leftReg;",
   },
   {
+    problemId: "static-and-dynamic-semantics/ordered-rule-transitions",
+    starterPath:
+      "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/starter/Main.bsv",
+    from:
+      "valueReg <= valueReg + incrementReg;\n    phase <= Idle;\n" +
+      "  endrule\n\n" +
+      "  // TODO: enable this rule only after addFirst has completed.\n" +
+      "  rule doubleSecond (phase == AddReady);",
+    to:
+      "valueReg <= valueReg + incrementReg;\n    phase <= DoubleReady;\n" +
+      "  endrule\n\n" +
+      "  // TODO: enable this rule only after addFirst has completed.\n" +
+      "  rule doubleSecond (phase == DoubleReady);",
+  },
+  {
     problemId: "scheduling/implicit-condition",
     starterPath: "practice/bsv/scheduling/implicit-condition/starter/Main.bsv",
     from: "method Action bump();",
@@ -70,6 +85,18 @@ const graders = [
     starterPath: "practice/bsv/data-types/tagged-union/starter/Main.bsv",
     from: "return 8'h00;",
     to: "case (value) matches\n    tagged Valid .payload: return payload;\n    tagged Invalid: return 8'h00;\n  endcase",
+  },
+  {
+    problemId: "typeclasses-and-provisos/priority-instance",
+    starterPath: "practice/bsv/typeclasses-and-provisos/priority-instance/starter/Main.bsv",
+    from: "return 2'd0;",
+    to:
+      "case (value)\n" +
+      "      Refresh: return 2'd0;\n" +
+      "      Read:    return 2'd1;\n" +
+      "      Write:   return 2'd2;\n" +
+      "      Reset:   return 2'd3;\n" +
+      "    endcase",
   },
 ];
 
@@ -103,6 +130,27 @@ const rejectedSolutions = [
     starterPath: "practice/bsv/scheduling/implicit-condition/starter/Main.bsv",
     from: "method Action bump();\n    count <= count + 1;\n  endmethod",
     to: "method Action bump();\n    if (count < 3) count <= count + 1;\n  endmethod",
+  },
+  {
+    problemId: "static-and-dynamic-semantics/ordered-rule-transitions",
+    starterPath:
+      "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/starter/Main.bsv",
+    from:
+      "valueReg <= valueReg + incrementReg;\n    phase <= Idle;\n" +
+      "  endrule\n\n" +
+      "  // TODO: enable this rule only after addFirst has completed.\n" +
+      "  rule doubleSecond (phase == AddReady);",
+    to:
+      "valueReg <= (valueReg + incrementReg) << 1;\n    phase <= Idle;\n" +
+      "  endrule\n\n" +
+      "  // TODO: enable this rule only after addFirst has completed.\n" +
+      "  rule doubleSecond (phase == DoubleReady);",
+  },
+  {
+    problemId: "typeclasses-and-provisos/priority-instance",
+    starterPath: "practice/bsv/typeclasses-and-provisos/priority-instance/starter/Main.bsv",
+    from: "return 2'd0;",
+    to: "return pack(value);",
   },
 ];
 

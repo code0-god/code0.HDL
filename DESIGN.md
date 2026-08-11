@@ -156,8 +156,10 @@ Practice index title and intro identify BSV clearly. Use the same chapter
 boundaries and names as Learn, omitting chapters without Practice problems:
 
 1. Types: 5 problems
-2. Modules and Interfaces: 5 problems
-3. User-defined Types: 1 problem
+2. Modules and Interfaces: 4 problems
+3. Static and Dynamic Semantics: 2 problems
+4. User-defined Types: 1 problem
+5. Typeclasses and Provisos: 1 problem
 
 Within each group, preserve the related Learn examples' order. Each row contains its two-digit curriculum number, problem title, one concise concept description, and solved state when present. Whole row may be a link if semantics remain valid. Solved uses accent check plus `Solved` or `완료`, never color alone. Do not show points, rank, completion percentage, locked problems, streaks, or account prompts.
 

@@ -1,0 +1,40 @@
+# 두 rule 전이의 순서 정하기
+
+## 1. 문제
+
+`addFirst`와 `doubleSecond`가 `AddReady`에서 함께 활성화된다. 두 rule이 같은 상태에
+값을 쓰므로 `bsc`는 하나를 억제해야 하며, 연산은 전이 하나만 수행한 뒤 `Idle`로
+돌아간다.
+
+이 임의적인 충돌을 명시적인 실행 순서로 바꾼다. 요청은 진입 사이클 동안 seed를
+유지하고, 다음 전이에서 increment를 더하며, `DoubleReady`를 busy 중간 상태로
+노출한 뒤, 중간값을 두 배로 만들고 `Idle`로 돌아가야 한다.
+
+## 2. 요구 사항
+
+- `addFirst`가 `AddReady`에서 `DoubleReady`로 전이하게 한다.
+- `doubleSecond`는 `DoubleReady`에서만 활성화한다.
+- 두 rule body를 별개의 원자적 전이로 유지한다.
+- 반복 요청과 8비트 wraparound를 지원한다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+`Phase` enum에 두 rule 사이에서 사용할 중간 상태가 이미 있다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+덧셈과 두 배 연산을 한 rule에 합치면 안 된다. 중간값과 busy 상태도 관찰 가능한
+계약이다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+활성화된 rule도 scheduler가 선택할 수 있어야 실행된다. 서로 배타적인 phase 조건은
+임의적인 우선순위를 없애고, 각 rule은 하나의 원자적 상태 전이로 유지된다.
+</details>

@@ -26,7 +26,7 @@ test("Practice metadata maps every problem to one exact docs example", () => {
 
   // Then every Practice problem has one exact mapping, including grouped examples
   const mappedProblemIds = [...identities.values()].flat();
-  assert.equal(mappedProblemIds.length, 11);
+  assert.equal(mappedProblemIds.length, problems.length);
   assert.equal(new Set(mappedProblemIds).size, problems.length);
   assert.ok(problems.every((problem) => problem.metadata.relatedExampleId.length > 0));
 });

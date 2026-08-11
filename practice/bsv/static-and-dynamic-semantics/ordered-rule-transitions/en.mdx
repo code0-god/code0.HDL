@@ -1,0 +1,43 @@
+# Order two rule transitions
+
+## Problem
+
+`addFirst` and `doubleSecond` are both enabled in `AddReady`. They write the
+same state, so `bsc` must suppress one and the operation returns to `Idle`
+after only one transition.
+
+Replace that arbitrary conflict with an explicit order. A request must preserve
+its seed for one entry cycle, add the increment in the next transition, expose
+`DoubleReady` as a busy intermediate state, then double the intermediate value
+and return to `Idle`.
+
+## Requirements
+
+- Make `addFirst` advance from `AddReady` to `DoubleReady`.
+- Enable `doubleSecond` only in `DoubleReady`.
+- Preserve both rule bodies as separate atomic transitions.
+- Support repeated requests and eight-bit wraparound.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The `Phase` enum already contains the intermediate state needed between the
+two rules.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Do not combine addition and doubling in one rule. The intermediate value and
+busy state are observable parts of the contract.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An enabled rule fires only when the scheduler can select it. Mutually exclusive
+phase predicates remove arbitrary priority, while each rule remains one atomic
+state transition.
+</details>

@@ -1,0 +1,5 @@
+order: 3
+runtime: bsv
+command: "bsc -verilog -g mkTop OrderedRuleTransitions.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+files:
+  - OrderedRuleTransitions.bsv

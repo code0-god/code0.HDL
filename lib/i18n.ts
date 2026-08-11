@@ -56,6 +56,11 @@ const TOPIC_LABEL: Record<Locale, Record<string, string>> = {
     module: "Module",
     testbench: "Testbench",
     waveform: "Waveform",
+    "lexical-elements": "Lexical Elements",
+    "modules-and-interfaces": "Modules and Interfaces",
+    "static-and-dynamic-semantics": "Static and Dynamic Semantics",
+    "user-defined-types": "User-Defined Types",
+    "typeclasses-and-provisos": "Typeclasses and Provisos",
   },
   ko: {
     "basic-syntax": "기본 문법",
@@ -67,7 +72,9 @@ const TOPIC_LABEL: Record<Locale, Record<string, string>> = {
     packages: "패키지",
     types: "타입",
     "modules-and-interfaces": "모듈과 인터페이스",
+    "static-and-dynamic-semantics": "정적·동적 의미론",
     "user-defined-types": "사용자 정의 타입",
+    "typeclasses-and-provisos": "타입클래스와 proviso",
   },
 };
 

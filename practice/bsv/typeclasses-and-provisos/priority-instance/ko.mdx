@@ -1,0 +1,37 @@
+# 타입클래스 instance 구현하기
+
+## 1. 문제
+
+`Priority`는 오버로드 연산 `priorityOf`를 선언한다. 제공된 `Bool` instance는 한
+구현을 보여 주지만, `RequestKind` instance는 아직 모든 값에 0을 반환한다.
+
+`TODO` 위치에서 `RequestKind` instance를 구현한다. 의미상 우선순위는 낮은 순서대로
+`Refresh`, `Read`, `Write`, `Reset`이다. proviso가 인자 타입에 맞는 instance를
+선택하도록 다형 함수 `requestPriority`는 변경하지 않는다.
+
+## 2. 요구 사항
+
+- `Refresh`는 0, `Read`는 1, `Write`는 2, `Reset`은 3을 반환한다.
+- 동작은 `Priority#(RequestKind)` instance 안에서 구현한다.
+- `RequestKind`와 `Bool` 모두에서 다형 dispatch를 유지한다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+네 enum label을 모두 처리하는 `case` 식이나 문장을 사용한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`pack(value)`를 사용하면 안 된다. enum 선언 순서와 요구한 의미상 우선순위가 다르다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+타입클래스는 오버로드 연산을 선언한다. instance는 한 구체적인 타입에 연산 구현을
+제공하고, proviso는 다형 코드가 알맞은 instance를 요구할 수 있게 한다.
+</details>
