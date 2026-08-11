@@ -1,0 +1,177 @@
+---
+title: "BSV — Expressions"
+order: 9
+---
+
+# BSV — Expressions
+
+Expressions compute values, describe actions, and can construct interfaces or
+collections of rules. Their type determines whether they represent
+combinational data, a state transition, or elaborated design structure. This
+chapter follows §10 "Expressions" of the *BSV Language Reference Guide*.
+
+## Values and don't-cares
+
+Ordinary value expressions include literals, identifiers, operators, function
+calls, and selections. `?` is a don't-care expression valid at any type:
+
+```bsv
+Reg#(Bit#(8)) scratch <- mkReg(?);
+```
+
+The compiler chooses one fixed value for `?` during compilation. It is not
+Verilog `x`, and simulation does not treat it as a value that changes
+unpredictably. Use it only where every possible choice preserves the design's
+behavior.
+
+## Conditional expressions
+
+The conditional operator selects one of two values:
+
+```bsv
+UInt#(8) magnitude = negative ? negate(value) : value;
+```
+
+Both branches must have compatible types. Only the selected result contributes
+to the expression. Pattern predicates and `case` expressions extend the same
+idea and are covered in the next chapter.
+
+## Operators are typed
+
+BSV provides arithmetic, shift, comparison, equality, bitwise, logical, and
+reduction operators. The operand types determine width and interpretation.
+`UInt#(8)`, `Int#(8)`, and `Bit#(8)` share bit widths but do not share all
+numeric semantics.
+
+Unary reductions collapse a bit vector to one bit:
+
+```bsv
+Bit#(1) anySet = |payload;
+Bit#(1) parity = ^payload;
+```
+
+Parenthesize mixed operations when precedence is not immediately clear.
+Explicit grouping documents the intended hardware and prevents review errors.
+
+## Concatenation and selection
+
+Braces concatenate bit vectors from most-significant field to least-significant
+field. Indexing selects one bit or an inclusive range:
+
+```bsv
+Bit#(8) frame = { valid, opcode, payload };
+Bit#(3) decoded = frame[6:4];
+```
+
+The concatenated width is the sum of all fields. A fixed part selection has a
+width determined by its bounds. Dynamic selections may require an explicit
+result type because the compiler cannot always infer their width.
+
+<Example id="bit-composition" file="BitComposition.bsv" />
+
+The example builds seven body bits, computes their reduction-XOR parity, and
+appends that parity as bit zero. The same selection syntax decodes the fields.
+
+## Begin-end expressions
+
+A begin-end expression is an inline value computation. It can declare local
+variables, assign intermediate values, and end with the value to return:
+
+```bsv
+Bit#(8) normalized = (begin
+  Bit#(8) masked = raw & 8'h7f;
+  Bit#(8) result = masked | 8'h80;
+  result;
+end);
+```
+
+It creates no state by itself. The block only gives a multi-statement shape to
+one expression.
+
+## `Action` expressions
+
+An expression of type `Action` describes state-changing work. An `action`
+block combines primitive actions such as register writes and action-method
+calls:
+
+```bsv
+Action clearBoth = action
+  left <= 0;
+  right <= 0;
+endaction;
+```
+
+Binding the action with `=` does not perform it. The action runs only when used
+in an action context, such as a rule body. `noAction` is the predefined action
+that performs nothing.
+
+## `ActionValue` performs work and returns data
+
+`ActionValue#(t)` combines an action with a returned value. An
+`actionvalue` block contains state-changing statements and a `return`.
+Executing it uses `<-`, not `=`:
+
+```bsv
+let ticket <- dispenser.issue;
+```
+
+`=` would bind the `ActionValue` expression itself; `<-` performs its action
+and binds the returned `ticket`.
+
+<Example id="action-value" file="ActionValueTicket.bsv" />
+
+Each call returns the current ticket while scheduling the next ticket number.
+The returned value therefore reflects rule-entry state, just like a register
+read elsewhere in a rule.
+
+## Function and method calls
+
+Functions and interfaces are first-class values. A function call applies an
+expression representing a function. A method call selects a method from an
+interface expression with dot notation.
+
+Value methods contribute values. `Action` methods contribute state changes.
+`ActionValue` methods contribute both. Their readiness conditions become
+implicit conditions of the calling rule.
+
+## Static type assertions
+
+BSV's cast-shaped syntax is a static type assertion:
+
+```bsv
+UInt#(8)'(expression)
+```
+
+It supplies or documents the expression's type; it does not perform a runtime
+conversion. Use conversion functions such as `pack`, `unpack`, `zeroExtend`,
+`signExtend`, or `truncate` when the value or representation must change.
+
+## Struct, tagged union, and interface expressions
+
+A struct expression names fields explicitly:
+
+```bsv
+Header { valid: True, opcode: 3 }
+```
+
+A tagged union expression names one active variant. An interface expression
+defines method implementations and returns an interface value. Structs contain
+data fields; interfaces contain methods whose calls may carry conditions and
+actions.
+
+## Rule expressions
+
+A `rules` block is an expression of type `Rules`. Passing it to `addRules`
+installs the contained rules in a module. This advanced form lets functions
+build reusable rule collections.
+
+<Example id="rule-expression" file="RuleExpression.bsv" />
+
+`incrementRules` receives a register interface and returns one guarded rule.
+`addRules` places that rule in `mkTop`; the function call itself happens during
+elaboration, while the installed rule runs in hardware.
+
+## Reference
+
+*BSV Language Reference Guide* §10 "Expressions".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

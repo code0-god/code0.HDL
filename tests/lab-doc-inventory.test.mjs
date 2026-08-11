@@ -35,9 +35,10 @@ const BSV_CHAPTERS = [
     "Variable Declarations and Statements",
     "변수 선언과 문장",
   ],
+  ["expressions", "Expressions", "식"],
 ];
 
-test("BSV chapters follow the reference guide through section 9", () => {
+test("BSV chapters follow the reference guide through section 10", () => {
   assert.deepEqual(
     topicsFor("bsv"),
     BSV_CHAPTERS.map(([topic]) => topic)

@@ -62,6 +62,7 @@ const TOPIC_LABEL: Record<Locale, Record<string, string>> = {
     "user-defined-types": "User-Defined Types",
     "typeclasses-and-provisos": "Typeclasses and Provisos",
     "variable-declarations-and-statements": "Variable Declarations and Statements",
+    expressions: "Expressions",
   },
   ko: {
     "basic-syntax": "기본 문법",
@@ -77,6 +78,7 @@ const TOPIC_LABEL: Record<Locale, Record<string, string>> = {
     "user-defined-types": "사용자 정의 타입",
     "typeclasses-and-provisos": "타입클래스와 proviso",
     "variable-declarations-and-statements": "변수 선언과 문장",
+    expressions: "식",
   },
 };
 

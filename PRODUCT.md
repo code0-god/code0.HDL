@@ -53,8 +53,8 @@ Each related BSV example ends with one concise Practice callout containing:
 
 Related Practice problems may return to existing BSV chapters for introduction,
 types, modules and interfaces, static and dynamic semantics, user-defined types,
-typeclasses and provisos, and variable declarations and statements. A problem
-only links to a chapter that helps solve or review its concept.
+typeclasses and provisos, variable declarations and statements, and expressions.
+A problem only links to a chapter that helps solve or review its concept.
 
 ### Practice
 
@@ -76,7 +76,7 @@ The problem page keeps the learning loop visible:
 
 ## Initial Practice Curriculum
 
-Launch contains exactly these 14 problems in this order. IDs are stable route and storage keys.
+Launch contains exactly these 15 problems in this order. IDs are stable route and storage keys.
 
 ### Types
 
@@ -110,11 +110,15 @@ Launch contains exactly these 14 problems in this order. IDs are stable route an
 
 14. `variable-declarations-and-statements/overloaded-literals`
 
+### Expressions
+
+15. `expressions/parity-frame`
+
 Related documentation can point to existing introduction, types,
 modules-and-interfaces, static-and-dynamic-semantics, user-defined-types, and
-typeclasses-and-provisos, and variable-declarations-and-statements chapters.
-Problem copy must not imply that each problem has a unique grader type or
-waveform-based assessment.
+typeclasses-and-provisos, variable-declarations-and-statements, and expressions
+chapters. Problem copy must not imply that each problem has a unique grader type
+or waveform-based assessment.
 
 ## Language and Voice
 

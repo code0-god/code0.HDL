@@ -115,6 +115,16 @@ const graders = [
       "    // TODO: accept only percentages from 0 through 100.\n" +
       "    return value >= 0 && value <= 100;",
   },
+  {
+    problemId: "expressions/parity-frame",
+    starterPath: "practice/bsv/expressions/parity-frame/starter/Main.bsv",
+    from:
+      "Bit#(7) body = { pack(ready), code, count };\n" +
+      "  return { body, 1'b0 };",
+    to:
+      "Bit#(7) body = { pack(ready), code, count };\n" +
+      "  return { body, ^body };",
+  },
 ];
 
 const rejectedSolutions = [
@@ -186,6 +196,12 @@ const rejectedSolutions = [
       "  endfunction\n" +
       "endinstance",
     to: "} Percent deriving (Bits, Eq, Literal);",
+  },
+  {
+    problemId: "expressions/parity-frame",
+    starterPath: "practice/bsv/expressions/parity-frame/starter/Main.bsv",
+    from: "return { body, 1'b0 };",
+    to: "return { body, ~^body };",
   },
 ];
 

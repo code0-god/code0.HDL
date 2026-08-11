@@ -22,6 +22,7 @@ const expectedIds = [
   "data-types/tagged-union",
   "typeclasses-and-provisos/priority-instance",
   "variable-declarations-and-statements/overloaded-literals",
+  "expressions/parity-frame",
 ];
 
 const expectedMetadataKeys = [
@@ -50,6 +51,7 @@ const expectedRelatedExampleIds = {
   "data-types/tagged-union": "pattern-matching",
   "typeclasses-and-provisos/priority-instance": "priority-instance",
   "variable-declarations-and-statements/overloaded-literals": "overloaded-literals",
+  "expressions/parity-frame": "bit-composition",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -86,7 +88,11 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "variable-declarations-and-statements",
-        ids: expectedIds.slice(13),
+        ids: expectedIds.slice(13, 14),
+      },
+      {
+        topic: "expressions",
+        ids: expectedIds.slice(14),
       },
     ]
   );

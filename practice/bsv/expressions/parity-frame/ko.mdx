@@ -1,0 +1,38 @@
+# Parity frame 완성하기
+
+## 1. 문제
+
+`encodeFrame`은 `ready`, 3비트 code, 3비트 count를 7번부터 1번 bit에 배치한다.
+0번 bit에는 이 7비트 body의 XOR parity가 들어가야 한다. Starter는 0번 bit를 0으로
+고정하므로 body의 parity가 홀수인 frame을 잘못 만든다.
+
+반환 byte를 구성하는 식을 수정한다. 기존 field 위치를 유지하고 전체 body에서
+하위 bit를 계산한다.
+
+## 2. 요구 사항
+
+- `ready`는 7번 bit, `code`는 6번부터 4번 bit, `count`는 3번부터 1번 bit에 둔다.
+- 0번 bit를 7비트 body 전체의 reduction XOR로 정한다.
+- `Bit#(8)` 결과 타입과 기존 field 인자를 유지한다.
+- `mkTop`에 있는 sample만 별도로 처리하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Unary `^`는 vector의 모든 bit를 XOR 결과 한 bit로 줄인다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+기존 `body` 값에 frame parity 계산에 필요한 7비트가 이미 모두 들어 있다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+Concatenation은 field 순서와 결과 폭을 함께 결정한다. Reduction 연산자는 vector
+하나를 받아 bit 하나를 만들므로 `{ body, ^body }`의 폭은 정확히 8비트다.
+</details>

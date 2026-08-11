@@ -1,0 +1,41 @@
+# Complete a parity frame
+
+## Problem
+
+`encodeFrame` places `ready`, a three-bit code, and a three-bit count in bits
+7 through 1. Bit 0 must contain the XOR parity of those seven body bits. The
+starter currently fixes bit 0 at zero, so frames with odd body parity are
+incorrect.
+
+Fix the expression that constructs the returned byte. Preserve the existing
+field positions and derive the low bit from the complete body.
+
+## Requirements
+
+- Keep `ready` in bit 7, `code` in bits 6 through 4, and `count` in bits 3 through 1.
+- Set bit 0 to the reduction XOR of all seven body bits.
+- Preserve the `Bit#(8)` result type and the ordinary field arguments.
+- Do not special-case the sample shown by `mkTop`.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Unary `^` reduces every bit in one vector to a single XOR result.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The existing `body` value already contains exactly the seven bits whose parity
+the frame needs.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+Concatenation determines both field order and result width. A reduction
+operator consumes one vector and produces one bit, so `{ body, ^body }` has
+exactly eight bits.
+</details>

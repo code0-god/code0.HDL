@@ -1,0 +1,165 @@
+---
+title: "BSV — 식"
+---
+
+# BSV — 식
+
+식은 값을 계산하고 action을 기술하며, interface나 rule 모음을 구성할 수도 있다.
+식의 타입은 그 결과가 조합 데이터인지, 상태 전이인지, elaboration된 설계 구조인지를
+정한다. 이 장은 *BSV Language Reference Guide* 제10장 "Expressions"를 따른다.
+
+## 1. 값과 don't-care
+
+일반적인 값 식에는 literal, identifier, 연산자, 함수 호출, selection이 있다. `?`는
+모든 타입에서 사용할 수 있는 don't-care 식이다.
+
+```bsv
+Reg#(Bit#(8)) scratch <- mkReg(?);
+```
+
+컴파일러는 컴파일 중에 `?`의 고정값 하나를 선택한다. Verilog의 `x`와 다르며
+시뮬레이션마다 불규칙하게 바뀌는 값이 아니다. 컴파일러가 어떤 값을 골라도 설계
+동작이 유지되는 위치에서만 사용한다.
+
+## 2. 조건 식
+
+조건 연산자는 두 값 중 하나를 선택한다.
+
+```bsv
+UInt#(8) magnitude = negative ? negate(value) : value;
+```
+
+두 branch의 타입은 서로 호환되어야 한다. 선택된 결과만 식의 값에 기여한다. Pattern
+predicate와 `case` 식은 같은 개념을 확장하며 다음 장에서 다룬다.
+
+## 3. 연산자는 타입을 따른다
+
+BSV는 산술, shift, 비교, 동등성, bitwise, 논리, reduction 연산자를 제공한다. 피연산자
+타입이 폭과 해석을 정한다. `UInt#(8)`, `Int#(8)`, `Bit#(8)`은 폭이 같아도 수 연산의
+의미가 모두 같지는 않다.
+
+Unary reduction은 bit vector를 한 bit로 줄인다.
+
+```bsv
+Bit#(1) anySet = |payload;
+Bit#(1) parity = ^payload;
+```
+
+여러 종류의 연산을 섞어 precedence가 즉시 드러나지 않으면 괄호를 쓴다. 명시적인
+grouping은 의도한 하드웨어를 문서화하고 검토 오류를 줄인다.
+
+## 4. Concatenation과 selection
+
+중괄호는 bit vector를 최상위 field부터 최하위 field 순서로 연결한다. Index는 bit
+하나나 양 끝을 포함하는 범위를 선택한다.
+
+```bsv
+Bit#(8) frame = { valid, opcode, payload };
+Bit#(3) decoded = frame[6:4];
+```
+
+연결 결과의 폭은 모든 field 폭의 합이다. 고정 part selection의 폭은 양 끝 index로
+결정된다. 동적 selection은 컴파일러가 폭을 항상 추론할 수 없으므로 명시적인 결과
+타입이 필요할 수 있다.
+
+<Example id="bit-composition" file="BitComposition.bsv" />
+
+예제는 7비트 body를 만들고 reduction XOR로 parity를 계산한 뒤 0번 bit에 붙인다.
+같은 selection 문법으로 각 field를 다시 해석한다.
+
+## 5. Begin-end 식
+
+Begin-end 식은 inline 값 계산이다. 지역 변수를 선언하고 중간값을 assignment한 뒤
+마지막에 반환할 값을 둔다.
+
+```bsv
+Bit#(8) normalized = (begin
+  Bit#(8) masked = raw & 8'h7f;
+  Bit#(8) result = masked | 8'h80;
+  result;
+end);
+```
+
+Block 자체는 상태를 만들지 않는다. 여러 문장으로 구성한 계산을 식 하나가 필요한
+위치에 놓을 뿐이다.
+
+## 6. `Action` 식
+
+`Action` 타입의 식은 상태를 바꾸는 동작을 기술한다. `action` block은 레지스터
+쓰기와 action method 호출 같은 primitive action을 묶는다.
+
+```bsv
+Action clearBoth = action
+  left <= 0;
+  right <= 0;
+endaction;
+```
+
+`=`로 action을 binding해도 실행되지는 않는다. Rule body 같은 action context에서
+사용해야 실행된다. `noAction`은 아무 동작도 하지 않는 predefined action이다.
+
+## 7. `ActionValue`는 동작과 값을 함께 만든다
+
+`ActionValue#(t)`는 action과 반환값을 결합한다. `actionvalue` block에는 상태를
+바꾸는 문장과 `return`이 들어간다. 실행에는 `=`가 아니라 `<-`를 사용한다.
+
+```bsv
+let ticket <- dispenser.issue;
+```
+
+`=`는 `ActionValue` 식 자체를 binding한다. `<-`는 action을 실행하고 반환된
+`ticket`을 binding한다.
+
+<Example id="action-value" file="ActionValueTicket.bsv" />
+
+각 호출은 현재 ticket을 반환하면서 다음 ticket 번호를 예약한다. 따라서 반환값은
+rule 안의 다른 레지스터 읽기와 마찬가지로 rule 진입 상태를 반영한다.
+
+## 8. 함수와 method 호출
+
+함수와 interface는 first-class 값이다. 함수 호출은 함수 값을 나타내는 식에 인자를
+적용한다. Method 호출은 dot 표기로 interface 식에서 method를 선택한다.
+
+Value method는 값을 제공하고, `Action` method는 상태 변경을 제공하며,
+`ActionValue` method는 둘 다 제공한다. Method의 readiness 조건은 호출 rule의
+implicit condition이 된다.
+
+## 9. Static type assertion
+
+BSV의 cast 모양 문법은 static type assertion이다.
+
+```bsv
+UInt#(8)'(expression)
+```
+
+식의 타입을 제공하거나 문서화하며 runtime conversion을 수행하지 않는다. 값이나
+표현을 바꿔야 하면 `pack`, `unpack`, `zeroExtend`, `signExtend`, `truncate` 같은
+변환 함수를 사용한다.
+
+## 10. Struct, tagged union, interface 식
+
+Struct 식은 field 이름과 값을 명시한다.
+
+```bsv
+Header { valid: True, opcode: 3 }
+```
+
+Tagged union 식은 활성 variant 하나를 지정한다. Interface 식은 method 구현을
+정의하고 interface 값을 반환한다. Struct는 데이터 field를 담고, interface는 조건과
+action을 가질 수 있는 method를 담는다.
+
+## 11. Rule 식
+
+`rules` block은 `Rules` 타입의 식이다. 이를 `addRules`에 넘기면 포함된 rule을 모듈에
+설치한다. 이 고급 형식을 사용하면 함수가 재사용 가능한 rule 모음을 만들 수 있다.
+
+<Example id="rule-expression" file="RuleExpression.bsv" />
+
+`incrementRules`는 레지스터 interface를 받아 조건이 있는 rule 하나를 반환한다.
+`addRules`는 그 rule을 `mkTop`에 배치한다. 함수 호출은 elaboration 중에 일어나고,
+설치된 rule은 하드웨어에서 실행된다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §10 "Expressions".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.
