@@ -1,18 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatCurriculumNumber } from "@/lib/curriculum";
 import type { Locale } from "@/lib/i18n";
 import {
   PRACTICE_PROGRESS_EVENT,
   readPracticeProgress,
+  readPracticeRailScrollTop,
+  savePracticeRailScrollTop,
   type PracticeProgress,
 } from "@/lib/practice-storage";
 import { SolvedMarker } from "./SolvedMarker";
 
 type RailProblem = Readonly<{ id: string; order: number; title: string }>;
 type RailGroup = Readonly<{ id: string; label: string; problems: readonly RailProblem[] }>;
+
+let cachedPracticeProgress: PracticeProgress | undefined;
 
 export function ProblemRail({
   locale,
@@ -27,17 +31,44 @@ export function ProblemRail({
   currentId: string;
   solvedLabel: string;
 }) {
-  const [progress, setProgress] = useState<PracticeProgress>({});
+  const [progress, setProgress] = useState<PracticeProgress>(() => cachedPracticeProgress ?? {});
+  const railRef = useRef<HTMLElement>(null);
+  const currentLinkRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    const sync = () => setProgress(readPracticeProgress());
+    const sync = () => {
+      const next = readPracticeProgress();
+      cachedPracticeProgress = next;
+      setProgress(next);
+    };
     sync();
     window.addEventListener(PRACTICE_PROGRESS_EVENT, sync);
     return () => window.removeEventListener(PRACTICE_PROGRESS_EVENT, sync);
   }, []);
 
+  useLayoutEffect(() => {
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const rail = railRef.current;
+    const current = currentLinkRef.current;
+    if (!rail || !current) return;
+
+    rail.scrollTop = readPracticeRailScrollTop();
+    const railRect = rail.getBoundingClientRect();
+    const currentRect = current.getBoundingClientRect();
+    if (currentRect.top < railRect.top) {
+      rail.scrollTop += currentRect.top - railRect.top;
+    } else if (currentRect.bottom > railRect.bottom) {
+      rail.scrollTop += currentRect.bottom - railRect.bottom;
+    }
+    savePracticeRailScrollTop(rail.scrollTop);
+  }, [currentId]);
+
   return (
-    <nav aria-label={label} className="text-sm">
+    <nav
+      ref={railRef}
+      aria-label={label}
+      className="no-scrollbar text-sm [overflow-anchor:none] lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2"
+    >
       <h2 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {label}
       </h2>
@@ -53,9 +84,14 @@ export function ProblemRail({
                 return (
                   <li key={problem.id}>
                     <Link
+                      ref={current ? currentLinkRef : undefined}
                       href={`/practice/${locale}/bsv/${problem.id}`}
                       data-curriculum-number={formatCurriculumNumber(problem.order)}
                       aria-current={current ? "page" : undefined}
+                      onClick={() => {
+                        const rail = railRef.current;
+                        if (rail) savePracticeRailScrollTop(rail.scrollTop);
+                      }}
                       className={`flex items-start justify-between gap-2 rounded-md px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         current
                           ? "bg-slate-100 font-medium text-accent dark:bg-slate-800/70"

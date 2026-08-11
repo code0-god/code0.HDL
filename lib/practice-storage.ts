@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const PRACTICE_PROGRESS_KEY = "code0hdl:practice-progress:v1";
 export const PRACTICE_DRAFTS_KEY = "code0hdl:practice-drafts:v1";
+export const PRACTICE_RAIL_SCROLL_KEY = "code0hdl:practice-rail-scroll:v1";
 export const PRACTICE_PROGRESS_EVENT = "code0hdl:practice-progress";
 
 const ProgressEntrySchema = z.strictObject({
@@ -10,6 +11,7 @@ const ProgressEntrySchema = z.strictObject({
 });
 const PracticeProgressSchema = z.record(z.string(), ProgressEntrySchema);
 const PracticeDraftsSchema = z.record(z.string(), z.string());
+const PracticeRailScrollSchema = z.number().nonnegative();
 
 export type PracticeProgress = Readonly<
   Record<string, Readonly<z.infer<typeof ProgressEntrySchema>>>
@@ -111,4 +113,30 @@ export function clearPracticeDraft(problemId: string): boolean {
   return writePracticeDrafts(
     Object.fromEntries(Object.entries(readPracticeDrafts()).filter(([id]) => id !== problemId)),
   );
+}
+
+export function readPracticeRailScrollTop(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const parsed = PracticeRailScrollSchema.safeParse(
+      Number(window.sessionStorage.getItem(PRACTICE_RAIL_SCROLL_KEY) ?? 0),
+    );
+    return parsed.success ? parsed.data : 0;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return 0;
+    throw error;
+  }
+}
+
+export function savePracticeRailScrollTop(scrollTop: number): boolean {
+  if (typeof window === "undefined") return false;
+  const parsed = PracticeRailScrollSchema.safeParse(scrollTop);
+  if (!parsed.success) return false;
+  try {
+    window.sessionStorage.setItem(PRACTICE_RAIL_SCROLL_KEY, String(parsed.data));
+    return true;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return false;
+    throw error;
+  }
 }

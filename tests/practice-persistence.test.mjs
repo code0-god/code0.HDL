@@ -5,11 +5,14 @@ import {
   PRACTICE_DRAFTS_KEY,
   PRACTICE_PROGRESS_EVENT,
   PRACTICE_PROGRESS_KEY,
+  PRACTICE_RAIL_SCROLL_KEY,
   clearPracticeDraft,
   readPracticeDraft,
   readPracticeProgress,
+  readPracticeRailScrollTop,
   recordPracticeAttempt,
   savePracticeDraft,
+  savePracticeRailScrollTop,
 } from "../lib/practice-storage.ts";
 import { localeFromPath, replacePathLocale } from "../lib/locale-path.ts";
 
@@ -35,6 +38,7 @@ function installWindow(storage) {
     configurable: true,
     value: {
       localStorage: storage,
+      sessionStorage: storage,
       dispatchEvent(event) {
         events.push(event.type);
         return true;
@@ -106,6 +110,25 @@ test("practice drafts use a separate key and clear without changing progress", (
   assert.notEqual(PRACTICE_DRAFTS_KEY, PRACTICE_PROGRESS_KEY);
 });
 
+test("practice rail scroll uses tab storage and rejects invalid positions", () => {
+  // Given empty tab-scoped storage
+  const storage = new MemoryStorage();
+  installWindow(storage);
+
+  // When a valid rail position is saved
+  assert.equal(savePracticeRailScrollTop(704), true);
+
+  // Then it is restored from its own session key
+  assert.equal(readPracticeRailScrollTop(), 704);
+  assert.equal(storage.values.has(PRACTICE_RAIL_SCROLL_KEY), true);
+
+  // Given invalid persisted positions, Then the rail starts safely at zero
+  storage.setItem(PRACTICE_RAIL_SCROLL_KEY, "-1");
+  assert.equal(readPracticeRailScrollTop(), 0);
+  storage.setItem(PRACTICE_RAIL_SCROLL_KEY, "not-a-number");
+  assert.equal(readPracticeRailScrollTop(), 0);
+});
+
 test("storage failures return safe fallbacks only for Error values", () => {
   // Given browser storage blocked by a DOMException
   const blockedStorage = {
@@ -125,6 +148,8 @@ test("storage failures return safe fallbacks only for Error values", () => {
   assert.deepEqual(recordPracticeAttempt("types/bit-width", false), {});
   assert.equal(savePracticeDraft("types/bit-width", "source"), false);
   assert.equal(clearPracticeDraft("types/bit-width"), false);
+  assert.equal(readPracticeRailScrollTop(), 0);
+  assert.equal(savePracticeRailScrollTop(704), false);
 
   // Given a non-Error throw, Then it is not swallowed
   installWindow({ getItem() { throw "unexpected"; } });

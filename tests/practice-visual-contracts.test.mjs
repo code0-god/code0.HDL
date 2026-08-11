@@ -17,6 +17,35 @@ test("practice detail rail omits groups without problems", () => {
   assert.match(rail, /groups\.filter\(\(group\) => group\.problems\.length > 0\)\.map/);
 });
 
+test("desktop practice rail scrolls within the viewport", () => {
+  const detail = read("app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx");
+  const rail = read("components/practice/ProblemRail.tsx");
+
+  assert.match(rail, /lg:max-h-\[calc\(100dvh-7\.5rem\)\]/);
+  assert.match(rail, /lg:overflow-y-auto/);
+  assert.match(rail, /\bno-scrollbar\b/);
+  assert.match(rail, /\[overflow-anchor:none\]/);
+  assert.match(detail, /\bflex\b[^"]*\bflex-col\b[^"]*\blg:grid\b/);
+  assert.match(detail, /order-last mb-8 border-b border-slate-200 pb-8[\s\S]*lg:order-none/);
+  assert.match(rail, /matchMedia\("\(min-width: 1024px\)"\)/);
+  assert.match(rail, /useLayoutEffect\(\(\) => \{[\s\S]*matchMedia\("\(min-width: 1024px\)"\)/);
+  assert.match(rail, /readPracticeRailScrollTop/);
+  assert.match(rail, /let cachedPracticeProgress: PracticeProgress \| undefined/);
+  assert.match(rail, /useState<PracticeProgress>\(\(\) => cachedPracticeProgress \?\? \{\}\)/);
+  assert.match(rail, /cachedPracticeProgress = next/);
+  assert.match(rail, /const rail = railRef\.current/);
+  assert.match(rail, /const current = currentLinkRef\.current/);
+  assert.match(rail, /rail\.scrollTop = readPracticeRailScrollTop\(\)/);
+  assert.match(rail, /currentRect\.top < railRect\.top/);
+  assert.match(rail, /currentRect\.bottom > railRect\.bottom/);
+  assert.match(rail, /rail\.scrollTop \+=/);
+  assert.match(rail, /onClick=\{\(\) => \{[\s\S]*savePracticeRailScrollTop\(rail\.scrollTop\)/);
+  assert.doesNotMatch(rail, /onScroll=/);
+  assert.doesNotMatch(rail, /let practiceRailScrollTop/);
+  assert.doesNotMatch(rail, /rail\.clientHeight - currentRect\.height/);
+  assert.doesNotMatch(rail, /scrollIntoView/);
+});
+
 test("solved markers reserve space only on the practice index", () => {
   // Given marker and caller source
   const marker = read("components/practice/SolvedMarker.tsx");

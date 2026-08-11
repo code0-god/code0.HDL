@@ -94,8 +94,8 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
 
   return (
     <>
-      <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8 lg:py-14">
-        <aside className="mb-8 border-b border-slate-200 pb-8 dark:border-slate-800 lg:mb-0 lg:border-0 lg:pb-0">
+      <div className="mx-auto flex max-w-6xl flex-col overflow-x-clip px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8 lg:py-14">
+        <aside className="order-last mb-8 border-b border-slate-200 pb-8 dark:border-slate-800 lg:order-none lg:mb-0 lg:border-0 lg:pb-0">
           <div className="lg:sticky lg:top-10">
             <ProblemRail locale={known} label={copy.railLabel} groups={groups} currentId={id} solvedLabel={copy.solved} />
           </div>
