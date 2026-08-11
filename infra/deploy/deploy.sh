@@ -55,9 +55,9 @@ trap cleanup_test_build EXIT
 
 retired_local_piston() {
     local reason
-    if systemctl is-active --quiet code0-hdl-piston.service; then
+    if systemctl is-active --quiet code0-hdl-piston.service 2>/dev/null; then
         reason="service is active"
-    elif systemctl is-enabled --quiet code0-hdl-piston.service; then
+    elif systemctl is-enabled --quiet code0-hdl-piston.service 2>/dev/null; then
         reason="service is enabled"
     elif command -v docker >/dev/null 2>&1 \
         && docker inspect --format '{{.Id}}' piston_api >/dev/null 2>&1; then
@@ -102,11 +102,20 @@ case "$TRUSTED_PROXY_HOPS" in
 esac
 
 executor_topology=$(validate_executor_topology) || exit 1
-mapfile -t executor_origins <<<"$executor_topology"
-[ "${#executor_origins[@]}" -eq 2 ] \
-    || die "executor topology validation did not return both executor origins"
-PISTON_PUBLIC_ORIGIN=${executor_origins[0]}
-PISTON_GRADING_ORIGIN=${executor_origins[1]}
+case "$executor_topology" in
+    *$'\n'*$'\n'*)
+        die "executor topology validation returned more than two executor origins"
+        ;;
+    *$'\n'*)
+        PISTON_PUBLIC_ORIGIN=${executor_topology%%$'\n'*}
+        PISTON_GRADING_ORIGIN=${executor_topology#*$'\n'}
+        ;;
+    *)
+        die "executor topology validation did not return both executor origins"
+        ;;
+esac
+[ -n "$PISTON_PUBLIC_ORIGIN" ] && [ -n "$PISTON_GRADING_ORIGIN" ] \
+    || die "executor topology validation returned an empty executor origin"
 
 retired_local_piston
 
@@ -118,7 +127,7 @@ curl -fsS --max-time 5 "$PISTON_GRADING_ORIGIN/api/v2/runtimes" >/dev/null 2>&1 
 # Anything on the port that is not the service will make the restart fail with
 # EADDRINUSE while the port keeps answering, so say so now rather than after the
 # swap. A leftover `npm start` from bootstrap.sh is the usual one.
-if ! systemctl is-active --quiet "$SERVICE" && curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
+if ! systemctl is-active --quiet "$SERVICE" 2>/dev/null && curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
     die "something is serving $HEALTH_URL but $SERVICE is not running — the restart would fail with EADDRINUSE.
    Find it:  sudo ss -ltnp | grep ':${PORT}'
    Then:     ./shutdown.sh   (it clears the port), and start $SERVICE"
@@ -164,7 +173,7 @@ restart_service() {
 wait_healthy() {
     local counting=0 waited=0
     while [ "$waited" -lt "$HEALTH_TIMEOUT" ]; do
-        if systemctl is-active --quiet "$SERVICE" \
+        if systemctl is-active --quiet "$SERVICE" 2>/dev/null \
            && curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
             [ "$counting" -eq 1 ] && progress_done
             return 0

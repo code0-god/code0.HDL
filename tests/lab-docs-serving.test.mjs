@@ -5,41 +5,74 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
+import { once } from "node:events";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const PORT = 3100 + Math.floor(Math.random() * 400);
+const NEXT_CLI = resolve(ROOT, "node_modules/next/dist/bin/next");
+const PORT = 10_000 + (process.pid % 40_000);
 const BASE = `http://127.0.0.1:${PORT}`;
 
 import { LANGUAGES, DEFAULT_LOCALE, allDocs } from "./lab-helpers.mjs";
 
 let server;
 
-async function waitForServer(timeoutMs = 90_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(BASE, { signal: AbortSignal.timeout(5000) });
-      if (res.ok) return;
-    } catch {
-      /* not up yet */
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error(`server did not come up on ${BASE}`);
+function waitForServer(child, timeoutMs = 90_000) {
+  return new Promise((resolveReady, reject) => {
+    let output = "";
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error(`server did not become ready on ${BASE}\n${output}`));
+    }, timeoutMs);
+
+    const onOutput = (chunk) => {
+      output += chunk;
+      if (!output.includes("Ready in")) return;
+      cleanup();
+      child.stdout.resume();
+      child.stderr.resume();
+      resolveReady();
+    };
+    const onExit = (code, signal) => {
+      cleanup();
+      reject(new Error(`server exited before readiness (${code ?? signal})\n${output}`));
+    };
+    const cleanup = () => {
+      clearTimeout(timeout);
+      child.stdout.off("data", onOutput);
+      child.stderr.off("data", onOutput);
+      child.off("exit", onExit);
+    };
+
+    child.stdout.on("data", onOutput);
+    child.stderr.on("data", onOutput);
+    child.once("exit", onExit);
+  });
 }
 
 before(async () => {
-  execFileSync("npx", ["next", "build"], { cwd: ROOT, stdio: "inherit" });
-  server = spawn("npx", ["next", "start", "-p", String(PORT)], {
+  execFileSync(process.execPath, [NEXT_CLI, "build"], { cwd: ROOT, stdio: "inherit" });
+  server = spawn(process.execPath, [NEXT_CLI, "start", "-p", String(PORT)], {
     cwd: ROOT,
-    stdio: "ignore",
+    stdio: ["ignore", "pipe", "pipe"],
   });
-  await waitForServer();
+  await waitForServer(server);
 }, { timeout: 300_000 });
 
-after(() => server?.kill("SIGTERM"));
+after(async () => {
+  if (!server || server.exitCode !== null) return;
+
+  const exited = once(server, "exit", { signal: AbortSignal.timeout(5000) });
+  server.kill("SIGTERM");
+  try {
+    await exited;
+  } catch {
+    const killed = once(server, "exit", { signal: AbortSignal.timeout(5000) });
+    server.kill("SIGKILL");
+    await killed;
+  }
+});
 
 // The home page is a way in, not the index. It leads with a running example
 // and gives each language a card naming its first few chapters; the complete

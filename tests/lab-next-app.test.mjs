@@ -110,11 +110,17 @@ test('production deployment rejects noncanonical trusted proxy hop counts before
   const binaryDirectory = join(temporaryDirectory, 'bin')
   const curlMarker = join(temporaryDirectory, 'curl-called')
   const curlPath = join(binaryDirectory, 'curl')
+  const systemctlPath = join(binaryDirectory, 'systemctl')
+  const dockerPath = join(binaryDirectory, 'docker')
 
   try {
     mkdirSync(binaryDirectory)
     writeFileSync(curlPath, '#!/usr/bin/env bash\nprintf reached > "$CURL_MARKER"\nexit 1\n')
+    writeFileSync(systemctlPath, '#!/usr/bin/env bash\nexit 1\n')
+    writeFileSync(dockerPath, '#!/usr/bin/env bash\nexit 1\n')
     chmodSync(curlPath, 0o755)
+    chmodSync(systemctlPath, 0o755)
+    chmodSync(dockerPath, 0o755)
 
     for (const hops of ['0', '01', '1.0', '-1', '+1', '1 ', '10x', 'x10', '12 ']) {
       writeFileSync(
@@ -179,6 +185,7 @@ test('production deployment validates distinct remote executor origins before ba
   const curlMarker = join(temporaryDirectory, 'curl-called')
   const curlPath = join(binaryDirectory, 'curl')
   const systemctlPath = join(binaryDirectory, 'systemctl')
+  const dockerPath = join(binaryDirectory, 'docker')
   const baseEnvironment = {
     NEXT_PUBLIC_SITE_URL: 'https://deploy-test.example',
     TRUSTED_PROXY_HOPS: '1',
@@ -189,9 +196,11 @@ test('production deployment validates distinct remote executor origins before ba
   try {
     mkdirSync(binaryDirectory)
     writeFileSync(curlPath, '#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "$CURL_MARKER"\ncase "$*" in\n  *http://127.0.0.1:2000/api/v2/runtimes*) [ "${LOCAL_PISTON_API:-}" = 1 ] && exit 0; exit 1 ;;\nesac\nexit 0\n')
-    writeFileSync(systemctlPath, '#!/usr/bin/env bash\ncase "${RETIRED_PISTON_SERVICE:-}:$1" in\n  active:is-active|enabled:is-enabled) exit 0 ;;\nesac\nexit 1\n')
+    writeFileSync(systemctlPath, '#!/usr/bin/env bash\ncase "${RETIRED_PISTON_SERVICE:-}:$1" in\n  active:is-active|enabled:is-enabled) exit 0 ;;\nesac\nprintf "missing unit\\n" >&2\nexit 1\n')
+    writeFileSync(dockerPath, '#!/usr/bin/env bash\nexit 1\n')
     chmodSync(curlPath, 0o755)
     chmodSync(systemctlPath, 0o755)
+    chmodSync(dockerPath, 0o755)
 
     const deploy = (overrides = {}, runtimeEnvironment = {}) => {
       const settings = { ...baseEnvironment, ...overrides }
@@ -260,6 +269,7 @@ test('production deployment validates distinct remote executor origins before ba
     const result = deploy()
     assert.notEqual(result.status, 0)
     assert.match(result.stderr, /something is serving/)
+    assert.doesNotMatch(result.stderr, /missing unit/)
     const calls = readFileSync(curlMarker, 'utf-8')
     assert.match(calls, /https:\/\/piston-public\.deploy-test\.example\/api\/v2\/runtimes/)
     assert.match(calls, /https:\/\/piston-grading\.deploy-test\.example\/api\/v2\/runtimes/)
