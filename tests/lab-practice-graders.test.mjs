@@ -98,6 +98,23 @@ const graders = [
       "      Reset:   return 2'd3;\n" +
       "    endcase",
   },
+  {
+    problemId: "variable-declarations-and-statements/overloaded-literals",
+    starterPath:
+      "practice/bsv/variable-declarations-and-statements/overloaded-literals/starter/Main.bsv",
+    from:
+      "return Percent { basisPoints: fromInteger(value) };\n" +
+      "  endfunction\n\n" +
+      "  function Bool inLiteralRange(Percent target, Integer value);\n" +
+      "    // TODO: accept only percentages from 0 through 100.\n" +
+      "    return value >= 0 && value <= 1023;",
+    to:
+      "return Percent { basisPoints: fromInteger(value * 10) };\n" +
+      "  endfunction\n\n" +
+      "  function Bool inLiteralRange(Percent target, Integer value);\n" +
+      "    // TODO: accept only percentages from 0 through 100.\n" +
+      "    return value >= 0 && value <= 100;",
+  },
 ];
 
 const rejectedSolutions = [
@@ -151,6 +168,24 @@ const rejectedSolutions = [
     starterPath: "practice/bsv/typeclasses-and-provisos/priority-instance/starter/Main.bsv",
     from: "return 2'd0;",
     to: "return pack(value);",
+  },
+  {
+    problemId: "variable-declarations-and-statements/overloaded-literals",
+    starterPath:
+      "practice/bsv/variable-declarations-and-statements/overloaded-literals/starter/Main.bsv",
+    from:
+      "} Percent deriving (Bits, Eq);\n\n" +
+      "instance Literal#(Percent);\n" +
+      "  function Percent fromInteger(Integer value);\n" +
+      "    // TODO: convert a whole percentage to basis points.\n" +
+      "    return Percent { basisPoints: fromInteger(value) };\n" +
+      "  endfunction\n\n" +
+      "  function Bool inLiteralRange(Percent target, Integer value);\n" +
+      "    // TODO: accept only percentages from 0 through 100.\n" +
+      "    return value >= 0 && value <= 1023;\n" +
+      "  endfunction\n" +
+      "endinstance",
+    to: "} Percent deriving (Bits, Eq, Literal);",
   },
 ];
 

@@ -30,9 +30,14 @@ const BSV_CHAPTERS = [
   ["static-and-dynamic-semantics", "Static and Dynamic Semantics", "정적·동적 의미론"],
   ["user-defined-types", "User-Defined Types", "사용자 정의 타입"],
   ["typeclasses-and-provisos", "Typeclasses and Provisos", "타입클래스와 proviso"],
+  [
+    "variable-declarations-and-statements",
+    "Variable Declarations and Statements",
+    "변수 선언과 문장",
+  ],
 ];
 
-test("BSV chapters follow the reference guide through section 8", () => {
+test("BSV chapters follow the reference guide through section 9", () => {
   assert.deepEqual(
     topicsFor("bsv"),
     BSV_CHAPTERS.map(([topic]) => topic)

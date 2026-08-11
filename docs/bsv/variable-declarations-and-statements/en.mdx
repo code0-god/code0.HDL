@@ -1,0 +1,156 @@
+---
+title: "BSV — Variable Declarations and Statements"
+order: 8
+---
+
+# BSV — Variable Declarations and Statements
+
+Variables in BSV name intermediate values; they do not retain state over time.
+Statements bind those values, describe register updates, choose control-flow
+paths, and define functions. This chapter follows §9 "Variable declarations
+and statements" of the *BSV Language Reference Guide*.
+
+## Variables are values, not storage
+
+A declaration gives one or more identifiers a type and optional initial
+values:
+
+```bsv
+Integer x = 16, y = 32;
+Int#(5) samples[3] = { 14, 12, 9 };
+```
+
+Array dimensions must be constant expressions known during static
+elaboration. A BSV array is a structuring mechanism for values or module
+instances; it is not a `RegFile` with hardware read and write ports.
+
+A variable may be bound more than once with `=`, but it still describes an
+intermediate value in the elaborated computation. Persistent state requires a
+state-holding module such as `Reg`.
+
+## A declared type supplies expression context
+
+The left side's type determines how overloaded expressions on the right are
+interpreted:
+
+```bsv
+UInt#(8) count = 37;
+Int#(16) delta = -4;
+```
+
+Both unsized integer literals use `Literal`, but the declaration selects a
+different instance. A user-defined type can give the same source literal
+domain-specific meaning.
+
+<Example id="overloaded-literals" file="OverloadedLiterals.bsv" />
+
+`Percent utilization = 37` calls `fromInteger` from
+`Literal#(Percent)`. The instance stores 370 basis points and defines 0 through
+100 as the semantic literal range. The ten-bit representation can hold values
+above 1000, but those bit patterns do not make 101 a valid percentage literal.
+
+Sized literals are different. `8'd37` is handled by `SizedLiteral`, not
+`Literal`, because its width is explicit in the token.
+
+## Assignment forms mean different things
+
+BSV uses three assignment-like forms:
+
+| Form | Meaning |
+|---|---|
+| `value = expression;` | bind a variable |
+| `instance <- moduleExpression;` | instantiate a module and bind its interface |
+| `register <= expression;` | schedule a register write for the clock edge |
+
+The right side of a register write is evaluated from the rule-entry state.
+Several `<=` statements in one rule therefore commit together as one atomic
+transition. They are not software assignments executed one after another.
+
+## Implicit declaration with `let`
+
+`let` asks the compiler to infer the identifier's type from its initializer:
+
+```bsv
+let encoded = pack(message);
+```
+
+Use an explicit declaration when the type supplies needed context or documents
+a hardware width. Use `let` when the initializer already determines one
+unambiguous type. An overloaded expression without enough context remains an
+error.
+
+## Register reads and writes
+
+Using a register where a value is expected implicitly calls its read method:
+
+```bsv
+Bit#(16) snapshot = word;
+word <= snapshot + 1;
+```
+
+Selection syntax can read or update one part of a register. A selected write is
+a read-modify-write of the whole register, still committed at the edge.
+
+<Example id="register-selection" file="RegisterSelection.bsv" />
+
+Writing `word[7:0]` preserves the upper byte and replaces the lower byte. A
+struct field selection works the same way when the register stores a struct.
+Two rules that write different slices of the same register may still conflict
+because the primitive operation writes the complete register.
+
+## Blocks and conditional statements
+
+`begin` and `end` group statements where one statement is expected. Conditions
+use ordinary `if`/`else` and `case` forms:
+
+```bsv
+if (valid) begin
+  result = payload;
+end
+else begin
+  result = 0;
+end
+```
+
+The assignment does not create a register update. It selects the intermediate
+value represented by `result`. In action context, a block may also contain
+method calls and register writes.
+
+## Loops describe finite structure or logic
+
+`for` and `while` statements repeat statement bodies. Synthesis requires the
+compiler to determine a finite amount of hardware. A `for` loop indexed by an
+`Integer` with constant bounds is commonly unfolded during elaboration.
+
+Runtime-dependent unbounded loops do not describe finite hardware. Represent
+multi-cycle repetition with registers, rules, or an FSM instead.
+
+<Example id="control-flow-function" file="ControlFlowFunction.bsv" />
+
+`countOnes` uses a statically bounded `for` loop, an `if`, and variable
+assignment. The compiler unfolds eight tests into combinational logic; no loop
+counter register or eight-cycle process is implied.
+
+## Function definitions
+
+A function has arguments, a result type, and a statement body ending in a
+result:
+
+```bsv
+function UInt#(8) increment(UInt#(8) value);
+  return value + 1;
+endfunction
+```
+
+Functions can also be defined by assignment, passed as higher-order values, and
+constrained with provisos. Calling a function elaborates or builds logic; it
+does not create retained state by itself.
+
+Function-local variables and control flow must assign a valid result for every
+path. Action-producing behavior belongs in an `Action`, `ActionValue`, method,
+rule, or module context rather than a pure function.
+
+## Reference
+
+*BSV Language Reference Guide* §9 "Variable declarations and statements".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

@@ -61,6 +61,7 @@ const TOPIC_LABEL: Record<Locale, Record<string, string>> = {
     "static-and-dynamic-semantics": "Static and Dynamic Semantics",
     "user-defined-types": "User-Defined Types",
     "typeclasses-and-provisos": "Typeclasses and Provisos",
+    "variable-declarations-and-statements": "Variable Declarations and Statements",
   },
   ko: {
     "basic-syntax": "기본 문법",
@@ -75,6 +76,7 @@ const TOPIC_LABEL: Record<Locale, Record<string, string>> = {
     "static-and-dynamic-semantics": "정적·동적 의미론",
     "user-defined-types": "사용자 정의 타입",
     "typeclasses-and-provisos": "타입클래스와 proviso",
+    "variable-declarations-and-statements": "변수 선언과 문장",
   },
 };
 

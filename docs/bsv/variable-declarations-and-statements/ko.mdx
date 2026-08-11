@@ -1,0 +1,147 @@
+---
+title: "BSV — 변수 선언과 문장"
+---
+
+# BSV — 변수 선언과 문장
+
+BSV 변수는 중간값에 이름을 붙이며 시간에 따라 상태를 보존하지 않는다. 문장은 값을
+binding하고, 레지스터 갱신과 제어 흐름을 기술하며, 함수를 정의한다. 이 장은 *BSV
+Language Reference Guide* 제9장 "Variable declarations and statements"를
+따른다.
+
+## 1. 변수는 값이지 저장소가 아니다
+
+선언은 하나 이상의 identifier에 타입과 선택적인 초깃값을 지정한다.
+
+```bsv
+Integer x = 16, y = 32;
+Int#(5) samples[3] = { 14, 12, 9 };
+```
+
+배열 차원은 static elaboration 중에 알 수 있는 상수 식이어야 한다. BSV 배열은 값이나
+모듈 instance를 구성하는 수단이며, 하드웨어 read/write port를 가진 `RegFile`이
+아니다.
+
+변수는 `=`로 여러 번 binding할 수 있지만 여전히 elaboration된 계산의 중간값을
+기술한다. 시간을 지나 보존되는 상태에는 `Reg` 같은 상태 저장 모듈이 필요하다.
+
+## 2. 선언 타입이 식의 context를 제공한다
+
+왼쪽 타입은 오른쪽의 오버로드된 식을 해석하는 방법을 정한다.
+
+```bsv
+UInt#(8) count = 37;
+Int#(16) delta = -4;
+```
+
+두 unsized 정수 literal 모두 `Literal`을 사용하지만 선언이 서로 다른 instance를
+선택한다. 사용자 정의 타입은 같은 소스 literal에 도메인 의미를 부여할 수 있다.
+
+<Example id="overloaded-literals" file="OverloadedLiterals.bsv" />
+
+`Percent utilization = 37`은 `Literal#(Percent)`의 `fromInteger`를 호출한다.
+instance는 370 basis point를 저장하고 0부터 100까지를 의미상 허용 범위로 정한다.
+10비트 표현은 1000보다 큰 값도 담을 수 있지만, 그 비트 공간 때문에 101이 유효한
+퍼센트 literal이 되지는 않는다.
+
+Sized literal은 다르다. `8'd37`은 token에 폭이 명시되어 있으므로 `Literal`이 아니라
+`SizedLiteral`로 처리한다.
+
+## 3. Assignment 형식마다 의미가 다르다
+
+BSV에는 assignment처럼 보이는 세 형식이 있다.
+
+| 형식 | 의미 |
+|---|---|
+| `value = expression;` | 변수를 binding한다 |
+| `instance <- moduleExpression;` | 모듈을 instance화하고 interface를 binding한다 |
+| `register <= expression;` | 클록 에지에 수행할 레지스터 쓰기를 예약한다 |
+
+레지스터 쓰기의 우변은 rule 진입 상태에서 평가된다. 따라서 한 rule의 `<=` 여러 개는
+하나의 원자적 전이로 함께 commit된다. 소프트웨어 assignment처럼 차례로 실행되지
+않는다.
+
+## 4. `let`을 사용한 implicit 선언
+
+`let`은 initializer에서 identifier 타입을 추론하게 한다.
+
+```bsv
+let encoded = pack(message);
+```
+
+타입이 필요한 context를 제공하거나 하드웨어 폭을 문서화하면 명시적 선언을 쓴다.
+initializer가 모호하지 않은 타입 하나를 이미 결정하면 `let`이 유용하다. context가
+부족한 오버로드 식은 여전히 오류다.
+
+## 5. 레지스터 읽기와 쓰기
+
+값이 필요한 위치에서 레지스터를 사용하면 read method가 암시적으로 호출된다.
+
+```bsv
+Bit#(16) snapshot = word;
+word <= snapshot + 1;
+```
+
+선택 문법은 레지스터 일부를 읽거나 갱신할 수 있다. 선택된 쓰기는 전체 레지스터의
+read-modify-write이며 에지에서 commit된다.
+
+<Example id="register-selection" file="RegisterSelection.bsv" />
+
+`word[7:0]`에 쓰면 상위 byte는 보존하고 하위 byte만 바꾼다. 레지스터가 구조체를
+저장할 때는 field 선택도 같은 방식으로 동작한다. 서로 다른 slice를 쓰는 두 rule도
+primitive operation이 전체 레지스터를 쓰므로 충돌할 수 있다.
+
+## 6. Block과 조건문
+
+`begin`과 `end`는 문장 하나가 필요한 위치에서 여러 문장을 묶는다. 조건은 일반적인
+`if`/`else`와 `case` 형식을 사용한다.
+
+```bsv
+if (valid) begin
+  result = payload;
+end
+else begin
+  result = 0;
+end
+```
+
+이 assignment는 레지스터 갱신을 만들지 않는다. `result`가 나타내는 중간값을
+선택한다. action context의 block에는 method 호출과 레지스터 쓰기도 들어갈 수 있다.
+
+## 7. Loop는 유한 구조나 논리를 기술한다
+
+`for`와 `while` 문장은 본문을 반복한다. 합성하려면 컴파일러가 유한한 하드웨어 양을
+결정할 수 있어야 한다. 상수 범위의 `Integer` index를 사용하는 `for` loop는 보통
+elaboration 중에 펼쳐진다.
+
+실행 시점 값에 따라 끝나지 않을 수 있는 loop는 유한 하드웨어를 기술하지 않는다.
+여러 사이클에 걸친 반복은 레지스터, rule, FSM으로 표현한다.
+
+<Example id="control-flow-function" file="ControlFlowFunction.bsv" />
+
+`countOnes`는 정적으로 한정된 `for` loop, `if`, 변수 assignment를 사용한다.
+컴파일러는 여덟 번의 검사를 조합 논리로 펼친다. loop counter 레지스터나 8사이클
+동작이 생기지 않는다.
+
+## 8. 함수 정의
+
+함수는 인자, 결과 타입, 결과를 만드는 문장 body를 가진다.
+
+```bsv
+function UInt#(8) increment(UInt#(8) value);
+  return value + 1;
+endfunction
+```
+
+함수는 assignment 형식으로도 정의할 수 있고, higher-order 값으로 전달하거나 proviso로
+제약할 수 있다. 함수 호출은 elaboration을 수행하거나 논리를 만들 뿐, 자체적으로
+보존 상태를 만들지 않는다.
+
+함수의 지역 변수와 제어 흐름은 모든 path에서 유효한 결과를 만들어야 한다. action을
+생성하는 동작은 순수 함수가 아니라 `Action`, `ActionValue`, method, rule, module
+context에 둔다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §9 "Variable declarations and statements".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

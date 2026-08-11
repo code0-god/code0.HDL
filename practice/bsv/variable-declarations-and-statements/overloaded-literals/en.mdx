@@ -1,0 +1,42 @@
+# Define percent literals
+
+## Problem
+
+`Percent` stores basis points in a ten-bit field, but its unsized integer
+literals represent whole percentages. The starter stores each literal
+unchanged and accepts the complete representation range.
+
+Complete both methods of `Literal#(Percent)` so a typed declaration such as
+`Percent p = 37` stores 370 basis points and only percentages from 0 through
+100 are valid literals.
+
+## Requirements
+
+- Convert a literal `n` into `n * 10` basis points.
+- Accept exactly the inclusive range 0 through 100.
+- Keep the explicit `Literal#(Percent)` instance and ten-bit representation.
+- Preserve ordinary unsized integer literal syntax.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+`fromInteger` receives an elaboration-time `Integer`. Scale it before
+converting the result to `UInt#(10)`.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+`inLiteralRange` describes valid percentages, not every value that fits in the
+representation field.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+The declaration `Percent p = 37` gives the unsized literal a `Percent` context.
+`bsc` resolves it through `Literal#(Percent)`, using `fromInteger` for the value
+and `inLiteralRange` for compile-time range checking.
+</details>

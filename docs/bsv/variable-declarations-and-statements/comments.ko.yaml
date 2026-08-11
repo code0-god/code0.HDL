@@ -1,0 +1,14 @@
+"The declared Percent type selects this Literal instance for an unsized integer literal.": |
+  선언된 Percent 타입이 unsized 정수 literal에 사용할 이 Literal instance를 선택한다.
+"The representation stores ten basis points for each whole percentage.": |
+  표현값은 정수 퍼센트 하나마다 10 basis point를 저장한다.
+"The semantic range is narrower than every value the ten-bit field can represent.": |
+  의미상 허용 범위는 10비트 field가 표현할 수 있는 전체 범위보다 좁다.
+"A slice write preserves bits outside the selected range.": |
+  slice 쓰기는 선택한 범위 밖의 bit를 보존한다.
+"The update is still one write to the complete register at the clock edge.": |
+  갱신은 여전히 클록 에지에서 전체 레지스터에 수행하는 쓰기 하나다.
+"The Integer loop variable and constant bound let elaboration unfold all eight tests.": |
+  Integer loop 변수와 상수 경계 덕분에 elaboration이 여덟 검사를 모두 펼칠 수 있다.
+"Variable assignment accumulates a combinational result; it does not create state.": |
+  변수 assignment는 조합 결과를 누적하며 상태를 만들지 않는다.

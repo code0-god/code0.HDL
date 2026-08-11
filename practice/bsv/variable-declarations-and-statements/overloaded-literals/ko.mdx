@@ -1,0 +1,41 @@
+# 퍼센트 literal 정의하기
+
+## 1. 문제
+
+`Percent`는 10비트 field에 basis point를 저장하지만 unsized 정수 literal은 정수
+퍼센트를 나타낸다. starter는 literal을 그대로 저장하고 표현 타입의 전체 범위를
+허용한다.
+
+`Literal#(Percent)`의 두 method를 완성해 `Percent p = 37` 같은 typed 선언이
+370 basis point를 저장하고 0부터 100까지의 퍼센트만 유효한 literal이 되게 한다.
+
+## 2. 요구 사항
+
+- literal `n`을 `n * 10` basis point로 변환한다.
+- 0부터 100까지의 inclusive range만 허용한다.
+- 명시적인 `Literal#(Percent)` instance와 10비트 표현을 유지한다.
+- 일반적인 unsized 정수 literal 문법을 보존한다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+`fromInteger`는 elaboration 시점의 `Integer`를 받는다. 결과를 `UInt#(10)`으로
+변환하기 전에 값을 scale한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`inLiteralRange`는 representation field에 들어가는 모든 값이 아니라 유효한
+퍼센트 범위를 기술한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+`Percent p = 37` 선언은 unsized literal에 `Percent` context를 제공한다. `bsc`는
+`Literal#(Percent)`를 통해 이를 해석하며, 값에는 `fromInteger`, 컴파일 시점 범위
+검사에는 `inLiteralRange`를 사용한다.
+</details>

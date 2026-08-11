@@ -21,6 +21,7 @@ const expectedIds = [
   "static-and-dynamic-semantics/ordered-rule-transitions",
   "data-types/tagged-union",
   "typeclasses-and-provisos/priority-instance",
+  "variable-declarations-and-statements/overloaded-literals",
 ];
 
 const expectedMetadataKeys = [
@@ -48,6 +49,7 @@ const expectedRelatedExampleIds = {
   "scheduling/implicit-condition": "implicit-condition",
   "data-types/tagged-union": "pattern-matching",
   "typeclasses-and-provisos/priority-instance": "priority-instance",
+  "variable-declarations-and-statements/overloaded-literals": "overloaded-literals",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -80,7 +82,11 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "typeclasses-and-provisos",
-        ids: expectedIds.slice(12),
+        ids: expectedIds.slice(12, 13),
+      },
+      {
+        topic: "variable-declarations-and-statements",
+        ids: expectedIds.slice(13),
       },
     ]
   );
