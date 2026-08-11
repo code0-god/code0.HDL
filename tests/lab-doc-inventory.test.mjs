@@ -18,7 +18,7 @@ import {
   readDocExamples,
   topicsFor,
 } from "./lab-helpers.mjs";
-import { topicLabel } from "../lib/i18n.ts";
+import { topicLabel } from "../lib/topic-labels.mjs";
 
 const docs = allDocs();
 const BSV_CHAPTERS = [

@@ -47,54 +47,12 @@ export const LANGUAGE_LABEL: Record<Language, string> = {
 };
 
 /**
- * English needs entries only where the slug does not already read as a title;
- * Korean needs one per chapter. Terms follow the table in STYLE-ko.md.
- */
-const TOPIC_LABEL: Record<Locale, Record<string, string>> = {
-  en: {
-    "basic-syntax": "Basic syntax",
-    module: "Module",
-    testbench: "Testbench",
-    waveform: "Waveform",
-    "lexical-elements": "Lexical Elements",
-    "modules-and-interfaces": "Modules and Interfaces",
-    "static-and-dynamic-semantics": "Static and Dynamic Semantics",
-    "user-defined-types": "User-Defined Types",
-    "typeclasses-and-provisos": "Typeclasses and Provisos",
-    "variable-declarations-and-statements": "Variable Declarations and Statements",
-    expressions: "Expressions",
-  },
-  ko: {
-    "basic-syntax": "기본 문법",
-    module: "모듈",
-    testbench: "테스트벤치",
-    waveform: "파형",
-    introduction: "소개",
-    "lexical-elements": "어휘 요소",
-    packages: "패키지",
-    types: "타입",
-    "modules-and-interfaces": "모듈과 인터페이스",
-    "static-and-dynamic-semantics": "정적·동적 의미론",
-    "user-defined-types": "사용자 정의 타입",
-    "typeclasses-and-provisos": "타입클래스와 proviso",
-    "variable-declarations-and-statements": "변수 선언과 문장",
-    expressions: "식",
-  },
-};
-
-/**
  * Falls back through English to the slug, so a BSV chapter following the
  * reference guide shows a readable name the moment its directory exists rather
  * than waiting on an entry in this table — half-translated and readable rather
  * than blank, the same rule the prose fallback follows.
  */
-export function topicLabel(topic: string, locale: Locale = DEFAULT_LOCALE): string {
-  return (
-    TOPIC_LABEL[locale]?.[topic] ??
-    TOPIC_LABEL[DEFAULT_LOCALE][topic] ??
-    topic.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase())
-  );
-}
+export { topicLabel } from "./topic-labels.mjs";
 
 export type HomePathStep = Readonly<{
   title: string;
