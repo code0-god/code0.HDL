@@ -1,0 +1,13 @@
+title:
+  en: "Guard a method with a private constant"
+  ko: "비공개 상수로 method 제한하기"
+description:
+  en: "Find why the gate ignores its package-private capacity and restore the constant to the guard."
+  ko: "gate가 패키지 비공개 capacity를 무시하는 원인을 찾아 guard에 상수를 되돌린다."
+kind: verification
+order: 8
+relatedDocsPath: "bsv/packages"
+relatedExampleId: "default"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkGate"

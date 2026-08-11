@@ -109,6 +109,7 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
       title: "First Steps",
       description: "See how rules turn a clock into clear state changes.",
       learnTopic: "introduction",
+      practiceId: "first-steps/intro-counter",
     },
     {
       title: "Types",
@@ -131,7 +132,7 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
     {
       title: "Rules",
       description: "Describe atomic actions and the conditions that let them fire.",
-      learnTopic: "modules-and-interfaces",
+      learnTopic: "static-and-dynamic-semantics",
       practiceId: "rules/atomic-update",
     },
     {
@@ -146,6 +147,7 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
       title: "첫걸음",
       description: "규칙이 클록에 맞춰 상태를 바꾸는 과정을 살펴봅니다.",
       learnTopic: "introduction",
+      practiceId: "first-steps/intro-counter",
     },
     {
       title: "타입",
@@ -168,7 +170,7 @@ export const HOME_PATH: Record<Locale, readonly HomePathStep[]> = {
     {
       title: "규칙",
       description: "원자적으로 실행할 동작과 실행 조건을 작성합니다.",
-      learnTopic: "modules-and-interfaces",
+      learnTopic: "static-and-dynamic-semantics",
       practiceId: "rules/atomic-update",
     },
     {

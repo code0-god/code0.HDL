@@ -1,0 +1,13 @@
+title:
+  en: "Stop a rule at its limit"
+  ko: "rule을 한계에서 멈추기"
+description:
+  en: "Find why a counting rule runs past the limit it was given and correct it."
+  ko: "세는 rule이 주어진 한계를 넘어 실행되는 원인을 찾아 고친다."
+kind: verification
+order: 2
+relatedDocsPath: "bsv/introduction"
+relatedExampleId: "default"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkGuardedCounter"

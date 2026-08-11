@@ -69,10 +69,20 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     solved: "Solved",
     storageNote: "Your drafts and solved problems stay in this browser.",
     groupDescriptions: {
-      types: "Work with bit widths, signed values, polymorphism, and provisos.",
+      introduction: "Start with registers, guarded rules, and visible state changes.",
+      "lexical-elements": "Read literals, widths, and don't-care expressions precisely.",
+      packages: "Expose useful behavior while keeping implementation details private.",
+      types: "Work with bit widths, signed values, and polymorphism.",
       "modules-and-interfaces":
         "Define methods, then drive them from rules that update state atomically and stop when a method is not ready.",
-      "user-defined-types": "Match tagged unions and handle each alternative safely.",
+      "static-and-dynamic-semantics":
+        "Reason about atomic updates, rule conflicts, and ordered state transitions.",
+      "user-defined-types": "Model states and requests with enums, structs, and tagged unions.",
+      "typeclasses-and-provisos":
+        "Implement overloaded behavior and state the type relationships it requires.",
+      "variable-declarations-and-statements":
+        "Use typed declarations, selections, loops, and overloaded literals.",
+      expressions: "Compose values, execute ActionValue work, and install rule expressions.",
     },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
@@ -135,10 +145,20 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     solved: "완료",
     storageNote: "작성 중인 코드와 완료한 문제는 이 브라우저에 저장됩니다.",
     groupDescriptions: {
-      types: "비트 폭, 부호, 다형성, proviso를 다룹니다.",
+      introduction: "레지스터, guard가 있는 rule, 눈에 보이는 상태 변화부터 시작합니다.",
+      "lexical-elements": "literal, 비트 폭, don't-care 식을 정확히 읽습니다.",
+      packages: "구현 세부 사항은 감추고 필요한 동작만 공개합니다.",
+      types: "비트 폭, 부호, 다형성을 다룹니다.",
       "modules-and-interfaces":
         "method를 정의하고, 그 method를 호출하는 rule이 상태를 원자적으로 바꾸거나 준비되지 않으면 멈추도록 만듭니다.",
-      "user-defined-types": "tagged union의 각 경우를 안전하게 처리합니다.",
+      "static-and-dynamic-semantics":
+        "원자적 갱신, rule 충돌, 순서가 있는 상태 전이를 다룹니다.",
+      "user-defined-types": "enum, struct, tagged union으로 상태와 요청을 모델링합니다.",
+      "typeclasses-and-provisos":
+        "overload된 동작을 구현하고 필요한 타입 관계를 명시합니다.",
+      "variable-declarations-and-statements":
+        "타입 선언, selection, loop, overload된 literal을 사용합니다.",
+      expressions: "값을 조합하고 ActionValue를 실행하며 rule 식을 설치합니다.",
     },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",

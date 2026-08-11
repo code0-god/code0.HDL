@@ -1,0 +1,41 @@
+# 레지스터의 상위 byte 보존하기
+
+## 1. 문제
+
+**의도한 동작.** `patchLow`는 `word`의 하위 byte만 바꿔야 한다. `word`에
+`16'habcd`가 들어 있을 때 `8'h34`로 patch하면 결과는 `16'hab34`여야 한다.
+
+**현재 동작.** starter는 새 16비트 값을 레지스터 전체에 쓴다. replacement는 하위
+byte에 들어가지만 기존 상위 byte는 사라진다.
+
+**수정할 내용.** `patchLow`에서 전체 레지스터에 쓰는 부분을 찾아 하위 byte만
+대상으로 지정한다. interface와 나머지 method는 그대로 유지한다.
+
+## 2. 요구 사항
+
+- 7번부터 0번 bit를 `replacement`로 바꾼다.
+- 현재 레지스터 값의 15번부터 8번 bit를 보존한다.
+- 선택된 레지스터 쓰기로 동작을 표현한다.
+- 기존 타입의 `load`, `patchLow`, `word`를 유지한다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+레지스터 쓰기의 왼쪽에 범위 선택을 사용할 수 있다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`<=` 연산자 앞에서 `word`의 `[7:0]`을 선택한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+레지스터 선택 영역에 쓰는 동작은 전체 레지스터의 read-modify-write다. BSV는 선택한
+bit를 바꾸고 선택 밖의 모든 bit를 보존한 뒤, 만들어진 레지스터 값을 clock edge에서
+commit한다.
+</details>

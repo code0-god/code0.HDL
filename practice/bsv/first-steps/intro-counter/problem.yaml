@@ -1,0 +1,13 @@
+title:
+  en: "Count with one rule"
+  ko: "rule 하나로 세기"
+description:
+  en: "Write the register update that makes a rule count once per cycle."
+  ko: "rule이 사이클마다 한 번 세도록 레지스터 갱신을 작성한다."
+kind: implementation
+order: 1
+relatedDocsPath: "bsv/introduction"
+relatedExampleId: "default"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkIntroCounter"

@@ -1,0 +1,13 @@
+title:
+  en: "Preserve a register's upper byte"
+  ko: "레지스터의 상위 byte 보존하기"
+description:
+  en: "Find the whole-register write that loses state and replace it with a selected write."
+  ko: "상태를 잃는 전체 레지스터 쓰기를 찾아 선택된 쓰기로 바꾼다."
+kind: verification
+order: 28
+relatedDocsPath: "bsv/variable-declarations-and-statements"
+relatedExampleId: "register-selection"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkBytePatcher"

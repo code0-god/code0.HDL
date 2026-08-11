@@ -1,0 +1,47 @@
+# Leave the unused payload undefined
+
+## Problem
+
+`decodeCommand` turns a three-bit command code into a `Decoded` record with a
+`valid` flag and an eight-bit `payload`. Codes `3'd0` through `3'd3` are the
+legal commands and already decode to `8'h11`, `8'h22`, `8'h44`, and `8'h88`.
+
+Codes `3'd4` through `3'd7` are not commands at all. The starter still reports
+them as valid with a payload of `8'h00`, which tells a caller that a real
+command arrived.
+
+Complete the `default` arm at the `TODO`: report those codes as invalid, and
+say in the source that the payload of an invalid result carries no information.
+
+## Requirements
+
+- Return `valid` as `True` only for codes `3'd0` through `3'd3`.
+- Keep the four decoded payloads unchanged.
+- Return `valid` as `False` for every other code.
+- Write the payload of the invalid result as a don't-care value.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A lone `?` is a complete expression. It can be a struct field like any other
+value.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Nothing reads `payload` when `valid` is `False`, so no particular payload value
+is needed there.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`?` marks a value the design never depends on, and the compiler is free to pick
+whatever costs least — often reusing wires that already exist, which is why a
+don't-care can produce smaller logic than a written-out constant. That freedom
+is also the rule for using it: a `?` must never be read, so it belongs only
+where a guard such as `valid` already keeps callers away.
+</details>

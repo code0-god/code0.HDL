@@ -1,0 +1,13 @@
+title:
+  en: "Expose private state through a method"
+  ko: "value method로 비공개 상태 공개하기"
+description:
+  en: "Report a package-private register through the only method the interface publishes."
+  ko: "인터페이스가 공개한 method로만 패키지 비공개 레지스터를 보고한다."
+kind: implementation
+order: 7
+relatedDocsPath: "bsv/packages"
+relatedExampleId: "default"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkTally"

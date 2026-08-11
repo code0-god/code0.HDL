@@ -1,0 +1,49 @@
+# Repair a hand-written Bits instance
+
+## Problem
+
+**Intended behavior.** The wire protocol fixes three codes: `Idle` is `01`,
+`Start` is `10`, and `Stop` is `11`. `pack` already produces those codes, and
+`unpack` must reverse the same mapping. The fourth code `00` never appears on
+the wire, so decoding it yields `Idle`.
+
+**Current behavior.** `unpack` decodes a different table from the one `pack`
+encodes. Code `01` returns `Start` instead of `Idle`, code `10` returns `Stop`
+instead of `Start`, and no code returns `Start` where the protocol expects it,
+so `unpack(pack(value))` does not return `value`.
+
+**Fix.** Make the decoding table agree with the codes `pack` produces. Keep the
+protocol codes in `pack` unchanged and keep both functions inside the same
+`Bits#(Command, 2)` instance.
+
+## Requirements
+
+- Decode `01` to `Idle`, `10` to `Start`, and `11` to `Stop`.
+- Decode the unused code `00` to `Idle`.
+- Leave the encoding in `pack` and the `Bits#(Command, 2)` instance header
+  unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Read each arm of `pack` and write the reverse arm in `unpack` for the same
+code.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The `default` arm covers every code the protocol does not assign, so `00`
+belongs there rather than in an arm of its own.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`Bits#(value_type, width)` declares `pack` and `unpack` together because they
+describe one encoding from two directions. The compiler checks the widths, not
+the mapping, so a hand-written instance whose two halves disagree compiles and
+then loses values at run time.
+</details>

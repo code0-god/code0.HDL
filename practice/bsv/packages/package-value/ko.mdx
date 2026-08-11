@@ -1,0 +1,38 @@
+# value method로 비공개 상태 공개하기
+
+## 1. 문제
+
+패키지는 인터페이스만 공개하고 나머지는 감춘다. 여기서 공개 표면은 `Tally`이며
+호출자가 닿을 수 있는 이름은 `increment`와 `value`뿐이다. `mkTally` 안의 `count`
+레지스터는 비공개라서 호출자가 직접 읽을 수 없다.
+
+`TODO` 위치의 `value` method를 완성해 비공개 레지스터가 인터페이스를 거쳐 밖으로
+전달되게 한다. 채점기는 `increment`를 호출한 뒤 매번 `value`를 읽는다.
+
+## 2. 요구 사항
+
+- `value`가 현재 `count`를 반환한다.
+- `count`를 모듈 내부의 비공개 상태로 유지한다.
+- `increment` method를 바꾸지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+value method는 `=` 뒤에 식 하나로 쓸 수 있다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+그 식은 호출자가 따로 센 값의 사본이 아니라 비공개 레지스터 자체를 가리켜야 한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+패키지의 공개 인터페이스와 비공개 상태는 서로 다른 것이다. 모듈 안에서 선언한 상태는
+모듈 밖에서 보이지 않는다. 따라서 value method가 호출자에게 무엇을 보일지 결정하는
+창이 된다.
+</details>

@@ -1,0 +1,45 @@
+# Guard a method with a private constant
+
+## Problem
+
+**Intended behavior.** `capacity` is a package-level constant that no caller can
+see. It is the single place that decides how many admissions `mkGate` allows, so
+`admit` must stop being ready once `seated` reaches it.
+
+**Current behavior.** The method's readiness condition compares `seated` against
+a literal `6` instead of `capacity`. The gate admits six callers, so the private
+constant no longer governs the public method and changing `capacity` has no
+effect.
+
+**Fix.** Make the readiness condition depend on the package-level constant. Keep
+the bound on the method itself rather than in the rule that calls it.
+
+## Requirements
+
+- Stop `admit` once `seated` reaches `capacity`.
+- Derive the bound from the package-level constant, not a repeated literal.
+- Keep the bound in the method's readiness condition.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The readiness condition is the expression between `if (` and `)` in the method
+header.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+A package-level constant is in scope inside every module of the package, so the
+method can name `capacity` directly.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A private package-level definition is still usable everywhere inside its
+package. Naming it once and referring to it keeps the public method's behavior
+tied to a value callers cannot see or depend on.
+</details>

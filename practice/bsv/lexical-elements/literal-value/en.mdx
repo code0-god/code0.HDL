@@ -1,0 +1,51 @@
+# Write one value in four bases
+
+## Problem
+
+`literalConstant` hands back one of four sixteen-bit constants, chosen by its
+two-bit selector. Each constant is a literal you write yourself:
+
+| Selector | Constant | Written as |
+|---|---|---|
+| `2'd0` | 42 | a decimal literal |
+| `2'd1` | 42 again | an octal literal |
+| `2'd2` | 48879 | a hexadecimal literal |
+| `2'd3` | every bit set | the all-ones fill literal |
+
+Each declaration currently holds `?`, so the starter compiles and prints
+whatever the compiler found convenient. Replace the four `?` values at the
+`TODO` comments. Leave the `case` alone.
+
+## Requirements
+
+- Give `decimal` the value 42 using base `d`.
+- Give `octal` the same value 42 using base `o`.
+- Give `hex` the value 48879 using base `h`.
+- Set every bit of `ones` with the fill literal that takes its width from the
+  declaration.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A sized literal is a width, an apostrophe, a base letter, and digits in that
+base: `16'd42` is decimal, `16'o52` is octal, `16'hbeef` is hexadecimal.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The all-ones literal needs no width of its own. It is written `'1` and expands
+to as many ones as the surrounding type requires.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+Decimal 42, octal 52, and the bit pattern `0000_0000_0010_1010` are one value
+written three ways; the base letter only chooses the notation. The fill
+literals `'0` and `'1` are different: they carry no width at all and take it
+from the context that consumes them, so the same `'1` is `ffff` in a
+`Bit#(16)` and `f` in a `Bit#(4)`.
+</details>

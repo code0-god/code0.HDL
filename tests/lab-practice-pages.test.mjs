@@ -8,23 +8,61 @@ import { readFileSync } from "node:fs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 3500 + Math.floor(Math.random() * 300);
 const BASE = `http://127.0.0.1:${PORT}`;
-const IDS = [
-  "types/narrowing",
-  "types/bit-width",
-  "types/signedness",
-  "types/polymorphism",
-  "types/width-proviso",
-  "modules-and-interfaces/value-method",
-  "modules-and-interfaces/action-method",
-  "modules-and-interfaces/actionvalue-method",
-  "scheduling/implicit-condition",
-  "rules/atomic-update",
-  "static-and-dynamic-semantics/ordered-rule-transitions",
-  "data-types/tagged-union",
-  "typeclasses-and-provisos/priority-instance",
-  "variable-declarations-and-statements/overloaded-literals",
-  "expressions/parity-frame",
-];
+const CHAPTER_PROBLEMS = {
+  introduction: [
+    "first-steps/intro-counter",
+    "first-steps/guarded-counter",
+    "first-steps/rule-order",
+  ],
+  "lexical-elements": [
+    "lexical-elements/literal-value",
+    "lexical-elements/literal-width",
+    "lexical-elements/dont-care-default",
+  ],
+  packages: [
+    "packages/package-value",
+    "packages/package-guard",
+    "packages/package-limit",
+  ],
+  types: [
+    "types/narrowing",
+    "types/bit-width",
+    "types/signedness",
+    "types/polymorphism",
+  ],
+  "modules-and-interfaces": [
+    "modules-and-interfaces/value-method",
+    "modules-and-interfaces/action-method",
+    "modules-and-interfaces/actionvalue-method",
+    "scheduling/implicit-condition",
+  ],
+  "static-and-dynamic-semantics": [
+    "rules/atomic-update",
+    "static-and-dynamic-semantics/rule-conflict",
+    "static-and-dynamic-semantics/ordered-rule-transitions",
+  ],
+  "user-defined-types": [
+    "data-types/enum-stage",
+    "data-types/struct-request",
+    "data-types/tagged-union",
+  ],
+  "typeclasses-and-provisos": [
+    "typeclasses-and-provisos/priority-instance",
+    "types/width-proviso",
+    "typeclasses-and-provisos/custom-bits",
+  ],
+  "variable-declarations-and-statements": [
+    "variable-declarations-and-statements/overloaded-literals",
+    "variable-declarations-and-statements/register-selection",
+    "variable-declarations-and-statements/control-flow-function",
+  ],
+  expressions: [
+    "expressions/parity-frame",
+    "expressions/action-value",
+    "expressions/rule-expression",
+  ],
+};
+const IDS = Object.values(CHAPTER_PROBLEMS).flat();
 const PRIVATE_GRADER_DATA = /PRACTICE_PASS|Testbench\.bsv|graderCommand/;
 
 let server;
@@ -88,41 +126,15 @@ for (const locale of ["en", "ko"]) {
 }
 
 test("docs link matching public practice problems", async () => {
-  // Given chapters with related problems
-  const types = await (await fetch(`${BASE}/docs/en/bsv/types`)).text();
-  const modules = await (await fetch(`${BASE}/docs/en/bsv/modules-and-interfaces`)).text();
-  const semantics = await (
-    await fetch(`${BASE}/docs/en/bsv/static-and-dynamic-semantics`)
-  ).text();
-  const userTypes = await (await fetch(`${BASE}/docs/en/bsv/user-defined-types`)).text();
-  const typeclasses = await (
-    await fetch(`${BASE}/docs/en/bsv/typeclasses-and-provisos`)
-  ).text();
-  const statements = await (
-    await fetch(`${BASE}/docs/en/bsv/variable-declarations-and-statements`)
-  ).text();
-  const expressions = await (await fetch(`${BASE}/docs/en/bsv/expressions`)).text();
+  for (const [topic, problemIds] of Object.entries(CHAPTER_PROBLEMS)) {
+    const html = await (await fetch(`${BASE}/docs/en/bsv/${topic}`)).text();
 
-  // When rendered, Then each chapter exposes its matching public Practice link
-  assert.match(types, /href="\/practice\/en\/bsv\/types\/bit-width"/);
-  assert.match(types, /id="practice-types-bit-width"/);
-  assert.match(userTypes, /href="\/practice\/en\/bsv\/data-types\/tagged-union"/);
-  assert.match(userTypes, /id="practice-data-types-tagged-union"/);
-  assert.equal((semantics.match(/id="practice-rules-atomic-update"/g) ?? []).length, 1);
-  assert.match(typeclasses, /id="practice-typeclasses-and-provisos-priority-instance"/);
-  assert.match(
-    statements,
-    /id="practice-variable-declarations-and-statements-overloaded-literals"/
-  );
-  assert.match(expressions, /href="\/practice\/en\/bsv\/expressions\/parity-frame"/);
-  assert.match(expressions, /id="practice-expressions-parity-frame"/);
-  assert.doesNotMatch(types, PRIVATE_GRADER_DATA);
-  assert.doesNotMatch(modules, PRIVATE_GRADER_DATA);
-  assert.doesNotMatch(semantics, PRIVATE_GRADER_DATA);
-  assert.doesNotMatch(userTypes, PRIVATE_GRADER_DATA);
-  assert.doesNotMatch(typeclasses, PRIVATE_GRADER_DATA);
-  assert.doesNotMatch(statements, PRIVATE_GRADER_DATA);
-  assert.doesNotMatch(expressions, PRIVATE_GRADER_DATA);
+    for (const id of problemIds) {
+      assert.match(html, new RegExp(`href="/practice/en/bsv/${id}"`));
+      assert.match(html, new RegExp(`id="practice-${id.replaceAll("/", "-")}"`));
+    }
+    assert.doesNotMatch(html, PRIVATE_GRADER_DATA);
+  }
 });
 
 test("sitemap lists every localized practice index and detail route", async () => {

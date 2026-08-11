@@ -1,0 +1,38 @@
+# 비공개 패키지 상수 정의하기
+
+## 1. 문제
+
+`Meter`는 `charge`, `total`, `remaining`, `full`을 공개한다. 이 method들이 함께 따르는 값은
+`budget` 하나에서 나온다. `budget`은 모든 모듈 바깥에 있는 패키지 수준 상수이며 호출자는
+볼 수 없다.
+
+`TODO` 위치의 `budget`은 아직 `don't-care value`다. 여기에 meter가 넘어설 수 없는 값을 준다.
+채점기는 3단위씩 충전하며, 12단위를 쓴 뒤 meter가 멈추고 `remaining`이 0, `full`이 참이 되기를
+기대한다.
+
+## 2. 요구 사항
+
+- `budget`을 12로 정의한다.
+- guard와 두 보고 method가 한 값을 읽도록 `budget`을 패키지 수준에 둔다.
+- 모듈 안에서 한계를 리터럴로 반복하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+패키지 수준 상수는 모듈 바깥에 둔 타입 있는 정의이므로 `budget`에는 값만 주면 된다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`charge`는 한 번에 3단위를 받고 12에서 멈춰야 하므로 네 번의 호출이 성공한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+패키지 수준 상수는 특정 모듈이 아니라 패키지에 속한다. 정의 하나가 method의 ready condition과
+인터페이스가 보고하는 모든 값을 좌우하면서도 호출자에게는 보이지 않는다.
+</details>

@@ -1,0 +1,42 @@
+# Define a private package constant
+
+## Problem
+
+`Meter` publishes `charge`, `total`, `remaining` and `full`. Everything those
+methods agree on comes from `budget`, a package-level constant that sits outside
+every module and that no caller can see.
+
+`budget` is still a don't-care value at the `TODO`. Give it the value the meter
+must never exceed. The grader charges three units at a time and expects the
+meter to stop once twelve units are spent, with `remaining` at zero and `full`
+true.
+
+## Requirements
+
+- Define `budget` as twelve.
+- Keep `budget` at package level so the guard and both reports read one value.
+- Do not repeat the bound as a literal inside the module.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A package-level constant is a plain typed definition outside any module, so
+`budget` only needs its value.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+`charge` accepts three units at a time and must stop at twelve, so four calls
+succeed.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A package-level constant belongs to the package, not to any module in it. One
+definition can steer a method's readiness and everything the interface reports,
+while remaining invisible to callers.
+</details>

@@ -1,0 +1,13 @@
+title:
+  en: "Define a private package constant"
+  ko: "비공개 패키지 상수 정의하기"
+description:
+  en: "Give the meter one package-private budget that its guard and both reports agree on."
+  ko: "guard와 두 보고 method가 함께 따르는 패키지 비공개 budget 하나를 정의한다."
+kind: implementation
+order: 9
+relatedDocsPath: "bsv/packages"
+relatedExampleId: "default"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkMeter"

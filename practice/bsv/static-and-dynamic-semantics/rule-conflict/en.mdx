@@ -1,0 +1,50 @@
+# Remove an arbitrary rule conflict
+
+## Problem
+
+**Intended behavior.** Each accepted request is served by exactly one
+transition. A boosted request doubles its amount, and a plain request adds an
+offset of five. Both results wrap in eight bits, and each rule counts the
+requests it served.
+
+**Current behavior.** `applyBoost` and `applyOffset` are enabled together, and
+both write `resultReg` and `pending`. They cannot fire in one cycle, so `bsc`
+picks a winner, warns, and reports that the other rule can never fire. Every
+request then takes the winning transformation, the stored `boostReg` is never
+consulted, and the losing rule's counter stays at zero.
+
+**Fix.** Give each rule a condition that selects the request it was written to
+serve, so no cycle enables both. Keep the two rule bodies as they are.
+
+## Requirements
+
+- Serve a boosted request by doubling its amount.
+- Serve a plain request by adding five to its amount.
+- Count each served request in the counter of the rule that served it.
+- Report `busy` while a request is waiting for its transition.
+- Compile with no scheduling warning about a suppressed or dead rule.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+`boostReg` already records which transformation the pending request asked for,
+but no rule condition reads it.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Moving the choice into one rule body with an `if` still leaves one rule
+unreachable. The two conditions must be exclusive instead.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+When enabled rules conflict, `bsc` makes a deterministic but arbitrary priority
+choice and warns, because the design left the behavior unspecified. Mutually
+exclusive predicates remove the choice, so the schedule no longer depends on
+rule order or compiler version.
+</details>

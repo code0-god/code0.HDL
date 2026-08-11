@@ -1,0 +1,14 @@
+title:
+  en: "Write one value in four bases"
+  ko: "네 가지 표기로 값\u00A0쓰기"
+description:
+  en: "Write sized literals in decimal, octal, and hexadecimal, plus the all-ones fill literal."
+  ko: "10진수, 8진수, 16진수 sized literal과 전체 1 채움 리터럴을 작성한다."
+kind: implementation
+order: 4
+relatedDocsPath: "bsv/lexical-elements"
+relatedExampleId: "integer-literals"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

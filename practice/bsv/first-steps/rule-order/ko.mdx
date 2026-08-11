@@ -1,0 +1,44 @@
+# 두 rule로 작업 나누기
+
+## 1. 문제
+
+`mkRuleOrder`는 네 개의 값을 `accumulator`에 모은 뒤 완성된 합계를 `result`로
+넘긴다. 이 일을 두 rule이 나눠 맡는다. `fill`은 `collecting`이 참인 동안 값을
+더하고 네 개를 다 모으면 깃발을 내리며, `drain`은 완성된 합계를 옮기고
+accumulator를 비운다.
+
+지금은 두 rule의 condition이 같아서 같은 사이클과 같은 레지스터를 두고 다툰다.
+컴파일러는 `fill`을 선택해 일정을 짜고 `drain`은 결코 실행될 수 없다고 경고한다.
+그래서 `emitted`가 0에 머문다.
+
+`TODO` 위치의 `drain`에 `fill`의 condition이 거짓일 때만 참이 되는 condition을 준다.
+
+## 2. 요구 사항
+
+- `fill` rule에서 네 값을 모두 더해 합계 10에 도달한다.
+- 완성된 합계를 `drain` rule에서 `emitted`로 옮긴다.
+- 두 rule이 같은 사이클을 두고 다투지 않게 한다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+`fill`은 `collecting`이 참인 동안 실행된다. `drain`은 정확히 그 나머지 사이클에
+실행되어야 한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`collecting`에 boolean 연산자 하나를 적용하면 상보적인 condition이 된다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+소스 어디에도 두 rule의 순서를 적는 곳은 없다. 컴파일러가 각 rule의 condition과
+건드리는 상태를 보고 일정을 만든다. 두 rule이 같은 사이클에 같은 레지스터를 쓰면
+충돌이 생기고 그 사이클에서 하나가 빠진다. condition을 서로 배타적으로 만들면
+충돌이 사라지고, 순서를 적지 않아도 각 rule이 자기 차례를 얻는다.
+</details>

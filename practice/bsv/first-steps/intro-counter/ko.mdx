@@ -1,0 +1,40 @@
+# rule 하나로 세기
+
+## 1. 문제
+
+`mkIntroCounter`에는 4비트 레지스터 하나와 `step`이라는 rule 하나가 있다. rule
+condition은 이미 `count`가 5보다 작은 동안에만 실행되도록 정해져 있다. 따라서
+카운터는 0, 1, 2, 3, 4, 5까지 올라간 뒤 5에 머물러야 한다.
+
+지금 rule 본문은 카운터를 움직이지 않는다. `TODO` 위치에 레지스터 대입문을 써서
+rule이 실행될 때마다 `count`가 정확히 1씩 늘어나게 한다.
+
+## 2. 요구 사항
+
+- rule이 실행되는 사이클마다 카운터를 1씩 늘린다.
+- 5에 도달한 뒤에는 그 값을 유지한다.
+- rule condition과 두 method는 그대로 둔다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+대입문 오른쪽 식은 rule에 진입할 때의 레지스터 값을 읽는다. 다음 값은 지금 값을
+이용해 표현한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`count <= count;`는 값을 그대로 다시 쓴다. 연산자 하나만 더하면 한 걸음 앞으로
+나아간다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+rule은 condition과 본문으로 이루어진다. condition이 참이면 본문이 실행될 수 있고,
+`<=` 대입은 사이클 끝에 함께 반영된다. 본문 안에서 `count`는 여전히 진입 시점의
+값으로 읽히기 때문에, 카운터는 자기 현재 값을 이용한 식으로 쓴다.
+</details>

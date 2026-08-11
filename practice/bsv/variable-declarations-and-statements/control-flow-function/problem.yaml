@@ -1,0 +1,14 @@
+title:
+  en: "Count set bits with control flow"
+  ko: "제어 흐름으로 set bit 세기"
+description:
+  en: "Use a statically bounded loop and a conditional to count the set bits in a byte."
+  ko: "정적으로 한정된 loop와 조건문으로 byte의 set bit를 센다."
+kind: implementation
+order: 29
+relatedDocsPath: "bsv/variable-declarations-and-statements"
+relatedExampleId: "control-flow-function"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

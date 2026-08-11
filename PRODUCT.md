@@ -51,10 +51,11 @@ Each related BSV example ends with one concise Practice callout containing:
 - a direct action labeled `Practice` in English or `실습` in Korean,
 - no progress claim or grading promise.
 
-Related Practice problems may return to existing BSV chapters for introduction,
-types, modules and interfaces, static and dynamic semantics, user-defined types,
-typeclasses and provisos, variable declarations and statements, and expressions.
-A problem only links to a chapter that helps solve or review its concept.
+Related Practice problems may return to any existing BSV chapter: introduction,
+lexical elements, packages, types, modules and interfaces, static and dynamic
+semantics, user-defined types, typeclasses and provisos, variable declarations
+and statements, or expressions. A problem only links to a chapter that helps
+solve or review its concept.
 
 ### Practice
 
@@ -76,49 +77,78 @@ The problem page keeps the learning loop visible:
 
 ## Initial Practice Curriculum
 
-Launch contains exactly these 15 problems in this order. IDs are stable route and storage keys.
+Launch contains exactly these 32 problems in this order. IDs are stable route and storage keys.
+
+Every chapter carries three or four problems and includes both implementation
+and verification work.
+
+### Introduction
+
+1. `first-steps/intro-counter`
+2. `first-steps/guarded-counter`
+3. `first-steps/rule-order`
+
+### Lexical Elements
+
+4. `lexical-elements/literal-value`
+5. `lexical-elements/literal-width`
+6. `lexical-elements/dont-care-default`
+
+### Packages
+
+7. `packages/package-value`
+8. `packages/package-guard`
+9. `packages/package-limit`
 
 ### Types
 
-1. `types/narrowing`
-2. `types/bit-width`
-3. `types/signedness`
-4. `types/polymorphism`
-5. `types/width-proviso`
+10. `types/narrowing`
+11. `types/bit-width`
+12. `types/signedness`
+13. `types/polymorphism`
 
 ### Modules and Interfaces
 
-6. `modules-and-interfaces/value-method`
-7. `modules-and-interfaces/action-method`
-8. `modules-and-interfaces/actionvalue-method`
-9. `scheduling/implicit-condition`
+14. `modules-and-interfaces/value-method`
+15. `modules-and-interfaces/action-method`
+16. `modules-and-interfaces/actionvalue-method`
+17. `scheduling/implicit-condition`
 
 ### Static and Dynamic Semantics
 
-10. `rules/atomic-update`
-11. `static-and-dynamic-semantics/ordered-rule-transitions`
+18. `rules/atomic-update`
+19. `static-and-dynamic-semantics/rule-conflict`
+20. `static-and-dynamic-semantics/ordered-rule-transitions`
 
 ### User-Defined Types
 
-12. `data-types/tagged-union`
+21. `data-types/enum-stage`
+22. `data-types/struct-request`
+23. `data-types/tagged-union`
 
 ### Typeclasses and Provisos
 
-13. `typeclasses-and-provisos/priority-instance`
+24. `typeclasses-and-provisos/priority-instance`
+25. `types/width-proviso`
+26. `typeclasses-and-provisos/custom-bits`
 
 ### Variable Declarations and Statements
 
-14. `variable-declarations-and-statements/overloaded-literals`
+27. `variable-declarations-and-statements/overloaded-literals`
+28. `variable-declarations-and-statements/register-selection`
+29. `variable-declarations-and-statements/control-flow-function`
 
 ### Expressions
 
-15. `expressions/parity-frame`
+30. `expressions/parity-frame`
+31. `expressions/action-value`
+32. `expressions/rule-expression`
 
-Related documentation can point to existing introduction, types,
-modules-and-interfaces, static-and-dynamic-semantics, user-defined-types, and
-typeclasses-and-provisos, variable-declarations-and-statements, and expressions
-chapters. Problem copy must not imply that each problem has a unique grader type
-or waveform-based assessment.
+Related documentation can point to any existing BSV chapter: introduction,
+lexical-elements, packages, types, modules-and-interfaces,
+static-and-dynamic-semantics, user-defined-types, typeclasses-and-provisos,
+variable-declarations-and-statements, or expressions. Problem copy must not
+imply that each problem has a unique grader type or waveform-based assessment.
 
 ## Language and Voice
 

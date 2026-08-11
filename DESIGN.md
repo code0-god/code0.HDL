@@ -155,15 +155,24 @@ After problem feedback and again at the page end when the workspace is long, pro
 Practice index title and intro identify BSV clearly. Use the same chapter
 boundaries and names as Learn, omitting chapters without Practice problems:
 
-1. Types: 5 problems
-2. Modules and Interfaces: 4 problems
-3. Static and Dynamic Semantics: 2 problems
-4. User-defined Types: 1 problem
-5. Typeclasses and Provisos: 1 problem
-6. Variable Declarations and Statements: 1 problem
-7. Expressions: 1 problem
+1. Introduction: 3 problems
+2. Lexical Elements: 3 problems
+3. Packages: 3 problems
+4. Types: 4 problems
+5. Modules and Interfaces: 4 problems
+6. Static and Dynamic Semantics: 3 problems
+7. User-defined Types: 3 problems
+8. Typeclasses and Provisos: 3 problems
+9. Variable Declarations and Statements: 3 problems
+10. Expressions: 3 problems
 
-Within each group, preserve the related Learn examples' order. Each row contains its two-digit curriculum number, problem title, one concise concept description, and solved state when present. Whole row may be a link if semantics remain valid. Solved uses accent check plus `Solved` or `완료`, never color alone. Do not show points, rank, completion percentage, locked problems, streaks, or account prompts.
+Every group contains three or four problems and includes both implementation and
+verification work. Within each group, preserve the related Learn examples'
+order. Each row contains its two-digit curriculum number, problem title, one
+concise concept description, and solved state when present. Whole row may be a
+link if semantics remain valid. Solved uses accent check plus `Solved` or `완료`,
+never color alone. Do not show points, rank, completion percentage, locked
+problems, streaks, or account prompts.
 
 Desktop uses a readable grouped list, not a dashboard card grid. Mobile keeps headings and rows in one column. Group labels remain visible so learners understand the curriculum structure.
 
@@ -218,7 +227,9 @@ Loading and result changes use a polite `aria-live` region. Pass, fail, and solv
 
 Use existing 200ms state transitions, 180ms menu entry, and current lab open and close motion. Motion explains origin, selection, or processing. Practice adds no page entrance, celebration, confetti, or progress animation.
 
-This contract adds no new palette, font, dependency, account surface, public source link, waveform grading claim, or family of 15 different graders. New visual or product scope requires a separate decision.
+This contract adds no new palette, font, dependency, account surface, public
+source link, waveform grading claim, or unique grader architecture per problem.
+New visual or product scope requires a separate decision.
 
 ## 12. Practice Resizing
 

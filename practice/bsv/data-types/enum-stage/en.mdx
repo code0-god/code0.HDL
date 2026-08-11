@@ -1,0 +1,44 @@
+# Advance a pipeline stage
+
+## Problem
+
+`Stage` names the four steps a pipeline slot walks through, and its labels carry
+explicit encodings: `Fetch = 1`, `Decode = 2`, `Execute = 6`, `Retire = 7`.
+
+Implement `nextStage`. It reports where a slot sits on the next cycle: normally
+one step further along `Fetch`, `Decode`, `Execute`, `Retire`, wrapping from
+`Retire` back to `Fetch`. When `stall` is `True` the slot cannot move and stays
+where it is.
+
+## Requirements
+
+- Advance `Fetch` to `Decode`, `Decode` to `Execute`, and `Execute` to `Retire`.
+- Wrap `Retire` back to `Fetch`.
+- Return `current` unchanged whenever `stall` is `True`.
+- Keep the function signature and the `Stage` declaration unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A `case` on `current` covers all four labels and names the successor of each one
+directly, with no number in sight.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The gap between `Decode = 2` and `Execute = 6` is real. Adding one to the stored
+encoding produces a bit pattern that is not a `Stage` at all.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An enum is a new type whose values are exactly its labels. The encoding chosen
+by `deriving (Bits)` — or written by hand, as here — is how the label is stored,
+not what the label means. Successor order is part of your design, so it belongs
+in the source as a decision about labels; the moment you compute on the encoding
+instead, an unrelated change to the numbers silently changes the behavior.
+</details>

@@ -5,7 +5,7 @@ description:
   en: "Find why issued tickets skip the current number and correct the return value."
   ko: "발급 번호가 현재 값을 건너뛰는 원인을 찾아 반환값을 고친다."
 kind: verification
-order: 8
+order: 16
 relatedDocsPath: "bsv/modules-and-interfaces"
 relatedExampleId: "actionvalue-method"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

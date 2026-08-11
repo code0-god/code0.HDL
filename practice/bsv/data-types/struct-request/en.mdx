@@ -1,0 +1,49 @@
+# Read a request field
+
+## Problem
+
+**Intended behavior.** A `Request` keeps an eight-bit starting address, a
+four-bit transfer length, and a read/write flag in named fields. `lastAddr`
+must add the zero-extended length to `req.addr`; arithmetic remains eight bits,
+so a sum past `8'hff` wraps around.
+
+**Current behavior.** The starter compiles, but `lastAddr` packs the whole
+request and assumes its low eight bits are the address. Those bits actually
+mix parts of several fields, so changing `length` or `write` can corrupt the
+address used by the calculation.
+
+**Fix.** Read the starting address through the struct field intended to hold
+it. Keep the `Request` declaration, constructor, and function signatures
+unchanged.
+
+## Requirements
+
+- Compute the result from the named `addr` and `length` fields.
+- Make the result independent of the `write` field.
+- Preserve eight-bit wraparound.
+- Keep `Request`, `makeRequest`, and both function signatures unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The dot operator selects a struct field by name, without exposing where its
+bits happen to sit in the packed representation.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The length is already read as `req.length`. The starting address has a field
+that can be read in exactly the same way.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A struct gives each part of a value a stable name. `deriving (Bits)` also gives
+the complete struct an encoding, but bit positions are a storage detail rather
+than the interface between fields and logic. Named selection keeps the source
+correct if field widths or declaration order later change.
+</details>

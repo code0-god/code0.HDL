@@ -1,0 +1,41 @@
+# Return the current ticket
+
+## Problem
+
+`issueTicket` is an `ActionValue` expression that should return the current
+ticket and schedule the following ticket for the next call. The state update is
+correct, but the returned expression adds one too soon. As a result, the first
+call returns 41 even though the current ticket is 40.
+
+Find and fix the returned value without removing the state update.
+
+## Requirements
+
+- Return the ticket read before the register update commits.
+- Advance `next` by exactly one whenever the expression executes.
+- Keep the function's `ActionValue#(UInt#(8))` type and `actionvalue` block.
+- Do not change the supplied `mkTop` module.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A register read in an action observes the value at the beginning of that
+atomic action.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The assignment to `next` already schedules the value needed by the following
+call. The `return` expression does not need to predict that value.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An `ActionValue` expression combines state-changing work with a result. The
+scheduled register write commits at the end of the atomic action, while reads
+and the returned result use the action's entry state.
+</details>

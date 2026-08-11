@@ -1,0 +1,40 @@
+# Count set bits with control flow
+
+## Problem
+
+`countOnes` must return how many of an eight-bit input's bits are set. The
+starter initializes the accumulator but never examines the input, so every
+result is zero.
+
+Complete the function with a statically bounded `for` loop. Test each bit and
+increment the function-local accumulator when that bit is one.
+
+## Requirements
+
+- Examine all eight bits, including bits 0 and 7.
+- Add one to `count` exactly when the examined bit is set.
+- Use an `Integer` loop variable with constant bounds.
+- Keep the function combinational and preserve its signature.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Iterate from `i = 0` while `i < 8`, increasing `i` by one each time.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Inside the loop, an `if` can inspect `value[i]` and use ordinary `=` assignment
+to update the local accumulator.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An `Integer` loop index and constant bound let elaboration unfold the eight
+iterations into combinational logic. The local variable assignment describes
+an intermediate value; it does not create a register or an eight-cycle process.
+</details>

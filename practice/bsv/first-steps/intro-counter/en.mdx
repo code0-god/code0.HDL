@@ -1,0 +1,41 @@
+# Count with one rule
+
+## Problem
+
+`mkIntroCounter` holds a 4-bit register and one rule named `step`. The rule
+already carries the condition that keeps it firing only while `count` is below
+five, so the counter is meant to run 0, 1, 2, 3, 4, 5 and then stay at five.
+
+Its body does not move the counter yet. Write the register assignment at the
+`TODO` so each firing advances `count` by exactly one.
+
+## Requirements
+
+- Advance the counter by one on every cycle the rule fires.
+- Reach five and hold that value afterwards.
+- Leave the rule condition and both methods as they are.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The right-hand side reads the register as it was on entry to the rule, so the
+next value is written in terms of the current one.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+`count <= count;` writes the value back unchanged. One arithmetic operator turns
+it into a step forward.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A rule is a condition and a body. When the condition holds the body may fire,
+and its `<=` assignments take effect together at the end of the cycle. Inside
+the body `count` still reads as it was on entry, which is why the counter is
+written as a function of its own current value.
+</details>

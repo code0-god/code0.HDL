@@ -1,0 +1,46 @@
+# Size the mask literal
+
+## Problem
+
+**Intended behavior.** `lowNibbleOf` keeps the low four bits of a byte and
+clears the high four. `8'ha5` must become `8'h05`, and `8'hff` must become
+`8'h0f`.
+
+**Current behavior.** The function builds a mask and ands it with the input,
+but the mask clears nothing: every input comes back unchanged, so `8'ha5`
+prints as `a5`.
+
+**Fix.** The mask literal is the defect. Give it the value that keeps only the
+low four bits of an eight-bit word. Keep the signature and the `&` expression
+as they are.
+
+## Requirements
+
+- Return the low four bits of `value` in an eight-bit result.
+- Clear the high four bits for every input.
+- Keep the mask as a separate `Bit#(8)` declaration.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Print the mask, or read it as bits: a mask that leaves the input untouched is
+all ones.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Write the mask as a sized hexadecimal literal so its width and its value are
+both explicit.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`'1` has no width of its own. It fills whatever width the context asks for, so
+in a `Bit#(8)` declaration it is `8'hff`, not the four ones the mask was meant
+to have. A sized literal such as `8'h0f` states both the width and the bit
+pattern, which is what a mask needs.
+</details>

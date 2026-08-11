@@ -1,0 +1,45 @@
+# Stop a rule at its limit
+
+## Problem
+
+**Intended behavior.** `mkGuardedCounter` counts up to the value in `limit` and
+then stops there. With the default limit of five the counter must reach five,
+report `atLimit`, and never move again until `setLimit` restarts it.
+
+**Current behavior.** The counter runs one step too far. It passes five, and
+because `atLimit` compares against a value the counter has already gone by, the
+flag turns on for a single cycle and then goes off for good.
+
+**Fix.** Correct the condition that decides when the counting rule is allowed to
+fire. Leave `atLimit`, `setLimit`, and the rule body as they are.
+
+## Requirements
+
+- Stop the counter exactly at the limit it was given.
+- Keep reporting `atLimit` for every cycle after the limit is reached.
+- Restart correctly when `setLimit` supplies a smaller limit, including zero.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Work out the last value of `count` for which the rule is still allowed to fire,
+then compare it with the last value you want the counter to hold.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The rule fires once more than it should. The comparison operator in its
+condition is the part that is one step too generous.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A rule condition decides the cycles on which the body may fire. Because the body
+writes the value the condition tests, an off-by-one in that condition lets one
+extra transition through, and every later reading of the state is taken past the
+point the design was supposed to settle at.
+</details>

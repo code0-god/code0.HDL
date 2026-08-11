@@ -1,0 +1,44 @@
+# 파이프라인 stage 진행하기
+
+## 1. 문제
+
+`Stage`는 파이프라인 슬롯이 거치는 네 단계를 나타내며, 각 label에 인코딩이 직접
+지정되어 있다. `Fetch = 1`, `Decode = 2`, `Execute = 6`, `Retire = 7`이다.
+
+`nextStage`를 구현한다. 이 함수는 슬롯이 다음 사이클에 놓일 위치를 반환한다.
+기본적으로 `Fetch`, `Decode`, `Execute`, `Retire` 순서로 한 단계 나아가고
+`Retire` 다음에는 `Fetch`로 돌아온다. `stall`이 `True`이면 슬롯이 움직이지 못하므로
+현재 위치를 그대로 유지한다.
+
+## 2. 요구 사항
+
+- `Fetch`는 `Decode`로, `Decode`는 `Execute`로, `Execute`는 `Retire`로 진행한다.
+- `Retire`는 `Fetch`로 되돌아간다.
+- `stall`이 `True`이면 `current`를 그대로 반환한다.
+- 함수 시그니처와 `Stage` 선언을 유지한다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+`current`에 대한 `case`는 네 label을 모두 다루며, 숫자를 쓰지 않고 각 label의 다음
+label을 직접 지정한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`Decode = 2`와 `Execute = 6` 사이에는 빈 구간이 있다. 저장된 인코딩에 1을 더하면
+`Stage`에 없는 비트 패턴이 나온다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+enum은 나열한 label만을 값으로 갖는 새 타입이다. `deriving (Bits)`가 배정하거나
+여기처럼 직접 적은 인코딩은 label을 저장하는 방식일 뿐 label의 의미가 아니다.
+다음 단계가 무엇인지는 설계자가 정하는 순서이므로 label 사이의 관계로 코드에
+남겨야 한다. 인코딩을 계산해서 다음 단계를 얻으면, 인코딩 숫자만 바꾸어도 동작이
+조용히 달라진다.
+</details>

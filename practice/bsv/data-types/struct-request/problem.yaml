@@ -1,0 +1,14 @@
+title:
+  en: "Read a request field"
+  ko: "요청 필드 읽기"
+description:
+  en: "Find a packed-bit shortcut that reads the wrong part of a request struct."
+  ko: "요청 구조체의 잘못된 부분을 읽는 packed-bit 우회 코드를 찾아 고친다."
+kind: verification
+order: 22
+relatedDocsPath: "bsv/user-defined-types"
+relatedExampleId: "struct"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

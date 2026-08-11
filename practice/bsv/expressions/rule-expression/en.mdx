@@ -1,0 +1,40 @@
+# Build a bounded rule expression
+
+## Problem
+
+`countToBound` should construct a reusable `Rules` value for any four-bit
+counter and bound. Its `rules` block is empty, so `addRules` installs no
+behavior and the counter remains at zero.
+
+Add one guarded rule to the returned expression. It must increment the supplied
+register until the register reaches the supplied bound, then remain there.
+
+## Requirements
+
+- Define a rule inside the existing `rules` and `endrules` expression.
+- Enable the rule only while `count` is strictly below `bound`.
+- Increase `count` by exactly one whenever the rule fires.
+- Keep `countToBound` generic over its register and bound, and leave `addRules` in `mkTop`.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A rule guard appears in parentheses after the rule name.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Use `<`, not `<=`, so the installed rule is disabled as soon as the bound is
+reached.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A `rules` block is an expression of type `Rules`; it does not install itself.
+The function constructs that value during elaboration, and `addRules` installs
+the contained rule in the calling module.
+</details>

@@ -1,7 +1,7 @@
 # code0.HDL
 
 Learn Bluespec SystemVerilog through connected documentation, runnable examples,
-and 13 focused Practice problems. BSV is the primary learning path; existing
+and 32 focused Practice problems. BSV is the primary learning path; existing
 Verilog and Chisel reference chapters remain available. Examples execute in a
 sandbox on the page you read them on, with output and waveform where supported.
 

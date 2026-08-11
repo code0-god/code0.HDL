@@ -6,23 +6,54 @@ import { parse } from "yaml";
 
 const { groupPracticeProblems, listPracticeProblems, loadPracticeGrader } =
   await import("../lib/practice.ts");
+const { PRACTICE_COPY } = await import("../components/practice/copy.ts");
 
 const expectedIds = [
+  "first-steps/intro-counter",
+  "first-steps/guarded-counter",
+  "first-steps/rule-order",
+  "lexical-elements/literal-value",
+  "lexical-elements/literal-width",
+  "lexical-elements/dont-care-default",
+  "packages/package-value",
+  "packages/package-guard",
+  "packages/package-limit",
   "types/narrowing",
   "types/bit-width",
   "types/signedness",
   "types/polymorphism",
-  "types/width-proviso",
   "modules-and-interfaces/value-method",
   "modules-and-interfaces/action-method",
   "modules-and-interfaces/actionvalue-method",
   "scheduling/implicit-condition",
   "rules/atomic-update",
+  "static-and-dynamic-semantics/rule-conflict",
   "static-and-dynamic-semantics/ordered-rule-transitions",
+  "data-types/enum-stage",
+  "data-types/struct-request",
   "data-types/tagged-union",
   "typeclasses-and-provisos/priority-instance",
+  "types/width-proviso",
+  "typeclasses-and-provisos/custom-bits",
   "variable-declarations-and-statements/overloaded-literals",
+  "variable-declarations-and-statements/register-selection",
+  "variable-declarations-and-statements/control-flow-function",
   "expressions/parity-frame",
+  "expressions/action-value",
+  "expressions/rule-expression",
+];
+
+const expectedTopics = [
+  "introduction",
+  "lexical-elements",
+  "packages",
+  "types",
+  "modules-and-interfaces",
+  "static-and-dynamic-semantics",
+  "user-defined-types",
+  "typeclasses-and-provisos",
+  "variable-declarations-and-statements",
+  "expressions",
 ];
 
 const expectedMetadataKeys = [
@@ -37,21 +68,38 @@ const expectedMetadataKeys = [
 ];
 
 const expectedRelatedExampleIds = {
+  "first-steps/intro-counter": "default",
+  "first-steps/guarded-counter": "default",
+  "first-steps/rule-order": "default",
+  "lexical-elements/literal-value": "integer-literals",
+  "lexical-elements/literal-width": "integer-literals",
+  "lexical-elements/dont-care-default": "dont-care",
+  "packages/package-value": "default",
+  "packages/package-guard": "default",
+  "packages/package-limit": "default",
   "rules/atomic-update": "atomic-update",
+  "static-and-dynamic-semantics/rule-conflict": "rule-conflict",
   "static-and-dynamic-semantics/ordered-rule-transitions": "ordered-rule-transitions",
   "types/bit-width": "bit-width",
   "types/narrowing": "narrowing",
   "types/signedness": "signedness",
   "types/polymorphism": "polymorphism",
-  "types/width-proviso": "width-proviso",
   "modules-and-interfaces/value-method": "value-method",
   "modules-and-interfaces/action-method": "action-method",
   "modules-and-interfaces/actionvalue-method": "actionvalue-method",
   "scheduling/implicit-condition": "implicit-condition",
+  "data-types/enum-stage": "enum",
+  "data-types/struct-request": "struct",
   "data-types/tagged-union": "pattern-matching",
   "typeclasses-and-provisos/priority-instance": "priority-instance",
+  "types/width-proviso": "priority-instance",
+  "typeclasses-and-provisos/custom-bits": "custom-bits",
   "variable-declarations-and-statements/overloaded-literals": "overloaded-literals",
+  "variable-declarations-and-statements/register-selection": "register-selection",
+  "variable-declarations-and-statements/control-flow-function": "control-flow-function",
   "expressions/parity-frame": "bit-composition",
+  "expressions/action-value": "action-value",
+  "expressions/rule-expression": "rule-expression",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -67,35 +115,78 @@ test("Practice groups follow their mapped Learn chapters", () => {
     })),
     [
       {
+        topic: "introduction",
+        ids: expectedIds.slice(0, 3),
+      },
+      {
+        topic: "lexical-elements",
+        ids: expectedIds.slice(3, 6),
+      },
+      {
+        topic: "packages",
+        ids: expectedIds.slice(6, 9),
+      },
+      {
         topic: "types",
-        ids: expectedIds.slice(0, 5),
+        ids: expectedIds.slice(9, 13),
       },
       {
         topic: "modules-and-interfaces",
-        ids: expectedIds.slice(5, 9),
+        ids: expectedIds.slice(13, 17),
       },
       {
         topic: "static-and-dynamic-semantics",
-        ids: expectedIds.slice(9, 11),
+        ids: expectedIds.slice(17, 20),
       },
       {
         topic: "user-defined-types",
-        ids: expectedIds.slice(11, 12),
+        ids: expectedIds.slice(20, 23),
       },
       {
         topic: "typeclasses-and-provisos",
-        ids: expectedIds.slice(12, 13),
+        ids: expectedIds.slice(23, 26),
       },
       {
         topic: "variable-declarations-and-statements",
-        ids: expectedIds.slice(13, 14),
+        ids: expectedIds.slice(26, 29),
       },
       {
         topic: "expressions",
-        ids: expectedIds.slice(14),
+        ids: expectedIds.slice(29),
       },
     ]
   );
+});
+
+test("every BSV chapter has three or four problems of both kinds", () => {
+  const problems = listPracticeProblems("en");
+  const groups = groupPracticeProblems("en");
+
+  assert.equal(problems.length, 32);
+  assert.deepEqual(
+    groups.map((group) => group.topic),
+    expectedTopics
+  );
+
+  for (const group of groups) {
+    assert.ok(
+      group.problems.length >= 3 && group.problems.length <= 4,
+      `${group.topic} has ${group.problems.length} problems`
+    );
+    assert.deepEqual(
+      [...new Set(group.problems.map((problem) => problem.metadata.kind))].sort(),
+      ["implementation", "verification"],
+      `${group.topic} must include both practice kinds`
+    );
+  }
+});
+
+test("every localized Practice group has a chapter description", () => {
+  for (const locale of ["en", "ko"]) {
+    for (const topic of expectedTopics) {
+      assert.match(PRACTICE_COPY[locale].groupDescriptions[topic], /\S/, `${locale}/${topic}`);
+    }
+  }
 });
 
 for (const locale of ["en", "ko"]) {

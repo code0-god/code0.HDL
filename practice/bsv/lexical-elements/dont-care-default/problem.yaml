@@ -1,0 +1,14 @@
+title:
+  en: "Leave the unused payload undefined"
+  ko: "쓰이지 않는 페이로드는\u00A0비워 두기"
+description:
+  en: "Decode four legal commands and mark the rest invalid with a don't-care payload."
+  ko: "네 개의 유효한 명령을 디코딩하고 나머지는 don't-care 페이로드로 무효 처리한다."
+kind: implementation
+order: 6
+relatedDocsPath: "bsv/lexical-elements"
+relatedExampleId: "dont-care"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

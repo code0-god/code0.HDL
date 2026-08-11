@@ -1,0 +1,14 @@
+title:
+  en: "Repair a hand-written Bits instance"
+  ko: "직접 작성한 Bits instance\u00A0고치기"
+description:
+  en: "Find the decoding that contradicts the protocol encoding chosen by pack."
+  ko: "pack이 정한 프로토콜 인코딩과 어긋나는 디코딩을 찾아 고친다."
+kind: verification
+order: 26
+relatedDocsPath: "bsv/typeclasses-and-provisos"
+relatedExampleId: "custom-bits"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

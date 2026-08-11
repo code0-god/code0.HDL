@@ -1,0 +1,41 @@
+# Expose private state through a method
+
+## Problem
+
+A package publishes an interface and keeps everything else to itself. `Tally`
+is the public surface here: `increment` and `value` are the only names a caller
+can reach. The `count` register inside `mkTally` is private, so no caller can
+read it directly.
+
+Complete the `value` method at the `TODO` so the private register reaches the
+outside through the interface. The grader calls `increment` and reads `value`
+after each call.
+
+## Requirements
+
+- Return the current `count` from `value`.
+- Leave `count` private to the module.
+- Do not change the `increment` method.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A value method may be written as a single expression after `=`.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The expression names the private register itself, not a copy of what the
+caller has already counted.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A package's public interface and its private state are separate things. State
+declared inside a module is invisible outside it, so a value method is the
+window that decides what callers may observe.
+</details>

@@ -1,0 +1,46 @@
+# Split work across two rules
+
+## Problem
+
+`mkRuleOrder` collects four values into `accumulator` and then hands the
+finished total to `result`. Two rules divide that work: `fill` accumulates while
+`collecting` is true and clears the flag once four values are taken, and `drain`
+moves the finished total across and empties the accumulator.
+
+Both rules currently carry the same condition, so they want the same cycles and
+the same register. The compiler resolves the conflict by scheduling `fill` and
+warning that `drain` can never fire, which is why `emitted` stays at zero.
+
+Give `drain` at the `TODO` a condition that is true exactly when `fill`'s is
+false.
+
+## Requirements
+
+- Accumulate all four values in the `fill` rule, reaching a total of ten.
+- Move the finished total to `emitted` from the `drain` rule.
+- Keep the two rules from ever wanting the same cycle.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+`fill` runs while `collecting` holds. `drain` should run on exactly the cycles
+left over.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+One boolean operator applied to `collecting` gives the complementary condition.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+Nothing in the source sequences two rules; the compiler builds a schedule from
+their conditions and the state they touch. When two rules write the same
+register on the same cycle they conflict, and one is dropped from that cycle.
+Making the conditions mutually exclusive removes the conflict, so each rule gets
+its own turn without any ordering being written down.
+</details>

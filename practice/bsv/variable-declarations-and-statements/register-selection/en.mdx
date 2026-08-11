@@ -1,0 +1,42 @@
+# Preserve a register's upper byte
+
+## Problem
+
+**Intended behavior.** `patchLow` replaces only the low byte of `word`. If
+`word` contains `16'habcd`, patching with `8'h34` must produce `16'hab34`.
+
+**Current behavior.** The starter writes a new 16-bit value to the whole
+register. The replacement reaches the low byte, but the existing upper byte is
+lost.
+
+**Fix.** Find the whole-register write in `patchLow` and target only the low
+byte. Keep the interface and the other methods unchanged.
+
+## Requirements
+
+- Replace bits 7 through 0 with `replacement`.
+- Preserve bits 15 through 8 from the current register value.
+- Express the operation as a selected register write.
+- Keep `load`, `patchLow`, and `word` available with their existing types.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A range selection can appear on the left side of a register write.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Select `[7:0]` from `word` before the `<=` operator.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A write to a register selection is a read-modify-write of the complete
+register. BSV replaces the selected bits and preserves every bit outside the
+selection, then commits the resulting register value at the clock edge.
+</details>

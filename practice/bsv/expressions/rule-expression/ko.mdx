@@ -1,0 +1,38 @@
+# 한계가 있는 rule 식 만들기
+
+## 1. 문제
+
+`countToBound`는 4비트 counter와 한계를 받아 재사용 가능한 `Rules` 값을 만들어야
+한다. 현재 `rules` block이 비어 있어서 `addRules`가 아무 동작도 설치하지 않고
+counter는 0에 머문다.
+
+반환되는 식 안에 guard가 있는 rule 하나를 추가한다. 전달받은 register가 주어진
+한계에 도달할 때까지 증가하고, 도달한 뒤에는 그 값을 유지해야 한다.
+
+## 2. 요구 사항
+
+- 기존 `rules`와 `endrules` 식 안에 rule을 정의한다.
+- `count`가 `bound`보다 작은 동안에만 rule을 활성화한다.
+- Rule이 실행될 때마다 `count`를 정확히 1씩 증가시킨다.
+- `countToBound`가 register와 bound를 인자로 받는 구조와 `mkTop`의 `addRules`를 유지한다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Rule guard는 rule 이름 뒤의 괄호 안에 쓴다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+한계에 도달하자마자 설치된 rule이 비활성화되도록 `<=`가 아니라 `<`를 사용한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+`rules` block은 `Rules` 타입의 식이며 스스로 설치되지는 않는다. 함수는 elaboration
+중에 이 값을 구성하고, `addRules`가 그 안의 rule을 호출 module에 설치한다.
+</details>

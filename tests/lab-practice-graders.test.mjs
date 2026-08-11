@@ -6,6 +6,74 @@ import { BASE, headers } from "./lab-helpers.mjs";
 
 const graders = [
   {
+    problemId: "first-steps/intro-counter",
+    starterPath: "practice/bsv/first-steps/intro-counter/starter/Main.bsv",
+    from: "count <= count;",
+    to: "count <= count + 1;",
+  },
+  {
+    problemId: "first-steps/guarded-counter",
+    starterPath: "practice/bsv/first-steps/guarded-counter/starter/Main.bsv",
+    from: "rule step (count <= limit);",
+    to: "rule step (count < limit);",
+  },
+  {
+    problemId: "first-steps/rule-order",
+    starterPath: "practice/bsv/first-steps/rule-order/starter/Main.bsv",
+    from: "rule drain (collecting);",
+    to: "rule drain (!collecting);",
+  },
+  {
+    problemId: "lexical-elements/literal-value",
+    starterPath: "practice/bsv/lexical-elements/literal-value/starter/Main.bsv",
+    from:
+      "Bit#(16) decimal = ?;\n" +
+      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
+      "  Bit#(16) octal = ?;\n" +
+      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
+      "  Bit#(16) hex = ?;\n" +
+      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
+      "  Bit#(16) ones = ?;",
+    to:
+      "Bit#(16) decimal = 16'd42;\n" +
+      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
+      "  Bit#(16) octal = 16'o52;\n" +
+      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
+      "  Bit#(16) hex = 16'hbeef;\n" +
+      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
+      "  Bit#(16) ones = '1;",
+  },
+  {
+    problemId: "lexical-elements/literal-width",
+    starterPath: "practice/bsv/lexical-elements/literal-width/starter/Main.bsv",
+    from: "Bit#(8) mask = '1;",
+    to: "Bit#(8) mask = 8'h0f;",
+  },
+  {
+    problemId: "lexical-elements/dont-care-default",
+    starterPath: "practice/bsv/lexical-elements/dont-care-default/starter/Main.bsv",
+    from: "default: return Decoded { valid: True, payload: 8'h00 };",
+    to: "default: return Decoded { valid: False, payload: ? };",
+  },
+  {
+    problemId: "packages/package-value",
+    starterPath: "practice/bsv/packages/package-value/starter/Main.bsv",
+    from: "method Bit#(8) value = ?;",
+    to: "method Bit#(8) value = count;",
+  },
+  {
+    problemId: "packages/package-guard",
+    starterPath: "practice/bsv/packages/package-guard/starter/Main.bsv",
+    from: "method Action admit if (seated < 6);",
+    to: "method Action admit if (seated < capacity);",
+  },
+  {
+    problemId: "packages/package-limit",
+    starterPath: "practice/bsv/packages/package-limit/starter/Main.bsv",
+    from: "Bit#(8) budget = ?;",
+    to: "Bit#(8) budget = 12;",
+  },
+  {
     problemId: "types/bit-width",
     starterPath: "practice/bsv/types/bit-width/starter/Main.bsv",
     from: "Bit#(4) upper = ?;\n  Bit#(4) lower = ?;",
@@ -60,16 +128,39 @@ const graders = [
     to: "leftReg <= rightReg;\n    rightReg <= leftReg;",
   },
   {
+    problemId: "static-and-dynamic-semantics/rule-conflict",
+    starterPath:
+      "practice/bsv/static-and-dynamic-semantics/rule-conflict/starter/Main.bsv",
+    from:
+      "rule applyBoost (pending);\n" +
+      "    resultReg <= amountReg << 1;\n" +
+      "    boostCountReg <= boostCountReg + 1;\n" +
+      "    pending <= False;\n" +
+      "  endrule\n\n" +
+      "  rule applyOffset (pending);",
+    to:
+      "rule applyBoost (pending && boostReg);\n" +
+      "    resultReg <= amountReg << 1;\n" +
+      "    boostCountReg <= boostCountReg + 1;\n" +
+      "    pending <= False;\n" +
+      "  endrule\n\n" +
+      "  rule applyOffset (pending && !boostReg);",
+  },
+  {
     problemId: "static-and-dynamic-semantics/ordered-rule-transitions",
     starterPath:
       "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/starter/Main.bsv",
     from:
-      "valueReg <= valueReg + incrementReg;\n    phase <= Idle;\n" +
+      "valueReg <= valueReg + incrementReg;\n" +
+      "    // TODO: continue to the state in which only doubleSecond is enabled.\n" +
+      "    phase <= Idle;\n" +
       "  endrule\n\n" +
       "  // TODO: enable this rule only after addFirst has completed.\n" +
       "  rule doubleSecond (phase == AddReady);",
     to:
-      "valueReg <= valueReg + incrementReg;\n    phase <= DoubleReady;\n" +
+      "valueReg <= valueReg + incrementReg;\n" +
+      "    // TODO: continue to the state in which only doubleSecond is enabled.\n" +
+      "    phase <= DoubleReady;\n" +
       "  endrule\n\n" +
       "  // TODO: enable this rule only after addFirst has completed.\n" +
       "  rule doubleSecond (phase == DoubleReady);",
@@ -79,6 +170,28 @@ const graders = [
     starterPath: "practice/bsv/scheduling/implicit-condition/starter/Main.bsv",
     from: "method Action bump();",
     to: "method Action bump() if (count < 3);",
+  },
+  {
+    problemId: "data-types/enum-stage",
+    starterPath: "practice/bsv/data-types/enum-stage/starter/Main.bsv",
+    from:
+      "Stage advanced = Fetch;\n" +
+      "  return advanced;",
+    to:
+      "Stage advanced = Fetch;\n" +
+      "  case (current)\n" +
+      "    Fetch:   advanced = Decode;\n" +
+      "    Decode:  advanced = Execute;\n" +
+      "    Execute: advanced = Retire;\n" +
+      "    Retire:  advanced = Fetch;\n" +
+      "  endcase\n" +
+      "  return stall ? current : advanced;",
+  },
+  {
+    problemId: "data-types/struct-request",
+    starterPath: "practice/bsv/data-types/struct-request/starter/Main.bsv",
+    from: "return unpack(pack(req)[7:0]) + zeroExtend(req.length);",
+    to: "return req.addr + zeroExtend(req.length);",
   },
   {
     problemId: "data-types/tagged-union",
@@ -99,6 +212,18 @@ const graders = [
       "    endcase",
   },
   {
+    problemId: "typeclasses-and-provisos/custom-bits",
+    starterPath: "practice/bsv/typeclasses-and-provisos/custom-bits/starter/Main.bsv",
+    from:
+      "      2'b00:   return Idle;\n" +
+      "      2'b01:   return Start;\n" +
+      "      default: return Stop;",
+    to:
+      "      2'b10:   return Start;\n" +
+      "      2'b11:   return Stop;\n" +
+      "      default: return Idle;",
+  },
+  {
     problemId: "variable-declarations-and-statements/overloaded-literals",
     starterPath:
       "practice/bsv/variable-declarations-and-statements/overloaded-literals/starter/Main.bsv",
@@ -116,6 +241,29 @@ const graders = [
       "    return value >= 0 && value <= 100;",
   },
   {
+    problemId: "variable-declarations-and-statements/register-selection",
+    starterPath:
+      "practice/bsv/variable-declarations-and-statements/register-selection/starter/Main.bsv",
+    from: "wordReg <= zeroExtend(replacement);",
+    to: "wordReg[7:0] <= replacement;",
+  },
+  {
+    problemId: "variable-declarations-and-statements/control-flow-function",
+    starterPath:
+      "practice/bsv/variable-declarations-and-statements/control-flow-function/starter/Main.bsv",
+    from:
+      "UInt#(4) count = 0;\n" +
+      "  // TODO: test all eight bits with a statically bounded for loop and\n" +
+      "  // accumulate one for every bit that is set.\n" +
+      "  return count;",
+    to:
+      "UInt#(4) count = 0;\n" +
+      "  for (Integer i = 0; i < 8; i = i + 1) begin\n" +
+      "    if (value[i] == 1) count = count + 1;\n" +
+      "  end\n" +
+      "  return count;",
+  },
+  {
     problemId: "expressions/parity-frame",
     starterPath: "practice/bsv/expressions/parity-frame/starter/Main.bsv",
     from:
@@ -125,9 +273,121 @@ const graders = [
       "Bit#(7) body = { pack(ready), code, count };\n" +
       "  return { body, ^body };",
   },
+  {
+    problemId: "expressions/action-value",
+    starterPath: "practice/bsv/expressions/action-value/starter/Main.bsv",
+    from: "return next + 1;",
+    to: "return next;",
+  },
+  {
+    problemId: "expressions/rule-expression",
+    starterPath: "practice/bsv/expressions/rule-expression/starter/Main.bsv",
+    from: "    // TODO: add a guarded rule that increments count up to bound.",
+    to:
+      "    rule increment (count < bound);\n" +
+      "      count <= count + 1;\n" +
+      "    endrule",
+  },
 ];
 
 const rejectedSolutions = [
+  {
+    problemId: "first-steps/intro-counter",
+    starterPath: "practice/bsv/first-steps/intro-counter/starter/Main.bsv",
+    from:
+      "rule step (count < 5);\n" +
+      "    // TODO: move the counter one step forward on every cycle it fires.\n" +
+      "    count <= count;",
+    to:
+      "rule step;\n" +
+      "    // TODO: move the counter one step forward on every cycle it fires.\n" +
+      "    count <= count + 1;",
+  },
+  {
+    problemId: "first-steps/guarded-counter",
+    starterPath: "practice/bsv/first-steps/guarded-counter/starter/Main.bsv",
+    from: "method Bool atLimit = count == limit;",
+    to: "method Bool atLimit = count >= limit;",
+  },
+  {
+    problemId: "first-steps/rule-order",
+    starterPath: "practice/bsv/first-steps/rule-order/starter/Main.bsv",
+    from: "    if (taken == 3) collecting <= False;\n  endrule",
+    to:
+      "    if (taken == 3) begin\n" +
+      "      collecting <= False;\n" +
+      "      result <= accumulator + zeroExtend(taken) + 1;\n" +
+      "    end\n" +
+      "  endrule",
+  },
+  {
+    problemId: "lexical-elements/literal-value",
+    starterPath: "practice/bsv/lexical-elements/literal-value/starter/Main.bsv",
+    from:
+      "Bit#(16) decimal = ?;\n" +
+      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
+      "  Bit#(16) octal = ?;\n" +
+      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
+      "  Bit#(16) hex = ?;\n" +
+      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
+      "  Bit#(16) ones = ?;",
+    to:
+      "Bit#(16) decimal = 16'd42;\n" +
+      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
+      "  Bit#(16) octal = 16'd52;\n" +
+      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
+      "  Bit#(16) hex = 16'hbeef;\n" +
+      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
+      "  Bit#(16) ones = 16'd1;",
+  },
+  {
+    problemId: "lexical-elements/literal-width",
+    starterPath: "practice/bsv/lexical-elements/literal-width/starter/Main.bsv",
+    from: "Bit#(8) mask = '1;",
+    to: "Bit#(8) mask = 4'hf;",
+  },
+  {
+    problemId: "lexical-elements/dont-care-default",
+    starterPath: "practice/bsv/lexical-elements/dont-care-default/starter/Main.bsv",
+    from: "default: return Decoded { valid: True, payload: 8'h00 };",
+    to: "default: return Decoded { valid: True, payload: ? };",
+  },
+  {
+    problemId: "packages/package-value",
+    starterPath: "practice/bsv/packages/package-value/starter/Main.bsv",
+    from: "method Bit#(8) value = ?;",
+    to: "method Bit#(8) value = 0;",
+  },
+  {
+    problemId: "packages/package-guard",
+    starterPath: "practice/bsv/packages/package-guard/starter/Main.bsv",
+    from:
+      "method Action admit if (seated < 6);\n" +
+      "    seated <= seated + 1;\n" +
+      "  endmethod",
+    to:
+      "method Action admit;\n" +
+      "    if (seated < capacity) seated <= seated + 1;\n" +
+      "  endmethod",
+  },
+  {
+    problemId: "packages/package-limit",
+    starterPath: "practice/bsv/packages/package-limit/starter/Main.bsv",
+    from:
+      "Bit#(8) budget = ?;\n\n" +
+      "module mkMeter(Meter);\n" +
+      "  Reg#(Bit#(8)) spent <- mkReg(0);\n\n" +
+      "  method Action charge(Bit#(8) amount) if (spent < budget);\n" +
+      "    spent <= spent + amount;\n" +
+      "  endmethod",
+    to:
+      "Bit#(8) budget = 12;\n\n" +
+      "module mkMeter(Meter);\n" +
+      "  Reg#(Bit#(8)) spent <- mkReg(0);\n\n" +
+      "  method Action charge(Bit#(8) amount);\n" +
+      "    if (spent < budget) spent <= spent + amount;\n" +
+      "  endmethod",
+  },
   {
     problemId: "modules-and-interfaces/actionvalue-method",
     starterPath: "practice/bsv/modules-and-interfaces/actionvalue-method/starter/Main.bsv",
@@ -153,22 +413,59 @@ const rejectedSolutions = [
       "  method Action start if (!started);\n    leftReg <= rightReg;\n    rightReg <= leftReg;\n    started <= True;\n  endmethod",
   },
   {
+    problemId: "static-and-dynamic-semantics/rule-conflict",
+    starterPath:
+      "practice/bsv/static-and-dynamic-semantics/rule-conflict/starter/Main.bsv",
+    from:
+      "rule applyBoost (pending);\n" +
+      "    resultReg <= amountReg << 1;\n" +
+      "    boostCountReg <= boostCountReg + 1;\n" +
+      "    pending <= False;\n" +
+      "  endrule\n\n" +
+      "  rule applyOffset (pending);",
+    to:
+      "rule applyBoost (pending && !boostReg);\n" +
+      "    resultReg <= amountReg << 1;\n" +
+      "    boostCountReg <= boostCountReg + 1;\n" +
+      "    pending <= False;\n" +
+      "  endrule\n\n" +
+      "  rule applyOffset (pending && boostReg);",
+  },
+  {
     problemId: "scheduling/implicit-condition",
     starterPath: "practice/bsv/scheduling/implicit-condition/starter/Main.bsv",
     from: "method Action bump();\n    count <= count + 1;\n  endmethod",
     to: "method Action bump();\n    if (count < 3) count <= count + 1;\n  endmethod",
   },
   {
+    problemId: "data-types/enum-stage",
+    starterPath: "practice/bsv/data-types/enum-stage/starter/Main.bsv",
+    from: "  Stage advanced = Fetch;\n  return advanced;",
+    to:
+      "  Stage advanced = unpack(pack(current) + 1);\n" +
+      "  return stall ? current : advanced;",
+  },
+  {
+    problemId: "data-types/struct-request",
+    starterPath: "practice/bsv/data-types/struct-request/starter/Main.bsv",
+    from: "  return unpack(pack(req)[7:0]) + zeroExtend(req.length);",
+    to: "  return req.addr;",
+  },
+  {
     problemId: "static-and-dynamic-semantics/ordered-rule-transitions",
     starterPath:
       "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/starter/Main.bsv",
     from:
-      "valueReg <= valueReg + incrementReg;\n    phase <= Idle;\n" +
+      "valueReg <= valueReg + incrementReg;\n" +
+      "    // TODO: continue to the state in which only doubleSecond is enabled.\n" +
+      "    phase <= Idle;\n" +
       "  endrule\n\n" +
       "  // TODO: enable this rule only after addFirst has completed.\n" +
       "  rule doubleSecond (phase == AddReady);",
     to:
-      "valueReg <= (valueReg + incrementReg) << 1;\n    phase <= Idle;\n" +
+      "valueReg <= (valueReg + incrementReg) << 1;\n" +
+      "    // TODO: continue to the state in which only doubleSecond is enabled.\n" +
+      "    phase <= Idle;\n" +
       "  endrule\n\n" +
       "  // TODO: enable this rule only after addFirst has completed.\n" +
       "  rule doubleSecond (phase == DoubleReady);",
@@ -178,6 +475,18 @@ const rejectedSolutions = [
     starterPath: "practice/bsv/typeclasses-and-provisos/priority-instance/starter/Main.bsv",
     from: "return 2'd0;",
     to: "return pack(value);",
+  },
+  {
+    problemId: "typeclasses-and-provisos/custom-bits",
+    starterPath: "practice/bsv/typeclasses-and-provisos/custom-bits/starter/Main.bsv",
+    from:
+      "      Idle:  return 2'b01;\n" +
+      "      Start: return 2'b10;\n" +
+      "      Stop:  return 2'b11;",
+    to:
+      "      Idle:  return 2'b00;\n" +
+      "      Start: return 2'b01;\n" +
+      "      Stop:  return 2'b10;",
   },
   {
     problemId: "variable-declarations-and-statements/overloaded-literals",
@@ -198,10 +507,43 @@ const rejectedSolutions = [
     to: "} Percent deriving (Bits, Eq, Literal);",
   },
   {
+    problemId: "variable-declarations-and-statements/register-selection",
+    starterPath:
+      "practice/bsv/variable-declarations-and-statements/register-selection/starter/Main.bsv",
+    from: "wordReg <= zeroExtend(replacement);",
+    to: "wordReg[15:8] <= replacement;",
+  },
+  {
+    problemId: "variable-declarations-and-statements/control-flow-function",
+    starterPath:
+      "practice/bsv/variable-declarations-and-statements/control-flow-function/starter/Main.bsv",
+    from: "  return count;",
+    to:
+      "  for (Integer i = 0; i < 7; i = i + 1) begin\n" +
+      "    if (value[i] == 1) count = count + 1;\n" +
+      "  end\n" +
+      "  return count;",
+  },
+  {
     problemId: "expressions/parity-frame",
     starterPath: "practice/bsv/expressions/parity-frame/starter/Main.bsv",
     from: "return { body, 1'b0 };",
     to: "return { body, ~^body };",
+  },
+  {
+    problemId: "expressions/action-value",
+    starterPath: "practice/bsv/expressions/action-value/starter/Main.bsv",
+    from: "next <= next + 1;\n    return next + 1;",
+    to: "next <= next;\n    return next;",
+  },
+  {
+    problemId: "expressions/rule-expression",
+    starterPath: "practice/bsv/expressions/rule-expression/starter/Main.bsv",
+    from: "    // TODO: add a guarded rule that increments count up to bound.",
+    to:
+      "    rule increment (count <= bound);\n" +
+      "      count <= count + 1;\n" +
+      "    endrule",
   },
 ];
 
