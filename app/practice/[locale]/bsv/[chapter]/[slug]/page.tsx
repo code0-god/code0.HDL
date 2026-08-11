@@ -132,9 +132,9 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
                 supportsWaveform={problem.metadata.waveform}
                 strings={copy.workspace}
               />
-              <PracticeSequenceNav labels={sequenceLabels} previous={previousSequence} next={nextSequence} />
             </div>
           </div>
+          <PracticeSequenceNav labels={sequenceLabels} previous={previousSequence} next={nextSequence} />
         </div>
       </div>
       <SiteFooter locale={known} />

@@ -46,6 +46,15 @@ test("desktop practice rail scrolls within the viewport", () => {
   assert.doesNotMatch(rail, /scrollIntoView/);
 });
 
+test("practice sequence navigation spans both detail columns", () => {
+  const detail = read("app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx");
+
+  assert.match(
+    detail,
+    /xl:grid-cols-\[minmax\(14rem,20rem\)_minmax\(0,1fr\)\][\s\S]*<\/div>\s*<PracticeSequenceNav labels=\{sequenceLabels\}/,
+  );
+});
+
 test("solved markers reserve space only on the practice index", () => {
   // Given marker and caller source
   const marker = read("components/practice/SolvedMarker.tsx");
