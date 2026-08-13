@@ -1,0 +1,36 @@
+# 중첩 request payload 추출하기
+
+## 1. 문제
+
+`payloadOrZero`는 `Request` struct를 담은 `Data` packet 또는 payload가 없는 `Flush`
+packet을 받는다. Packet을 raw bit로 `unpack`하지 않고 패턴 매칭 `case` 하나로
+request payload를 반환한다.
+
+## 2. 요구 사항
+
+- Tagged union 대안과 중첩된 `Request` struct를 함께 검사한다.
+- 모든 `Data` packet에서 `payload` field를 binding해 반환한다.
+- `Flush`에서는 `8'h00`을 반환한다.
+- 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+첫 arm을 `tagged Data`로 시작하고 뒤에 struct 패턴을 둔다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+Struct 패턴에서 `channel`을 생략할 수 있다. 필요한 field는 `payload: .value`로
+binding한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+패턴은 타입이 있는 데이터와 같은 구조로 중첩할 수 있다. 바깥 패턴은 활성 tag를
+검사하고 안쪽 struct 패턴은 선택한 field만 binding한다.
+</details>

@@ -288,6 +288,32 @@ const graders = [
       "      count <= count + 1;\n" +
       "    endrule",
   },
+  {
+    problemId: "pattern-matching/nested-request",
+    starterPath: "practice/bsv/pattern-matching/nested-request/starter/Main.bsv",
+    from: "  // TODO: match Data and Flush, extracting only the payload field.\n  return 8'h00;",
+    to:
+      "  case (packet) matches\n" +
+      "    tagged Data (Request { payload: .value }): return value;\n" +
+      "    tagged Flush: return 8'h00;\n" +
+      "  endcase",
+  },
+  {
+    problemId: "pattern-matching/opcode-filter",
+    starterPath: "practice/bsv/pattern-matching/opcode-filter/starter/Main.bsv",
+    from: "8'b1010_???? &&& (instruction[3:0] <= 10): return instruction[3:0];",
+    to: "8'b1010_???? &&& (instruction[3:0] < 10): return instruction[3:0];",
+  },
+  {
+    problemId: "pattern-matching/tuple-fields",
+    starterPath: "practice/bsv/pattern-matching/tuple-fields/starter/Main.bsv",
+    from:
+      "  // TODO: bind the tuple fields to upper and lower with match assignment.\n" +
+      "  return 8'h00;",
+    to:
+      "  match {.upper, .lower} = fields;\n" +
+      "  return { upper, lower };",
+  },
 ];
 
 const rejectedSolutions = [

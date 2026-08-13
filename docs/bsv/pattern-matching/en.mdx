@@ -1,0 +1,89 @@
+---
+title: "BSV — Pattern Matching"
+order: 10
+---
+
+# BSV — Pattern Matching
+
+Pattern matching compares typed values with constants and data shapes while
+binding selected components to names. It works with structs, tagged unions,
+tuples, and literals in `case`, conditions, and assignments. This chapter
+follows §11 "Pattern matching" of the *BSV Language Reference Guide*.
+
+## Patterns are typed shapes
+
+A pattern is checked against the known type of its input. Its leaves may be
+constant patterns, pattern variables such as `.value`, or the wildcard `.*`.
+A pattern variable always matches and binds the corresponding component. The
+wildcard matches without creating a binding.
+
+Pattern variables must be unique inside one pattern. Their inferred types come
+from their positions, and their scope is limited to the selected arm or
+successful condition.
+
+## Struct and tagged-union patterns nest
+
+A tagged-union pattern first checks the active tag. A nested pattern then
+checks or binds its payload. A struct pattern names only the fields it needs;
+field order does not matter and omitted fields are ignored.
+
+<Example id="nested-pattern" file="NestedPattern.bsv" />
+
+The first arm matches the `Data` tag and a `Request` payload, then binds only
+the `payload` field. The `channel` field does not need a wildcard because a
+struct pattern may omit it.
+
+## Pattern-matching `case` chooses in order
+
+`case (value) matches` distinguishes pattern arms from ordinary `case` arms.
+Arms are tested from top to bottom. An optional `&&&` filter runs only after its
+pattern succeeds, so it may use names introduced by that pattern.
+
+<Example id="filtered-case" file="FilteredCase.bsv" />
+
+The literal pattern accepts every byte whose upper nibble is `1010`. The
+filter then selects payloads below ten. Values with the same prefix but larger
+payloads continue to the next arm.
+
+## `case` statements and expressions differ by context
+
+A pattern-matching `case` statement executes statements for side effects. A
+pattern-matching `case` expression returns the selected arm's value and may
+appear wherever an expression is required.
+
+A `case` expression without a selected arm is an error. Use a complete set of
+patterns or a `default` arm when the input space is not exhaustively covered.
+
+## Conditions short-circuit from left to right
+
+`if`, conditional expressions, rule guards, and method conditions accept
+pattern predicates separated from additional checks by `&&&`. Each term runs
+only if every earlier term succeeds. A name bound by an earlier match is
+therefore available to later filters and to the successful body, but not to an
+`else` branch.
+
+```bsv
+if (request matches tagged Write .address &&& address < 16)
+  accept(address);
+```
+
+Use `&&&` rather than `&&` when a later expression depends on a pattern
+variable. The sequencing preserves the variable's scope and prevents reading a
+name from a failed match.
+
+## Match assignment destructures known shapes
+
+`match pattern = expression;` introduces pattern variables for subsequent
+statements in the same statement sequence. It is useful when the structure is
+already known and selection is unnecessary.
+
+<Example id="match-assignment" file="MatchAssignment.bsv" />
+
+The assignment binds both tuple members without indexing or temporary accessor
+calls. The two names retain their inferred four-bit types in the following
+statements.
+
+## Reference
+
+*BSV Language Reference Guide* §11 "Pattern matching".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

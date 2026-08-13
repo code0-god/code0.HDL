@@ -1,0 +1,35 @@
+# Extract a nested request payload
+
+## Problem
+
+`payloadOrZero` receives either a `Data` packet containing a `Request` struct or
+a payloadless `Flush` packet. Implement one pattern-matching `case` that returns
+the request payload without unpacking the packet into raw bits.
+
+## Requirements
+
+- Match both the tagged-union alternative and nested `Request` struct.
+- Bind and return the `payload` field for every `Data` packet.
+- Return `8'h00` for `Flush`.
+- Keep the function signature and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Begin the first arm with `tagged Data`, followed by a struct pattern.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+A struct pattern may omit `channel`. Bind the needed field as `payload: .value`.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+Patterns may nest in the same shape as typed data. The outer pattern checks the
+active tag, and the inner struct pattern binds only the selected field.
+</details>

@@ -1,0 +1,35 @@
+# Destructure two tuple fields
+
+## Problem
+
+`joinFields` receives a tuple containing two four-bit values. Use match
+assignment to bind both fields, then concatenate the bound values in tuple
+order.
+
+## Requirements
+
+- Use `match` assignment with a tuple pattern.
+- Bind both tuple fields to pattern variables.
+- Return the first field as the upper nibble and the second as the lower nibble.
+- Keep the function signature and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A two-field tuple pattern has the form `{.first, .second}`.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+After the match assignment, concatenate the names in the same order.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+Match assignment introduces typed variables for following statements without
+selecting an arm. It suits tuples and structs whose shape is already known.
+</details>

@@ -1,0 +1,8 @@
+"The nested struct pattern binds only the field this function needs.": |
+  중첩된 struct 패턴은 함수에 필요한 field만 binding한다.
+"The literal wildcard matches every instruction with a 1010 prefix.": |
+  Literal wildcard는 1010 prefix를 가진 모든 instruction과 일치한다.
+"The filter runs only after the literal pattern succeeds.": |
+  Filter는 literal 패턴이 성공한 뒤에만 평가된다.
+"Match assignment introduces both tuple fields for later statements.": |
+  Match assignment가 뒤의 문장에서 사용할 tuple field 두 개를 도입한다.

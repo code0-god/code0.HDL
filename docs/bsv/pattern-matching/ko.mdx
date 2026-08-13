@@ -1,0 +1,79 @@
+---
+title: "BSV — 패턴 매칭"
+---
+
+# BSV — 패턴 매칭
+
+패턴 매칭은 타입이 정해진 값을 상수 또는 데이터 구조와 비교하고, 선택한 구성 요소를
+변수에 binding한다. Struct, tagged union, tuple, literal 패턴을 `case`, 조건,
+assignment에서 사용할 수 있다. 이 장은 *BSV Language Reference Guide* 제11장
+"Pattern matching"을 다룬다.
+
+## 1. 패턴은 타입이 정해진 구조이다
+
+패턴은 입력 식의 타입을 기준으로 검사한다. 패턴의 끝에는 상수 패턴, `.value` 같은
+패턴 변수, wildcard `.*`를 둘 수 있다. 패턴 변수는 모든 값과 일치하고 해당 구성
+요소를 binding한다. Wildcard도 모든 값과 일치하지만 변수를 만들지 않는다.
+
+패턴 하나에서 같은 패턴 변수를 두 번 사용할 수 없다. 패턴 변수의 타입은 패턴 안의
+위치로 결정된다. 변수의 scope는 선택된 arm 또는 성공한 조건으로 제한된다.
+
+## 2. Struct와 tagged union 패턴은 중첩할 수 있다
+
+Tagged union 패턴은 먼저 활성 tag를 검사한다. 중첩 패턴은 payload를 다시 검사하거나
+변수에 binding한다. Struct 패턴은 필요한 field만 이름으로 지정한다. Field 순서는
+영향을 주지 않으며 생략한 field는 검사하지 않는다.
+
+<Example id="nested-pattern" file="NestedPattern.bsv" />
+
+첫 arm은 `Data` tag와 `Request` payload를 검사하고 `payload` field만 binding한다.
+Struct 패턴은 field를 생략할 수 있으므로 `channel`에 wildcard를 적지 않아도 된다.
+
+## 3. 패턴 매칭 `case`는 위에서부터 선택한다
+
+`case (value) matches`는 일반 `case`와 패턴 매칭 `case`를 구분한다. Arm은 위에서부터
+차례로 검사한다. `&&&` filter는 패턴이 성공한 뒤에만 평가되므로 해당 패턴이 만든
+변수를 사용할 수 있다.
+
+<Example id="filtered-case" file="FilteredCase.bsv" />
+
+Literal 패턴은 상위 nibble이 `1010`인 모든 byte와 일치한다. Filter는 그중 payload가
+10보다 작은 값만 선택한다. Prefix가 같아도 payload가 큰 값은 다음 arm으로 진행한다.
+
+## 4. `case` 문장과 식은 문맥이 다르다
+
+패턴 매칭 `case` 문장은 side effect를 수행하는 문장을 선택한다. 패턴 매칭 `case` 식은
+선택한 arm의 값을 반환하며 식이 필요한 위치에 사용할 수 있다.
+
+`case` 식에서 어떤 arm도 선택되지 않으면 오류가 발생한다. 입력 전체를 처리하는
+패턴 집합을 사용하거나, 입력 범위를 완전히 열거하지 못하면 `default` arm을 둔다.
+
+## 5. 조건은 왼쪽에서 오른쪽으로 평가한다
+
+`if`, 조건 식, rule guard, method condition에서는 패턴 predicate와 추가 검사를
+`&&&`로 연결한다. 앞의 항이 모두 성공해야 다음 항을 평가한다. 앞선 match가 만든
+변수는 뒤의 filter와 성공한 body에서 사용할 수 있지만 `else` branch에서는 사용할
+수 없다.
+
+```bsv
+if (request matches tagged Write .address &&& address < 16)
+  accept(address);
+```
+
+뒤의 식이 패턴 변수를 사용하면 `&&`가 아니라 `&&&`를 사용한다. 순차 평가는 변수의
+scope를 유지하고 실패한 match에서 생성되지 않은 이름을 읽지 않도록 한다.
+
+## 6. Match assignment는 구조가 정해진 값을 분해한다
+
+`match pattern = expression;`은 같은 문장 sequence의 뒤에서 사용할 패턴 변수를
+도입한다. 값의 구조가 이미 정해져 있고 분기할 필요가 없을 때 사용한다.
+
+<Example id="match-assignment" file="MatchAssignment.bsv" />
+
+Assignment 하나가 indexing이나 임시 accessor 호출 없이 tuple 구성 요소 두 개를
+binding한다. 두 변수는 뒤의 문장에서 각각 추론된 4비트 타입을 유지한다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §11 "Pattern matching".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

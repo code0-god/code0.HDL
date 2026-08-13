@@ -1,0 +1,14 @@
+title:
+  en: "Reject the boundary opcode"
+  ko: "경계 opcode 제외하기"
+description:
+  en: "Find an inclusive pattern filter that accepts one payload beyond its range."
+  ko: "범위를 하나 넘은 payload까지 허용하는 inclusive 패턴 filter를 찾아 고친다."
+kind: verification
+order: 34
+relatedDocsPath: "bsv/pattern-matching"
+relatedExampleId: "filtered-case"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

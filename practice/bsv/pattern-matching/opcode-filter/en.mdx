@@ -1,0 +1,37 @@
+# Reject the boundary opcode
+
+## Problem
+
+`decodeSmall` should accept instructions with a `1010` prefix only when their
+four-bit payload is below ten. Its literal pattern is correct, but the filter
+also accepts the boundary value ten.
+
+Find and fix the filter without replacing pattern matching with a bit mask.
+
+## Requirements
+
+- Keep the `8'b1010_????` literal pattern.
+- Return payloads zero through nine for matching instructions.
+- Return zero for payloads ten through fifteen and for every other prefix.
+- Keep the function signature and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The filter appears after `&&&` and runs only after the literal pattern matches.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The valid range ends at nine, so compare the payload strictly with ten.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A filtered case arm has two sequential tests. The pattern selects the data
+shape or constant family first, then the filter refines that successful match.
+</details>

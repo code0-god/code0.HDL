@@ -41,6 +41,9 @@ const expectedIds = [
   "expressions/parity-frame",
   "expressions/action-value",
   "expressions/rule-expression",
+  "pattern-matching/nested-request",
+  "pattern-matching/opcode-filter",
+  "pattern-matching/tuple-fields",
 ];
 
 const expectedTopics = [
@@ -54,6 +57,7 @@ const expectedTopics = [
   "typeclasses-and-provisos",
   "variable-declarations-and-statements",
   "expressions",
+  "pattern-matching",
 ];
 
 const expectedMetadataKeys = [
@@ -100,6 +104,9 @@ const expectedRelatedExampleIds = {
   "expressions/parity-frame": "bit-composition",
   "expressions/action-value": "action-value",
   "expressions/rule-expression": "rule-expression",
+  "pattern-matching/nested-request": "nested-pattern",
+  "pattern-matching/opcode-filter": "filtered-case",
+  "pattern-matching/tuple-fields": "match-assignment",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -152,7 +159,11 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "expressions",
-        ids: expectedIds.slice(29),
+        ids: expectedIds.slice(29, 32),
+      },
+      {
+        topic: "pattern-matching",
+        ids: expectedIds.slice(32),
       },
     ]
   );
@@ -162,7 +173,7 @@ test("every BSV chapter has three or four problems of both kinds", () => {
   const problems = listPracticeProblems("en");
   const groups = groupPracticeProblems("en");
 
-  assert.equal(problems.length, 32);
+  assert.equal(problems.length, 35);
   assert.deepEqual(
     groups.map((group) => group.topic),
     expectedTopics
