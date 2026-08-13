@@ -1,0 +1,38 @@
+# Finish only after readiness
+
+## Problem
+
+`waitForReady` should wait for an external condition, write `8'h2a`, then set
+its completion flag. The current statement sets `done` before `await`, so
+clients observe completion while the result is still zero.
+
+Reorder the existing statements so completion describes the entire process.
+
+## Requirements
+
+- Keep the existing `await`, result write, and completion write.
+- Do not write the result before `ready` is true.
+- Set `done` only after the result has been written.
+- Keep the function signature and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Statements in `seq` execute in source order.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The completion flag belongs after both the wait and the useful action.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`await` holds an FSM at one control point. A visible completion flag must be
+the final step when callers use it as evidence that every earlier action has
+committed.
+</details>

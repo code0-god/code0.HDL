@@ -1,0 +1,36 @@
+# FSM action 네 번 반복하기
+
+## 1. 문제
+
+`repeatIncrement`는 register를 정확히 네 번 증가시키는 process를 반환해야 한다. Body와
+register 갱신은 올바르지만 완료된 FSM은 3을 남긴다.
+
+Assignment를 추가하지 말고 반복 제어를 찾아 고친다.
+
+## 2. 요구 사항
+
+- `repeat` 구조와 중첩된 `seq`를 유지한다.
+- 증가 action을 정확히 네 번 실행한다.
+- 각 iteration에서 `count`를 1씩 증가시킨다.
+- 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+`repeat` 뒤의 정수가 body 실행 횟수이다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+Register assignment는 이미 iteration마다 한 번 증가시킨다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+`repeat`는 구조화된 body 하나를 고정된 횟수의 FSM iteration으로 만든다. Repeat 횟수를
+바꾸면 action을 복제하지 않고 제어 흐름을 바꿀 수 있다.
+</details>

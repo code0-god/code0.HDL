@@ -1,0 +1,37 @@
+# Repeat an FSM action four times
+
+## Problem
+
+`repeatIncrement` should return a process that increments its register exactly
+four times. The body and register update are correct, but the completed FSM
+leaves three.
+
+Find and fix the repetition control without adding another assignment.
+
+## Requirements
+
+- Keep the `repeat` structure and nested `seq`.
+- Execute the increment action exactly four times.
+- Increase `count` by one in each iteration.
+- Keep the function signature and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The integer after `repeat` is the number of body executions.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The register assignment already performs one increment per iteration.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`repeat` expands one structured body into a fixed number of FSM iterations.
+Changing the repeat count changes control flow without duplicating the action.
+</details>

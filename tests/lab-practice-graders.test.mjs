@@ -314,6 +314,38 @@ const graders = [
       "  match {.upper, .lower} = fields;\n" +
       "  return { upper, lower };",
   },
+  {
+    problemId: "finite-state-machines/ordered-steps",
+    starterPath: "practice/bsv/finite-state-machines/ordered-steps/starter/Main.bsv",
+    from:
+      "  // TODO: return a seq statement that writes 3, then adds 4.\n" +
+      "  return seq\n" +
+      "    noAction;\n" +
+      "  endseq;",
+    to:
+      "  return seq\n" +
+      "    value <= 3;\n" +
+      "    value <= value + 4;\n" +
+      "  endseq;",
+  },
+  {
+    problemId: "finite-state-machines/repeat-action",
+    starterPath: "practice/bsv/finite-state-machines/repeat-action/starter/Main.bsv",
+    from: "    repeat (3) seq",
+    to: "    repeat (4) seq",
+  },
+  {
+    problemId: "finite-state-machines/finish-after-await",
+    starterPath: "practice/bsv/finite-state-machines/finish-after-await/starter/Main.bsv",
+    from:
+      "    done <= True;\n" +
+      "    await (ready);\n" +
+      "    result <= 8'h2a;",
+    to:
+      "    await (ready);\n" +
+      "    result <= 8'h2a;\n" +
+      "    done <= True;",
+  },
 ];
 
 const rejectedSolutions = [

@@ -1,0 +1,85 @@
+---
+title: "BSV — 유한 상태 기계"
+---
+
+# BSV — 유한 상태 기계
+
+`StmtFSM` library는 순차 실행, 병렬 실행, 조건, loop로 여러 clock cycle에 걸친
+process를 표현한다. 컴파일러는 `Stmt` 구조를 일반 rule로 변환한다. 따라서 FSM의
+action에도 BSV scheduling과 atomicity가 적용된다. 이 장은 *BSV Language Reference
+Guide* 제12장 "Finite state machines"를 다룬다.
+
+## 1. `Stmt`는 process를 기술한다
+
+`Stmt`는 여러 cycle에 걸친 제어 흐름을 기술하는 값이다. `Stmt`를 구성해도 실행되지는
+않는다. `mkFSM`은 `Stmt`를 한 번 실행할 수 있는 `FSM` interface로 바꾼다. `start`,
+`done`, `abort` method로 실행을 제어한다.
+
+```bsv
+Stmt process = seq
+  firstAction;
+  secondAction;
+endseq;
+
+FSM controller <- mkFSM(process);
+```
+
+FSM이 idle 상태일 때 `controller.start`를 호출한다. 마지막 문장이 끝나면
+`controller.done`이 true가 된다. 완료된 controller는 다시 시작할 수 있다.
+
+## 2. `seq`는 action의 순서를 고정한다
+
+`seq ... endseq` 안의 문장은 소스 순서대로 실행된다. Action 문장을 따로 쓰면 각각
+별도의 FSM step이 된다. 같은 register를 갱신하는 두 action도 하나의 rule처럼 동시에
+실행되지 않는다.
+
+<Example id="sequential-actions" file="SequentialActions.bsv" />
+
+둘째 action은 첫 action이 commit한 값을 읽는다. 따라서 최종값은 4가 아니라 7이다.
+한 atomic rule에 write 두 개를 두면 두 식 모두 rule 진입 상태를 읽으므로 동작이
+달라진다.
+
+## 3. 반복은 제어 구조에 포함된다
+
+`repeat`, `while`, `for`는 반복되는 FSM 문장을 만든다. Body에는 중첩된 `seq`, `par`,
+일반 action을 둘 수 있다.
+
+<Example id="repeat-loop" file="RepeatLoop.bsv" />
+
+반복 body는 iteration마다 register를 한 번 증가시킨다. `repeat` 횟수는 runtime rule
+guard가 아니라 생성되는 제어 구조에 포함된다.
+
+## 4. `await`는 조건이 성립할 때까지 멈춘다
+
+`await (condition)`은 Boolean 조건이 true가 될 때까지 FSM을 현재 control point에
+유지한다. 기다리는 동안 action을 실행하지 않는다. 뒤의 문장은 조건이 성공하기 전에
+실행될 수 없다.
+
+<Example id="await-completion" file="AwaitCompletion.bsv" />
+
+외부 환경은 여러 cycle 뒤에 `ready`를 true로 만든다. FSM은 그 뒤에만 결과를 쓰고
+완료된다. 종료 rule은 외부 조건이 아니라 `controller.done`을 검사하므로 process
+전체의 완료를 확인한다.
+
+## 5. `par`는 branch를 동시에 진행한다
+
+`par ... endpar` 안의 문장은 동시에 진행된다. 모든 branch가 끝나야 바깥 문장이
+완료된다. 생성된 rule에는 일반 scheduling이 적용된다. 같은 상태를 갱신하는 branch는
+직렬화되거나 충돌할 수 있다.
+
+독립적인 동작에만 `par`를 사용한다. `par`는 method readiness, atomic action,
+scheduler를 무시하지 않는다.
+
+## 6. FSM은 제어 구조를 분명하게 만들지만 cycle이 늘 수 있다
+
+`StmtFSM`은 testbench, initialization sequence, 구조가 있는 제어를 간결하게 표현한다.
+명시적인 rule은 bookkeeping과 실제 동작을 한 cycle에 결합하거나 설계자가 알고 있는
+scheduling 관계를 이용할 수 있다.
+
+Process 구조가 cycle 단위 최적화보다 중요하면 `StmtFSM`을 사용한다. Throughput,
+충돌, 정확한 scheduling을 직접 제어해야 하면 명시적인 rule을 사용한다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §12 "Finite state machines".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

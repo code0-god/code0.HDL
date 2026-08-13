@@ -1,0 +1,14 @@
+title:
+  en: "Sequence two FSM steps"
+  ko: "FSM step 두 개 순서대로 실행하기"
+description:
+  en: "Build a sequential statement whose second action reads the first action's result."
+  ko: "둘째 action이 첫 action의 결과를 읽는 순차 statement를 만든다."
+kind: implementation
+order: 36
+relatedDocsPath: "bsv/finite-state-machines"
+relatedExampleId: "sequential-actions"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkPracticeDut"
+graderAdapter: "PracticeDut.bsv"

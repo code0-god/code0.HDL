@@ -1,0 +1,91 @@
+---
+title: "BSV — Finite State Machines"
+order: 11
+---
+
+# BSV — Finite State Machines
+
+The `StmtFSM` library expresses clocked processes with structured sequencing,
+parallelism, conditions, and loops. The compiler translates each `Stmt`
+structure into ordinary rules, so its actions retain BSV scheduling and
+atomicity. This chapter follows §12 "Finite state machines" of the *BSV
+Language Reference Guide*.
+
+## A `Stmt` describes a process
+
+`Stmt` is a value that describes control flow across clock cycles. Constructing
+one does not run it. `mkFSM` turns a `Stmt` into an `FSM` interface whose
+`start`, `done`, and `abort` methods control one execution.
+
+```bsv
+Stmt process = seq
+  firstAction;
+  secondAction;
+endseq;
+
+FSM controller <- mkFSM(process);
+```
+
+Call `controller.start` when the machine is idle. `controller.done` becomes
+true after its final statement completes. The same controller may start again
+after completion.
+
+## `seq` gives actions an explicit order
+
+Statements inside `seq ... endseq` execute in source order. Separate action
+statements occupy separate FSM steps, even when their register writes could
+have appeared together in one rule.
+
+<Example id="sequential-actions" file="SequentialActions.bsv" />
+
+The second action reads the value committed by the first action. The final
+result is therefore seven rather than four. This differs from two writes in
+one atomic rule, where both reads observe rule-entry state.
+
+## Repetition is part of the control structure
+
+`repeat`, `while`, and `for` create repeated FSM statements. Their bodies may
+contain nested `seq` or `par` structures and ordinary actions.
+
+<Example id="repeat-loop" file="RepeatLoop.bsv" />
+
+The repeated body increments the register once per iteration. The `repeat`
+count is part of the generated control structure rather than a runtime rule
+guard.
+
+## `await` pauses until a condition holds
+
+`await (condition)` keeps the FSM at one control point until the Boolean
+condition is true. It performs no action while waiting. A later statement
+cannot run before the condition succeeds.
+
+<Example id="await-completion" file="AwaitCompletion.bsv" />
+
+The environment raises `ready` after several cycles. Only then does the FSM
+write the result and complete. The finishing rule watches `controller.done`,
+not the external condition, so it observes completion of the entire process.
+
+## `par` permits concurrent branches
+
+Statements inside `par ... endpar` progress concurrently. The enclosing
+statement completes only when every branch completes. Generated rules still
+obey normal scheduling: branches that contend for the same state may serialize
+or conflict.
+
+Use `par` for independent activity. It does not override method readiness,
+atomic actions, or the scheduler.
+
+## FSMs trade control clarity for possible extra cycles
+
+`StmtFSM` is concise for testbenches, initialization sequences, and structured
+control. Explicit rules can sometimes combine bookkeeping with useful work or
+exploit scheduling knowledge that generic FSM compilation cannot infer.
+
+Choose `StmtFSM` when process structure matters more than cycle-level
+optimization. Choose explicit rules when throughput, conflicts, or exact
+scheduling must be controlled directly.
+
+## Reference
+
+*BSV Language Reference Guide* §12 "Finite state machines".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

@@ -1,0 +1,38 @@
+# Sequence two FSM steps
+
+## Problem
+
+`orderedSteps` should return a `Stmt` that first writes three to a register,
+then adds four in a later FSM step. The empty sequence currently leaves the
+register at zero.
+
+Implement the two actions in order.
+
+## Requirements
+
+- Return a `seq ... endseq` statement.
+- Write three to `value` in the first step.
+- Set `value` to its current value plus four in the second step.
+- Keep the function signature and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Each action statement inside `seq` becomes a separate FSM step.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Use two register assignments rather than combining the arithmetic into one
+assignment.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+Sequential FSM actions commit between steps. The second assignment reads the
+three written by the first assignment, so the completed process leaves seven.
+</details>

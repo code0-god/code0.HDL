@@ -1,0 +1,36 @@
+# FSM step 두 개 순서대로 실행하기
+
+## 1. 문제
+
+`orderedSteps`는 먼저 register에 3을 쓰고, 다음 FSM step에서 4를 더하는 `Stmt`를
+반환해야 한다. 현재 빈 sequence는 register를 0으로 유지한다.
+
+두 action을 순서대로 구현한다.
+
+## 2. 요구 사항
+
+- `seq ... endseq` statement를 반환한다.
+- 첫 step에서 `value`에 3을 쓴다.
+- 둘째 step에서 `value`를 현재 값보다 4 큰 값으로 갱신한다.
+- 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+`seq` 안의 각 action statement는 별도의 FSM step이 된다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+계산을 assignment 하나로 합치지 말고 register assignment 두 개를 사용한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+순차 FSM action은 step 사이에서 commit된다. 둘째 assignment는 첫 assignment가 쓴 3을
+읽으므로 완료된 process는 7을 남긴다.
+</details>

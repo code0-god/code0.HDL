@@ -1,0 +1,10 @@
+"Each action becomes a separate sequential FSM step.": |
+  각 action은 별도의 순차 FSM step이 된다.
+"The second step reads the value committed by the first step.": |
+  둘째 step은 첫 step이 commit한 값을 읽는다.
+"The repeat count determines how many times the body executes.": |
+  Repeat 횟수가 body 실행 횟수를 정한다.
+"The FSM remains at await until ready is true.": |
+  FSM은 ready가 true가 될 때까지 await에서 멈춘다.
+"done becomes true only after the final action completes.": |
+  done은 마지막 action이 완료된 뒤에만 true가 된다.

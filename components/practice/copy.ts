@@ -85,6 +85,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
       expressions: "Compose values, execute ActionValue work, and install rule expressions.",
       "pattern-matching":
         "Bind nested data, refine matches with filters, and destructure tuples.",
+      "finite-state-machines":
+        "Sequence actions, control repetition, and observe FSM completion.",
     },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
@@ -163,6 +165,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
       expressions: "값을 조합하고 ActionValue를 실행하며 rule 식을 설치합니다.",
       "pattern-matching":
         "중첩 데이터를 binding하고 filter로 match를 제한하며 tuple을 분해합니다.",
+      "finite-state-machines":
+        "Action의 순서를 정하고 반복을 제어하며 FSM 완료 상태를 확인합니다.",
     },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",

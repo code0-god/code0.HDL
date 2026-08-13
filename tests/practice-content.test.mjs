@@ -44,6 +44,9 @@ const expectedIds = [
   "pattern-matching/nested-request",
   "pattern-matching/opcode-filter",
   "pattern-matching/tuple-fields",
+  "finite-state-machines/ordered-steps",
+  "finite-state-machines/repeat-action",
+  "finite-state-machines/finish-after-await",
 ];
 
 const expectedTopics = [
@@ -58,6 +61,7 @@ const expectedTopics = [
   "variable-declarations-and-statements",
   "expressions",
   "pattern-matching",
+  "finite-state-machines",
 ];
 
 const expectedMetadataKeys = [
@@ -107,6 +111,9 @@ const expectedRelatedExampleIds = {
   "pattern-matching/nested-request": "nested-pattern",
   "pattern-matching/opcode-filter": "filtered-case",
   "pattern-matching/tuple-fields": "match-assignment",
+  "finite-state-machines/ordered-steps": "sequential-actions",
+  "finite-state-machines/repeat-action": "repeat-loop",
+  "finite-state-machines/finish-after-await": "await-completion",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -163,7 +170,11 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "pattern-matching",
-        ids: expectedIds.slice(32),
+        ids: expectedIds.slice(32, 35),
+      },
+      {
+        topic: "finite-state-machines",
+        ids: expectedIds.slice(35),
       },
     ]
   );
@@ -173,7 +184,7 @@ test("every BSV chapter has three or four problems of both kinds", () => {
   const problems = listPracticeProblems("en");
   const groups = groupPracticeProblems("en");
 
-  assert.equal(problems.length, 35);
+  assert.equal(problems.length, 38);
   assert.deepEqual(
     groups.map((group) => group.topic),
     expectedTopics
