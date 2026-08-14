@@ -10,6 +10,7 @@ import {
 } from "@/lib/lab/server";
 import { LIMITS, utf8ByteLength, validateFiles } from "@/lib/lab/runtimes";
 import { listPracticeProblems, loadPracticeGrader } from "@/lib/practice";
+import { sanitizePracticeSource } from "@/lib/practice-source";
 
 const GradeRequestSchema = z.strictObject({
     problemId: z.string().min(1),
@@ -32,7 +33,6 @@ const PistonGradeResultSchema = z.looseObject({
       .optional(),
   });
 
-const TOP_SUFFIX_MARKER = "(* synthesize *)\nmodule mkTop";
 const MAX_DUT_VERILOG_BYTES = 32 * 1024;
 const MAX_DUT_VERILOG_BASE64_BYTES = Math.ceil(MAX_DUT_VERILOG_BYTES / 3) * 4;
 const BSC_DIRECTIVES = new Set([
@@ -48,31 +48,6 @@ const BSC_DIRECTIVES = new Set([
   "`endif",
 ]);
 
-type PracticeSource = Readonly<{ readonly source: string }>;
-
-function splitTopSuffix(source: string): Readonly<{ readonly prefix: string; readonly suffix: string }> | null {
-  const markerIndex = source.indexOf(TOP_SUFFIX_MARKER);
-  if (markerIndex < 0 || source.indexOf(TOP_SUFFIX_MARKER, markerIndex + TOP_SUFFIX_MARKER.length) >= 0) return null;
-  if ((source.match(/\(\*\s*synthesize\s*\*\)\s*module\s+mkTop\b/g) ?? []).length !== 1) return null;
-  return { prefix: source.slice(0, markerIndex), suffix: source.slice(markerIndex) };
-}
-
-function sanitizePracticeSource(submitted: string, starter: string): PracticeSource | null {
-  const starterParts = splitTopSuffix(starter);
-  const submittedParts = splitTopSuffix(submitted);
-  if (!starterParts || !submittedParts || submittedParts.suffix !== starterParts.suffix) return null;
-
-  const prefix = submittedParts.prefix;
-  if (!prefix.startsWith("package Main;")) return null;
-  const editable = prefix.slice("package Main;".length);
-  if (/[$`"]/.test(editable)) return null;
-  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(editable)) return null;
-  if (/\b(?:package|endpackage|import|export)\b/.test(editable)) return null;
-  if (/\b(?:BVI|BDPI|foreign|mkTop)\b/i.test(editable)) return null;
-
-  return { source: `${prefix}${starterParts.suffix}` };
-}
-
 function compileDutCommand(top: string, adapter: boolean): string {
   const compile = "bsc -remove-dollar -no-show-timestamps -no-show-version -verilog -u";
   const commands = ["set -eu", "rm -f -- *.v"];
@@ -80,6 +55,8 @@ function compileDutCommand(top: string, adapter: boolean): string {
   commands.push(`if ! ${compile} -g ${top} ${adapter ? "PracticeDut.bsv" : "Main.bsv"} >>compile.stdout 2>&1; then cat compile.stdout >&2; exit 1; fi`);
   commands.push(
     "rm -f compile.stdout",
+    `awk 'BEGIN { drop=0 } /\\/\\/ synopsys translate_off/ { drop=1; next } /\\/\\/ synopsys translate_on/ { drop=0; next } !drop { print }' '${top}.v' > '${top}.safe.v'`,
+    `mv -- '${top}.safe.v' '${top}.v'`,
     `test "$(find . -maxdepth 1 -type f -name '${top}.v' -print | wc -l | tr -d ' ')" = 1`,
     `bytes="$(wc -c < '${top}.v' | tr -d ' ')"`,
     `test "$bytes" -gt 0 && test "$bytes" -le ${MAX_DUT_VERILOG_BYTES}`,

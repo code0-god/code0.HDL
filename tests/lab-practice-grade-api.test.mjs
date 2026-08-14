@@ -347,6 +347,7 @@ test("grade isolates learner Verilog from trusted grading files and strips an ex
   );
   assert.equal(compilePayload.files[1].content, STARTER);
   assert.match(compilePayload.files[0].content, /-remove-dollar.*-g mkPracticeDut PracticeDut\.bsv/);
+  assert.match(compilePayload.files[0].content, /synopsys translate_off.*synopsys translate_on/);
   assert.doesNotMatch(compilePayload.files[0].content, /mkTestbench|Testbench\.bsv/);
   assert.equal(compilePayload.files.some((file) => /Testbench/.test(file.content)), false);
   assert.deepEqual(publicPayloads, [compilePayload]);

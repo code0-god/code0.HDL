@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { sanitizePracticeSource } from "../lib/practice-source.ts";
+
+const FSM_STARTER_PATH =
+  "practice/bsv/finite-state-machines/ordered-steps/starter/Main.bsv";
+const FSM_STARTER = readFileSync(FSM_STARTER_PATH, "utf8");
+
+test("starter-owned imports remain valid in submitted Practice source", () => {
+  assert.deepEqual(sanitizePracticeSource(FSM_STARTER, FSM_STARTER), {
+    source: FSM_STARTER,
+  });
+});
+
+test("submitted Practice source cannot add or change imports", () => {
+  const addedImport = FSM_STARTER.replace(
+    "import StmtFSM::*;",
+    "import StmtFSM::*;\nimport Vector::*;"
+  );
+  const changedImport = FSM_STARTER.replace("import StmtFSM::*;", "import Vector::*;");
+
+  assert.equal(sanitizePracticeSource(addedImport, FSM_STARTER), null);
+  assert.equal(sanitizePracticeSource(changedImport, FSM_STARTER), null);
+});
