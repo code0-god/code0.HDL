@@ -47,6 +47,9 @@ const expectedIds = [
   "finite-state-machines/ordered-steps",
   "finite-state-machines/repeat-action",
   "finite-state-machines/finish-after-await",
+  "important-primitives/split-fields",
+  "important-primitives/fifo-order",
+  "important-primitives/fifof-backpressure",
 ];
 
 const expectedTopics = [
@@ -62,6 +65,7 @@ const expectedTopics = [
   "expressions",
   "pattern-matching",
   "finite-state-machines",
+  "important-primitives",
 ];
 
 const expectedMetadataKeys = [
@@ -114,6 +118,9 @@ const expectedRelatedExampleIds = {
   "finite-state-machines/ordered-steps": "sequential-actions",
   "finite-state-machines/repeat-action": "repeat-loop",
   "finite-state-machines/finish-after-await": "await-completion",
+  "important-primitives/split-fields": "split-vector",
+  "important-primitives/fifo-order": "fifo-order",
+  "important-primitives/fifof-backpressure": "fifof-status",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -174,7 +181,11 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "finite-state-machines",
-        ids: expectedIds.slice(35),
+        ids: expectedIds.slice(35, 38),
+      },
+      {
+        topic: "important-primitives",
+        ids: expectedIds.slice(38),
       },
     ]
   );
@@ -184,7 +195,7 @@ test("every BSV chapter has three or four problems of both kinds", () => {
   const problems = listPracticeProblems("en");
   const groups = groupPracticeProblems("en");
 
-  assert.equal(problems.length, 38);
+  assert.equal(problems.length, 41);
   assert.deepEqual(
     groups.map((group) => group.topic),
     expectedTopics

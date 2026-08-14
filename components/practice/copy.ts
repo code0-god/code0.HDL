@@ -87,6 +87,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "Bind nested data, refine matches with filters, and destructure tuples.",
       "finite-state-machines":
         "Sequence actions, control repetition, and observe FSM completion.",
+      "important-primitives":
+        "Split typed vectors, preserve FIFO order, and expose queue capacity.",
     },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
@@ -167,6 +169,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "중첩 데이터를 binding하고 filter로 match를 제한하며 tuple을 분해합니다.",
       "finite-state-machines":
         "Action의 순서를 정하고 반복을 제어하며 FSM 완료 상태를 확인합니다.",
+      "important-primitives":
+        "타입으로 vector를 나누고 FIFO 순서와 queue capacity를 다룹니다.",
     },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",

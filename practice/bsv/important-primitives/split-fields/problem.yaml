@@ -1,0 +1,13 @@
+title:
+  en: "Split a frame by result width"
+  ko: "결과 비트 폭으로 frame 분할하기"
+description:
+  en: "Implement a method that divides a 12-bit frame into its 4-bit kind and 8-bit payload."
+  ko: "12비트 frame을 4비트 kind와 8비트 payload로 나누는 method를 구현한다."
+kind: implementation
+order: 39
+relatedDocsPath: "bsv/important-primitives"
+relatedExampleId: "split-vector"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkFrameSplitter"

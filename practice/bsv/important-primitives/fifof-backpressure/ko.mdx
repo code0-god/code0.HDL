@@ -1,0 +1,37 @@
+# FIFOF가 data를 받을 수 있는 상태 보고하기
+
+## 1. 문제
+
+`ElasticQueue.canEnq`는 queue가 entry를 하나 더 받을 수 있는지 보고해야 한다. 현재
+queue는 비어 있을 때 false를 반환하고 full일 때 true를 반환한다.
+
+잘못된 조건에 연결된 상태 method를 찾는다.
+
+## 2. 요구 사항
+
+- `FIFOF`에 빈 capacity가 있으면 `canEnq`가 true가 되게 한다.
+- 두 entry가 모두 사용 중이면 `canEnq`가 false가 되게 한다.
+- `canDeq`는 entry 존재 여부와 연결된 상태를 유지한다.
+- Interface, queue 깊이, data method를 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Data 수용 가능 여부는 저장된 data의 존재가 아니라 빈 capacity로 결정된다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`FIFOF`는 빈 capacity를 `notFull`로 제공한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+`notFull`은 producer가 사용하는 readiness이고 `notEmpty`는 consumer가 사용하는
+readiness이다. 두 상태 method로 실행할 수 없는 동작을 시도하지 않고 backpressure를
+표현한다.
+</details>

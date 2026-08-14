@@ -1,0 +1,109 @@
+---
+title: "BSV — 주요 primitive"
+---
+
+# BSV — 주요 primitive
+
+BSV 표준 prelude와 library는 비트 벡터, register, queue, simulation 기능을
+primitive로 제공한다. 이 장은 *BSV Language Reference Guide* 제13장 "Important
+primitives" 가운데 `split`, `FIFO`, `FIFOF`, 시스템 태스크를 중심으로 다룬다.
+
+## 1. 비트 벡터의 폭은 타입에 포함된다
+
+`Bit#(n)`은 정확히 `n`비트를 저장한다. 폭이 다른 두 `Bit` 타입 사이에는 자동 확장이나
+자동 절단이 적용되지 않는다. 폭을 바꾸려면 `extend`, `zeroExtend`, `signExtend`,
+`truncate` 가운데 목적에 맞는 함수를 명시한다.
+
+`UInt#(n)`은 `n`비트 부호 없는 정수이고 `Int#(n)`은 `n`비트 부호 있는 정수이다.
+`int`는 `Int#(32)`의 타입 동의어이다. 폭이 제한되지 않는 `Integer`는 정적
+`elaboration`에 사용하며 hardware state를 저장하는 타입으로 사용하지 않는다.
+
+비트 배치가 중요하면 `Bit#(n)`을 사용한다. 산술 연산의 부호 해석이 중요하면
+`UInt#(n)` 또는 `Int#(n)`을 사용한다.
+
+## 2. `split`의 분할 위치는 결과 타입이 결정한다
+
+`split`은 비트 벡터를 상위 부분과 하위 부분으로 나눈다. 입력 폭은 두 결과 폭의 합과
+같아야 한다.
+
+```bsv
+function Tuple2#(Bit#(m), Bit#(n)) split(Bit#(mn) value)
+  provisos (Add#(m, n, mn));
+```
+
+결과 타입이 `Tuple2#(Bit#(4), Bit#(8))`이면 12비트 입력의 상위 4비트와 하위
+8비트가 반환된다.
+
+<Example id="split-vector" file="SplitVector.bsv" />
+
+12비트 frame은 4비트 kind와 8비트 payload로 분리된다. 결과 폭을 바꾸면 `Add`
+proviso도 만족해야 한다. 두 결과 폭의 합이 입력 폭과 다르면 타입 검사 단계에서
+오류가 발생한다.
+
+## 3. Tuple은 소수의 값을 고정된 순서로 묶는다
+
+`Tuple2`부터 `Tuple8`까지는 별도의 구조체를 선언하지 않고 여러 값을 묶는 타입이다.
+`tuple2` 같은 constructor가 tuple을 만들고 `tpl_1`, `tpl_2` 같은 selector가 field를
+읽는다. Pattern matching으로 각 field를 binding할 수도 있다.
+
+함수 내부의 임시 결과처럼 각 위치의 의미가 분명하면 tuple을 사용한다. 여러 위치에서
+재사용하고 field 이름이 의미를 전달해야 하면 이름이 있는 구조체를 사용한다.
+
+## 4. Register는 하나의 hardware 값을 저장한다
+
+`mkReg(initialValue)`은 초기값이 정의된 `Reg#(a)`를 생성한다. `mkRegU`는 초기값이
+지정되지 않은 register를 생성한다. Register가 저장하는 타입에는 `Bits` instance가
+필요하다.
+
+식에서 register를 사용하면 `_read` method가 호출된다. `register <= value`는
+`_write` method를 호출하는 표기이다. Read와 write에는 다른 interface method와 같은
+readiness와 atomic rule semantics가 적용된다.
+
+Reset 직후의 값이 설계 계약에 포함되면 `mkReg`를 사용한다. 값을 읽기 전에 다른
+logic이 반드시 값을 설정하는 경우에만 `mkRegU`를 사용한다.
+
+## 5. `FIFO`는 implicit condition으로 순서를 보존한다
+
+`FIFO#(a)`는 `enq`, `first`, `deq`, `clear` method를 제공한다. `enq`는 값을 queue
+끝에 추가한다. `first`는 가장 오래된 값을 읽고 `deq`는 그 값을 제거한다. 하나의
+atomic action에서 `first`와 `deq`를 함께 호출하면 같은 entry를 읽고 제거한다.
+
+<Example id="fifo-order" file="FIFOOrder.bsv" />
+
+두 값은 입력된 순서대로 제거된다. Rule에는 empty와 full 검사가 없다. `enq`는 entry를
+받을 수 있을 때만 ready이고 `first`와 `deq`는 entry가 있을 때만 ready이다. Method의
+implicit condition은 호출하는 rule의 guard에 결합된다.
+
+`mkFIFO`의 capacity는 소스에서 지정하지 않는다. `mkSizedFIFO(depth)`는 capacity를
+명시한다. 기능의 정확성이 queue 깊이에 의존하지 않아야 하면 `mkFIFO`를 사용한다.
+저장 공간과 buffering 동작을 정해야 하면 `mkSizedFIFO`를 사용한다.
+
+## 6. `FIFOF`는 queue 상태를 값으로 제공한다
+
+`FIFOF#(a)`는 `FIFO`의 동작에 `notFull`과 `notEmpty` value method를 추가한다.
+Control logic은 두 method로 enqueue와 dequeue의 실행 가능 상태를 검사할 수 있다.
+
+<Example id="fifof-status" file="FIFOFStatus.bsv" />
+
+Entry가 두 개인 queue는 empty, full, entry 하나, 다시 empty인 상태를 차례로
+거친다. `notFull`과 `notEmpty`는 다른 value method와 마찬가지로 현재 atomic action이
+시작할 때의 상태를 반환한다.
+
+호출하는 rule이 ready가 될 때까지 기다리면 되는 경우에는 implicit condition을
+사용한다. 다른 동작을 선택하거나 backpressure를 보고해야 하면 `FIFOF`의 상태
+method를 사용한다.
+
+## 7. 시스템 태스크는 simulation 동작을 표현한다
+
+`$display`, `$write`, `$finish`, VCD dump 계열은 testbench와 진단에 사용하는
+`Action`이다. `$time` 계열은 simulation 시간을 반환한다. File 관련 시스템 태스크는
+외부 test data를 읽거나 기록한다.
+
+시스템 태스크는 일반적인 synthesizable datapath 동작을 표현하지 않는다. Testbench
+또는 simulation 전용 구간에 둔다. Synthesizable module의 기능은 출력 문자열이
+아니라 interface와 hardware state로 제공한다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §13 "Important primitives".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

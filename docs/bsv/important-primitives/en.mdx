@@ -1,0 +1,115 @@
+---
+title: "BSV — Important Primitives"
+order: 12
+---
+
+# BSV — Important Primitives
+
+BSV's standard prelude and libraries provide reusable types and storage
+interfaces for common hardware structures. This chapter concentrates on
+bit-vector splitting, registers, `FIFO`, `FIFOF`, and simulation tasks from
+§13 "Important primitives" of the *BSV Language Reference Guide*.
+
+## Bit vectors carry an exact width
+
+`Bit#(n)` stores exactly `n` bits. Assignments between different widths require
+an explicit operation such as `extend`, `zeroExtend`, `signExtend`, or
+`truncate`. BSV does not silently pad or discard bits.
+
+`UInt#(n)` and `Int#(n)` give an `n`-bit vector unsigned or signed arithmetic
+semantics. `int` is an alias for `Int#(32)`. `Integer` is unbounded and belongs
+to static elaboration rather than generated hardware state.
+
+Use `Bit#(n)` when the representation itself matters. Use `UInt#(n)` or
+`Int#(n)` when arithmetic interpretation matters.
+
+## `split` derives its boundary from result types
+
+`split` divides one vector into a high part and a low part. Its type connects
+the source width to both result widths:
+
+```bsv
+function Tuple2#(Bit#(m), Bit#(n)) split(Bit#(mn) value)
+  provisos (Add#(m, n, mn));
+```
+
+The caller supplies the boundary through context. A result type of
+`Tuple2#(Bit#(4), Bit#(8))` splits a 12-bit input after its high four bits.
+
+<Example id="split-vector" file="SplitVector.bsv" />
+
+The example separates a 12-bit frame into a 4-bit kind and an 8-bit payload.
+Changing either result width requires the `Add` proviso to remain true, so an
+inconsistent boundary fails during type checking.
+
+## Tuples group a small fixed number of values
+
+`Tuple2` through `Tuple8` package several values without defining a dedicated
+structure. Constructors such as `tuple2` create them. Selectors such as
+`tpl_1` and `tpl_2`, or pattern matching, recover their fields.
+
+Tuples suit local results whose positions are unambiguous. A named `struct` is
+clearer when fields represent a reusable domain object.
+
+## Registers expose one stored value
+
+`mkReg(initialValue)` creates a `Reg#(a)` with a defined initial state.
+`mkRegU` creates one with an unspecified initial value. The stored type must
+have a `Bits` instance because a register ultimately contains a fixed number
+of bits.
+
+Reading a register in an expression invokes its `_read` method. The
+non-blocking assignment `register <= value` invokes `_write`. Both spellings
+participate in the same method readiness and atomic rule semantics as other
+interfaces.
+
+Prefer `mkReg` when reset behavior is part of the design contract. `mkRegU`
+is appropriate only when later logic establishes the value before any read.
+
+## `FIFO` preserves arrival order through implicit readiness
+
+`FIFO#(a)` provides `enq`, `first`, `deq`, and `clear`. `enq` appends a value.
+`first` reads the oldest value, and `deq` removes it. Calling `first` and
+`deq` in one atomic action reads and removes the same entry.
+
+<Example id="fifo-order" file="FIFOOrder.bsv" />
+
+The two values leave in the order they entered. No explicit empty or full test
+appears in the rules. `enq` is ready only when the queue can accept an entry,
+while `first` and `deq` are ready only when an entry exists. Those implicit
+conditions become part of the calling rule's guard.
+
+`mkFIFO` leaves capacity unspecified at the source level.
+`mkSizedFIFO(depth)` chooses an explicit capacity. Start with unspecified
+capacity when functionality must not depend on queue depth; choose a sized
+queue when storage cost or buffering behavior requires it.
+
+## `FIFOF` makes capacity state observable
+
+`FIFOF#(a)` adds `notFull` and `notEmpty` to the `FIFO` operations. These value
+methods let control logic inspect whether an enqueue or dequeue can proceed.
+
+<Example id="fifof-status" file="FIFOFStatus.bsv" />
+
+The two-entry queue changes from empty, to full, to one occupied entry, then
+back to empty after `clear`. `notFull` and `notEmpty` describe state at the
+start of the current atomic action, like other value methods.
+
+Use implicit readiness when the caller should simply wait. Use `FIFOF` status
+when the design must choose another action, report backpressure, or combine
+queue availability with other control decisions.
+
+## System tasks belong to simulation behavior
+
+Tasks such as `$display`, `$write`, `$finish`, and the VCD dumping family are
+actions used by testbenches and diagnostics. `$time` and related calls obtain
+simulation information. File tasks can read or write external test data.
+
+These tasks do not describe ordinary synthesizable datapath behavior. Keep
+them in testbenches or explicitly simulation-only sections. Functional module
+interfaces should expose hardware state rather than depend on printed output.
+
+## Reference
+
+*BSV Language Reference Guide* §13 "Important primitives".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

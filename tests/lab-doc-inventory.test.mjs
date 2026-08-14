@@ -38,9 +38,10 @@ const BSV_CHAPTERS = [
   ["expressions", "Expressions", "식"],
   ["pattern-matching", "Pattern Matching", "패턴 매칭"],
   ["finite-state-machines", "Finite State Machines", "유한 상태 기계"],
+  ["important-primitives", "Important Primitives", "주요 primitive"],
 ];
 
-test("BSV chapters follow the reference guide through section 12", () => {
+test("BSV chapters follow the reference guide through section 13", () => {
   assert.deepEqual(
     topicsFor("bsv"),
     BSV_CHAPTERS.map(([topic]) => topic)

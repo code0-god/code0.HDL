@@ -1,0 +1,37 @@
+# Split a frame by result width
+
+## Problem
+
+`FrameSplitter.fields` should divide a 12-bit frame into a 4-bit kind and an
+8-bit payload. The current method returns zeros for both fields.
+
+Implement the method with `split`.
+
+## Requirements
+
+- Pass `frame` to `split`.
+- Return the high four bits as the first tuple field.
+- Return the low eight bits as the second tuple field.
+- Keep the interface and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The declared return type gives `split` both result widths.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+No explicit bit indices are needed. Return the result of `split(frame)`.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+The `Add#(4, 8, 12)` relationship is resolved from the method signature. The
+type checker proves that the two returned vectors cover the complete input
+without overlap or loss.
+</details>

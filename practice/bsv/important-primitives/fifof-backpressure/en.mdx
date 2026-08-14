@@ -1,0 +1,37 @@
+# Report when a FIFOF can accept data
+
+## Problem
+
+`ElasticQueue.canEnq` should report whether the queue has room for another
+entry. The current queue reports false while empty and true while full.
+
+Find the status method connected to the wrong condition.
+
+## Requirements
+
+- Make `canEnq` true whenever the `FIFOF` has free capacity.
+- Make `canEnq` false when both entries are occupied.
+- Leave `canDeq` tied to entry availability.
+- Keep the interface, queue depth, and data methods unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Accepting data depends on free capacity, not on whether stored data exists.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+`FIFOF` exposes free capacity through `notFull`.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`notFull` is the producer-facing readiness signal, while `notEmpty` is the
+consumer-facing readiness signal. Together they express backpressure without
+attempting an operation that cannot proceed.
+</details>

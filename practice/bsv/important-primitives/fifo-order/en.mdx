@@ -1,0 +1,39 @@
+# Remove FIFO entries in arrival order
+
+## Problem
+
+`ByteQueue.deq` should return the oldest buffered byte and remove that entry.
+The current method always returns zero and leaves the queue unchanged.
+
+Complete the `ActionValue` method with the `FIFO` operations.
+
+## Requirements
+
+- Read the oldest entry through `queue.first`.
+- Remove that entry through `queue.deq`.
+- Return the value that was removed.
+- Keep the interface, queue depth, and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+An `ActionValue` method may perform an action and return a value in one atomic
+operation.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Call `queue.deq`, then return `queue.first`. Both refer to state at the start of
+the atomic action.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`first` observes the oldest entry and `deq` schedules its removal. The state
+update commits after the method completes, so the returned value is the entry
+being removed rather than the next one.
+</details>

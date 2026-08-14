@@ -346,6 +346,32 @@ const graders = [
       "    result <= 8'h2a;\n" +
       "    done <= True;",
   },
+  {
+    problemId: "important-primitives/split-fields",
+    starterPath: "practice/bsv/important-primitives/split-fields/starter/Main.bsv",
+    from:
+      "    // TODO: use split so the result type determines both field widths.\n" +
+      "    return tuple2(0, 0);",
+    to: "    return split(frame);",
+  },
+  {
+    problemId: "important-primitives/fifo-order",
+    starterPath: "practice/bsv/important-primitives/fifo-order/starter/Main.bsv",
+    from:
+      "    // TODO: return the oldest entry and remove that same entry.\n" +
+      "    noAction;\n" +
+      "    return 0;",
+    to:
+      "    queue.deq;\n" +
+      "    return queue.first;",
+  },
+  {
+    problemId: "important-primitives/fifof-backpressure",
+    starterPath:
+      "practice/bsv/important-primitives/fifof-backpressure/starter/Main.bsv",
+    from: "  method Bool canEnq = queue.notEmpty;",
+    to: "  method Bool canEnq = queue.notFull;",
+  },
 ];
 
 const rejectedSolutions = [

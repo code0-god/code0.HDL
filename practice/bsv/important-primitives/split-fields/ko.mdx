@@ -1,0 +1,36 @@
+# 결과 비트 폭으로 frame 분할하기
+
+## 1. 문제
+
+`FrameSplitter.fields`는 12비트 frame을 4비트 kind와 8비트 payload로 나누어야 한다.
+현재 method는 두 field에 모두 0을 반환한다.
+
+`split`으로 method를 구현한다.
+
+## 2. 요구 사항
+
+- `frame`을 `split`에 전달한다.
+- 상위 4비트를 첫 tuple field로 반환한다.
+- 하위 8비트를 둘째 tuple field로 반환한다.
+- Interface와 제공된 `mkTop` module을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+선언된 반환 타입이 `split`의 두 결과 폭을 결정한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+비트 index를 직접 지정하지 않는다. `split(frame)`의 결과를 반환한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+Method 시그니처에서 `Add#(4, 8, 12)` 관계가 결정된다. 타입 검사는 반환되는 두 벡터가
+겹치거나 빠지는 비트 없이 전체 입력을 구성하는지 확인한다.
+</details>
