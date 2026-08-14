@@ -50,14 +50,36 @@ test("deploy isolates test builds from the live Next.js artifact", () => {
 
   // Then: both test passes use a disposable dist directory, never live .next
   assert.match(deploy, /TEST_DIST_NAME="\.next\.test\.\$\$"/);
-  assert.match(deploy, /trap cleanup_test_build EXIT/);
+  assert.match(deploy, /trap cleanup_deploy EXIT/);
   assert.match(deploy, /cp "\$ROOT\/next-env\.d\.ts" "\$NEXT_ENV_BACKUP"/);
   assert.match(deploy, /cp "\$ROOT\/tsconfig\.json" "\$TSCONFIG_BACKUP"/);
   assert.match(deploy, /cp "\$NEXT_ENV_BACKUP" "\$ROOT\/next-env\.d\.ts"/);
   assert.match(deploy, /cp "\$TSCONFIG_BACKUP" "\$ROOT\/tsconfig\.json"/);
-  assert.match(deploy, /env NEXT_DIST_DIR="\$TEST_DIST_NAME" npm test/);
+  assert.match(
+    deploy,
+    /env LAB_BASE_URL="\$CANDIDATE_URL" NEXT_DIST_DIR="\$TEST_DIST_NAME" npm test/
+  );
   assert.match(deploy, /env NEXT_DIST_DIR="\$TEST_DIST_NAME" node --test tests\/lab-execute-api\.test\.mjs/);
   assert.match(nextAppTest, /process\.env\.NEXT_DIST_DIR \?\? '\.next'/);
+});
+
+test("deploy tests the candidate build instead of the active release", () => {
+  const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
+  const buildIndex = deploy.indexOf('progress_run "building into $(basename "$STAGING")"');
+  const startIndex = deploy.indexOf("start_candidate");
+  const testIndex = deploy.indexOf('progress_run "tests"');
+
+  assert.ok(buildIndex >= 0 && buildIndex < startIndex);
+  assert.ok(startIndex < testIndex);
+  assert.match(
+    deploy,
+    /NEXT_DIST_DIR="\.next\.staging"[\s\S]*node node_modules\/next\/dist\/bin\/next start/
+  );
+  assert.match(
+    deploy,
+    /LAB_BASE_URL="\$CANDIDATE_URL" NEXT_DIST_DIR="\$TEST_DIST_NAME" npm test/
+  );
+  assert.match(deploy, /trap cleanup_deploy EXIT/);
 });
 
 test("the tunnel unit runs cloudflared with a token file", () => {

@@ -23,9 +23,11 @@ cd "$ROOT"
 SERVICE=${DEPLOY_SERVICE:-code0-hdl}
 ENV_FILE=${DEPLOY_ENV_FILE:-/etc/code0-hdl.env}
 PORT=${PORT:-3000}
+CANDIDATE_PORT=${DEPLOY_CANDIDATE_PORT:-$((PORT + 1000))}
 PISTON_PUBLIC_URL=${PISTON_PUBLIC_URL:-}
 PISTON_GRADING_URL=${PISTON_GRADING_URL:-}
 HEALTH_URL="http://127.0.0.1:$PORT"
+CANDIDATE_URL="http://127.0.0.1:$CANDIDATE_PORT"
 HEALTH_TIMEOUT=${DEPLOY_HEALTH_TIMEOUT:-90}
 LOG_DIR=${DEPLOY_LOG_DIR:-$ROOT/.deploy-logs}
 
@@ -36,6 +38,7 @@ TEST_DIST_NAME=".next.test.$$"
 TEST_DIST="$ROOT/$TEST_DIST_NAME"
 NEXT_ENV_BACKUP="$ROOT/$TEST_DIST_NAME.next-env.d.ts"
 TSCONFIG_BACKUP="$ROOT/$TEST_DIST_NAME.tsconfig.json"
+CANDIDATE_PID=""
 
 mkdir -p "$LOG_DIR"
 cp "$ROOT/next-env.d.ts" "$NEXT_ENV_BACKUP"
@@ -49,7 +52,18 @@ cleanup_test_build() {
     rm -rf "$TEST_DIST"
     rm -f "$NEXT_ENV_BACKUP" "$TSCONFIG_BACKUP"
 }
-trap cleanup_test_build EXIT
+stop_candidate() {
+    if [ -n "$CANDIDATE_PID" ]; then
+        kill "$CANDIDATE_PID" 2>/dev/null || true
+        wait "$CANDIDATE_PID" 2>/dev/null || true
+        CANDIDATE_PID=""
+    fi
+}
+cleanup_deploy() {
+    stop_candidate
+    cleanup_test_build
+}
+trap cleanup_deploy EXIT
 
 . "$ROOT/infra/deploy/executor-topology.sh"
 
@@ -88,6 +102,12 @@ set -a
 set +a
 
 [ -n "${NEXT_PUBLIC_SITE_URL:-}" ] || die "NEXT_PUBLIC_SITE_URL is not set in $ENV_FILE — canonical URLs and the sitemap would ship pointing at localhost"
+
+case "$CANDIDATE_PORT" in
+    ''|0|*[!0-9]*) die "DEPLOY_CANDIDATE_PORT must be a positive integer" ;;
+esac
+[ "$CANDIDATE_PORT" -le 65535 ] || die "DEPLOY_CANDIDATE_PORT must not exceed 65535"
+[ "$CANDIDATE_PORT" != "$PORT" ] || die "DEPLOY_CANDIDATE_PORT must differ from production PORT"
 
 case "${NEXT_PUBLIC_SITE_URL}" in
     http://localhost*|http://127.0.0.1*)
@@ -140,18 +160,52 @@ log "deploying $(git rev-parse --short HEAD) to $NEXT_PUBLIC_SITE_URL"
 progress_run "installing dependencies" "$LOG_DIR/npm-ci.log" npm ci --include=dev
 progress_run "typecheck" "$LOG_DIR/typecheck.log" npm run typecheck
 
-# Against the *running* production instance, deliberately. These tests execute
-# real toolchains through the real backend; running them here is what makes a
-# green deploy mean the sandbox still works on this machine. Their own Next.js
-# builds use a disposable directory so they never rewrite the live artifact.
-rm -rf "$TEST_DIST"
-progress_run "tests" "$LOG_DIR/test.log" env NEXT_DIST_DIR="$TEST_DIST_NAME" npm test
-
 rm -rf "$STAGING"
 progress_run "building into $(basename "$STAGING")" "$LOG_DIR/build.log" \
     env NEXT_DIST_DIR=".next.staging" npm run build
 
 [ -d "$STAGING" ] || die "the build produced no $STAGING"
+
+start_candidate() {
+    if curl -fsS --max-time 2 "$CANDIDATE_URL" >/dev/null 2>&1; then
+        die "candidate test port $CANDIDATE_PORT is already in use"
+    fi
+
+    env NEXT_DIST_DIR=".next.staging" \
+        node node_modules/next/dist/bin/next start \
+        --hostname 127.0.0.1 --port "$CANDIDATE_PORT" \
+        >"$LOG_DIR/candidate.log" 2>&1 &
+    CANDIDATE_PID=$!
+
+    progress_start "starting candidate"
+    local waited=0
+    while [ "$waited" -lt "$HEALTH_TIMEOUT" ]; do
+        if curl -fsS --max-time 3 "$CANDIDATE_URL" >/dev/null 2>&1; then
+            progress_done
+            return 0
+        fi
+        if ! kill -0 "$CANDIDATE_PID" 2>/dev/null; then
+            progress_fail
+            tail -20 "$LOG_DIR/candidate.log" >&2
+            die "candidate server exited before becoming healthy"
+        fi
+        progress_tick
+        sleep 1
+        waited=$((waited + 1))
+    done
+
+    progress_fail
+    tail -20 "$LOG_DIR/candidate.log" >&2
+    die "candidate server did not answer at $CANDIDATE_URL after ${HEALTH_TIMEOUT}s"
+}
+
+# Test the candidate bundle against the real remote executors. Test suites that
+# build their own Next.js app use a separate disposable directory.
+start_candidate
+rm -rf "$TEST_DIST"
+progress_run "tests" "$LOG_DIR/test.log" \
+    env LAB_BASE_URL="$CANDIDATE_URL" NEXT_DIST_DIR="$TEST_DIST_NAME" npm test
+stop_candidate
 
 # ----------------------------------------------------------------------- swap
 

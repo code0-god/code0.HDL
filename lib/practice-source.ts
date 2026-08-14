@@ -64,3 +64,25 @@ export function sanitizePracticeSource(
 
   return { source: `${submittedParts.prefix}${starterParts.suffix}` };
 }
+
+export function stripSynthesisExcludedVerilog(source: string): string | null {
+  let excluded = false;
+  let result = "";
+
+  for (const line of source.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+    const marker = line.trim();
+    if (marker === "// synopsys translate_off") {
+      if (excluded) return null;
+      excluded = true;
+      continue;
+    }
+    if (marker === "// synopsys translate_on") {
+      if (!excluded) return null;
+      excluded = false;
+      continue;
+    }
+    if (!excluded) result += line;
+  }
+
+  return excluded ? null : result;
+}

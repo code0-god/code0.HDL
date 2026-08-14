@@ -10,7 +10,10 @@ import {
 } from "@/lib/lab/server";
 import { LIMITS, utf8ByteLength, validateFiles } from "@/lib/lab/runtimes";
 import { listPracticeProblems, loadPracticeGrader } from "@/lib/practice";
-import { sanitizePracticeSource } from "@/lib/practice-source";
+import {
+  sanitizePracticeSource,
+  stripSynthesisExcludedVerilog,
+} from "@/lib/practice-source";
 
 const GradeRequestSchema = z.strictObject({
     problemId: z.string().min(1),
@@ -55,8 +58,6 @@ function compileDutCommand(top: string, adapter: boolean): string {
   commands.push(`if ! ${compile} -g ${top} ${adapter ? "PracticeDut.bsv" : "Main.bsv"} >>compile.stdout 2>&1; then cat compile.stdout >&2; exit 1; fi`);
   commands.push(
     "rm -f compile.stdout",
-    `awk 'BEGIN { drop=0 } /\\/\\/ synopsys translate_off/ { drop=1; next } /\\/\\/ synopsys translate_on/ { drop=0; next } !drop { print }' '${top}.v' > '${top}.safe.v'`,
-    `mv -- '${top}.safe.v' '${top}.v'`,
     `test "$(find . -maxdepth 1 -type f -name '${top}.v' -print | wc -l | tr -d ' ')" = 1`,
     `bytes="$(wc -c < '${top}.v' | tr -d ' ')"`,
     `test "$bytes" -gt 0 && test "$bytes" -le ${MAX_DUT_VERILOG_BYTES}`,
@@ -105,10 +106,12 @@ function artifactFromStdout(stdout: string, top: string): string | null {
     artifact.length === 0 ||
     artifact.length > MAX_DUT_VERILOG_BYTES ||
     artifact.length !== Number(match[2]) ||
-    artifact.toString("base64") !== encoded ||
-    !isSafeDutVerilog(artifact.toString("utf-8"), top)
+    artifact.toString("base64") !== encoded
   ) return null;
-  return artifact.toString("utf-8");
+
+  const safeArtifact = stripSynthesisExcludedVerilog(artifact.toString("utf-8"));
+  if (!safeArtifact || !isSafeDutVerilog(safeArtifact, top)) return null;
+  return safeArtifact;
 }
 
 function stripPassMarker(stdout: string): Readonly<{ readonly found: boolean; readonly stdout: string }> {

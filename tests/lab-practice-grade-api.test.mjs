@@ -13,7 +13,12 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const ALLOWED_ORIGIN = "https://blog.example.com";
 const STARTER = readFileSync(resolve(ROOT, "practice/bsv/types/bit-width/starter/Main.bsv"), "utf-8");
 const DUT_TOP = "mkPracticeDut";
-const DUT_VERILOG = "`ifdef BSV_NO_INITIAL_BLOCKS\n`else\n`endif\nmodule mkPracticeDut(CLK, RST_N); input CLK; input RST_N; endmodule\n";
+const SAFE_DUT_VERILOG =
+  "`ifdef BSV_NO_INITIAL_BLOCKS\n`else\n`endif\nmodule mkPracticeDut(CLK, RST_N); input CLK; input RST_N;\nendmodule\n";
+const DUT_VERILOG = SAFE_DUT_VERILOG.replace(
+  "endmodule",
+  '// synopsys translate_off\nalways @(*) $display("simulation assertion");\n// synopsys translate_on\nendmodule'
+);
 const DUT_BASE64 = Buffer.from(DUT_VERILOG).toString("base64");
 const DUT_FRAME = `---BEGIN DUT VERILOG---\n${DUT_TOP}.v\n${Buffer.byteLength(DUT_VERILOG)}\n${DUT_BASE64}\n---END DUT VERILOG---\n`;
 const MIB = 1024 * 1024;
@@ -347,7 +352,6 @@ test("grade isolates learner Verilog from trusted grading files and strips an ex
   );
   assert.equal(compilePayload.files[1].content, STARTER);
   assert.match(compilePayload.files[0].content, /-remove-dollar.*-g mkPracticeDut PracticeDut\.bsv/);
-  assert.match(compilePayload.files[0].content, /synopsys translate_off.*synopsys translate_on/);
   assert.doesNotMatch(compilePayload.files[0].content, /mkTestbench|Testbench\.bsv/);
   assert.equal(compilePayload.files.some((file) => /Testbench/.test(file.content)), false);
   assert.deepEqual(publicPayloads, [compilePayload]);
@@ -363,7 +367,7 @@ test("grade isolates learner Verilog from trusted grading files and strips an ex
   assert.equal(gradePayload.compile_memory_limit, 256 * MIB);
   assert.equal(gradePayload.run_memory_limit, 512 * MIB);
   assert.equal(gradePayload.files.some((file) => file.name === "Main.bsv"), false);
-  assert.equal(gradePayload.files[2].content, DUT_VERILOG);
+  assert.equal(gradePayload.files[2].content, SAFE_DUT_VERILOG);
   assert.match(gradePayload.files[0].content, /mv -- TrustedTestbench\.v mkTestbench\.v/);
   assert.match(gradePayload.files[0].content, /bsc -verilog -e mkTestbench -vsim iverilog/);
   assert.match(gradePayload.files[0].content, /rm -f -- main\.sh mkTestbench\.v 'mkPracticeDut\.v'/);
