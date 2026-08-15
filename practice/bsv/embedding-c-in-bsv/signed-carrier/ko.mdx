@@ -1,0 +1,36 @@
+# signed packed bit 보존하기
+
+## 1. 문제
+
+Adapter의 입력은 `Int#(32)`이지만 conversion function이 0을 반환한다. 이 상태에서는
+foreign C function이 원래 two's-complement bit pattern을 받지 못한다.
+
+Signed 값을 잃는 conversion을 찾아 packed bit를 그대로 유지한다.
+
+## 2. 요구 사항
+
+- `signedCarrier`에서 `value`의 packed representation을 반환한다.
+- `Int#(32)` 입력 타입과 `Bit#(32)` 결과 타입을 유지한다.
+- 제공된 `mkTop`, adapter, foreign-function contract를 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+C carrier는 unsigned지만 BSV 입력 타입에는 signed 의미가 남아 있다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+산술 연산 없이 typed 값을 `Bits` representation으로 변환한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+BDPI는 `Int#(32)`를 `UInt#(32)`와 동일한 32-bit unsigned carrier에 pack한다. 모든
+bit를 보존하면 C implementation이 typed BSV declaration에 맞게 sign bit를 해석할
+수 있다.
+</details>

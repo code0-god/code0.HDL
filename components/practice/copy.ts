@@ -93,6 +93,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "Control RTL boundaries, port protocols, and rule schedules with checked attributes.",
       "embedding-rtl-in-bsv":
         "Consume imported RTL methods and parameters through a frozen BVI boundary.",
+      "embedding-c-in-bsv":
+        "Adapt packed values and widths for typed C simulation boundaries.",
     },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
@@ -179,6 +181,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "검사되는 어트리뷰트로 RTL 경계, port protocol, rule schedule을 제어합니다.",
       "embedding-rtl-in-bsv":
         "고정된 BVI 경계를 통해 import한 RTL method와 parameter를 사용합니다.",
+      "embedding-c-in-bsv":
+        "Typed C simulation 경계에 맞게 packed 값과 width를 변환합니다.",
     },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",

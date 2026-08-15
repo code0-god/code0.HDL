@@ -1,0 +1,140 @@
+---
+title: "BSV — BSV design에 C 포함하기"
+---
+
+# BSV — BSV design에 C 포함하기
+
+`import "BDPI"`는 C로 구현한 function을 BSV simulation에서 typed function으로
+사용하게 한다. Reference model, testbench utility, file-backed service, 기존 software
+algorithm을 BSV 검증 환경에 연결할 때 적합하다.
+
+BDPI call은 simulation 기능이며 일반적인 synthesizable hardware가 아니다. Foreign
+function은 검증 경계에 두고 hardware datapath는 BSV 또는 RTL로 작성한다.
+
+## 1. BDPI declaration은 BSV function과 C symbol을 연결한다
+
+양쪽 이름이 같으면 link name을 생략한다.
+
+```bsv
+import "BDPI" function Bit#(32) checksum(Bit#(32) value);
+```
+
+BSV API와 C symbol 이름이 다르면 `"BDPI"` 뒤에 link name을 지정한다.
+
+```bsv
+import "BDPI" c_checksum =
+function Bit#(32) checksum(Bit#(32) value);
+```
+
+BSV code는 `checksum`을 호출하고 simulator linker는 `c_checksum`을 찾는다. C link
+name에는 BSV identifier의 대문자 시작 제한이 적용되지 않는다.
+
+<Example id="scalar-link" file="ScalarBridge.bsv" />
+<Example id="scalar-link" file="scalar_bridge.c" />
+
+예제의 BSV 이름은 `addBias`, C symbol은 `c_add_bias`다. 첫 BSC compile은 foreign
+import 정보가 담긴 `.ba`와 VPI wrapper를 생성한다. 마지막 simulator link에는 해당
+`.ba`와 C object를 함께 전달한다.
+
+## 2. Packed width가 C carrier를 결정한다
+
+BDPI scalar mapping은 다음 규칙을 따른다.
+
+| BSV 인자 또는 결과 | C carrier |
+|---|---|
+| `Bit#(0)`부터 `Bit#(8)` | `unsigned char` |
+| `Bit#(9)`부터 `Bit#(32)` | `unsigned int` |
+| `Bit#(33)`부터 `Bit#(64)` | `unsigned long long` |
+| `Bit#(65)` 이상 | `unsigned int *` |
+| polymorphic `Bit#(n)` | `unsigned int *` |
+| 입력 `String` | `char *` |
+
+Lab platform에서는 정확한 크기를 나타내는 `uint8_t`, `uint32_t`를 사용할 수 있다.
+`Bit#(17)`도 `unsigned int` 하나로 전달되며 하위 17 bit만 유효하다.
+
+`String`은 인자로만 허용된다. BDPI function의 return type으로 사용할 수 없다.
+
+## 3. `Bits` instance가 있는 타입은 자동으로 pack된다
+
+`Int`, `UInt`, `Bool`, `Maybe`, struct, enum, tagged union은 `Bits` instance가 있으면
+BDPI 경계를 통과할 수 있다. Call 전에 pack되고 결과를 받은 뒤 다시 unpack된다.
+
+이 변환은 C signed type을 선택하지 않는다. `Int#(32)`와 `UInt#(32)` 모두 32-bit
+unsigned carrier를 사용한다. C implementation이 같은 bit pattern을 signed 또는
+unsigned 값으로 해석한다.
+
+<Example id="packed-signed" file="PackedSigned.bsv" />
+<Example id="packed-signed" file="packed_signed.c" />
+
+BSV declaration이 `Int#(32)`만 받으므로 unsigned 값을 실수로 전달할 수 없다. C
+function은 packed `uint32_t`의 two's-complement pattern을 해석하고 `Bool` 결과를
+8-bit carrier로 반환한다.
+
+Struct와 tagged union을 사용할 때는 C implementation이 BSV `Bits` instance의
+정확한 packed layout을 알아야 한다.
+
+## 4. Wide value는 32-bit word 배열로 전달된다
+
+65 bit 이상 vector의 C carrier는 pointer다. 해당 pointer는 32-bit word 배열을
+가리킨다.
+
+- BSV bit 0은 word 0의 bit 0이다.
+- BSV bit 32는 word 1의 bit 0이다.
+- 이후 word는 더 높은 bit를 차례로 담는다.
+
+Pointer만 전달되며 width는 자동으로 제공되지 않는다. C function이 고정 width를
+알고 있거나 별도 인자로 width를 받아야 한다.
+
+Wide result에서는 BSC가 result buffer를 만들고 C function의 첫 인자로 전달한다.
+C function은 `void`를 반환하고 제공된 buffer를 채운다. Buffer를 직접 allocate하거나
+free하지 않는다.
+
+## 5. Polymorphic import는 항상 pointer ABI를 사용한다
+
+Proviso가 `n <= 32`를 증명해도 imported `Bit#(n)`의 C carrier는 pointer다. Concrete
+import와 polymorphic BSV wrapper를 조합하면 scalar ABI를 유지할 수 있다.
+
+1. `Bit#(32)` C function을 import한다.
+2. BSV 값을 32 bit로 확장한다.
+3. `valueOf(n)`을 별도 width 인자로 전달한다.
+4. 반환값을 `Bit#(n)`으로 truncate한다.
+
+<Example id="width-wrapper" file="WidthWrapper.bsv" />
+<Example id="width-wrapper" file="width_wrapper.c" />
+
+`Add#(n, spare, 32)` proviso는 요청한 width가 concrete 경계 안에 있음을 증명한다.
+Wrapper가 width를 명시적으로 전달하므로 C function에 polymorphic vector의 숨은
+크기 정보가 필요하지 않다.
+
+## 6. Return shape가 effect와 호출 순서를 표현한다
+
+Imported function은 value, `Action`, `ActionValue#(t)` 중 하나를 반환할 수 있다.
+
+- 반복 호출해도 같은 결과를 내는 side-effect-free 계산에는 value function을 쓴다.
+- C state 변경이나 I/O에는 `Action`을 쓴다.
+- 한 번의 ordered call이 effect와 결과를 모두 만들면 `ActionValue`를 쓴다.
+
+호출 횟수나 상대 순서가 중요할 때 value function으로 선언하면 compiler에 잘못된
+계약을 제공한다.
+
+여러 imported function이 file handle이나 memory object를 공유할 수도 있다. Handle은
+C pointer를 직접 노출하지 않고 packed bit vector로 BSV call 사이에 전달한다. Resource
+lifetime은 C 쪽에서 관리한다.
+
+## 7. Foreign boundary의 다섯 계약을 기록한다
+
+BDPI integration에는 다음 정보가 필요하다.
+
+1. BSV function type
+2. 정확한 C link symbol
+3. 각 packed width와 C carrier
+4. 별도로 전달하는 width 또는 size
+5. Call의 observable effect 여부
+
+변환 정책은 작은 BSV wrapper에 두고 ABI 세부 구현은 작은 C function에 둔다. 두
+부분을 project가 사용하는 동일한 simulator로 함께 검사해야 한다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §16 "Embedding C in a BSV Design".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

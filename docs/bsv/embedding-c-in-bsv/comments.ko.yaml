@@ -1,0 +1,6 @@
+"Link the BSV name to a differently named C symbol.": "BSV 이름을 서로 다른 C symbol에 연결한다."
+"Bit#(32) crosses BDPI as a 32-bit unsigned carrier.": "Bit#(32)는 32-bit unsigned carrier를 통해 BDPI 경계를 통과한다."
+"Int#(32) keeps signed intent while BDPI carries packed bits.": "BDPI가 packed bit를 전달하는 동안 Int#(32)가 signed 의미를 유지한다."
+"Bool returns through an unsigned 8-bit carrier.": "Bool은 unsigned 8-bit carrier를 통해 반환된다."
+"Keep the C boundary concrete and recover polymorphism in BSV.": "C 경계는 concrete type으로 유지하고 BSV에서 polymorphism을 복원한다."
+"The BSV wrapper passes the otherwise implicit vector width explicitly.": "BSV wrapper가 암묵적인 vector width를 명시적으로 전달한다."

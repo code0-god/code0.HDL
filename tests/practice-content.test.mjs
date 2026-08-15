@@ -56,6 +56,9 @@ const expectedIds = [
   "embedding-rtl-in-bsv/imported-register-write",
   "embedding-rtl-in-bsv/imported-register-read",
   "embedding-rtl-in-bsv/imported-register-parameter",
+  "embedding-c-in-bsv/scalar-carrier",
+  "embedding-c-in-bsv/signed-carrier",
+  "embedding-c-in-bsv/vector-width",
 ];
 
 const expectedTopics = [
@@ -74,6 +77,7 @@ const expectedTopics = [
   "important-primitives",
   "guiding-the-compiler-with-attributes",
   "embedding-rtl-in-bsv",
+  "embedding-c-in-bsv",
 ];
 
 const expectedMetadataKeys = [
@@ -136,6 +140,9 @@ const expectedRelatedExampleIds = {
   "embedding-rtl-in-bsv/imported-register-write": "clocked-method",
   "embedding-rtl-in-bsv/imported-register-read": "clocked-method",
   "embedding-rtl-in-bsv/imported-register-parameter": "parameter-mapping",
+  "embedding-c-in-bsv/scalar-carrier": "scalar-link",
+  "embedding-c-in-bsv/signed-carrier": "packed-signed",
+  "embedding-c-in-bsv/vector-width": "width-wrapper",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -208,7 +215,11 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "embedding-rtl-in-bsv",
-        ids: expectedIds.slice(44),
+        ids: expectedIds.slice(44, 47),
+      },
+      {
+        topic: "embedding-c-in-bsv",
+        ids: expectedIds.slice(47),
       },
     ]
   );
@@ -218,7 +229,7 @@ test("every BSV chapter has three or four problems of both kinds", () => {
   const problems = listPracticeProblems("en");
   const groups = groupPracticeProblems("en");
 
-  assert.equal(problems.length, 47);
+  assert.equal(problems.length, 50);
   assert.deepEqual(
     groups.map((group) => group.topic),
     expectedTopics

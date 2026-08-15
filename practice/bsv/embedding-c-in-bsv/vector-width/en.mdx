@@ -1,0 +1,36 @@
+# Pass a polymorphic vector width
+
+## Problem
+
+The immutable adapter asks `vectorWidth` for the size sent to a concrete C
+boundary. The function currently returns zero for every `Bit#(n)` argument.
+
+Derive the width from the argument's type rather than its runtime value.
+
+## Requirements
+
+- Return `n` as an 8-bit value from `vectorWidth`.
+- Produce the same width for every value of one `Bit#(n)` type.
+- Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The width belongs to the type parameter, not the function argument's bits.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Use `valueOf` and convert its `Integer` result to `Bit#(8)`.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+A polymorphic BDPI import uses the pointer ABI and receives no automatic width.
+A concrete C function plus a polymorphic BSV wrapper can pass `valueOf(n)`
+explicitly while keeping the foreign signature scalar.
+</details>

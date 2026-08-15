@@ -49,9 +49,14 @@ const BSV_CHAPTERS = [
     "Embedding RTL in a BSV Design",
     "BSV design에 RTL 포함하기",
   ],
+  [
+    "embedding-c-in-bsv",
+    "Embedding C in a BSV Design",
+    "BSV design에 C 포함하기",
+  ],
 ];
 
-test("BSV chapters follow the reference guide through section 15", () => {
+test("BSV chapters follow the reference guide through section 16", () => {
   assert.deepEqual(
     topicsFor("bsv"),
     BSV_CHAPTERS.map(([topic]) => topic)

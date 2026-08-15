@@ -1,0 +1,37 @@
+# Narrow a scalar BDPI carrier
+
+## Problem
+
+The immutable adapter sends `scalarCarrier(value)` through an 8-bit foreign
+function contract. The editable function currently returns zero, so every
+32-bit input reaches that boundary as `8'h00`.
+
+Keep the low eight bits required by the C carrier.
+
+## Requirements
+
+- Return the low eight bits of `value` from `scalarCarrier`.
+- Keep the function's input and result types unchanged.
+- Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The result type already states the target width.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Use the standard conversion that discards high bits.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`Bit#(8)` crosses a scalar BDPI boundary through an 8-bit unsigned C carrier.
+The immutable branch preserves that foreign contract, while the default Run
+path uses the same typed adapter without requiring a learner-supplied C file.
+</details>

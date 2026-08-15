@@ -1,0 +1,7 @@
+order: 0
+runtime: lab
+toolchain: bsv
+command: "bsc -verilog -u -g mkTop ScalarBridge.bsv && gcc -std=c11 -Wall -Wextra -Werror -c scalar_bridge.c -o scalar_bridge.o && bsc -verilog -vsim iverilog -e mkTop -o sim.out c_add_bias.ba scalar_bridge.o && ./sim.out"
+files:
+  - ScalarBridge.bsv
+  - scalar_bridge.c

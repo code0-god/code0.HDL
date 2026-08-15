@@ -419,6 +419,31 @@ const graders = [
       "Bit#(8) importedInitialValue = 0;",
     to: "Bit#(8) importedInitialValue = 8'h2a;",
   },
+  {
+    problemId: "embedding-c-in-bsv/scalar-carrier",
+    starterPath:
+      "practice/bsv/embedding-c-in-bsv/scalar-carrier/starter/Main.bsv",
+    from:
+      "  // TODO: keep the low eight bits used by the C carrier.\n" +
+      "  return 0;",
+    to: "  return truncate(value);",
+  },
+  {
+    problemId: "embedding-c-in-bsv/signed-carrier",
+    starterPath:
+      "practice/bsv/embedding-c-in-bsv/signed-carrier/starter/Main.bsv",
+    from: "  return 0;",
+    to: "  return pack(value);",
+  },
+  {
+    problemId: "embedding-c-in-bsv/vector-width",
+    starterPath:
+      "practice/bsv/embedding-c-in-bsv/vector-width/starter/Main.bsv",
+    from:
+      "  // TODO: return the type-level width as an eight-bit value.\n" +
+      "  return 0;",
+    to: "  return fromInteger(valueOf(n));",
+  },
 ];
 
 const rejectedSolutions = [
@@ -765,6 +790,27 @@ const rejectedSolutions = [
       "  method Action write(Bit#(8) value); state <= value; endmethod\n" +
       "  method Bit#(8) read = state;\n" +
       "endmodule",
+  },
+  {
+    problemId: "embedding-c-in-bsv/scalar-carrier",
+    starterPath:
+      "practice/bsv/embedding-c-in-bsv/scalar-carrier/starter/Main.bsv",
+    from: "  return 0;",
+    to: "  return 8'h34;",
+  },
+  {
+    problemId: "embedding-c-in-bsv/signed-carrier",
+    starterPath:
+      "practice/bsv/embedding-c-in-bsv/signed-carrier/starter/Main.bsv",
+    from: "  return 0;",
+    to: "  return 32'hfffffff9;",
+  },
+  {
+    problemId: "embedding-c-in-bsv/vector-width",
+    starterPath:
+      "practice/bsv/embedding-c-in-bsv/vector-width/starter/Main.bsv",
+    from: "  return 0;",
+    to: "  return 8'd17;",
   },
 ];
 

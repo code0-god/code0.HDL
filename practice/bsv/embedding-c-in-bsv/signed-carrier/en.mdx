@@ -1,0 +1,37 @@
+# Preserve signed packed bits
+
+## Problem
+
+The adapter accepts `Int#(32)` but its conversion function returns zero. A
+foreign C function would therefore receive none of the original
+two's-complement bit pattern.
+
+Find the conversion that loses the signed value and preserve its packed bits.
+
+## Requirements
+
+- Return the packed representation of `value` from `signedCarrier`.
+- Keep the `Int#(32)` input type and `Bit#(32)` result type.
+- Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The C carrier is unsigned, but the BSV input type still records signed intent.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Convert the typed value to its `Bits` representation without arithmetic.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+BDPI packs `Int#(32)` into the same 32-bit unsigned carrier used by
+`UInt#(32)`. Preserving all bits lets the C implementation interpret the sign
+bit according to the typed BSV declaration.
+</details>
