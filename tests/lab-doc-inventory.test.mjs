@@ -39,9 +39,19 @@ const BSV_CHAPTERS = [
   ["pattern-matching", "Pattern Matching", "패턴 매칭"],
   ["finite-state-machines", "Finite State Machines", "유한 상태 기계"],
   ["important-primitives", "Important Primitives", "주요 primitive"],
+  [
+    "guiding-the-compiler-with-attributes",
+    "Guiding the Compiler with Attributes",
+    "어트리뷰트로 컴파일러 제어하기",
+  ],
+  [
+    "embedding-rtl-in-bsv",
+    "Embedding RTL in a BSV Design",
+    "BSV design에 RTL 포함하기",
+  ],
 ];
 
-test("BSV chapters follow the reference guide through section 13", () => {
+test("BSV chapters follow the reference guide through section 15", () => {
   assert.deepEqual(
     topicsFor("bsv"),
     BSV_CHAPTERS.map(([topic]) => topic)

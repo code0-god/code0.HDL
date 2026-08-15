@@ -372,6 +372,53 @@ const graders = [
     from: "  method Bool canEnq = queue.notEmpty;",
     to: "  method Bool canEnq = queue.notFull;",
   },
+  {
+    problemId: "guiding-the-compiler-with-attributes/always-enabled-counter",
+    starterPath:
+      "practice/bsv/guiding-the-compiler-with-attributes/always-enabled-counter/starter/Main.bsv",
+    from: "  // TODO: declare tick as always enabled.",
+    to: "  (* always_enabled *)",
+  },
+  {
+    problemId:
+      "guiding-the-compiler-with-attributes/implicit-condition-contract",
+    starterPath:
+      "practice/bsv/guiding-the-compiler-with-attributes/implicit-condition-contract/starter/Main.bsv",
+    from: "  (* no_implicit_conditions *)\n",
+    to: "",
+  },
+  {
+    problemId: "guiding-the-compiler-with-attributes/always-ready-buffer",
+    starterPath:
+      "practice/bsv/guiding-the-compiler-with-attributes/always-ready-buffer/starter/Main.bsv",
+    from: "  (* always_ready *)\n",
+    to: "",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-write",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-write/starter/Main.bsv",
+    from:
+      "  // TODO: pass the requested value to the imported RTL unchanged.\n" +
+      "  return 0;",
+    to: "  return value;",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-read",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-read/starter/Main.bsv",
+    from: "  return 0;",
+    to: "  return value;",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-parameter",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-parameter/starter/Main.bsv",
+    from:
+      "// TODO: provide initial value 8'h2a to the immutable wrapper.\n" +
+      "Bit#(8) importedInitialValue = 0;",
+    to: "Bit#(8) importedInitialValue = 8'h2a;",
+  },
 ];
 
 const rejectedSolutions = [
@@ -628,6 +675,96 @@ const rejectedSolutions = [
       "    rule increment (count <= bound);\n" +
       "      count <= count + 1;\n" +
       "    endrule",
+  },
+  {
+    problemId: "guiding-the-compiler-with-attributes/always-enabled-counter",
+    starterPath:
+      "practice/bsv/guiding-the-compiler-with-attributes/always-enabled-counter/starter/Main.bsv",
+    from:
+      "  method Action tick(Bit#(8) delta);\n" +
+      "    countReg <= countReg + delta;\n" +
+      "  endmethod",
+    to:
+      "  method Action tick(Bit#(8) delta);\n" +
+      "    noAction;\n" +
+      "  endmethod\n\n" +
+      "  rule incrementInternally;\n" +
+      "    countReg <= countReg + 1;\n" +
+      "  endrule",
+  },
+  {
+    problemId:
+      "guiding-the-compiler-with-attributes/implicit-condition-contract",
+    starterPath:
+      "practice/bsv/guiding-the-compiler-with-attributes/implicit-condition-contract/starter/Main.bsv",
+    from: "FIFOF#(Bit#(8)) queue <- mkSizedFIFOF(2);",
+    to: "FIFOF#(Bit#(8)) queue <- mkUGSizedFIFOF(2);",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-write",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-write/starter/Main.bsv",
+    from: "  return 0;",
+    to: "  return 8'h5a;",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-read",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-read/starter/Main.bsv",
+    from: "  return 0;",
+    to: "  return 8'h6b;",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-write",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-write/starter/Main.bsv",
+    from:
+      "function Bit#(8) mapWrite(Bit#(8) value);\n" +
+      "  // TODO: pass the requested value to the imported RTL unchanged.\n" +
+      "  return 0;\n" +
+      "endfunction",
+    to:
+      "function Bit#(8) mapWrite(Bit#(8) value);\n" +
+      "  return value;\n" +
+      "endfunction\n\n" +
+      "module mkRegisterWriter(RegisterWriter);\n" +
+      "  Reg#(Bit#(8)) state <- mkReg(0);\n" +
+      "  method Action load(Bit#(8) value); state <= value; endmethod\n" +
+      "  method Bit#(8) read = state;\n" +
+      "endmodule",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-read",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-read/starter/Main.bsv",
+    from:
+      "function Bit#(8) mapRead(Bit#(8) value);\n" +
+      "  return 0;\n" +
+      "endfunction",
+    to:
+      "function Bit#(8) mapRead(Bit#(8) value);\n" +
+      "  return value;\n" +
+      "endfunction\n\n" +
+      "module mkRegisterReader(RegisterReader);\n" +
+      "  Reg#(Bit#(8)) state <- mkReg(0);\n" +
+      "  method Action load(Bit#(8) value); state <= value; endmethod\n" +
+      "  method Bit#(8) read = state;\n" +
+      "endmodule",
+  },
+  {
+    problemId: "embedding-rtl-in-bsv/imported-register-parameter",
+    starterPath:
+      "practice/bsv/embedding-rtl-in-bsv/imported-register-parameter/starter/Main.bsv",
+    from:
+      "// TODO: provide initial value 8'h2a to the immutable wrapper.\n" +
+      "Bit#(8) importedInitialValue = 0;",
+    to:
+      "Bit#(8) importedInitialValue = 8'h2a;\n\n" +
+      "module mkInitializedRegister(InitializedRegister);\n" +
+      "  Reg#(Bit#(8)) state <- mkReg(8'h2a);\n" +
+      "  method Action write(Bit#(8) value); state <= value; endmethod\n" +
+      "  method Bit#(8) read = state;\n" +
+      "endmodule",
   },
 ];
 

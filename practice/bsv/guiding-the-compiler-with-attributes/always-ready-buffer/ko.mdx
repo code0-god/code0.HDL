@@ -1,0 +1,36 @@
+# 잘못된 always-ready 계약 수정하기
+
+## 1. 문제
+
+`BufferedSink.put`은 bounded `FIFOF`에 entry를 enqueue한다. 그런데 interface는 이
+method가 항상 ready라고 선언하므로 compilation에서 protocol 모순이 검출된다.
+
+Buffer 동작을 바꾸지 않고 interface 계약을 수정한다.
+
+## 2. 요구 사항
+
+- `put`에서 잘못된 `always_ready` 선언을 제거한다.
+- `FIFOF` capacity와 enqueue의 implicit condition을 유지한다.
+- `put`과 `take` 구현을 변경하지 않는다.
+- Interface 형태와 제공된 `mkTop` module을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Bounded queue는 full 상태에서 entry를 더 받을 수 없다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+Method에는 생성되는 Ready 신호가 필요하므로 `always_ready`를 선언하면 안 된다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+`always_ready`는 compiler가 검사하는 protocol assertion이다. 어트리뷰트를 제거하면
+생성되는 Ready 신호가 method의 실제 implicit condition을 caller에 전달한다.
+</details>

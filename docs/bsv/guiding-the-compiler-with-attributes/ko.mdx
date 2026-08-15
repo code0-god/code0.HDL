@@ -1,0 +1,147 @@
+---
+title: "BSV — 어트리뷰트로 컴파일러 제어하기"
+---
+
+# BSV — 어트리뷰트로 컴파일러 제어하기
+
+이 장은 *BSV Language Reference Guide* 제14장의 module 생성, interface protocol,
+rule scheduling, rule 분할, clock·reset port, module argument, 생성 RTL 문서화를
+다룬다.
+
+## 1. 어트리뷰트의 적용 대상
+
+어트리뷰트는 바로 뒤에 오는 문법 요소에 적용한다. `(*`와 `*)` 사이에 이름을 쓰며,
+값이 필요하면 `=` 뒤에 식을 지정한다. 여러 어트리뷰트는 쉼표로 구분한다.
+
+```bsv
+(* synthesize, clock_prefix = "CORE_CLK" *)
+```
+
+Module 어트리뷰트는 `module` 앞에, rule 어트리뷰트는 `rule` 앞에, method
+어트리뷰트는 method 선언 앞에 둔다. 같은 어트리뷰트라도 위치가 달라지면 적용
+대상이 바뀌거나 컴파일 오류가 발생한다.
+
+어트리뷰트는 주석이 아니다. 생성 구조를 선택하거나 RTL 이름을 지정하며, compiler가
+검사할 protocol과 scheduling 조건을 선언한다.
+
+## 2. `synthesize`로 RTL 경계 유지하기
+
+`synthesize`는 module을 별도 RTL 정의로 생성하고 인스턴스 경계를 유지한다. 이
+어트리뷰트가 없으면 module 정의가 상위 생성물에 통합될 수 있다.
+
+<Example id="module-boundary" file="ModuleBoundary.bsv" />
+
+`mkIncrementer`와 `mkTop`은 별도 Verilog module로 생성된다. `mkIncrementer`의
+method 결과는 어트리뷰트와 무관하게 유지된다. 변경되는 대상은 BSV 동작이 아니라
+생성되는 계층 구조이다.
+
+`noinline`은 top-level function을 별도 module로 생성한다. Function의 인자와 반환
+타입은 hardware port로 표현할 수 있도록 `Bits` instance를 가져야 한다. 별도 생성
+경계는 compilation과 integration 구조를 단순화할 수 있지만 scheduler 경계도
+분리한다.
+
+## 3. Interface 어트리뷰트로 port protocol 지정하기
+
+Synthesized method는 data port와 필요한 Ready·Enable 신호로 변환된다. Interface
+어트리뷰트는 생성되는 외부 RTL 계약을 지정한다.
+
+| 어트리뷰트 | 역할 |
+|---|---|
+| `result` | method 결과 port 이름 지정 |
+| `ready` | Ready 신호 이름 지정 |
+| `enable` | Enable 신호 이름 지정 |
+| `port` | method 인자 port 이름 지정 |
+| `prefix` | subinterface port prefix 지정 |
+
+`always_ready`는 Ready 신호가 필요 없음을 선언한다. `always_enabled`는 Enable
+신호를 제거하고 `always_ready`를 포함하며, method가 매 cycle enable된다는 조건을
+요구한다. 두 어트리뷰트는 이름 축약이 아니라 compiler가 검사하는 protocol
+계약이다.
+
+<Example id="port-protocol" file="PortProtocol.bsv" />
+
+Value method의 결과 port는 `COUNT`가 되고 Ready port는 생성되지 않는다. Action
+method의 Enable 신호 이름은 `LOAD`가 된다. BSV 내부 호출은 계속 `value`와
+`load`를 사용한다.
+
+## 4. Scheduling 조건 선언하기
+
+Scheduling 어트리뷰트는 enable된 rule 사이의 선택과 실행 관계를 제한한다. State
+write나 method 호출이 충돌하면 모든 rule을 같은 cycle에 실행할 수 없다.
+
+| 어트리뷰트 | 선언하는 조건 |
+|---|---|
+| `fire_when_enabled` | explicit predicate와 implicit condition이 참이면 rule이 반드시 실행됨 |
+| `no_implicit_conditions` | 호출한 method의 implicit condition이 항상 참임 |
+| `descending_urgency` | 충돌하는 rule의 선택 우선순위 |
+| `execution_order` | 같은 cycle에 실행되는 rule의 논리적 순서 |
+| `preempts` | 선행 rule이 실행되면 후행 rule 실행 금지 |
+| `mutually_exclusive` | 지정한 rule이 같은 cycle에 함께 실행되지 않음 |
+| `conflict_free` | 함께 실행되는 method 호출이 schedule과 일치함 |
+
+`fire_when_enabled`와 `no_implicit_conditions`가 거짓이면 정적 검사에서 오류가
+발생한다. `mutually_exclusive`와 `conflict_free`는 compiler가 증명하지 못한
+invariant를 사용자가 제공한다. 잘못된 선언은 simulation runtime 검사에서
+검출될 수 있다.
+
+**주의.** Scheduling warning을 없애기 위해 검증되지 않은 invariant를 선언하면
+schedule의 전제가 실제 동작과 달라진다.
+
+## 5. `descending_urgency`로 충돌 우선순위 지정하기
+
+`descending_urgency`의 문자열은 rule 이름을 높은 우선순위부터 나열한다. 우선순위
+관계에는 추이성이 적용된다. 순환 관계를 만들면 컴파일 오류가 발생한다.
+
+<Example id="rule-priority" file="RulePriority.bsv" />
+
+Safety 요청이 있는 cycle에는 두 rule이 같은 register를 write할 수 있다.
+`chooseSafety`가 먼저 고려되므로 safety 값이 commit된다. Safety predicate가
+false이면 `chooseNormal`을 실행할 수 있다.
+
+`descending_urgency`는 실제 충돌이 있을 때만 선택에 영향을 준다. `preempts`는 두
+rule에 원래 충돌이 없어도 함께 실행되지 않도록 강제한다.
+
+## 6. `split`으로 conditional action 분리하기
+
+`split`은 바로 뒤의 `if` 또는 `case` action을 서로 배타적인 rule fragment로
+분리한다. `nosplit`은 중첩된 분할을 해당 위치부터 막는다.
+
+분리된 branch는 predicate와 schedule 위치를 각각 가지므로 concurrency가 늘어날 수
+있다. 반면 여러 conditional이 중첩되면 rule 수가 지수적으로 증가한다. Branch
+predicate 계산에 필요한 resource도 매 cycle 예약될 수 있다.
+
+`split`은 측정된 scheduling 문제를 해결할 때 제한적으로 사용한다. 기본 coding
+style로 적용하지 않는다.
+
+## 7. Clock·reset·argument의 RTL 이름 지정하기
+
+Clock과 reset 어트리뷰트는 synthesized top-level module에 생성되는 port를
+결정한다. `clock_prefix`, `gate_prefix`, `reset_prefix`는 기본 이름의 prefix를
+지정한다. Clock family 어트리뷰트는 compiler가 cross-clock 연결을 검사할 때 사용할
+관계를 선언한다.
+
+Module argument에는 다음 어트리뷰트를 적용한다.
+
+| 어트리뷰트 | 역할 |
+|---|---|
+| `clocked_by` | argument와 clock domain 연결 |
+| `reset_by` | argument와 reset domain 연결 |
+| `port` | value 또는 `Inout` argument의 RTL 이름 지정 |
+| `parameter` | 생성 RTL parameter 이름 지정 |
+
+RTL 이름과 domain 연결은 외부 integration 계약이다. BSV interface 타입이 같아도
+어트리뷰트 변경으로 상위 RTL instantiation이 깨질 수 있다.
+
+## 8. `doc`으로 생성 RTL에 설명 전달하기
+
+`doc`은 synthesized module, submodule instantiation, rule, rules 식에 설명을
+연결한다. Compiler는 대응되는 generated module, instance, register signal,
+scheduling signal 근처에 설명을 배치한다.
+
+`doc`은 동작을 검사하지 않는다. Protocol과 scheduling 요구 사항은 검사 가능한
+어트리뷰트로 선언하고, 설계 의도 설명에는 `doc`을 사용한다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §14 "Guiding the compiler with attributes".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

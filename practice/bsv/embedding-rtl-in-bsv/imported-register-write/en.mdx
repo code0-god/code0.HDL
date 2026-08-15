@@ -1,0 +1,37 @@
+# Map writes into imported RTL
+
+## Problem
+
+The immutable `mkRegisterWriter` wrapper sends `mapWrite(value)` to a register
+supplied through a frozen BVI declaration. The editable mapping currently
+returns zero, so the external `RegN` never receives the requested value.
+
+Return each requested value unchanged.
+
+## Requirements
+
+- Return `value` from `mapWrite`.
+- Keep the function type unchanged.
+- Keep the supplied `mkTop`, wrapper module, and BVI declaration unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The immutable wrapper already calls the imported Action method.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Replace the constant return value with the function argument.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+The immutable BVI declaration maps `write` to the RTL `D_IN` and `EN` ports.
+The immutable wrapper preserves that path, while the editable function controls
+only the value crossing it.
+</details>

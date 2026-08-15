@@ -1,0 +1,37 @@
+# Map data from imported RTL
+
+## Problem
+
+The immutable wrapper passes `ImportedReg.read` through the editable `mapRead`
+function. That function always returns zero, hiding every value produced by
+the imported RTL.
+
+Repair the result mapping.
+
+## Requirements
+
+- Return `value` from `mapRead`.
+- Keep the function type unchanged.
+- Keep the supplied `mkTop`, wrapper module, and BVI declaration unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The immutable wrapper supplies the imported value as the function argument.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Replace the constant return value with the function argument.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+The BVI declaration maps RTL `Q_OUT` to `ImportedReg.read`. The immutable
+wrapper consumes that method, while the editable function controls only the
+typed value returned to its caller.
+</details>

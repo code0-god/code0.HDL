@@ -1,0 +1,39 @@
+# Repair a false always-ready contract
+
+## Problem
+
+`BufferedSink.put` enqueues into a bounded `FIFOF`. The interface nevertheless
+claims that this method is always ready, so compilation reports a protocol
+contradiction.
+
+Repair the interface contract without changing the buffer.
+
+## Requirements
+
+- Remove the false `always_ready` claim from `put`.
+- Preserve the `FIFOF` capacity and its implicit enqueue condition.
+- Keep the `put` and `take` implementations unchanged.
+- Keep the interface shape and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+A bounded queue cannot accept another entry while full.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The method needs a generated Ready signal, so it must not carry
+`always_ready`.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`always_ready` is a checked protocol assertion. Removing it does not make the
+method less functional; it lets the generated Ready signal expose the
+method's real implicit condition to its caller.
+</details>

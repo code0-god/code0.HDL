@@ -1,0 +1,36 @@
+# import RTL의 data mapping하기
+
+## 1. 문제
+
+Immutable wrapper는 `ImportedReg.read`를 editable `mapRead` function에 전달한다.
+현재 function은 항상 0을 반환해 imported RTL이 생성한 모든 값을 숨긴다.
+
+결과 mapping을 수정한다.
+
+## 2. 요구 사항
+
+- `mapRead`에서 `value`를 반환한다.
+- Function 타입을 변경하지 않는다.
+- 제공된 `mkTop`, wrapper module, BVI 선언을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Immutable wrapper가 imported 값을 function 인자로 제공한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+상수 return 값을 function 인자로 바꾼다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+BVI 선언은 RTL의 `Q_OUT` port를 `ImportedReg.read`에 연결한다. Immutable
+wrapper가 해당 method를 사용하며 editable function은 caller에 반환할 typed 값만
+결정한다.
+</details>

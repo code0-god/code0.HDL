@@ -1,0 +1,36 @@
+# import RTL의 write 값 mapping하기
+
+## 1. 문제
+
+Immutable `mkRegisterWriter` wrapper는 고정된 BVI 선언으로 제공되는 register에
+`mapWrite(value)`를 전달한다. 현재 editable mapping은 0을 반환하므로 외부 `RegN`에
+요청한 값이 전달되지 않는다.
+
+요청한 값을 변경하지 않고 반환한다.
+
+## 2. 요구 사항
+
+- `mapWrite`에서 `value`를 반환한다.
+- Function 타입을 변경하지 않는다.
+- 제공된 `mkTop`, wrapper module, BVI 선언을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Immutable wrapper가 이미 imported Action method를 호출한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+상수 return 값을 function 인자로 바꾼다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+고정된 BVI 선언은 `write`를 RTL의 `D_IN`과 `EN` port에 연결한다. Immutable
+wrapper가 해당 경로를 유지하며 editable function은 경계를 통과할 값만 결정한다.
+</details>

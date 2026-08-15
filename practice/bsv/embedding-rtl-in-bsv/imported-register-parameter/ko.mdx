@@ -1,0 +1,37 @@
+# import한 RTL parameter 설정하기
+
+## 1. 문제
+
+Immutable `mkInitializedRegister` wrapper는 imported register를 initial value
+`8'h2a`로 생성해야 한다. 현재 editable constant가 고정된 BVI parameter mapping에
+0을 제공한다.
+
+Constructor 인자를 수정한다.
+
+## 2. 요구 사항
+
+- `importedInitialValue`를 `8'h2a`로 설정한다.
+- Constant 타입을 변경하지 않는다.
+- 제공된 `mkTop`, wrapper module, BVI 선언을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Immutable wrapper가 `importedInitialValue`를 BVI constructor에 전달한다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+Editable constant 값만 변경한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+고정된 BVI wrapper는 `initialValue`를 RTL의 `init` parameter에 연결한다. Constructor
+인자를 선택하면 runtime method protocol을 바꾸지 않고 parameter가 다른 hardware
+instance를 생성한다.
+</details>

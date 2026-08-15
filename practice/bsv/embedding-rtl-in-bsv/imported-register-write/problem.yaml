@@ -1,0 +1,13 @@
+title:
+  en: "Map writes into imported RTL"
+  ko: "import RTL의 write 값 mapping하기"
+description:
+  en: "Complete the editable value mapping used by an immutable imported-register wrapper."
+  ko: "immutable import-register wrapper가 사용하는 editable value mapping을 완성한다."
+kind: implementation
+order: 45
+relatedDocsPath: "bsv/embedding-rtl-in-bsv"
+relatedExampleId: "clocked-method"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkRegisterWriter"

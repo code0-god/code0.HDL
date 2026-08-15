@@ -1,0 +1,37 @@
+# Set an imported RTL parameter
+
+## Problem
+
+The immutable `mkInitializedRegister` wrapper should construct the imported
+register with initial value `8'h2a`. The editable constant currently supplies
+zero to the frozen BVI parameter mapping.
+
+Correct the constructor argument.
+
+## Requirements
+
+- Set `importedInitialValue` to `8'h2a`.
+- Keep the constant type unchanged.
+- Keep the supplied `mkTop`, wrapper module, and BVI declaration unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+The immutable wrapper passes `importedInitialValue` to the BVI constructor.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Change only the editable constant value.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+The immutable BVI wrapper maps `initialValue` to the RTL `init` parameter.
+Choosing the constructor argument creates a differently parameterized hardware
+instance without changing its runtime method protocol.
+</details>

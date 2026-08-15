@@ -1,0 +1,3 @@
+"Map BSV method arguments and result to combinational RTL ports.": "BSV method의 인자와 결과를 combinational RTL port에 연결한다."
+"Bind the imported sequential logic to the wrapper clock and reset.": "import한 sequential logic을 wrapper의 clock과 reset에 연결한다."
+"Forward a compile-time BSV argument to the RTL parameter.": "compile-time BSV 인자를 RTL parameter로 전달한다."

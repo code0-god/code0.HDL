@@ -1,0 +1,6 @@
+order: 2
+runtime: bsv
+command: "bsc -verilog -g mkTop ClockedRegister.bsv && bsc -verilog -e mkTop -vsim iverilog -vsearch . -o sim.out && vvp sim.out"
+files:
+  - ClockedRegister.bsv
+  - ExternalRegister.v

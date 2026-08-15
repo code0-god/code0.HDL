@@ -1,0 +1,37 @@
+# action method를 always enabled로 만들기
+
+## 1. 문제
+
+`FreeRunningCounter.tick`은 guard와 implicit condition 없이 `delta` 입력을
+더한다. 생성 RTL protocol은 이 method가 매 cycle enable된다고 선언해야 하지만
+interface에 해당 계약이 없다.
+
+Enable port를 제거하는 method 어트리뷰트를 추가한다.
+
+## 2. 요구 사항
+
+- `tick`에 `always_enabled`를 지정한다.
+- `delta` 인자, method body, counter state를 변경하지 않는다.
+- `count` value method를 변경하지 않는다.
+- Interface 형태와 제공된 `mkTop` module을 변경하지 않는다.
+
+## 3. 힌트와 개념
+
+<details>
+<summary>힌트 1</summary>
+
+Interface의 `tick` 선언 바로 앞에 어트리뷰트를 둔다.
+</details>
+
+<details>
+<summary>힌트 2</summary>
+
+`always_enabled`에는 값 식이 없으며 `always_ready`도 포함한다.
+</details>
+
+<details>
+<summary>개념 설명</summary>
+
+Always-enabled action method에는 생성되는 Enable 입력이 없다. 해당 action은 매
+cycle module 동작에 포함되므로 caller와 생성 RTL이 이 protocol을 지켜야 한다.
+</details>

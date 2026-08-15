@@ -1,0 +1,13 @@
+title:
+  en: "Make an action method always enabled"
+  ko: "action method를 always enabled로 만들기"
+description:
+  en: "Declare an unconditional tick method as part of an always-enabled RTL protocol."
+  ko: "조건 없는 tick method를 always-enabled RTL protocol로 선언한다."
+kind: implementation
+order: 43
+relatedDocsPath: "bsv/guiding-the-compiler-with-attributes"
+relatedExampleId: "port-protocol"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkFreeRunningCounter"

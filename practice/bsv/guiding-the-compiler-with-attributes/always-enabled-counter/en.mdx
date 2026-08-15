@@ -1,0 +1,39 @@
+# Make an action method always enabled
+
+## Problem
+
+`FreeRunningCounter.tick` adds its `delta` input without a guard or implicit
+condition. Its generated RTL protocol should require the method to be enabled
+every cycle, but the interface does not declare that contract.
+
+Add the method attribute that removes the Enable port.
+
+## Requirements
+
+- Mark `tick` with `always_enabled`.
+- Leave the `delta` argument, method body, and counter state unchanged.
+- Keep the `count` value method unchanged.
+- Keep the interface shape and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+Place the attribute immediately before the `tick` declaration in the
+interface.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+`always_enabled` has no value expression and also implies `always_ready`.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+An always-enabled action method has no generated Enable input. Its action is
+part of every cycle's module behavior, so callers and generated RTL must honor
+that protocol.
+</details>

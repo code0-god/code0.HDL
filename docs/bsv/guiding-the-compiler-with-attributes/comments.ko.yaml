@@ -1,0 +1,3 @@
+"Preserve this module as a generated RTL boundary.": "이 module을 생성되는 RTL 경계로 유지한다."
+"Rename generated ports without changing the BSV method.": "BSV method를 바꾸지 않고 생성되는 port 이름을 지정한다."
+"Resolve the write conflict in favor of the safety rule.": "safety rule이 선택되도록 write 충돌의 우선순위를 지정한다."

@@ -50,6 +50,12 @@ const expectedIds = [
   "important-primitives/split-fields",
   "important-primitives/fifo-order",
   "important-primitives/fifof-backpressure",
+  "guiding-the-compiler-with-attributes/always-ready-buffer",
+  "guiding-the-compiler-with-attributes/always-enabled-counter",
+  "guiding-the-compiler-with-attributes/implicit-condition-contract",
+  "embedding-rtl-in-bsv/imported-register-write",
+  "embedding-rtl-in-bsv/imported-register-read",
+  "embedding-rtl-in-bsv/imported-register-parameter",
 ];
 
 const expectedTopics = [
@@ -66,6 +72,8 @@ const expectedTopics = [
   "pattern-matching",
   "finite-state-machines",
   "important-primitives",
+  "guiding-the-compiler-with-attributes",
+  "embedding-rtl-in-bsv",
 ];
 
 const expectedMetadataKeys = [
@@ -121,6 +129,13 @@ const expectedRelatedExampleIds = {
   "important-primitives/split-fields": "split-vector",
   "important-primitives/fifo-order": "fifo-order",
   "important-primitives/fifof-backpressure": "fifof-status",
+  "guiding-the-compiler-with-attributes/always-ready-buffer": "port-protocol",
+  "guiding-the-compiler-with-attributes/always-enabled-counter": "port-protocol",
+  "guiding-the-compiler-with-attributes/implicit-condition-contract":
+    "rule-priority",
+  "embedding-rtl-in-bsv/imported-register-write": "clocked-method",
+  "embedding-rtl-in-bsv/imported-register-read": "clocked-method",
+  "embedding-rtl-in-bsv/imported-register-parameter": "parameter-mapping",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -185,7 +200,15 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "important-primitives",
-        ids: expectedIds.slice(38),
+        ids: expectedIds.slice(38, 41),
+      },
+      {
+        topic: "guiding-the-compiler-with-attributes",
+        ids: expectedIds.slice(41, 44),
+      },
+      {
+        topic: "embedding-rtl-in-bsv",
+        ids: expectedIds.slice(44),
       },
     ]
   );
@@ -195,7 +218,7 @@ test("every BSV chapter has three or four problems of both kinds", () => {
   const problems = listPracticeProblems("en");
   const groups = groupPracticeProblems("en");
 
-  assert.equal(problems.length, 41);
+  assert.equal(problems.length, 47);
   assert.deepEqual(
     groups.map((group) => group.topic),
     expectedTopics

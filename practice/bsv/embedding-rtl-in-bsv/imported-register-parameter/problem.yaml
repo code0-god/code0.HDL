@@ -1,0 +1,13 @@
+title:
+  en: "Set an imported RTL parameter"
+  ko: "import한 RTL parameter 설정하기"
+description:
+  en: "Pass the required initial value through a frozen BVI parameter mapping."
+  ko: "고정된 BVI parameter mapping에 필요한 initial value를 전달한다."
+kind: implementation
+order: 47
+relatedDocsPath: "bsv/embedding-rtl-in-bsv"
+relatedExampleId: "parameter-mapping"
+runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+waveform: false
+graderTop: "mkInitializedRegister"

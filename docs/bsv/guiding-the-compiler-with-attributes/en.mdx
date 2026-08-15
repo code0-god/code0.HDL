@@ -1,0 +1,158 @@
+---
+title: "BSV — Guiding the Compiler with Attributes"
+order: 13
+---
+
+# BSV — Guiding the Compiler with Attributes
+
+Attributes add source-level constraints and metadata to compilation without
+changing BSV's expression or statement syntax. This chapter covers module
+generation, interface protocols, scheduling, rule splitting, clock and reset
+ports, module arguments, and generated documentation from §14 "Guiding the
+compiler with attributes" of the *BSV Language Reference Guide*.
+
+## An attribute governs the construct that follows it
+
+An attribute instance is enclosed by `(*` and `*)`. It contains one or more
+comma-separated names, and a name may have an expression value:
+
+```bsv
+(* synthesize, clock_prefix = "CORE_CLK" *)
+```
+
+Placement is part of the contract. A module attribute precedes `module`, a
+rule attribute precedes `rule`, and a method attribute precedes the method
+declaration. Moving the same text to another construct can change its meaning
+or make it invalid.
+
+Attributes are not general comments. Some request a code-generation choice,
+some rename generated RTL, and some assert a scheduling property that the
+compiler must check.
+
+## `synthesize` preserves a generated module boundary
+
+Without an explicit boundary, the compiler may integrate module definitions
+into a larger generated module. `(* synthesize *)` marks a module for separate
+code generation and keeps its instantiations as references to that generated
+definition.
+
+<Example id="module-boundary" file="ModuleBoundary.bsv" />
+
+The example generates `mkIncrementer` and `mkTop` as separate RTL modules.
+The incrementer's BSV interface still determines how the parent calls it;
+the attribute changes the generated hierarchy, not the method's functional
+result.
+
+`noinline` provides a similar boundary request for an eligible top-level
+function. Its arguments and result must have `Bits` instances because the
+compiler creates hardware ports for them. Use either boundary deliberately:
+it can simplify compilation and preserve integration structure, but it also
+creates a separate scheduling boundary.
+
+## Interface attributes define generated port names and protocols
+
+Each synthesized method maps to data ports and, when required, Ready and
+Enable signals. Renaming attributes control this external RTL contract:
+
+- `result` names a method's result port.
+- `ready` and `enable` name handshake signals.
+- `port` names an argument port.
+- `prefix` supplies a prefix for ports belonging to a subinterface.
+
+`always_ready` asserts that a method never needs a Ready signal.
+`always_enabled` removes its Enable signal, implies `always_ready`, and
+requires the method to be enabled every cycle. These are checked protocol
+claims, not cosmetic abbreviations.
+
+<Example id="port-protocol" file="PortProtocol.bsv" />
+
+The value method becomes a generated `COUNT` result without a Ready port, and
+the action method's Enable signal becomes `LOAD`. BSV callers continue to use
+`value` and `load`; only the synthesized interface changes.
+
+## Scheduling attributes constrain rule selection
+
+Rules that are individually enabled may still conflict over state or method
+calls. Scheduling attributes tell the compiler which legal schedule is
+required or assert facts that its analysis cannot otherwise prove.
+
+`fire_when_enabled` requires a rule to fire whenever its explicit predicate
+and implicit conditions are true. `no_implicit_conditions` requires every
+called method's implicit condition to be permanently true. The compiler
+rejects either assertion when it cannot satisfy the claim.
+
+Other attributes describe relationships between rules:
+
+- `descending_urgency` orders which enabled rule is considered first.
+- `execution_order` orders rules that fire in the same cycle.
+- `preempts` forces a conflict and gives one rule priority over another.
+- `mutually_exclusive` asserts that annotated rules never fire together.
+- `conflict_free` asserts that simultaneous method calls remain consistent
+  with the generated schedule.
+
+Incorrect `mutually_exclusive` and `conflict_free` claims can produce runtime
+checks in simulation. They should express a real invariant, never silence a
+scheduling warning that has not been proved.
+
+## Urgency chooses among conflicting enabled rules
+
+`descending_urgency` takes a comma-separated list of rule names from most to
+least urgent. The relationship is transitive, and contradictory cycles are
+compile errors.
+
+<Example id="rule-priority" file="RulePriority.bsv" />
+
+Both selection rules can write the same registers while a safety request is
+active. The attribute requires `chooseSafety` to be considered first, so the
+safety value is committed. If the safety predicate is false, the normal rule
+remains eligible.
+
+Urgency affects selection only when rules conflict. `preempts` is stronger:
+it prevents the lower-priority rule from firing in the same cycle even when
+the rules otherwise have no conflict.
+
+## `split` changes how conditional actions are scheduled
+
+A rule containing `if` or `case` may remain one scheduled rule with
+multiplexed actions, or its branches may become mutually exclusive rule
+fragments. `split` requests the second form for the following action statement;
+`nosplit` prevents recursive splitting below that point.
+
+Splitting can expose concurrency because each branch receives its own
+predicate and schedule position. It can also multiply rule count
+exponentially and reserve resources needed to compute branch predicates.
+Apply it to a measured scheduling problem rather than as a default style.
+
+## Clock, reset, and argument attributes define the RTL boundary
+
+Synthesized top-level modules can name clock, gate, and reset ports with
+`clock_prefix`, `gate_prefix`, `reset_prefix`, and explicit default-port
+attributes. Clock-family attributes declare relationships the compiler uses
+when checking cross-clock connections.
+
+Attributes on module arguments attach each argument to a clock or reset and
+name its generated representation:
+
+- `clocked_by` and `reset_by` associate ports with domains.
+- `port` names a value or `Inout` argument.
+- `parameter` names a generated RTL parameter.
+
+These attributes belong at the hardware integration boundary. They must match
+the surrounding RTL contract; changing them can break instantiation even when
+the BSV interface type is unchanged.
+
+## `doc` carries design intent into generated RTL
+
+`doc` attaches text to synthesized modules, submodule instantiations, rules,
+and rule expressions. The compiler places that text near the corresponding
+generated module, instance, register signals, or scheduling signals when such
+a location exists.
+
+Documentation attributes help downstream RTL readers, but they do not enforce
+behavior. Scheduling and protocol requirements belong in checked attributes;
+explanation belongs in `doc`.
+
+## Reference
+
+*BSV Language Reference Guide* §14 "Guiding the compiler with attributes".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

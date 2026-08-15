@@ -89,6 +89,10 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "Sequence actions, control repetition, and observe FSM completion.",
       "important-primitives":
         "Split typed vectors, preserve FIFO order, and expose queue capacity.",
+      "guiding-the-compiler-with-attributes":
+        "Control RTL boundaries, port protocols, and rule schedules with checked attributes.",
+      "embedding-rtl-in-bsv":
+        "Consume imported RTL methods and parameters through a frozen BVI boundary.",
     },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
@@ -171,6 +175,10 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "Action의 순서를 정하고 반복을 제어하며 FSM 완료 상태를 확인합니다.",
       "important-primitives":
         "타입으로 vector를 나누고 FIFO 순서와 queue capacity를 다룹니다.",
+      "guiding-the-compiler-with-attributes":
+        "검사되는 어트리뷰트로 RTL 경계, port protocol, rule schedule을 제어합니다.",
+      "embedding-rtl-in-bsv":
+        "고정된 BVI 경계를 통해 import한 RTL method와 parameter를 사용합니다.",
     },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",

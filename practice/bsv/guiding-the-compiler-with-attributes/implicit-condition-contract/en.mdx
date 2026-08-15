@@ -1,0 +1,37 @@
+# Repair a false implicit-condition contract
+
+## Problem
+
+The `consume` rule calls methods whose readiness depends on queue state, but
+the rule claims that it has no implicit conditions. Compilation rejects that
+false scheduling assertion.
+
+Repair the contract without changing the queue behavior.
+
+## Requirements
+
+- Remove `no_implicit_conditions` from `consume`.
+- Preserve the rule's explicit `active` predicate.
+- Keep every queue operation and state update unchanged.
+- Keep the interface and supplied `mkTop` module unchanged.
+
+## Hints and concept
+
+<details>
+<summary>Hint 1</summary>
+
+`queue.first` and `queue.deq` are ready only when an entry is available.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+The compiler must retain those method conditions as implicit rule conditions.
+</details>
+
+<details>
+<summary>Concept</summary>
+
+`no_implicit_conditions` is a checked assertion, not a request to remove
+backpressure. Use it only when every called method is unconditionally ready.
+</details>

@@ -1,0 +1,183 @@
+---
+title: "BSV — BSV design에 RTL 포함하기"
+---
+
+# BSV — BSV design에 RTL 포함하기
+
+`import "BVI"`는 기존 Verilog 또는 VHDL module을 typed method, subinterface,
+clock, reset, `Inout`으로 감싸 BSV code에서 사용하게 한다. 이 장은 *BSV Language
+Reference Guide* 제15장을 다룬다.
+
+## 1. RTL port를 BSV interface로 변환하기
+
+BVI 선언은 외부 RTL module 이름과 하나의 BSV interface를 반환하는 wrapper
+module을 지정한다.
+
+```bsv
+import "BVI" ExternalBlock =
+module mkExternalBlock(BlockIfc);
+  ...
+endmodule
+```
+
+`"BVI"` 뒤의 identifier는 RTL module 이름이다. 생략하면 BSV module 이름을 RTL
+이름으로 사용한다. Wrapper의 인자와 interface 값은 `Bits` instance를 가지거나
+`Clock`, `Reset`, `Inout`, 유효한 subinterface처럼 hardware 경계로 표현할 수 있어야
+한다.
+
+Wrapper body에는 일반 module statement를 먼저 둘 수 있다. BVI mapping statement는
+그 뒤에 둔다. Import는 연결과 scheduling을 기술하며 RTL 구현 자체를 포함하지
+않는다.
+
+## 2. Value method와 combinational port 연결하기
+
+BVI method 선언은 결과 port, BSV method 이름, RTL 입력 port 순서로 작성한다.
+
+```bsv
+method SUM add(A, B);
+```
+
+BSV method 타입이 port 폭을 결정한다. `ready` clause가 없으면 method가 항상
+ready라고 선언한 것이다.
+
+<Example id="combinational-method" file="BVIAdder.bsv" />
+<Example id="combinational-method" file="ExternalAdder.v" />
+
+`add`는 typed BSV method이고 실제 조합 논리는 `ExternalAdder.v`에 있다.
+`default_clock no_clock`과 `default_reset no_reset`은 sequential domain이 없는
+module임을 명시한다.
+
+Method 타입에서 유도되는 port 폭은 compiler가 검사할 수 있다. Raw `port` mapping에
+사용한 임의 식의 폭은 완전히 검사하지 못할 수 있으며 Verilog에서 truncate 또는
+zero-extend될 수 있다. Data path에는 typed method mapping을 우선한다.
+
+## 3. Action method의 Enable과 Ready 연결하기
+
+Action 또는 ActionValue method에는 Enable 입력과 Ready 출력을 연결할 수 있다.
+
+```bsv
+method write(D_IN) enable(EN) ready(RDY);
+```
+
+Ready가 asserted된 cycle에만 method를 호출할 수 있다. `ready`를 생략하면 permanent
+readiness를 선언한다. Action method에서 `enable`을 생략하면 외부 RTL에 call별
+Enable port가 없다는 protocol이 된다.
+
+<Example id="clocked-method" file="ClockedRegister.bsv" />
+<Example id="clocked-method" file="ExternalRegister.v" />
+
+Imported register의 `write`는 `D_IN`과 `EN`에 연결되고 `read`는 `Q_OUT`에 연결된다.
+Wrapper는 RTL의 `CLK`와 active-low `RST_N`도 BSV default clock·reset에 연결한다.
+
+## 4. Compile-time 값을 RTL parameter로 전달하기
+
+BSV module parameter와 RTL parameter는 wrapper가 연결하기 전까지 독립적이다.
+
+```bsv
+parameter LIMIT = limit;
+```
+
+오른쪽 식은 compile-time `String`, `Integer`, `Bit#(n)` 값이어야 한다. Type-level
+폭은 `valueOf`로 값으로 바꿀 수 있다. 일반 module 인자도 static 값이면 직접 전달할
+수 있다.
+
+<Example id="parameter-mapping" file="ParameterizedLimiter.bsv" />
+<Example id="parameter-mapping" file="ExternalLimiter.v" />
+
+BSV constructor가 받은 `100`을 외부 `LIMIT` parameter에 전달한다. Imported
+combinational method는 해당 RTL instance의 limit에 따라 값을 제한한다.
+
+## 5. Method 밖의 값은 `port`로 연결하기
+
+`port` statement는 BSV 식을 독립적인 RTL 입력에 연결한다.
+
+```bsv
+port MODE = selectedMode;
+```
+
+Method에 속하지 않는 configuration 또는 control wire에 사용한다. Default domain이
+아니면 `clocked_by`와 `reset_by`를 지정한다. Expression 폭이 Verilog까지 완전히
+검사되지 않을 수 있으므로 packed 폭을 명시적으로 맞춘다.
+
+## 6. Clock port와 family 선언하기
+
+`input_clock`은 RTL clock을 BSV `Clock`으로 import한다. `output_clock`은 RTL이
+생성한 clock을 노출한다. `default_clock`은 wrapper의 default BSV clock을 RTL
+oscillator와 선택적 gate port에 연결한다.
+
+`no_clock`은 default clock이 없음을 선언한다. 별도 `clocked_by`가 없으면 method와
+port는 default clock domain에 속한다.
+
+Clock 관계가 공통 source에서 드러나지 않으면 직접 선언한다. `ancestor`는 한 clock이
+다른 clock에서 파생됨을 나타낸다. `same_family`는 compiler의 cross-domain 검사에
+사용할 수 있는 phase 관계가 있음을 나타낸다.
+
+## 7. Active-low reset port 연결하기
+
+`input_reset`, `output_reset`, `default_reset`은 reset mapping을 정의한다. BVI reset
+입력은 active low로 가정한다. `no_reset`은 wrapper에 default reset 연결이 없음을
+선언한다.
+
+Reset 선언에는 `clocked_by`로 clock domain을 지정할 수 있다. Method와 port는
+`reset_by`로 reset을 선택하며 외부 신호가 reset되지 않으면 `no_reset`을 지정한다.
+
+Clock·reset 선언은 integration 계약이다. 잘못된 port 이름은 RTL elaboration에서
+실패하거나 더 나쁘게는 잘못된 domain을 연결할 수 있다.
+
+## 8. 외부 method의 schedule 선언하기
+
+BSC는 임의 RTL 내부를 분석해 method 동시 실행 관계를 추론하지 않는다. BVI
+wrapper가 scheduling 관계를 제공해야 한다.
+
+| Operator | 관계 |
+|---|---|
+| `CF` | conflict free, 두 call을 함께 실행 가능 |
+| `SB` | 왼쪽 call을 오른쪽 call보다 먼저 sequence |
+| `SBR` | 순서를 가지며 같은 resource를 공유 |
+| `C` | call이 충돌하여 함께 실행 불가 |
+
+```bsv
+schedule (read) SB (write);
+schedule (write) C (write);
+```
+
+Schedule은 hint가 아니라 RTL 동작에 대한 약속이다. 함께 실행할 수 없는 port를
+`CF`로 선언하면 잘못된 BSV schedule을 허용한다. 불필요한 충돌은 안전한 concurrency를
+막는다.
+
+## 9. `path`로 combinational 영향 선언하기
+
+`path`는 input port 변화가 같은 cycle의 output port에 영향을 줄 수 있음을
+선언한다. Compiler는 module 경계를 넘는 combinational cycle 검사와 schedule
+구성에 이 정보를 사용한다.
+
+Method mapping에 이미 표현되지 않은 실제 combinational dependency를 모두
+선언한다. 빠진 path는 loop를 숨길 수 있고 잘못 추가한 path는 합법적인 구성을
+거부하게 만들 수 있다.
+
+## 10. Subinterface와 `Inout` 연결하기
+
+BVI wrapper는 하나의 top-level BSV interface를 반환한다. Nested `interface`
+statement로 외부 port를 BSV subinterface에 연결하면 multi-port RTL 구조를 유지할 수
+있다.
+
+`inout`은 RTL bidirectional port를 `Inout#(t)`로 import한다. `ifc_inout`은 기존 BSV
+`Inout` 인자를 RTL port에 연결한다. Bidirectional wire는 wrapper 경계를 직접
+통과하므로 clock과 reset domain을 정확히 지정해야 한다.
+
+## 11. Wrapper의 책임 제한하기
+
+BVI wrapper의 책임은 다음 네 가지로 제한한다.
+
+1. static parameter mapping,
+2. typed method와 interface mapping,
+3. clock·reset domain 선언,
+4. 완전한 schedule·path 계약.
+
+Functional policy는 imported wrapper를 감싸는 일반 BSV module에 둔다. 검증하기
+어려운 RTL 계약은 작게 유지하고 상위 동작은 BSV rule로 검사할 수 있다.
+
+## 참고 문헌
+
+*BSV Language Reference Guide* §15 "Embedding RTL in a BSV design".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.
