@@ -57,6 +57,21 @@ test("sbt archive cache is verified before extraction and never streamed into ta
   assert.doesNotMatch(stage, /curl[^\n]*\|\s*tar/);
 });
 
+test("lab runtime keeps BSV VPI simulation inside its packaged toolchain", () => {
+  const installer = read("infra/piston/install-package.sh");
+  assert.match(installer, /base64 env printf date diff file which uname;/);
+
+  for (const path of [
+    "docs/bsv/embedding-c-in-bsv/examples/scalar-link/example.yaml",
+    "docs/bsv/embedding-c-in-bsv/examples/packed-signed/example.yaml",
+    "docs/bsv/embedding-c-in-bsv/examples/width-wrapper/example.yaml",
+  ]) {
+    const metadata = read(path);
+    assert.match(metadata, /&& vvp sim\.out"/);
+    assert.doesNotMatch(metadata, /&& \.\/sim\.out"/);
+  }
+});
+
 test("verified download replaces corrupt bytes and rejects a bad local download", () => {
   const directory = mkdtempSync(resolve(tmpdir(), "piston-verified-download-"));
   const good = resolve(directory, "good");

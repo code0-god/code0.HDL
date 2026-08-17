@@ -1,7 +1,7 @@
 order: 2
 runtime: lab
 toolchain: bsv
-command: "bsc -verilog -u -g mkTop WidthWrapper.bsv && gcc -std=c11 -Wall -Wextra -Werror -c width_wrapper.c -o width_wrapper.o && bsc -verilog -vsim iverilog -e mkTop -o sim.out c_mask_to_width.ba width_wrapper.o && ./sim.out"
+command: "bsc -verilog -u -g mkTop WidthWrapper.bsv && gcc -std=c11 -Wall -Wextra -Werror -c width_wrapper.c -o width_wrapper.o && bsc -verilog -vsim iverilog -e mkTop -o sim.out c_mask_to_width.ba width_wrapper.o && vvp sim.out"
 files:
   - WidthWrapper.bsv
   - width_wrapper.c

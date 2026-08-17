@@ -215,7 +215,7 @@ install_lab() {
         done
 
         # Coreutils the shell is unusable without, kept in the package's own bin.
-        for u in bash ls cat echo pwd mkdir rmdir rm mv cp ln touch head tail grep sed awk cut tr wc sort uniq find xargs sleep base64 env printf date diff file which; do
+        for u in bash ls cat echo pwd mkdir rmdir rm mv cp ln touch head tail grep sed awk cut tr wc sort uniq find xargs sleep base64 env printf date diff file which uname; do
             src=\$(command -v \$u 2>/dev/null) && cp \$src $pkg/bin/ 2>/dev/null || true
         done
     "
