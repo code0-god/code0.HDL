@@ -1,36 +1,67 @@
 # FSM action 네 번 반복하기
 
-## 1. 문제
+## 1. 오류의 범위
 
-`repeatIncrement`는 register를 정확히 네 번 증가시키는 process를 반환해야 한다. Body와
-register 갱신은 올바르지만 완료된 FSM은 3을 남긴다.
+`repeatIncrement`는 같은 증가 action을 네 FSM iteration에서 실행해야 한다. 현재 body의
+register assignment는 iteration마다 1을 정확히 더한다. 잘못된 부분은 body가 아니라
+반복 제어이다. 초기값 0에서 현재 state trace는 `0 -> 1 -> 2 -> 3`으로 끝난다.
 
-Assignment를 추가하지 말고 반복 제어를 찾아 고친다.
+수정 전에는 public Run이 관찰할 마지막 값과 process가 실행한 action 횟수를 각각
+예측한다. Assignment를 하나 더 붙이면 특정 마지막 값만 맞고 반복 계약은 표현하지
+못한다.
 
-## 2. 요구 사항
+## 2. Starter의 중첩 구조 읽기
 
-- `repeat` 구조와 중첩된 `seq`를 유지한다.
-- 증가 action을 정확히 네 번 실행한다.
-- 각 iteration에서 `count`를 1씩 증가시킨다.
-- 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
+`starter/Main.bsv`에서 `repeatIncrement`의 구조를 바깥쪽부터 확인한다.
 
-## 3. 힌트와 개념
+1. 함수는 `Stmt`를 반환한다.
+2. 바깥 `seq` 안에 `repeat` 제어가 있다.
+3. 안쪽 `seq`에는 증가 assignment 하나가 있다.
+4. `mkTop`은 반환된 `Stmt`로 controller를 만들고 완료 뒤 `count`를 관찰한다.
+
+함수 시그니처, 두 `seq`의 중첩, 증가식, 제공된 `mkTop` 모듈은 유지한다. 유효한 body를
+몇 번 실행할지 정하는 declaration만 수정 대상이다.
+
+## 3. State transition으로 수정 검증하기
+
+한 iteration은 `count <= count + 1`의 실행과 commit 하나를 만든다. 필요한 작업은 같은
+body의 네 번 실행이다. Body 복제, 추가 assignment, 마지막 상수 write는 최소 수정이
+아니다.
+
+수정한 뒤 Run을 누르기 전에 `0 -> 1 -> 2 -> 3 -> 4`를 적는다. 각 화살표가 서로 다른
+body 실행인지 확인한다. 마지막 write가 commit된 뒤에만 controller가 완료되어야 한다.
+
+## 4. 관찰 가능한 완료 조건
+
+`finish` rule이 controller 완료와 `count == 4`를 함께 관찰해야 한다. 세 번만 실행한
+조기 완료와 다섯 번 실행한 초과 동작은 모두 실패이다. Controller가 정지하지 않고
+`done`까지 진행해야 하며, 4는 직접 쓴 상수가 아니라 네 번의 증가 결과여야 한다.
+
+## 5. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: body와 제어 분리</summary>
 
-`repeat` 뒤의 정수가 body 실행 횟수이다.
+Body는 실행될 때마다 이미 한 번 증가한다. 요구되는 state transition 수와 현재 body
+실행 횟수를 비교한다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: off-by-one 위치</summary>
 
-Register assignment는 이미 iteration마다 한 번 증가시킨다.
+중첩된 `seq`의 assignment가 아니라 `repeat`에 연결된 횟수 표현을 확인한다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 유지할 계약</summary>
 
-`repeat`는 구조화된 body 하나를 고정된 횟수의 FSM iteration으로 만든다. Repeat 횟수를
-바꾸면 action을 복제하지 않고 제어 흐름을 바꿀 수 있다.
+`repeat`는 고정된 작업량을 표현한다. Increment 식이나 FSM의 시작과 종료 구조를 바꾸지
+않고 iteration specification만 바로잡는다.
 </details>
+
+## 6. Loop 선택 실험
+
+필수 수정이 완료된 뒤 별도 실험에서 `count` 초기값을 2로 바꾼다. 고정 횟수 반복의
+마지막 상태를 먼저 계산한다. 같은 초기 상태에서 `while (count < 4)`를 사용했을 때의
+전이 수도 비교한다. 하나는 작업량을 보장하고 다른 하나는 목표 상태를 보장한다.
+Grading 전에는 요구된 starter 구조로 복원한다.

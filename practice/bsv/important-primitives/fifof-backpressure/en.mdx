@@ -1,20 +1,28 @@
 # Report when a FIFOF can accept data
 
-## Problem
+## Observe the capacity states
 
 `ElasticQueue.canEnq` should report whether the queue has room for another
 entry. The current queue reports false while empty and true while full.
 
 Find the status method connected to the wrong condition.
 
-## Requirements
+Run the starter and follow the labeled empty, one-entry, full, post-dequeue,
+and drained observations. Before editing, predict where producer and consumer
+readiness should differ.
+
+Change only the producer-facing status method. Keep the data path and
+consumer-facing condition as independent evidence.
+
+## Completion contract
 
 - Make `canEnq` true whenever the `FIFOF` has free capacity.
 - Make `canEnq` false when both entries are occupied.
 - Leave `canDeq` tied to entry availability.
 - Keep the interface, queue depth, and data methods unchanged.
+- Match every labeled capacity transition, not only the initial empty state.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
@@ -25,8 +33,14 @@ Accepting data depends on free capacity, not on whether stored data exists.
 <details>
 <summary>Hint 2</summary>
 
-`FIFOF` exposes free capacity through `notFull`.
+Compare the two status methods exposed by `FIFOF` and choose the one whose name
+describes remaining capacity.
 </details>
+
+## Transfer experiment
+
+Swap enqueue and dequeue order in the public trace on paper. Predict which
+operations block and how each status pair changes.
 
 <details>
 <summary>Concept</summary>

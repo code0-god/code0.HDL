@@ -1,6 +1,6 @@
 # Preserve signed packed bits
 
-## Problem
+## Diagnose the conversion
 
 The adapter accepts `Int#(32)` but its conversion function returns zero. A
 foreign C function would therefore receive none of the original
@@ -8,19 +8,37 @@ two's-complement bit pattern.
 
 Find the conversion that loses the signed value and preserve its packed bits.
 
-## Requirements
+Read the input and result types before the function body. For `-7`, predict the
+32-bit two's-complement pattern that should reach `foreignSignedBits`, then
+compare it with the current zero result.
+
+## Repair path
+
+Keep this as a representation conversion, not arithmetic. Change only
+`signedCarrier`, run, and explain why the sign bit is preserved even though
+the foreign carrier type is unsigned.
+
+## Completion contract
 
 - Return the packed representation of `value` from `signedCarrier`.
 - Keep the `Int#(32)` input type and `Bit#(32)` result type.
 - Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
+- Preserve every bit for negative, zero, and positive inputs; special-casing
+  the displayed value is insufficient.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
 The C carrier is unsigned, but the BSV input type still records signed intent.
 </details>
+
+## Transfer experiment
+
+Predict the packed results for `-1`, `0`, and `1` before changing the public
+driver. This checks the boundary between signed interpretation and bit
+transport.
 
 <details>
 <summary>Hint 2</summary>

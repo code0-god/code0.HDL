@@ -1,41 +1,71 @@
 # Zero-extend a nibble
 
-## Problem
+## Read the starter and predict
 
-`zeroExtendNibble` receives four raw bits and returns the same value in eight
-bits. Build that result from two four-bit fields: a zero-valued high field and
-the unchanged input as the low field.
+Start at the signature of `zeroExtendNibble`: a four-bit argument must become an
+eight-bit result. Then read the two editable declarations and the provided
+return expression. In `{ upper, lower }`, each local contributes four bits, so
+the expression already has the promised width. Finally, read `mkTop` to find
+the one public input and the hexadecimal observation printed by **Run**.
 
-`4'hf` must become `8'h0f`, not `8'hf0`.
+Before editing, predict why the `?` placeholders cannot establish a stable
+result. Also predict both placements for input `4'hf`: which field would produce
+`8'h0f`, and which would produce `8'hf0`? This separates total width from field
+order.
 
-Complete both declarations at the `TODO`. Keep the provided concatenation and
-do not replace the function with a fixed result.
+Edit only the two declarations marked `TODO`. Keep the function signature,
+concatenation, package, and `mkTop` structure unchanged. A fixed eight-bit
+constant may match the visible sample but would ignore the argument.
 
-## Requirements
+## Make the smallest repair
 
-- Return an 8-bit value.
-- Keep the input in the low four bits.
-- Set the high four bits to zero.
+The return expression already assembles the fields in the correct high-to-low
+order. The minimal repair is therefore to give each local its intended role:
+one must provide a four-bit zero field independent of the input, and the other
+must preserve all four input bits. No arithmetic, register, rule, or wider
+intermediate value is needed.
 
-## Hints and concept
+After the edit, run the starter and inspect both hexadecimal digits. The first
+digit demonstrates that the high field is zero; the second demonstrates that
+the argument remains in the low field.
+
+## Observable completion contract
+
+A complete solution satisfies the same combinational mapping for every
+`Bit#(4)` input, not only the displayed all-ones case:
+
+- the return type remains `Bit#(8)`;
+- result bits `[7:4]` are always zero;
+- result bits `[3:0]` equal the input bit for bit;
+- zero, a single set bit, a mixed pattern, and all ones all obey that mapping.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: account for widths</summary>
 
-In `{ upper, lower }`, the first field occupies the high bits and the second
-field occupies the low bits.
+Write the width equation for the existing concatenation. Both operands already
+have the size needed to make eight bits.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: account for positions</summary>
 
-The final hexadecimal digit of the result must still be the input nibble.
+Concatenation is written from high bits to low bits. Identify which local must
+be independent of `value` and which must carry it.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: choose the declarations</summary>
 
-The widths of concatenated fields add together. Two `Bit#(4)` fields therefore
-form one `Bit#(8)` result, and their order determines which field occupies each
-half.
+Use a four-bit zero value for the high local. Assign the input to the low local;
+do not alter the return expression.
 </details>
+
+## Transfer experiment
+
+After the correct version runs, temporarily swap the two names inside the
+concatenation and use a nonzero, non-symmetric input such as `4'h3`. Predict the
+new hexadecimal placement before running, then restore the original order.
+This experiment shows that equal total width does not prove a correct field
+layout.

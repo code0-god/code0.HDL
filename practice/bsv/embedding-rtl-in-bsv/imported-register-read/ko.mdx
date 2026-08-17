@@ -1,36 +1,62 @@
 # import RTL의 data mapping하기
 
-## 1. 문제
+## 1. 지켜야 할 계약
 
-Immutable wrapper는 `ImportedReg.read`를 editable `mapRead` function에 전달한다.
-현재 function은 항상 0을 반환해 imported RTL이 생성한 모든 값을 숨긴다.
+`mapRead`는 imported `value method`의 8-bit 결과를 손실 없이 caller에 전달해야 한다.
+현재 starter는 type 검사를 통과하지만 `load`에 쓴 값과 `show`가 관찰하는 값이
+달라진다. 오류 위치는 RTL port 선언이 아니라 editable result mapping이다.
 
-결과 mapping을 수정한다.
+`mkTop`, interface, `mkRegisterReader`, BVI 선언은 immutable 영역이다.
 
-## 2. 요구 사항
+## 2. Code 읽기와 예측
 
-- `mapRead`에서 `value`를 반환한다.
-- Function 타입을 변경하지 않는다.
-- 제공된 `mkTop`, wrapper module, BVI 선언을 변경하지 않는다.
+`mkTop`의 `step` guard부터 읽는다. `step == 0`인 cycle에는 `load`가 실행되고 다음
+cycle에는 `show`가 실행된다. 따라서 read가 write보다 너무 일찍 실행되는 문제는
+아니다.
 
-## 3. 힌트와 개념
+Read data는 다음 경로를 지난다.
+
+| 경계 | 역할 |
+|---|---|
+| RTL `Q_OUT` | 외부 register의 저장값을 출력한다. |
+| `ImportedReg.read` | port 값을 `Bit#(8)` method 결과로 표현한다. |
+| `mapRead` | imported 결과를 wrapper 결과로 변환한다. |
+| `reader.read` | `show` rule에 관찰값을 제공한다. |
+
+Run 전에 compile 성공 여부와 표시값의 일치 여부를 각각 예측한다. Function 인자에는
+어떤 값이 들어오며 현재 result expression이 서로 다른 두 인자를 구별할 수 있는지
+설명한다.
+
+## 3. 최소 수정과 완료 확인
+
+Function 타입과 rule 순서를 유지한다. `mapRead`가 받은 8-bit pattern 전체를 보존하게
+result mapping만 수정한다. 수정 후 표시값은 앞 cycle의 `load` 인자와 일치해야 한다.
+한 입력만 만족하는 constant나 별도 register 추가는 올바른 수정이 아니다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: cycle과 data 구분</summary>
 
-Immutable wrapper가 imported 값을 function 인자로 제공한다.
+두 rule의 guard가 write와 read를 다른 cycle에 배치한다. Scheduling보다 function의
+data 변환을 확인한다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: 정보 보존 확인</summary>
 
-상수 return 값을 function 인자로 바꾼다.
+`mapRead`의 현재 반환값이 인자 변화에 따라 달라지는지 확인한다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 수정 범위 축소</summary>
 
-BVI 선언은 RTL의 `Q_OUT` port를 `ImportedReg.read`에 연결한다. Immutable
-wrapper가 해당 method를 사용하며 editable function은 caller에 반환할 typed 값만
-결정한다.
+기존 인자가 result의 source가 되게 한다. Literal, width conversion, state는 필요하지
+않다.
 </details>
+
+## 5. 전이 실험
+
+필수 수정을 마친 뒤 `load` 값을 `8'hc3`으로 바꾼다. 각 cycle에 실행되는 rule과
+표시될 값을 먼저 예측한 뒤 Run으로 확인한다. 입력이 달라져도 mapping 계약은
+동일하며 이 변경은 채점 대상이 아니다.

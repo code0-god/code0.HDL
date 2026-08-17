@@ -1,6 +1,6 @@
 # Guard a method with a private constant
 
-## Problem
+## Diagnose the starter
 
 **Intended behavior.** `capacity` is a package-level constant that no caller can
 see. It is the single place that decides how many admissions `mkGate` allows, so
@@ -14,19 +14,31 @@ effect.
 **Fix.** Make the readiness condition depend on the package-level constant. Keep
 the bound on the method itself rather than in the rule that calls it.
 
-## Requirements
+Read the package-level declarations before the module. Then compare the
+constant with the method header and predict the public run: how many calls does
+the literal allow, and what value should the package policy allow?
+
+## Repair path
+
+Edit only the readiness expression. The caller should not need to know the
+private capacity, so do not move this condition into `drive`. Run after the
+change and confirm that the final observation follows the private constant.
+
+## Completion contract
 
 - Stop `admit` once `seated` reaches `capacity`.
 - Derive the bound from the package-level constant, not a repeated literal.
 - Keep the bound in the method's readiness condition.
+- Block further caller progress at the same boundary; matching one final
+  display while accepting extra calls does not satisfy the contract.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
 The readiness condition is the expression between `if (` and `)` in the method
-header.
+header. Compare every name in that expression with the package policy.
 </details>
 
 <details>
@@ -43,3 +55,9 @@ A private package-level definition is still usable everywhere inside its
 package. Naming it once and referring to it keeps the public method's behavior
 tied to a value callers cannot see or depend on.
 </details>
+
+## Transfer experiment
+
+After the repair, change `capacity` to another value without touching the
+method or caller. Predict the accepted-call count and final display. This checks
+that one private declaration controls the whole behavior.

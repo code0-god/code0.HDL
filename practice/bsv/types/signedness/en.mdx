@@ -1,42 +1,71 @@
 # Sign-extend a four-bit integer
 
-## Problem
+## Trace the starter before editing
 
-**Intended behavior.** `asSignedByte` must preserve the signed value of a
-four-bit two's-complement pattern when returning `Int#(8)`. For example,
-`4'b1101` must remain `-3`.
+Read `asSignedByte` from the inside out. Its `Bit#(4)` input is first widened by
+`zeroExtend`; only then does `unpack` assign the eight-bit pattern the type
+`Int#(8)`. `mkTop` supplies `4'b1101`, whose four-bit two's-complement meaning is
+-3.
 
-**Current behavior.** The starter zero-extends the raw bits before interpreting
-them as signed, so `4'b1101` becomes positive `13`.
+Predict the current run: zero extension produces an eight-bit pattern beginning
+with zeros, so signed interpretation sees a positive value. The starter
+compiles, but the displayed value is 13 rather than -3. The symptom appears
+only for inputs whose original bit 3 is one; the root cause is that signedness
+was assigned after the width grew.
 
-**Fix.** Correct the conversion so the four-bit pattern is interpreted with its
-sign before its width grows. Keep the function signature unchanged.
+Repair only the return expression. Preserve the package, signature, and `mkTop`
+observation.
 
-## Requirements
+## Reason about the minimal repair
 
-- Return an `Int#(8)` value.
-- Keep non-negative four-bit values unchanged.
-- Preserve negative values by extending their sign bit.
+Two operations are required, but their order carries the contract. First give
+the original four bits the signed interpretation that makes bit 3 a sign bit.
+Then widen that signed value with an operation that copies its sign into the new
+high positions. There is no need for a conditional, manual mask, register, or
+rule.
 
-## Hints and concept
+After the repair, **Run** must still compile and the mixed negative sample must
+retain its numerical value. Explain the result as an eight-bit two's-complement
+representation, not as display formatting.
+
+## Observable completion contract
+
+The function is complete when it preserves every value representable by
+`Int#(4)` while returning `Int#(8)`:
+
+- `0000` remains zero and `0111` remains the largest positive value;
+- `1000` remains the smallest four-bit signed value;
+- mixed negative patterns such as `1101` remain negative with the same value;
+- all newly added high bits equal the original sign bit.
+
+Testing both sides of the `0111`/`1000` boundary prevents a zero extension from
+appearing correct.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: locate when sign is assigned</summary>
 
-Decide whether bit 3 is data or a sign bit before widening the value.
+Ask which type owns a sign bit. Raw `Bit#(4)` has no signed numerical meaning;
+the destination of a reinterpretation supplies it.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: separate interpretation from width</summary>
 
-A negative two's-complement value copies its leading sign bit into each new
-high position.
+One operation should reinterpret the unchanged four-bit pattern as a signed
+four-bit value. A different operation should widen that already-signed value.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: order the tools</summary>
 
-`unpack` assigns a raw `Bit` pattern a numeric type. Interpreting the source as
-an `Int#(4)` makes bit 3 its sign bit; sign extension then preserves the value
-when the width grows to eight bits.
+Use `unpack` while the value is still four bits, then use `signExtend` to reach
+the return width. Keep the function body to that conversion path.
 </details>
+
+## Transfer experiment
+
+Temporarily reverse the two conceptual steps again and run once with `1000` and
+once with `0111`. Predict why only one side of the signed boundary exposes the
+defect. Restore the repaired order afterward.

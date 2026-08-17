@@ -4,73 +4,92 @@ title: "BSV — 식"
 
 # BSV — 식
 
-식은 값을 계산하고 action을 기술하며, interface나 rule 모음을 구성할 수도 있다.
-식의 타입은 그 결과가 조합 데이터인지, 상태 전이인지, elaboration된 설계 구조인지를
-정한다. 이 장은 *BSV Language Reference Guide* 제10장 "Expressions"를 따른다.
+식의 타입은 식이 나타내는 대상과 실행 시점을 결정한다. 값 타입은 데이터를 계산하고,
+`Action`은 상태 변경을 기술하며, `ActionValue#(t)`는 상태 변경과 반환값을 결합한다.
+`Rules`는 `elaboration`에서 설치할 rule 모음을 나타낸다. 이 장은 *BSV Language
+Reference Guide* 제10장 "Expressions"의 타입과 실행 규칙을 다룬다.
 
-## 1. 값과 don't-care
+## 1. 학습 목표와 선행 개념
 
-일반적인 값 식에는 literal, identifier, 연산자, 함수 호출, selection이 있다. `?`는
-모든 타입에서 사용할 수 있는 don't-care 식이다.
+이 장을 마치면 다음 작업을 수행할 수 있다.
 
-```bsv
-Reg#(Bit#(8)) scratch <- mkReg(?);
-```
+| 학습 목표 | 확인할 계약 |
+| --- | --- |
+| bit 식의 폭과 field 위치 계산 | concatenation 순서, selection 범위, reduction 결과 폭 |
+| 값 식과 action 식 구분 | `=`가 binding하는 대상과 실제 상태 변경 시점 |
+| `ActionValue` 결과 예측 | rule 진입 상태, 예약된 register write, `<-` binding |
+| rule 식의 동작 설명 | `Rules` 구성 시점과 설치된 rule의 실행 시점 |
 
-컴파일러는 컴파일 중에 `?`의 고정값 하나를 선택한다. Verilog의 `x`와 다르며
-시뮬레이션마다 불규칙하게 바뀌는 값이 아니다. 컴파일러가 어떤 값을 골라도 설계
-동작이 유지되는 위치에서만 사용한다.
+고정 폭 타입, register, method, module, guard가 있는 rule을 먼저 알고 있어야 한다.
 
-## 2. 조건 식
+## 2. 식의 타입으로 실행 단계를 구분하기
 
-조건 연산자는 두 값 중 하나를 선택한다.
+식은 타입에 따라 값 계산, atomic action, 반환값이 있는 atomic action, 설계 구조 생성
+중 하나를 나타낸다.
+
+| 타입 | 식이 나타내는 대상 | 효과가 발생하는 단계 |
+| --- | --- | --- |
+| `Bit#(n)`, `UInt#(n)`, 구조체 같은 값 타입 | operand로 계산한 데이터 | rule 또는 method가 식을 평가할 때 |
+| `Action` | 반환값이 없는 상태 변경 | action context에서 실행할 때 |
+| `ActionValue#(t)` | 상태 변경과 타입 `t`의 결과 | action context에서 `<-`로 실행할 때 |
+| `Rules` | rule 정의의 모음 | `elaboration`에서 `addRules`가 설치할 때 |
+
+값 식 안의 지역 선언은 저장 상태를 만들지 않는다. `Action` 식은 실행할 작업을
+기술하므로 `=`로 이름에 binding해도 상태가 바뀌지 않는다. `ActionValue` 식은 같은
+atomic transaction에서 action과 값을 제공한다. `Rules` 식은 clock edge에서 실행할
+동작이 아니라 하드웨어가 생성되기 전에 구성할 rule 정의다.
+
+식 관련 오류는 먼저 타입을 확인한다. 다음으로 해당 context가 값을 계산하는지,
+action을 실행하는지, rule을 설치하는지 구분한다.
+
+## 3. 값 식의 폭과 의미
+
+연산자의 operand 타입이 결과 폭과 수 해석을 정한다. `UInt#(8)`, `Int#(8)`,
+`Bit#(8)`은 모두 8비트로 `pack`되지만 산술 부호와 허용되는 연산의 계약은 다르다.
+
+조건 식의 두 branch는 호환되는 타입이어야 한다.
 
 ```bsv
 UInt#(8) magnitude = negative ? negate(value) : value;
 ```
 
-두 branch의 타입은 서로 호환되어야 한다. 선택된 결과만 식의 값에 기여한다. Pattern
-predicate와 `case` 식은 같은 개념을 확장하며 다음 장에서 다룬다.
+선택되지 않는 branch도 타입 검사를 통과해야 한다. 여러 연산자를 함께 사용해서
+precedence가 불분명하면 괄호로 계산 구조를 명시한다.
 
-## 3. 연산자는 타입을 따른다
+Concatenation은 왼쪽 operand를 상위 bit에 배치한다. 결과 폭은 모든 operand 폭의
+합이다. `frame[6:4]` 같은 고정 part selection은 양 끝 index를 포함하므로 폭이
+3비트다. Unary reduction은 vector 전체를 한 bit로 줄인다. `|payload`는 1인 bit의
+존재 여부를 계산하고, `^payload`는 모든 bit의 XOR를 계산한다.
 
-BSV는 산술, shift, 비교, 동등성, bitwise, 논리, reduction 연산자를 제공한다. 피연산자
-타입이 폭과 해석을 정한다. `UInt#(8)`, `Int#(8)`, `Bit#(8)`은 폭이 같아도 수 연산의
-의미가 모두 같지는 않다.
+### 3.1 Parity frame의 계산 과정
 
-Unary reduction은 bit vector를 한 bit로 줄인다.
+`BitComposition.bsv`에서는 `makeFrame`의 인자 타입과 `body`의 폭을 먼저 읽는다.
+그다음 `show` rule에서 frame 전체와 각 selection을 어떤 순서로 출력하는지 확인한다.
 
-```bsv
-Bit#(1) anySet = |payload;
-Bit#(1) parity = ^payload;
-```
+입력은 `ready = True`, `code = 3'b101`, `count = 3'b011`이다. 실행 전 계산은 다음과
+같다.
 
-여러 종류의 연산을 섞어 precedence가 즉시 드러나지 않으면 괄호를 쓴다. 명시적인
-grouping은 의도한 하드웨어를 문서화하고 검토 오류를 줄인다.
+1. `pack(ready)`는 `1` 한 bit를 만든다.
+2. 세 field를 연결하면 7비트 body는 `1_101_011`이 된다.
+3. Body에는 1인 bit가 다섯 개 있으므로 reduction XOR 결과는 `1`이다.
+4. Parity를 최하위 bit에 연결하면 frame은 `1_101_011_1`이 된다.
+5. `frame[7]`, `frame[6:4]`, `frame[3:1]`, `frame[0]`은 각각 1, 5, 3, 1을 선택한다.
 
-## 4. Concatenation과 selection
-
-중괄호는 bit vector를 최상위 field부터 최하위 field 순서로 연결한다. Index는 bit
-하나나 양 끝을 포함하는 범위를 선택한다.
-
-```bsv
-Bit#(8) frame = { valid, opcode, payload };
-Bit#(3) decoded = frame[6:4];
-```
-
-연결 결과의 폭은 모든 field 폭의 합이다. 고정 part selection의 폭은 양 끝 index로
-결정된다. 동적 selection은 컴파일러가 폭을 항상 추론할 수 없으므로 명시적인 결과
-타입이 필요할 수 있다.
+**실행 전 예측.** 8비트 frame의 16진수 값과 네 selection의 값을 계산한 뒤 Run을
+누른다. 출력에서 frame 값만 보지 말고 field가 원래 위치에서 복원되는지 확인한다.
+복원 결과는 concatenation 순서, selection 폭, parity 위치가 모두 일치함을 증명한다.
 
 <Example id="bit-composition" file="BitComposition.bsv" />
 
-예제는 7비트 body를 만들고 reduction XOR로 parity를 계산한 뒤 0번 bit에 붙인다.
-같은 selection 문법으로 각 field를 다시 해석한다.
+**추가 실험.** Parity를 7번 bit로 옮기고 body를 6번부터 0번 bit에 배치한다고
+가정한다. Reduction 식은 유지되지만 concatenation operand 순서와 네 selection은
+모두 달라져야 한다. 입력 숫자만 바꾸는 실험과 달리 frame layout 계약을 다시
+적용해야 한다.
 
-## 5. Begin-end 식
+### 3.2 Begin-end 식과 `don't-care value`
 
-Begin-end 식은 inline 값 계산이다. 지역 변수를 선언하고 중간값을 assignment한 뒤
-마지막에 반환할 값을 둔다.
+Begin-end 식은 여러 문장으로 값 하나를 계산한다. 지역 변수는 조합 계산의 중간값이며
+register가 아니다.
 
 ```bsv
 Bit#(8) normalized = (begin
@@ -80,13 +99,20 @@ Bit#(8) normalized = (begin
 end);
 ```
 
-Block 자체는 상태를 만들지 않는다. 여러 문장으로 구성한 계산을 식 하나가 필요한
-위치에 놓을 뿐이다.
+마지막 식이 begin-end 식의 값을 제공한다.
 
-## 6. `Action` 식
+`?`는 expected type에 맞는 `don't-care value`다. 컴파일러는 해당 값의 표현을 자유롭게
+선택할 수 있다. `?`는 runtime 난수 발생기가 아니며 Verilog `x` 동작을 보장하지도
+않는다. 비활성 variant의 관찰되지 않는 field처럼 어떤 선택도 외부 동작을 바꾸지
+않는 위치에서만 사용한다.
 
-`Action` 타입의 식은 상태를 바꾸는 동작을 기술한다. `action` block은 레지스터
-쓰기와 action method 호출 같은 primitive action을 묶는다.
+**주의.** 외부에서 읽을 수 있는 초기 상태에 `?`를 사용하면 설계의 값 계약이
+불완전해진다.
+
+## 4. `Action` 식과 atomic state transition
+
+`action ... endaction`은 register write와 `Action method` 호출을 atomic action 하나로
+묶는다.
 
 ```bsv
 Action clearBoth = action
@@ -95,69 +121,137 @@ Action clearBoth = action
 endaction;
 ```
 
-`=`로 action을 binding해도 실행되지는 않는다. Rule body 같은 action context에서
-사용해야 실행된다. `noAction`은 아무 동작도 하지 않는 predefined action이다.
+위 코드의 `=`는 `Action` 값을 `clearBoth`에 binding할 뿐이다. Rule body 같은 action
+context에서 `clearBoth`를 실행해야 두 write가 예약된다. `noAction`은 상태 변경이 없는
+predefined action이다.
 
-## 7. `ActionValue`는 동작과 값을 함께 만든다
+Atomic action 안의 register read는 rule이 시작될 때의 상태를 읽는다. Register
+write는 다음 상태를 예약하며 action이 끝날 때 반영된다. Write 다음 줄에서 같은
+register를 읽어도 예약한 새 값을 읽지 않는다.
 
-`ActionValue#(t)`는 action과 반환값을 결합한다. `actionvalue` block에는 상태를
-바꾸는 문장과 `return`이 들어간다. 실행에는 `=`가 아니라 `<-`를 사용한다.
+Method 호출의 readiness는 호출 rule의 `implicit condition`에 포함된다. 명시적인
+guard가 참이어도 호출한 method가 준비되지 않으면 rule은 실행되지 않는다.
+
+## 5. `ActionValue`의 반환값과 예약된 상태
+
+`ActionValue#(t)`는 action을 실행하고 타입 `t`의 값을 함께 반환한다. `<-`는 action을
+실행한 뒤 반환값을 binding한다. `=`를 사용하면 실행 결과가 아니라 `ActionValue` 식
+자체를 binding한다.
 
 ```bsv
 let ticket <- dispenser.issue;
 ```
 
-`=`는 `ActionValue` 식 자체를 binding한다. `<-`는 action을 실행하고 반환된
-`ticket`을 binding한다.
+### 5.1 Ticket 발급 추적
+
+`ActionValueTicket.bsv`에서는 `TicketDispenser` 인터페이스를 먼저 확인한다. 이후
+`next` register와 `issue` method를 읽고, 마지막으로 `issueTwo` rule의 종료 조건을
+읽는다.
+
+초기 상태는 `next = 40`, `issued = 0`이다. 첫 rule 실행에서 `issue`는 40을 읽고 40을
+반환한다. 같은 action은 `next = 41`과 `issued = 1`을 다음 상태로 예약한다. 두 번째
+실행의 진입 상태는 `next = 41`, `issued = 1`이다. 따라서 반환값은 41이고 다음
+`next`는 42로 예약된다. 같은 실행의 `if (issued == 1)`도 진입 상태를 읽으므로 두 번째
+ticket을 출력한 뒤 simulation을 끝낸다.
+
+**실행 전 예측.** 출력될 ticket 두 개를 순서대로 적고 Run을 누른다. 관찰한 수열은
+반환값이 갱신 후 상태가 아니라 각 atomic action의 진입 상태에서 계산된다는 계약을
+확인한다.
 
 <Example id="action-value" file="ActionValueTicket.bsv" />
 
-각 호출은 현재 ticket을 반환하면서 다음 ticket 번호를 예약한다. 따라서 반환값은
-rule 안의 다른 레지스터 읽기와 마찬가지로 rule 진입 상태를 반영한다.
+상태 갱신을 그대로 두고 반환 식만 다음 ticket을 나타내도록 바꾸면 register 상태
+수열은 유지되지만 첫 출력은 달라진다. 이는 action 계약과 value 계약을 독립적으로
+검토해야 하는 사례다.
 
-## 8. 함수와 method 호출
+**추가 실험.** 인터페이스 요구 사항을 “현재 번호를 반환한 뒤 증가”에서 “증가할
+번호를 반환”으로 바꾼다. 첫 호출에서 40과 41 중 어느 값을 관찰해야 하는지 먼저
+정한 뒤, 두 번째 register write를 추가하지 않고 반환 계약만 수정한다.
 
-함수와 interface는 first-class 값이다. 함수 호출은 함수 값을 나타내는 식에 인자를
-적용한다. Method 호출은 dot 표기로 interface 식에서 method를 선택한다.
+## 6. 호출, 타입 assertion, 복합 값
 
-Value method는 값을 제공하고, `Action` method는 상태 변경을 제공하며,
-`ActionValue` method는 둘 다 제공한다. Method의 readiness 조건은 호출 rule의
-implicit condition이 된다.
+함수 호출은 함수 값을 인자에 적용한다. Method 호출은 dot 표기로 interface에서
+method를 선택한다. `value method`는 값을 제공하고, `Action method`는 상태 변경을
+제공하며, `ActionValue method`는 두 결과를 결합한다.
 
-## 9. Static type assertion
-
-BSV의 cast 모양 문법은 static type assertion이다.
+다음 문법은 runtime cast가 아니라 static type assertion이다.
 
 ```bsv
 UInt#(8)'(expression)
 ```
 
-식의 타입을 제공하거나 문서화하며 runtime conversion을 수행하지 않는다. 값이나
-표현을 바꿔야 하면 `pack`, `unpack`, `zeroExtend`, `signExtend`, `truncate` 같은
-변환 함수를 사용한다.
+Assertion은 식이 가져야 할 타입을 타입 검사에 제공한다. Bit 표현이나 폭을 실제로
+바꾸려면 `pack`, `unpack`, `zeroExtend`, `signExtend`, `truncate`를 사용한다.
 
-## 10. Struct, tagged union, interface 식
+구조체 식은 field 이름과 값을 지정한다. `tagged union` 식은 활성 variant 하나를
+지정한다. Interface 식은 method 구현을 포함한 interface 값을 만든다. 모두 식이지만
+구조체는 데이터를 포함하고 interface는 조건과 action이 있는 호출 동작을 포함한다.
 
-Struct 식은 field 이름과 값을 명시한다.
+## 7. `Rules` 식의 구성과 설치
 
-```bsv
-Header { valid: True, opcode: 3 }
-```
+`rules ... endrules`는 `Rules` 타입의 식이다. 함수가 `Rules` 값을 반환할 수 있으며,
+`addRules`가 현재 module에 포함된 rule을 설치한다. 함수 호출은 `elaboration`에서 설계
+구조를 만든다. 설치된 rule의 guard 평가와 실행은 runtime scheduling에 참여한다.
 
-Tagged union 식은 활성 variant 하나를 지정한다. Interface 식은 method 구현을
-정의하고 interface 값을 반환한다. Struct는 데이터 field를 담고, interface는 조건과
-action을 가질 수 있는 method를 담는다.
+### 7.1 설치된 increment rule 추적
 
-## 11. Rule 식
+`RuleExpression.bsv`에서는 `incrementRules`의 인자와 반환 타입부터 읽는다. 반환된
+rule의 guard를 확인한 뒤 `mkTop`의 `addRules`와 별도 `finish` rule을 찾는다.
 
-`rules` block은 `Rules` 타입의 식이다. 이를 `addRules`에 넘기면 포함된 rule을 모듈에
-설치한다. 이 고급 형식을 사용하면 함수가 재사용 가능한 rule 모음을 만들 수 있다.
+Simulation의 초기 상태는 `count = 0`이다. 설치된 rule은 진입 상태 0, 1, 2에서
+실행되어 다음 상태 1, 2, 3을 차례로 예약한다. 진입 상태가 3이면 `count < 3`이
+거짓이므로 increment rule은 비활성화된다. 같은 상태에서 `finish` rule이 3을 읽고
+simulation을 끝낸다.
+
+**실행 전 예측.** 마지막으로 관찰할 `count`를 정하고 Run을 누른다. 결과는
+`incrementRules(count)`가 runtime마다 호출된다는 뜻이 아니다. 함수는
+`elaboration`에서 한 번 rule 구조를 만들고, 설치된 rule이 여러 cycle에 실행된다.
 
 <Example id="rule-expression" file="RuleExpression.bsv" />
 
-`incrementRules`는 레지스터 interface를 받아 조건이 있는 rule 하나를 반환한다.
-`addRules`는 그 rule을 `mkTop`에 배치한다. 함수 호출은 elaboration 중에 일어나고,
-설치된 rule은 하드웨어에서 실행된다.
+`addRules`를 제거하면 `Rules` 값을 설치하지 않으므로 increment 동작이 존재하지
+않는다. Guard를 `count <= 3`으로 바꾸면 진입 상태 3에서도 write가 예약되어 4까지
+증가할 수 있다. 첫 문제는 `elaboration` 단계의 설치 누락이고, 두 번째 문제는 runtime
+boundary 조건 오류다.
+
+**추가 실험.** 서로 다른 두 register와 bound에 같은 rule 생성 함수를 각각 적용한다.
+함수 정의는 하나지만 두 번의 호출은 서로 다른 register를 참조하는 rule instance를
+설치한다.
+
+## 8. 증상으로 오류 원인 분류하기
+
+식 오류는 화면에 보이는 증상과 발생 단계를 분리해서 진단한다.
+
+| 증상 | 발생 가능한 원인 | 먼저 확인할 항목 |
+| --- | --- | --- |
+| 폭 또는 branch 타입 compile 오류 | 값 식의 operand와 결과 타입 불일치 | concatenation 폭, selection 범위, 실제 conversion 필요 여부 |
+| `=` 또는 `<-` 주변의 타입 오류 | action 식과 실행 결과를 혼동함 | expected type이 `ActionValue#(t)`인지 `t`인지 확인 |
+| 반환값이 항상 한 단계 큼 | 반환 식이 예약된 다음 상태를 다시 계산함 | register의 rule 진입 값과 `return` operand |
+| Compile은 성공하지만 counter가 멈춤 | guard가 거짓이거나 method가 준비되지 않았거나 `Rules`가 설치되지 않음 | explicit guard, `implicit condition`, `addRules` |
+| Counter가 bound를 초과함 | boundary 상태에서도 rule이 활성화됨 | strict comparison과 non-strict comparison |
+
+Static type assertion은 conversion을 대신하지 않는다. Scheduling 문제를 산술식 변경으로
+고치거나, 설치 누락을 guard 변경으로 고치면 원래 계약이 더 불분명해진다.
+
+## 9. 이해 점검
+
+1. `Action`을 `=`로 binding했을 때 register가 바뀌지 않는 이유는 무엇인가?
+2. 같은 atomic action이 register write를 예약하면 register read와 `return`은 어느
+   상태를 관찰하는가?
+3. 7비트 body와 reduction XOR를 연결한 결과가 8비트인 이유는 무엇인가?
+4. Rule 식에서 `elaboration`에 수행되는 작업과 runtime에 수행되는 작업은 각각
+   무엇인가?
+
+## 10. 요약과 다음 장
+
+값 타입의 식은 타입이 정한 폭과 의미로 데이터를 계산한다. `Action`은 실행할 atomic
+state transition을 기술한다. `ActionValue`는 같은 atomic firing에서 상태 변경과 반환값을
+결합한다. `Rules`는 `elaboration`에서 설치할 설계 구조를 구성한다. 폭 계산,
+action binding, register scheduling, `implicit condition`, `addRules` 설치 여부는 서로
+다른 계약이므로 따로 진단한다.
+
+다음 장에서는 pattern matching을 사용해 구조화된 데이터의 활성 형태에 따라 값 선택과
+제어 구조를 작성한다.
 
 ## 참고 문헌
 

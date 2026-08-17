@@ -4,48 +4,128 @@ title: "BSV — 타입클래스와 proviso"
 
 # BSV — 타입클래스와 proviso
 
-`+`는 `Integer`, `UInt#(8)`, `Int#(16)`에 모두 쓰이지만 타입마다 다른 구현을
-가리킨다. 이름 하나에 구현이 여럿이고 컴파일 시점에 타입으로 선택되는 것이
-오버로딩이다. BSV는 오버로드된 연산을 타입클래스로 묶는다.
+타입클래스는 같은 연산 이름에 여러 타입의 구현을 연결한다. instance는 특정 타입의
+구현을 제공하고, proviso는 그 구현이 존재해야 한다는 정적 조건을 선언한다. 세
+요소는 타입 검사와 `elaboration`에서 처리된다. 실행 중인 `rule`이 instance를
+검색하거나 proviso를 조건식으로 평가하지 않는다.
 
-[타입](types) 장은 proviso를 소개했고, [사용자 정의 타입](user-defined-types) 장은
-`deriving`으로 `pack`, `==`, `fshow` 같은 연산을 얻었다. 이 장에서는 두 기능의
-공통 기반을 설명한다. instance는 한 타입의 연산 구현을 제공하고, proviso는 필요한
-instance의 존재를 요구한다. *BSV Language Reference Guide* 제8장을 따른다.
+이 장을 마치면 다음 작업을 수행할 수 있다.
 
-고급 주제이므로 대부분의 설계에서는 미리 정의된 타입클래스와 `deriving`만으로
-충분하다. 외부 프로토콜이 컴파일러 기본값과 다른 인코딩이나 연산을 요구할 때
-직접 선언한 타입클래스와 instance가 필요하다.
+- 인자 타입에서 오버로드 연산의 instance가 결정되는 과정을 추적한다.
+- `Add#(n, 4, m)`을 폭 사이의 관계를 증명하는 proviso로 읽는다.
+- instance 부재, 타입 모호성, 폭 관계 모순에서 발생하는 진단을 구분한다.
+- `deriving`, 직접 작성한 instance, 일반 함수 중 설계 목적에 맞는 방법을 고른다.
 
-## 1. 오버로딩과 다형성의 차이
+[타입](types) 장의 타입 변수와 `numeric type`,
+[사용자 정의 타입](user-defined-types) 장의 `enum`, 구조체, `deriving`을 먼저 알아야
+한다. 이 장은 *BSV Language Reference Guide* 제8장의 타입클래스와 proviso를
+다룬다.
 
-**다형성**은 하나의 구현을 여러 타입에 사용한다. 타입 장의 `bitsOf` 함수는 본문이
-하나이며, 호출할 때마다 타입 변수가 별도로 확정된다.
+## 1. proviso를 컴파일 시점의 근거로 사용하기
 
-**오버로딩**은 하나의 연산 이름에 타입별 구현을 여러 개 둔다. `+`는 `Integer`,
-`UInt#(n)`, `Int#(n)` 등에서 서로 다른 덧셈 구현을 가리킨다. 타입클래스는 관련된
-오버로드 연산들을 하나의 조건으로 묶는다.
+proviso는 다형 정의가 사용할 수 있는 연산과 폭 관계를 컴파일 시점에 제한한다.
+타입클래스 선언만으로는 구현이 생기지 않는다. instance가 특정 타입이 계약을
+만족한다는 근거를 제공한다. proviso가 붙은 정의를 사용하려면 구체적인 인자에서 그
+근거를 찾을 수 있어야 한다.
 
-예를 들어 `Ord#(t)`는 `<`, `<=`, `>`, `>=`를 묶는다. 어떤 타입이 `Ord`의
-instance라는 말은 그 타입에 이 연산들의 구현이 있다는 뜻이다.
+instance 결정 과정은 다음 순서로 추적한다.
 
-## 2. proviso는 instance를 요구한다
+1. 호출의 인자와 결과 선언에서 타입 변수와 폭을 추론한다.
+2. 오버로드 연산과 proviso가 요구하는 조건을 모은다.
+3. 각 조건에 맞는 instance 또는 `numeric type` 관계를 찾는다.
+4. 선택한 근거가 다른 조건을 요구하면 그 조건도 확인한다.
+5. 선택된 구현으로 정의를 구체화한 뒤 `elaboration`을 계속한다.
+
+이 과정에는 런타임 tag와 가상 호출이 없다. instance가 하나로 결정되면 선택된
+구현만 하드웨어 생성에 참여한다. 조건을 만족하지 못하면 시뮬레이션 전에 컴파일
+오류가 발생한다.
+
+다형성과 오버로딩도 구분해야 한다. 다형 함수는 여러 타입에 구체화되는 본문 하나를
+갖는다. 오버로드 연산은 타입별 구현이 여러 개다. 다형 함수가 오버로드 연산을
+사용하려면 proviso로 필요한 타입클래스를 선언해야 한다.
+
+## 2. 인자 타입으로 instance 선택하기
+
+구체적인 인자 타입은 다형 함수의 proviso를 구체적인 instance 조건으로 바꾼다.
+예를 들어 다음 함수는 타입 `t`를 고정하지 않지만 `Ord#(t)`가 있는 타입만 받는다.
 
 ```bsv
 function List#(t) sort(List#(t) values)
   provisos (Ord#(t));
 ```
 
-proviso는 정적 조건이다. `sort`를 사용할 때마다 `t`에는 `Ord#(t)` instance가
-있어야 한다. 함수는 구체적인 타입을 몰라도 비교 연산자를 사용할 수 있다.
+`Ord#(t)`는 모든 타입에 비교 연산을 생성하지 않는다. `sort`의 각 사용에서 `<`,
+`<=`, `>`, `>=`의 구현이 존재해야 한다는 계약이다.
 
-proviso를 **context**라고도 한다. 오버로드 구현을 선택하기에 context가 부족하면
-`bsc`가 오버로딩을 결정할 수 없다고 보고한다. 식의 타입이 모호한 위치에 타입
-표명을 추가하거나, 필요한 proviso를 바깥의 다형 정의로 전달해 해결한다.
+다음 예제는 `Priority` 선언, 두 instance, `requestPriority`의 proviso, `show`의 두
+호출 순서로 읽는다. 실행 전에는 `Write`와 `True`가 각각 어느 instance를 선택하는지
+예측한다. 실행 중에 instance 선택이 바뀔 수 있는지도 판단한다.
 
-## 3. 타입클래스 선언
+<Example id="priority-instance" file="PriorityInstance.bsv" />
 
-타입클래스 선언은 타입 매개변수와 모든 instance가 제공해야 하는 연산을 정한다.
+`requestPriority(Write)`에서는 `value_type`이 `RequestKind`로 결정된다. 필요한 근거는
+`Priority#(RequestKind)`이며, 해당 instance에서 `Write`의 우선순위 2를 반환한다.
+`requestPriority(True)`는 별도의 타입 추론을 거쳐 `Priority#(Bool)`을 선택하고 3을
+반환한다. 패널에서는 두 값이 `show`에 작성된 순서로 표시되어야 한다. 호출 두 개는
+컴파일 시점에 서로 다른 구현으로 구체화되며, 실행 시점에는 `show`라는 `rule` 하나가
+이미 정해진 연산을 수행한다.
+
+`True`를 `False`로 바꾸면 선택되는 instance는 그대로이고 결과만 달라진다.
+`UInt#(8)` 값을 전달하면 필요한 조건 자체가 `Priority#(UInt#(8))`로 바뀐다. 해당
+instance가 없으므로 `show`가 실행되기 전에 컴파일 오류가 발생한다. 두 변경은 값의
+변경과 타입의 변경이 instance 결정에 미치는 차이를 보여 준다.
+
+## 3. `Add#(n, 4, m)`으로 폭 관계 증명하기
+
+`Add#(n, 4, m)` proviso는 `n + 4 = m`이라는 `numeric type` 관계를 요구한다. 사용자
+정의 연산의 구현을 고르는 proviso와 같은 방식으로 처리되지만, 선택 결과는 함수
+본문이 아니라 폭 사이의 산술 근거이다.
+
+```bsv
+function Bit#(m) appendTag(Bit#(n) value, Bit#(4) tag)
+  provisos (Add#(n, 4, m));
+```
+
+다음 예제에서는 `appendTag`의 시그니처를 먼저 읽고 `show`에서 결과를 받는 선언을
+확인한다. 실행 전에는 `n`, tag 폭, `m`을 각각 계산한다. 3비트 payload 뒤에 4비트
+tag를 연결한 값도 16진수로 예측한다.
+
+<Example id="width-proviso" file="WidthProviso.bsv" />
+
+첫 번째 인자 `3'b101`에서 `n`은 3이 된다. 두 번째 인자의 폭은 함수 시그니처에 따라
+4이다. 결과 선언과 concatenation에서 `m`은 7로 결정된다. 따라서 필요한 근거는
+`Add#(3, 4, 7)`이고 관계가 성립한다. 실행 시에는 상위 비트의 payload `101`과 하위
+비트의 tag `1010`이 연결된다. 패널에서 7비트 결과가 16진수 `5a`로 표시되면 폭
+증명과 비트 배치가 모두 예측과 일치한다.
+
+결과 선언만 `Bit#(8)`로 바꾸면 `Add#(3, 4, 8)`이 필요하다. 이 관계는 성립하지
+않으므로 자동 확장이나 truncation이 일어나지 않는다. 8비트 결과가 필요하면 입력 폭
+또는 함수 계약을 함께 바꿔 유효한 폭 관계를 만들어야 한다.
+
+## 4. 타입클래스 진단에서 원인 찾기
+
+진단 메시지에 나타난 타입과 proviso를 먼저 구체적인 조건으로 다시 쓴다. 오류 문구가
+비슷해도 필요한 수정은 다음과 같이 다르다.
+
+| 보이는 문제 | 충족하지 못한 조건 | 수정할 위치 |
+| --- | --- | --- |
+| instance 또는 proviso를 찾지 못함 | 구체적인 타입에 요청한 타입클래스 구현이 없음 | 지원 타입을 사용하거나 의도한 instance를 정의함 |
+| 오버로드 식의 타입이 모호함 | 어떤 instance가 필요한지 결정할 타입 정보가 없음 | 식 또는 결과 선언에 타입 표명을 추가함 |
+| 숫자 proviso가 성립하지 않음 | 폭 방정식의 `numeric type`들이 서로 모순됨 | 인자 폭, 결과 폭, 함수 시그니처를 일치시킴 |
+| 다형 정의 본문에서 조건이 부족함 | 본문이 사용하는 연산을 함수 계약이 요구하지 않음 | 필요한 최소 proviso를 바깥 정의에 추가함 |
+
+다형 함수 안에서 `Priority#(t)` 관련 오류가 발생하고 `t`가 아직 추상 타입이면 함수
+자체의 proviso가 빠졌는지 확인한다. 호출 위치에서 `Priority#(UInt#(8))`이 표시되면
+타입은 이미 결정되었고 구체적인 instance가 없는 상태이다. `Add#(3, 4, 8)`은 타입
+모호성이 아니라 완전히 결정된 폭 관계의 모순이다.
+
+관련 없는 proviso를 추가하면 호출자가 만족해야 할 계약만 커진다. 다형 본문에서
+실제로 사용하는 연산과 폭 관계만 요구해야 재사용 범위가 유지되고 오류 원인도
+분명해진다.
+
+## 5. 타입클래스와 instance 선언하기
+
+타입클래스는 모든 instance가 구현해야 하는 멤버의 타입을 선언한다.
 
 ```bsv
 typeclass Priority#(type value_type);
@@ -53,93 +133,112 @@ typeclass Priority#(type value_type);
 endtypeclass
 ```
 
-멤버는 함수, 모듈, 일반 값이 될 수 있다. 미리 정의된 `Bounded` 타입클래스는
-`minBound`와 `maxBound`라는 값을 선언한다. 선언은 계약만 만들며 특정 타입의
-구현은 만들지 않는다.
-
-타입클래스 선언에 붙은 proviso는 상위 타입클래스 조건이다.
-
-```bsv
-typeclass Arith#(type value_type)
-  provisos (Literal#(value_type));
-  // arithmetic operations
-endtypeclass
-```
-
-따라서 모든 `Arith` instance에는 `Literal` instance도 있어야 한다.
-
-<Example id="priority-instance" file="PriorityInstance.bsv" />
-
-`Priority`에는 두 instance가 있다. 다형 함수 `requestPriority`의 본문은 하나지만,
-`priorityOf`는 인자 타입에 맞는 구현을 선택한다. proviso가 있으므로 `t`가 아직
-정해지지 않은 정의 안에서도 이 호출이 유효하다.
-
-## 4. instance 선언
-
-instance는 타입클래스와 구체적인 타입을 지정하고 필요한 멤버를 모두 구현한다.
+멤버는 함수, 모듈, 일반 값이 될 수 있다. 구체적인 instance는 타입클래스와 대상
+타입을 지정하고 각 멤버의 동작을 정의한다.
 
 ```bsv
 instance Priority#(RequestKind);
   function Bit#(2) priorityOf(RequestKind value);
-    // implementation
+    // type-specific implementation
   endfunction
 endinstance
 ```
 
-instance 선택은 정적으로 일어난다. 런타임 tag나 가상 호출 회로가 추가되지 않는다.
-일치하는 instance가 없으면 컴파일에 실패한다.
+타입클래스 선언의 proviso는 상위 타입클래스 조건을 표현한다. 예를 들어 어떤
+타입클래스가 `Literal#(t)`을 요구하면 해당 타입클래스의 모든 instance에도 literal
+근거가 필요하다. instance 검색은 이 추가 조건까지 연쇄적으로 확인한다.
 
-연산자 멤버는 escape identifier를 쓴다. 직접 만든 `Eq` instance는 `\==`와
-`\!=`를 정의한다. escape identifier를 끝내는 공백도 BSV 문법의 일부이므로
-`\==` 뒤 공백은 일반적인 trailing whitespace와 달리 의미가 있다.
+연산자 멤버에는 escape identifier를 사용한다. 직접 작성한 `Eq` instance의 `\==`와
+`\!=`는 식별자를 끝내는 공백까지 BSV 문법에 포함한다. 그 공백을 제거해서 생긴 lexical
+오류는 instance 검색 실패와 원인이 다르다.
 
-## 5. 직접 작성하는 `Bits` instance
+## 6. `Bits` instance로 프로토콜 인코딩 정의하기
 
-미리 정의된 `Bits#(value_type, width)` 타입클래스는 다음 두 함수를 제공한다.
+`Bits#(value_type, width)`는 의미 타입 하나와 packed 폭 하나를 연결하고 양방향 변환을
+선언한다.
 
 ```bsv
 function Bit#(width) pack(value_type value);
 function value_type unpack(Bit#(width) bits);
 ```
 
-타입 의존성은 `value_type`이 `width`를 결정한다고 명시한다. `UInt#(16)`을 알면
-packed 폭은 16으로 확정되지만, 어떤 값이 16비트를 쓴다는 사실만으로 원래 타입을
-알 수는 없다.
+`value_type`이 결정되면 `width`도 결정된다. 반대로 폭만 알아서는 원래 의미 타입을
+알 수 없다. `UInt#(16)`의 폭은 16으로 정해지지만 16비트 표현을 사용하는 타입은
+하나가 아니다.
 
-`deriving (Bits)`는 일반적인 인코딩을 선택한다. 외부 프로토콜이 다른 비트 패턴을
-고정하면 instance를 직접 작성한다.
+다음 예제는 `pack`과 `unpack`의 `case`를 하나의 프로토콜 표로 읽는다. 실행 전에는
+`Stop`의 코드와 `10`에서 디코딩되는 `enum label`을 예측한다.
 
 <Example id="custom-bits" file="CustomBits.bsv" />
 
-`Command`의 세 label은 기본 enum 인코딩 `00`, `01`, `10` 대신 프로토콜 코드
-`01`, `10`, `11`에 대응한다. `pack`과 `unpack`을 같은 instance에서 정의하므로
-양방향 변환이 모두 명시적으로 드러난다.
+`Bits#(Command, 2)` instance는 `Stop`을 기본 enum 인코딩과 다른 `11`로 pack한다.
+`10`은 `Start`로 unpack된다. 타입 검사는 두 함수가 모두 2비트 표현을 사용한다는
+사실을 검증한다. `pack`과 `unpack`의 표가 서로 역함수인지는 검증하지 않는다.
+`Command`의 모든 값에 대해 `unpack(pack(c)) == c`인지 별도로 검사해야 한다.
 
-## 6. `deriving`이 만드는 instance
+사용하지 않는 비트 패턴을 `Idle` 대신 오류로 취급하는 변형도 가능하다. plain
+`Command`는 정상 명령과 디코딩 실패를 함께 표현할 수 없다. 프로토콜이 실패를
+구분해야 한다면 `unpack`의 임의 대응을 늘리는 대신 성공과 실패를 나타내는 tagged
+결과 타입을 설계한다.
 
-enum, 구조체, tagged union에서 `deriving`은 컴파일러가 instance 선언을 만드는
-축약형이다.
+## 7. 일반 동작은 `deriving`으로 생성하기
 
-- `Bits`는 enum 인코딩을 만들고, 구조체 필드를 이어 붙이며, tagged union을 tag와
-  가장 큰 멤버를 담을 공간으로 표현한다.
-- `Eq`는 값을 구조적으로 비교한다. tagged union 값은 tag가 같고 payload도 같아야
-  같다.
-- `Bounded`는 구성 타입에도 경곗값이 있을 때 최솟값과 최댓값을 제공한다.
-- `FShow`는 `fshow`가 사용하는 구조화된 표현을 만든다.
+`deriving`은 언어가 정한 일반 의미를 원할 때 instance를 생성한다. `Bits`는 표준
+packed 표현을 만들고, `Eq`는 구조적으로 비교한다. `Bounded`는 구성 타입에 경곗값이
+있을 때 최솟값과 최댓값을 제공한다. `FShow`는 구조화된 출력 표현을 제공한다.
 
-이 기본 동작은 예측 가능해서 유용한 것이지 강제 규칙은 아니다. 원하는 동작이
-다르면 명시적인 instance를 작성한다.
+필드 하나인 구조체와 멤버 하나인 `tagged union`은 내부 타입과 같은 정보를 담으면서
+별도의 타입을 만든다. BSV는 이 동형 관계를 통해 내부 타입의 호환 가능한 동작을
+wrapper에 derive할 수 있다.
 
-## 7. 동형 wrapper를 통한 deriving
-
-필드가 하나인 구조체나 멤버가 하나인 tagged union은 내부 타입과 같은 정보를
-담는다. BSV는 이 동형 관계를 이용해 앞의 네 가지 일반 derivation뿐 아니라 내부
-타입이 지원하는 다른 타입클래스도 derive할 수 있다.
+다음 예제에서 `Credits` 선언을 먼저 읽는다. raw `UInt#(8)`을 그대로 대입할 수 있는지,
+리터럴과 `+`는 사용할 수 있는지 실행 전에 판단한다.
 
 <Example id="isomorphic-wrapper" file="IsomorphicWrapper.bsv" />
 
-`Credits`는 `UInt#(8)`과 구별되는 타입이므로 우연히 섞이지 않지만, 단일 필드에서
-literal과 산술 동작을 상속한다. 반복적인 전달 instance 없이 타입 안전성을 높인다.
+`Credits`와 `UInt#(8)`은 서로 다른 타입이므로 우연한 혼용이 방지된다. derive한
+`Literal`과 `Arith` instance는 단일 필드의 동작을 이용한다. 따라서 5와 7로 만든
+두 `Credits` 값은 `Credits` 타입을 유지한 채 12가 된다. 단위나 도메인 구분은
+필요하지만 산술 의미를 바꿀 필요가 없을 때 적합하다.
+
+## 8. 구현 방법의 tradeoff 판단하기
+
+일반 함수, `deriving`, 직접 작성한 instance는 연산의 재사용 방식과 검증 부담이
+다르다.
+
+| 설계 의도 | 선택 | 부담 |
+| --- | --- | --- |
+| 구현 하나를 분명한 이름으로 호출함 | 일반 함수 | ad-hoc 오버로딩을 제공하지 않음 |
+| 표준 표현과 구조적 의미를 사용함 | `deriving` | 언어가 정한 동작을 따라야 함 |
+| 여러 타입에 같은 generic API를 제공하고 특정 타입의 의미를 조정함 | 직접 작성한 instance | round trip 같은 의미 계약을 별도로 검증해야 함 |
+| 다형 본문이 특정 연산이나 폭 관계를 사용함 | 최소 proviso | 호출자도 같은 근거를 제공해야 함 |
+
+큰 타입클래스는 관계없는 연산을 한 계약에 묶어 호출자에게 불필요한 instance를
+요구할 수 있다. 작은 타입클래스와 좁은 proviso는 generic API의 적용 범위를 넓힌다.
+직접 작성한 instance는 외부 프로토콜을 정확히 표현하지만, 컴파일러가 확인하지 않는
+의미 속성이 늘어난다.
+
+## 9. 이해 점검
+
+1. `Priority#(RequestKind)`은 어느 단계에서 선택되며 어떤 runtime dispatch 회로를
+   추가하는가?
+2. `Add#(n, 4, m)`은 결과 폭을 7로 고정하는 것과 어떤 차이가 있는가?
+3. 타입 모호성 진단과 구체적인 proviso 불충족 진단은 어떻게 구분하는가?
+4. 직접 작성한 `Bits` instance에서 타입 검사가 보장하는 속성과 보장하지 않는
+   속성은 무엇인가?
+5. 동형 wrapper와 `deriving`은 언제 전달 instance를 직접 작성하는 것보다 나은가?
+
+## 10. 요약과 다음 장
+
+타입클래스는 오버로드 계약을 선언하고 instance는 특정 타입의 구현 근거를 제공한다.
+proviso는 generic code가 필요한 근거를 계약에 기록한다. instance 결정과 숫자 관계
+검사는 `elaboration`이 끝나기 전에 수행되며 runtime dispatch를 만들지 않는다.
+`Add#(n, 4, m)`도 같은 모델을 폭 산술에 적용한다. payload 폭과 4를 더한 값이 결과
+폭이라는 사실을 증명할 수 있는 호출만 허용한다.
+
+다음 장의 pattern matching은 이미 타입이 유효한 값에서 tag와 구조를 구분한다.
+proviso는 하드웨어 생성 전에 사용할 수 있는 연산과 폭을 결정한다. pattern은 생성된
+계산에서 어떤 값의 형태를 처리할지 결정한다.
 
 ## 참고 문헌
 

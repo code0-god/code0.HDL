@@ -1,20 +1,27 @@
 # 경계 opcode 제외하기
 
-## 1. 문제
+## 1. Arm 선택 예측
 
 `decodeSmall`은 `1010` prefix를 가진 instruction 중 4비트 payload가 10보다 작은 값만
 허용해야 한다. Literal 패턴은 올바르지만 filter가 경계값 10도 허용한다.
 
 패턴 매칭을 bit mask로 바꾸지 말고 filter를 찾아 고친다.
 
-## 2. 요구 사항
+Arm을 순서대로 읽고 boundary 아래, 같은 값, 위의 값과 다른 prefix 하나의 result를
+예측한다.
+
+Literal match 뒤의 range policy만 바꾼다. 뒤 arm은 제외된 payload와 다른 prefix를
+계속 처리하게 두고 category 네 개를 실행한다.
+
+## 2. 완료 조건
 
 - `8'b1010_????` literal 패턴을 유지한다.
 - 일치하는 instruction의 payload 0부터 9까지 반환한다.
 - Payload 10부터 15까지와 다른 모든 prefix에서는 0을 반환한다.
 - 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
+- 넓은 fallback이 filtered case를 가리지 않도록 arm order를 유지한다.
 
-## 3. 힌트와 개념
+## 3. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
@@ -25,8 +32,14 @@ Filter는 `&&&` 뒤에 있으며 literal 패턴이 성공한 뒤에만 평가된
 <details>
 <summary>힌트 2</summary>
 
-유효 범위는 9에서 끝나므로 payload를 10과 strict comparison한다.
+"10보다 작음"에 equality가 들어가는지 판단하고 pattern이 아니라 comparison
+operator를 확인한다.
 </details>
+
+## 4. 추가 실험
+
+넓은 fallback을 filtered arm 위로 옮긴다고 가정한다. Specialized result가 도달할 수
+없게 되는 이유를 예측한다.
 
 <details>
 <summary>개념 설명</summary>

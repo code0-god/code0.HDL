@@ -2,40 +2,67 @@
 
 ## Problem
 
-**Intended behavior.** `Counter.value` must report the register's exact current
-8-bit state without changing it. After `set(8'h2a)`, it must return `8'h2a`.
+`Counter.value` is an observation boundary: clients should see the exact
+8-bit state held by the counter, and calling it must not create a state
+transition. The starter violates the observation part of that contract. After
+`mkTop` loads `8'h2a`, the public run reports decimal `43` instead of `42`.
 
-**Current behavior.** The starter returns `count + 1`, so the same state is
-reported as `8'h2b`.
+Only repair the implementation of `mkCounter`. Preserve the interface, the
+`set` method, and the supplied top module. A one-sample patch is not enough:
+the same `value` implementation must accurately report every representable
+counter state.
 
-**Fix.** Remove the incorrect transformation and return the stored state
-itself. Keep `value` as a value method. The supplied `set` method lets the
-grader check several states.
+## Read, predict, and repair
 
-## Requirements
+Read `starter/Main.bsv` in this order:
 
-- Return the current counter value.
-- Do not offset, transform, or update that value.
-- Keep `value` as a value method.
+1. Read `interface Counter` and classify `set` and `value` by method kind.
+2. Find the `Reg#(Bit#(8))` that owns persistent state.
+3. Trace the `load` rule through `set`, then the later `show` rule through
+   `value`.
+4. Inspect only the expression that implements `value` and compare it with the
+   interface contract.
 
-## Hints and concept
+Before editing, predict two cycles. The first rule schedules `count` to become
+`8'h2a`; that value is visible in the following cycle. The second rule calls a
+value method, so it performs no write, but the starter's extra transformation
+changes the reported number. The smallest repair removes that mismatch without
+changing storage, scheduling, or method kind.
+
+Run after the edit. Completion is observable when the supplied load is reported
+as decimal `42`, `value` still has a non-`Action` result type, and reasoning
+about the expression shows that zero, an ordinary value, and the maximum 8-bit
+value would all be returned unchanged. Hard-coding the visible sample does not
+satisfy that contract.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1 — identify the owner of the value</summary>
 
-The counter state is stored in `count`.
+The `Reg` instance is the only declaration here that retains state across
+cycles. A value method should expose state, not invent another state value.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2 — narrow the repair</summary>
 
-A value method can use an expression after `=`. That expression must be the
-register state itself, not a calculation from it.
+`set` already schedules the requested value correctly, and `show` runs one
+cycle later. The defect is therefore in the assignment-form definition of
+`value`.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3 — choose the expression by contract</summary>
 
-Value methods are observations: they return a value but perform no state
-update. Action methods are used when a client must change the module state.
+Ask which in-scope expression denotes the stored 8-bit state itself. Arithmetic
+on that expression would make `value` a transformed view rather than an exact
+observation.
 </details>
+
+## Transfer experiment
+
+After the required repair works, change the value passed by `load` to `8'hff`
+and predict the public decimal result before running. This checks that the
+method observes the full 8-bit state rather than merely reproducing the
+original sample. Restore the starter scenario before submission.

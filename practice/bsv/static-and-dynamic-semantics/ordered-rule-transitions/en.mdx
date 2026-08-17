@@ -2,42 +2,78 @@
 
 ## Problem
 
-`addFirst` and `doubleSecond` are both enabled in `AddReady`. They write the
-same state, so `bsc` must suppress one and the operation returns to `Idle`
-after only one transition.
+A request must preserve its seed for one entry cycle, add the stored increment
+in one atomic transition, expose the intermediate result while busy, then
+double that stored result in a second transition and return to `Idle`.
 
-Replace that arbitrary conflict with an explicit order. A request must preserve
-its seed for one entry cycle, add the increment in the next transition, expose
-`DoubleReady` as a busy intermediate state, then double the intermediate value
-and return to `Idle`.
+The starter enables both `addFirst` and `doubleSecond` in `AddReady`. Both write
+`valueReg` and `phase`, so they conflict. `bsc` must choose one, warn about the
+suppressed rule, and return the request to `Idle` after only one operation.
 
-## Requirements
+Edit only the two marked phase decisions: the next phase written by
+`addFirst`, and the guard on `doubleSecond`. Keep the arithmetic, interface,
+`start` method, and two separate rule bodies unchanged.
 
-- Make `addFirst` advance from `AddReady` to `DoubleReady`.
-- Enable `doubleSecond` only in `DoubleReady`.
-- Preserve both rule bodies as separate atomic transitions.
-- Support repeated requests and eight-bit wraparound.
+## Navigate and predict
 
-## Hints and concept
+Read `Phase` first and note that it already has three protocol states. Then
+trace `start`: it stores the request and enters `AddReady`. Compare both rule
+guards and both write sets before reading the `stage` and `busy` methods that
+make phase progress observable.
+
+Before editing, predict the compile and runtime symptoms separately. Compilation
+must report competing rules. At runtime, only the chosen rule updates the
+value, `phase` immediately returns to `Idle`, and the missing intermediate
+`DoubleReady` state proves that the two-step operation did not complete.
+
+## Restore the state machine
+
+Use the unused phase to make the rule guards mutually exclusive. The first
+rule must leave work pending for the second; the second must be enabled only by
+that pending phase. This is a control-state correction, not an arithmetic
+rewrite or a priority choice.
+
+For a request with seed 10 and increment 3, Run should agree with this trace:
+
+| Observation point | `value` | `stage` | `busy` |
+|---|---:|---|---:|
+| After `start` commits | 10 | `AddReady` | true |
+| After the add transition | 13 | `DoubleReady` | true |
+| After the double transition | 26 | `Idle` | false |
+| Later idle cycles | 26 | `Idle` | false |
+
+Completion requires the entry state, intermediate state, and final state to be
+observable in that order on every request. Repeated requests must begin only
+from `Idle`. Both addition and doubling use eight-bit arithmetic, so overflow
+wraps at each transition; computing a wider combined expression and truncating
+once is not equivalent.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1 — classify the defect</summary>
 
-The `Phase` enum already contains the intermediate state needed between the
-two rules.
+The arithmetic expressions are already correct. Draw the intended phase edges
+and find the edge that currently returns to `Idle` too soon.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2 — use existing state</summary>
 
-Do not combine addition and doubling in one rule. The intermediate value and
-busy state are observable parts of the contract.
+One enum label is never reached by the starter. It represents completed
+addition with doubling still pending.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3 — separate rule enables</summary>
 
-An enabled rule fires only when the scheduler can select it. Mutually exclusive
-phase predicates remove arbitrary priority, while each rule remains one atomic
-state transition.
+The first rule should enter that pending state. The second rule's guard should
+recognize only that state, leaving `AddReady` to the first rule alone.
 </details>
+
+## Transfer experiment
+
+After the required fix, try seed `8'hfa` with increment `8'h0a`. Predict the
+wrapped intermediate value before predicting the doubled final value. Observe
+that `busy` remains true between those calculations. This ungraded experiment
+checks per-transition width semantics as well as ordering.

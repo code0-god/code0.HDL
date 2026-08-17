@@ -5,77 +5,103 @@ order: 9
 
 # BSV — Expressions
 
-Expressions compute values, describe actions, and can construct interfaces or
-collections of rules. Their type determines whether they represent
-combinational data, a state transition, or elaborated design structure. This
-chapter follows §10 "Expressions" of the *BSV Language Reference Guide*.
+Expressions are more than arithmetic syntax in BSV. Their types separate four
+design jobs: computing a value, describing an atomic state change, performing a
+state change that also returns a value, and constructing rules during
+elaboration. This chapter develops that model from §10 "Expressions" of the
+*BSV Language Reference Guide*.
 
-## Values and don't-cares
+## Learning goals
 
-Ordinary value expressions include literals, identifiers, operators, function
-calls, and selections. `?` is a don't-care expression valid at any type:
+After this chapter, you should be able to:
 
-```bsv
-Reg#(Bit#(8)) scratch <- mkReg(?);
-```
+- derive the width and field positions of a composed bit expression;
+- distinguish a value expression, `Action`, `ActionValue#(t)`, and `Rules` by
+  when they take effect and what they produce;
+- predict the value returned alongside a scheduled register update; and
+- diagnose whether a failure comes from typing, action execution, scheduling,
+  or elaboration.
 
-The compiler chooses one fixed value for `?` during compilation. It is not
-Verilog `x`, and simulation does not treat it as a value that changes
-unpredictably. Use it only where every possible choice preserves the design's
-behavior.
+The examples assume familiarity with fixed-width types, registers, methods,
+modules, and guarded rules.
 
-## Conditional expressions
+## One word, four mental models
 
-The conditional operator selects one of two values:
+An expression always has a type, but not every expression denotes ordinary
+data. Read the expected type before reading the expression's internal syntax.
+
+| Expression type | What it denotes | When it matters |
+| --- | --- | --- |
+| `Bit#(n)`, `UInt#(n)`, a struct, or another value type | Data computed from its operands | Whenever the enclosing rule or method evaluates it |
+| `Action` | Atomic state-changing work with no returned value | When an action context executes it |
+| `ActionValue#(t)` | Atomic work plus one result of type `t` | When executed with `<-` in an action context |
+| `Rules` | A collection of rule definitions | During elaboration, when `addRules` installs it |
+
+A value expression is combinational unless its operands read state; it does not
+create storage merely because it has local names. An `Action` is a description
+of work, so assigning it to a name with `=` does not perform that work.
+`ActionValue` adds a result to the same atomic transaction. A `Rules` value is
+different again: it builds design structure before simulation rather than
+being an operation performed on a clock edge.
+
+This distinction is the fastest diagnostic tool in the chapter. Ask “what is
+the expression's type?” and then “is this context computing, executing, or
+installing it?”
+
+## Value expressions: type fixes the hardware meaning
+
+Literals, identifiers, operators, function calls, conditional expressions,
+field selections, and bit selections all produce values. Operand types control
+width and interpretation. `UInt#(8)`, `Int#(8)`, and `Bit#(8)` have the same
+packed width, but signed arithmetic, unsigned arithmetic, and bit-vector
+composition are not interchangeable contracts.
+
+The conditional operator selects one compatible result:
 
 ```bsv
 UInt#(8) magnitude = negative ? negate(value) : value;
 ```
 
-Both branches must have compatible types. Only the selected result contributes
-to the expression. Pattern predicates and `case` expressions extend the same
-idea and are covered in the next chapter.
+Both branches must type-check even though only the selected branch contributes
+the value. Parentheses are useful when mixed operator precedence obscures the
+intended circuit.
 
-## Operators are typed
+Unary reductions turn one vector into one bit. `|payload` reports whether any
+bit is set, while `^payload` is the XOR of every bit. Concatenation places its
+leftmost operand in the most-significant position, and its result width is the
+sum of operand widths. A fixed selection such as `frame[6:4]` includes both
+endpoints and therefore has width three.
 
-BSV provides arithmetic, shift, comparison, equality, bitwise, logical, and
-reduction operators. The operand types determine width and interpretation.
-`UInt#(8)`, `Int#(8)`, and `Bit#(8)` share bit widths but do not share all
-numeric semantics.
+### Walkthrough: compose and decode a parity frame
 
-Unary reductions collapse a bit vector to one bit:
+Read `makeFrame` first. Account for the widths of `pack(ready)`, `code`, and
+`count`, then locate the rule that prints both the whole frame and its selected
+fields.
 
-```bsv
-Bit#(1) anySet = |payload;
-Bit#(1) parity = ^payload;
-```
+For the supplied call, the inputs are `ready = True`, `code = 3'b101`, and
+`count = 3'b011`. The worked trace is:
 
-Parenthesize mixed operations when precedence is not immediately clear.
-Explicit grouping documents the intended hardware and prevents review errors.
+1. `pack(ready)` contributes one `1` bit.
+2. Concatenation forms the seven-bit body `1_101_011`.
+3. That body contains five set bits, so reduction XOR produces parity `1`.
+4. Appending parity at the right forms `1_101_011_1`, an eight-bit frame.
+5. Selecting bits 7, 6:4, 3:1, and 0 recovers `True`, 5, 3, and parity 1.
 
-## Concatenation and selection
-
-Braces concatenate bit vectors from most-significant field to least-significant
-field. Indexing selects one bit or an inclusive range:
-
-```bsv
-Bit#(8) frame = { valid, opcode, payload };
-Bit#(3) decoded = frame[6:4];
-```
-
-The concatenated width is the sum of all fields. A fixed part selection has a
-width determined by its bounds. Dynamic selections may require an explicit
-result type because the compiler cannot always infer their width.
+Before selecting **Run**, predict the hexadecimal frame and verify that each
+printed field agrees with those positions. The useful observation is not only
+the final byte: decoding the byte proves that concatenation order, inclusive
+selection bounds, and reduction width all agree.
 
 <Example id="bit-composition" file="BitComposition.bsv" />
 
-The example builds seven body bits, computes their reduction-XOR parity, and
-appends that parity as bit zero. The same selection syntax decodes the fields.
+As a transfer variation, move parity to bit 7 and the body to bits 6:0. The
+parity calculation does not change, but both concatenation order and every
+decoder selection must change. This tests field-layout reasoning rather than a
+different sample value.
 
-## Begin-end expressions
+### Local value computations and don't-cares
 
-A begin-end expression is an inline value computation. It can declare local
-variables, assign intermediate values, and end with the value to return:
+A begin-end expression gives one value expression a multi-statement form:
 
 ```bsv
 Bit#(8) normalized = (begin
@@ -85,14 +111,20 @@ Bit#(8) normalized = (begin
 end);
 ```
 
-It creates no state by itself. The block only gives a multi-statement shape to
-one expression.
+The declarations name intermediate combinational values; they do not create
+registers. The final expression supplies the block's value.
 
-## `Action` expressions
+The don't-care expression `?` can inhabit any expected type. It grants the
+compiler freedom to choose a convenient representation; it is not a runtime
+random source and does not promise Verilog `x` behavior. Use it only when every
+allowed choice is behaviorally irrelevant, such as an unobserved field of an
+inactive variant. Initializing externally visible state with `?` makes the
+design contract underspecified.
 
-An expression of type `Action` describes state-changing work. An `action`
-block combines primitive actions such as register writes and action-method
-calls:
+## `Action`: describe work, then execute it
+
+An `action ... endaction` block combines primitive actions such as register
+writes and `Action` method calls:
 
 ```bsv
 Action clearBoth = action
@@ -101,75 +133,145 @@ Action clearBoth = action
 endaction;
 ```
 
-Binding the action with `=` does not perform it. The action runs only when used
-in an action context, such as a rule body. `noAction` is the predefined action
-that performs nothing.
+The `=` above binds an `Action` value. It does not clear either register.
+Executing `clearBoth` from a rule body performs both scheduled writes as one
+atomic action. `noAction` is the predefined action with no state change.
 
-## `ActionValue` performs work and returns data
+Register writes use nonblocking scheduling semantics: reads in the action see
+the state at the start of the atomic rule firing, and writes commit for the
+next state. Textual order does not turn a later read into a read of the newly
+scheduled value. Method readiness also matters: calling a method adds its
+readiness as an implicit condition of the containing rule. A syntactically
+true explicit guard cannot force a rule to fire when a called method is not
+ready.
 
-`ActionValue#(t)` combines an action with a returned value. An
-`actionvalue` block contains state-changing statements and a `return`.
-Executing it uses `<-`, not `=`:
+## `ActionValue`: one atomic transaction, two products
+
+`ActionValue#(t)` describes state changes and a returned `t`. Execute it with
+`<-`; plain `=` would bind the unevaluated `ActionValue` expression rather than
+its result.
 
 ```bsv
 let ticket <- dispenser.issue;
 ```
 
-`=` would bind the `ActionValue` expression itself; `<-` performs its action
-and binds the returned `ticket`.
+### Walkthrough: issue the current ticket
+
+Read the `TicketDispenser` interface, then the `next` register and `issue`
+method, and finally the `issueTwo` rule. Predict two lines before running.
+
+Initially, `next` is 40 and `issued` is 0. On the first firing, `issue` reads
+40, returns 40, and schedules `next` to 41; the calling rule also schedules
+`issued` to 1. On the second firing, the entry state is `next = 41` and
+`issued = 1`, so the method returns 41 and schedules 42. The `if` condition in
+that same firing sees the entry value of `issued`, so it now finishes the run.
 
 <Example id="action-value" file="ActionValueTicket.bsv" />
 
-Each call returns the current ticket while scheduling the next ticket number.
-The returned value therefore reflects rule-entry state, just like a register
-read elsewhere in a rule.
+The two observed tickets prove that the returned value and scheduled next
+state belong to one atomic transaction but are not the same temporal value.
+Changing `return next` to an expression that predicts the update would shift
+the visible sequence while leaving the register update intact.
 
-## Function and method calls
+For a meaningful variation, change the operation from “issue then advance” to
+“advance then report” as an interface contract. Decide whether the caller
+should observe 40 or 41 on the first call, then change the returned expression
+without adding a second write. The state sequence can remain identical while
+the method's value contract changes.
 
-Functions and interfaces are first-class values. A function call applies an
-expression representing a function. A method call selects a method from an
-interface expression with dot notation.
+## Calls, assertions, and constructed values
 
-Value methods contribute values. `Action` methods contribute state changes.
-`ActionValue` methods contribute both. Their readiness conditions become
-implicit conditions of the calling rule.
+A function call applies a function-valued expression. Dot notation selects a
+method from an interface expression. A value method contributes data, an
+`Action` method contributes work, and an `ActionValue` method contributes both;
+the expected type and binding form distinguish them.
 
-## Static type assertions
-
-BSV's cast-shaped syntax is a static type assertion:
+Cast-shaped syntax is a static type assertion:
 
 ```bsv
 UInt#(8)'(expression)
 ```
 
-It supplies or documents the expression's type; it does not perform a runtime
-conversion. Use conversion functions such as `pack`, `unpack`, `zeroExtend`,
-`signExtend`, or `truncate` when the value or representation must change.
+It tells type checking what type the expression must have. It does not perform
+a runtime representation conversion. Use `pack`, `unpack`, `zeroExtend`,
+`signExtend`, or `truncate` when bits or numeric interpretation must actually
+change.
 
-## Struct, tagged union, and interface expressions
+Struct expressions name data fields, tagged-union expressions select one active
+variant, and interface expressions provide method implementations. Although
+all are expressions, a struct contains values while an interface contains
+callable behavior with possible conditions and actions.
 
-A struct expression names fields explicitly:
+## Rule expressions construct hardware structure
 
-```bsv
-Header { valid: True, opcode: 3 }
-```
+A `rules ... endrules` block has type `Rules`. A function can return that value,
+and `addRules` installs the enclosed definitions in the current module. Calling
+the function constructs rule structure during elaboration; the installed rules
+then participate in runtime scheduling.
 
-A tagged union expression names one active variant. An interface expression
-defines method implementations and returns an interface value. Structs contain
-data fields; interfaces contain methods whose calls may carry conditions and
-actions.
+### Walkthrough: install an incrementing rule
 
-## Rule expressions
+Read `incrementRules` before `mkTop`. Identify the captured register, the guard
+inside the returned `Rules`, and the separate finish rule in the module.
 
-A `rules` block is an expression of type `Rules`. Passing it to `addRules`
-installs the contained rules in a module. This advanced form lets functions
-build reusable rule collections.
+The elaborated module begins simulation with `count = 0`. The installed rule
+fires for entry states 0, 1, and 2, scheduling 1, 2, and 3 respectively. At
+entry state 3, its `count < 3` guard is false. The finish rule is then enabled,
+observes exactly 3, and terminates. Predict that final observed count before
+running.
 
 <Example id="rule-expression" file="RuleExpression.bsv" />
 
-`incrementRules` receives a register interface and returns one guarded rule.
-`addRules` places that rule in `mkTop`; the function call itself happens during
-elaboration, while the installed rule runs in hardware.
+The result demonstrates two separate timescales: `incrementRules(count)` runs
+once while elaborating structure, whereas the rule it returns may fire on
+several clock cycles. If `addRules` were removed, compilation could still
+succeed but no increment rule would exist. If the guard used `count <= 3`, a
+firing at entry state 3 could schedule 4; that is a boundary error, not an
+elaboration error.
+
+As a variation, call the same rule-building function twice with two different
+registers and bounds. Each call installs a distinct rule instance even though
+both come from one function definition.
+
+## Diagnosing expression failures
+
+Classify the visible symptom before changing syntax:
+
+- A width or branch-type diagnostic points to a value-expression contract.
+  Recalculate operand and result types; do not use a static assertion as if it
+  were a conversion.
+- An `ActionValue` binding error around `=` or `<-` means the code confused an
+  action description with its returned value.
+- A returned value that is consistently one update ahead usually means the
+  return expression recomputed scheduled next state instead of reading entry
+  state.
+- A counter that never moves despite successful compilation may have a false
+  guard, an unready called method, or a `Rules` value that was constructed but
+  never installed. These causes occur at scheduling or elaboration, not in
+  arithmetic.
+- A counter that passes its bound indicates the rule was enabled at the
+  boundary. Inspect strict versus non-strict comparison before changing the
+  increment.
+
+## Check your understanding
+
+1. Why does binding an `Action` with `=` not update a register?
+2. What values do a register read and return expression observe when the same
+   atomic action schedules a write?
+3. Why is a seven-bit body concatenated with a reduction XOR exactly eight bits?
+4. Which part of a rule expression happens during elaboration, and which part
+   participates in runtime scheduling?
+
+## Summary and next step
+
+An expression's type determines its role. Value expressions compute typed
+data; `Action` describes atomic work; `ActionValue` executes that work while
+returning a value evaluated in the same atomic firing; and `Rules` packages
+design structure for elaboration. Width accounting, action binding, register scheduling, implicit
+conditions, and `addRules` are separate contracts, so diagnose them separately.
+
+The next chapter uses pattern matching to make value selection and control
+structure depend on the active shape of structured data.
 
 ## Reference
 

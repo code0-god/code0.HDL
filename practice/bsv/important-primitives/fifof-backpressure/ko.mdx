@@ -1,20 +1,28 @@
 # FIFOF가 data를 받을 수 있는 상태 보고하기
 
-## 1. 문제
+## 1. Capacity state 관찰
 
 `ElasticQueue.canEnq`는 queue가 entry를 하나 더 받을 수 있는지 보고해야 한다. 현재
 queue는 비어 있을 때 false를 반환하고 full일 때 true를 반환한다.
 
 잘못된 조건에 연결된 상태 method를 찾는다.
 
-## 2. 요구 사항
+Starter를 실행해 empty, one-entry, full, post-dequeue, drained label을 순서대로
+추적한다. 수정 전에 producer와 consumer readiness가 어느 state에서 달라져야 하는지
+예측한다.
+
+Producer-facing status method만 바꾼다. Data path와 consumer-facing condition은 별도
+evidence로 유지한다.
+
+## 2. 완료 조건
 
 - `FIFOF`에 빈 capacity가 있으면 `canEnq`가 true가 되게 한다.
 - 두 entry가 모두 사용 중이면 `canEnq`가 false가 되게 한다.
 - `canDeq`는 entry 존재 여부와 연결된 상태를 유지한다.
 - Interface, queue 깊이, data method를 변경하지 않는다.
+- 초기 empty state뿐 아니라 label이 있는 모든 capacity transition을 만족한다.
 
-## 3. 힌트와 개념
+## 3. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
@@ -25,8 +33,14 @@ Data 수용 가능 여부는 저장된 data의 존재가 아니라 빈 capacity�
 <details>
 <summary>힌트 2</summary>
 
-`FIFOF`는 빈 capacity를 `notFull`로 제공한다.
+`FIFOF`가 제공하는 status method 두 개를 비교하고 남은 capacity를 설명하는 이름을
+고른다.
 </details>
+
+## 4. 추가 실험
+
+Public trace에서 enqueue와 dequeue 순서를 바꾼다고 가정한다. 어느 operation이
+block되고 status pair가 어떻게 바뀌는지 예측한다.
 
 <details>
 <summary>개념 설명</summary>

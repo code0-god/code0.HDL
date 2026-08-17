@@ -11,6 +11,26 @@ may perform. A module definition can be instantiated many times, and each
 instance occupies one place in the hardware hierarchy. This chapter follows §5
 of the *BSV Language Reference Guide*.
 
+Without an interface boundary, a client would need to know which registers a
+component owns and how to sequence every update. Modules and interfaces replace
+that wiring-level knowledge with transactions such as “observe,” “push,” or
+“take.” The important question is not only what a method returns, but also when
+that method is ready and which state transition its call requests.
+
+After this chapter, you should be able to:
+
+- distinguish module definitions, module instances, and provided interfaces;
+- choose among value, Action, and ActionValue methods from a transaction contract;
+- trace pre-state, method readiness, rule firing, and next-state visibility over cycles;
+- diagnose a stalled caller or a plausible but incorrect state transition.
+
+The walkthroughs assume basic BSV types, expressions, registers, and atomic
+rules. Interface declarations and module definitions are checked while the
+design is elaborated. Instantiation creates the concrete hierarchy and state
+instances. During operation, rules request ready methods and commit atomic
+state transitions at cycle boundaries; synthesis turns those contracts into
+ports and control logic.
+
 ## Explicit state via module instantiation
 
 State is always created explicitly by instantiating a module. Registers,
@@ -78,11 +98,22 @@ so they can appear as subinterfaces. The prelude's `Empty` interface has no
 methods and is useful for top-level modules or modules that expose nothing to a
 client.
 
+### Walkthrough: observe without changing state
+
+Read `Counter` first, then the `count` instance in `mkCounter`, its `value`
+definition, and finally `mkTop.show`. Before running, predict whether `show`
+can change `count` and which value it observes. The register starts at 42, no
+Action method writes it, and the value method is an expression over that state.
+The only cycle therefore observes 42 and terminates without a state transition.
+
 <Example id="value-method" file="ValueMethod.bsv" />
 
-The `Counter` interface declares one value method and `mkCounter` provides it.
-`mkTop` instantiates the module with `<-`, and what comes back is the
-interface. A value method only reads state, so a rule may call it freely.
+The run demonstrates that `<-` at module scope creates an instance and binds
+its provided interface, while `c.value` is an ordinary expression at runtime.
+As a variation, change the register initializer to another 8-bit value. The
+observed value changes, but the number of state transitions remains zero. If an
+observation itself must consume an item, it is not a value method contract; it
+needs ActionValue.
 
 ## Module definition
 
@@ -190,6 +221,14 @@ that reaches the method call is disabled for that cycle. Readiness composes
 through call chains, keeping client rules free of repeated full and empty
 checks.
 
+A useful hardware mental model is a request with a `ready` contract. A caller
+may request the method only when the complete call chain is ready. That
+readiness is ANDed with the caller's written rule condition to determine whether
+the rule is enabled. Scheduling then decides whether an enabled rule actually
+fires alongside other rules. “Not ready,” “not enabled,” and “enabled but not
+selected because of a conflict” are different diagnoses even when all three
+appear as a missing state change.
+
 Semicolon placement changes the meaning:
 
 ```bsv
@@ -218,29 +257,52 @@ The same assignment style works for methods, as above. It is useful when an
 existing expression or child interface already provides exactly the promised
 behavior.
 
+### Walkthrough: an Action method schedules next state
+
+Read the `Counter` contract, `bump`, `value`, and then the guards on `drive` and
+`done`. Predict the value observed by `drive` on each firing before running.
+At the first cycle boundary the state changes from 0 to 1; the next two
+boundaries make it 2 and 3. Each `drive` firing still reads the pre-state, so
+its observations are 0, 1, and 2. Only `done`, in the following cycle, sees 3.
+
 <Example id="action-method" file="ActionMethod.bsv" />
 
-`bump` is an Action method: it changes state and returns nothing. The `drive`
-rule prints `c.value` before calling `c.bump`, and the value printed is the one
-from before the update — a value method reads the state as it stood when the
-atomic rule execution began.
+Source order does not make `c.value` see the write scheduled by `c.bump`.
+Both calls belong to one atomic rule and read the same pre-state. Moving the
+print below `c.bump` would therefore leave the observed sequence unchanged.
+That is a useful test of cycle semantics rather than software statement order.
+
+### Walkthrough: return the state being consumed
+
+Read `Ticket`, the initial value of `next`, the two statements in `take`, and
+the `<-` binding in `drive`. Predict a pair for every call: the value returned
+now and the register value visible next cycle. Those pairs are `(1, 2)`,
+`(2, 3)`, and `(3, 4)`.
 
 <Example id="actionvalue-method" file="ActionValueMethod.bsv" />
 
-`take` is an ActionValue method, changing state and returning a value. Binding
-its result uses `<-`, the same operator as module instantiation, because both
-perform work before yielding a value.
+`take` is one transaction because returning the old ticket and reserving its
+successor must not be separated. `<-` binds the result of this action
+computation. Splitting the operation into a value method plus an Action method
+would let another caller intervene between observation and update unless a
+larger rule re-established the atomic contract.
 
-The method returns the register value from the start of the atomic action.
-Its `<=` assignment schedules the next register value, which becomes visible
-only after that action completes.
+### Walkthrough: readiness propagates to callers
+
+Read the `Bounded` interface, then the guard on the `push` definition, and only
+then inspect `fill` and `report`. Predict three cycle starts. At depth 0,
+`fill` pushes 10 and schedules depth 1. At depth 1, it pushes 11 and schedules
+depth 2. At depth 2, `push` is not ready, so `fill` is disabled even though it
+has no written guard; `report` can finish and observe 11.
 
 <Example id="implicit-condition" file="ImplicitCondition.bsv" />
 
-The `if (depth < 2)` on `push` is an implicit condition. The `fill` rule
-carries no condition on `depth` at all, yet it stops after two executions:
-once `push` is not ready, no rule calling it is enabled either. Change the
-condition to `depth < 3` and the rule fires three times.
+The first `fill` call reads the old `top` while it schedules a new one, so a
+same-rule observation is one transition behind the pushed argument. Changing
+the method guard to `depth < 3` permits a third firing. Moving the test inside
+the method body instead would make `push` always ready: `fill` would continue
+firing while the body condition merely skipped the write. Those two edits are
+not equivalent.
 
 ## Rules in modules
 
@@ -266,27 +328,57 @@ generates arbitration, multiplexing, and control needed to preserve that view;
 designers may let multiple rules target shared state rather than hand-building
 that control.
 
-## Examples
+## Diagnosing contract failures
 
-The stack below combines explicit register instances, a polymorphic interface,
-method definitions, assignment-form value methods, implicit conditions, and a
-proviso.
+Start from the visible symptom, then locate the violated layer:
+
+- A compile error about using an Action as an expression, or a value where an
+  action is required, usually means the interface chose the wrong method kind
+  or the caller used `=` where an action result requires `<-`.
+- A rule that never fires despite a true written guard may be blocked by an
+  implicit condition reached through one of its method calls. Inspect readiness
+  before changing the rule's predicate.
+- A design that typechecks but repeatedly returns stale data has a behavioral
+  state-transition defect. The stack bug that decrements `depth` without
+  shifting `items` is one example; interface types cannot prove that update
+  invariant.
+
+These diagnoses separate type checking, readiness, scheduling, and state
+semantics instead of treating every missing output as a scheduler problem.
+
+## Design tradeoffs
+
+Use a value method for repeatable observation, an Action method for a command,
+and an ActionValue method when the returned value and update must be one atomic
+transaction. Implicit conditions centralize invariants such as full and empty,
+but an explicit status value is still useful when a client must choose another
+operation or report why it is waiting. Small hierarchical interfaces improve
+reuse; a wide interface can expose more same-cycle scheduling conflicts. A
+separate synthesis boundary strengthens that port-level constraint, so module
+partitioning is also a scheduling decision.
+
+## Worked stack trace
+
+Read `StackIfc`, the `items` and `depth` state, each method guard, and the
+`Bits` proviso before opening the top module. Then read `fill`, `drain`, and
+`done` in guard order. Predict both the stack contents and which rule is ready
+at each cycle boundary.
 
 <Example id="summary" file="Stack.bsv" />
 
-The top module instantiates the stack and drives it with rules. The same `<-`
-syntax binds the result of an ActionValue method because both module and action
-computations perform work before yielding a value.
-
 <Example id="summary" file="Top.bsv" />
 
-`pop` shifts the vector as well as decrementing `depth`. Decrementing alone
-would leave `top` returning the same element while the reported depth shrank,
-and both versions would still typecheck.
+Starting empty, the three `fill` firings leave index 0 at 10, then 11, then 12;
+`depth` advances from 0 through 3. With `step == 3`, `drain` becomes the active
+path. Its first call returns 12 and `top` also observes 12 because both read the
+same pre-state. The scheduled shift makes 11 visible for the next firing, then
+10, and the final decrement makes `notEmpty` false so `done` can fire.
 
-Run it and `pop` and `top` read the same entry every time. `top` observes state
-from the start of the atomic rule execution; the shift performed by `pop`
-becomes visible afterward.
+`pop` must shift the vector as well as decrementing `depth`. Removing only the
+shift still typechecks, but repeated calls keep observing the stale index 0
+while the reported depth shrinks. As a larger variation, changing capacity is
+not a guard-only edit: vector length, depth representation, and readiness
+comparison must continue to describe one invariant.
 
 ## Synthesizing modules
 
@@ -331,6 +423,27 @@ module [ModuleCollect#(item_type)] mkCollector(Empty);
 `ModuleCollect` is an advanced elaboration mechanism that accumulates items
 other than state and rules while building the hierarchy. Most designs need
 only ordinary `Module`.
+
+## Check your understanding
+
+1. Why can two instances of the same module definition hold different state?
+2. Which method kind expresses “remove and return” as one transaction?
+3. Why can a rule with a true explicit condition still be disabled?
+4. What state does a value method observe when the same rule schedules a write?
+5. Why can a synthesis wrapper change same-cycle method-call compatibility?
+
+## Summary and next step
+
+An interface is a typed transaction contract; a module definition implements
+that contract; instantiation creates the concrete hierarchy and state. Method
+kind says whether a transaction observes, updates, or updates while returning a
+value. Readiness joins the caller's condition before scheduling, and all calls
+in a firing observe one pre-state before their writes become next state.
+
+The next chapter introduces user-defined types. Structs, enums, and tagged
+unions can replace raw bit vectors in these same interface signatures, making
+module boundaries describe not only when a transaction occurs but also the
+shape and meaning of the data it carries.
 
 ## Reference
 

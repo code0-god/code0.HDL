@@ -1,23 +1,40 @@
 # Read a Maybe value
 
-## Problem
+## Read both alternatives
 
 Implement `valueOrZero` with `case ... matches`. A `Maybe#(Bit#(8))` contains
 either an 8-bit `Valid` value or a payloadless `Invalid` alternative.
 
-## Requirements
+Before editing, identify which pattern introduces a payload name and which
+cannot. Predict the result for `Valid 0`, another nonzero `Valid`, and
+`Invalid`; the first and third share bits but not meaning.
+
+## Implementation path
+
+Use tag-aware matching and return one value from every alternative. Do not
+inspect a payload before its pattern has proved the active tag. Run both union
+shapes, not only one sample.
+
+## Completion contract
 
 - Return the stored 8-bit value for every `Valid` input.
 - Return `8'h00` for `Invalid`.
 - Keep the function signature unchanged.
+- Preserve every `Valid` payload, including zero, while treating `Invalid`
+  separately.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
 Use `case (value) matches` to inspect the tag and bind the stored value.
 </details>
+
+## Transfer experiment
+
+Replace the fallback value on paper with a function argument. Identify which
+case arm changes and why the `Valid` arm remains independent of that policy.
 
 <details>
 <summary>Hint 2</summary>

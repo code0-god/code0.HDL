@@ -1,36 +1,64 @@
 # import RTL의 write 값 mapping하기
 
-## 1. 문제
+## 1. 고장 범위
 
-Immutable `mkRegisterWriter` wrapper는 고정된 BVI 선언으로 제공되는 register에
-`mapWrite(value)`를 전달한다. 현재 editable mapping은 0을 반환하므로 외부 `RegN`에
-요청한 값이 전달되지 않는다.
+수정 대상은 `mapWrite`의 값 변환으로 제한한다. `mkRegisterWriter`와 BVI 선언은
+이미 `write` 호출을 RTL의 `D_IN`과 `EN`에 연결한다. Starter는 컴파일되지만
+`load`에 전달한 8-bit 값과 이후 표시되는 저장값이 일치하지 않는다.
 
-요청한 값을 변경하지 않고 반환한다.
+Interface, `mkTop`, wrapper module, BVI 선언은 변경하지 않는다. Clock이나 schedule을
+수정해도 현재 data path 결함은 해결되지 않는다.
 
-## 2. 요구 사항
+## 2. Starter 추적과 실행 전 예측
 
-- `mapWrite`에서 `value`를 반환한다.
-- Function 타입을 변경하지 않는다.
-- 제공된 `mkTop`, wrapper module, BVI 선언을 변경하지 않는다.
+먼저 `mapWrite`의 인자와 반환 타입을 확인한다. 다음으로
+`mkRegisterWriter.load`가 function 결과를 어느 method에 전달하는지 읽는다. 마지막으로
+BVI의 `method write(D_IN) enable(EN)` 선언에서 값 port와 call 제어 port를 구분한다.
 
-## 3. 힌트와 개념
+값 전달 순서는 다음과 같다.
+
+| 단계 | 관찰할 값 또는 동작 |
+|---|---|
+| `mkTop` | `load`에 8-bit 값을 전달한다. |
+| wrapper | `mapWrite` 결과로 imported `write`를 호출한다. |
+| BVI 경계 | 결과가 `D_IN`에 연결되고 호출 cycle에 `EN`이 asserted된다. |
+| 외부 register | 저장된 값이 `read`를 통해 표시된다. |
+
+편집 전에 Run 결과를 예측한다. 현재 code는 type 오류가 없으므로 compile failure가
+아니다. 표시값이 호출 인자와 달라지는 원인을 editable function의 인자와 반환값
+관계로 설명한다.
+
+## 3. 완료 조건
+
+`mapWrite`의 `Bit#(8)` 타입을 유지하면서 모든 bit pattern을 변경 없이 전달한다.
+새 state, conversion, method call은 필요하지 않다. 수정 후 Run에서 `load` 인자와
+표시된 저장값이 같아야 한다. 특정 sample만 맞추는 constant는 완료 조건을 만족하지
+않는다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 경계 계약</summary>
 
-Immutable wrapper가 이미 imported Action method를 호출한다.
+외부 RTL까지의 연결은 이미 완성되어 있다. 입력 data를 보존하는 mapping만 필요하다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: 수정 위치</summary>
 
-상수 return 값을 function 인자로 바꾼다.
+`mapWrite` 안에서 caller의 원래 8-bit pattern을 가진 식과 현재 반환되는 식을
+비교한다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 최소 수정</summary>
 
-고정된 BVI 선언은 `write`를 RTL의 `D_IN`과 `EN` port에 연결한다. Immutable
-wrapper가 해당 경로를 유지하며 editable function은 경계를 통과할 값만 결정한다.
+Function body의 result expression 하나만 기존 인자에 직접 의존하게 만든다. 폭을
+바꾸는 연산은 추가하지 않는다.
 </details>
+
+## 5. 전이 실험
+
+완료 후 `mkTop`의 입력을 `8'ha5`처럼 0과 1이 섞인 값으로 바꾼다. 실행 전에 표시값을
+예측한다. 같은 수정으로 새 pattern도 보존되어야 하며 이 실험은 필수 채점 조건이
+아니다.

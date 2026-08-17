@@ -1,6 +1,6 @@
 # scalar BDPI carrier 좁히기
 
-## 1. 문제
+## 1. 읽기와 예측
 
 Immutable adapter는 `scalarCarrier(value)`를 8-bit foreign function contract에
 전달한다. 현재 editable function은 항상 0을 반환하므로 모든 32-bit 입력이
@@ -8,19 +8,35 @@ Immutable adapter는 `scalarCarrier(value)`를 8-bit foreign function contract�
 
 C carrier에 필요한 하위 8 bit를 유지한다.
 
-## 2. 요구 사항
+`scalarCarrier`를 찾고 result가 `encode`, `foreignEchoByte`를 지나는 경로를 따른다.
+수정 전에 input `32'h1234`의 public display와 boundary에 남아야 할 byte를 예측한다.
+
+## 2. 해결 순서
+
+conversion function만 바꾼다. Adapter와 foreign signature가 이미 8-bit ABI를
+표현한다. 실행한 뒤 sample뿐 아니라 모든 32-bit input에서 low byte가 결과를
+결정하는 이유를 설명한다.
+
+## 3. 완료 조건
 
 - `scalarCarrier`에서 `value`의 하위 8 bit를 반환한다.
 - Function의 입력과 결과 타입을 변경하지 않는다.
 - 제공된 `mkTop`, adapter, foreign-function contract를 변경하지 않는다.
+- 하위 8 bit를 모두 보존하고 나머지는 버린다. sample constant를 반환해서는 다른
+  input 계약을 만족할 수 없다.
 
-## 3. 힌트와 개념
+## 4. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
 Result 타입에 target width가 이미 지정되어 있다.
 </details>
+
+## 5. 추가 실험
+
+상위 24 bit만 다르고 low byte는 `8'h34`로 같은 input을 사용한다. Carrier가 그대로인
+이유를 예측한다. 다음에는 low byte도 바꾸어 결과를 비교한다.
 
 <details>
 <summary>힌트 2</summary>

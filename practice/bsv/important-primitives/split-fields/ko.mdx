@@ -1,20 +1,27 @@
 # 결과 비트 폭으로 frame 분할하기
 
-## 1. 문제
+## 1. Width 먼저 읽기
 
 `FrameSplitter.fields`는 12비트 frame을 4비트 kind와 8비트 payload로 나누어야 한다.
 현재 method는 두 field에 모두 0을 반환한다.
 
 `split`으로 method를 구현한다.
 
-## 2. 요구 사항
+수정 전에 method signature에서 result width 두 개를 얻고 각 tuple field가 받는 input
+range를 예측한다. Broken state를 실행해 두 observation이 zero인지 확인한다.
+
+Method result만 바꾼다. Bit index를 직접 쓰지 말고 declared tuple type이 split relation을
+정하게 한다.
+
+## 2. 완료 조건
 
 - `frame`을 `split`에 전달한다.
 - 상위 4비트를 첫 tuple field로 반환한다.
 - 하위 8비트를 둘째 tuple field로 반환한다.
 - Interface와 제공된 `mkTop` module을 변경하지 않는다.
+- Public sample뿐 아니라 arbitrary frame의 모든 source bit를 보존한다.
 
-## 3. 힌트와 개념
+## 3. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
@@ -25,8 +32,14 @@
 <details>
 <summary>힌트 2</summary>
 
-비트 index를 직접 지정하지 않는다. `split(frame)`의 결과를 반환한다.
+Bit index를 직접 지정하지 않는다. Declared result relation을 이미 만족하는 input
+value를 찾는다.
 </details>
+
+## 4. 추가 실험
+
+Result width를 5와 7로 바꾼다고 가정한다. Boundary가 어디로 이동하고 어떤 `Add`
+relation이 계속 필요할지 예측한다.
 
 <details>
 <summary>개념 설명</summary>

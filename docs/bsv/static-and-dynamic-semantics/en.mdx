@@ -5,136 +5,231 @@ order: 5
 
 # BSV — Static and Dynamic Semantics
 
-Modules and interfaces describe the parts of a design. Semantics determines
-which source programs are legal and which behaviors their generated hardware
-may exhibit. This chapter connects source checking, elaboration, rule
-execution, and hardware scheduling. It follows §6 of the *BSV Language
-Reference Guide*.
+Modules and interfaces say what hardware is present. Static and dynamic
+semantics say when that description is legal, which actions are available,
+and which state transition occurs at a clock edge. This chapter follows §6 of
+the *BSV Language Reference Guide* and builds one model that connects source
+code to generated hardware.
 
-## Three processing phases
+After this chapter, you should be able to:
 
-A BSV design passes through three conceptually separate phases:
+- separate elaboration decisions from scheduling decisions and runtime state;
+- derive a rule's composite condition through the methods it calls;
+- trace an atomic rule from entry state to committed next state;
+- diagnose a scheduling warning without relying on the compiler's chosen
+  priority.
 
-1. **Static checking** verifies syntax, types, provisos, and bit-width
-   constraints.
-2. **Static elaboration** instantiates the top module and its descendants,
-   propagates parameters, and unfolds structural loops and functions.
-3. **Execution** runs the elaborated design in simulation or hardware.
+The examples assume familiarity with modules, interfaces, methods, registers,
+and guarded rules. In particular, remember that `<=` describes a register's
+next value rather than an immediate software assignment.
 
-The first two form the static phase. Type errors and unresolved provisos stop
-the design before hardware exists. Execution begins only after elaboration has
-produced a fixed structure.
+## One design, three kinds of reasoning
 
-## What remains after elaboration
+Use three questions in order whenever a BSV design behaves unexpectedly.
 
-A fully elaborated design contains:
+| Phase | Question | What is decided |
+|---|---|---|
+| Static checking and elaboration | Can this source produce a concrete design? | Types, provisos, widths, module instances, parameters, and structural control flow |
+| Scheduling | Which actions may share a cycle, and what priority is required? | Conflicts, method ordering, and scheduler arbitration |
+| Runtime | Which composite conditions are true in this state? | The enabled rules and the next state committed at the edge |
 
-- one module instance hierarchy rooted at the top module;
-- one interface instance presented by each module;
-- method definitions and their implicit readiness conditions;
-- rules with conditions and actions.
+Elaboration starts at the top module, creates its descendants, propagates
+parameters, and unfolds structural loops and functions. A type error or an
+unresolved proviso stops this phase; it is not a runtime branch. Once
+elaboration finishes, the instance hierarchy and rule set are fixed.
 
-Method calls may reach other interfaces, and those methods may call still more
-methods. A rule's behavior can therefore cross module boundaries even though
-the module hierarchy itself is fixed.
+Scheduling then analyzes that fixed design. Method calls can cross module
+boundaries, so the scheduler follows a rule's entire call path and uses each
+module's method-scheduling contract. It constructs logic that chooses a legal
+set of actions each cycle. The compiler does this analysis once; the generated
+scheduler evaluates enables every cycle.
 
-## Composite conditions and enabled rules
+At runtime, register values supply the current state. Guards and method
+readiness become combinational logic, selected actions compute next-state
+values, and persistent state changes at the clock edge. Simulation and
+synthesized hardware follow this same state-transition contract.
 
-Every rule has an explicit condition. Every method it calls contributes an
-implicit condition, including conditions reached through nested method calls.
-Their logical AND is the rule's **composite condition**.
+## The elaborated design and composite conditions
 
-A rule is **enabled** when its composite condition is true. Enabled does not
-yet mean fired: the scheduler must also choose a conflict-free set of enabled
-rules for the cycle.
+After elaboration, the design contains a top-rooted module hierarchy,
+interfaces and methods, rules, and the conditions attached to those methods
+and rules. A rule's written guard is only its **explicit condition**. Every
+called method contributes its readiness condition, including readiness reached
+through nested calls. Their logical AND is the rule's **composite condition**.
+A rule is enabled only when that entire expression is true.
 
-## Sequential reference semantics
+Consider a `drive` rule guarded by `cycles < 5` that calls a `bump` method ready
+only when `count < 3`. Its effective condition is
+`cycles < 5 && count < 3`; the caller does not need to repeat the method guard.
+Starting from zero, the cycle-level reasoning is:
 
-The simplest legal execution model repeats one operation:
+| Entry state | Explicit guard | Method ready | Scheduler result | State after edge |
+|---|---:|---:|---|---|
+| `cycles = 0`, `count = 0` | true | true | `drive` may fire | `count = 1` |
+| `cycles = 1`, `count = 1` | true | true | `drive` may fire | `count = 2` |
+| `cycles = 2`, `count = 2` | true | true | `drive` may fire | `count = 3` |
+| `cycles = 3`, `count = 3` | true | false | `drive` is disabled | `count = 3` |
+| `cycles = 4`, `count = 3` | true | false | `drive` is disabled | `count = 3` |
 
-> Pick any one enabled rule and perform its action.
+An unrelated rule that advances `cycles` can continue to fire in the last two
+rows. Readiness blocks the complete calling action, not the whole module. It
+also blocks side effects elsewhere in that caller; BSV never performs the
+first half of a rule and then discovers that a called method was not ready.
 
-This reference step is not a clock cycle. It is a reasoning model in which
-each rule execution is an indivisible, atomic state transition. An invariant
-can be checked one rule at a time because the model never exposes a state where
-half of one rule has executed.
+This distinction is a useful diagnosis. If a rule's written guard is true but
+its counter or display does not advance, inspect every method in its call
+graph. An implicit condition may be false. Moving the readiness test into one
+caller can make that caller work, but it weakens the method contract and leaves
+other callers unprotected.
 
-The model may permit several legal behaviors because it does not prescribe
-which enabled rule is picked. It is also called the **TRS semantics**, after
-Term Rewriting Systems.
+## Atomic reference steps
+
+The sequential reference semantics, also called TRS semantics, repeatedly
+chooses one enabled rule and performs its complete action. This reference step
+is not necessarily one hardware cycle. It is a reasoning device: each rule is
+an indivisible state transition, and no legal observation contains only part
+of its updates.
+
+Before running the next example, read the initial values, then the guard on
+`swap`, and finally all three assignments in that rule. Predict whether
+`right <= left` reads the old `left` or the replacement scheduled by the line
+above it.
 
 <Example id="atomic-update" file="AtomicUpdate.bsv" />
 
-The `swap` rule reads both registers from one entry state and commits both
-replacement values together. No observer can see only one side changed.
-Multiple nonblocking assignments in one rule describe one atomic transition,
-not a sequence of software assignments.
+The entry state is `left = 1`, `right = 9`, and `swapped = False`. Both data
+right-hand sides are evaluated from that state. The rule proposes
+`left' = 9`, `right' = 1`, and `swapped' = True`, and the edge commits all
+three together. Only then can `show` become enabled. The panel should therefore
+demonstrate a swap, never two copies of the same value and never a partially
+updated pair.
 
-## Mapping rules to parallel hardware
+As a transfer experiment, change the initial pair so both values differ in
+several bits, then predict the final pair before running again. Next, split the
+two assignments between two guarded rules. That change is not an equivalent
+refactor: it introduces an observable intermediate state and a scheduling
+question that the single atomic rule did not have.
 
-Generated hardware may fire several rules in one clock cycle. The compiler
-allows a set only when its rules can be ordered as a legal sequence of
-reference steps and the parallel circuit has the same net effect on state as
-that sequence.
+## From reference steps to parallel hardware
 
-This mapping respects two facts about synchronous hardware:
+Generated hardware may fire multiple rules in one cycle. A set is legal only
+when its actions can be ordered as valid reference steps and the parallel
+circuit has the same net state effect as that ordering. Reads during a cycle
+observe state from the previous edge, while selected writes become next-state
+inputs for the following edge.
 
-- persistent state changes at a clock edge;
-- reads during a cycle observe values registered at the previous edge.
+Enabled is therefore not the same as fired. The runtime state can make several
+composite conditions true, but resource conflicts may prevent their actions
+from sharing a cycle. Without an explicit scheduling annotation, `bsc` aims to
+fire every enabled rule or warn when it must suppress one; a rule can fire at
+most once per cycle.
 
-Rule conditions become combinational enable logic. Rule actions become
-next-state logic. The generated scheduler selects which enabled actions reach
-the state elements at the next edge.
+## Trace a rule conflict before trusting its winner
 
-## How rules are chosen
-
-Unless an explicit annotation says otherwise, `bsc` follows two scheduling
-principles:
-
-1. Every enabled rule fires in the cycle, or compilation reports a warning.
-2. A rule fires at most once in one cycle.
-
-When enabled rules conflict over a resource or cannot have a legal combined
-effect, the compiler makes a deterministic but otherwise arbitrary priority
-choice and warns. That choice may change after an unrelated source edit or a
-compiler upgrade. A warning therefore identifies behavior the design has not
-fully specified. With no scheduling warnings, the compiler made no arbitrary
-choice about which enabled rule to suppress.
+In the next example, inspect `chooseOne` and `chooseTwo` before pressing Run.
+Both test the same initial `phase`, and both write `phase` and `value`. Predict
+two separate observations: what the compiler must report, and why the runtime
+can show only one rule firing.
 
 <Example id="rule-conflict" file="RuleConflict.bsv" />
 
-Both rules are enabled in the initial state and both write the same registers.
-They cannot fire together, so `bsc` warns and selects one. The program reports
-which rule fired, but correct logic must not depend on that arbitrary winner.
-Mutually exclusive predicates or an intentional scheduling annotation remove
-the ambiguity.
+The conflict trace is:
+
+1. At the cycle entry, `phase == 0`, so both composite conditions are true.
+2. Each action proposes a write to the same two registers. Register writes
+   cannot be combined into one legal rule set here.
+3. The generated scheduler grants one rule and suppresses the other. The
+   compiler reports that arbitration as a scheduling warning.
+4. At the edge, the selected rule commits both writes. In the following state,
+   `phase == 1`, so neither competing rule remains enabled and `show` can run.
+
+The selected winner is deterministic for one compilation, but it is otherwise
+arbitrary. Source order, an unrelated edit, or a compiler change may alter the
+priority. The displayed winner is evidence of the chosen schedule, not part of
+a stable design contract.
+
+When this warning appears, separate symptom from cause. “One rule never fires”
+is the runtime symptom. The root cause is that the source simultaneously
+enabled actions with incompatible resource use and supplied no intentional
+choice. Prefer mutually exclusive guards when state already identifies the
+operation. Use a scheduling annotation only when a priority is genuinely part
+of the specification, and document the starvation consequences of that
+priority.
+
+## Encode order as state
+
+Sometimes both operations are required, but not in the same atomic transition.
+An explicit phase register makes the intermediate state and latency part of
+the interface contract. Before running the example, calculate the transitions
+from `value = 10`, `increment = 3`, and `phase = AddReady`.
 
 <Example id="ordered-rule-transitions" file="OrderedRuleTransitions.bsv" />
 
-`addFirst` and `doubleSecond` use different `Phase` values, so only one is
-enabled in each state. Their rule bodies remain atomic, while the explicit
-intermediate state guarantees their order across two transitions.
+On the first transition, only `addFirst` is enabled. It computes `13` and moves
+to `DoubleReady`. On the next transition, only `doubleSecond` is enabled. It
+computes `26` and returns to `Idle`; only afterward can `show` observe
+completion. The intermediate value is real state, not a temporary expression
+inside one rule.
 
-## Scheduling relations
+This design spends an extra cycle and needs a phase register, but it gains an
+observable busy interval, an unambiguous order, and a place to pause or extend
+the protocol. Combining the arithmetic into one rule reduces latency and state
+when no client needs the intermediate phase. Adding priority between the two
+originally conflicting rules would be wrong: priority selects one operation;
+it does not guarantee that both eventually occur in the required order.
 
-Primitive modules tell the compiler how their methods may share a cycle:
+For a meaningful variation, start with an eight-bit value near its maximum and
+an increment that wraps. Predict the wrapped intermediate value first, then
+double that stored value. This tests both transition ordering and fixed-width
+state semantics rather than merely changing an easy input.
+
+## Method scheduling is an interface contract
+
+Primitive modules tell the compiler how method calls can share a cycle.
 
 | Relation | Meaning |
 |---|---|
-| `C` | calls conflict |
-| `CF` | calls are conflict-free |
-| `SB` | first call must be sequenced before the second |
-| `SBR` | first is before the second, and both cannot occur in one rule |
+| `C` | The calls conflict. |
+| `CF` | The calls are conflict-free. |
+| `SB` | The first call must be sequenced before the second. |
+| `SBR` | The first call is before the second, and both calls cannot occur in one rule. |
 
-For a register, reads are conflict-free with other reads and sequence before a
-write. Two writes have an `SBR` relation, so one rule cannot perform both and
-two competing rules need scheduling arbitration. `SA` and `SAR` describe the
-reverse directions in documentation but are not BSV language annotations.
+Register reads are conflict-free with other reads and sequence before a write.
+Two register writes have an `SBR` relation, which is why competing writes need
+arbitration. `SA` and `SAR` name the reverse directions in scheduling
+documentation; they are not BSV source annotations.
 
-Modules with identical storage behavior can expose different scheduling
-relations. `mkReg` and `mkConfigReg`, for example, differ in the scheduling
-model presented to the compiler. Method scheduling is therefore part of a
-module's contract, not merely an implementation detail.
+Two modules with similar storage behavior can expose different scheduling
+relations. For example, `mkReg` and `mkConfigReg` present different scheduling
+models. Choosing a primitive therefore trades more than area or initialization:
+it changes which clients the scheduler can compose in one cycle. Keep the
+simpler primitive unless the alternate relation is required and verified at
+the module boundary.
+
+## Check your model
+
+1. Which facts are fixed by elaboration, and which conditions are evaluated
+   every cycle?
+2. Why can a rule with a true written guard still be disabled?
+3. Why do two assignments in one rule not expose an intermediate register
+   state?
+4. What does a scheduling warning reveal that a successful simulation may
+   hide?
+5. When is an explicit phase preferable to a priority annotation?
+
+## Summary and handoff
+
+Elaboration creates a fixed instance and rule structure. Scheduling analyzes
+the complete method-call graph and builds arbitration consistent with method
+relations. Runtime state determines composite conditions, and selected atomic
+actions commit together at an edge. Implicit readiness explains apparently
+stalled callers; incompatible enabled actions explain rule-conflict warnings;
+explicit phases turn required ordering into visible state.
+
+The linked Practice problems apply these contracts to repeated requests,
+boundary values, and multi-cycle completion. The next semantics topics use the
+same phase separation to explain how typeclasses and provisos resolve static
+capabilities before any rule can run.
 
 ## Reference
 

@@ -5,17 +5,30 @@ order: 11
 
 # BSV — Finite State Machines
 
-The `StmtFSM` library expresses clocked processes with structured sequencing,
-parallelism, conditions, and loops. The compiler translates each `Stmt`
-structure into ordinary rules, so its actions retain BSV scheduling and
-atomicity. This chapter follows §12 "Finite state machines" of the *BSV
-Language Reference Guide*.
+Rules are a natural way to describe hardware that reacts whenever work is
+enabled. Some processes are easier to state as an ordered plan: issue one
+action, wait for an event, repeat some work, and report completion. The
+`StmtFSM` library gives that plan a structured form and compiles it into
+ordinary BSV rules.
 
-## A `Stmt` describes a process
+This chapter covers §12 "Finite state machines" of the *BSV Language Reference
+Guide*. It assumes familiarity with registers, actions, rule guards, and the
+fact that register writes commit at a clock boundary.
 
-`Stmt` is a value that describes control flow across clock cycles. Constructing
-one does not run it. `mkFSM` turns a `Stmt` into an `FSM` interface whose
-`start`, `done`, and `abort` methods control one execution.
+After completing the chapter, you should be able to:
+
+- distinguish a `Stmt` description from a running `FSM` instance;
+- trace `seq`, repetition, and `await` across committed state transitions;
+- predict when `done` can be used as evidence that earlier actions completed;
+- diagnose a stalled, prematurely finished, or unexpectedly serialized FSM.
+
+## The mental model: structure becomes control state
+
+A `Stmt` is a value that describes control flow. Constructing it during
+elaboration does not perform its actions. Passing it to `mkFSM` creates
+runtime control state and rules that advance through the description. Think of
+the generated controller as remembering **where the process is**, while the
+registers and methods used by its actions hold **what the process operates on**.
 
 ```bsv
 Stmt process = seq
@@ -26,64 +39,208 @@ endseq;
 FSM controller <- mkFSM(process);
 ```
 
-Call `controller.start` when the machine is idle. `controller.done` becomes
-true after its final statement completes. The same controller may start again
-after completion.
+These layers answer different questions:
 
-## `seq` gives actions an explicit order
+| Part | When it matters | Question it answers |
+|---|---|---|
+| `Stmt` construction | elaboration | What control structure will exist? |
+| generated FSM state and rules | runtime | Which statement may advance now? |
+| ordinary actions inside the statement | scheduling and runtime | Which reads, writes, and method calls can occur atomically? |
 
-Statements inside `seq ... endseq` execute in source order. Separate action
-statements occupy separate FSM steps, even when their register writes could
-have appeared together in one rule.
+The FSM notation does not bypass BSV semantics. Each primitive action still
+has implicit conditions, method readiness, conflicts, and atomic register
+updates. `seq` supplies an order between actions; it does not turn them into
+software instructions that run immediately. `par` exposes branches that may
+advance together; it does not force conflicting actions to execute together.
+
+## Starting, running, and observing completion
+
+`mkFSM` returns an `FSM` interface with `start`, `done`, and `abort`. Call
+`start` only while the controller is idle. While an execution is active,
+`done` is false. It is true whenever the controller is idle: before the first
+start and again after the complete statement finishes. The same controller can
+then be started again. `abort` terminates an active execution rather than
+completing its remaining statements.
+
+The distinction between idle and completed matters in a testbench. `done` is
+already true before the first start, so a finish rule must also know that an
+execution was started:
+
+```bsv
+Reg#(Bool) started <- mkReg(False);
+
+rule launch (!started);
+  controller.start;
+  started <= True;
+endrule
+
+rule finish (started && controller.done);
+  $finish(0);
+endrule
+```
+
+Here `started` is testbench protocol state, not part of the `Stmt`. Without
+that guard, a finish rule can observe an idle controller and end simulation
+before the FSM performs any work.
+
+## `seq` makes committed state visible to the next step
+
+Statements in `seq ... endseq` advance in source order. Separate action
+statements are separate FSM steps. A later step therefore reads register state
+committed by an earlier step, unlike two expressions evaluated from the same
+rule-entry state.
+
+Read the `value` declaration first in the next example, then the two statements
+inside `process`, and finally the `start` and `finish` rules. Before selecting
+Run, predict the value seen by `finish`: does the second assignment read the
+initial zero or the three written by the preceding FSM step?
 
 <Example id="sequential-actions" file="SequentialActions.bsv" />
 
-The second action reads the value committed by the first action. The final
-result is therefore seven rather than four. This differs from two writes in
-one atomic rule, where both reads observe rule-entry state.
+Trace the execution by transitions rather than by source indentation:
 
-## Repetition is part of the control structure
+1. Before `start`, `value` is 0 and the controller is idle.
+2. The first FSM action reads no previous result and schedules `value <= 3`.
+3. After that action commits, the next step begins with `value` equal to 3.
+4. The second action evaluates `value + 4` from that committed state and
+   schedules 7.
+5. Only after the final write commits can `controller.done` allow `finish` to
+   observe 7.
 
-`repeat`, `while`, and `for` create repeated FSM statements. Their bodies may
-contain nested `seq` or `par` structures and ordinary actions.
+The panel's terminal value demonstrates both ordering and a cycle boundary
+between the writes. As a transfer check, reverse the two action statements in
+the editor and predict the new final value before running. The changed result
+comes from changing control order, not from changing either expression.
+
+## Repetition expands the control path
+
+`repeat`, `while`, and `for` create repeated statements. Their bodies may
+contain actions or nested `seq` and `par` structures. A fixed `repeat (n)`
+executes its body `n` times; it is control structure, not a guard that merely
+enables one continuously firing rule.
+
+In the next example, locate the initial value of `count`, the repeat count, and
+the single register assignment. Predict both the terminal count and the number
+of committed increments before selecting Run.
 
 <Example id="repeat-loop" file="RepeatLoop.bsv" />
 
-The repeated body increments the register once per iteration. The `repeat`
-count is part of the generated control structure rather than a runtime rule
-guard.
+The useful state trace is `0 -> 1 -> 2 -> 3 -> 4`. Each arrow is one execution
+of the action in the repeated body. Completion follows the fourth commit; it
+does not occur merely because the body was entered four times. The observed
+terminal count therefore checks the loop control and the register update
+together.
 
-## `await` pauses until a condition holds
+A fixed repeat count and a condition-controlled loop are not interchangeable.
+For a meaningful variation, imagine `count` starts at 2. The existing fixed
+repeat still performs four increments and reaches 6. A `while (count < 4)`
+process instead performs only enough transitions to reach 4. Choose between
+them according to whether the contract specifies an amount of work or a target
+state.
 
-`await (condition)` keeps the FSM at one control point until the Boolean
-condition is true. It performs no action while waiting. A later statement
-cannot run before the condition succeeds.
+## `await` holds one control point
+
+`await (condition)` advances only when its Boolean condition is true. While it
+is false, later statements do not execute and the FSM does not report done.
+Other rules are still free to run, including the rule that will eventually
+make the condition true.
+
+Read `advance` and note that its condition uses the register value from the
+start of the rule firing. Then follow `ready` into the `await`, and follow the
+final `result` write into the finish rule. Before Run, predict which statements
+can change while `ready` is false and whether a nonzero result can appear
+before readiness.
 
 <Example id="await-completion" file="AwaitCompletion.bsv" />
 
-The environment raises `ready` after several cycles. Only then does the FSM
-write the result and complete. The finishing rule watches `controller.done`,
-not the external condition, so it observes completion of the entire process.
+The sequence has four phases:
 
-## `par` permits concurrent branches
+1. `start` activates the controller with `ready` false and `result` zero.
+2. `advance` continues updating `cycle`, but the FSM remains at `await`.
+3. A firing of `advance` that sees `cycle == 3` schedules `ready <= True`.
+   Because register writes commit at the boundary, the await condition sees
+   that new value only on a later scheduling opportunity.
+4. The FSM advances past `await`, commits `8'h2a` in its following action, and
+   then exposes completion. The finish rule therefore observes completed work,
+   not merely the external release condition.
 
-Statements inside `par ... endpar` progress concurrently. The enclosing
-statement completes only when every branch completes. Generated rules still
-obey normal scheduling: branches that contend for the same state may serialize
-or conflict.
+Do not infer an exact latency from source lines alone. Generated control steps,
+method readiness, and other scheduled rules determine cycle placement. The
+stable contract is the ordering: no result before readiness, the result write
+before FSM completion, and continued progress by unrelated rules while the FSM
+waits.
 
-Use `par` for independent activity. It does not override method readiness,
-atomic actions, or the scheduler.
+As an experiment, change the comparison that raises `ready` so release occurs
+earlier or later. Latency changes, but the result/completion order must not.
 
-## FSMs trade control clarity for possible extra cycles
+## Conditions and parallel branches still use the scheduler
 
-`StmtFSM` is concise for testbenches, initialization sequences, and structured
-control. Explicit rules can sometimes combine bookkeeping with useful work or
-exploit scheduling knowledge that generic FSM compilation cannot infer.
+The statement language also supports conditional control and `par ... endpar`.
+Branches in `par` can make progress concurrently, and the enclosing statement
+finishes only when every branch completes. This is useful when independent
+stimulus generators or initialization tasks may overlap.
 
-Choose `StmtFSM` when process structure matters more than cycle-level
-optimization. Choose explicit rules when throughput, conflicts, or exact
-scheduling must be controlled directly.
+Use `par` only when the branches are genuinely independent. Two branches that
+write the same register, call a single-ported method, or otherwise conflict do
+not gain permission to violate atomicity. Generated rules may conflict or be
+serialized by readiness. If exact overlap is part of the design contract,
+inspect scheduling information and consider explicit rules instead of assuming
+that `par` guarantees a cycle-level result.
+
+## Diagnose the visible symptom before changing the structure
+
+FSM mistakes often look like data bugs even when the control point is wrong.
+
+| Visible symptom | Likely control cause | First check |
+|---|---|---|
+| Simulation finishes without useful work | `done` was observed before any `start` | Guard completion with evidence that the run began |
+| A result uses an old register value | Dependent actions were combined or ordered incorrectly | Mark each intended commit boundary in the `seq` |
+| The process never completes | An `await` condition never becomes true, or an action is never ready | Trace the producer of the condition and implicit method conditions |
+| Completion appears before valid data | An external condition or flag was treated as whole-process completion | Make publication of completion follow the useful action |
+| `par` takes longer than expected | Branches contend for state or method access | Check generated-rule scheduling conflicts |
+
+If a process stalls at `await`, changing the result assignment cannot repair
+it: that assignment is not yet eligible to execute. If data is valid but
+completion is early, changing the data expression also misses the cause. Name
+the current control point, then inspect the condition or ordering that permits
+the next transition.
+
+## When to use `StmtFSM`
+
+`StmtFSM` is especially effective for testbenches, initialization sequences,
+and low-throughput controllers whose process structure is more important than
+cycle-level optimization. The notation keeps waits, loops, and completion in
+one readable control description.
+
+Explicit rules are the better choice when throughput, resource conflicts, or
+precise overlap must be engineered. A handwritten rule set can combine loop
+bookkeeping with useful work when the designer knows the operations are safe;
+generic FSM compilation may conservatively use another step. The tradeoff is
+not synthesizable versus unsynthesizable—both forms compile to hardware—but
+structured clarity versus direct control of scheduling and cycles.
+
+## Check your understanding
+
+1. Why does constructing a `Stmt` not modify a register?
+2. What commit boundary lets the second action in a `seq` read the first
+   action's result?
+3. Which state may continue changing while an FSM is stopped at `await`?
+4. Why is `par` not a guarantee that two branches fire in the same cycle?
+5. Why should a finish rule distinguish initial idle state from a completed
+   execution?
+
+## Summary and next step
+
+A `Stmt` describes structured control; `mkFSM` supplies runtime control state.
+`seq` orders committed actions, loop forms repeat control paths, `await` blocks
+only the FSM's own progress, and `par` offers concurrency subject to normal BSV
+scheduling. Correct completion is an ordering contract: all useful state must
+be committed before clients are allowed to treat the process as done.
+
+The next chapter turns from structured control to important primitives. Carry
+forward the same separation used here: identify whether each primitive acts at
+elaboration, affects scheduling, or performs runtime work before relying on it
+inside a rule or FSM action.
 
 ## Reference
 

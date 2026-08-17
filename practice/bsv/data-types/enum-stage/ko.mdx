@@ -1,6 +1,6 @@
 # 파이프라인 stage 진행하기
 
-## 1. 문제
+## 1. 읽기와 예측
 
 `Stage`는 파이프라인 슬롯이 거치는 네 단계를 나타내며, 각 label에 인코딩이 직접
 지정되어 있다. `Fetch = 1`, `Decode = 2`, `Execute = 6`, `Retire = 7`이다.
@@ -10,14 +10,26 @@
 `Retire` 다음에는 `Fetch`로 돌아온다. `stall`이 `True`이면 슬롯이 움직이지 못하므로
 현재 위치를 그대로 유지한다.
 
-## 2. 요구 사항
+수정 전에 explicit encoding을 확인하고 label 기준 transition 네 개를 적는다.
+`pack(current)`에 산술을 적용하면 `Decode`와 `Execute` 사이 빈 구간에서 실패하는
+이유를 예측한다.
+
+## 2. 구현 순서
+
+먼저 `stall`을 모든 state를 멈추는 policy로 처리하고, 정상 진행은 label case로
+표현한다. Public driver를 실행해 한 번의 wraparound를 추적한다. Numeric encoding이
+바뀌어도 declared stage order가 같으면 동작을 유지해야 한다.
+
+## 3. 완료 조건
 
 - `Fetch`는 `Decode`로, `Decode`는 `Execute`로, `Execute`는 `Retire`로 진행한다.
 - `Retire`는 `Fetch`로 되돌아간다.
 - `stall`이 `True`이면 `current`를 그대로 반환한다.
 - 함수 시그니처와 `Stage` 선언을 유지한다.
+- stalled input과 advancing input에서 모든 label을 처리한다. 화면의 transition 하나만
+  맞추어서는 완료가 아니다.
 
-## 3. 힌트와 개념
+## 4. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
@@ -25,6 +37,12 @@
 `current`에 대한 `case`는 네 label을 모두 다루며, 숫자를 쓰지 않고 각 label의 다음
 label을 직접 지정한다.
 </details>
+
+## 5. 추가 실험
+
+Label order는 그대로 두고 explicit encoding 하나를 바꾼다. Label 기반 구현이 계속
+동작하는 이유를 예측한다. 다음으로 stage 하나를 더 추가한다고 가정하고 transition
+policy에서 늘어나야 할 한 위치를 찾는다.
 
 <details>
 <summary>힌트 2</summary>

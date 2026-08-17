@@ -1,37 +1,75 @@
 # Ready 이후에만 완료하기
 
-## 1. 문제
+## 1. 완료 flag의 계약
 
-`waitForReady`는 외부 조건을 기다리고 `8'h2a`를 쓴 뒤 완료 flag를 설정해야 한다. 현재
-statement는 `await` 전에 `done`을 설정하므로 client는 결과가 아직 0인데도 완료를
-관찰한다.
+`done`은 앞선 작업의 유효성을 보장한 뒤에만 true가 되어야 한다. `waitForReady`가
+표현할 순서는 외부 조건 대기, `result` write, 완료 공개이다. Starter는 `done`을 먼저
+쓰므로 `ready`가 false이고 `result`가 0인 상태에서도 `finish` rule이 실행될 수 있다.
 
-기존 statement의 순서를 바꿔 완료가 process 전체를 나타내게 한다.
+수정 전에는 `seq`의 첫 statement가 commit된 시점에 아직 실행되지 않은 statement를
+구분한다. Public Run이 어떤 result를 관찰할 수 있는지도 먼저 예측한다. Literal이
+잘못된 것이 아니라 완료 시점이 잘못된 문제이다.
 
-## 2. 요구 사항
+## 2. Starter에서 protocol 참여자 찾기
 
-- 기존 `await`, 결과 write, 완료 write를 유지한다.
-- `ready`가 true가 되기 전에 결과를 쓰지 않는다.
-- 결과가 기록된 뒤에만 `done`을 설정한다.
-- 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
+`starter/Main.bsv`의 함수와 모듈은 서로 다른 역할을 가진다.
 
-## 3. 힌트와 개념
+1. `waitForReady`의 세 register 인자를 확인한다.
+2. `seq` 안의 statement를 대기, 실제 작업, 완료 공개로 분류한다.
+3. `mkTop`의 `advance` rule이 여러 state transition 뒤 `ready`를 설정하는 과정을
+   추적한다.
+4. `finish` rule이 controller의 `done`이 아니라 함수가 쓰는 `done` register를
+   guard로 사용한다는 점을 확인한다.
+
+수정 범위는 `waitForReady` 안의 statement 순서이다. 함수 시그니처, 기존 `await`와 두
+write, 제공된 `mkTop` 모듈은 유지한다. 환경의 release 시점을 앞당겨 조기 완료를
+감추면 안 된다.
+
+## 3. 의존 관계로 최소 순서 정하기
+
+결과 write는 `ready`의 성립에 의존한다. 완료 write는 유효한 결과의 commit에
+의존한다. 세 statement의 식은 이미 맞으므로 새 상태나 assignment를 추가하지 않는다.
+의존하는 phase가 선행 조건 뒤에서 실행되도록 source order만 수정한다.
+
+Run 전에는 다음 상태를 추적한다.
+
+- `ready == False`: `result == 0`, `done == False`, FSM은 실행 중이다.
+- 환경이 `ready == True`를 commit한 뒤: `await`가 통과할 수 있다.
+- 다음 유효 action 뒤: `result == 8'h2a`이다.
+- Result가 관찰 가능한 뒤: `done`이 true가 되어 종료를 허용한다.
+
+## 4. 관찰 가능한 완료 조건
+
+Readiness 전에는 result와 완료 flag가 모두 초기 상태를 유지해야 한다. Readiness 뒤에는
+FSM이 정지하지 않고 진행하여 결과를 먼저 commit해야 한다. `finish`가 `done`을
+관찰하는 순간에는 `result == 8'h2a`가 이미 성립해야 한다. Ready가 늦어지면 latency만
+늘어나며 상태 순서는 바뀌지 않는다.
+
+## 5. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 완료의 의미</summary>
 
-`seq` 안의 statement는 소스 순서대로 실행된다.
+`done == True`는 필요한 앞선 effect가 모두 commit되었다는 protocol 증거이다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: statement의 역할</summary>
 
-완료 flag는 wait와 실제 action이 모두 끝난 뒤에 둔다.
+함수 안에는 block하는 control point, 실제 데이터를 만드는 write, client가 읽는 완료
+write가 하나씩 있다. 식을 바꿀 필요는 없다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 의존 관계</summary>
 
-`await`는 FSM을 하나의 control point에 유지한다. Caller가 완료 flag를 앞선 모든
-action의 commit 근거로 사용하면 완료 flag가 마지막 step이어야 한다.
+실제 작업은 readiness 뒤에만 유효하다. 완료는 실제 작업 뒤에만 유효하다. 각 phase를
+유효하게 만드는 상태보다 앞에 배치하지 않는다.
 </details>
+
+## 6. Release 시점 실험
+
+필수 수정이 통과한 뒤 `advance`가 `ready`를 true로 만드는 cycle을 잠시 앞뒤로
+이동한다. 전체 대기 시간은 달라져야 한다. Release 전의 `result == 0`과 완료 전의
+`result == 8'h2a` 순서는 그대로 유지되어야 한다. Grading 전에는 제공된 환경으로
+복원한다.

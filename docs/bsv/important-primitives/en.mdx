@@ -10,6 +10,16 @@ interfaces for common hardware structures. This chapter concentrates on
 bit-vector splitting, registers, `FIFO`, `FIFOF`, and simulation tasks from
 §13 "Important primitives" of the *BSV Language Reference Guide*.
 
+## Learning goals
+
+After this chapter, you should be able to infer a `split` boundary from result
+types, trace FIFO state across an atomic dequeue, distinguish producer and
+consumer readiness, and keep simulation tasks outside hardware behavior.
+
+Read each primitive as a protocol, not a container name. Its methods expose
+which observations are combinational, which actions commit at an edge, and
+which implicit conditions can disable a caller.
+
 ## Bit vectors carry an exact width
 
 `Bit#(n)` stores exactly `n` bits. Assignments between different widths require
@@ -108,6 +118,33 @@ simulation information. File tasks can read or write external test data.
 These tasks do not describe ordinary synthesizable datapath behavior. Keep
 them in testbenches or explicitly simulation-only sections. Functional module
 interfaces should expose hardware state rather than depend on printed output.
+
+## Worked traces and diagnosis
+
+For the split example, calculate the two result widths before running and map
+the high and low source ranges to their tuple fields. A width mismatch is a
+type-level relation failure, not a runtime truncation.
+
+For `FIFO`, begin with two accepted entries. `first` observes the oldest entry
+at the start of the atomic method, `deq` schedules its removal, and only the
+next cycle exposes the second entry as the head. Predict both returned values
+before Run.
+
+For `FIFOF`, trace `(notFull, notEmpty)` through empty, partly occupied, full,
+one removal, and drained states. A producer wired to `notEmpty` reverses its
+meaning: it rejects an empty queue and claims a full queue can accept data.
+
+Useful checks:
+
+- Which result type information determines a `split` boundary?
+- Why may an `ActionValue` dequeue return `first` in the same atomic action?
+- Which readiness belongs to a producer, and which to a consumer?
+- Why should `$display` remain a testbench observable rather than a module API?
+
+Vary queue operation order and predict which implicit conditions block a rule.
+The next chapter turns from library protocols to compiler attributes, where
+incorrectly asserted readiness becomes a contract violation rather than a
+normal blocked action.
 
 ## Reference
 

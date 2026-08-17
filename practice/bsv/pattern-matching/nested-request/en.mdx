@@ -1,19 +1,26 @@
 # Extract a nested request payload
 
-## Problem
+## Trace the nested shape
 
 `payloadOrZero` receives either a `Data` packet containing a `Request` struct or
 a payloadless `Flush` packet. Implement one pattern-matching `case` that returns
 the request payload without unpacking the packet into raw bits.
 
-## Requirements
+Read the outer union, nested struct, and starter case in that order. Predict
+the result for a data packet and a flush before editing.
+
+Build the match from the outer constructor inward. Introduce a payload name
+only after its containing tag and struct have matched, then run both shapes.
+
+## Completion contract
 
 - Match both the tagged-union alternative and nested `Request` struct.
 - Bind and return the `payload` field for every `Data` packet.
 - Return `8'h00` for `Flush`.
 - Keep the function signature and supplied `mkTop` module unchanged.
+- Preserve every payload, including zero, rather than returning a sample value.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
@@ -24,7 +31,8 @@ Begin the first arm with `tagged Data`, followed by a struct pattern.
 <details>
 <summary>Hint 2</summary>
 
-A struct pattern may omit `channel`. Bind the needed field as `payload: .value`.
+A struct pattern may omit fields that are irrelevant. Identify which remaining
+field owns the value needed by the result.
 </details>
 
 <details>
@@ -33,3 +41,8 @@ A struct pattern may omit `channel`. Bind the needed field as `payload: .value`.
 Patterns may nest in the same shape as typed data. The outer pattern checks the
 active tag, and the inner struct pattern binds only the selected field.
 </details>
+
+## Transfer experiment
+
+Bind `channel` instead of the payload on paper. Identify which outer tag and
+struct checks remain unchanged.

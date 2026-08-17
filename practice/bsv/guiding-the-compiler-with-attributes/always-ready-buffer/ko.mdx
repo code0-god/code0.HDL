@@ -1,36 +1,73 @@
 # 잘못된 always-ready 계약 수정하기
 
-## 1. 문제
+## 1. 문제와 수정 범위
 
-`BufferedSink.put`은 bounded `FIFOF`에 entry를 enqueue한다. 그런데 interface는 이
-method가 항상 ready라고 선언하므로 compilation에서 protocol 모순이 검출된다.
+Bounded queue에 연결된 method의 Ready는 queue capacity에 따라 변해야 한다.
+`BufferedSink.put`은 depth가 1인 `FIFOF`의 `enq`를 호출하지만 interface는 permanent
+readiness를 선언한다. Full 상태에서 enqueue할 수 없으므로 compile 단계에서 protocol
+모순이 검출된다.
 
-Buffer 동작을 바꾸지 않고 interface 계약을 수정한다.
+Interface 계약만 수정한다. `FIFOF` depth, `put`·`take` 구현, 제공된 `mkTop`은
+신뢰하는 영역이다.
 
-## 2. 요구 사항
+## 2. Starter 분석과 compile 예측
 
-- `put`에서 잘못된 `always_ready` 선언을 제거한다.
-- `FIFOF` capacity와 enqueue의 implicit condition을 유지한다.
-- `put`과 `take` 구현을 변경하지 않는다.
-- Interface 형태와 제공된 `mkTop` module을 변경하지 않는다.
+다음 순서로 source contract를 추적한다.
 
-## 3. 힌트와 개념
+| 읽을 대상 | 판단할 내용 |
+|---|---|
+| `put` prototype | Ready port를 제거하는 assertion이 있는가 |
+| `entries` 선언 | queue가 몇 entry를 저장하는가 |
+| `put` 구현 | `entries.enq`의 implicit condition을 상속하는가 |
+| `fill`, `drain` rule | occupancy가 empty에서 full을 거쳐 empty가 되는가 |
+
+Run 전에는 출력값보다 compile 결과를 먼저 예측한다. Empty 상태의 `enq`는 ready이고
+full 상태의 `enq`는 ready가 아니다. Compiler는 모든 state에서 참이어야 하는
+assertion을 증명할 수 없다. Diagnostic에 나타나는 어트리뷰트는 증상이고 root cause는
+한 entry가 차 있는 queue state이다.
+
+## 3. 최소 수정과 근거
+
+`put`의 실제 state-dependent readiness가 생성 interface에 나타나게 한다. 잘못된
+protocol 선언 한 곳만 수정한다. Queue를 크게 만들거나 explicit fullness guard를
+추가하거나 enqueue body를 다시 작성하면 안 된다.
+
+Depth를 늘려도 유한한 queue에는 full 상태가 존재한다. Readiness가 상수가 아니므로
+Ready handshake를 유지하는 것이 정확한 계약이다. 잘못된 promise를 제거해도 method
+기능은 줄지 않는다. 기존 implicit condition이 caller에 전달된다.
+
+## 4. 관찰 가능한 완료 조건
+
+Run은 compile에 성공하고 `fill`이 저장한 byte를 `drain`이 그대로 반환해야 한다.
+Queue capacity는 한 entry로 유지한다. 재사용 가능한 module boundary에서는 empty일 때
+`put`이 ready이고 entry가 차 있으면 ready가 아니어야 한다. 공개 입력 `8'h5a`를
+hard-code한 구현은 occupancy 계약을 만족하지 못한다.
+
+## 5. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 두 state를 비교한다</summary>
 
-Bounded queue는 full 상태에서 entry를 더 받을 수 없다.
+Permanent readiness는 reset state에서만 참이면 안 된다. Empty와 full에서 enqueue가
+각각 가능한지 판단한다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: 수정 위치를 찾는다</summary>
 
-Method에는 생성되는 Ready 신호가 필요하므로 `always_ready`를 선언하면 안 된다.
+`entries.enq` 구현은 정확한 implicit condition을 이미 제공한다. `BufferedSink`
+interface의 대응 prototype 바로 앞을 확인한다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: backpressure를 보존한다</summary>
 
-`always_ready`는 compiler가 검사하는 protocol assertion이다. 어트리뷰트를 제거하면
-생성되는 Ready 신호가 method의 실제 implicit condition을 caller에 전달한다.
+Availability가 state에 따라 바뀌는 method에는 생성 Ready 신호가 필요하다. Ready를
+제거하는 assertion을 다른 무조건 assertion으로 교체하지 않는다.
 </details>
+
+## 6. 전이 실험
+
+수정을 완료한 뒤 queue depth가 2이고 `take` 없이 `put`을 두 번 호출한다고 가정한다.
+각 accepted call 뒤의 occupancy와 Ready가 false로 바뀌는 시점을 예측한다. Depth 변경은
+채점 대상이 아니며 제출 전에 되돌린다.

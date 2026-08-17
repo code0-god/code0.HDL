@@ -1,40 +1,79 @@
 # 두 rule 전이의 순서 정하기
 
-## 1. 문제
+## 1. 문제와 수정 범위
 
-`addFirst`와 `doubleSecond`가 `AddReady`에서 함께 활성화된다. 두 rule이 같은 상태에
-값을 쓰므로 `bsc`는 하나를 억제해야 하며, 연산은 전이 하나만 수행한 뒤 `Idle`로
-돌아간다.
+요청 하나는 `start`, 덧셈, 두 배 연산의 순서로 진행해야 한다. `start` 뒤 한 사이클에는
+seed가 유지된다. 다음 원자적 전이에서 increment를 더하고, busy인 중간 상태를 거친 뒤
+둘째 원자적 전이에서 저장된 중간값을 두 배로 만든다.
 
-이 임의적인 충돌을 명시적인 실행 순서로 바꾼다. 요청은 진입 사이클 동안 seed를
-유지하고, 다음 전이에서 increment를 더하며, `DoubleReady`를 busy 중간 상태로
-노출한 뒤, 중간값을 두 배로 만들고 `Idle`로 돌아가야 한다.
+Starter의 `addFirst`와 `doubleSecond`는 모두 `AddReady`에서 활성화된다. 두 `rule`이
+`valueReg`와 `phase`에 함께 쓰므로 scheduling 충돌이 발생한다. 하나만 선택된 뒤 즉시
+`Idle`로 돌아가며, 필요한 연산 하나와 `DoubleReady` 상태가 사라진다.
 
-## 2. 요구 사항
+수정 범위는 표시된 phase 결정 두 곳이다. `addFirst`가 저장할 다음 phase와
+`doubleSecond`의 guard만 고친다. 산술식, 인터페이스, `start`, 별개의 두 `rule` body는
+유지한다.
 
-- `addFirst`가 `AddReady`에서 `DoubleReady`로 전이하게 한다.
-- `doubleSecond`는 `DoubleReady`에서만 활성화한다.
-- 두 rule body를 별개의 원자적 전이로 유지한다.
-- 반복 요청과 8비트 wraparound를 지원한다.
+## 2. Starter 읽기와 예측
 
-## 3. 힌트와 개념
+Starter는 control state에서 시작해 관찰 method로 읽는다.
+
+| 순서 | 선언 | 확인할 내용 |
+|---:|---|---|
+| 1 | `Phase` | 요청 protocol에 사용할 세 상태 |
+| 2 | `start` | seed와 increment를 저장하고 시작 상태로 전이하는 과정 |
+| 3 | 두 `rule`의 guard와 write set | 동시에 활성화되는 이유와 충돌하는 레지스터 |
+| 4 | `stage`, `busy` | phase 진행을 외부에서 관찰하는 방법 |
+
+수정 전에는 컴파일 단계에서 두 `rule`의 충돌 경고가 발생해야 한다. 실행 단계에서는
+선택된 `rule` 하나만 값을 바꾸고 `phase`가 바로 `Idle`로 돌아간다. 중간
+`DoubleReady`가 관찰되지 않는 현상은 두 전이가 완료되지 않았다는 증상이다.
+
+## 3. 상태 전이 복구하기
+
+사용하지 않는 phase를 두 연산 사이의 상태로 사용한다. 첫 `rule`은 둘째 연산이 남았음을
+표시해야 한다. 둘째 `rule`은 해당 상태에서만 활성화되어야 한다. 우선순위를 추가하거나
+두 산술식을 한 body로 합치면 관찰 가능한 protocol이 달라진다.
+
+Seed 10과 increment 3의 완료 과정은 다음과 같다.
+
+| 관찰 시점 | `value` | `stage` | `busy` |
+|---|---:|---|---:|
+| `start` commit 뒤 | 10 | `AddReady` | 참 |
+| 덧셈 전이 뒤 | 13 | `DoubleReady` | 참 |
+| 두 배 전이 뒤 | 26 | `Idle` | 거짓 |
+| 이후 idle 사이클 | 26 | `Idle` | 거짓 |
+
+반복 요청마다 진입 상태, 중간 상태, 완료 상태가 같은 순서로 관찰되어야 한다. 새 요청은
+`Idle`에서만 시작한다. 두 산술 연산은 각각 8비트에서 수행되므로 각 전이에서
+wraparound가 적용된다. 넓은 하나의 식으로 계산한 뒤 마지막에 한 번만 자르는 구현은
+같은 계약이 아니다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1 — 오류 종류</summary>
 
-`Phase` enum에 두 rule 사이에서 사용할 중간 상태가 이미 있다.
+산술식은 이미 올바르다. 세 phase 사이의 필요한 전이를 그린 뒤 너무 일찍 `Idle`로
+돌아가는 edge를 찾는다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2 — 사용하지 않는 상태</summary>
 
-덧셈과 두 배 연산을 한 rule에 합치면 안 된다. 중간값과 busy 상태도 관찰 가능한
-계약이다.
+Starter에서 도달하지 않는 enum label 하나가 있다. 덧셈은 끝났고 두 배 연산은 남은
+상태를 나타낼 수 있다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3 — 활성 조건 분리</summary>
 
-활성화된 rule도 scheduler가 선택할 수 있어야 실행된다. 서로 배타적인 phase 조건은
-임의적인 우선순위를 없애고, 각 rule은 하나의 원자적 상태 전이로 유지된다.
+첫 `rule`은 남은 작업을 나타내는 상태로 전이한다. 둘째 `rule`의 guard는 해당 상태만
+인식해야 하며 `AddReady`에서는 첫 `rule`만 활성화되어야 한다.
 </details>
+
+## 5. 추가 실험
+
+수정을 마친 뒤 seed를 `8'hfa`, increment를 `8'h0a`로 바꾼다. Run 전에 덧셈 전이의
+8비트 중간값을 계산하고, 저장된 중간값을 두 배로 만든 최종값을 계산한다. 두 전이
+사이에서 `busy`가 참인지도 확인한다. 추가 실험은 채점 조건이 아니다.

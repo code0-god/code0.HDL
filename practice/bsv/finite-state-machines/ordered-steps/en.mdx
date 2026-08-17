@@ -1,38 +1,83 @@
 # Sequence two FSM steps
 
-## Problem
+## Goal and current behavior
 
-`orderedSteps` should return a `Stmt` that first writes three to a register,
-then adds four in a later FSM step. The empty sequence currently leaves the
-register at zero.
+`orderedSteps` must describe two dependent actions: establish a register value
+of three, then add four in a later FSM step. The starter returns a sequence
+containing only `noAction`, so the controller can finish without changing the
+register. A successful compile is therefore not evidence that the intended
+process ran.
 
-Implement the two actions in order.
+Before editing, predict the public simulation: start from `value == 0`, account
+for the placeholder step, and decide which value the `finish` rule will
+observe.
 
-## Requirements
+## Navigate the starter
 
-- Return a `seq ... endseq` statement.
-- Write three to `value` in the first step.
-- Set `value` to its current value plus four in the second step.
-- Keep the function signature and supplied `mkTop` module unchanged.
+Read `starter/Main.bsv` in this order:
 
-## Hints and concept
+1. Find `orderedSteps` and its `Reg#(UInt#(8))` argument. This function is the
+   editable control description.
+2. Mark the `seq ... endseq` boundaries and the current `noAction` statement.
+3. Follow the returned `Stmt` into `mkFSM` inside `mkTop`.
+4. Notice that `start` launches once and `finish` observes `value` only after
+   `controller.done`.
+
+Keep the function signature and the supplied `mkTop` module unchanged. The
+repair belongs inside the returned statement, not in the observation logic.
+
+## Reason about the minimal repair
+
+The two operations are dependent. If the later addition is to read three, the
+write of three must commit at a clock boundary before that addition is
+evaluated. Preserve the existing sequence and replace the placeholder with the
+smallest number of action statements that creates those two commit points.
+Do not replace the process with one assignment of the final constant: that
+would produce a sample value without demonstrating ordered FSM behavior.
+
+After editing, predict the state trace before selecting Run:
+
+- initial idle state: `value` is 0;
+- after the first action commits: `value` is 3 and the FSM still has work;
+- after the following action commits: `value` is 7;
+- only then may the finish rule observe a completed controller.
+
+## Observable completion contract
+
+The repair is complete when the public run terminates with `value` equal to 7
+and the value arose from two ordered state transitions. The second action must
+read the first action's committed register state. The controller must not
+collapse the dependent work into a single step, stall, or report completion
+before both writes have committed.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: identify the language contract</summary>
 
-Each action statement inside `seq` becomes a separate FSM step.
+Separate action statements in `seq` execute in source order, with a commit
+boundary between FSM steps.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: narrow the repair location</summary>
 
-Use two register assignments rather than combining the arithmetic into one
-assignment.
+Only the placeholder inside `orderedSteps` needs replacement. The controller
+and its start/finish rules already expose the right observation point.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: choose the shape of the actions</summary>
 
-Sequential FSM actions commit between steps. The second assignment reads the
-three written by the first assignment, so the completed process leaves seven.
+Use one register assignment to establish the base value and a later assignment
+that derives its value by reading the register. Avoid precomputing the terminal
+constant.
 </details>
+
+## Transfer experiment
+
+After the required version works, temporarily reverse the two action
+statements without changing either expression. Predict the intermediate and
+terminal states, then Run. This isolates source ordering from arithmetic and
+shows why a `seq` is part of the data dependency. Restore the required order
+before grading.

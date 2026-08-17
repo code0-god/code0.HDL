@@ -1,39 +1,60 @@
 # 제어 흐름으로 set bit 세기
 
-## 1. 문제
+## 1. 완료 계약
 
-`countOnes`는 8비트 입력에서 1로 설정된 bit의 개수를 반환해야 한다. starter는
-accumulator를 초기화하지만 입력을 검사하지 않으므로 결과가 항상 0이다.
+`countOnes`는 8비트 입력의 모든 bit를 검사하고 1인 bit의 개수를 반환해야 한다.
+0번과 7번 bit도 검사 대상에 포함된다. 함수 시그니처와 `mkTop`의 관찰용 `rule`은
+유지하고 `countOnes` body만 수정한다.
 
-정적으로 한정된 `for` loop로 함수를 완성한다. 각 bit를 검사하고 그 bit가 1이면 함수
-지역 accumulator를 1만큼 증가시킨다.
+완성된 함수는 상수 bound를 가진 `for` loop와 `Integer` index를 사용한다. set bit를
+검사했을 때만 지역 변수 `count`가 증가해야 한다. 지역값에는 `=`를 사용하며 레지스터
+쓰기인 `<=`를 사용하지 않는다.
 
-## 2. 요구 사항
+## 2. Starter 읽기와 실행 전 예측
 
-- 0번과 7번 bit를 포함해 여덟 bit를 모두 검사한다.
-- 검사한 bit가 set일 때만 `count`에 1을 더한다.
-- 상수 범위와 `Integer` loop 변수를 사용한다.
-- 함수가 조합 논리로 유지되게 하고 시그니처를 보존한다.
+Starter는 반환 타입, accumulator 초기화, 세 입력 순서로 읽는다. `UInt#(4)`는 0부터
+8까지의 결과를 표현할 수 있다. `mkTop`은 set bit가 섞인 입력, 모두 1인 입력, 모두
+0인 입력을 차례로 호출한다.
 
-## 3. 힌트와 개념
+현재 함수는 `value`를 한 번도 참조하지 않는다. 따라서 컴파일은 성공하지만 세 호출의
+결과가 모두 0이라고 예측할 수 있다. 문법 오류가 아니라 입력과 출력의 연결이 빠진
+동작 오류이다.
+
+## 3. 최소 추론과 관찰 조건
+
+각 iteration이 끝날 때 `count`는 지금까지 검사한 index 범위의 set bit 개수와 같아야
+한다. loop의 반복 횟수는 `elaboration`에서 고정된다. `value[i]`의 실제 값은 회로가
+실행될 때 결정된다. 지역 accumulator의 여러 assignment는 조합 데이터 경로를 만들며
+8사이클 상태를 만들지 않는다.
+
+Run에서 혼합 입력은 5, 모두 1인 입력은 8, 모두 0인 입력은 0으로 관찰되어야 한다.
+세 값을 직접 반환하도록 분기하면 다른 bit pattern에서 계약을 만족하지 못한다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: invariant 정하기</summary>
 
-`i = 0`에서 시작해 `i < 8`인 동안 반복하고 매번 `i`를 1만큼 증가시킨다.
+혼합 입력의 낮은 두 bit를 순서대로 읽고 각 검사 뒤의 `count`를 적는다. 선택한 bit가
+0이면 값이 유지되어야 한다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: 정적 반복 만들기</summary>
 
-loop 안에서 `if`로 `value[i]`를 검사하고 일반 `=` assignment로 지역 accumulator를
-갱신할 수 있다.
+초기화와 `return` 사이에 `for` loop 하나를 둔다. 선언부에는 `Integer` index, 상수
+시작점과 종료 경계, 한 단계씩 진행하는 갱신이 필요하다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 지역값 갱신하기</summary>
 
-`Integer` loop index와 상수 bound를 사용하면 elaboration 과정에서 여덟 iteration이
-조합 논리로 펼쳐진다. 지역 변수 assignment는 중간값을 기술할 뿐 레지스터나 8사이클
-과정을 만들지 않는다.
+index로 입력 bit 하나를 선택한다. `if` 안에서 조건이 참일 때만 accumulator를
+갱신한다. 클록 상태를 쓰는 연산자는 필요하지 않다.
 </details>
+
+## 5. 전이 실험
+
+완성 뒤 조건을 잠시 반대로 바꾸어 zero bit를 세게 한다. 각 입력에서 새 결과와 원래
+결과의 합이 8이 되는 이유를 설명한다. 실험이 끝나면 set bit를 세는 조건으로
+복원한다.

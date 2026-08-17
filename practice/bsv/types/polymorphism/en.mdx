@@ -1,37 +1,68 @@
 # Pack a polymorphic value
 
-## Problem
+## Read the type path first
 
-`bitsOf` returns the bit representation of any value that has a `Bits` proviso.
-The same definition must preserve values of different types and widths.
-Complete the local `encoded` value at the `TODO` using the operation provided
-by the proviso.
+Begin with the signature of `bitsOf`, not its `TODO`. The argument has unknown
+type `t`; the return has width `n`; and `Bits#(t, n)` promises a canonical
+mapping between them. Then read the editable declaration of `encoded` and the
+unchanged return. Finally, inspect `mkTop`: the public run calls the function
+with one four-bit value and displays the resulting bits.
 
-## Requirements
+Before editing, predict what must be known at that call. Its argument fixes a
+concrete `t`, the matching `Bits` instance fixes `n`, and the body must preserve
+the representation supplied by that instance. The `?` placeholder may permit
+an unspecified hardware value, but it cannot establish that observable
+mapping.
 
-- Keep the `Bits#(t, n)` proviso.
-- Return exactly `n` bits.
-- Preserve every packed bit of the input.
+Edit only the declaration marked `TODO`. Keep the polymorphic signature,
+proviso, return statement, package, and `mkTop` intact.
 
-## Hints and concept
+## Reason about the minimal repair
+
+Do not branch on possible types or assume that every `t` is four bits. The
+proviso exists so the body can use one representation operation for any
+supported type. Assign its result to `encoded`; the declared `Bit#(n)` checks
+that the packed width is the width associated with `t`.
+
+After editing, **Run** should show the same four bits as the sample argument.
+That sample proves one instantiation. The explanation must also account for why
+the unchanged definition can instantiate at other widths.
+
+## Observable completion contract
+
+A complete implementation obeys the `Bits` instance at every call:
+
+- `False` and `True` map to their one-bit representations;
+- a `UInt#(3)` returns exactly three bits with the same packed pattern;
+- a `Bit#(4)` returns all four input bits unchanged;
+- the body contains no fixed-width assumption or complement operation.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: read what the proviso grants</summary>
 
-The `Bits#(t, n)` proviso provides the `pack` operation and names the result
-width `n`.
+`Bits#(t, n)` is both an operation contract and a width relationship. Identify
+the operation that goes from `t` to `Bit#(n)`.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: follow the direction</summary>
 
-Compare a packed input with the returned bits, not with its complement.
+The function starts with a value of `t` and must produce raw bits. The inverse
+operation starts with bits, so it has the wrong direction here.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: fill only the local</summary>
 
-`Bits#(t, n)` connects a type variable `t` to a bit width `n`. Each call fixes
-both variables from its argument, so one function can pack `Bool`, `UInt`, and
-`Bit` values without changing their encodings.
+Use the proviso-provided `pack` operation to initialize `encoded` from the
+argument. Do not change the return or specialize the type variables.
 </details>
+
+## Transfer experiment
+
+After the sample works, add two typed locals in `mkTop`, one `Bool` and one
+`UInt#(3)`, and display separate calls. Predict the return width of each before
+compiling. Remove the experiment afterward; its purpose is to verify that the
+same definition is instantiated independently at each type.

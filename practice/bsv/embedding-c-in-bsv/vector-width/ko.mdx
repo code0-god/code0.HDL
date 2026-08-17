@@ -1,25 +1,42 @@
 # polymorphic vector width 전달하기
 
-## 1. 문제
+## 1. 값보다 type 먼저 읽기
 
 Immutable adapter는 concrete C 경계에 전달할 크기를 `vectorWidth`에서 얻는다. 현재
 function은 모든 `Bit#(n)` 인자에 0을 반환한다.
 
 Runtime 값이 아니라 인자의 타입에서 width를 계산한다.
 
-## 2. 요구 사항
+Type parameter `n`이 `vectorWidth`에서 adapter method 세 개로 이어지는 경로를
+따른다. 수정 전에 width 5, 17, 31의 result를 예측하고 argument bit pattern으로는
+이 질문에 답할 수 없는 이유를 설명한다.
+
+## 2. 해결 순서
+
+Type-level width conversion만 바꾼다. 17-bit public path를 실행한 뒤 나머지 두
+instantiation도 추론한다. 같은 polymorphic definition이 각 type에 맞게 specialize되어야
+한다.
+
+## 3. 완료 조건
 
 - `vectorWidth`에서 `n`을 8-bit 값으로 반환한다.
 - 같은 `Bit#(n)` 타입의 모든 값에 동일한 width를 생성한다.
 - 제공된 `mkTop`, adapter, foreign-function contract를 변경하지 않는다.
+- runtime value와 무관하게 5, 17, 31을 각각 보고한다. Public sample에 맞춘 constant로는
+  완료할 수 없다.
 
-## 3. 힌트와 개념
+## 4. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
 Width는 function 인자의 bit가 아니라 type parameter에 속한다.
 </details>
+
+## 5. 추가 실험
+
+같은 adapter method를 zero와 all-ones input으로 각각 호출한다. 두 call이 같은 width를
+보고하는 이유를 예측한다. Width는 data가 아니라 elaboration-time type information이다.
 
 <details>
 <summary>힌트 2</summary>

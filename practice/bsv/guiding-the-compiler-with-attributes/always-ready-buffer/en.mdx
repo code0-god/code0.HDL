@@ -1,39 +1,75 @@
 # Repair a false always-ready contract
 
-## Problem
+## Situation
 
-`BufferedSink.put` enqueues into a bounded `FIFOF`. The interface nevertheless
-claims that this method is always ready, so compilation reports a protocol
-contradiction.
+`BufferedSink.put` forwards an enqueue request to a one-entry `FIFOF`. The
+interface claims permanent readiness even though a bounded queue cannot accept
+another value while full. Compilation reports the contradiction before the
+public simulation can drain the value.
 
-Repair the interface contract without changing the buffer.
+Only the interface contract is wrong. Preserve the queue, both method bodies,
+and the supplied `mkTop` sequence.
 
-## Requirements
+## Read and predict before editing
 
-- Remove the false `always_ready` claim from `put`.
-- Preserve the `FIFOF` capacity and its implicit enqueue condition.
-- Keep the `put` and `take` implementations unchanged.
-- Keep the interface shape and supplied `mkTop` module unchanged.
+Read in this order:
 
-## Hints and concept
+1. Find the protocol attribute on the `put` prototype.
+2. Follow `put` into `entries.enq` and identify the queue depth.
+3. Follow `take` through `first` and `deq`.
+4. Trace `step`: one rule fills the queue, then another drains it.
+
+Before Run, predict the compiler result rather than the final printed value.
+`entries.enq` has an implicit condition derived from free capacity, so the
+compiler cannot prove that `put` is ready in every state. The diagnostic names
+the assertion, but the root cause is the full state of the enclosed `FIFOF`.
+
+## Make the minimal change
+
+Make the interface expose the real state-dependent handshake for `put`. Change
+only the inaccurate protocol declaration; do not replace `FIFOF`, enlarge it,
+add an explicit fullness test, or rewrite the enqueue method. A Ready signal is
+the intended representation of backpressure here.
+
+The minimal reasoning is: empty permits enqueue, full blocks enqueue, therefore
+readiness is not a constant property. Removing a false promise does not remove
+functionality; it lets callers observe the condition already present in the
+method implementation.
+
+## Observable completion
+
+Run compiles and simulates successfully. The value accepted by `fill` is the
+same value returned by `drain`, and the one-entry capacity remains unchanged.
+At the reusable module boundary, `put` is ready while capacity is available and
+not ready while the sole entry is occupied. This state contract prevents a
+solution that merely hard-codes the supplied `8'h5a` observation.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: state the invariant</summary>
 
-A bounded queue cannot accept another entry while full.
+Ask whether enqueue can proceed in both relevant states: empty and full. An
+always-ready claim must be true in every reachable state, not just at reset.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: narrow the declaration</summary>
 
-The method needs a generated Ready signal, so it must not carry
-`always_ready`.
+The method implementation accurately inherits `entries.enq` readiness. Inspect
+the attribute immediately before the matching prototype in `BufferedSink`.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: preserve backpressure</summary>
 
-`always_ready` is a checked protocol assertion. Removing it does not make the
-method less functional; it lets the generated Ready signal expose the
-method's real implicit condition to its caller.
+A method whose availability changes needs its generated Ready handshake. Do not
+replace that handshake with another unconditional protocol assertion.
 </details>
+
+## Transfer experiment
+
+After the required repair, temporarily change the queue depth to two and imagine
+two consecutive `put` calls without `take`. Predict the occupancy after each
+accepted call and the cycle in which Ready becomes false. Revert the depth before
+submitting; the experiment is not graded.

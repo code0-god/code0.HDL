@@ -116,7 +116,7 @@ const expectedRelatedExampleIds = {
   "data-types/struct-request": "struct",
   "data-types/tagged-union": "pattern-matching",
   "typeclasses-and-provisos/priority-instance": "priority-instance",
-  "types/width-proviso": "priority-instance",
+  "types/width-proviso": "width-proviso",
   "typeclasses-and-provisos/custom-bits": "custom-bits",
   "variable-declarations-and-statements/overloaded-literals": "overloaded-literals",
   "variable-declarations-and-statements/register-selection": "register-selection",
@@ -309,6 +309,47 @@ test("practice directories contain both locales and no duplicated identity", () 
     assert.equal("id" in metadata, false, `${id} repeats its path-derived id`);
     assert.equal("language" in metadata, false, `${id} repeats its fixed language`);
   }
+});
+
+test("package privacy exercises export only their public API", () => {
+  const contracts = [
+    ["package-value", "Tally(..), mkTally", "count"],
+    ["package-guard", "Gate(..), mkGate", "capacity"],
+    ["package-limit", "Meter(..), mkMeter", "budget"],
+  ];
+
+  for (const [slug, expectedExport, privateName] of contracts) {
+    for (const sourcePath of ["starter/Main.bsv", "grader/Reference.bsv"]) {
+      const source = readFileSync(
+        join("practice", "bsv", "packages", slug, sourcePath),
+        "utf-8"
+      );
+      const exportClause = source.match(/^export\s+([^;]+);/m)?.[1];
+
+      assert.equal(exportClause, expectedExport, `${slug}/${sourcePath} public API`);
+      assert.doesNotMatch(exportClause, new RegExp(`\\b${privateName}\\b`));
+    }
+  }
+});
+
+test("FIFOF backpressure starter exposes every capacity transition", () => {
+  const source = readFileSync(
+    join(
+      "practice",
+      "bsv",
+      "important-primitives",
+      "fifof-backpressure",
+      "starter",
+      "Main.bsv"
+    ),
+    "utf-8"
+  );
+
+  for (const label of ["empty:", "one:", "full:", "after deq:", "drained:"]) {
+    assert.ok(source.includes(`$display("${label}`), `missing ${label} observation`);
+  }
+  assert.equal((source.match(/queue\.enq\(/g) ?? []).length, 3);
+  assert.equal((source.match(/queue\.deq/g) ?? []).length, 3);
 });
 
 test("private practice graders contain only trusted Verilog and optional public adapters", () => {

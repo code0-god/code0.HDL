@@ -28,9 +28,36 @@ endmodule
 (* synthesize *)
 module mkTop(Empty);
   ElasticQueue queue <- mkElasticQueue;
+  Reg#(Bit#(3)) step <- mkReg(0);
 
-  rule show;
+  rule showEmpty (step == 0);
     $display("empty: canEnq = %0d canDeq = %0d", queue.canEnq, queue.canDeq);
+    queue.enq(8'h12);
+    step <= 1;
+  endrule
+
+  rule showOne (step == 1);
+    $display("one: canEnq = %0d canDeq = %0d", queue.canEnq, queue.canDeq);
+    queue.enq(8'h34);
+    step <= 2;
+  endrule
+
+  rule showFull (step == 2);
+    $display("full: canEnq = %0d canDeq = %0d", queue.canEnq, queue.canDeq);
+    let first <- queue.deq;
+    $display("first = %0h", first);
+    step <= 3;
+  endrule
+
+  rule showAfterDeq (step == 3);
+    $display("after deq: canEnq = %0d canDeq = %0d", queue.canEnq, queue.canDeq);
+    let second <- queue.deq;
+    $display("second = %0h", second);
+    step <= 4;
+  endrule
+
+  rule showDrained (step == 4);
+    $display("drained: canEnq = %0d canDeq = %0d", queue.canEnq, queue.canDeq);
     $finish(0);
   endrule
 endmodule

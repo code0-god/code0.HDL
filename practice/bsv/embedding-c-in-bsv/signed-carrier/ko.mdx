@@ -1,25 +1,41 @@
 # signed packed bit 보존하기
 
-## 1. 문제
+## 1. Conversion 진단
 
 Adapter의 입력은 `Int#(32)`이지만 conversion function이 0을 반환한다. 이 상태에서는
 foreign C function이 원래 two's-complement bit pattern을 받지 못한다.
 
 Signed 값을 잃는 conversion을 찾아 packed bit를 그대로 유지한다.
 
-## 2. 요구 사항
+Function body보다 input과 result type을 먼저 읽는다. `-7`이
+`foreignSignedBits`에 도달할 때 필요한 32-bit two's-complement pattern을 예측하고,
+현재 0 result와 비교한다.
+
+## 2. 해결 순서
+
+산술 계산이 아니라 representation conversion으로 고친다. `signedCarrier`만 바꾸고
+실행한다. Foreign carrier type이 unsigned여도 sign bit가 보존되는 이유를 설명한다.
+
+## 3. 완료 조건
 
 - `signedCarrier`에서 `value`의 packed representation을 반환한다.
 - `Int#(32)` 입력 타입과 `Bit#(32)` 결과 타입을 유지한다.
 - 제공된 `mkTop`, adapter, foreign-function contract를 변경하지 않는다.
+- negative, zero, positive input의 모든 bit를 보존한다. 화면의 값 하나만 따로 처리하면
+  완료가 아니다.
 
-## 3. 힌트와 개념
+## 4. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
 C carrier는 unsigned지만 BSV 입력 타입에는 signed 의미가 남아 있다.
 </details>
+
+## 5. 추가 실험
+
+Public driver를 바꾸기 전에 `-1`, `0`, `1`의 packed result를 예측한다. Signed
+interpretation과 bit transport의 경계를 확인하는 실험이다.
 
 <details>
 <summary>힌트 2</summary>

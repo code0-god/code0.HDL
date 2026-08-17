@@ -1,42 +1,68 @@
 # Preserve a register's upper byte
 
-## Problem
+## Situation and starter reading
 
-**Intended behavior.** `patchLow` replaces only the low byte of `word`. If
-`word` contains `16'habcd`, patching with `8'h34` must produce `16'hab34`.
+`patchLow` should replace only the low byte of stored `word`. The starter is
+legal BSV, but it zero-extends the replacement and writes all sixteen bits, so
+an existing upper byte is discarded.
 
-**Current behavior.** The starter writes a new 16-bit value to the whole
-register. The replacement reaches the low byte, but the existing upper byte is
-lost.
+Read `BytePatcher` first to identify each method's contract. In
+`mkBytePatcher`, compare the whole-register write in `load` with the write in
+`patchLow`; only the latter is defective. Then trace `mkTop` by `step`: load,
+patch, and observation happen on separate clock cycles. Edit only the
+`patchLow` implementation. Keep the interface, `load`, `word`, and `mkTop`
+unchanged.
 
-**Fix.** Find the whole-register write in `patchLow` and target only the low
-byte. Keep the interface and the other methods unchanged.
+## Predict before editing
 
-## Requirements
+The starter compiles. Starting from `16'habcd`, `load` commits that complete
+word at one edge. On the next edge, the current `patchLow` write replaces it
+with the zero-extended byte, so Run reports `16'h0034`, not `16'hab34`. This is
+a runtime state-transition defect rather than a compile-time error.
 
-- Replace bits 7 through 0 with `replacement`.
-- Preserve bits 15 through 8 from the current register value.
-- Express the operation as a selected register write.
-- Keep `load`, `patchLow`, and `word` available with their existing types.
+The minimal reasoning is a bit-preservation equation: the next state's low
+eight bits come from `replacement`, while its high eight bits come from the
+current register. A selected register write expresses that read-modify-write
+without rebuilding the complete value manually.
 
-## Hints and concept
+## Required change and observable completion
+
+- Replace bits 7 through 0 and preserve bits 15 through 8.
+- Use a selection on the destination of the existing register write.
+- Preserve all public method names and types.
+
+Run is observably correct when the supplied sequence finishes with
+`16'hab34`. Completion must also hold for arbitrary upper bytes and repeated
+patches; hard-coding `16'hab34` does not preserve current state.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: locate the wrong ownership</summary>
 
-A range selection can appear on the left side of a register write.
+The right replacement value is already available. Ask which part of
+`wordReg` the left side currently claims to update.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: derive the selection</summary>
 
-Select `[7:0]` from `word` before the `<=` operator.
+The replacement width and “low byte” requirement determine an eight-bit range
+starting at the least-significant bit. Bits outside that range must not appear
+on the destination.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: use the register-write form</summary>
 
-A write to a register selection is a read-modify-write of the complete
-register. BSV replaces the selected bits and preserves every bit outside the
-selection, then commits the resulting register value at the clock edge.
+BSV permits a part-select as the left side of `<=`. Keep the existing operator
+and make the destination more specific; no temporary register or concatenation
+is required.
 </details>
+
+## Transfer experiment
+
+After completion, temporarily add one more state-machine step that calls
+`patchLow` with a different byte before `show`. Predict that the upper byte
+still comes from the original load while the low byte comes from the newest
+patch. Remove the extra step after the experiment.

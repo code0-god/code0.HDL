@@ -11,6 +11,17 @@ algorithm을 BSV 검증 환경에 연결할 때 적합하다.
 BDPI call은 simulation 기능이며 일반적인 synthesizable hardware가 아니다. Foreign
 function은 검증 경계에 두고 hardware datapath는 BSV 또는 RTL로 작성한다.
 
+## 학습 목표
+
+이 장을 마치면 packed BSV width에서 C carrier를 결정하고, unsigned carrier를 지나는
+signed bit pattern을 보존하며, concrete scalar import와 polymorphic pointer import를
+구분할 수 있어야 한다. 또한 call의 effect를 scheduler에 정확히 알리는 return shape를
+선택할 수 있어야 한다.
+
+핵심 mental model은 simulation 중의 ABI boundary다. BSV type은 허용되는 call을
+정하고, `Bits`는 전달되는 representation을 정한다. C prototype은 BSC가 고른 carrier와
+정확히 일치해야 한다.
+
 ## 1. BDPI declaration은 BSV function과 C symbol을 연결한다
 
 양쪽 이름이 같으면 link name을 생략한다.
@@ -29,12 +40,18 @@ function Bit#(32) checksum(Bit#(32) value);
 BSV code는 `checksum`을 호출하고 simulator linker는 `c_checksum`을 찾는다. C link
 name에는 BSV identifier의 대문자 시작 제한이 적용되지 않는다.
 
+BSV declaration과 C prototype을 나란히 읽는다. 실행 전에 각 argument의 carrier와
+linker가 찾아야 하는 symbol을 예측한다.
+
 <Example id="scalar-link" file="ScalarBridge.bsv" />
 <Example id="scalar-link" file="scalar_bridge.c" />
 
 예제의 BSV 이름은 `addBias`, C symbol은 `c_add_bias`다. 첫 BSC compile은 foreign
 import 정보가 담긴 `.ba`와 VPI wrapper를 생성한다. 마지막 simulator link에는 해당
 `.ba`와 C object를 함께 전달한다.
+Call 시점에 `37`은 8-bit carrier, `5`는 32-bit carrier로 전달된다. C에서 첫 값을
+확장해 더한 뒤 32-bit result를 반환한다. 실행 결과가 BSV 내부 계산이 아니라 이
+경로를 거쳐 나온 값인지 확인한다.
 
 ## 2. Packed width가 C carrier를 결정한다
 
@@ -63,12 +80,18 @@ BDPI 경계를 통과할 수 있다. Call 전에 pack되고 결과를 받은 뒤
 unsigned carrier를 사용한다. C implementation이 같은 bit pattern을 signed 또는
 unsigned 값으로 해석한다.
 
+실행 전에 비교 두 개의 결과를 예측한다. `-1`은 모든 bit가 1인 pattern으로, `-3`도
+two's-complement pattern으로 이동한다. Boundary에서 별도 sign conversion은 없다.
+
 <Example id="packed-signed" file="PackedSigned.bsv" />
 <Example id="packed-signed" file="packed_signed.c" />
 
 BSV declaration이 `Int#(32)`만 받으므로 unsigned 값을 실수로 전달할 수 없다. C
 function은 packed `uint32_t`의 two's-complement pattern을 해석하고 `Bool` 결과를
 8-bit carrier로 반환한다.
+첫 비교가 거짓이고 둘째 비교가 참인 것은 C의 `signed_bits`가 signed interpretation을
+복원하기 때문이다. 같은 carrier를 `uint32_t` 값으로 바로 비교하면 negative case의
+의미가 달라진다.
 
 Struct와 tagged union을 사용할 때는 C implementation이 BSV `Bits` instance의
 정확한 packed layout을 알아야 한다.
@@ -99,12 +122,17 @@ import와 polymorphic BSV wrapper를 조합하면 scalar ABI를 유지할 수 �
 3. `valueOf(n)`을 별도 width 인자로 전달한다.
 4. 반환값을 `Bit#(n)`으로 truncate한다.
 
+실행 전에 width 5와 12의 mask를 계산한다. 첫 input이 32 bit로 전달되고, explicit
+width를 따라 C에서 mask된 뒤 BSV에서 truncate되는 경로를 추적한다.
+
 <Example id="width-wrapper" file="WidthWrapper.bsv" />
 <Example id="width-wrapper" file="width_wrapper.c" />
 
 `Add#(n, spare, 32)` proviso는 요청한 width가 concrete 경계 안에 있음을 증명한다.
 Wrapper가 width를 명시적으로 전달하므로 C function에 polymorphic vector의 숨은
 크기 정보가 필요하지 않다.
+5-bit call은 `0x3f`의 하위 5 bit만 남기고, 12-bit call은 `0xabcd`의 하위 hexadecimal
+digit 세 개를 남긴다. 실행해 계산한 mask와 비교한다.
 
 ## 6. Return shape가 effect와 호출 순서를 표현한다
 
@@ -133,6 +161,43 @@ BDPI integration에는 다음 정보가 필요하다.
 
 변환 정책은 작은 BSV wrapper에 두고 ABI 세부 구현은 작은 C function에 둔다. 두
 부분을 project가 사용하는 동일한 simulator로 함께 검사해야 한다.
+
+## 8. Boundary 오류 진단
+
+실패가 나타나는 단계부터 원인을 좁힌다.
+
+- BSV type error는 C가 참여하기 전 imported declaration 또는 wrapper contract가
+  맞지 않음을 뜻한다.
+- unresolved symbol link error는 explicit link name과 exported C symbol이 다르거나
+  object가 빠졌음을 뜻한다.
+- link는 성공하지만 값이 깨지면 carrier width 또는 pointer shape 불일치를 먼저 본다.
+- bit는 맞지만 effect 순서가 어긋나거나 call이 중복되면 stateful C call을 pure value
+  function으로 선언하지 않았는지 확인한다.
+
+C compiler warning만 없애려는 cast로 ABI mismatch를 덮지 않는다. BSV width, BSC
+carrier, C prototype을 먼저 한 줄씩 대응시킨다.
+
+## 9. 적용 점검
+
+`scalar-link`의 BSV input을 `Bit#(8)`에서 `Bit#(9)`로 바꾸면 C prototype을 어떻게
+바꿔야 하는지 compile 전에 예측한다. `width-wrapper`에서 width 32를 사용하면 proviso,
+C boundary branch, BSV truncate가 각각 어떻게 동작하는지도 설명한다.
+
+C helper가 log를 쓰고 result도 반환한다면 value function보다 `ActionValue`가 정확한
+이유를 생각한다. 이 선택은 syntax가 아니라 scheduler에 effect를 정직하게 알리는
+문제다.
+
+## 10. 확인 질문과 정리
+
+- `Int#(32)`와 `UInt#(32)`가 같은 C carrier를 쓰는 이유는 무엇인가?
+- proviso가 `n`을 제한해도 polymorphic `Bit#(n)`이 pointer를 쓰는 이유는 무엇인가?
+- link symbol 오타는 어느 단계의 실패로 드러나는가?
+- wide value 또는 polymorphic value에는 어떤 정보를 별도로 전달해야 하는가?
+
+BDPI는 typed BSV simulation과 C ABI를 연결한다. Packed width가 carrier를 정하고,
+`Bits`가 representation을 보존하며, wrapper가 width와 conversion policy를 드러낸다.
+Return shape는 effect를 scheduler에 알린다. 더 큰 verification environment에서도
+같은 boundary discipline을 유지한다.
 
 ## 참고 문헌
 

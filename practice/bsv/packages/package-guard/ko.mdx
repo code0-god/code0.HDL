@@ -1,6 +1,6 @@
 # 비공개 상수로 method 제한하기
 
-## 1. 문제
+## 1. Starter 진단
 
 **의도한 동작.** `capacity`는 호출자가 볼 수 없는 패키지 수준 상수다. `mkGate`가 몇 명까지
 받을지 정하는 유일한 자리이므로, `seated`가 이 값에 이르면 `admit`은 준비되지 않아야 한다.
@@ -12,18 +12,31 @@ gate가 여섯 번까지 받아들이므로 비공개 상수가 공개 method를
 **수정할 내용.** ready condition이 패키지 수준 상수를 따르게 만든다. 한계는 호출하는 rule이
 아니라 method 자체에 남긴다.
 
-## 2. 요구 사항
+module보다 package-level declaration을 먼저 읽는다. 그다음 constant와 method header를
+비교한다. 현재 literal은 public run에서 몇 번의 호출을 허용하는지, package policy는
+몇 번을 허용해야 하는지 실행 전에 예측한다.
+
+## 2. 해결 순서
+
+ready expression만 바꾼다. 호출자는 private capacity를 알 필요가 없으므로 조건을
+`drive`로 옮기지 않는다. 수정 뒤 실행해 마지막 관찰값이 private constant를 따르는지
+확인한다.
+
+## 3. 완료 조건
 
 - `seated`가 `capacity`에 이르면 `admit`을 멈춘다.
 - 리터럴을 반복하지 않고 패키지 수준 상수에서 한계를 얻는다.
 - 한계를 method의 ready condition에 유지한다.
+- 같은 경계에서 caller의 추가 실행도 막는다. 마지막 출력만 맞고 호출을 더 받아들이면
+  완료가 아니다.
 
-## 3. 힌트와 개념
+## 4. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
-ready condition은 method 헤더의 `if (`와 `)` 사이에 있는 식이다.
+ready condition은 method header의 `if (`와 `)` 사이에 있는 expression이다. 그 안의
+각 이름을 package policy와 비교한다.
 </details>
 
 <details>
@@ -38,3 +51,9 @@ ready condition은 method 헤더의 `if (`와 `)` 사이에 있는 식이다.
 비공개 패키지 수준 정의도 패키지 안에서는 어디서나 쓸 수 있다. 한 곳에 이름을 두고 참조하면
 공개 method의 동작이 호출자가 보거나 의존할 수 없는 값에 묶인다.
 </details>
+
+## 5. 추가 실험
+
+수정 뒤 method와 caller는 그대로 두고 `capacity`만 다른 값으로 바꾼다. 받아들이는
+호출 수와 마지막 출력을 예측한 뒤 실행한다. private declaration 하나가 전체 동작을
+제어하는지 확인하는 실험이다.

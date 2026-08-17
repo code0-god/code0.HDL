@@ -1,37 +1,77 @@
 # 잘못된 implicit-condition 계약 수정하기
 
-## 1. 문제
+## 1. 문제와 수정 범위
 
-`consume` rule은 readiness가 queue 상태에 의존하는 method를 호출한다. 그러나 이
-rule은 implicit condition이 없다고 선언하므로 compilation에서 잘못된 scheduling
-assertion이 검출된다.
+Rule의 실행 조건에는 header의 explicit predicate와 호출한 method의 implicit
+condition이 모두 포함된다. `consume`은 `active`를 explicit predicate로 사용하면서
+`FIFOF.first`와 `FIFOF.deq`도 호출한다. Queue가 empty이면 두 method를 사용할 수
+없는데 scheduling 어트리뷰트는 implicit condition이 없다고 선언한다.
 
-Queue 동작을 바꾸지 않고 계약을 수정한다.
+수정 대상은 `consume`의 scheduling 계약이다. Queue 동작, state update, interface,
+제공된 `mkTop`은 변경하지 않는다.
 
-## 2. 요구 사항
+## 2. Starter 분석과 실행 전 예측
 
-- `consume`에서 `no_implicit_conditions`를 제거한다.
-- Rule의 explicit `active` predicate를 유지한다.
-- 모든 queue operation과 state update를 변경하지 않는다.
-- Interface와 제공된 `mkTop` module을 변경하지 않는다.
+State와 condition을 분리하여 읽는다.
 
-## 3. 힌트와 개념
+| 읽을 대상 | 확인할 사실 |
+|---|---|
+| `active`, `doneReg`, `resultReg` | reset 직후 state |
+| `consume` header | source에 보이는 explicit predicate |
+| `queue.first`, `queue.deq` | empty state에서 거짓인 readiness |
+| `fill`, `start`, `show` | enqueue부터 결과 관찰까지의 순서 |
+
+Starter는 scheduling 단계에서 compile 오류가 발생해야 한다. Assertion은 `active`만
+참이면 `consume`을 실행할 수 있다고 요구한다. 실제 조건은 `active`와 queue entry
+존재 여부의 conjunction이다. Compile 오류는 simulation timeout이 아니며 `active`
+predicate 자체의 오류도 아니다.
+
+## 3. 최소 수정과 근거
+
+Compiler가 queue method의 실제 implicit condition을 schedule에 유지하게 한다.
+Explicit `active` predicate, `first`, `deq`, register update를 그대로 둔다.
+`queue.notEmpty`를 header에 중복해서 추가하지 않는다. 명시적인 상태 검사는 같은
+control을 표현할 수 있지만 method readiness가 이미 필요한 조건을 제공한다.
+
+`consume`은 active 상태이면서 entry가 있을 때만 fire해야 한다. 해당 conjunction을
+보존하면 empty queue에서 rule이 기다리고 유효하지 않은 read나 dequeue를 수행하지
+않는다.
+
+## 4. 관찰 가능한 완료 조건
+
+Run은 compile에 성공해야 한다. `fill`이 byte를 저장하고 `start`가 `active`를
+설정한 뒤 `consume`이 같은 byte를 `resultReg`에 commit한다. `doneReg`가 true가 된
+뒤에만 `show`가 결과를 관찰한다.
+
+Empty queue에서 `start`가 먼저 실행되는 sequence도 안전해야 한다. 해당 상태에서는
+`consume`이 기다리고 나중에 enqueue가 readiness를 참으로 바꿔야 한다. 공개 sequence의
+한 값만 저장하는 구현으로는 완료 조건을 만족하지 못한다.
+
+## 5. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: condition 종류를 나눈다</summary>
 
-`queue.first`와 `queue.deq`는 entry가 있을 때만 ready이다.
+`active`는 rule header에 직접 적힌 predicate이다. 호출 method에서 전달되는 readiness는
+source header에 보이지 않아도 별도 implicit condition이다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: 모순 위치를 좁힌다</summary>
 
-Compiler가 해당 method condition을 implicit rule condition으로 유지해야 한다.
+`consume` 바로 앞의 어트리뷰트가 약속하는 사실과 empty 상태의 `queue.first`,
+`queue.deq` 계약을 비교한다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: inferred guard를 유지한다</summary>
 
-`no_implicit_conditions`는 검사되는 assertion이며 backpressure를 제거하는 요청이
-아니다. 호출하는 모든 method가 조건 없이 ready일 때만 사용한다.
+올바른 schedule에는 compiler가 생성한 queue condition이 필요하다. Condition의 부재를
+assertion하는 선언을 수정하고 rule header와 queue operation은 유지한다.
 </details>
+
+## 6. 전이 실험
+
+필수 수정을 마친 뒤 top-level에서 `start`가 `fill`보다 먼저 실행된다고 가정한다.
+어느 rule이 기다리는지, enqueue 뒤 어떤 implicit condition이 바뀌는지, empty dequeue가
+발생하지 않는 이유를 설명한다. Rule 순서 변경은 제출 전에 되돌린다.

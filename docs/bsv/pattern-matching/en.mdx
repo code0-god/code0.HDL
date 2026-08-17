@@ -10,6 +10,14 @@ binding selected components to names. It works with structs, tagged unions,
 tuples, and literals in `case`, conditions, and assignments. This chapter
 follows §11 "Pattern matching" of the *BSV Language Reference Guide*.
 
+## Learning goals
+
+After this chapter, you should be able to trace a match from outer shape to
+nested payload, explain pattern-variable scope, distinguish `&&&` filtering
+from ordinary Boolean `&&`, and choose between `case matches` and match
+assignment. Matching checks typed constructors and fields; it does not
+reinterpret their packed bits.
+
 ## Patterns are typed shapes
 
 A pattern is checked against the known type of its input. Its leaves may be
@@ -32,6 +40,9 @@ field order does not matter and omitted fields are ignored.
 The first arm matches the `Data` tag and a `Request` payload, then binds only
 the `payload` field. The `channel` field does not need a wildcard because a
 struct pattern may omit it.
+Before running, classify each input by the first outer or nested shape that
+succeeds. Trace the matching packet through tag check, struct check, payload
+binding, and result.
 
 ## Pattern-matching `case` chooses in order
 
@@ -44,6 +55,8 @@ pattern succeeds, so it may use names introduced by that pattern.
 The literal pattern accepts every byte whose upper nibble is `1010`. The
 filter then selects payloads below ten. Values with the same prefix but larger
 payloads continue to the next arm.
+Predict which arm receives a value below, at, and above the boundary. If the
+broader arm moved first, it would shadow the filtered specialization.
 
 ## `case` statements and expressions differ by context
 
@@ -51,8 +64,9 @@ A pattern-matching `case` statement executes statements for side effects. A
 pattern-matching `case` expression returns the selected arm's value and may
 appear wherever an expression is required.
 
-A `case` expression without a selected arm is an error. Use a complete set of
-patterns or a `default` arm when the input space is not exhaustively covered.
+Current `bsc` may compile a `case` expression whose arms do not cover every
+input and produce an unspecified value when none matches. Use a complete set
+of patterns or a `default` arm; do not rely on compilation to prove coverage.
 
 ## Conditions short-circuit from left to right
 
@@ -82,6 +96,26 @@ already known and selection is unnecessary.
 The assignment binds both tuple members without indexing or temporary accessor
 calls. The two names retain their inferred four-bit types in the following
 statements.
+Predict which binding supplies each result half, then run with visibly
+different fields. Match assignment is appropriate because failure is not a
+valid runtime branch here.
+
+## Diagnose and vary
+
+- Check constructors from outside inward when a nested arm never runs.
+- Use `&&&` when a later condition depends on a pattern binding.
+- Keep pattern names unique and inside the arm or successful body that owns them.
+- Add an explicit fallback whenever input coverage is not exhaustive.
+
+Move the broad filtered-case arm above the specialized one and predict the
+lost behavior. Change only the filter boundary and list which inputs move to a
+different arm. In the nested example, bind another field and identify which
+constructor checks stay unchanged.
+
+Pattern matching turns typed structure into control flow and scoped names.
+Outer shape, nested shape, filters, and arm order jointly select the result.
+The next chapter applies the same disciplined runtime reasoning to
+finite-state-machine statements.
 
 ## Reference
 

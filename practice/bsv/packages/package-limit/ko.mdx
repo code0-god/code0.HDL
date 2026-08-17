@@ -1,27 +1,40 @@
 # 비공개 패키지 상수 정의하기
 
-## 1. 문제
+## 1. 읽기와 예측
 
 `Meter`는 `charge`, `total`, `remaining`, `full`을 공개한다. 이 method들이 함께 따르는 값은
 `budget` 하나에서 나온다. `budget`은 모든 모듈 바깥에 있는 패키지 수준 상수이며 호출자는
 볼 수 없다.
 
 `TODO` 위치의 `budget`은 아직 `don't-care value`다. 여기에 meter가 넘어설 수 없는 값을 준다.
-채점기는 3단위씩 충전하며, 12단위를 쓴 뒤 meter가 멈추고 `remaining`이 0, `full`이 참이 되기를
-기대한다.
+Public driver는 3단위씩 충전한다. 12단위를 쓴 뒤 meter가 멈추고 `remaining`이 0,
+`full`이 참이어야 한다.
 
-## 2. 요구 사항
+같은 `budget` 이름이 ready condition, `remaining`, `full`을 지나는 경로를 추적한다.
+수정 전에 don't-care package constant로는 세 관찰값이 하나의 안정적인 policy를
+설명할 수 없는 이유를 예측한다.
+
+## 2. 해결 순서
+
+package-level definition만 정한다. method body와 report는 계속 그 이름을 쓰게 둔다.
+실행한 뒤 0에서 시작해 charge 네 번이 받아들여지는 state sequence를 따라간다. 경계에
+도달하면 `total`, `remaining`, `full`이 모두 같은 상태를 설명해야 한다.
+
+## 3. 완료 조건
 
 - `budget`을 12로 정의한다.
 - guard와 두 보고 method가 한 값을 읽도록 `budget`을 패키지 수준에 둔다.
 - 모듈 안에서 한계를 리터럴로 반복하지 않는다.
+- 마지막 report뿐 아니라 accepted-call boundary도 유지한다. 추가 charge를 받아들인 뒤
+  출력만 고정해서는 완료가 아니다.
 
-## 3. 힌트와 개념
+## 4. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
-패키지 수준 상수는 모듈 바깥에 둔 타입 있는 정의이므로 `budget`에는 값만 주면 된다.
+패키지 수준 상수는 모듈 바깥에 둔 타입 있는 정의다. 먼저 `budget`을 사용하는 모든
+위치를 찾는다.
 </details>
 
 <details>
@@ -36,3 +49,10 @@
 패키지 수준 상수는 특정 모듈이 아니라 패키지에 속한다. 정의 하나가 method의 ready condition과
 인터페이스가 보고하는 모든 값을 좌우하면서도 호출자에게는 보이지 않는다.
 </details>
+
+## 5. 추가 실험
+
+필수 수정을 마친 뒤 budget은 12로 두고 charge amount가 3이 아니라 5라면 어떻게 되는지
+생각한다. 현재 ready condition은 이전 state만 보므로 budget을 넘는 request도 받을 수
+있다. 채점 source는 바꾸지 말고 fixed-size protocol과 general request-fit policy의
+차이를 설명한다.

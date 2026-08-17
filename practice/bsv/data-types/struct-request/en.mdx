@@ -1,6 +1,6 @@
 # Read a request field
 
-## Problem
+## Diagnose the starter
 
 **Intended behavior.** A `Request` keeps an eight-bit starting address, a
 four-bit transfer length, and a read/write flag in named fields. `lastAddr`
@@ -16,14 +16,26 @@ address used by the calculation.
 it. Keep the `Request` declaration, constructor, and function signatures
 unchanged.
 
-## Requirements
+Read the struct declaration and constructor before `lastAddr`. For a fixed
+address, predict whether toggling `write` should affect the result, then explain
+why slicing `pack(req)` violates that expectation.
+
+## Repair path
+
+Change only the source of the starting address. Keep the existing explicit
+extension for `length` so the addition occurs at eight bits. Run cases that
+change `length` and `write` independently, including one sum that wraps.
+
+## Completion contract
 
 - Compute the result from the named `addr` and `length` fields.
 - Make the result independent of the `write` field.
 - Preserve eight-bit wraparound.
 - Keep `Request`, `makeRequest`, and both function signatures unchanged.
+- Work across field combinations and the 8-bit boundary; matching the packed
+  layout of one request is insufficient.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
@@ -31,6 +43,11 @@ unchanged.
 The dot operator selects a struct field by name, without exposing where its
 bits happen to sit in the packed representation.
 </details>
+
+## Transfer experiment
+
+Imagine the fields are reordered or a new flag is inserted. Explain why named
+selection survives both changes while a fixed packed slice must be audited.
 
 <details>
 <summary>Hint 2</summary>

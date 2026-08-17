@@ -1,0 +1,8 @@
+order: 2
+runtime: language
+command: "bsc -verilog -g mkTop WidthProviso.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+files:
+  - WidthProviso.bsv
+expect:
+  code: zero
+  stdout: "tagged = 5a"

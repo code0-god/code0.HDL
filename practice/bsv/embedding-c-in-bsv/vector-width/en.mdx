@@ -1,25 +1,42 @@
 # Pass a polymorphic vector width
 
-## Problem
+## Read type before value
 
 The immutable adapter asks `vectorWidth` for the size sent to a concrete C
 boundary. The function currently returns zero for every `Bit#(n)` argument.
 
 Derive the width from the argument's type rather than its runtime value.
 
-## Requirements
+Follow the type parameter `n` from `vectorWidth` into the three adapter methods.
+Before editing, predict the result for widths 5, 17, and 31 and explain why the
+argument's bit pattern cannot answer this question.
+
+## Repair path
+
+Change only the type-level width conversion. Run the 17-bit public path, then
+reason about the two other instantiations. The same polymorphic definition must
+specialize correctly for each type.
+
+## Completion contract
 
 - Return `n` as an 8-bit value from `vectorWidth`.
 - Produce the same width for every value of one `Bit#(n)` type.
 - Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
+- Report 5, 17, and 31 independently of runtime value; a constant matching the
+  public sample is insufficient.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
 The width belongs to the type parameter, not the function argument's bits.
 </details>
+
+## Transfer experiment
+
+Call one adapter method with zero and then with all ones. Predict why both
+report the same width. Width is elaboration-time type information, not data.
 
 <details>
 <summary>Hint 2</summary>

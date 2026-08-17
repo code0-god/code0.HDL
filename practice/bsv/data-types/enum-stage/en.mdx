@@ -1,6 +1,6 @@
 # Advance a pipeline stage
 
-## Problem
+## Read and predict
 
 `Stage` names the four steps a pipeline slot walks through, and its labels carry
 explicit encodings: `Fetch = 1`, `Decode = 2`, `Execute = 6`, `Retire = 7`.
@@ -10,14 +10,27 @@ one step further along `Fetch`, `Decode`, `Execute`, `Retire`, wrapping from
 `Retire` back to `Fetch`. When `stall` is `True` the slot cannot move and stays
 where it is.
 
-## Requirements
+Before editing, inspect the explicit encodings and list the four intended
+transitions by label. Predict why arithmetic on `pack(current)` fails at the
+gap between `Decode` and `Execute`.
+
+## Implementation path
+
+Handle `stall` as the policy that freezes every state, then express normal
+movement with label cases. Run the public driver and trace at least one full
+wraparound. The implementation should remain correct if the numeric encodings
+change but the declared stage order does not.
+
+## Completion contract
 
 - Advance `Fetch` to `Decode`, `Decode` to `Execute`, and `Execute` to `Retire`.
 - Wrap `Retire` back to `Fetch`.
 - Return `current` unchanged whenever `stall` is `True`.
 - Keep the function signature and the `Stage` declaration unchanged.
+- Cover every label under both stalled and advancing inputs; matching one
+  displayed transition is not enough.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
@@ -25,6 +38,12 @@ where it is.
 A `case` on `current` covers all four labels and names the successor of each one
 directly, with no number in sight.
 </details>
+
+## Transfer experiment
+
+Change one explicit encoding without changing label order. Predict why a
+label-based implementation keeps working. Then add a fifth stage on paper and
+identify the one place where transition policy must grow.
 
 <details>
 <summary>Hint 2</summary>

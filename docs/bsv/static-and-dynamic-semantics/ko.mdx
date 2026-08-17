@@ -4,124 +4,200 @@ title: "BSV — 정적·동적 의미론"
 
 # BSV — 정적·동적 의미론
 
-모듈과 인터페이스는 설계의 구성 요소를 기술한다. 의미론은 어떤 소스가 유효하고,
-생성된 하드웨어가 어떤 동작을 할 수 있는지 정한다. 이 장에서는 소스 검사,
-elaboration, rule 실행, 하드웨어 scheduling의 관계를 설명한다. *BSV Language
+BSV의 의미론은 소스 검사, `elaboration`, scheduling, 상태 전이를 서로 다른 시점의
+계약으로 정의한다. 모듈과 인터페이스를 작성한 뒤에도 이 구분이 있어야 컴파일 오류,
+scheduling 경고, 실행 중 정지를 정확히 진단할 수 있다. 이 장은 *BSV Language
 Reference Guide* 제6장의 정적·동적 의미론을 다룬다.
 
-## 1. 세 처리 단계
+## 1. 학습 목표와 선행 개념
 
-BSV 설계는 개념적으로 세 단계를 거친다.
+이 장을 마치면 다음 작업을 수행할 수 있어야 한다.
 
-1. **정적 검사**는 문법, 타입, proviso, 비트 폭 조건을 검사한다.
-2. **Static elaboration**은 최상위 모듈부터 하위 모듈을 인스턴스화하고 매개변수를
-   전달하며 구조를 만드는 루프와 함수를 펼친다.
-3. **실행**은 elaboration이 끝난 설계를 시뮬레이터나 실제 하드웨어에서 동작시킨다.
+| 작업 | 판단할 내용 |
+|---|---|
+| 처리 단계 구분 | 구조가 정해지는 시점과 상태가 변하는 시점을 구분한다. |
+| `rule` 활성 조건 계산 | 명시적 조건과 method의 `implicit condition`을 결합한다. |
+| 원자적 전이 추적 | 진입 상태에서 모든 다음 값을 계산하고 commit 결과를 구한다. |
+| 충돌 진단 | 실행되지 않는 `rule`의 증상과 scheduling 충돌 원인을 구분한다. |
 
-앞의 두 단계가 정적 단계다. 타입 오류나 해결되지 않은 proviso가 있으면 하드웨어를
-만들기 전에 중단된다. 실행은 elaboration이 고정된 구조를 만든 뒤에만 시작된다.
+모듈, 인터페이스, method, 레지스터, 조건이 있는 `rule`을 먼저 알아야 한다. 레지스터의
+`<=`는 즉시 값을 바꾸는 software assignment가 아니라 다음 클록 에지에 저장할 값을
+기술한다.
 
-## 2. Elaboration 뒤에 남는 구성
+## 2. 세 단계로 설계 해석하기
 
-elaboration이 끝난 설계에는 다음 요소만 남는다.
+BSV 설계는 정적 처리, scheduling 분석, 실행의 순서로 해석한다.
 
-- 최상위 모듈을 루트로 하는 모듈 instance 계층
-- 각 모듈이 제공하는 interface instance
-- method 정의와 implicit ready condition
-- 조건과 action으로 이루어진 rule
+| 단계 | 결정되는 항목 | 발생하는 문제 |
+|---|---|---|
+| 정적 검사와 `elaboration` | 타입, proviso, 폭, 모듈 instance, 매개변수, 구조적 반복 | 타입 오류, 해결되지 않은 proviso |
+| Scheduling | 같은 사이클에 조합할 action, method 순서, 우선순위 | 충돌 경고, 실행 불가능한 `rule` 경고 |
+| 실행 | 현재 상태에서 참인 조건과 다음 상태 | 비활성 `rule`, 상태 전이, 출력 |
 
-method 호출은 다른 interface로 이어질 수 있고, 호출된 method가 다시 다른 method를
-호출할 수도 있다. 따라서 모듈 계층은 고정되어도 한 rule의 동작은 여러 모듈에 걸칠
-수 있다.
+`elaboration`은 최상위 모듈에서 시작해 하위 모듈을 인스턴스화한다. 매개변수를 전달하고
+구조를 만드는 반복과 함수를 펼친다. 이 단계가 끝나면 instance 계층과 `rule` 집합은
+고정된다. 타입 오류는 실행 중 선택되는 분기가 아니며 하드웨어 생성 전에 검출된다.
 
-## 3. 합성 조건과 활성화된 rule
+Scheduling 분석은 고정된 설계의 method 호출 경로를 따라간다. 다른 모듈의 method를
+호출하거나 중첩 호출을 사용해도 전체 경로의 조건과 scheduling 관계가 분석 대상이다.
+컴파일 결과에는 매 사이클 실행 가능한 action 집합을 고르는 scheduler 논리가 포함된다.
 
-모든 rule에는 명시적 조건이 있다. rule이 호출하는 모든 method는 implicit condition을
-추가하며, 중첩된 method 호출에서 온 조건도 포함된다. 이 조건들을 논리 AND로 결합한
-값이 rule의 **합성 조건**(composite condition)이다.
+실행 단계에서는 현재 레지스터 값으로 guard와 method ready condition을 평가한다. 선택된
+action은 next-state 값을 만들고, 지속 상태는 클록 에지에서 함께 바뀐다. 시뮬레이션과
+합성된 하드웨어 모두 이 상태 전이 계약을 따른다.
 
-합성 조건이 참이면 rule이 **활성화**(enabled)된다. 활성화되었다고 반드시 실행되는
-것은 아니다. scheduler가 해당 사이클에 충돌 없이 실행할 rule 집합을 선택해야 한다.
+## 3. `implicit condition`이 호출자를 제어하는 과정
 
-## 4. 순차 reference semantics
+`rule`의 활성 조건은 명시적 guard와 호출한 모든 method의 ready condition을 논리 AND로
+결합한 값이다. 중첩된 method 호출의 ready condition도 포함된다. 결합한 식을
+**합성 조건**(composite condition)이라고 한다.
 
-가장 단순한 합법적 실행 모델은 한 동작을 반복한다.
+`cycles < 5`인 `drive` `rule`이 `count < 3`일 때만 ready인 `bump`를 호출한다고
+가정한다. `drive`의 실제 활성 조건은 `cycles < 5 && count < 3`이다. `count = 0`에서
+시작하면 다음 전이가 성립한다.
 
-> 활성화된 rule 하나를 골라 그 action을 수행한다.
+| 사이클 진입 상태 | 명시적 guard | `bump` ready | `drive` 선택 가능 여부 | 에지 뒤 `count` |
+|---|---:|---:|---|---:|
+| `cycles = 0`, `count = 0` | 참 | 참 | 가능 | 1 |
+| `cycles = 1`, `count = 1` | 참 | 참 | 가능 | 2 |
+| `cycles = 2`, `count = 2` | 참 | 참 | 가능 | 3 |
+| `cycles = 3`, `count = 3` | 참 | 거짓 | 불가능 | 3 |
+| `cycles = 4`, `count = 3` | 참 | 거짓 | 불가능 | 3 |
 
-이 reference step은 클록 사이클이 아니다. 각 rule 실행을 나눌 수 없는 원자적 상태
-전이로 보는 추론 모델이다. rule 실행의 절반만 반영된 상태가 없으므로 불변 조건을
-rule별로 검사할 수 있다.
+마지막 두 사이클에도 `cycles`를 증가시키는 독립 `rule`은 실행될 수 있다. Method
+readiness는 호출자 action 전체를 비활성화하며 모듈 전체를 정지시키지 않는다. 호출자
+안의 일부 상태만 먼저 바뀌는 경우도 없다.
 
-어떤 활성 rule을 고를지는 정하지 않으므로 여러 합법적 동작을 허용할 수 있다.
-Term Rewriting Systems에서 유래해 **TRS semantics**라고도 한다.
+**주의.** 작성한 guard가 참인데 `rule`이 실행되지 않으면 호출 경로의 method ready
+condition을 확인한다. Method 조건을 특정 호출자의 guard로 옮기면 다른 호출자는 같은
+보호를 받지 못한다. 자원 자체의 허용 조건은 method 정의에 두어야 한다.
+
+## 4. 하나의 `rule`은 하나의 원자적 전이이다
+
+순차 reference semantics는 활성화된 `rule` 하나를 골라 action 전체를 수행하는 과정을
+반복한다. 이 reference step은 실제 클록 사이클 수를 뜻하지 않는다. 각 `rule`을 나눌
+수 없는 상태 전이로 다루기 위한 추론 규칙이다. Term Rewriting Systems에서 유래한
+**TRS semantics**라는 이름도 사용한다.
+
+다음 예제를 실행하기 전에 `left`, `right`, `swapped`의 초기값을 읽는다. 이어서
+`swap`의 세 오른쪽 식이 어느 상태를 읽는지 예측한다. 첫 대입이 둘째 대입보다 먼저
+작성되었다는 사실은 레지스터 읽기 값을 바꾸지 않는다.
 
 <Example id="atomic-update" file="AtomicUpdate.bsv" />
 
-`swap` rule은 하나의 진입 상태에서 두 레지스터를 모두 읽고 두 대체 값을 함께
-commit한다. 관찰자는 한쪽만 바뀐 상태를 볼 수 없다. 한 rule의 nonblocking
-assignment 여러 개는 소프트웨어 assignment의 실행 순서가 아니라 하나의 원자적
-전이를 기술한다.
+진입 상태는 `left = 1`, `right = 9`, `swapped = False`이다. `swap`은 같은 진입
+상태에서 `left' = 9`, `right' = 1`, `swapped' = True`를 계산한다. 세 값은 에지에서
+함께 commit된다. `show`는 `swapped`가 참이 된 다음 상태에서만 활성화된다. 패널에서
+두 값이 교환되었고 한쪽만 바뀐 상태가 노출되지 않았는지 확인한다.
 
-## 5. 병렬 하드웨어로 변환
+초기 두 값을 비트 패턴이 크게 다른 값으로 바꾸면 같은 계약을 다시 검사할 수 있다.
+두 대입을 서로 다른 `rule`로 분리하는 변형은 동등하지 않다. 중간 상태가 관찰 가능해지고
+두 `rule` 사이의 scheduling 관계도 새로 결정해야 한다.
 
-생성된 하드웨어에서는 한 클록 사이클에 rule 여러 개가 실행될 수 있다. 컴파일러는
-선택한 rule들을 reference step의 합법적인 순서로 배열할 수 있고, 병렬 회로의 최종
-상태 변화가 그 순차 실행과 같을 때만 함께 실행한다.
+## 5. 병렬 실행과 reference semantics의 관계
 
-이 변환은 동기식 하드웨어의 두 성질을 따른다.
+한 사이클에 여러 `rule`을 실행하려면 선택한 action을 합법적인 reference step 순서로
+배열할 수 있어야 한다. 병렬 회로의 최종 상태 변화도 해당 순차 실행과 같아야 한다.
+사이클 중 레지스터 읽기는 이전 에지의 상태를 사용하고, 선택된 쓰기는 다음 에지의
+입력으로 전달된다.
 
-- 지속 상태는 클록 에지에서 바뀐다.
-- 한 사이클 동안의 읽기는 이전 에지에서 저장된 값을 관찰한다.
+활성화와 실행은 다른 상태이다. 합성 조건이 참이면 `rule`이 활성화된다. 활성화된
+여러 `rule`이 같은 자원에 호환되지 않는 action을 요청하면 scheduler는 일부만 선택할
+수 있다. 명시적인 annotation이 없을 때 `bsc`는 활성 `rule`을 실행하거나 억제가 필요한
+이유를 경고한다. 하나의 `rule`은 한 사이클에 최대 한 번 실행된다.
 
-rule 조건은 조합 enable 논리가 되고, rule action은 next-state 논리가 된다. 생성된
-scheduler는 활성 action 중 어떤 값을 다음 에지에 상태 소자로 전달할지 선택한다.
+## 6. 같은 레지스터를 쓰는 두 `rule` 추적하기
 
-## 6. 실행할 rule 선택
-
-명시적인 annotation이 없으면 `bsc`는 두 scheduling 원칙을 따른다.
-
-1. 활성화된 모든 rule은 해당 사이클에 실행되거나 컴파일 경고를 발생시킨다.
-2. 하나의 rule은 한 사이클에 최대 한 번 실행된다.
-
-여러 활성 rule이 같은 자원을 놓고 충돌하거나 합법적인 결합 효과를 만들 수 없으면
-컴파일러가 결정적이지만 임의적인 우선순위를 고르고 경고한다. 소스의 관련 없는 변경이나
-컴파일러 버전 변경 뒤에는 선택이 달라질 수 있다. 따라서 scheduling 경고는 설계가
-동작을 완전히 지정하지 않았다는 뜻이다. scheduling 경고가 없으면 컴파일러가 어떤
-활성 rule을 억제할지 임의로 선택하지 않았다.
+충돌 경고는 설계가 활성 action 중 하나를 고르는 계약을 제공하지 않았음을 나타낸다.
+다음 예제의 `chooseOne`과 `chooseTwo`는 초기 상태에서 같은 조건을 사용하고 같은 두
+레지스터에 값을 쓴다. 실행 전에 컴파일 단계의 경고와 실행 단계의 상태 변화를 각각
+예측해야 한다.
 
 <Example id="rule-conflict" file="RuleConflict.bsv" />
 
-두 rule은 초기 상태에서 함께 활성화되고 같은 레지스터에 값을 쓴다. 동시에 실행할 수
-없으므로 `bsc`가 경고하고 하나를 선택한다. 프로그램은 실행된 rule을 보여 주지만,
-올바른 로직은 이 임의적인 승자에 의존하면 안 된다. 조건을 서로 배타적으로 만들거나
-의도적인 scheduling annotation을 지정해 모호성을 없앤다.
+충돌은 다음 순서로 발생한다.
+
+| 순서 | 분석 또는 전이 |
+|---:|---|
+| 1 | `phase == 0`이므로 두 합성 조건이 모두 참이 된다. |
+| 2 | 두 action이 각각 `phase`와 `value`의 다음 값을 요청한다. |
+| 3 | 두 레지스터에 대한 쓰기를 한 action 집합으로 결합할 수 없으므로 scheduler가 하나만 허가한다. |
+| 4 | 컴파일 단계에서 임의적인 중재가 필요하다는 scheduling 경고가 발생한다. |
+| 5 | 선택된 action의 두 쓰기가 에지에서 함께 commit되고 `phase`가 1이 된다. |
+
+선택 결과는 한 번의 컴파일 안에서는 결정적이다. 그러나 어느 `rule`이 선택되는지는
+설계 계약이 아니다. 관련 없는 소스 변경이나 컴파일러 변경 뒤에 우선순위가 달라질 수
+있다. 패널에 표시된 실행 `rule`은 현재 schedule을 보여 줄 뿐이다.
+
+실행되지 않는 `rule`은 증상이고, 동시에 활성화된 호환 불가능한 쓰기는 원인이다.
+요청 종류를 상태가 이미 저장한다면 서로 배타적인 guard로 원인을 제거한다. 우선순위가
+명세에 포함될 때만 scheduling annotation을 사용한다. 고정 우선순위는 낮은 우선순위
+작업을 계속 지연시킬 수 있으므로 starvation 조건도 함께 검토해야 한다.
+
+## 7. Phase 상태로 실행 순서 표현하기
+
+두 연산을 모두 수행해야 한다면 phase 값으로 각 `rule`의 활성 시점을 분리한다. 중간
+phase는 지연 시간과 busy 상태를 인터페이스에서 관찰 가능한 계약으로 만든다.
+
+다음 예제는 `value = 10`, `increment = 3`, `phase = AddReady`에서 시작한다. 실행 전에
+첫 에지와 둘째 에지에서 저장될 `value`와 `phase`를 계산한다.
 
 <Example id="ordered-rule-transitions" file="OrderedRuleTransitions.bsv" />
 
-`addFirst`와 `doubleSecond`는 서로 다른 `Phase` 값을 조건으로 사용하므로 각
-상태에서는 하나만 활성화된다. 각 rule body는 원자적으로 유지되고, 명시적인 중간
-상태가 두 전이의 실행 순서를 보장한다.
+첫 전이에서는 `addFirst`만 활성화된다. `value`는 13이 되고 `phase`는
+`DoubleReady`가 된다. 둘째 전이에서는 `doubleSecond`만 활성화된다. 저장된 중간값
+13을 두 배로 계산해 26을 저장하고 `Idle`로 돌아간다. 완료를 표시하는 `show`는 그
+다음 상태에서 활성화된다.
 
-## 7. Scheduling 관계
+Phase를 추가하면 레지스터와 한 사이클의 지연이 늘어난다. 대신 중간 상태, 명확한 순서,
+확장 가능한 protocol을 얻는다. 중간 상태를 외부에서 구분할 필요가 없다면 한 `rule`에서
+산술을 끝내는 편이 단순하다. 원래 두 `rule`에 우선순위만 주면 한 연산을 고를 뿐 두
+연산의 순차 완료를 보장하지 못한다.
 
-primitive module은 같은 사이클에 method를 함께 사용할 수 있는지 컴파일러에 알린다.
+8비트 최댓값에 가까운 seed와 큰 increment를 사용하면 의미 있는 변형이 된다. 먼저
+덧셈의 8비트 wraparound 결과를 계산하고, 저장된 중간값을 다시 두 배로 계산한다. 이
+변형은 phase 순서와 고정 폭 연산을 함께 검사한다.
+
+## 8. Method scheduling 관계
+
+Primitive module의 scheduling 관계는 같은 사이클에 method 호출을 조합할 수 있는지
+정의하는 인터페이스 계약이다.
 
 | 관계 | 의미 |
 |---|---|
-| `C` | 호출이 충돌한다 |
-| `CF` | 호출이 서로 충돌하지 않는다 |
-| `SB` | 첫 호출이 둘째 호출보다 앞서야 한다 |
-| `SBR` | 첫 호출이 앞서며, 두 호출을 한 rule 안에서 수행할 수 없다 |
+| `C` | 두 호출이 충돌한다. |
+| `CF` | 두 호출이 서로 충돌하지 않는다. |
+| `SB` | 첫 호출을 둘째 호출보다 앞에 배치해야 한다. |
+| `SBR` | 첫 호출이 앞서며, 두 호출을 한 `rule` 안에서 수행할 수 없다. |
 
-레지스터 읽기끼리는 충돌하지 않고, 읽기는 쓰기보다 앞선다. 쓰기 둘은 `SBR`
-관계이므로 한 rule에서 둘을 수행할 수 없고, 서로 다른 rule이 경쟁하면 scheduling
-중재가 필요하다. `SA`와 `SAR`은 문서에서 반대 방향을 설명하지만 BSV 언어 annotation으로
-지원하지 않는다.
+레지스터 읽기끼리는 `CF`이고 읽기는 쓰기보다 앞선다. 쓰기 둘은 `SBR` 관계이므로
+서로 다른 활성 `rule`의 쓰기가 경쟁하면 중재가 필요하다. `SA`와 `SAR`은 문서에서
+반대 방향을 나타내는 이름이며 BSV source annotation은 아니다.
 
-저장 동작이 같은 모듈도 다른 scheduling 관계를 제공할 수 있다. 예를 들어 `mkReg`와
-`mkConfigReg`는 컴파일러에 보이는 scheduling model이 다르다. method scheduling은
-단순한 구현 세부사항이 아니라 모듈 계약의 일부다.
+비슷한 저장 동작을 제공하는 모듈도 다른 scheduling 관계를 선언할 수 있다. `mkReg`와
+`mkConfigReg`는 컴파일러에 서로 다른 scheduling model을 제공한다. Primitive 선택은
+저장값뿐 아니라 호출자가 한 사이클에 조합될 수 있는 범위도 바꾼다. 필요한 scheduling
+관계가 명확하지 않으면 더 단순한 primitive를 사용한다.
+
+## 9. 이해 점검
+
+1. `elaboration`이 고정하는 항목과 매 사이클 다시 평가하는 항목은 무엇인가?
+2. 작성한 guard가 참인 `rule`이 비활성화될 수 있는 이유는 무엇인가?
+3. 한 `rule`의 레지스터 대입 여러 개가 중간 상태를 노출하지 않는 이유는 무엇인가?
+4. 성공한 시뮬레이션만 확인하면 scheduling 경고의 어떤 문제를 놓치는가?
+5. 우선순위보다 phase 상태가 적합한 경우는 언제인가?
+
+## 10. 요약과 다음 단계
+
+`elaboration`은 instance와 `rule` 구조를 고정한다. Scheduling은 method 호출 경로와
+자원 관계를 분석해 합법적인 action 집합을 고르는 논리를 만든다. 실행 단계에서는 현재
+상태가 합성 조건을 결정하고, 선택된 원자적 action의 다음 값이 에지에서 함께 commit된다.
+
+`implicit condition`은 명시적 guard가 참인 호출자를 멈출 수 있다. 충돌하는 활성
+action은 임의적인 우선순위와 경고를 만든다. Phase 상태는 반드시 모두 수행해야 하는
+전이의 순서를 명시한다. 연결된 Practice에서는 반복 요청, 경계값, 여러 사이클의 완료
+상태로 세 계약을 적용한다. 다음 의미론 주제에서는 타입클래스와 proviso가 실행 전에
+타입의 연산 가능성을 어떻게 확정하는지 다룬다.
 
 ## 참고 문헌
 

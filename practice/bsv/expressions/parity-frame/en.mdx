@@ -2,40 +2,64 @@
 
 ## Problem
 
-`encodeFrame` places `ready`, a three-bit code, and a three-bit count in bits
-7 through 1. Bit 0 must contain the XOR parity of those seven body bits. The
-starter currently fixes bit 0 at zero, so frames with odd body parity are
-incorrect.
+`encodeFrame` should place `ready`, a three-bit code, and a three-bit count in
+bits 7 through 1, then derive bit 0 from all seven body bits. The starter keeps
+that low bit at zero. It therefore appears correct for even-parity bodies but
+produces `d6`, rather than the annotated `d7`, for the sample in `mkTop`.
 
-Fix the expression that constructs the returned byte. Preserve the existing
-field positions and derive the low bit from the complete body.
+Only the function body is yours to repair. Preserve its arguments, result type,
+and field layout, and leave the supplied `mkTop` unchanged.
 
-## Requirements
+## Read, predict, and make the smallest repair
 
-- Keep `ready` in bit 7, `code` in bits 6 through 4, and `count` in bits 3 through 1.
-- Set bit 0 to the reduction XOR of all seven body bits.
-- Preserve the `Bit#(8)` result type and the ordinary field arguments.
-- Do not special-case the sample shown by `mkTop`.
+1. Read the type of `body` and account for its fields from left to right:
+   `pack(ready)`, `code`, then `count`.
+2. Before running, trace the sample body `1_101_011`. Count its set bits and
+   predict both the current low bit and the required parity bit.
+3. Run the starter and use the displayed byte to confirm that bits 7:1 are
+   already correct. This localizes the defect to the final one-bit operand of
+   the returned concatenation.
+4. Make one expression-level edit. Do not rearrange the body or duplicate its
+   field construction; derive parity from the complete typed body.
+5. Run again and explain why the result is eight bits wide without relying on
+   the sample's hexadecimal value.
 
-## Hints and concept
+## Observable completion contract
+
+- Bit 7 is `pack(ready)`, bits 6:4 are `code`, and bits 3:1 are `count` for
+  every input combination.
+- Bit 0 is one exactly when the seven-bit body has an odd number of set bits.
+- An all-zero body yields a zero parity bit; a body with one set bit yields one;
+  toggling any single body bit toggles parity.
+- The sample Run displays the expected frame, but the implementation must not
+  special-case that sample.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1 — identify the contract</summary>
 
-Unary `^` reduces every bit in one vector to a single XOR result.
+Parity is a property of all seven body bits, not of one field and not of the
+partially constructed eight-bit frame.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2 — choose the result shape</summary>
 
-The existing `body` value already contains exactly the seven bits whose parity
-the frame needs.
+The missing operand must produce exactly one bit so that concatenating it with
+`Bit#(7)` still satisfies the `Bit#(8)` return type.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3 — choose the BSV tool</summary>
 
-Concatenation determines both field order and result width. A reduction
-operator consumes one vector and produces one bit, so `{ body, ^body }` has
-exactly eight bits.
+Unary reduction XOR consumes one vector and returns one bit. Apply that tool to
+the existing local value, then keep that result in the low position.
 </details>
+
+## Transfer experiment
+
+After completing the task, use a scratch copy to define a layout with parity in
+bit 7 and the seven body bits in bits 6:0. Predict which operand order and
+decoder selections must change while the parity computation remains the same.
+Restore the graded layout before submitting.

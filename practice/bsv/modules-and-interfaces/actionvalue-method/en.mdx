@@ -2,42 +2,69 @@
 
 ## Problem
 
-**Intended behavior.** `Ticket.take` must issue the current ticket number and
-advance the stored next number in the same call. Starting from one, the first
-call must return `1` and leave `nextValue` equal to `2`.
+`Ticket.take` must perform two inseparable parts of one transaction: return the
+ticket currently stored in `next`, and schedule the following ticket number as
+the next state. The starter gets the update right but derives the result from
+the following number. The public run therefore issues decimal `2`, `3`, and `4`
+instead of beginning with `1`.
 
-**Current behavior.** The starter updates the state correctly but returns
-`next + 1`, so the first call returns `2` and skips the current ticket.
+Repair only the faulty behavior inside `mkTicket`. Keep `take` as an
+ActionValue method, preserve its state update, and do not modify the supplied
+top module. The result and the next state are related but are not the same
+cycle's value.
 
-**Fix.** Return the value visible before the scheduled register update while
-keeping the increment. The grader checks both issued numbers and stored state.
+## Read, predict, and repair
 
-## Requirements
+Read `starter/Main.bsv` in this order:
 
-- Return the ticket number from before the update.
-- Advance the stored next number by one.
-- Keep `take` as an ActionValue method.
+1. Read `interface Ticket`; distinguish the ActionValue result of `take` from
+   the value-method observation `nextValue`.
+2. Find the initial state of `next`.
+3. Within `take`, separately label the scheduled write and the returned
+   expression.
+4. Follow `issue`, noting that `<-` binds the issued value from each call.
+5. Predict the pair `(issued value, next stored state)` for each cycle before
+   changing code.
 
-## Hints and concept
+For the first transaction, both reads of `next` see the pre-update state `1`.
+The `<=` write schedules `2` for the next cycle; source-code order does not make
+that new state visible to the later `return`. The same trace should continue as
+the pairs `(1, 2)`, `(2, 3)`, and `(3, 4)`. The minimal repair leaves the
+already-correct transition alone and changes only the expression that selects
+the transaction result.
+
+Run after the edit. Completion is observable when the public issued sequence
+starts at decimal `1` and advances without gaps. Also explain why the stored
+next number is one greater after every call; checking only the printed result
+would miss a repair that accidentally removed the state update.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1 — split the contract</summary>
 
-`next <= next + 1` schedules the register update for the end of the atomic
-action. Reads of `next` in that action still see the pre-update value.
+Write down two obligations: what the caller receives now, and what the register
+contains next cycle. Check each line of `take` against only one obligation.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2 — apply atomic register semantics</summary>
 
-The return expression should name the current register value, not the value
-computed for the next state.
+A nonblocking `<=` assignment schedules a future register value. Every read of
+that register in the same atomic action still denotes the pre-update value.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3 — narrow the edit</summary>
 
-An ActionValue method combines an update with a result. A caller binds that
-result with `<-`, while the register update becomes visible after the atomic
-action completes.
+The next-state assignment already advances by one. The return expression should
+select the state being issued in this transaction, without applying the
+next-state arithmetic a second time.
 </details>
+
+## Transfer experiment
+
+After the required repair works, initialize `next` to `8'hfe` and predict three
+issued values before running. Then account for the stored next state after each
+call, including wraparound. The experiment tests the same ActionValue contract
+at a width boundary rather than only near one.

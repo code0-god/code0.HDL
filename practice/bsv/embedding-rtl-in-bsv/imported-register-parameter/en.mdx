@@ -1,37 +1,65 @@
 # Set an imported RTL parameter
 
-## Problem
+## The elaboration defect
 
-The immutable `mkInitializedRegister` wrapper should construct the imported
-register with initial value `8'h2a`. The editable constant currently supplies
-zero to the frozen BVI parameter mapping.
+`mkInitializedRegister` constructs external RTL whose initial contents come
+from a Verilog parameter. The frozen BVI declaration already maps its BSV
+constructor argument to that parameter, but the editable constant supplies the
+wrong argument. The starter therefore builds valid hardware with the wrong
+initial state; this is not a runtime write failure.
 
-Correct the constructor argument.
+Only the declaration of `importedInitialValue` is editable. Preserve its type,
+the wrapper, BVI declaration, and `mkTop`.
 
-## Requirements
+## Read and predict before editing
 
-- Set `importedInitialValue` to `8'h2a`.
-- Keep the constant type unchanged.
-- Keep the supplied `mkTop`, wrapper module, and BVI declaration unchanged.
+Follow the static path first:
 
-## Hints and concept
+`importedInitialValue` -> `mkInitializedRegister` -> `mkImportedReg` argument ->
+RTL `init` parameter.
+
+Then follow the runtime observation: `mkTop.show` calls `imported.read` before
+performing any write. Before Run, predict whether the starter will compile and
+which source declaration determines the displayed initial value. Distinguish
+the constructor choice made while hardware is elaborated from `read`, which
+only observes the resulting instance at runtime.
+
+## Minimal repair and completion
+
+Set the editable 8-bit constant to represent the required hexadecimal initial
+state, `2a`. Do not alter the BVI parameter assignment or add an initialization
+rule.
+
+After Run, the first read must show the requested initial state without any
+preceding `write` call. A correct repair explains both phases: changing the
+constant selects a differently parameterized RTL instance at build time, while
+the method protocol and runtime wiring stay unchanged.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: identify the phase</summary>
 
-The immutable wrapper passes `importedInitialValue` to the BVI constructor.
+The value reaches a BVI `parameter` statement, so it configures the generated
+instance rather than being driven on a data port each cycle.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: find the editable source</summary>
 
-Change only the editable constant value.
+Locate the only editable `Bit#(8)` declaration and trace where the immutable
+wrapper passes it as a constructor argument.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: preserve representation</summary>
 
-The immutable BVI wrapper maps `initialValue` to the RTL `init` parameter.
-Choosing the constructor argument creates a differently parameterized hardware
-instance without changing its runtime method protocol.
+Use an 8-bit hexadecimal literal for the requested `2a` bit pattern. No method
+body or rule needs to change.
 </details>
+
+## Transfer experiment
+
+After completing the task, choose a different 8-bit initial pattern and predict
+the first read. This experiment requires rebuilding the design: a parameter is
+fixed per generated instance and cannot be changed by a later method call.

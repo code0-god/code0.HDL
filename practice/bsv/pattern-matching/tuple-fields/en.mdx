@@ -1,31 +1,44 @@
 # Destructure two tuple fields
 
-## Problem
+## Read the fixed tuple shape
 
 `joinFields` receives a tuple containing two four-bit values. Use match
 assignment to bind both fields, then concatenate the bound values in tuple
 order.
 
-## Requirements
+Read the tuple type and result width first. Predict which source field must
+occupy each result half.
+
+Use match assignment because the shape has no alternatives. Introduce one
+fresh name per field, form the result from those names, and run with visibly
+different values.
+
+## Completion contract
 
 - Use `match` assignment with a tuple pattern.
 - Bind both tuple fields to pattern variables.
 - Return the first field as the upper nibble and the second as the lower nibble.
 - Keep the function signature and supplied `mkTop` module unchanged.
+- Preserve tuple order for arbitrary inputs instead of matching one sample.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
-A two-field tuple pattern has the form `{.first, .second}`.
+Count tuple fields and choose one fresh pattern variable for each position.
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-After the match assignment, concatenate the names in the same order.
+Compare each binding width with the upper and lower parts of the result.
 </details>
+
+## Transfer experiment
+
+Swap the result halves while keeping the pattern unchanged. Predict the new
+value and explain why destructuring and reconstruction are separate decisions.
 
 <details>
 <summary>Concept</summary>

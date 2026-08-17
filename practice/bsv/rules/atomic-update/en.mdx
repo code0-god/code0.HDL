@@ -2,37 +2,82 @@
 
 ## Problem
 
-`mkAtomicUpdate` demonstrates `leftReg` equal to one and `rightReg` equal to
-nine. Its provided `load` method lets the grader try other pairs. After
-`start`, one rule must exchange the current pair exactly once.
+`mkAtomicUpdate` owns two four-bit registers. Calling `start` must cause the
+`update` rule to exchange their current values exactly once. The starter's two
+assignments write each register back to itself, so the public run leaves the
+initial pair unchanged instead of swapping it.
 
-Implement both assignments at the `TODO`. Each destination must receive the
-other register's value from the same rule-entry state.
+Edit only the two assignments marked by the `TODO`. Keep the interface,
+readiness conditions, `started` protocol, and surrounding test module intact.
+The solution must work for values supplied through `load`, not only for the
+visible initial pair.
 
-## Requirements
+## Read the starter first
 
-- Exchange every pair supplied through `load`.
-- Perform the exchange in the `update` rule after `start`.
-- Keep the exchanged values on later cycles.
+Follow the state in this order:
 
-## Hints and concept
+1. Read `AtomicPair` to identify the operations a caller can perform and the
+   two values it can observe.
+2. In `mkAtomicUpdate`, find the registers that hold the pair and the Boolean
+   that enables `update`.
+3. Read `load` and `start` to see why neither operation is ready while an
+   update is pending.
+4. Finish at `mkTop`: `beginUpdate` requests one update, while `show` waits
+   several cycles before observing the pair.
+
+Before editing, predict the public run. `start` changes only `started` at its
+edge. On the following cycle, `update` reads the pair but the placeholder
+assignments preserve both values. Later cycles continue to expose that same
+unchanged pair.
+
+## Make the minimum correction
+
+Change the source of each next-state value, not the protocol around the rule.
+Both right-hand sides are evaluated from the same rule-entry state, so no
+temporary register, extra phase, or assignment ordering is required. Your
+reasoning should identify which old register value belongs at each destination.
+
+Use Run after the edit and check the complete transition rather than only the
+last line:
+
+| Observation point | Required behavior |
+|---|---|
+| Before `start` commits | The loaded pair is present and stable. |
+| Entry to `update` | Both registers still contain the pre-swap pair. |
+| Edge that completes `update` | Both replacement values commit together and `started` clears. |
+| Later cycles | The exchanged pair remains stable; no second swap occurs. |
+
+Completion means every four-bit pair follows this sequence, including equal
+values and boundary values. A final display that happens to match one sample is
+not enough if the design swaps early, changes only one side, or swaps again.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1 — state model</summary>
 
-Both right-hand expressions read register state from before the rule updates
-either register.
+Treat one rule execution as a function from one entry state to one next state.
+List the old pair before writing either right-hand side.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2 — narrow the edit</summary>
 
-The assignment to `rightReg` should read the register whose old value is one.
+Only the two self-assignments under the `TODO` violate the contract. The
+`started <= False` assignment already makes the operation occur once.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3 — map sources to destinations</summary>
 
-A rule computes all of its register replacements from one entry state. Its
-`<=` assignments become visible together at the end of the cycle.
+Each destination needs the value owned by the other register at rule entry.
+Use each register read once; do not add sequential control to imitate a
+software swap.
 </details>
+
+## Transfer experiment
+
+After the required edit works, try an equal pair and then a boundary pair such
+as zero and the largest four-bit value. Predict why the first case cannot
+visually reveal a swap by values alone, while the second makes a one-sided or
+same-source update obvious. This experiment is not part of grading.

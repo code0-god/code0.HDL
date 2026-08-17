@@ -1,39 +1,76 @@
-# ready condition으로 메서드 제한하기
+# ready condition으로 method 제한하기
 
-## 1. 문제
+## 1. 문제와 수정 범위
 
-**의도한 동작.** `bump`는 카운터가 3보다 작을 때만 ready 상태여야 한다. 카운터가
-3에 도달하면 `bump`를 호출하는 rule이 더는 실행되지 않아야 한다.
+`bump`는 카운터가 3 미만인 동안에만 상태를 바꿀 수 있어야 한다. Starter에는 method
+ready condition이 없으므로 `drive`가 다섯 번의 시도에서 모두 실행된다. 공개 실행의
+최종 카운터가 5가 되는 원인은 호출자 guard가 아니라 제한 없는 method 계약이다.
 
-**현재 동작.** starter의 `bump`는 항상 ready 상태다. 따라서 `drive` rule이 다섯 번
-모두 실행되고 카운터가 3에서 멈추지 않고 5까지 증가한다.
+수정 위치는 `bump` method header이다. 카운터 초기값과 폭, method body, `drive`,
+`advance`는 유지한다. 호출자 한 곳에 조건을 복사하지 않고 모든 호출자에게 적용되는
+method 계약을 만든다.
 
-**수정할 내용.** method 정의에 누락된 ready condition을 추가한다. 호출자 `drive`
-rule로 카운터 검사를 옮기면 안 된다.
+## 2. Starter 읽기와 실행 예측
 
-## 2. 요구 사항
+선언은 다음 순서로 확인한다.
 
-- 카운터는 0에서 시작한다.
-- 값이 3에 도달할 때까지 `bump`를 허용한다.
-- 한계 뒤에는 `bump`를 호출하는 rule을 멈춘다.
+| 순서 | 선언 | 확인할 계약 |
+|---:|---|---|
+| 1 | `BoundedCounter` | 상태를 바꾸는 method와 값을 읽는 method |
+| 2 | `count`와 `bump` | 갱신 대상과 한 번 호출할 때의 증가량 |
+| 3 | `drive` | method 호출을 시도하는 사이클 범위 |
+| 4 | `advance` | method 실행 여부와 독립적으로 진행하는 관찰 사이클 |
+| 5 | `show` | 다섯 관찰 사이클 뒤 표시하는 값 |
 
-## 3. 힌트와 개념
+수정 전에는 `cycles < 5`인 동안 `drive`와 `advance`가 함께 실행될 수 있다. `bump`가
+항상 ready이므로 카운터는 시도마다 증가한다. 수정 후에는 `advance`가 계속 진행하지만
+`count`가 한계에 도달한 뒤 `drive` action 전체가 비활성화되어야 한다.
+
+## 3. 최소 수정과 완료 조건
+
+Method ready condition은 해당 method를 호출하는 모든 `rule`의 합성 조건에 포함된다.
+현재 상태와 상한을 비교하는 조건을 method header에 추가한다. 한 단계 증가시키는 body와
+호출 횟수를 만드는 `mkTop`은 이미 올바르다.
+
+여러 사이클의 상태는 다음 계약을 만족해야 한다.
+
+| 진입 시점의 `count` | `bump` ready | 호출자 전이 뒤 상태 |
+|---:|---|---:|
+| 0 | 참 | 1 |
+| 1 | 참 | 2 |
+| 2 | 참 | 3 |
+| 3 | 거짓 | 3 |
+| 3 | 거짓 | 3 |
+
+카운터는 0에서 시작해 세 번만 증가하고 이후 시도에서도 3을 유지해야 한다. 한 번
+표시된 값만 3으로 맞추거나 `drive`에만 조건을 두면 method를 호출하는 다른 `rule`을
+보호하지 못하므로 완료가 아니다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1 — 계약의 소유자</summary>
 
-기존 `()`와 메서드 헤더의 세미콜론 사이에 `if (...)`를 쓴다.
+`count`를 바꾸는 모든 호출을 제한해야 한다. 호출자 한 곳이 아니라 상태 변경 연산을
+정의한 선언에 조건을 둔다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2 — 문법 위치</summary>
 
-ready condition은 `count`가 3 미만일 때만 호출을 허용해야 한다.
+수정 지점은 `bump`의 빈 인자 목록과 method header의 세미콜론 사이이다. Method body는
+바꾸지 않는다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3 — 경계 조건</summary>
 
-메서드 ready condition은 호출하는 모든 rule의 implicit condition이 된다. ready condition이 거짓이면 BSV는
-해당 사이클에 호출자 전체를 비활성화한다.
+현재 값이 2일 때는 호출을 허용하고 3일 때는 허용하지 않는 비교식을 사용한다. 상한은
+포함하지 않는다.
 </details>
+
+## 5. 추가 실험
+
+필수 수정을 확인한 뒤 method의 상한만 4로 바꾼다. Run 전에 최종 카운터와 성공하는
+호출 수를 예측한다. `advance`는 여전히 다섯 관찰 사이클을 끝내고, `drive`만 한 번 더
+실행되어야 한다. 이 실험은 채점 조건이 아니다.

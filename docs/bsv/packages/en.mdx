@@ -8,6 +8,19 @@ order: 2
 A BSV file is a package, and a package is the unit of separate compilation and
 of name visibility. This is §3 of the *BSV Language Reference Guide*.
 
+## Learning goals
+
+After this chapter, you should be able to:
+
+- separate a package boundary from a generated hardware boundary;
+- predict which names an importing package can use;
+- trace an implicit method condition across a package boundary; and
+- choose between exporting a representation and keeping it abstract.
+
+You should already recognize modules, methods, rules, and registers from the
+introduction. Packages organize those declarations before elaboration; they do
+not add registers, wires, or cycles by themselves.
+
 ## The outermost structure
 
 A package is a namespace for source code, not a hardware boundary. Each file
@@ -87,9 +100,32 @@ and makes the source harder to read, so such names are best avoided.
 
 ## Two files
 
+Read `Tally.bsv` first. Identify the two exported names and the private
+package-level constant. Then read `Top.bsv` and find the one import, the module
+instance, and both rules.
+
+Before running, predict three things:
+
+1. Which file supplies `TallyIfc` and `mkTally` to `Top`?
+2. How many times can `drive` call `increment`?
+3. Does the displayed value describe the register before or after that cycle's
+   write commits?
+
 <Example file="Tally.bsv" />
 
 <Example file="Top.bsv" />
+
+The state trace starts with `count = 0`. While `count < limit`, `increment` is
+ready, so `drive` fires and schedules `count <= count + 1`. The value method in
+that same rule observes the cycle's old register value; the write becomes
+visible on the next cycle. After five accepted calls, `count` commits to `5`.
+The method condition is then false, `drive` loses readiness, and `stop` can
+observe the settled value and finish.
+
+Run the example and use the ordering of the printed values to check that trace.
+The result demonstrates two independent contracts: `Top` can use only exported
+package names, and a callee's method readiness can prevent a caller rule from
+firing.
 
 `mkTally` is not marked `(* synthesize *)`, so it is inlined into whatever
 instantiates it. Only `mkTop` becomes a Verilog module of its own. That is the
@@ -103,6 +139,49 @@ needs, which is why the command names only `Top.bsv`.
 the method itself. When it is false the method is not ready, and the `drive`
 rule that calls it cannot fire. The rule was not written to check anything; the
 readiness travelled with the method. This is the mechanism §5 builds on.
+
+## Diagnose package-boundary failures
+
+Package errors often appear at compile time, before any hardware exists.
+
+- If the file is named `Tally.bsv` but declares another package name, dependency
+  lookup cannot connect the import to that source file.
+- If an explicit export list omits `mkTally`, `Top` can import the package but
+  cannot elaborate the instance. The visible symptom is an unknown identifier;
+  the root cause is package visibility, not module syntax.
+- If `TallyIfc` is exported without the representation required by the current
+  compiler, its methods may be hidden from the importing package.
+
+When a name is missing, first ask where it is declared, then whether that
+declaration is exported, and only then inspect the importing source.
+
+## Try a meaningful variation
+
+Change `limit` without changing `Top.bsv`. Predict both the number of accepted
+`increment` calls and the final settled value. This checks why a private
+package-level constant can change implementation policy without changing the
+public interface.
+
+For a visibility experiment, temporarily remove `mkTally` from the export list
+and compile again. Read the first diagnostic, restore the export, and explain
+why adding another import in `Top` would not repair a name that `Tally` never
+published.
+
+## Check your understanding
+
+- Why does an `import` affect source visibility but not create hardware?
+- What changes when the first explicit `export` declaration is added?
+- Why can `drive` be blocked even though its own header has no guard?
+- When would exporting `TypeName` be safer than exporting `TypeName(..)`?
+
+## Summary and next step
+
+A package gives declarations a compilation and visibility boundary. Exports
+define its public names, imports bring those names into lexical scope, and
+qualified names resolve clashes. Module annotations, not package boundaries,
+select generated hardware boundaries. Next, the type chapter uses names from
+packages to explain width, signedness, polymorphism, and compile-time numeric
+relationships.
 
 ## Reference
 

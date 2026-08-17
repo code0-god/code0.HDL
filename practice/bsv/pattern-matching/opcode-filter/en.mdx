@@ -1,6 +1,6 @@
 # Reject the boundary opcode
 
-## Problem
+## Predict arm selection
 
 `decodeSmall` should accept instructions with a `1010` prefix only when their
 four-bit payload is below ten. Its literal pattern is correct, but the filter
@@ -8,14 +8,22 @@ also accepts the boundary value ten.
 
 Find and fix the filter without replacing pattern matching with a bit mask.
 
-## Requirements
+Read the arms in order. Predict the result below, at, and above the boundary,
+plus one value with another prefix.
+
+Change only the range policy after the successful literal match. Keep later
+arms available for rejected payloads and other prefixes, then run all four
+categories.
+
+## Completion contract
 
 - Keep the `8'b1010_????` literal pattern.
 - Return payloads zero through nine for matching instructions.
 - Return zero for payloads ten through fifteen and for every other prefix.
 - Keep the function signature and supplied `mkTop` module unchanged.
+- Preserve arm order so a broad fallback cannot shadow the filtered case.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
@@ -26,8 +34,14 @@ The filter appears after `&&&` and runs only after the literal pattern matches.
 <details>
 <summary>Hint 2</summary>
 
-The valid range ends at nine, so compare the payload strictly with ten.
+Decide whether the phrase "below ten" includes equality, then inspect the
+comparison operator rather than the pattern.
 </details>
+
+## Transfer experiment
+
+Move a broad fallback above the filtered arm on paper. Predict why the
+specialized result becomes unreachable.
 
 <details>
 <summary>Concept</summary>

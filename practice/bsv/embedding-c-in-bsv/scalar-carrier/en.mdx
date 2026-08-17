@@ -1,6 +1,6 @@
 # Narrow a scalar BDPI carrier
 
-## Problem
+## Read and predict
 
 The immutable adapter sends `scalarCarrier(value)` through an 8-bit foreign
 function contract. The editable function currently returns zero, so every
@@ -8,19 +8,36 @@ function contract. The editable function currently returns zero, so every
 
 Keep the low eight bits required by the C carrier.
 
-## Requirements
+Find `scalarCarrier`, then follow its result through `encode` and
+`foreignEchoByte`. Before editing, predict the public display for input
+`32'h1234` and identify which byte should survive the boundary.
+
+## Repair path
+
+Change only the conversion function. The adapter and foreign signature already
+express the required 8-bit ABI. Run after the edit and explain why the output
+depends on the low byte for every 32-bit input, not only the sample.
+
+## Completion contract
 
 - Return the low eight bits of `value` from `scalarCarrier`.
 - Keep the function's input and result types unchanged.
 - Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
+- Preserve all eight low bits and discard every high bit; returning a sample
+  constant does not satisfy other inputs.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
 The result type already states the target width.
 </details>
+
+## Transfer experiment
+
+Try an input whose high 24 bits differ but low byte remains `8'h34`. Predict
+why the carrier stays unchanged. Then try a different low byte.
 
 <details>
 <summary>Hint 2</summary>

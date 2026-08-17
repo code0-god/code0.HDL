@@ -1,42 +1,71 @@
 # Define percent literals
 
-## Problem
+## Situation and starter reading
 
-`Percent` stores basis points in a ten-bit field, but its unsized integer
-literals represent whole percentages. The starter stores each literal
-unchanged and accepts the complete representation range.
+`Percent` stores basis points in a ten-bit field, while a source literal denotes
+whole percent. The starter implements the `Literal#(Percent)` interface, but it
+copies the source integer unchanged and treats the entire representation range
+as the semantic domain.
 
-Complete both methods of `Literal#(Percent)` so a typed declaration such as
-`Percent p = 37` stores 370 basis points and only percentages from 0 through
-100 are valid literals.
+Read the code in three passes: the struct establishes storage, `fromInteger`
+establishes conversion, and `inLiteralRange` establishes which typed literals
+are legal. Finally read `show`, where `Percent sample = 37` supplies the type
+context. Change only the two method bodies; preserve the struct, instance, and
+observation module.
 
-## Requirements
+## Predict before editing
 
-- Convert a literal `n` into `n * 10` basis points.
-- Accept exactly the inclusive range 0 through 100.
-- Keep the explicit `Literal#(Percent)` instance and ten-bit representation.
-- Preserve ordinary unsized integer literal syntax.
+The starter compiles and Run reports 37 basis points for 37 percent. That is a
+unit-conversion error, not a width error. Its range predicate would also accept
+101 and 1023 even though neither is a valid whole-percent literal for this
+domain.
 
-## Hints and concept
+Reason about two contracts separately. Conversion maps an accepted source
+integer into the stored unit. Range checking decides whether that source
+integer is accepted at compile time. The ten-bit field has enough room for
+1000 basis points, but its maximum bit pattern must not define the source
+language's percentage limit.
+
+## Required change and observable completion
+
+- Store ten basis points for each whole percentage.
+- Accept the inclusive source range from 0 through 100 and reject values just
+  outside either boundary.
+- Keep the explicit `Literal#(Percent)` instance and ordinary unsized literal
+  syntax.
+
+Run is observably correct when the sample declaration reports 370 basis points.
+Completion also requires correct boundary behavior and conversion throughout
+the domain, not a special case for 37.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: separate the responsibilities</summary>
 
-`fromInteger` receives an elaboration-time `Integer`. Scale it before
-converting the result to `UInt#(10)`.
+Only one method constructs `Percent`; only the other returns the Boolean range
+answer. Do not mix unit conversion into the predicate.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: follow the units</summary>
 
-`inLiteralRange` describes valid percentages, not every value that fits in the
-representation field.
+`fromInteger` receives whole percent as an elaboration-time `Integer`. Apply the
+whole-percent-to-basis-point scale before converting into the field type.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: test both edges</summary>
 
-The declaration `Percent p = 37` gives the unsized literal a `Percent` context.
-`bsc` resolves it through `Literal#(Percent)`, using `fromInteger` for the value
-and `inLiteralRange` for compile-time range checking.
+Build the range condition from a lower comparison and an upper comparison.
+Both documented endpoints belong to the domain; the neighboring integers do
+not.
 </details>
+
+## Transfer experiment
+
+After the valid implementation runs, add a temporary typed declaration at the
+upper boundary and predict its stored field. Then move that literal one above
+the boundary. The second edit should fail during compilation rather than
+produce a runtime value. Restore the original sample after observing the phase
+difference.

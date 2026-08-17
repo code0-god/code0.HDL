@@ -1,37 +1,66 @@
 # Map writes into imported RTL
 
-## Problem
+## The broken boundary
 
-The immutable `mkRegisterWriter` wrapper sends `mapWrite(value)` to a register
-supplied through a frozen BVI declaration. The editable mapping currently
-returns zero, so the external `RegN` never receives the requested value.
+`mkRegisterWriter` already calls the imported register's `write` method, but
+the editable `mapWrite` function changes the value before it reaches that
+boundary. The starter compiles and runs, so this is a data-path defect rather
+than a BVI syntax error. The stored value shown by `mkTop` does not match the
+value requested by its `load` call.
 
-Return each requested value unchanged.
+Only repair the editable mapping. The interfaces, wrapper, BVI declaration,
+and `mkTop` are part of the supplied integration contract.
 
-## Requirements
+## Read and predict before editing
 
-- Return `value` from `mapWrite`.
-- Keep the function type unchanged.
-- Keep the supplied `mkTop`, wrapper module, and BVI declaration unchanged.
+Trace one value in this order:
 
-## Hints and concept
+1. `mkTop` calls `writer.load` with an 8-bit value.
+2. `mkRegisterWriter.load` applies `mapWrite`.
+3. `ImportedReg.write` maps the result to RTL port `D_IN`; `EN` marks the call.
+4. The later `read` exposes the value stored by the external register.
+
+Before Run, predict whether the starter will fail compilation or complete with
+the wrong displayed value. Then explain which single editable declaration can
+account for that observation. The BVI mapping is intact: the defect is the
+typed value supplied to it.
+
+## Minimal repair and completion
+
+Preserve the `Bit#(8) -> Bit#(8)` function type and make the mapping preserve
+every requested bit pattern. Do not change call order or recreate the imported
+register.
+
+Run the program after the edit. Completion is observable when the value shown
+after `load` equals that call's input, including values whose bits are not all
+zero. Reason about why the repair works: the function changes neither width nor
+meaning, and the immutable Action method still controls `D_IN` and `EN`.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: identify the contract</summary>
 
-The immutable wrapper already calls the imported Action method.
+The wrapper needs an identity data mapping. No clock, reset, or schedule change
+is involved.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: narrow the location</summary>
 
-Replace the constant return value with the function argument.
+Compare the argument and result of `mapWrite`. Which one contains the caller's
+eight requested bits before the imported method is invoked?
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: choose the smallest edit</summary>
 
-The immutable BVI declaration maps `write` to the RTL `D_IN` and `EN` ports.
-The immutable wrapper preserves that path, while the editable function controls
-only the value crossing it.
+Change only the function's result expression so it depends directly on its
+existing argument; no conversion or new state is needed.
 </details>
+
+## Transfer experiment
+
+After completing the task, change the value passed by `mkTop` to a pattern with
+both high and low bits, such as `8'ha5`, and predict the display before Run.
+The same mapping should preserve the new pattern without another code change.

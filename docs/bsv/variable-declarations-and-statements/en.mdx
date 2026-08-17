@@ -6,9 +6,22 @@ order: 8
 # BSV — Variable Declarations and Statements
 
 Variables in BSV name intermediate values; they do not retain state over time.
-Statements bind those values, describe register updates, choose control-flow
-paths, and define functions. This chapter follows §9 "Variable declarations
-and statements" of the *BSV Language Reference Guide*.
+Statements bind those values, construct module and action results, describe
+register updates, choose control-flow paths, and define functions. This chapter
+covers §9 "Variable declarations and statements" of the *BSV Language Reference
+Guide*.
+
+## Learning goals and prerequisites
+
+After this chapter, you should be able to distinguish a local value from
+clocked state, choose among `=`, `<-`, and `<=`, and trace a function or rule
+from its entry values to its result or next state. You should also be able to
+separate control flow fixed during elaboration from choices evaluated by the
+generated hardware.
+
+The examples assume packed types, modules, interfaces, methods, and rules. Ask
+one question of every statement: **does it name a value, construct hardware, or
+request a state change?**
 
 ## Variables are values, not storage
 
@@ -25,8 +38,15 @@ elaboration. A BSV array is a structuring mechanism for values or module
 instances; it is not a `RegFile` with hardware read and write ports.
 
 A variable may be bound more than once with `=`, but it still describes an
-intermediate value in the elaborated computation. Persistent state requires a
-state-holding module such as `Reg`.
+intermediate value in the current computation. The compiler turns dependencies
+among such values into wires, operators, and multiplexers. A variable can
+therefore depend on runtime inputs without retaining anything across a clock
+edge. Persistent state requires a state-holding module such as `Reg`.
+
+Keep two stages separate. Type checking and elaboration resolve types,
+constants, instances, and finite replicated structure. In simulation or the
+generated hardware, inputs and current register values determine combinational
+results, while enabled actions request updates for the next clock boundary.
 
 ## A declared type supplies expression context
 
@@ -42,12 +62,23 @@ Both unsized integer literals use `Literal`, but the declaration selects a
 different instance. A user-defined type can give the same source literal
 domain-specific meaning.
 
+Read the `Percent` representation first, then separate the roles of
+`fromInteger` and `inLiteralRange`. Before Run, predict the stored value for 37
+percent and whether 100 and 101 belong to the literal domain.
+
 <Example id="overloaded-literals" file="OverloadedLiterals.bsv" />
 
-`Percent utilization = 37` calls `fromInteger` from
-`Literal#(Percent)`. The instance stores 370 basis points and defines 0 through
-100 as the semantic literal range. The ten-bit representation can hold values
-above 1000, but those bit patterns do not make 101 a valid percentage literal.
+The declaration `Percent utilization = 37` supplies the missing type context.
+At compile time, `bsc` resolves `Literal#(Percent)`, checks the semantic range,
+and uses `fromInteger` to form a constant containing 370 basis points. The
+panel also lets you compare the accepted boundary 100 with the rejected range
+probe 101. A ten-bit representation can hold values above 1000, but storage
+capacity does not make 101 a valid percentage literal.
+
+Temporarily changing the typed declaration to `Percent full = 101` should stop
+the build before simulation. No runtime message is expected: the source
+literal violates a compile-time domain contract. Restore the valid declaration
+after this experiment.
 
 Sized literals are different. `8'd37` is handled by `SizedLiteral`, not
 `Literal`, because its width is explicit in the token.
@@ -56,15 +87,21 @@ Sized literals are different. `8'd37` is handled by `SizedLiteral`, not
 
 BSV uses three assignment-like forms:
 
-| Form | Meaning |
-|---|---|
-| `value = expression;` | bind a variable |
-| `instance <- moduleExpression;` | instantiate a module and bind its interface |
-| `register <= expression;` | schedule a register write for the clock edge |
+| Form | Mental model | Timing |
+|---|---|---|
+| `value = expression;` | bind or rebind an intermediate value | no clocked state update |
+| `result <- contextExpression;` | bind a result produced by module or action context | construction or an ordered action |
+| `register <= expression;` | request a write to explicit state | commit at the clock edge |
 
-The right side of a register write is evaluated from the rule-entry state.
-Several `<=` statements in one rule therefore commit together as one atomic
-transition. They are not software assignments executed one after another.
+In a module body, `<-` commonly binds the interface returned by a module
+instantiation. In an action body, it can bind the value returned by an
+`ActionValue`. It is a contextual bind, not another spelling of a register
+write.
+
+The right side of `<=` is evaluated from the rule-entry state. Updates from one
+atomic action become visible together after the action commits. A later textual
+statement does not read a value that an earlier `<=` has merely scheduled; this
+is not sequential software mutation.
 
 ## Implicit declaration with `let`
 
@@ -91,12 +128,31 @@ word <= snapshot + 1;
 Selection syntax can read or update one part of a register. A selected write is
 a read-modify-write of the whole register, still committed at the edge.
 
+Read both register initializers and the guards on `updateLowerByte` and `show`.
+Before Run, predict which rule fires first and whether `show` can observe a
+partially updated word.
+
 <Example id="register-selection" file="RegisterSelection.bsv" />
+
+The state trace is:
+
+| Observation point | `word` | `updated` | Consequence |
+|---|---:|---:|---|
+| cycle 0 entry | `16'hABCD` | `False` | only `updateLowerByte` is enabled |
+| cycle 0 action | old value | old value | writes of `16'hAB34` and `True` are scheduled |
+| first edge | `16'hAB34` | `True` | both updates commit together |
+| cycle 1 entry | `16'hAB34` | `True` | `show` sees the completed transition |
 
 Writing `word[7:0]` preserves the upper byte and replaces the lower byte. A
 struct field selection works the same way when the register stores a struct.
 Two rules that write different slices of the same register may still conflict
 because the primitive operation writes the complete register.
+
+As a meaningful variation, replace the selected write temporarily with an
+explicit whole-register concatenation of the current upper byte and the new
+lower byte. The observed value should be unchanged in this one-rule design.
+The comparison shows that selection syntax expresses read-modify-write intent
+more directly; it does not divide the register's scheduling ownership.
 
 ## Blocks and conditional statements
 
@@ -112,9 +168,14 @@ else begin
 end
 ```
 
-The assignment does not create a register update. It selects the intermediate
-value represented by `result`. In action context, a block may also contain
-method calls and register writes.
+The assignment does not create a register update. If `valid` is a runtime
+signal, the branches become selection logic for the intermediate value
+represented by `result`; elaboration does not choose one branch in advance. In
+action context, a block may also contain method calls and register writes.
+
+Every path must leave later code with a valid value. Initialize a local before
+the conditional or assign it in every branch. A missing result is a definition
+error, not a request for an implicit latch.
 
 ## Loops describe finite structure or logic
 
@@ -125,11 +186,37 @@ compiler to determine a finite amount of hardware. A `for` loop indexed by an
 Runtime-dependent unbounded loops do not describe finite hardware. Represent
 multi-cycle repetition with registers, rules, or an FSM instead.
 
+Read the return width and accumulator initialization first. Then separate the
+static index values 0 through 7 from the runtime input bit selected at each
+index. Before Run, predict the accumulator after every test for
+`8'b10110101`, and decide whether the function takes one cycle or eight.
+
 <Example id="control-flow-function" file="ControlFlowFunction.bsv" />
 
-`countOnes` uses a statically bounded `for` loop, an `if`, and variable
-assignment. The compiler unfolds eight tests into combinational logic; no loop
-counter register or eight-cycle process is implied.
+Elaboration unfolds the eight tests. The least-significant-bit-first value
+trace is:
+
+| index | selected bit | accumulator after the `if` |
+|---:|---:|---:|
+| start | — | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 2 | 1 | 2 |
+| 3 | 0 | 2 |
+| 4 | 1 | 3 |
+| 5 | 1 | 4 |
+| 6 | 0 | 4 |
+| 7 | 1 | 5 |
+
+The local `count = count + 1` relationships form one combinational function.
+No loop-counter register or eight-cycle protocol is implied. The surrounding
+rule evaluates the function when it fires. Its bit tests and additions are
+synthesizable, while `$display` and `$finish` are simulation-only observation.
+
+A loop whose termination depends on changing runtime state needs a different
+mental model. Registers and rules or an FSM make the progress and multi-cycle
+protocol explicit instead of asking elaboration to generate an unknown amount
+of hardware.
 
 ## Function definitions
 
@@ -149,6 +236,45 @@ does not create retained state by itself.
 Function-local variables and control flow must assign a valid result for every
 path. Action-producing behavior belongs in an `Action`, `ActionValue`, method,
 rule, or module context rather than a pure function.
+
+## Diagnose the stage before changing the code
+
+A visible symptom is not yet a root cause:
+
+- A typed literal outside its semantic range fails compilation; no cycle runs.
+- An ambiguous `let` initializer fails type inference; runtime checks cannot
+  supply the missing type context.
+- A whole-register write used in place of a selected write can compile cleanly
+  yet produce the wrong next state.
+- A data-dependent unbounded loop is not repaired by waiting longer in
+  simulation; the hardware structure itself is not statically finite.
+
+These distinctions also guide design choices. Use a local variable for a named
+combinational intermediate, a `Reg` for state that crosses cycles, a static
+loop for finite replicated logic, and rules or an FSM for runtime iteration.
+
+## Check your model
+
+1. Why can a function-local accumulator be assigned eight times without
+   becoming an eight-cycle register?
+2. If a rule schedules `r <= r + 1`, what does another expression in the same
+   rule read from `r`?
+3. Which part of `countOnes` is fixed during elaboration, and which part depends
+   on runtime input?
+4. Why can a ten-bit representation hold a value that is illegal as a
+   `Percent` literal?
+
+## Summary and next step
+
+Declarations provide type context and names for values. `=` connects local
+data flow, `<-` binds a result from module or action context, and `<=` schedules
+an explicit state transition. Static control flow determines finite hardware
+structure; dynamic conditions become logic evaluated from current inputs and
+state. Selected register writes preserve unselected bits but remain
+whole-register scheduling operations.
+
+The next chapter, static and dynamic semantics, formalizes these phase
+boundaries and connects them to type checking, rule scheduling, and execution.
 
 ## Reference
 

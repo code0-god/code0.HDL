@@ -2,40 +2,71 @@
 
 ## Problem
 
-`Priority` declares one overloaded operation, `priorityOf`. The supplied
-`Bool` instance shows one implementation, while the `RequestKind` instance
-still returns zero for every value.
+`Priority` declares the overloaded operation `priorityOf`. The starter has
+working `Bool` evidence, but `Priority#(RequestKind)` returns zero for every
+label. Implement the semantic order from lowest to highest: `Refresh`, `Read`,
+`Write`, then `Reset`.
 
-Implement the `RequestKind` instance at the `TODO`. Its semantic priority from
-lowest to highest is `Refresh`, `Read`, `Write`, then `Reset`. Keep the generic
-`requestPriority` function unchanged so its proviso selects the correct
-instance for each argument type.
+Edit only `priorityOf` inside `Priority#(RequestKind)`. Preserve the class,
+`Bool` instance, polymorphic `requestPriority` function and proviso, and module
+structure.
 
-## Requirements
+## Read and predict before editing
 
-- Return 0 for `Refresh`, 1 for `Read`, 2 for `Write`, and 3 for `Reset`.
-- Implement the behavior inside `Priority#(RequestKind)`.
-- Preserve polymorphic dispatch for both `RequestKind` and `Bool`.
+Read the starter in four passes:
 
-## Hints and concept
+1. Note the enum order: `Reset`, `Read`, `Refresh`, `Write`.
+2. Read the class member's input and two-bit result.
+3. Compare the complete `Bool` instance with the unfinished instance.
+4. Trace the `Write` call through `requestPriority` and its proviso.
+
+Before editing, predict the public run. `Write` selects
+`Priority#(RequestKind)` at compile time, but the placeholder produces 0. The
+code compiles because the instance exists with the right member type; its
+behavior is wrong. The repaired run must show 2.
+
+## Make the minimum implementation
+
+Implement a total mapping for all four labels inside the existing member. Do
+not use `pack(value)`: semantic order differs from enum declaration order. A
+`case` makes each label explicit, but completion depends on behavior rather
+than one syntax form.
+
+Reason through these observations:
+
+- `Refresh`, `Read`, `Write`, and `Reset` produce 0, 1, 2, and 3;
+- `False` and `True` still produce 0 and 3 through `Priority#(Bool)`; and
+- both types still use the unchanged `requestPriority` body.
+
+Completion requires every label's priority and existing `Bool` dispatch to
+remain correct. Handling only the displayed `Write` is incomplete. Do not add
+a runtime selector: the argument type resolves the instance before simulation.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: locate the defect</summary>
 
-Use a `case` expression or statement that handles all four enum labels.
+The proviso and instance header are valid. Repair the concrete member, not
+generic dispatch or instance resolution.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: choose the discriminant</summary>
 
-Do not use `pack(value)`. Enum declaration order differs from the required
-semantic priority.
+Branch on `RequestKind` and account for every label. Use the semantic priority
+table rather than each label's encoded position.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: check totality</summary>
 
-A typeclass declares overloaded operations. An instance supplies those
-operations for one concrete type, and a proviso lets polymorphic code require
-the matching instance.
+There are four labels and four required priorities. Check each once and confirm
+the two-bit result represents 0 through 3.
 </details>
+
+## Transfer experiment
+
+Temporarily change the displayed argument in `mkTop` from `Write` to `True`.
+Predict 3, run once, and restore it. The same generic function should select the
+existing `Bool` instance without proviso changes or runtime dispatch.

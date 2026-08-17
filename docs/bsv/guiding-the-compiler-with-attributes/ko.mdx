@@ -4,142 +4,244 @@ title: "BSV — 어트리뷰트로 컴파일러 제어하기"
 
 # BSV — 어트리뷰트로 컴파일러 제어하기
 
-이 장은 *BSV Language Reference Guide* 제14장의 module 생성, interface protocol,
-rule scheduling, rule 분할, clock·reset port, module argument, 생성 RTL 문서화를
-다룬다.
+어트리뷰트는 BSV 타입과 rule body만으로 표현할 수 없는 compiler 계약을 소스에
+기록한다. 이 장은 *BSV Language Reference Guide* 제14장의 module 생성 경계,
+interface protocol, scheduling, rule 분할, clock·reset port, module argument,
+생성 RTL 문서화를 다룬다.
 
-## 1. 어트리뷰트의 적용 대상
+## 1. 학습 목표와 선행 개념
 
-어트리뷰트는 바로 뒤에 오는 문법 요소에 적용한다. `(*`와 `*)` 사이에 이름을 쓰며,
-값이 필요하면 `=` 뒤에 식을 지정한다. 여러 어트리뷰트는 쉼표로 구분한다.
+어트리뷰트를 사용하기 전에는 선언하려는 사실이 어느 compiler 단계에 적용되는지
+구분해야 한다. 이 장을 마치면 다음 작업을 수행할 수 있다.
+
+| 작업 | 판단 기준 |
+|---|---|
+| 생성 경계와 protocol 지정 | 생성 RTL의 hierarchy와 Ready·Enable port를 예측한다 |
+| scheduling 추적 | explicit predicate, implicit condition, conflict, priority 순서로 분석한다 |
+| 잘못된 assertion 진단 | 화면의 오류와 소스가 거짓으로 선언한 사실을 분리한다 |
+| 설계 선택 | attribute가 얻는 효과와 concurrency·검증 비용을 비교한다 |
+
+Module과 interface, atomic rule, method guard, implicit condition을 먼저 이해해야 한다.
+`FIFO`와 `FIFOF`의 readiness는 저장 상태에 따라 달라지므로 protocol assertion의
+안전성을 판단할 때 대표 사례가 된다.
+
+## 2. 어트리뷰트는 compiler 단계와 계약을 맺는다
+
+어트리뷰트는 바로 뒤의 문법 요소에 적용한다. `(*`와 `*)` 사이에 이름을 쓰고 값이
+필요하면 `=` 뒤에 식을 지정한다. 여러 이름은 쉼표로 구분한다.
 
 ```bsv
 (* synthesize, clock_prefix = "CORE_CLK" *)
 ```
 
 Module 어트리뷰트는 `module` 앞에, rule 어트리뷰트는 `rule` 앞에, method
-어트리뷰트는 method 선언 앞에 둔다. 같은 어트리뷰트라도 위치가 달라지면 적용
-대상이 바뀌거나 컴파일 오류가 발생한다.
+어트리뷰트는 method 선언 앞에 둔다. 어트리뷰트는 simulation에서 실행되는 action이
+아니며 일반 주석으로도 처리되지 않는다.
 
-어트리뷰트는 주석이 아니다. 생성 구조를 선택하거나 RTL 이름을 지정하며, compiler가
-검사할 protocol과 scheduling 조건을 선언한다.
+Compiler 계약은 다음 네 종류로 구분한다.
 
-## 2. `synthesize`로 RTL 경계 유지하기
+| 종류 | 적용 단계 | 결과 |
+|---|---|---|
+| `synthesize`, `noinline`, port·clock·reset 이름 | `elaboration`과 code generation | RTL 경계와 외부 표현을 결정한다 |
+| `descending_urgency`, `execution_order`, `preempts` | scheduling | rule 선택과 실행 관계를 제한한다 |
+| `always_ready`, `always_enabled`, `fire_when_enabled`, `no_implicit_conditions` | 정적 검사 | compiler가 사실을 증명하지 못하면 compile 오류가 발생한다 |
+| `mutually_exclusive`, `conflict_free` | scheduling과 simulation | scheduler는 사용자가 제공한 invariant를 신뢰하고 simulator는 위반을 검사한다 |
 
-`synthesize`는 module을 별도 RTL 정의로 생성하고 인스턴스 경계를 유지한다. 이
-어트리뷰트가 없으면 module 정의가 상위 생성물에 통합될 수 있다.
+마지막 종류에는 compiler proof가 없다. Simulation에서 실행한 경로가 통과해도 모든
+입력 sequence에 대한 증명이 되지 않는다. Synthesized hardware는 assertion을 전제로
+만든 schedule을 그대로 사용한다.
+
+## 3. `synthesize`는 생성 경계와 scheduler 경계를 유지한다
+
+`(* synthesize *)`가 붙은 module은 별도 RTL 정의로 생성한다. 해당 module의
+인스턴스는 상위 생성물에 통합되지 않고 별도 정의를 참조한다. Method의 기능은
+유지되지만 hierarchy와 scheduling 가능성은 달라질 수 있다.
+
+`ModuleBoundary.bsv`에서는 먼저 `Incrementer` interface의 `load`와 `result`를 읽는다.
+그다음 두 module의 어트리뷰트와 `step`을 변경하는 rule을 찾는다. 실행 전에 다음
+항목을 예측한다.
+
+| 예측 항목 | 확인할 근거 |
+|---|---|
+| 생성되는 module 정의 | `mkIncrementer`와 `mkTop` 앞의 `synthesize` |
+| `8'h2a`를 전달한 뒤 저장되는 값 | `load`의 덧셈과 non-blocking update |
+| 값을 읽는 cycle | `loadValue`와 `showResult`의 `step` predicate |
 
 <Example id="module-boundary" file="ModuleBoundary.bsv" />
 
-`mkIncrementer`와 `mkTop`은 별도 Verilog module로 생성된다. `mkIncrementer`의
-method 결과는 어트리뷰트와 무관하게 유지된다. 변경되는 대상은 BSV 동작이 아니라
-생성되는 계층 구조이다.
+초기 상태는 `step == 0`, `valueReg == 0`이다. 첫 cycle에는 `loadValue`만 enable된다.
+Cycle 끝에 `valueReg`는 `8'h2b`가 되고 `step`은 1이 된다. 다음 cycle에는
+`showResult`가 commit된 `valueReg`를 읽고 simulation을 종료한다. 두 rule을 나누는
+한 cycle 간격은 `step`이 만든다. `synthesize`로 확인할 대상은 값이 아니라 생성
+hierarchy이다.
 
-`noinline`은 top-level function을 별도 module로 생성한다. Function의 인자와 반환
-타입은 hardware port로 표현할 수 있도록 `Bits` instance를 가져야 한다. 별도 생성
-경계는 compilation과 integration 구조를 단순화할 수 있지만 scheduler 경계도
-분리한다.
+별도 module의 method argument는 공유 hardware port가 된다. 같은 cycle에 서로 다른
+인자를 전달하려는 caller가 둘이면 port 공유 때문에 conflict가 생길 수 있다. Module이
+inline되면 compiler가 logic을 복제하여 두 호출을 함께 schedule할 가능성이 있다.
+별도 생성 경계마다 scheduler도 분리되므로 경계를 넘는 rule 이름으로 urgency를
+지정할 수 없다.
 
-## 3. Interface 어트리뷰트로 port protocol 지정하기
+**변형.** `mkIncrementer`의 `synthesize`를 제거하고 `mkTop`만 생성한다고 가정한다.
+`valueReg`의 상태 추적은 유지되지만 별도 hierarchy 보장은 사라진다. 기능과 생성
+구조가 서로 다른 계약임을 확인할 수 있다.
 
-Synthesized method는 data port와 필요한 Ready·Enable 신호로 변환된다. Interface
-어트리뷰트는 생성되는 외부 RTL 계약을 지정한다.
+`noinline`은 top-level function을 별도 module로 만든다. Function의 인자와 반환
+타입에는 port로 표현할 수 있는 `Bits` instance가 필요하다. 별도 경계는 compile
+시간과 integration 구조를 단순화할 수 있다. 반면 argument port 공유와 scheduler
+분리로 concurrency가 감소할 수 있다.
 
-| 어트리뷰트 | 역할 |
+## 4. Ready와 Enable은 transaction의 서로 다른 조건이다
+
+Ready는 callee가 현재 cycle에 method transaction을 처리할 수 있는지 나타낸다.
+Enable은 caller가 현재 cycle에 action을 요청하는지 나타낸다. Method guard와 내부
+method의 readiness는 Ready에 반영되는 implicit condition이다.
+
+| 어트리뷰트 | 생성 RTL 계약 |
 |---|---|
-| `result` | method 결과 port 이름 지정 |
-| `ready` | Ready 신호 이름 지정 |
-| `enable` | Enable 신호 이름 지정 |
-| `port` | method 인자 port 이름 지정 |
-| `prefix` | subinterface port prefix 지정 |
+| `result` | method 결과 port 이름을 지정한다 |
+| `ready` | Ready 신호 이름을 지정한다 |
+| `enable` | Enable 신호 이름을 지정한다 |
+| `port` | method argument port 이름을 지정한다 |
+| `prefix` | method 또는 subinterface port prefix를 바꾼다 |
+| `always_ready` | Ready를 제거하고 영구적인 readiness를 assertion한다 |
+| `always_enabled` | Enable을 제거하고 매 cycle 실행을 요구하며 `always_ready`를 포함한다 |
 
-`always_ready`는 Ready 신호가 필요 없음을 선언한다. `always_enabled`는 Enable
-신호를 제거하고 `always_ready`를 포함하며, method가 매 cycle enable된다는 조건을
-요구한다. 두 어트리뷰트는 이름 축약이 아니라 compiler가 검사하는 protocol
-계약이다.
+`PortProtocol.bsv`에서는 구현보다 `NamedCounter` 선언을 먼저 읽는다. `mkTop`이
+사용하는 BSV method 이름과 생성 RTL의 이름을 구분한다. 실행 전에 `loadValue`가
+write하는 cycle과 `showValue`가 값을 읽는 cycle이 같은지도 예측한다.
 
 <Example id="port-protocol" file="PortProtocol.bsv" />
 
-Value method의 결과 port는 `COUNT`가 되고 Ready port는 생성되지 않는다. Action
-method의 Enable 신호 이름은 `LOAD`가 된다. BSV 내부 호출은 계속 `value`와
-`load`를 사용한다.
+첫 cycle에 `loadValue`는 argument `8'h3c`를 제시하고 `LOAD` Enable로 action을
+선택한다. Cycle 끝에 `count`가 갱신된다. 다음 cycle에 `showValue`는 결과 port
+`COUNT`를 통해 commit된 값을 읽는다. `value`는 state-dependent guard가 없는 register
+read이므로 `always_ready` 계약이 성립하며 Ready port가 생성되지 않는다.
 
-## 4. Scheduling 조건 선언하기
+BSV caller는 계속 `counter.load`와 `counter.value`를 사용한다. `result`와 `enable`은
+외부 RTL 이름만 바꾼다. `value`에 state-dependent guard를 추가하면서
+`always_ready`를 유지하면 영구적인 readiness를 증명할 수 없으므로 compile 오류가
+발생한다. 수정 방법은 실제 Ready handshake를 복원하거나 method 자체를 항상 ready로
+재설계하는 것이다.
 
-Scheduling 어트리뷰트는 enable된 rule 사이의 선택과 실행 관계를 제한한다. State
-write나 method 호출이 충돌하면 모든 rule을 같은 cycle에 실행할 수 없다.
+## 5. Rule schedule은 다섯 단계로 추적한다
 
-| 어트리뷰트 | 선언하는 조건 |
+Rule의 실행 가능성은 explicit predicate만으로 결정하지 않는다. 한 cycle의 schedule은
+다음 순서로 분석한다.
+
+1. Cycle 시작 state로 각 rule의 explicit predicate를 계산한다.
+2. 호출하는 모든 method의 readiness를 implicit condition으로 결합한다.
+3. 같은 register write와 양립할 수 없는 method call을 conflict로 표시한다.
+4. Urgency에 따라 conflict가 없는 rule 집합을 선택한다.
+5. 허용된 execution order를 적용한 뒤 선택된 state update를 cycle 끝에 commit한다.
+
+`fire_when_enabled`는 explicit predicate와 implicit condition이 모두 참인 rule을 다른
+scheduling conflict가 막지 못한다고 assertion한다. `no_implicit_conditions`는 rule이
+호출하는 모든 method의 condition이 항상 참이라고 assertion한다. 두 어트리뷰트는
+조건을 제거하는 명령이 아니다. 선언한 사실이 성립하지 않으면 정적 검사에서 오류가
+발생한다.
+
+Rule 관계 어트리뷰트의 차이는 다음과 같다.
+
+| 어트리뷰트 | scheduler에 주는 계약 |
 |---|---|
-| `fire_when_enabled` | explicit predicate와 implicit condition이 참이면 rule이 반드시 실행됨 |
-| `no_implicit_conditions` | 호출한 method의 implicit condition이 항상 참임 |
-| `descending_urgency` | 충돌하는 rule의 선택 우선순위 |
-| `execution_order` | 같은 cycle에 실행되는 rule의 논리적 순서 |
-| `preempts` | 선행 rule이 실행되면 후행 rule 실행 금지 |
-| `mutually_exclusive` | 지정한 rule이 같은 cycle에 함께 실행되지 않음 |
-| `conflict_free` | 함께 실행되는 method 호출이 schedule과 일치함 |
+| `descending_urgency` | conflict가 있는 enable rule의 고려 순서를 정한다 |
+| `execution_order` | 함께 실행되는 rule의 논리적 실행 순서를 정한다 |
+| `preempts` | conflict를 강제하고 첫 rule에 priority를 준다 |
+| `mutually_exclusive` | 나열한 rule의 predicate가 동시에 참이 아니라고 assertion한다 |
+| `conflict_free` | 함께 실행될 때 method call이 생성 schedule과 모순되지 않는다고 assertion한다 |
 
-`fire_when_enabled`와 `no_implicit_conditions`가 거짓이면 정적 검사에서 오류가
-발생한다. `mutually_exclusive`와 `conflict_free`는 compiler가 증명하지 못한
-invariant를 사용자가 제공한다. 잘못된 선언은 simulation runtime 검사에서
-검출될 수 있다.
+Urgency 관계에는 추이성이 적용된다. `r1 > r2`, `r2 > r3`, `r3 > r1`처럼 cycle을
+만들면 compile 오류가 발생한다. `execution_order`를 만족할 수 없는 두 rule은 함께
+실행되지 않고 conflict로 처리된다.
 
-**주의.** Scheduling warning을 없애기 위해 검증되지 않은 invariant를 선언하면
-schedule의 전제가 실제 동작과 달라진다.
+## 6. `descending_urgency`의 선택 과정을 추적한다
 
-## 5. `descending_urgency`로 충돌 우선순위 지정하기
-
-`descending_urgency`의 문자열은 rule 이름을 높은 우선순위부터 나열한다. 우선순위
-관계에는 추이성이 적용된다. 순환 관계를 만들면 컴파일 오류가 발생한다.
+`descending_urgency`는 guard를 참으로 만들지 않으며 conflict가 없는 rule을 배제하지도
+않는다. `RulePriority.bsv`에서 `pending`, `safetyRequested`의 초기값과 두 selection
+rule이 write하는 register를 먼저 확인한다. 실행 전에는 두 predicate의 값과 commit될
+`selected` 값을 예측한다.
 
 <Example id="rule-priority" file="RulePriority.bsv" />
 
-Safety 요청이 있는 cycle에는 두 rule이 같은 register를 write할 수 있다.
-`chooseSafety`가 먼저 고려되므로 safety 값이 commit된다. Safety predicate가
-false이면 `chooseNormal`을 실행할 수 있다.
+초기 cycle에는 `chooseSafety`와 `chooseNormal`의 predicate가 모두 참이다. 두 rule은
+`selected`와 `pending`을 함께 write하므로 conflict가 있다. Scheduler는
+`chooseSafety`를 먼저 고려한다. `chooseSafety`가 `8'ha5`를 선택하고 `pending`을
+`False`로 바꾸므로 `chooseNormal`은 같은 cycle에 실행되지 않는다. 다음 cycle에는 두
+selection rule이 disable되고 `showSelection`이 safety 값을 관찰한다.
 
-`descending_urgency`는 실제 충돌이 있을 때만 선택에 영향을 준다. `preempts`는 두
-rule에 원래 충돌이 없어도 함께 실행되지 않도록 강제한다.
+**변형.** `safetyRequested`의 초기값을 `False`로 바꾸면 `chooseSafety`는 enable되지
+않는다. Priority는 disable된 rule을 실행하지 않으며 `chooseNormal`이 `8'h11`을
+commit한다. `descending_urgency` 대신 `execution_order`만 지정해도 두 register write의
+conflict는 해소되지 않는다.
 
-## 6. `split`으로 conditional action 분리하기
+## 7. 안전하지 않은 assertion은 거짓인 사실부터 진단한다
 
-`split`은 바로 뒤의 `if` 또는 `case` action을 서로 배타적인 rule fragment로
-분리한다. `nosplit`은 중첩된 분할을 해당 위치부터 막는다.
+Compile 위치와 root cause는 다를 수 있다. Attribute 이름을 삭제하기 전에 어떤
+사실을 증명하지 못했는지 확인한다.
 
-분리된 branch는 predicate와 schedule 위치를 각각 가지므로 concurrency가 늘어날 수
-있다. 반면 여러 conditional이 중첩되면 rule 수가 지수적으로 증가한다. Branch
-predicate 계산에 필요한 resource도 매 cycle 예약될 수 있다.
+| 화면의 증상 | 거짓으로 선언한 사실 | 수정 방향 |
+|---|---|---|
+| `always_ready` compile 오류 | state에 따라 막히는 method가 항상 ready이다 | Ready를 유지하거나 method의 state 의존성을 제거한다 |
+| `always_enabled` compile 오류 | action이 매 cycle 호출되고 항상 ready이다 | Enable을 유지하거나 protocol을 재설계한다 |
+| `no_implicit_conditions` compile 오류 | `FIFO.deq` 같은 내부 method가 모든 state에서 ready이다 | 실제 implicit condition을 유지한다 |
+| `fire_when_enabled` compile 오류 | enable된 rule을 다른 schedule 선택이 막지 않는다 | conflict와 priority 요구를 명시적으로 해결한다 |
+| simulation runtime assertion | `mutually_exclusive` 또는 `conflict_free` invariant가 실행 경로에서 깨졌다 | invariant를 복구하거나 assertion을 제거한다 |
 
-`split`은 측정된 scheduling 문제를 해결할 때 제한적으로 사용한다. 기본 coding
-style로 적용하지 않는다.
+**주의.** Scheduling warning을 없애기 위해 `mutually_exclusive`나 `conflict_free`를
+추가하면 compiler가 보수적으로 막던 동작을 허용할 수 있다. Invariant를 유지하는 state
+transition을 설명하고 boundary sequence를 검사할 수 없으면 보수적인 schedule을
+사용한다. Simulator의 runtime 검사는 실행하지 않은 입력을 증명하지 않으며 synthesized
+hardware의 보호 장치도 아니다.
 
-## 7. Clock·reset·argument의 RTL 이름 지정하기
+## 8. `split`과 integration 어트리뷰트의 비용을 비교한다
 
-Clock과 reset 어트리뷰트는 synthesized top-level module에 생성되는 port를
-결정한다. `clock_prefix`, `gate_prefix`, `reset_prefix`는 기본 이름의 prefix를
-지정한다. Clock family 어트리뷰트는 compiler가 cross-clock 연결을 검사할 때 사용할
-관계를 선언한다.
+`split`은 바로 뒤의 `if` 또는 `case` action을 서로 배타적인 rule fragment로 나눈다.
+각 fragment는 별도 predicate와 schedule 위치를 가진다. `nosplit`은 해당 위치 아래의
+재귀적인 분할을 막는다. Conflict가 없는 branch만 다른 rule과 함께 실행해야 할 때
+`split`이 concurrency를 늘릴 수 있다.
 
-Module argument에는 다음 어트리뷰트를 적용한다.
+독립적인 conditional이 많으면 fragment 수가 지수적으로 증가할 수 있다. Branch
+predicate 계산 resource도 매 cycle 예약되며 scheduling 시간이 늘어난다. 실제로 막힌
+branch와 필요한 동시 실행을 확인한 뒤 제한적으로 적용한다. 단순한 control flow는
+명시적인 rule 구조가 더 쉽게 검증된다.
 
-| 어트리뷰트 | 역할 |
-|---|---|
-| `clocked_by` | argument와 clock domain 연결 |
-| `reset_by` | argument와 reset domain 연결 |
-| `port` | value 또는 `Inout` argument의 RTL 이름 지정 |
-| `parameter` | 생성 RTL parameter 이름 지정 |
+Clock·reset·module argument 어트리뷰트는 외부 RTL integration 계약을 만든다.
 
-RTL 이름과 domain 연결은 외부 integration 계약이다. BSV interface 타입이 같아도
-어트리뷰트 변경으로 상위 RTL instantiation이 깨질 수 있다.
+| 대상 | 관련 어트리뷰트 | 설계 판단 |
+|---|---|---|
+| clock·reset port | `clock_prefix`, `gate_prefix`, `reset_prefix`, default port 계열 | 기존 RTL wrapper의 이름과 맞춰야 할 때 지정한다 |
+| clock 관계 | clock family와 ancestor 계열 | cross-clock 연결 검사에 필요한 실제 관계만 선언한다 |
+| module argument | `clocked_by`, `reset_by`, `port`, `parameter` | domain과 외부 port·parameter 이름을 고정한다 |
+| 생성 RTL 설명 | `doc` | 동작을 검사하지 않고 design intent만 전달한다 |
 
-## 8. `doc`으로 생성 RTL에 설명 전달하기
+닫힌 BSV 설계 내부에서는 기본 이름이 더 단순하다. 외부 wrapper나 sign-off naming
+규칙이 있는 boundary에서는 이름과 domain을 명시한다. BSV interface 타입이 같아도
+port 이름이나 domain 계약이 바뀌면 상위 RTL 인스턴스화가 깨질 수 있다.
 
-`doc`은 synthesized module, submodule instantiation, rule, rules 식에 설명을
-연결한다. Compiler는 대응되는 generated module, instance, register signal,
-scheduling signal 근처에 설명을 배치한다.
+## 9. 이해 점검
 
-`doc`은 동작을 검사하지 않는다. Protocol과 scheduling 요구 사항은 검사 가능한
-어트리뷰트로 선언하고, 설계 의도 설명에는 `doc`을 사용한다.
+다음 질문에는 code를 실행하지 않고 답할 수 있어야 한다.
+
+1. 별도 synthesis boundary가 method 기능을 유지하면서 concurrency를 줄일 수 있는
+   이유는 무엇인가?
+2. Ready와 Enable은 transaction의 어느 주체가 제공하는 정보인가?
+3. `descending_urgency`가 두 rule의 predicate가 모두 참이고 conflict가 있을 때만
+   선택 결과를 바꾸는 이유는 무엇인가?
+4. Compiler가 증명하는 assertion과 simulation에서 검사하는 사용자 invariant는 어떻게
+   다른가?
+5. `split`보다 명시적인 rule 분리가 적합한 경우는 언제인가?
+
+## 10. 요약과 다음 단계
+
+어트리뷰트는 특정 소스 선언에 연결된 compiler 계약이다. 생성 관련 어트리뷰트는 RTL
+hierarchy와 이름을 정한다. Protocol assertion은 실제 readiness와 caller 동작이
+영구적으로 만족하는 사실만 선언해야 한다. Scheduling 어트리뷰트는 predicate와 atomic
+state update를 대신하지 않고 rule 선택 관계만 제한한다.
+
+안전한 적용 순서는 port, explicit predicate, implicit condition, conflict를 먼저
+예측하고 실제 설계에서 이미 성립하는 사실을 가장 좁은 어트리뷰트로 표현하는 것이다.
+다음 장의 RTL embedding에서는 BSV compiler가 내부 구현을 분석할 수 없는 module의
+clock, reset, port, method schedule을 같은 방식으로 정확히 선언한다.
 
 ## 참고 문헌
 

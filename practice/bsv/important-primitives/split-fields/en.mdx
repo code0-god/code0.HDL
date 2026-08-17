@@ -1,20 +1,28 @@
 # Split a frame by result width
 
-## Problem
+## Read the widths first
 
 `FrameSplitter.fields` should divide a 12-bit frame into a 4-bit kind and an
 8-bit payload. The current method returns zeros for both fields.
 
 Implement the method with `split`.
 
-## Requirements
+Before editing, derive the two result widths from the method signature and
+predict which input range becomes each tuple field. Run once in the broken
+state to confirm that both observations are zero.
+
+Change only the method result. Let the declared tuple type provide the split
+relation instead of spelling bit indices.
+
+## Completion contract
 
 - Pass `frame` to `split`.
 - Return the high four bits as the first tuple field.
 - Return the low eight bits as the second tuple field.
 - Keep the interface and supplied `mkTop` module unchanged.
+- Preserve every source bit for arbitrary frames, not only the public sample.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
@@ -25,8 +33,14 @@ The declared return type gives `split` both result widths.
 <details>
 <summary>Hint 2</summary>
 
-No explicit bit indices are needed. Return the result of `split(frame)`.
+No explicit bit indices are needed. Identify the one input value whose type
+already satisfies the declared result relation.
 </details>
+
+## Transfer experiment
+
+Change the result widths on paper to five and seven. Predict where the boundary
+moves and which `Add` relation must still hold.
 
 <details>
 <summary>Concept</summary>

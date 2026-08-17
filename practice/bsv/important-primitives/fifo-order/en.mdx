@@ -1,20 +1,27 @@
 # Remove FIFO entries in arrival order
 
-## Problem
+## Trace one atomic removal
 
 `ByteQueue.deq` should return the oldest buffered byte and remove that entry.
 The current method always returns zero and leaves the queue unchanged.
 
 Complete the `ActionValue` method with the `FIFO` operations.
 
-## Requirements
+Read the interface, internal queue, and public two-entry sequence. Predict both
+returned values and the queue head after each clock boundary.
+
+The method must observe and remove the same oldest entry in one atomic action.
+Use existing FIFO operations; do not add a parallel state copy.
+
+## Completion contract
 
 - Read the oldest entry through `queue.first`.
 - Remove that entry through `queue.deq`.
 - Return the value that was removed.
 - Keep the interface, queue depth, and supplied `mkTop` module unchanged.
+- Preserve order across more than two entries and repeated calls.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
@@ -26,9 +33,14 @@ operation.
 <details>
 <summary>Hint 2</summary>
 
-Call `queue.deq`, then return `queue.first`. Both refer to state at the start of
-the atomic action.
+One FIFO method observes the current head and another schedules its removal.
+Both operate on the same pre-commit state inside one atomic method.
 </details>
+
+## Transfer experiment
+
+Enqueue three distinct values and predict all removals before running. Explain
+why reading in the next cycle would instead observe a different head.
 
 <details>
 <summary>Concept</summary>

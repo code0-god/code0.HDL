@@ -1,6 +1,6 @@
 # Expose private state through a method
 
-## Problem
+## Read the starter
 
 A package publishes an interface and keeps everything else to itself. `Tally`
 is the public surface here: `increment` and `value` are the only names a caller
@@ -8,28 +8,42 @@ can reach. The `count` register inside `mkTally` is private, so no caller can
 read it directly.
 
 Complete the `value` method at the `TODO` so the private register reaches the
-outside through the interface. The grader calls `increment` and reads `value`
-after each call.
+outside through the interface. The public behavior must expose the initial
+value and each committed increment through `value`.
 
-## Requirements
+Before editing, find the interface declaration, the private register, and the
+two method implementations. Predict what `Run` can display while `value` is a
+don't-care expression. The source may compile, but that does not establish a
+stable observation contract.
+
+## Repair path
+
+Change only the expression owned by the `value` method. Do not add public state
+or duplicate `count`; the existing register is already the source of truth.
+After the edit, run the public simulation and explain why three accepted
+increments become visible through a combinational value method.
+
+## Completion contract
 
 - Return the current `count` from `value`.
 - Leave `count` private to the module.
 - Do not change the `increment` method.
+- Preserve the initial observation and each subsequent state transition; a
+  hard-coded final value is not sufficient.
 
-## Hints and concept
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
-A value method may be written as a single expression after `=`.
+The public method should observe existing state, not create another register.
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-The expression names the private register itself, not a copy of what the
-caller has already counted.
+A value method may be written as a single expression after `=`. Find the
+private declaration whose committed value must cross the interface.
 </details>
 
 <details>
@@ -39,3 +53,10 @@ A package's public interface and its private state are separate things. State
 declared inside a module is invisible outside it, so a value method is the
 window that decides what callers may observe.
 </details>
+
+## Transfer experiment
+
+After the required fix, change the public driver to perform one or five
+increments. Predict the final observation before running. This is not part of
+grading; it checks that the method reports state rather than a value tailored
+to one sample run.

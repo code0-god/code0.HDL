@@ -14,6 +14,19 @@ BDPI is a simulation boundary. A design that calls an imported C function is
 not ordinary synthesizable hardware. Keep foreign calls outside the
 synthesizable datapath and place hardware behavior in BSV or RTL.
 
+## Learning goals
+
+After this chapter, you should be able to:
+
+- derive the C carrier from a packed BSV width;
+- preserve signed intent while transporting unsigned bit patterns;
+- distinguish concrete scalar imports from polymorphic pointer imports; and
+- choose a return shape that tells the scheduler whether a call has effects.
+
+The key mental model is an ABI boundary during simulation. BSV types control
+which calls type-check, `Bits` controls the transported representation, and the
+C prototype must match the carrier chosen by BSC exactly.
+
 ## A BDPI declaration binds a BSV function to a C symbol
 
 The shortest declaration uses one name on both sides:
@@ -33,12 +46,19 @@ function Bit#(32) checksum(Bit#(32) value);
 simulator linker must find in the C object. The explicit link name is not
 restricted by BSV capitalization rules.
 
+Read the BSV declaration and C prototype together. Before running, predict the
+carrier chosen for each argument and the symbol the linker must resolve.
+
 <Example id="scalar-link" file="ScalarBridge.bsv" />
 <Example id="scalar-link" file="scalar_bridge.c" />
 
 The example maps the BSV function `addBias` to `c_add_bias`. BSC first compiles
 the BSV package and emits a foreign-import `.ba` file plus VPI wrapper sources.
 The final simulator link receives that `.ba` file and the compiled C object.
+At the call, `37` crosses as an 8-bit carrier and `5` as a 32-bit carrier. C
+widens the first value, adds them, and returns one 32-bit result. Run and verify
+that the observed sum follows this path rather than a BSV-side arithmetic
+implementation.
 
 ## Scalar bit vectors use fixed C carriers
 
@@ -69,6 +89,10 @@ Packing preserves the BSV type contract, not a C signed type. Both `Int#(32)`
 and `UInt#(32)` use the 32-bit unsigned carrier. The C implementation decides
 whether those bits represent a signed or unsigned value.
 
+Predict both comparisons before running. Track `-1` as the packed pattern with
+all bits set and `-3` as its two's-complement pattern; no sign conversion occurs
+at the boundary.
+
 <Example id="packed-signed" file="PackedSigned.bsv" />
 <Example id="packed-signed" file="packed_signed.c" />
 
@@ -76,6 +100,9 @@ The BSV declaration accepts `Int#(32)`, preventing unsigned values from being
 passed accidentally. The C function receives packed `uint32_t` values,
 interprets their two's-complement bit patterns, and returns a `Bool` through
 an 8-bit carrier.
+The first comparison is false and the second is true only because
+`signed_bits` restores signed interpretation in C. Treating the same carriers
+as ordinary `uint32_t` values would reverse the meaning of the negative cases.
 
 Structs, enums, and tagged unions follow the same rule. Their C implementation
 must understand the exact packed layout produced by the BSV `Bits` instance.
@@ -108,12 +135,20 @@ A narrow concrete import plus a polymorphic BSV wrapper is often simpler:
 3. pass `valueOf(n)` as an explicit width,
 4. truncate the returned value to `Bit#(n)`.
 
+Before running, calculate the masks for widths 5 and 12. Then trace the first
+input through zero extension, the explicit width argument, C masking, and the
+final BSV truncation.
+
 <Example id="width-wrapper" file="WidthWrapper.bsv" />
 <Example id="width-wrapper" file="width_wrapper.c" />
 
 `Add#(n, spare, 32)` proves that the requested width fits the concrete
 boundary. The wrapper sends that width explicitly, so the C function needs no
 hidden knowledge of a polymorphic vector.
+
+The 5-bit call keeps only the lowest five bits of `0x3f`; the 12-bit call keeps
+the lowest three hexadecimal digits of `0xabcd`. Run and compare those
+observations with your masks.
 
 ## Return shape expresses effects and ordering
 
@@ -144,6 +179,48 @@ A reliable BDPI integration records five facts:
 
 Keep conversion policy in a small BSV wrapper and ABI details in a small C
 function. Test both together with the same simulator used by the project.
+
+## Diagnose boundary failures
+
+BDPI failures occur at different stages, and the stage narrows the cause.
+
+- A BSV type error means the imported declaration or wrapper contract is
+  inconsistent before C participates.
+- An unresolved-symbol link error means the explicit link name and exported C
+  symbol disagree, or the object was omitted.
+- A simulation that links but returns corrupted values often indicates a carrier
+  width or pointer-shape mismatch.
+- Correct bits with wrong ordering or duplicated effects indicate that a
+  stateful C call was declared as a pure value function.
+
+Do not repair an ABI mismatch with casts chosen only to silence the C compiler.
+Write down BSV width, BSC carrier, and C prototype side by side first.
+
+## Transfer checks
+
+For `scalar-link`, change the BSV input from `Bit#(8)` to `Bit#(9)` and predict
+the required C prototype change before compiling. For `width-wrapper`, reason
+about width 32: the proviso still holds, the C mask takes its boundary branch,
+and BSV truncation keeps all bits.
+
+If a C helper writes a log entry and returns a result, decide why
+`ActionValue` is a more accurate declaration than a value function. The choice
+is about scheduling truth, not just syntax.
+
+## Check your understanding
+
+- Why do `Int#(32)` and `UInt#(32)` use the same C carrier?
+- Why does a polymorphic `Bit#(n)` use a pointer even when a proviso bounds `n`?
+- Which failure stage points to a misspelled link symbol?
+- What information must be passed explicitly for a wide or polymorphic value?
+
+## Summary
+
+BDPI connects typed BSV simulation code to a C ABI. Packed width selects the
+carrier, `Bits` preserves representation, wrappers make width and conversion
+policy explicit, and return shape tells the scheduler about effects. This is
+the final reference chapter: apply the same boundary discipline when building
+larger verification environments.
 
 ## Reference
 

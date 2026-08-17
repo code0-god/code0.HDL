@@ -2,48 +2,66 @@
 
 ## Problem
 
-**Intended behavior.** The wire protocol fixes three codes: `Idle` is `01`,
-`Start` is `10`, and `Stop` is `11`. `pack` already produces those codes, and
-`unpack` must reverse the same mapping. The fourth code `00` never appears on
-the wire, so decoding it yields `Idle`.
+The protocol assigns `Idle` to `01`, `Start` to `10`, and `Stop` to `11`.
+`pack` implements that contract, but the starter's `unpack` table does not
+reverse it. The code compiles because `Bits#(Command, 2)` proves conversion
+types and widths, not agreement between case arms.
 
-**Current behavior.** `unpack` decodes a different table from the one `pack`
-encodes. Code `01` returns `Start` instead of `Idle`, code `10` returns `Stop`
-instead of `Start`, and no code returns `Start` where the protocol expects it,
-so `unpack(pack(value))` does not return `value`.
+Edit only `unpack`'s decoding behavior. Keep the enum, `pack`, instance header,
+helper functions, and `mkTop` structure intact.
 
-**Fix.** Make the decoding table agree with the codes `pack` produces. Keep the
-protocol codes in `pack` unchanged and keep both functions inside the same
-`Bits#(Command, 2)` instance.
+## Read and predict before editing
 
-## Requirements
+Read `Command` and the instance header, then compare every `pack` arm with the
+`unpack` arms as two directions of one protocol table. Finally trace `mkTop`:
+its first display observes an encoding and its second observes one decoding.
 
-- Decode `01` to `Idle`, `10` to `Start`, and `11` to `Stop`.
-- Decode the unused code `00` to `Idle`.
-- Leave the encoding in `pack` and the `Bits#(Command, 2)` instance header
-  unchanged.
+Before editing, predict both observations. Encoding `Stop` produces `11`, but
+decoding `01` currently produces `Start` instead of `Idle`. Run the starter to
+confirm that one direction is correct and the other is not. This is a semantic
+simulation failure, not a missing-instance compile error.
 
-## Hints and concept
+## Make the minimum repair
+
+Reverse the existing encoding relation rather than inventing another ordering.
+Assigned codes must decode to their original labels, while unassigned `00`
+must decode to `Idle`. Do not change an encoding arm or width declaration.
+
+After the edit, Run must still show `11` for `Stop`, while decoding `01` must
+identify `Idle`. Also reason through all three semantic values to check
+`unpack(pack(value)) == value`, and through all four bit patterns. The unused
+`00` normalizes to `Idle`, so packing that decoded value yields `01`.
+
+Completion requires correct decoding, all round trips, the fallback, and
+unchanged encoding. Fixing only the displayed `01` case is
+incomplete.
+
+## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: identify the contract</summary>
 
-Read each arm of `pack` and write the reverse arm in `unpack` for the same
-code.
+The typeclass fixes types and widths. The protocol additionally requires the
+two tables to describe one relation in opposite directions. Compare that
+relation, not enum declaration order.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: narrow the edit</summary>
 
-The `default` arm covers every code the protocol does not assign, so `00`
-belongs there rather than in an arm of its own.
+Only the `case` inside `unpack` contradicts the protocol. Account for the three
+assigned patterns before choosing the fallback.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3: handle the unused pattern</summary>
 
-`Bits#(value_type, width)` declares `pack` and `unpack` together because they
-describe one encoding from two directions. The compiler checks the widths, not
-the mapping, so a hand-written instance whose two halves disagree compiles and
-then loses values at run time.
+Let the catch-all path represent the single unassigned pattern and return the
+required safe value. Do not alter `pack` to match the broken decoder.
 </details>
+
+## Transfer experiment
+
+Temporarily change only the decoded input observed by `mkTop` from `01` to
+`10`. Predict `Start`, run once, and restore it. This distinguishes a repaired
+protocol relation from a special case for the original sample.

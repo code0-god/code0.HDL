@@ -11,6 +11,16 @@ value that can take one of several forms. This chapter covers type synonyms,
 enumerations, structs, and tagged unions. It follows §7 of the *BSV Language
 Reference Guide*.
 
+## Learning goals
+
+After this chapter, you should be able to distinguish a synonym from a
+distinct nominal type, calculate packed widths, select struct fields by name,
+and inspect a union tag before using its payload.
+
+These declarations act during type checking and elaboration. `deriving (Bits)`
+adds a representation that hardware can store, but the source type remains the
+contract that prevents accidental mixing.
+
 ## Two rules that come first
 
 **A user-defined type is declared at the top level of a package**, never inside a
@@ -53,6 +63,9 @@ cannot tell. Left to itself it assumes a non-numeric type.
 
 Assigning a `Byte` to a `Bit#(8)` converts nothing, because the two names are
 the same type. `Wider#(4)` is a parameterised synonym and expands to `Bit#(5)`.
+Before running, predict whether either assignment needs `pack`, `unpack`, or a
+width conversion. Successful compilation confirms that a synonym changes
+vocabulary, not representation.
 
 ## Enumerations
 
@@ -84,6 +97,9 @@ Giving two labels the same encoding is an error.
 compiler assigned. The two come from `deriving (FShow)` and `deriving (Bits)`
 respectively; remove `FShow` from the clause and the `fshow` call stops
 compiling.
+Read the labels before the deriving clause. Predict the minimum width and the
+encoding of the middle label, then separate those storage facts from the
+source-level state order.
 
 ## Structs and tagged unions
 
@@ -118,11 +134,16 @@ Field names begin with a lowercase letter, tags with an uppercase one.
 A field is read with dot notation, as in `req.addr`. `fshow(req)` prints the
 field names alongside the values, so the encoding does not have to be decoded
 by hand.
+Trace each named initializer to its selection. Reordering initializer fields
+does not change which value `req.addr` returns; names, not textual positions,
+connect construction and use.
 
 <Example id="tagged-union" file="TaggedUnion.bsv" />
 
 Two values of the same `Operand` type each hold a different alternative, and
 `fshow` prints the tag, so which one is in there is visible in the value itself.
+Before running, identify which payload is meaningful in each value. Spare bits
+beside a smaller payload are not an extra value that source may safely read.
 
 ### Widths
 
@@ -148,6 +169,8 @@ The three widths match the rule above: two bits for `Stage` to hold three
 labels, nine for `Request` as eight plus one, and nine for `Operand` as one tag
 bit plus its largest member. The `Register` alternative uses only three of those
 bits, and the width does not shrink for it.
+Calculate all three before running. This trace also shows why two 9-bit types
+can have unrelated layouts and remain non-interchangeable.
 
 ### Reading one back
 
@@ -163,8 +186,10 @@ that spot: if the tag matches, the payload is bound to that name for the length
 of that arm.
 
 A `case` statement may omit alternatives; if none matches, it performs no
-statement. A `case` expression must produce a value, so reaching an unmatched
-alternative is an error.
+statement. A `case` expression must produce a value, but current `bsc` may
+compile an incomplete expression and produce an unspecified value when no arm
+matches. Treat exhaustive coverage as a source contract rather than relying on
+the compiler to reject every omission.
 
 <Example id="pattern-matching" file="PatternMatching.bsv" />
 
@@ -172,6 +197,8 @@ alternative is an error.
 bits; the three-bit `Register` payload is widened with `zeroExtend`. The names
 `.value` and `.number` introduced by the patterns are usable only inside their
 own arms.
+Trace each input through tag selection, payload binding, and result. The arms
+need different conversions because their payload types differ.
 
 ## All of it at once
 
@@ -183,6 +210,28 @@ program.
 The synonym `Byte` serves as both a struct field type and a union member type,
 and the union is read back with a `case` pattern. The last four lines print the
 width of each type.
+
+## Diagnose type-shape mistakes
+
+- Two same-shaped named structs remain incompatible because each `typedef`
+  creates a distinct type. Copy fields deliberately when conversion is intended.
+- Directly reading a union member may compile but yields an undefined payload
+  under another tag. Pattern matching repairs the reasoning error.
+- Arithmetic on enum encodings can produce a pattern with no label. Express
+  state transitions with labels and explicit cases.
+- A missing `Bits` or `FShow` instance appears where `pack` or `fshow` is used.
+  Derive only the consumer contract the design needs.
+
+## Transfer and check
+
+Add one enum label and predict when its width grows. Add a wider `Operand`
+payload and recalculate the union. Swap struct field declaration order and
+explain why named selection retains meaning while packed layout changes.
+
+User-defined types separate meaning from bits. Synonyms rename, enums restrict
+states, structs name simultaneous fields, and tagged unions pair one payload
+with a tag. Next, typeclasses and provisos make operations reusable across
+these types while preserving compile-time evidence.
 
 ## Reference
 

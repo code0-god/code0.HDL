@@ -8,6 +8,16 @@ BSV 표준 prelude와 library는 비트 벡터, register, queue, simulation 기�
 primitive로 제공한다. 이 장은 *BSV Language Reference Guide* 제13장 "Important
 primitives" 가운데 `split`, `FIFO`, `FIFOF`, 시스템 태스크를 중심으로 다룬다.
 
+## 학습 목표
+
+이 장에서는 result type에서 `split` boundary를 계산하고 atomic dequeue 전후의 FIFO
+state를 추적한다. Producer readiness와 consumer readiness를 구분하며 simulation
+task를 hardware behavior와 분리할 수 있어야 한다.
+
+Primitive는 container 이름이 아니라 protocol로 읽는다. 어느 method가 combinational
+observation인지, 어느 action이 clock edge에서 commit되는지, 어떤 implicit condition이
+caller를 막는지를 먼저 확인한다.
+
 ## 1. 비트 벡터의 폭은 타입에 포함된다
 
 `Bit#(n)`은 정확히 `n`비트를 저장한다. 폭이 다른 두 `Bit` 타입 사이에는 자동 확장이나
@@ -102,6 +112,25 @@ method를 사용한다.
 시스템 태스크는 일반적인 synthesizable datapath 동작을 표현하지 않는다. Testbench
 또는 simulation 전용 구간에 둔다. Synthesizable module의 기능은 출력 문자열이
 아니라 interface와 hardware state로 제공한다.
+
+## 7. 추적과 진단
+
+Split example은 실행 전에 result width 두 개를 계산하고 source의 high/low range를
+tuple field에 대응한다. Width mismatch는 runtime truncation이 아니라 type-level
+relation 실패다.
+
+FIFO에는 entry 두 개가 받아들여졌다고 가정한다. `first`는 atomic method 시작 state의
+가장 오래된 entry를 보고, `deq`는 제거를 예약한다. 다음 cycle에 둘째 entry가 head가
+된다. Run 전에 반환 순서를 예측한다.
+
+FIFOF는 `(notFull, notEmpty)`를 empty, partly occupied, full, one removal, drained
+순서로 적는다. Producer를 `notEmpty`에 연결하면 의미가 뒤집혀 empty queue를 거부하고
+full queue가 data를 받을 수 있다고 보고한다.
+
+`split` boundary를 정하는 정보, 같은 atomic action에서 `first`를 반환할 수 있는 이유,
+producer와 consumer가 각각 보는 readiness를 설명한다. Queue operation 순서를 바꾸어
+어느 implicit condition이 rule을 막는지도 예측한다. 다음 장에서는 compiler attribute가
+이 readiness를 외부 contract로 바꾸는 과정을 다룬다.
 
 ## 참고 문헌
 

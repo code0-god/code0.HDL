@@ -1,44 +1,69 @@
 # 직접 작성한 Bits instance 고치기
 
-## 1. 문제
+## 1. 문제와 수정 범위
 
-**의도한 동작.** 통신 프로토콜이 코드 세 개를 고정한다. `Idle`은 `01`, `Start`는
-`10`, `Stop`은 `11`이다. `pack`은 이미 이 코드를 생성하므로 `unpack`은 같은 대응을
-반대 방향으로 수행해야 한다. 네 번째 코드 `00`은 프로토콜에 나타나지 않으며 `Idle`로
-디코딩한다.
+`unpack`은 `pack`이 정의한 프로토콜 인코딩의 역방향 변환이어야 한다. 프로토콜은
+`Idle`에 `01`, `Start`에 `10`, `Stop`에 `11`을 할당한다. starter의 `pack`은 이
+계약을 지키지만 `unpack`은 다른 대응을 사용한다.
 
-**현재 동작.** `unpack`이 `pack`과 다른 표를 사용한다. 코드 `01`은 `Idle` 대신
-`Start`를, 코드 `10`은 `Start` 대신 `Stop`을 반환하고 `Start`를 반환하는 코드가
-없다. 그 결과 `unpack(pack(value))`가 `value`를 복원하지 못한다.
+수정 범위는 `unpack` 내부의 디코딩 동작뿐이다. `Command` 선언,
+`Bits#(Command, 2)` instance header, `pack`, helper function, `mkTop` 구조는 유지한다.
+타입과 폭이 이미 유효하므로 현재 code도 컴파일된다. 잘못된 대응은 시뮬레이션에서
+값의 의미가 달라지는 증상으로 나타난다.
 
-**수정할 내용.** 디코딩 표를 `pack`이 생성하는 코드에 맞춘다. `pack`의 프로토콜
-코드는 유지하고, 두 함수는 같은 `Bits#(Command, 2)` instance 안에 둔다.
+## 2. starter 읽기와 실행 전 예측
 
-## 2. 요구 사항
+starter는 `Command`, instance header, `pack`, `unpack`, `mkTop` 순서로 읽는다.
+`pack`의 각 `enum label`과 2비트 코드를 표로 적은 뒤 `unpack`의 각 분기와 비교한다.
+`mkTop`의 첫 출력은 encoding 하나를 관찰하고 두 번째 출력은 decoding 하나를
+관찰한다.
 
-- `01`은 `Idle`, `10`은 `Start`, `11`은 `Stop`으로 디코딩한다.
-- 사용하지 않는 코드 `00`은 `Idle`로 디코딩한다.
-- `pack`의 인코딩과 `Bits#(Command, 2)` instance 선언은 변경하지 않는다.
+수정 전에는 `Stop`의 encoding이 `11`로 표시된다. 이 동작은 이미 올바르다. 반면
+`01`을 decode하면 프로토콜이 정한 `Idle`이 아니라 `Start`가 표시된다. 실행 전에
+두 값을 예측하고 Run 결과로 확인한다. instance를 찾지 못한 오류가 아니라 양방향
+대응이 어긋난 의미 오류라는 점도 설명할 수 있어야 한다.
 
-## 3. 힌트와 개념
+## 3. 최소 수정과 완료 조건
+
+디코딩 표만 encoding 표의 역관계로 만든다. 다음 계약을 모두 만족해야 한다.
+
+- 할당된 `01`, `10`, `11`은 각각 원래 의미 값으로 decode된다.
+- 할당되지 않은 `00`은 `Idle`로 decode된다.
+- `Idle`, `Start`, `Stop`은 모두 encode한 뒤 decode하면 원래 값으로 복원된다.
+- `pack`의 코드와 instance의 2비트 폭은 바뀌지 않는다.
+
+수정 후 Run에서 `Stop`의 `11`은 유지되어야 한다. `01`의 decoding은 `Idle`로 바뀌어야
+한다. 화면에 표시되는 한 입력만 맞추면 완료되지 않는다. 네 개의 2비트 입력을 모두
+검토한다. 사용하지 않는 `00`은 `Idle`로 정규화되므로 decode한 뒤 다시 pack하면
+`00`이 아니라 `01`이 된다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 위반된 계약 찾기</summary>
 
-`pack`의 각 분기를 읽고 같은 코드에 대한 역방향 분기를 `unpack`에 작성한다.
+`Bits`의 타입 계약은 변환 함수의 타입과 폭을 검사한다. 프로토콜은 두 함수가 같은
+대응을 반대 방향으로 표현해야 한다는 추가 조건을 둔다. `enum` 선언 순서가 아니라
+두 대응 관계를 비교한다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: 수정 위치 좁히기</summary>
 
-`default` 분기는 프로토콜이 지정하지 않은 코드를 모두 담당한다. `00`은 별도 분기가
-아니라 `default`에 속한다.
+프로토콜과 충돌하는 부분은 `unpack`의 `case`뿐이다. 할당된 세 패턴을 먼저 각각의
+의미 값과 연결한다.
 </details>
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 미할당 패턴 처리하기</summary>
 
-`Bits#(value_type, width)`가 `pack`과 `unpack`을 함께 선언하는 이유는 두 함수가 한
-인코딩을 양방향으로 기술하기 때문이다. 컴파일러는 폭만 검사하고 대응 관계는 검사하지
-않는다. 따라서 양쪽이 어긋난 instance도 컴파일되며, 값 손실은 실행 시점에 드러난다.
+2비트 패턴 네 개 중 하나는 어떤 명령에도 할당되지 않았다. catch-all 분기가 그
+패턴을 담당하도록 하고 요구된 안전 값을 반환한다. 기존 encoding을 decoder에 맞춰
+변경하면 안 된다.
 </details>
+
+## 5. 전이 실험
+
+필수 수정을 마친 뒤 `mkTop`이 decode하는 입력만 잠시 `10`으로 바꾼다. `Start`가
+표시될 것을 먼저 예측하고 Run으로 확인한 뒤 원래 관찰 입력을 복원한다. 이 실험은
+`01`만 예외 처리한 수정과 프로토콜 표 전체를 복원한 수정을 구분한다.
