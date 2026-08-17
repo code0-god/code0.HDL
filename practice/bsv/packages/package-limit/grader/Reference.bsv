@@ -1,5 +1,7 @@
 package Main;
 
+export Meter(..), mkMeter;
+
 interface Meter;
   method Action charge(Bit#(8) amount);
   method Bit#(8) total;

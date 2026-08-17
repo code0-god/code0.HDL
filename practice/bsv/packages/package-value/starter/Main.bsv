@@ -1,5 +1,7 @@
 package Main;
 
+export Tally(..), mkTally;
+
 interface Tally;
   method Action increment;
   method Bit#(8) value;

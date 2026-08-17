@@ -10,6 +10,9 @@ import {
 const FSM_STARTER_PATH =
   "practice/bsv/finite-state-machines/ordered-steps/starter/Main.bsv";
 const FSM_STARTER = readFileSync(FSM_STARTER_PATH, "utf8");
+const PACKAGE_STARTER_PATH =
+  "practice/bsv/packages/package-value/starter/Main.bsv";
+const PACKAGE_STARTER = readFileSync(PACKAGE_STARTER_PATH, "utf8");
 
 test("starter-owned imports remain valid in submitted Practice source", () => {
   assert.deepEqual(sanitizePracticeSource(FSM_STARTER, FSM_STARTER), {
@@ -26,6 +29,21 @@ test("submitted Practice source cannot add or change imports", () => {
 
   assert.equal(sanitizePracticeSource(addedImport, FSM_STARTER), null);
   assert.equal(sanitizePracticeSource(changedImport, FSM_STARTER), null);
+});
+
+test("starter-owned exports remain valid in submitted Practice source", () => {
+  assert.deepEqual(sanitizePracticeSource(PACKAGE_STARTER, PACKAGE_STARTER), {
+    source: PACKAGE_STARTER,
+  });
+});
+
+test("submitted Practice source cannot add or change exports", () => {
+  const changedExport = PACKAGE_STARTER.replace(
+    "export Tally(..), mkTally;",
+    "export Tally(..), mkTally, count;"
+  );
+
+  assert.equal(sanitizePracticeSource(changedExport, PACKAGE_STARTER), null);
 });
 
 test("generated DUT Verilog drops balanced simulation-only blocks", () => {

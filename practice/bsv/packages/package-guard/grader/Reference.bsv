@@ -1,5 +1,7 @@
 package Main;
 
+export Gate(..), mkGate;
+
 interface Gate;
   method Action admit;
   method Bit#(8) admitted;

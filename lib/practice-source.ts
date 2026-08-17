@@ -2,7 +2,7 @@ const TOP_SUFFIX_MARKER = "(* synthesize *)\nmodule mkTop";
 
 type PracticeSource = Readonly<{ readonly source: string }>;
 type SourceParts = Readonly<{ readonly prefix: string; readonly suffix: string }>;
-type ImportLine = Readonly<{ readonly index: number; readonly source: string }>;
+type BoundaryLine = Readonly<{ readonly index: number; readonly source: string }>;
 
 function splitTopSuffix(source: string): SourceParts | null {
   const markerIndex = source.indexOf(TOP_SUFFIX_MARKER);
@@ -18,14 +18,17 @@ function splitTopSuffix(source: string): SourceParts | null {
   return { prefix: source.slice(0, markerIndex), suffix: source.slice(markerIndex) };
 }
 
-function importLines(prefix: string): readonly ImportLine[] {
+function boundaryLines(prefix: string): readonly BoundaryLine[] {
   return prefix
     .split("\n")
     .map((source, index) => ({ index, source }))
-    .filter(({ source }) => /^\s*import\b.*;\s*$/.test(source));
+    .filter(({ source }) => /^\s*(?:import|export)\b.*;\s*$/.test(source));
 }
 
-function sameImports(left: readonly ImportLine[], right: readonly ImportLine[]): boolean {
+function sameBoundaryLines(
+  left: readonly BoundaryLine[],
+  right: readonly BoundaryLine[]
+): boolean {
   return (
     left.length === right.length &&
     left.every(
@@ -45,18 +48,18 @@ export function sanitizePracticeSource(
     return null;
   }
 
-  const starterImports = importLines(starterParts.prefix);
-  const submittedImports = importLines(submittedParts.prefix);
-  if (!sameImports(starterImports, submittedImports)) return null;
+  const starterBoundaryLines = boundaryLines(starterParts.prefix);
+  const submittedBoundaryLines = boundaryLines(submittedParts.prefix);
+  if (!sameBoundaryLines(starterBoundaryLines, submittedBoundaryLines)) return null;
 
-  const importIndexes = new Set(submittedImports.map(({ index }) => index));
-  const prefixWithoutImports = submittedParts.prefix
+  const boundaryIndexes = new Set(submittedBoundaryLines.map(({ index }) => index));
+  const editablePrefix = submittedParts.prefix
     .split("\n")
-    .filter((_, index) => !importIndexes.has(index))
+    .filter((_, index) => !boundaryIndexes.has(index))
     .join("\n");
-  if (!prefixWithoutImports.startsWith("package Main;")) return null;
+  if (!editablePrefix.startsWith("package Main;")) return null;
 
-  const editable = prefixWithoutImports.slice("package Main;".length);
+  const editable = editablePrefix.slice("package Main;".length);
   if (/[$`"]/.test(editable)) return null;
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(editable)) return null;
   if (/\b(?:package|endpackage|import|export)\b/.test(editable)) return null;
