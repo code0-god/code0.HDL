@@ -1,5 +1,7 @@
-order: 2
+order: 3
 runtime: bsv
 command: "bsc -verilog -g mkTop RealLiterals.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 files:
   - RealLiterals.bsv
+expect:
+  stdout: "3\\.125 == 3125e-3: 1[\\s\\S]*0\\.005 == 5e-3 after IEEE rounding: 1[\\s\\S]*3f747ae147ae147b"

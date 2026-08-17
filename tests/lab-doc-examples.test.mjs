@@ -34,6 +34,8 @@ for (const { language, topic, example } of allExamples()) {
       const { status, body } = await runDocExample(example);
       assert.equal(status, 200, `execute API returned ${status}: ${body.message ?? body.error}`);
 
+      const stdout = body.run?.stdout ?? "";
+      const stderr = body.run?.stderr ?? "";
       const output = combinedOutput(body.run);
       const detail =
         `exited ${body.run?.code}${body.run?.signal ? ` (${body.run.signal})` : ""}\n` +
@@ -48,13 +50,15 @@ for (const { language, topic, example } of allExamples()) {
           example.expect.stderr,
           "an example expecting failure must also declare expect.stderr"
         );
-        assert.match(output, new RegExp(example.expect.stderr), detail);
-        return;
+      } else {
+        assert.equal(body.run?.code, 0, detail);
       }
 
-      assert.equal(body.run?.code, 0, detail);
+      if (example.expect?.stdout) {
+        assert.match(stdout, new RegExp(example.expect.stdout), detail);
+      }
       if (example.expect?.stderr) {
-        assert.match(output, new RegExp(example.expect.stderr), detail);
+        assert.match(stderr, new RegExp(example.expect.stderr), detail);
       }
     });
   }

@@ -5,43 +5,24 @@ import PracticeDut::*;
 (* synthesize *)
 module mkTestbench(Empty);
   PracticeDut dut <- mkPracticeDut;
-  Reg#(Bit#(3)) step <- mkReg(0);
+  Reg#(Bit#(9)) index <- mkReg(0);
 
-  rule checkZero (step == 0);
-    let actual = dut.lowNibbleOf(8'h00);
-    if (actual != 8'h00) begin
-      $display("zero byte: expected 00, got %h", actual);
+  rule checkEachInput (index < 9'd256);
+    Bit#(8) inputValue = truncate(index);
+    Bit#(8) expected = inputValue & 8'h0f;
+    let actual = dut.lowNibbleOf(inputValue);
+
+    if (actual != expected) begin
+      $display("input %0d: expected %h, got %h", inputValue, expected, actual);
       $finish(1);
     end
-    step <= 1;
-  endrule
-
-  rule checkHighOnly (step == 1);
-    let actual = dut.lowNibbleOf(8'hf0);
-    if (actual != 8'h00) begin
-      $display("high nibble only: expected 00, got %h", actual);
-      $finish(1);
+    else if (index == 9'd255) begin
+      $display("PRACTICE_PASS");
+      $finish(0);
     end
-    step <= 2;
-  endrule
-
-  rule checkMixed (step == 2);
-    let actual = dut.lowNibbleOf(8'ha5);
-    if (actual != 8'h05) begin
-      $display("mixed byte: expected 05, got %h", actual);
-      $finish(1);
+    else begin
+      index <= index + 1;
     end
-    step <= 3;
-  endrule
-
-  rule checkAllOnes (step == 3);
-    let actual = dut.lowNibbleOf(8'hff);
-    if (actual != 8'h0f) begin
-      $display("all-ones byte: expected 0f, got %h", actual);
-      $finish(1);
-    end
-    $display("PRACTICE_PASS");
-    $finish(0);
   endrule
 endmodule
 

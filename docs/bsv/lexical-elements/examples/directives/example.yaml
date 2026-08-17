@@ -1,5 +1,7 @@
-order: 5
+order: 8
 runtime: bsv
 command: "bsc -verilog -g mkTop Directives.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 files:
   - Directives.bsv
+expect:
+  stdout: "DOUBLE\\(8'd6\\) = 12[\\s\\S]*selected     = a5"

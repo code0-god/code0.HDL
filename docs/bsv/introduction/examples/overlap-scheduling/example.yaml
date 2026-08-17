@@ -1,0 +1,9 @@
+order: 3
+runtime: bsv
+command: "bsc -verilog -g mkTop OverlapScheduling.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+files:
+  - OverlapScheduling.bsv
+expect:
+  code: zero
+  stdout: "OVERLAP_SCHEDULING compatible=1,2 winner=[12]"
+  stderr: "\\(G0010\\)[\\s\\S]*\\(G0021\\)"

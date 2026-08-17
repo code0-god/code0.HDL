@@ -8,8 +8,7 @@ module mkTop(Empty);
   Reg#(Bit#(4)) count <- mkReg(0);
   Reg#(Bool)    done  <- mkReg(False);
 
-  // Rules fire when their condition holds. Nothing here says when
-  // or in what order — the compiler schedules them.
+  // Rules may fire when their explicit and implicit conditions hold and scheduling permits.
   rule step (count < 5);
     count <= count + 1;
     $display("count = %0d", count);

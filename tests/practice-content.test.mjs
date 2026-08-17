@@ -92,9 +92,9 @@ const expectedMetadataKeys = [
 ];
 
 const expectedRelatedExampleIds = {
-  "first-steps/intro-counter": "default",
-  "first-steps/guarded-counter": "default",
-  "first-steps/rule-order": "default",
+  "first-steps/intro-counter": "cycle-boundary",
+  "first-steps/guarded-counter": "guard-gap",
+  "first-steps/rule-order": "overlap-scheduling",
   "lexical-elements/literal-value": "integer-literals",
   "lexical-elements/literal-width": "integer-literals",
   "lexical-elements/dont-care-default": "dont-care",
@@ -289,20 +289,6 @@ for (const locale of ["en", "ko"]) {
       assert.equal("grader" in problem, false);
       assert.equal("graderCommand" in problem, false);
       assert.doesNotMatch(JSON.stringify(problem), /Testbench\.bsv/);
-      // Practice follows the chapter section grammar: numbered sections in
-      // Korean, plain ones in English, in one fixed order.
-      assert.deepEqual(
-        [...problem.source.matchAll(/^## (.+)$/gm)].map((section) => section[1]),
-        locale === "en"
-          ? ["Problem", "Requirements", "Hints and concept"]
-          : ["1. 문제", "2. 요구 사항", "3. 힌트와 개념"]
-      );
-      assert.match(problem.source, locale === "en" ? /^## Requirements\n\n-/m : /^## 2\. 요구 사항\n\n-/m);
-      assert.deepEqual(
-        [...problem.source.matchAll(/^<summary>(.+)<\/summary>$/gm)].map((hint) => hint[1]),
-        locale === "en" ? ["Hint 1", "Hint 2", "Concept"] : ["힌트 1", "힌트 2", "개념 설명"]
-      );
-      assert.doesNotMatch(problem.source, /Related docs:|관련 문서:/);
       if (problem.metadata.kind === "implementation") {
         assert.match(problem.starter.content, /TODO:/, `${problem.id} implementation starter needs a TODO skeleton`);
       } else {

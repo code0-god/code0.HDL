@@ -144,6 +144,16 @@ module mkTestbench(CLK,
     if (RST_N != `BSV_RESET_VALUE)
       if (cycle == 4'd6 && unit_filling) $finish(32'd1);
     if (RST_N != `BSV_RESET_VALUE)
+      if (cycle == 4'd6 && unit_emitted != 8'd10)
+	$display("the emitted total did not remain stable after drain");
+    if (RST_N != `BSV_RESET_VALUE)
+      if (cycle == 4'd6 && unit_emitted != 8'd10) $finish(32'd1);
+    if (RST_N != `BSV_RESET_VALUE)
+      if (cycle == 4'd6 && unit_total != 8'd0)
+	$display("the drained accumulator did not remain empty");
+    if (RST_N != `BSV_RESET_VALUE)
+      if (cycle == 4'd6 && unit_total != 8'd0) $finish(32'd1);
+    if (RST_N != `BSV_RESET_VALUE)
       if (cycle == 4'd6) $display("PRACTICE_PASS");
     if (RST_N != `BSV_RESET_VALUE) if (cycle == 4'd6) $finish(32'd0);
   end

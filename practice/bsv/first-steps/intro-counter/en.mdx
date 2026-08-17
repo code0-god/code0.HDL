@@ -2,40 +2,78 @@
 
 ## Problem
 
-`mkIntroCounter` holds a 4-bit register and one rule named `step`. The rule
-already carries the condition that keeps it firing only while `count` is below
-five, so the counter is meant to run 0, 1, 2, 3, 4, 5 and then stay at five.
+`mkIntroCounter` should report a counter that starts at zero, advances once per
+firing, reaches five, and then stays there. The starter's `step` rule is ready,
+but its current assignment writes the same value back, so no progress is
+visible.
 
-Its body does not move the counter yet. Write the register assignment at the
-`TODO` so each firing advances `count` by exactly one.
+Repair the `TODO` with one register assignment. The intended change is the next
+value calculation in that assignment; the surrounding rule and methods already
+provide the rest of the behavior.
 
-## Requirements
+## Warm up with the starter
 
-- Advance the counter by one on every cycle the rule fires.
-- Reach five and hold that value afterwards.
-- Leave the rule condition and both methods as they are.
+Read `mkIntroCounter` before `mkTop`. Locate the initial value of `count`, the
+condition on `step`, the assignment in its body, and the two reported values.
+Then trace one starter cycle by hand:
 
-## Hints and concept
+1. At cycle entry, `count` is zero.
+2. The current right-hand side reads that zero and schedules zero to be written.
+3. The clock edge commits the scheduled write, so the next cycle still reads
+   zero.
+
+Before selecting **Run**, predict that every displayed `value` remains zero and
+`counting` remains true. Run the unchanged starter once and check that
+prediction.
+
+## Repair, then predict again
+
+Change only the existing assignment so a firing schedules the value after the
+current `count`. Before running the repaired design, write down this trace:
+
+| Observed cycle | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `value` | 0 | 1 | 2 | 3 | 4 | 5 | 5 |
+| `counting` | true | true | true | true | true | false | false |
+
+The expected value path is `0 -> 1 -> 2 -> 3 -> 4 -> 5 -> hold`.
+
+## Run and interpret
+
+Select **Run** and compare each line with the prediction. On the cycle that
+reports four, the assignment's right-hand side reads the old state, four, and
+schedules five. The register still reads as four during that firing. The clock
+edge commits the scheduled value, so the next observation reports five. At
+five, `step` is no longer ready; no later transition is made, and the value
+holds.
+
+## What grading checks
+
+Grading uses the module's observable behavior:
+
+- `value` starts at zero and advances by exactly one until it reaches five.
+- Later observations continue to report five.
+- `counting` is true with values zero through four and false at five and after.
+
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
-The right-hand side reads the register as it was on entry to the rule, so the
-next value is written in terms of the current one.
+Compare the value read on the right of the current assignment with the value
+scheduled on its left. As written, they describe no state change.
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-`count <= count;` writes the value back unchanged. One arithmetic operator turns
-it into a step forward.
+The scheduled value should be the successor of the old `count`: one greater
+than the value read at cycle entry. Keep it as a single assignment.
 </details>
 
-<details>
-<summary>Concept</summary>
+## Variation: stop at three
 
-A rule is a condition and a body. When the condition holds the body may fire,
-and its `<=` assignments take effect together at the end of the cycle. Inside
-the body `count` still reads as it was on entry, which is why the counter is
-written as a function of its own current value.
-</details>
+After the required repair works, temporarily use three for both the stopping
+decision and the `counting` report. Predict `0 -> 1 -> 2 -> 3 -> hold`, identify
+the edge that commits three, and confirm that `counting` becomes false with
+that observation. Restore five before submitting the required solution.

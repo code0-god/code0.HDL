@@ -1,0 +1,8 @@
+order: 5
+runtime: bsv
+command: "bsc -verilog -g mkTop ShortOctalEscape.bsv"
+files:
+  - ShortOctalEscape.bsv
+expect:
+  code: nonzero
+  stderr: "\\(P0091\\)\\n  Bad string escape char: `1'"

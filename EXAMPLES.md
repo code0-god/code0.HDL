@@ -1,7 +1,8 @@
 # 실행 예제 규약
 
-문서에 붙는 실행 예제를 어떻게 나누고 어떻게 선언하는지 정한다. 산문 규약은
-`STYLE-ko.md`에 있고, 이 문서는 그 옆에서 예제 쪽을 맡는다.
+문서에 붙는 실행 예제를 어떻게 나누고 어떻게 선언하는지 정한다. 단계형 Learn·Practice
+서술은 `AUTHORING.md`, 한국어 산문 규약은 `STYLE-ko.md`가 정한다. 이 문서는 실행
+예제의 분할, metadata, MDX 선언을 정한다.
 
 ## 1. 원칙
 
@@ -21,6 +22,12 @@ BSV 장은 *BSV Language Reference Guide*의 주제 순서를 참고한다. 참�
 1. 이 코드는 어떤 규칙을 보여 주는가
 2. 실행하거나 컴파일하면 무엇을 관찰할 수 있는가
 3. 한 줄을 바꾸면 결과가 어떻게 달라지는가
+
+성공하는 runnable은 학습 목표에 맞는 **안정적인 관찰점**을 드러낸다. Simulation
+예제라면 deterministic marker, 값, state sequence, waveform signal처럼 다시 실행해도
+찾을 수 있는 결과가 있어야 한다. Type checking 자체가 주제라면 의도한 compile
+성공이 관찰점이 될 수 있다. 우연히 달라지는 시간이나 tool warning만으로 성공을
+설명하지 않는다.
 
 **아직 다루지 않은 개념을 예제가 먼저 쓰지 않는다.** 이 규칙은 `types` 장의 예전
 예제에서 나왔다. 하나뿐이던 그 예제는 사용자 정의 열거형을 다음 장보다 먼저
@@ -53,13 +60,14 @@ docs/bsv/types/
 예제가 하나인 장은 지금 형태를 유지한다.
 
 ```text
-docs/bsv/introduction/
+docs/bsv/packages/
 ├── en.mdx
 ├── ko.mdx
 ├── comments.ko.yaml
 ├── example.yaml
 └── example/
-    └── Intro.bsv
+    ├── Tally.bsv
+    └── Top.bsv
 ```
 
 로더 규칙:
@@ -86,7 +94,7 @@ expect:                     # 기대가 "성공"이 아닐 때만
   stderr: "T0060[\\s\\S]*bit-size mismatch"
 provenance:                 # 원 자료에서 가져온 예제만
   mode: adapted
-  source: BSV Language Reference Guide
+  title: BSV Language Reference Guide
   section: "4.2"
   license: BSD-3-Clause
 ```
@@ -106,8 +114,10 @@ provenance:                 # 원 자료에서 가져온 예제만
 | 의도한 컴파일 오류 | `expect.code: nonzero`와 `expect.stderr` |
 
 모든 예제가 파형을 필요로 하지 않는다. 폭 불일치나 잘못된 토큰은 성공하는 실행보다
-**실패하는 컴파일**이 직접적이다. 그런 예제는 본문이 먼저 밝힌다. 실행 버튼을 누른
-독자가 고장으로 오해하지 않아야 한다.
+**실패하는 컴파일**이 직접적이다. 의도한 실패 하나마다 source와 metadata를 분리하고,
+그 example이 소유한 `expect.stderr`가 바로 그 diagnostic을 식별하게 한다. 관련 없는
+실패 여러 개를 한 source에 모으거나 공통적인 `error` 문자열만 맞추지 않는다. 그런
+예제는 본문이 먼저 밝힌다. 실행 버튼을 누른 독자가 고장으로 오해하지 않아야 한다.
 
 > 이 예제는 컴파일에 실패하는 것이 정상이며, 5비트 값을 4비트 값으로 사용할 수
 > 없다는 진단을 보여 준다.
@@ -253,8 +263,8 @@ BSV 네 장을 쪼갠 뒤 실측한 값이다.
 
 | 장 | 방침 |
 |---|---|
-| 소개 | 하나 유지. 규칙·레지스터 갱신·원자성을 한 번에 보여 주는 첫 종합 예제로 적절하다 |
-| 어휘 요소 | **분리 완료.** 6개 — 키워드 오용(오류), 정수·실수·문자열 리터럴, 무관심 값, 지시어 |
+| 소개 | **분리 완료.** 3개 — `cycle-boundary`, `guard-gap`, `overlap-scheduling` |
+| 어휘 요소 | **분리 완료.** 9개 — 키워드 오용(오류), 토큰-주석 분할(오류), 정수·실수·문자열 리터럴, 짧은 팔진·16진 이스케이프(오류), 무관심 값, 지시어 |
 | 패키지 | 하나 유지. 여러 파일의 `import`/`export`가 주제 자체다 |
 | 타입 | **분리 완료.** 6개 — 폭 불일치(오류), 비트 폭, 부호 해석, 다형성, 크기 프로비소, `SizeOf` |
 | 모듈과 인터페이스 | **분리 완료.** 5개 — 값·액션·액션값 메서드, 암묵 조건, 종합 |
@@ -318,13 +328,14 @@ node scripts/generate-home-preview.mjs   # preview.json 재생성
 
 | 장 | 예제 수 |
 |---|---|
-| 어휘 요소 | 6 |
+| 소개 | 3 |
+| 어휘 요소 | 9 |
 | 타입 | 6 |
 | 모듈과 인터페이스 | 5 |
 | 사용자 정의 타입 | 7 |
 
-소개와 패키지는 종합 예제 하나를 유지한다. Verilog와 Chisel은 장마다 하나를 둔다.
-전체 실행 예제는 34개다.
+소개는 `cycle-boundary`, `guard-gap`, `overlap-scheduling` 세 예제로 나뉘었고, 패키지는 종합 예제 하나를 유지한다. Verilog와 Chisel은 장마다 하나를 둔다.
+전체 실행 예제는 69개다.
 
 아직 구현하지 않은 것:
 

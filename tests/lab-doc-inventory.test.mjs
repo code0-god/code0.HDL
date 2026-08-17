@@ -8,6 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { z } from "zod";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -21,6 +22,39 @@ import {
 import { topicLabel } from "../lib/topic-labels.mjs";
 
 const docs = allDocs();
+
+function readExampleExpectSchema() {
+  const source = readFileSync(join("lib", "docs.ts"), "utf-8");
+  const declaration = source.match(
+    /export const ExampleExpectSchema = (z\.object\(\{[\s\S]*?\n\}\));/
+  );
+  assert.ok(declaration, "lib/docs.ts does not export ExampleExpectSchema");
+  return Function("z", `"use strict"; return (${declaration[1]});`)(z);
+}
+
+test("example expectation schema preserves stdout patterns", () => {
+  assert.deepEqual(readExampleExpectSchema().parse({ stdout: "MARKER" }), {
+    stdout: "MARKER",
+  });
+});
+
+test("doc runner checks expected output on its declared stream", () => {
+  const runner = readFileSync(join("tests", "lab-doc-examples.test.mjs"), "utf-8");
+
+  assert.match(
+    runner,
+    /assert\.match\(stdout, new RegExp\(example\.expect\.stdout\), detail\)/
+  );
+  assert.match(
+    runner,
+    /assert\.match\(stderr, new RegExp\(example\.expect\.stderr\), detail\)/
+  );
+  assert.doesNotMatch(
+    runner,
+    /assert\.match\(output, new RegExp\(example\.expect\.(?:stdout|stderr)\), detail\)/
+  );
+});
+
 const BSV_CHAPTERS = [
   ["introduction", "Introduction", "소개"],
   ["lexical-elements", "Lexical Elements", "어휘 요소"],

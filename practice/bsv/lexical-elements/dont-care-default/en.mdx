@@ -1,47 +1,82 @@
-# Leave the unused payload undefined
+# Guard an unused payload with valid
 
 ## Problem
 
-`decodeCommand` turns a three-bit command code into a `Decoded` record with a
-`valid` flag and an eight-bit `payload`. Codes `3'd0` through `3'd3` are the
-legal commands and already decode to `8'h11`, `8'h22`, `8'h44`, and `8'h88`.
+`decodeCommand` returns a `Decoded` record containing `valid` and `payload`.
+Codes `3'd0` through `3'd3` are legal and must produce `8'h11`, `8'h22`,
+`8'h44`, and `8'h88`. Codes `3'd4` through `3'd7` are illegal, but the current
+`default` arm incorrectly returns `valid: True` for them.
 
-Codes `3'd4` through `3'd7` are not commands at all. The starter still reports
-them as valid with a payload of `8'h00`, which tells a caller that a real
-command arrived.
+The record defines a validity protocol: `payload` carries information only
+when `valid` is `True`. The type does not enforce that rule, so producers and
+callers must both honor it.
 
-Complete the `default` arm at the `TODO`: report those codes as invalid, and
-say in the source that the payload of an invalid result carries no information.
+## Read the starter
 
-## Requirements
+Follow each `case` arm into both fields. The four explicit arms already satisfy
+the legal-result contract. Only the `default` arm is editable for this task.
 
-- Return `valid` as `True` only for codes `3'd0` through `3'd3`.
-- Keep the four decoded payloads unchanged.
-- Return `valid` as `False` for every other code.
-- Write the payload of the invalid result as a don't-care value.
+`mkTop` is a fixed public harness. It observes adjacent boundary values: legal
+code three, including its payload, and illegal code four, using only its
+validity flag. Keep this server-owned suffix unchanged.
 
-## Hints and concept
+## Predict before editing
+
+For code four, predict why `valid == True` lets a caller treat the fabricated
+zero as a command. Identify the condition under which `payload` must not be
+inspected.
+
+## Make the smallest change
+
+- Preserve every legal code and payload mapping.
+- Return `valid == False` for all four illegal codes.
+- Do not make any behavior depend on an invalid payload.
+
+A `?` payload is idiomatic because it states that the value is irrelevant and
+lets the compiler choose an implementation. A fixed payload such as zero is
+also behaviorally correct when `valid` is `False`: the contract assigns no
+meaning to those bits. Correctness comes from the flag and from callers not
+observing invalid payloads, not from a particular spelling or bit pattern.
+
+## Run and explain
+
+Run the corrected source. Code three must report `valid=1` and payload `88`;
+code four must report only `valid=0`. Explain why printing or comparing the
+second result's payload would violate the same contract that makes `?` safe.
+
+## Completion check
+
+- Codes zero through three remain valid with their original payloads.
+- Codes four through seven are all invalid.
+- No caller reads, prints, compares, or otherwise uses `payload` after seeing
+  `valid == False`.
+
+## Progressive hints and concept
 
 <details>
 <summary>Hint 1</summary>
 
-A lone `?` is a complete expression. It can be a struct field like any other
-value.
+The bug is in the field that tells a caller whether the other field may be
+used.
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-Nothing reads `payload` when `valid` is `False`, so no particular payload value
-is needed there.
+The `default` arm covers exactly the four codes outside the legal range.
 </details>
 
 <details>
 <summary>Concept</summary>
 
-`?` marks a value the design never depends on, and the compiler is free to pick
-whatever costs least — often reusing wires that already exist, which is why a
-don't-care can produce smaller logic than a written-out constant. That freedom
-is also the rule for using it: a `?` must never be read, so it belongs only
-where a guard such as `valid` already keeps callers away.
+A don't-care is safe at a protocol boundary only when control information
+prevents every observer from depending on it. Here `valid` carries that control
+information; it does not physically hide `payload`.
 </details>
+
+## Extension experiment
+
+After the required repair, replace the invalid payload with two different
+concrete constants in separate runs. Compare the raw payload display with the
+caller's valid/invalid decision. Explain why the payload may change while the
+protocol result must not.

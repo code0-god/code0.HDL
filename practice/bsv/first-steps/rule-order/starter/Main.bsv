@@ -11,6 +11,7 @@ module mkRuleOrder(RuleOrder);
   Reg#(Bit#(8)) result <- mkReg(0);
   Reg#(Bit#(3)) taken <- mkReg(0);
   Reg#(Bool) collecting <- mkReg(True);
+  Reg#(Bool) drained <- mkReg(False);
 
   rule fill (collecting);
     accumulator <= accumulator + zeroExtend(taken) + 1;
@@ -18,10 +19,11 @@ module mkRuleOrder(RuleOrder);
     if (taken == 3) collecting <= False;
   endrule
 
-  // TODO: let this rule fire only on the cycles when fill does not.
+  // TODO: let this rule fire once, after fill has stopped.
   rule drain (collecting);
     result <= accumulator;
     accumulator <= 0;
+    drained <= True;
   endrule
 
   method Bit#(8) total = accumulator;

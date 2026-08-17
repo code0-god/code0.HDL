@@ -1,5 +1,7 @@
-order: 1
+order: 2
 runtime: bsv
 command: "bsc -verilog -g mkTop IntegerLiterals.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 files:
   - IntegerLiterals.bsv
+expect:
+  stdout: "16'h_BEEF      = 48879"

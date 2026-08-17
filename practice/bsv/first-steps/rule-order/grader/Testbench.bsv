@@ -77,6 +77,14 @@ module mkTestbench(Empty);
       $display("the collecting phase restarted on its own");
       $finish(1);
     end
+    if (unit.emitted != 10) begin
+      $display("the emitted total did not remain stable after drain");
+      $finish(1);
+    end
+    if (unit.total != 0) begin
+      $display("the drained accumulator did not remain empty");
+      $finish(1);
+    end
     $display("PRACTICE_PASS");
     $finish(0);
   endrule

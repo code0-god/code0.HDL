@@ -1,4 +1,8 @@
+order: 1
 runtime: bsv
 command: "bsc -verilog -g mkTop Intro.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 files:
   - Intro.bsv
+expect:
+  code: zero
+  stdout: "count = 0\\ncount = 1\\ncount = 2\\ncount = 3\\ncount = 4\\ndone at count = 5"

@@ -21,33 +21,33 @@ const graders = [
     problemId: "first-steps/rule-order",
     starterPath: "practice/bsv/first-steps/rule-order/starter/Main.bsv",
     from: "rule drain (collecting);",
-    to: "rule drain (!collecting);",
+    to: "rule drain (!collecting && !drained);",
   },
   {
     problemId: "lexical-elements/literal-value",
     starterPath: "practice/bsv/lexical-elements/literal-value/starter/Main.bsv",
     from:
-      "Bit#(16) decimal = ?;\n" +
-      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
-      "  Bit#(16) octal = ?;\n" +
-      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
-      "  Bit#(16) hex = ?;\n" +
-      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
-      "  Bit#(16) ones = ?;",
+      "Bit#(16) decimal = 16'd41;\n" +
+      "  // TODO: convert the target value before choosing octal digits.\n" +
+      "  Bit#(16) octal = 16'o42;\n" +
+      "  // TODO: restore the full value instead of widening a short hex literal.\n" +
+      "  Bit#(16) hex = zeroExtend(8'hbe);\n" +
+      "  // TODO: use the surrounding width to produce one in every bit.\n" +
+      "  Bit#(16) ones = 16'd1;",
     to:
       "Bit#(16) decimal = 16'd42;\n" +
-      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
+      "  // TODO: convert the target value before choosing octal digits.\n" +
       "  Bit#(16) octal = 16'o52;\n" +
-      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
+      "  // TODO: restore the full value instead of widening a short hex literal.\n" +
       "  Bit#(16) hex = 16'hbeef;\n" +
-      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
+      "  // TODO: use the surrounding width to produce one in every bit.\n" +
       "  Bit#(16) ones = '1;",
   },
   {
     problemId: "lexical-elements/literal-width",
     starterPath: "practice/bsv/lexical-elements/literal-width/starter/Main.bsv",
-    from: "Bit#(8) mask = '1;",
-    to: "Bit#(8) mask = 8'h0f;",
+    from: "Bit#(8) mask = '1;\n  return value & mask;",
+    to: "Bit#(8) mask = 8'h0f;\n  return value & mask;",
   },
   {
     problemId: "lexical-elements/dont-care-default",
@@ -446,6 +446,15 @@ const graders = [
   },
 ];
 
+const acceptedAlternatives = [
+  {
+    problemId: "lexical-elements/dont-care-default",
+    starterPath: "practice/bsv/lexical-elements/dont-care-default/starter/Main.bsv",
+    from: "default: return Decoded { valid: True, payload: 8'h00 };",
+    to: "default: return Decoded { valid: False, payload: 8'h00 };",
+  },
+];
+
 const rejectedSolutions = [
   {
     problemId: "first-steps/intro-counter",
@@ -480,27 +489,35 @@ const rejectedSolutions = [
     problemId: "lexical-elements/literal-value",
     starterPath: "practice/bsv/lexical-elements/literal-value/starter/Main.bsv",
     from:
-      "Bit#(16) decimal = ?;\n" +
-      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
-      "  Bit#(16) octal = ?;\n" +
-      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
-      "  Bit#(16) hex = ?;\n" +
-      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
-      "  Bit#(16) ones = ?;",
+      "Bit#(16) decimal = 16'd41;\n" +
+      "  // TODO: convert the target value before choosing octal digits.\n" +
+      "  Bit#(16) octal = 16'o42;\n" +
+      "  // TODO: restore the full value instead of widening a short hex literal.\n" +
+      "  Bit#(16) hex = zeroExtend(8'hbe);\n" +
+      "  // TODO: use the surrounding width to produce one in every bit.\n" +
+      "  Bit#(16) ones = 16'd1;",
     to:
       "Bit#(16) decimal = 16'd42;\n" +
-      "  // TODO: write the same 42 as a 16-bit octal literal.\n" +
+      "  // TODO: convert the target value before choosing octal digits.\n" +
       "  Bit#(16) octal = 16'd52;\n" +
-      "  // TODO: write 48879 as a 16-bit hexadecimal literal.\n" +
+      "  // TODO: restore the full value instead of widening a short hex literal.\n" +
       "  Bit#(16) hex = 16'hbeef;\n" +
-      "  // TODO: fill every bit of the 16-bit context with ones.\n" +
+      "  // TODO: use the surrounding width to produce one in every bit.\n" +
       "  Bit#(16) ones = 16'd1;",
   },
   {
     problemId: "lexical-elements/literal-width",
     starterPath: "practice/bsv/lexical-elements/literal-width/starter/Main.bsv",
-    from: "Bit#(8) mask = '1;",
-    to: "Bit#(8) mask = 4'hf;",
+    shortcut: "a low-three-bit mask",
+    from: "Bit#(8) mask = '1;\n  return value & mask;",
+    to: "Bit#(8) mask = 8'h07;\n  return value & mask;",
+  },
+  {
+    problemId: "lexical-elements/literal-width",
+    starterPath: "practice/bsv/lexical-elements/literal-width/starter/Main.bsv",
+    shortcut: "a four-bit literal in an eight-bit declaration",
+    from: "Bit#(8) mask = '1;\n  return value & mask;",
+    to: "Bit#(8) mask = 4'hf;\n  return value & mask;",
   },
   {
     problemId: "lexical-elements/dont-care-default",
@@ -838,8 +855,24 @@ for (const grader of graders) {
   });
 }
 
+for (const accepted of acceptedAlternatives) {
+  test(`${accepted.problemId} accepts a behaviorally equivalent implementation`, { timeout: 300_000 }, async () => {
+    const starter = readFileSync(accepted.starterPath, "utf-8");
+    const source = starter.replace(accepted.from, accepted.to);
+    assert.notEqual(source, starter, `${accepted.problemId} alternative replacement changed source`);
+
+    const response = await fetch(`${BASE}/api/practice/grade`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ problemId: accepted.problemId, source }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).passed, true);
+  });
+}
+
 for (const rejected of rejectedSolutions) {
-  test(`${rejected.problemId} rejects a realistic conceptual shortcut`, { timeout: 300_000 }, async () => {
+  test(`${rejected.problemId} rejects ${rejected.shortcut ?? "a realistic conceptual shortcut"}`, { timeout: 300_000 }, async () => {
     const starter = readFileSync(rejected.starterPath, "utf-8");
     const source = starter.replace(rejected.from, rejected.to);
     assert.notEqual(source, starter, `${rejected.problemId} rejected replacement changed source`);

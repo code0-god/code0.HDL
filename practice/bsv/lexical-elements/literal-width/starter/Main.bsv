@@ -10,6 +10,7 @@ module mkTop(Empty);
   rule show;
     $display("lowNibbleOf(a5) = %h (expected 05)", lowNibbleOf(8'ha5));
     $display("lowNibbleOf(f0) = %h (expected 00)", lowNibbleOf(8'hf0));
+    $display("lowNibbleOf(3c) = %h (expected 0c)", lowNibbleOf(8'h3c));
     $finish(0);
   endrule
 endmodule

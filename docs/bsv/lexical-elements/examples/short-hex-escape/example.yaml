@@ -1,0 +1,8 @@
+order: 6
+runtime: bsv
+command: "bsc -verilog -g mkTop ShortHexEscape.bsv"
+files:
+  - ShortHexEscape.bsv
+expect:
+  code: nonzero
+  stderr: "\\(P0091\\)\\n  Bad string escape char: `x'"

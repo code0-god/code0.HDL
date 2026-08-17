@@ -1,51 +1,88 @@
-# Write one value in four bases
+# Diagnose four integer literals
 
 ## Problem
 
-`literalConstant` hands back one of four sixteen-bit constants, chosen by its
-two-bit selector. Each constant is a literal you write yourself:
+`literalConstant` already compiles, but each selector returns the wrong
+sixteen-bit value. The four local bindings demonstrate different mistakes:
+one decimal value is incorrect, octal digits were copied without conversion, a
+short hexadecimal value was widened after information was omitted, and an
+ordinary one was used where every bit must be one.
 
-| Selector | Constant | Written as |
-|---|---|---|
-| `2'd0` | 42 | a decimal literal |
-| `2'd1` | 42 again | an octal literal |
-| `2'd2` | 48879 | a hexadecimal literal |
-| `2'd3` | every bit set | the all-ones fill literal |
+The required behavior is:
 
-Each declaration currently holds `?`, so the starter compiles and prints
-whatever the compiler found convenient. Replace the four `?` values at the
-`TODO` comments. Leave the `case` alone.
+| Selector | Required value |
+|---|---|
+| zero | 42 |
+| one | 42 |
+| two | 48879 |
+| three | all sixteen bits set |
 
-## Requirements
+Edit only the four local right-hand sides. Keep the `case` and `mkTop`
+unchanged.
 
-- Give `decimal` the value 42 using base `d`.
-- Give `octal` the same value 42 using base `o`.
-- Give `hex` the value 48879 using base `h`.
-- Set every bit of `ones` with the fill literal that takes its width from the
-  declaration.
+## Diagnose before editing
 
-## Hints and concept
+Run the starter and treat the printed row as evidence, not an answer key. For
+each binding, separate three questions:
+
+1. What value do its digits denote in the stated base?
+2. How many bits belong to the literal before assignment?
+3. Does assignment or extension create missing information, or only preserve
+   what is already present?
+
+Calculate the decimal value of the octal binding by place value. Then inspect
+the hexadecimal binding from the inside out: `zeroExtend` can add leading
+zeroes, but it cannot recover high bits absent from its eight-bit argument.
+Finally compare a numeric value of one with a value that has one in every bit
+position.
+
+## Repair the value contract
+
+Correct all four bindings so the selector table is satisfied. Use the binding
+names to practice decimal, octal, hexadecimal, and context-filled literal
+reasoning, but do not infer that compiled behavior records how a value was
+spelled. Equivalent expressions that return the same sixteen bits are not
+observably different.
+
+After editing, run all four selector paths and explain why the first two now
+agree even though their source bases can differ. Also explain why the full
+hexadecimal value needs all of its significant bits and why the fill form gets
+its width from `Bit#(16)`.
+
+## Completion check
+
+- Selectors zero and one both return the numeric value 42.
+- Selector two returns the numeric value 48879 without losing high bits.
+- Selector three returns one in every position of its sixteen-bit result.
+- No selector, return arm, or public runner structure changes.
+
+## Progressive hints
 
 <details>
 <summary>Hint 1</summary>
 
-A sized literal is a width, an apostrophe, a base letter, and digits in that
-base: `16'd42` is decimal, `16'o52` is octal, `16'hbeef` is hexadecimal.
+Read a sized literal as width, base, then digits. In base eight, each place is a
+power of eight; reusing decimal-looking digits does not preserve the decimal
+value.
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-The all-ones literal needs no width of its own. It is written `'1` and expands
-to as many ones as the surrounding type requires.
+Widening changes width, not history. Start with a hexadecimal literal wide
+enough to contain the complete target rather than extending an incomplete
+piece.
 </details>
 
 <details>
-<summary>Concept</summary>
+<summary>Hint 3</summary>
 
-Decimal 42, octal 52, and the bit pattern `0000_0000_0010_1010` are one value
-written three ways; the base letter only chooses the notation. The fill
-literals `'0` and `'1` are different: they carry no width at all and take it
-from the context that consumes them, so the same `'1` is `ffff` in a
-`Bit#(16)` and `f` in a `Bit#(4)`.
+A concrete integer one sets only the least-significant bit. A fill literal has
+no independent width and repeats its fill bit to match the surrounding type.
 </details>
+
+## Transfer experiment
+
+In scratch code, change the destination context from sixteen bits to eight.
+Predict which requested numeric value no longer fits and which all-bits value
+adapts to the new context without adding an explicit width.

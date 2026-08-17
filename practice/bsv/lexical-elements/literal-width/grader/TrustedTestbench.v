@@ -29,14 +29,20 @@ module mkTestbench(CLK,
   input  CLK;
   input  RST_N;
 
-  // register step
-  reg [2 : 0] step;
-  reg [2 : 0] step_D_IN;
-  wire step_EN;
+  // register index
+  reg [8 : 0] index;
+  wire [8 : 0] index_D_IN;
+  wire index_EN;
 
   // ports of submodule dut
-  reg [7 : 0] dut_lowNibbleOf_value;
-  wire [7 : 0] dut_lowNibbleOf;
+  wire [7 : 0] dut_lowNibbleOf, dut_lowNibbleOf_value;
+
+  // rule scheduling signals
+  wire WILL_FIRE_RL_checkEachInput;
+
+  // remaining internal signals
+  wire [7 : 0] expected__h106;
+  wire dut_lowNibbleOf_index_BITS_7_TO_0_EQ_0_CONCAT__ETC___d7;
 
   // submodule dut
   mkPracticeDut dut(.CLK(CLK),
@@ -45,29 +51,23 @@ module mkTestbench(CLK,
 		    .lowNibbleOf(dut_lowNibbleOf),
 		    .RDY_lowNibbleOf());
 
-  // register step
-  always@(step)
-  begin
-    case (1'b1) // synopsys parallel_case
-      step == 3'd0: step_D_IN = 3'd1;
-      step == 3'd1: step_D_IN = 3'd2;
-      step == 3'd2: step_D_IN = 3'd3;
-      default: step_D_IN = 3'b010 /* unspecified value */ ;
-    endcase
-  end
-  assign step_EN = step == 3'd0 || step == 3'd1 || step == 3'd2 ;
+  // rule RL_checkEachInput
+  assign WILL_FIRE_RL_checkEachInput = index < 9'd256 ;
+
+  // register index
+  assign index_D_IN = index + 9'd1 ;
+  assign index_EN =
+	     WILL_FIRE_RL_checkEachInput &&
+	     dut_lowNibbleOf_index_BITS_7_TO_0_EQ_0_CONCAT__ETC___d7 &&
+	     index != 9'd255 ;
 
   // submodule dut
-  always@(step)
-  begin
-    case (1'b1) // synopsys parallel_case
-      step == 3'd0: dut_lowNibbleOf_value = 8'h0;
-      step == 3'd2: dut_lowNibbleOf_value = 8'hA5;
-      step == 3'd1: dut_lowNibbleOf_value = 8'hF0;
-      step == 3'd3: dut_lowNibbleOf_value = 8'hFF;
-      default: dut_lowNibbleOf_value = 8'b10101010 /* unspecified value */ ;
-    endcase
-  end
+  assign dut_lowNibbleOf_value = index[7:0] ;
+
+  // remaining internal signals
+  assign dut_lowNibbleOf_index_BITS_7_TO_0_EQ_0_CONCAT__ETC___d7 =
+	     dut_lowNibbleOf == expected__h106 ;
+  assign expected__h106 = { 4'd0, index[3:0] } ;
 
   // handling of inlined registers
 
@@ -75,11 +75,11 @@ module mkTestbench(CLK,
   begin
     if (RST_N == `BSV_RESET_VALUE)
       begin
-        step <= `BSV_ASSIGNMENT_DELAY 3'd0;
+        index <= `BSV_ASSIGNMENT_DELAY 9'd0;
       end
     else
       begin
-        if (step_EN) step <= `BSV_ASSIGNMENT_DELAY step_D_IN;
+        if (index_EN) index <= `BSV_ASSIGNMENT_DELAY index_D_IN;
       end
   end
 
@@ -88,7 +88,7 @@ module mkTestbench(CLK,
   `else // not BSV_NO_INITIAL_BLOCKS
   initial
   begin
-    step = 3'h2;
+    index = 9'h0AA;
   end
   `endif // BSV_NO_INITIAL_BLOCKS
   // synopsys translate_on
@@ -100,28 +100,26 @@ module mkTestbench(CLK,
   begin
     #0;
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd0 && dut_lowNibbleOf != 8'h0)
-	$display("zero byte: expected 00, got %h", dut_lowNibbleOf);
+      if (WILL_FIRE_RL_checkEachInput &&
+	  dut_lowNibbleOf_index_BITS_7_TO_0_EQ_0_CONCAT__ETC___d7 &&
+	  index == 9'd255)
+	$display("PRACTICE_PASS");
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd0 && dut_lowNibbleOf != 8'h0) $finish(32'd1);
+      if (WILL_FIRE_RL_checkEachInput &&
+	  dut_lowNibbleOf_index_BITS_7_TO_0_EQ_0_CONCAT__ETC___d7 &&
+	  index == 9'd255)
+	$finish(32'd0);
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd1 && dut_lowNibbleOf != 8'h0)
-	$display("high nibble only: expected 00, got %h", dut_lowNibbleOf);
+      if (WILL_FIRE_RL_checkEachInput &&
+	  !dut_lowNibbleOf_index_BITS_7_TO_0_EQ_0_CONCAT__ETC___d7)
+	$display("input %0d: expected %h, got %h",
+		 index[7:0],
+		 expected__h106,
+		 dut_lowNibbleOf);
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd1 && dut_lowNibbleOf != 8'h0) $finish(32'd1);
-    if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd2 && dut_lowNibbleOf != 8'h05)
-	$display("mixed byte: expected 05, got %h", dut_lowNibbleOf);
-    if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd2 && dut_lowNibbleOf != 8'h05) $finish(32'd1);
-    if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd3 && dut_lowNibbleOf != 8'h0F)
-	$display("all-ones byte: expected 0f, got %h", dut_lowNibbleOf);
-    if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd3 && dut_lowNibbleOf != 8'h0F) $finish(32'd1);
-    if (RST_N != `BSV_RESET_VALUE)
-      if (step == 3'd3) $display("PRACTICE_PASS");
-    if (RST_N != `BSV_RESET_VALUE) if (step == 3'd3) $finish(32'd0);
+      if (WILL_FIRE_RL_checkEachInput &&
+	  !dut_lowNibbleOf_index_BITS_7_TO_0_EQ_0_CONCAT__ETC___d7)
+	$finish(32'd1);
   end
   // synopsys translate_on
 endmodule  // mkTestbench

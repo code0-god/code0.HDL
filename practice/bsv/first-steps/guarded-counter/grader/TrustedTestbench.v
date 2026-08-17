@@ -30,21 +30,25 @@ module mkTestbench(CLK,
   input  RST_N;
 
   // register step
-  reg [4 : 0] step;
-  wire [4 : 0] step_D_IN;
+  reg [5 : 0] step;
+  wire [5 : 0] step_D_IN;
   wire step_EN;
 
   // ports of submodule counter
-  wire [3 : 0] counter_setLimit_newLimit, counter_value;
+  reg [3 : 0] counter_setLimit_newLimit;
+  wire [3 : 0] counter_value;
   wire counter_EN_setLimit, counter_atLimit;
 
   // rule scheduling signals
   wire WILL_FIRE_RL_defaultHeld,
        WILL_FIRE_RL_defaultRamp,
+       WILL_FIRE_RL_maximumHeld,
+       WILL_FIRE_RL_maximumRamp,
        WILL_FIRE_RL_smallHeld,
        WILL_FIRE_RL_zeroHeld;
 
   // remaining internal signals
+  wire [5 : 0] x__h712;
   wire NOT_counter_value_EQ_step_BITS_3_TO_0___d7;
 
   // submodule counter
@@ -59,28 +63,44 @@ module mkTestbench(CLK,
 			   .RDY_atLimit());
 
   // rule RL_defaultRamp
-  assign WILL_FIRE_RL_defaultRamp = step < 5'd5 ;
+  assign WILL_FIRE_RL_defaultRamp = step < 6'd5 ;
 
   // rule RL_defaultHeld
-  assign WILL_FIRE_RL_defaultHeld = step >= 5'd5 && step < 5'd8 ;
+  assign WILL_FIRE_RL_defaultHeld = step >= 6'd5 && step < 6'd8 ;
 
   // rule RL_smallHeld
-  assign WILL_FIRE_RL_smallHeld = step > 5'd10 && step < 5'd15 ;
+  assign WILL_FIRE_RL_smallHeld = step > 6'd10 && step < 6'd15 ;
 
   // rule RL_zeroHeld
-  assign WILL_FIRE_RL_zeroHeld = step > 5'd15 && step < 5'd20 ;
+  assign WILL_FIRE_RL_zeroHeld = step > 6'd15 && step < 6'd20 ;
+
+  // rule RL_maximumRamp
+  assign WILL_FIRE_RL_maximumRamp = step > 6'd21 && step < 6'd37 ;
+
+  // rule RL_maximumHeld
+  assign WILL_FIRE_RL_maximumHeld = step > 6'd37 && step < 6'd41 ;
 
   // register step
-  assign step_D_IN = step + 5'd1 ;
+  assign step_D_IN = step + 6'd1 ;
   assign step_EN = 1'd1 ;
 
   // submodule counter
-  assign counter_setLimit_newLimit = (step == 5'd15) ? 4'd0 : 4'd2 ;
-  assign counter_EN_setLimit = step == 5'd15 || step == 5'd8 ;
+  always@(step)
+  begin
+    case (1'b1) // synopsys parallel_case
+      step == 6'd15: counter_setLimit_newLimit = 4'd0;
+      step == 6'd8: counter_setLimit_newLimit = 4'd2;
+      step == 6'd21: counter_setLimit_newLimit = 4'd15;
+      default: counter_setLimit_newLimit = 4'b1010 /* unspecified value */ ;
+    endcase
+  end
+  assign counter_EN_setLimit =
+	     step == 6'd15 || step == 6'd8 || step == 6'd21 ;
 
   // remaining internal signals
   assign NOT_counter_value_EQ_step_BITS_3_TO_0___d7 =
 	     counter_value != step[3:0] ;
+  assign x__h712 = step - 6'd22 ;
 
   // handling of inlined registers
 
@@ -88,7 +108,7 @@ module mkTestbench(CLK,
   begin
     if (RST_N == `BSV_RESET_VALUE)
       begin
-        step <= `BSV_ASSIGNMENT_DELAY 5'd0;
+        step <= `BSV_ASSIGNMENT_DELAY 6'd0;
       end
     else
       begin
@@ -101,7 +121,7 @@ module mkTestbench(CLK,
   `else // not BSV_NO_INITIAL_BLOCKS
   initial
   begin
-    step = 5'h0A;
+    step = 6'h2A;
   end
   `endif // BSV_NO_INITIAL_BLOCKS
   // synopsys translate_on
@@ -129,16 +149,16 @@ module mkTestbench(CLK,
 	  (counter_value != 4'd5 || !counter_atLimit))
 	$finish(32'd1);
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 5'd9 && (counter_value != 4'd0 || counter_atLimit))
+      if (step == 6'd9 && (counter_value != 4'd0 || counter_atLimit))
 	$display("case 2: the counter did not restart at zero");
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 5'd9 && (counter_value != 4'd0 || counter_atLimit))
+      if (step == 6'd9 && (counter_value != 4'd0 || counter_atLimit))
 	$finish(32'd1);
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 5'd10 && counter_value != 4'd1)
+      if (step == 6'd10 && counter_value != 4'd1)
 	$display("case 2: the counter did not advance below its limit");
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 5'd10 && counter_value != 4'd1) $finish(32'd1);
+      if (step == 6'd10 && counter_value != 4'd1) $finish(32'd1);
     if (RST_N != `BSV_RESET_VALUE)
       if (WILL_FIRE_RL_smallHeld &&
 	  (counter_value != 4'd2 || !counter_atLimit))
@@ -156,14 +176,42 @@ module mkTestbench(CLK,
 	  (counter_value != 4'd0 || !counter_atLimit))
 	$finish(32'd1);
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 5'd20 && (counter_value != 4'd0 || !counter_atLimit))
+      if (step == 6'd20 && (counter_value != 4'd0 || !counter_atLimit))
 	$display("case 3: the counter did not settle at a zero limit");
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 5'd20 && (counter_value != 4'd0 || !counter_atLimit))
+      if (step == 6'd20 && (counter_value != 4'd0 || !counter_atLimit))
 	$finish(32'd1);
     if (RST_N != `BSV_RESET_VALUE)
-      if (step == 5'd20) $display("PRACTICE_PASS");
-    if (RST_N != `BSV_RESET_VALUE) if (step == 5'd20) $finish(32'd0);
+      if (WILL_FIRE_RL_maximumRamp &&
+	  (counter_value != x__h712[3:0] || counter_atLimit))
+	$display("case 4: the counter did not advance toward its maximum limit");
+    if (RST_N != `BSV_RESET_VALUE)
+      if (WILL_FIRE_RL_maximumRamp &&
+	  (counter_value != x__h712[3:0] || counter_atLimit))
+	$finish(32'd1);
+    if (RST_N != `BSV_RESET_VALUE)
+      if (step == 6'd37 && (counter_value != 4'd15 || !counter_atLimit))
+	$display("case 4: the counter did not reach its maximum limit");
+    if (RST_N != `BSV_RESET_VALUE)
+      if (step == 6'd37 && (counter_value != 4'd15 || !counter_atLimit))
+	$finish(32'd1);
+    if (RST_N != `BSV_RESET_VALUE)
+      if (WILL_FIRE_RL_maximumHeld &&
+	  (counter_value != 4'd15 || !counter_atLimit))
+	$display("case 4: the counter wrapped after reaching its maximum limit");
+    if (RST_N != `BSV_RESET_VALUE)
+      if (WILL_FIRE_RL_maximumHeld &&
+	  (counter_value != 4'd15 || !counter_atLimit))
+	$finish(32'd1);
+    if (RST_N != `BSV_RESET_VALUE)
+      if (step == 6'd41 && (counter_value != 4'd15 || !counter_atLimit))
+	$display("case 4: the counter did not hold its maximum limit");
+    if (RST_N != `BSV_RESET_VALUE)
+      if (step == 6'd41 && (counter_value != 4'd15 || !counter_atLimit))
+	$finish(32'd1);
+    if (RST_N != `BSV_RESET_VALUE)
+      if (step == 6'd41) $display("PRACTICE_PASS");
+    if (RST_N != `BSV_RESET_VALUE) if (step == 6'd41) $finish(32'd0);
   end
   // synopsys translate_on
 endmodule  // mkTestbench

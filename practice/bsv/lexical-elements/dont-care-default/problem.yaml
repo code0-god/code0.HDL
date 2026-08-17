@@ -1,9 +1,9 @@
 title:
-  en: "Leave the unused payload undefined"
-  ko: "쓰이지 않는 페이로드는\u00A0비워 두기"
+  en: "Guard an unused payload with valid"
+  ko: "valid로 쓰이지 않는 payload 보호하기"
 description:
-  en: "Decode four legal commands and mark the rest invalid with a don't-care payload."
-  ko: "네 개의 유효한 명령을 디코딩하고 나머지는 don't-care 페이로드로 무효 처리한다."
+  en: "Preserve four legal payloads and mark every other command invalid."
+  ko: "네 개의 유효한 payload는 유지하고 나머지 명령은 모두 무효로 표시한다."
 kind: implementation
 order: 6
 relatedDocsPath: "bsv/lexical-elements"

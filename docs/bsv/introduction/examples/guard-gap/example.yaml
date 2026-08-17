@@ -1,0 +1,8 @@
+order: 2
+runtime: bsv
+command: "bsc -verilog -g mkTop GuardGap.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+files:
+  - GuardGap.bsv
+expect:
+  code: zero
+  stdout: "GUARD_GAP: count=3"

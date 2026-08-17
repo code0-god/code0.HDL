@@ -1,9 +1,9 @@
 title:
-  en: "Write one value in four bases"
-  ko: "네 가지 표기로 값\u00A0쓰기"
+  en: "Diagnose four integer literals"
+  ko: "잘못된 정수 리터럴 네 개 진단하기"
 description:
-  en: "Write sized literals in decimal, octal, and hexadecimal, plus the all-ones fill literal."
-  ko: "10진수, 8진수, 16진수 sized literal과 전체 1 채움 리터럴을 작성한다."
+  en: "Diagnose four compiling literal mistakes and restore their required values."
+  ko: "컴파일되는 리터럴 오류 네 개를 진단하고 요구된 값을 복구한다."
 kind: implementation
 order: 4
 relatedDocsPath: "bsv/lexical-elements"

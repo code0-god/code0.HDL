@@ -5,7 +5,7 @@ import Main::*;
 (* synthesize *)
 module mkTestbench(Empty);
   GuardedCounter counter <- mkGuardedCounter;
-  Reg#(Bit#(5)) step <- mkReg(0);
+  Reg#(Bit#(6)) step <- mkReg(0);
 
   rule advance;
     step <= step + 1;
@@ -64,9 +64,42 @@ module mkTestbench(Empty);
     end
   endrule
 
-  rule finishRun (step == 20);
+  rule checkZeroLimit (step == 20);
     if (counter.value != 0 || !counter.atLimit) begin
       $display("case 3: the counter did not settle at a zero limit");
+      $finish(1);
+    end
+  endrule
+
+  rule restartMaximum (step == 21);
+    counter.setLimit(4'd15);
+  endrule
+
+  // The largest representable limit must be reached without wrapping to zero.
+  rule maximumRamp (step > 21 && step < 37);
+    if (counter.value != truncate(step - 22) || counter.atLimit) begin
+      $display("case 4: the counter did not advance toward its maximum limit");
+      $finish(1);
+    end
+  endrule
+
+  rule maximumReached (step == 37);
+    if (counter.value != 15 || !counter.atLimit) begin
+      $display("case 4: the counter did not reach its maximum limit");
+      $finish(1);
+    end
+  endrule
+
+  rule maximumHeld (step > 37 && step < 41);
+    if (counter.value != 15 || !counter.atLimit) begin
+      $display("case 4: the counter wrapped after reaching its maximum limit");
+      $finish(1);
+    end
+  endrule
+
+  rule finishRun (step == 41);
+    if (counter.value != 15 || !counter.atLimit) begin
+      $display("case 4: the counter did not hold its maximum limit");
       $finish(1);
     end
     $display("PRACTICE_PASS");

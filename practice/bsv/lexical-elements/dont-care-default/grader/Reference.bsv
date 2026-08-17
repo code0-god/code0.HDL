@@ -15,4 +15,15 @@ function Decoded decodeCommand(Bit#(3) code);
   endcase
 endfunction
 
+(* synthesize *)
+module mkTop(Empty);
+  rule show;
+    let legal = decodeCommand(3'd3);
+    let illegal = decodeCommand(3'd4);
+    $display("code 3: valid=%b payload=%h (expected valid=1 payload=88)", legal.valid, legal.payload);
+    $display("code 4: valid=%b (expected valid=0)", illegal.valid);
+    $finish(0);
+  endrule
+endmodule
+
 endpackage

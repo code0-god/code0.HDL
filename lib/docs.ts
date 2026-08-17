@@ -86,6 +86,7 @@ function referenceFor(language: string, meta: Partial<PageMetadata>): PageRefere
  */
 export const ExampleExpectSchema = z.object({
   code: z.enum(["zero", "nonzero"]).optional(),
+  stdout: z.string().optional(),
   stderr: z.string().optional(),
 });
 

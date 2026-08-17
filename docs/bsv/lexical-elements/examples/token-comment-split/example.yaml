@@ -1,0 +1,9 @@
+order: 1
+runtime: bsv
+# Stops at bsc. The diagnostic is what the example demonstrates.
+command: "bsc -verilog -g mkTop TokenCommentSplit.bsv"
+files:
+  - TokenCommentSplit.bsv
+expect:
+  code: nonzero
+  stderr: "\\(P0005\\)[\\s\\S]*Unexpected identifier `ue';"

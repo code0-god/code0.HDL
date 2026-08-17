@@ -6,4 +6,4 @@ files:
   - KeywordAsIdentifier.bsv
 expect:
   code: nonzero
-  stderr: "P0005[\\s\\S]*keyword"
+  stderr: "\\(P0005\\)[\\s\\S]*Unexpected BSV 3\\.8 keyword `rule';"

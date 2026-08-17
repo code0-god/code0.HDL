@@ -1,13 +1,15 @@
 "rule is a keyword, so it cannot also name a variable.": rule은 키워드이므로 변수 이름으로 사용할 수 없다.
 "Sized literals carry their width and base in the literal itself.": 크기 지정 리터럴은 폭과 진법을 리터럴 안에 표기한다.
 "Underscores between digits do not change the value.": 숫자 사이의 밑줄은 값을 바꾸지 않는다.
-"An unsized literal takes its width from the context that uses it.": 크기 미지정 리터럴은 사용하는 문맥에서 폭을 얻는다.
+"An underscore immediately after a base marker is also ignored.": 진법 표시 바로 뒤의 밑줄도 값에 영향을 주지 않는다.
+"An unsized literal starts as Integer and converts to the required type.": 크기 미지정 리터럴은 먼저 Integer이고 요구되는 타입으로 변환된다.
 "Fill literals set every bit of whatever width the context requires.": 채움 리터럴은 문맥이 요구하는 폭의 모든 비트를 채운다.
-"A Real is not synthesizable. $realtobits gives its IEEE 64-bit encoding.": Real은 합성할 수 없다. $realtobits는 IEEE 64비트 인코딩을 반환한다.
+"Compile-time Real constants can fold to IEEE 64-bit encodings without synthesizing general floating-point storage or datapaths.": 컴파일 단계의 Real 상수는 IEEE 64비트 인코딩으로 계산될 수 있다. 일반 부동소수점 저장소나 데이터 경로가 합성되는 것은 아니다.
 "A string literal ends on the source line it starts on.": 문자열 리터럴은 시작한 소스 줄에서 끝나야 한다.
 "Escapes put a quote or a backslash into the string.": 이스케이프로 큰따옴표나 역슬래시를 문자열에 넣는다.
 "Tab and newline are written as escapes, not as literal characters.": 탭과 줄바꿈은 문자 자체가 아니라 이스케이프로 표기한다.
 "An octal escape takes three digits, a hexadecimal escape takes two.": 팔진 이스케이프는 세 자리, 십육진 이스케이프는 두 자리를 쓴다.
+"An octal escape consumes exactly three digits; the trailing 4 is literal.": 팔진 이스케이프는 정확히 세 자리만 소비하므로 뒤의 4는 일반 문자다.
 "The default branch is unreachable: code is two bits and every value is covered above it. ? tells the compiler no particular value is required.": |
   default 분기에는 도달할 수 없다. code가 2비트이고 위에서 모든 값을 처리한다.
   물음표는 특정한 값이 필요하지 않다는 표시다.
