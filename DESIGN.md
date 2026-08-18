@@ -84,7 +84,8 @@ Docs keep `prose prose-slate`. Do not restyle individual MDX headings. Mono is f
 
 - Keep the 4px Tailwind spacing scale.
 - Standard page gutter is 16px, then 24px from 640px.
-- Shared page, header, and footer maximum width is `max-w-6xl`, 1152px.
+- Shared page, header, and footer maximum width is `max-w-6xl`, 1152px. Practice detail
+  uses full-width page, header, and footer containers with the same standard gutters.
 - Reading content uses `max-w-3xl`, 768px.
 - Controls use 6px radius. Code blocks use 8px. Menus, demos, and open lab shells use 12px.
 - Use borders and tonal changes for structure. Reserve existing shadows for menus, the overlapping home demo, and the floating lab.
@@ -207,7 +208,8 @@ Loading and result changes use a polite `aria-live` region. Pass, fail, and solv
 - At 1024px and wider, docs and problems may use a 208px sticky rail with 48px gap to fluid content.
 - Practice detail pages are exempt from the shared 1152px page maximum. They use the full
   viewport width with standard page gutters so problem text and the executor can share available
-  desktop space.
+  desktop space. Their global header and footer use the same full-width container and gutters;
+  other routes keep the shared maximum.
 - Below 1024px, rails move above content in normal flow. The page owns vertical scrolling.
 - Desktop execution may split editor and results. Below 1024px, stack editor above results.
 - At 1280px and wider, Practice problem text and the executor share one resizable row. Below that
@@ -255,6 +257,11 @@ New visual or product scope requires a separate decision.
 
 ## 13. Executor Scrolling
 
+- The Practice action bar stays pinned to the top of the page scroll viewport while its
+  executor remains visible, on stacked and split layouts.
+- The Practice workspace shell clips its rounded boundary without becoming a scroll owner.
+  The page scrolls the workspace while the editor and Results keep their existing internal
+  scroll regions.
 - Every executor keeps wheel, trackpad, touch, and keyboard scrolling while hiding native
   scrollbar tracks and thumbs.
 - This applies to CodeMirror, terminal output, waveform plots, file and result tabs, and

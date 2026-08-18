@@ -12,7 +12,13 @@ const FIRST_YEAR = 2025;
  * Rendered by each route rather than by the root layout, which cannot know the
  * locale without making every page dynamic.
  */
-export default function SiteFooter({ locale }: { locale: Locale }) {
+export default function SiteFooter({
+  locale,
+  fullWidth = false,
+}: {
+  locale: Locale;
+  fullWidth?: boolean;
+}) {
   const t = UI[locale];
 
   // A server component, so this is evaluated once per render on the server and
@@ -35,7 +41,12 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
     <footer className="mt-20 border-t border-slate-200 dark:border-slate-800">
       {/* The parked terminal sits fixed in the bottom-right corner; the extra
           room below keeps it off the last line of this. */}
-      <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6">
+      <div
+        data-chrome-width={fullWidth ? "full" : "contained"}
+        className={`mx-auto w-full px-4 pb-24 pt-10 sm:px-6 ${
+          fullWidth ? "max-w-none" : "max-w-6xl"
+        }`}
+      >
         <div className="max-w-md">
           <p className="font-mono text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             code0<span className="text-accent">.HDL</span>

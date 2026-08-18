@@ -30,6 +30,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /** Which HDL and which locale the reader is currently inside, off the URL. */
 const DOC_PATH = /^\/docs\/([^/]+)\/([^/]+)/;
+const PRACTICE_DETAIL_PATH = /^\/practice\/[^/]+\/bsv\/[^/]+\/[^/]+\/?$/;
 
 function readCookie(name: string): string | null {
   return (
@@ -70,6 +71,7 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
   const learnHref = `/docs/${locale}/bsv/${firstBsvTopic}`;
   const learnCurrent = pathname.startsWith(`/docs/${locale}/bsv/`);
   const practiceCurrent = pathname.startsWith(`/practice/${locale}/`);
+  const fullWidth = PRACTICE_DETAIL_PATH.test(pathname);
 
   // The icon swap is CSS, so it never disagrees with the class the head script
   // already set. This mirrors it only to report the state to a screen reader,
@@ -143,7 +145,10 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
       </a>
       <div
         ref={barRef}
-        className="mx-auto flex h-14 max-w-6xl items-center gap-0 px-4 sm:gap-1 sm:px-6"
+        data-chrome-width={fullWidth ? "full" : "contained"}
+        className={`mx-auto flex h-14 w-full items-center gap-0 px-4 sm:gap-1 sm:px-6 ${
+          fullWidth ? "max-w-none" : "max-w-6xl"
+        }`}
       >
         <Link
           href="/"

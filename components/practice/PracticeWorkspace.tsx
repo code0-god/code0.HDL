@@ -189,10 +189,13 @@ export function PracticeWorkspace({
       data-practice-workspace="true"
       aria-label={strings.workspaceLabel}
       aria-busy={locked}
-      className="relative flex h-[var(--practice-workspace-height)] min-w-0 flex-col overflow-hidden rounded-lg border border-[#333c47] bg-[#1b1f24] text-[#d5dae1] xl:h-auto xl:min-h-[480px] xl:flex-1"
+      className="relative flex h-[var(--practice-workspace-height)] min-w-0 flex-col overflow-clip rounded-lg border border-[#333c47] bg-[#1b1f24] text-[#d5dae1] xl:h-auto xl:min-h-[480px] xl:flex-1"
       style={workspaceStyle}
     >
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#2b3138] px-2.5 py-2">
+      <div
+        data-practice-toolbar="true"
+        className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-[#2b3138] bg-[#1b1f24] px-2.5 py-2"
+      >
         <span aria-live="polite" className={`font-mono text-[11px] ${statusColor}`}>{status}</span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
           <button type="button" onClick={() => void run()} disabled={locked} className="rounded-md bg-[#00ADB5] px-2.5 py-1 font-mono text-xs font-medium text-[#14181d] transition-colors hover:bg-[#28c8d0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ADB5] disabled:opacity-60">

@@ -81,6 +81,31 @@ test("practice detail uses a full-width adjustable desktop split", () => {
   assert.match(split, /savePracticeSplitPercent/);
 });
 
+test("full-width Practice detail expands global chrome to matching gutters", () => {
+  const header = read("components/chrome/SiteHeader.tsx");
+  const footer = read("components/chrome/SiteFooter.tsx");
+  const detail = read("app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx");
+  const index = read("app/practice/[locale]/bsv/page.tsx");
+
+  assert.match(header, /PRACTICE_DETAIL_PATH\.test\(pathname\)/);
+  assert.match(header, /data-chrome-width=\{fullWidth \? "full" : "contained"\}/);
+  assert.match(header, /fullWidth \? "max-w-none" : "max-w-6xl"/);
+  assert.match(footer, /fullWidth\?: boolean/);
+  assert.match(footer, /data-chrome-width=\{fullWidth \? "full" : "contained"\}/);
+  assert.match(footer, /fullWidth \? "max-w-none" : "max-w-6xl"/);
+  assert.match(detail, /<SiteFooter locale=\{known\} fullWidth \/>/);
+  assert.doesNotMatch(index, /<SiteFooter[^>]*fullWidth/);
+});
+
+test("practice action bar stays pinned while the page scrolls", () => {
+  const workspace = read("components/practice/PracticeWorkspace.tsx");
+
+  assert.match(workspace, /data-practice-toolbar="true"/);
+  assert.match(workspace, /sticky top-0 z-10/);
+  assert.match(workspace, /\boverflow-clip\b/);
+  assert.doesNotMatch(workspace, /\boverflow-hidden\b[^"]*\brounded-lg\b/);
+});
+
 test("pointer resizing does not force the keyboard focus treatment", () => {
   const split = read("components/practice/PracticeSplitPane.tsx");
 

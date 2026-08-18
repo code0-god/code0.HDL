@@ -145,7 +145,7 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
           />
         </div>
       </div>
-      <SiteFooter locale={known} />
+      <SiteFooter locale={known} fullWidth />
     </>
   );
 }
