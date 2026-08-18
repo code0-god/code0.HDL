@@ -46,13 +46,48 @@ test("desktop practice rail scrolls within the viewport", () => {
   assert.doesNotMatch(rail, /scrollIntoView/);
 });
 
-test("practice sequence navigation spans both detail columns", () => {
+test("practice sequence navigation stays inside synchronized problem pane", () => {
   const detail = read("app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx");
+  const split = read("components/practice/PracticeSplitPane.tsx");
+  const workspace = read("components/practice/PracticeWorkspace.tsx");
 
   assert.match(
     detail,
-    /xl:grid-cols-\[minmax\(14rem,20rem\)_minmax\(0,1fr\)\][\s\S]*<\/div>\s*<PracticeSequenceNav labels=\{sequenceLabels\}/,
+    /problem=\{\([\s\S]*<PracticeSequenceNav labels=\{sequenceLabels\}[\s\S]*\)\}\s*workspace=/,
   );
+  assert.match(split, /className="min-w-0 xl:grid xl:items-stretch"/);
+  assert.match(split, /className="mt-8 min-w-0 xl:mt-0 xl:h-full"/);
+  assert.match(workspace, /--practice-workspace-height/);
+  assert.match(workspace, /xl:flex-1/);
+  assert.match(workspace, /className="xl:hidden"/);
+});
+
+test("practice detail uses a full-width adjustable desktop split", () => {
+  const detail = read("app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx");
+  const split = read("components/practice/PracticeSplitPane.tsx");
+
+  assert.match(detail, /\bw-full\b[^"]*\bmax-w-none\b/);
+  assert.match(detail, /<PracticeSplitPane/);
+  assert.match(split, /role="separator"/);
+  assert.match(split, /aria-orientation="vertical"/);
+  assert.match(split, /case "ArrowLeft"/);
+  assert.match(split, /case "ArrowRight"/);
+  assert.match(split, /className="min-w-0 xl:grid xl:items-stretch"/);
+  assert.match(split, /\bhidden\b[^"]*\bxl:flex\b/);
+  assert.match(split, /data-width-resize-grip/);
+  assert.match(split, /className="mt-8 min-w-0 xl:mt-0 xl:h-full"/);
+  assert.match(split, /useLayoutEffect/);
+  assert.match(split, /readPracticeSplitPercent/);
+  assert.match(split, /savePracticeSplitPercent/);
+});
+
+test("pointer resizing does not force the keyboard focus treatment", () => {
+  const split = read("components/practice/PracticeSplitPane.tsx");
+
+  assert.doesNotMatch(split, /event\.currentTarget\.focus\(\)/);
+  assert.match(split, /event\.currentTarget\.blur\(\)/);
+  assert.match(split, /focus-visible:outline-2/);
+  assert.match(split, /onKeyDown=\{handleKeyDown\}/);
 });
 
 test("solved markers reserve space only on the practice index", () => {
@@ -184,15 +219,18 @@ test("docs layout narrows locale before rendering localized chrome", () => {
   assert.match(layout, /<SiteFooter locale=\{known\}/);
 });
 
-test("practice detail renders one sequence navigation after workspace", () => {
+test("practice detail renders one sequence navigation inside problem pane", () => {
   // Given the practice detail route and its sequence navigation component
   const detail = read("app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx");
   const sequence = read("components/practice/PracticeSequenceNav.tsx");
 
   // When composition is inspected
-  // Then one component owns the links and the route places it after workspace
+  // Then one component owns the links and the route places it before workspace
   assert.equal((detail.match(/<PracticeSequenceNav/g) ?? []).length, 1);
-  assert.match(detail, /<PracticeWorkspace[\s\S]*<PracticeSequenceNav/);
+  assert.match(
+    detail,
+    /problem=\{\([\s\S]*<PracticeSequenceNav[\s\S]*\)\}\s*workspace=/,
+  );
   assert.match(sequence, /\{previous && \(/);
   assert.match(sequence, /\{next && \(/);
 });

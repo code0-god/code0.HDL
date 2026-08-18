@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 import { executeLab } from "@/lib/lab/client";
 import {
@@ -26,6 +26,9 @@ const GradeResponseSchema = z.strictObject({
 
 type BusyState = "idle" | "running" | "submitting";
 type RunOutcome = "idle" | "succeeded" | "failed";
+type WorkspaceStyle = CSSProperties & Readonly<{
+  "--practice-workspace-height": string;
+}>;
 const WORKSPACE_MIN_HEIGHT = 480;
 const WORKSPACE_MAX_HEIGHT = 1000;
 const RESULTS_MIN_HEIGHT = 160;
@@ -176,15 +179,18 @@ export function PracticeWorkspace({
   const statusColor = busy !== "idle" ? "text-[#f2b866]"
     : gradeError || runOutcome === "failed" || (grade && !grade.passed) ? "text-[#ff6b6b]"
       : runOutcome === "succeeded" || grade?.passed ? "text-[#00ADB5]" : "text-[#8b95a1]";
+  const workspaceStyle: WorkspaceStyle = {
+    "--practice-workspace-height": `${workspaceHeight}px`,
+  };
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
     <section
       id="practice-workspace"
       data-practice-workspace="true"
       aria-label={strings.workspaceLabel}
       aria-busy={locked}
-      className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#333c47] bg-[#1b1f24] text-[#d5dae1]"
-      style={{ height: `${workspaceHeight}px` }}
+      className="relative flex h-[var(--practice-workspace-height)] min-w-0 flex-col overflow-hidden rounded-lg border border-[#333c47] bg-[#1b1f24] text-[#d5dae1] xl:h-auto xl:min-h-[480px] xl:flex-1"
+      style={workspaceStyle}
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-[#2b3138] px-2.5 py-2">
         <span aria-live="polite" className={`font-mono text-[11px] ${statusColor}`}>{status}</span>
@@ -230,16 +236,18 @@ export function PracticeWorkspace({
         strings={strings}
       />
     </section>
-    <HeightResizeHandle
-      value={workspaceHeight}
-      min={WORKSPACE_MIN_HEIGHT}
-      max={WORKSPACE_MAX_HEIGHT}
-      direction="down"
-      label={strings.workspaceResizeLabel}
-      controls="practice-workspace"
-      name="workspace"
-      onChange={setWorkspaceHeight}
-    />
+    <div className="xl:hidden">
+      <HeightResizeHandle
+        value={workspaceHeight}
+        min={WORKSPACE_MIN_HEIGHT}
+        max={WORKSPACE_MAX_HEIGHT}
+        direction="down"
+        label={strings.workspaceResizeLabel}
+        controls="practice-workspace"
+        name="workspace"
+        onChange={setWorkspaceHeight}
+      />
+    </div>
     </div>
   );
 }

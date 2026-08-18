@@ -6,13 +6,16 @@ import {
   PRACTICE_PROGRESS_EVENT,
   PRACTICE_PROGRESS_KEY,
   PRACTICE_RAIL_SCROLL_KEY,
+  PRACTICE_SPLIT_PERCENT_KEY,
   clearPracticeDraft,
   readPracticeDraft,
   readPracticeProgress,
   readPracticeRailScrollTop,
+  readPracticeSplitPercent,
   recordPracticeAttempt,
   savePracticeDraft,
   savePracticeRailScrollTop,
+  savePracticeSplitPercent,
 } from "../lib/practice-storage.ts";
 import { localeFromPath, replacePathLocale } from "../lib/locale-path.ts";
 
@@ -150,10 +153,27 @@ test("storage failures return safe fallbacks only for Error values", () => {
   assert.equal(clearPracticeDraft("types/bit-width"), false);
   assert.equal(readPracticeRailScrollTop(), 0);
   assert.equal(savePracticeRailScrollTop(704), false);
+  assert.equal(readPracticeSplitPercent(), 40);
+  assert.equal(savePracticeSplitPercent(55), false);
 
   // Given a non-Error throw, Then it is not swallowed
   installWindow({ getItem() { throw "unexpected"; } });
   assert.throws(() => readPracticeProgress(), (error) => error === "unexpected");
+});
+
+test("practice split percent persists across problem routes in one tab", () => {
+  const storage = new MemoryStorage();
+  installWindow(storage);
+
+  assert.equal(readPracticeSplitPercent(), 40);
+  assert.equal(savePracticeSplitPercent(55), true);
+  assert.equal(readPracticeSplitPercent(), 55);
+  assert.equal(storage.values.get(PRACTICE_SPLIT_PERCENT_KEY), "55");
+
+  storage.setItem(PRACTICE_SPLIT_PERCENT_KEY, "61");
+  assert.equal(readPracticeSplitPercent(), 40);
+  storage.setItem(PRACTICE_SPLIT_PERCENT_KEY, "not-a-number");
+  assert.equal(readPracticeSplitPercent(), 40);
 });
 
 test("locale path helpers preserve Docs and Practice route tails", () => {

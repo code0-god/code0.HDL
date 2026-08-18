@@ -205,8 +205,15 @@ Loading and result changes use a polite `aria-live` region. Pass, fail, and solv
 ## 9. Responsive Behavior
 
 - At 1024px and wider, docs and problems may use a 208px sticky rail with 48px gap to fluid content.
+- Practice detail pages are exempt from the shared 1152px page maximum. They use the full
+  viewport width with standard page gutters so problem text and the executor can share available
+  desktop space.
 - Below 1024px, rails move above content in normal flow. The page owns vertical scrolling.
 - Desktop execution may split editor and results. Below 1024px, stack editor above results.
+- At 1280px and wider, Practice problem text and the executor share one resizable row. Below that
+  breakpoint, they stack in source order with no width handle.
+- The desktop Practice problem pane owns previous/next navigation. Its full content height sets
+  the shared row height, and the executor stretches to the same bottom edge.
 - At 375px, actions wrap in source order, full Korean labels remain visible, and primary prose never causes horizontal page scroll.
 - File and result tab strips may scroll horizontally. Editor, terminal, waveform, and long diagnostics own bounded internal overflow.
 - Use `min-width: 0` on flexible text. Truncate only filenames, commands, or paths when the complete value remains available.
@@ -233,10 +240,16 @@ New visual or product scope requires a separate decision.
 
 ## 12. Practice Resizing
 
-- A horizontal handle below the Practice workspace changes the full executor height.
+- Below 1280px, a horizontal handle below the Practice workspace changes the full executor height.
+- At 1280px and wider, the executor follows the problem pane height instead of exposing its own
+  height handle.
 - An open Results panel has its own top handle, which changes only Results height.
+- A vertical handle between the Practice problem and executor changes their desktop width ratio
+  from 25% through 60%, starting at 40% for the problem.
+- The width ratio is shared across Practice problems and retained for the current browser tab.
 - Handles use `role="separator"`, expose current and allowed values, and support pointer drag,
-  `ArrowUp`, `ArrowDown`, `Home`, and `End`.
+  `Home`, and `End`. Height handles use `ArrowUp` and `ArrowDown`; the width handle uses
+  `ArrowLeft` and `ArrowRight`.
 - Resizing has no transition. The editor keeps usable space, and Results remains bounded within
   the executor.
 

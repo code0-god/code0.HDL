@@ -3,6 +3,7 @@ import type { WaveformLabels } from "@/components/lab/WaveformView";
 
 export type PracticeWorkspaceStrings = Readonly<{
   workspaceLabel: string;
+  splitResizeLabel: string;
   workspaceResizeLabel: string;
   editorLabel: string;
   edited: string;
@@ -108,6 +109,7 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     verification: "Verification",
     workspace: {
       workspaceLabel: "BSV Practice editor",
+      splitResizeLabel: "Resize problem and editor widths",
       workspaceResizeLabel: "Resize Practice editor height",
       editorLabel: "BSV source editor",
       edited: "edited",
@@ -196,6 +198,7 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     verification: "검증 문제",
     workspace: {
       workspaceLabel: "BSV 실습 편집기",
+      splitResizeLabel: "문제와 편집기 너비 조절",
       workspaceResizeLabel: "실습 편집기 높이 조절",
       editorLabel: "BSV 소스 편집기",
       edited: "수정됨",

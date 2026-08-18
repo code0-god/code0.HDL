@@ -3,7 +3,11 @@ import { z } from "zod";
 export const PRACTICE_PROGRESS_KEY = "code0hdl:practice-progress:v1";
 export const PRACTICE_DRAFTS_KEY = "code0hdl:practice-drafts:v1";
 export const PRACTICE_RAIL_SCROLL_KEY = "code0hdl:practice-rail-scroll:v1";
+export const PRACTICE_SPLIT_PERCENT_KEY = "code0hdl:practice-split-percent:v1";
 export const PRACTICE_PROGRESS_EVENT = "code0hdl:practice-progress";
+export const PRACTICE_SPLIT_DEFAULT_PERCENT = 40;
+export const PRACTICE_SPLIT_MIN_PERCENT = 25;
+export const PRACTICE_SPLIT_MAX_PERCENT = 60;
 
 const ProgressEntrySchema = z.strictObject({
   status: z.enum(["attempted", "solved"]),
@@ -12,6 +16,9 @@ const ProgressEntrySchema = z.strictObject({
 const PracticeProgressSchema = z.record(z.string(), ProgressEntrySchema);
 const PracticeDraftsSchema = z.record(z.string(), z.string());
 const PracticeRailScrollSchema = z.number().nonnegative();
+const PracticeSplitPercentSchema = z.number()
+  .min(PRACTICE_SPLIT_MIN_PERCENT)
+  .max(PRACTICE_SPLIT_MAX_PERCENT);
 
 export type PracticeProgress = Readonly<
   Record<string, Readonly<z.infer<typeof ProgressEntrySchema>>>
@@ -134,6 +141,34 @@ export function savePracticeRailScrollTop(scrollTop: number): boolean {
   if (!parsed.success) return false;
   try {
     window.sessionStorage.setItem(PRACTICE_RAIL_SCROLL_KEY, String(parsed.data));
+    return true;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) return false;
+    throw error;
+  }
+}
+
+export function readPracticeSplitPercent(): number {
+  if (typeof window === "undefined") return PRACTICE_SPLIT_DEFAULT_PERCENT;
+  try {
+    const raw = window.sessionStorage.getItem(PRACTICE_SPLIT_PERCENT_KEY);
+    if (raw === null) return PRACTICE_SPLIT_DEFAULT_PERCENT;
+    const parsed = PracticeSplitPercentSchema.safeParse(Number(raw));
+    return parsed.success ? parsed.data : PRACTICE_SPLIT_DEFAULT_PERCENT;
+  } catch (error) {
+    if (error instanceof DOMException || error instanceof Error) {
+      return PRACTICE_SPLIT_DEFAULT_PERCENT;
+    }
+    throw error;
+  }
+}
+
+export function savePracticeSplitPercent(percent: number): boolean {
+  if (typeof window === "undefined") return false;
+  const parsed = PracticeSplitPercentSchema.safeParse(percent);
+  if (!parsed.success) return false;
+  try {
+    window.sessionStorage.setItem(PRACTICE_SPLIT_PERCENT_KEY, String(parsed.data));
     return true;
   } catch (error) {
     if (error instanceof DOMException || error instanceof Error) return false;

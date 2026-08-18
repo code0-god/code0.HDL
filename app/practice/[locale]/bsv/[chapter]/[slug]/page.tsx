@@ -7,6 +7,7 @@ import SiteFooter from "@/components/chrome/SiteFooter";
 import { PRACTICE_COPY } from "@/components/practice/copy";
 import { ProblemRail } from "@/components/practice/ProblemRail";
 import { PracticeSequenceNav } from "@/components/practice/PracticeSequenceNav";
+import { PracticeSplitPane } from "@/components/practice/PracticeSplitPane";
 import { PracticeWorkspace } from "@/components/practice/PracticeWorkspace";
 import { formatCurriculumNumber } from "@/lib/curriculum";
 import { asLocale, LOCALES, topicLabel } from "@/lib/i18n";
@@ -94,7 +95,7 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
 
   return (
     <>
-      <div className="mx-auto flex max-w-6xl flex-col overflow-x-clip px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8 lg:py-14">
+      <div className="mx-auto flex w-full max-w-none flex-col overflow-x-clip px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8 lg:py-14">
         <aside className="order-last mb-8 border-b border-slate-200 pb-8 dark:border-slate-800 lg:order-none lg:mb-0 lg:border-0 lg:pb-0">
           <div className="lg:sticky lg:top-10">
             <ProblemRail locale={known} label={copy.railLabel} groups={groups} currentId={id} solvedLabel={copy.solved} />
@@ -110,31 +111,38 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
               {currentGroup.label}
             </Link>
           </nav>
-          <div className="min-w-0 xl:grid xl:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] xl:items-start xl:gap-6">
-            <article id="practice-problem-article" className={`prose prose-slate min-w-0 max-w-none prose-h1:text-2xl dark:prose-invert ${known === "ko" ? "text-pretty [word-break:keep-all]" : "break-words"}`}>
-              <p
-                data-curriculum-number={formatCurriculumNumber(problem.metadata.order)}
-                className="not-prose mb-3 flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-accent"
-              >
-                <span>{formatCurriculumNumber(problem.metadata.order)}</span>
-                <span>{problem.metadata.kind === "implementation" ? copy.implementation : copy.verification}</span>
-              </p>
-              <MDXRemote source={problem.source} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
-            </article>
-            <div className="mt-8 min-w-0 xl:mt-0">
-              <Link href={`/docs/${known}/${problem.metadata.relatedDocsPath}#practice-${problem.id.replace("/", "-")}`} className="mb-4 inline-flex rounded-sm text-sm font-medium text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                {copy.reviewConcept}
-              </Link>
-              <PracticeWorkspace
-                problemId={problem.id}
-                starter={problem.starter.content}
-                runCommand={problem.metadata.runCommand}
-                supportsWaveform={problem.metadata.waveform}
-                strings={copy.workspace}
-              />
-            </div>
-          </div>
-          <PracticeSequenceNav labels={sequenceLabels} previous={previousSequence} next={nextSequence} />
+          <PracticeSplitPane
+            label={copy.workspace.splitResizeLabel}
+            problem={(
+              <>
+                <article id="practice-problem-article" className={`prose prose-slate min-w-0 max-w-none prose-h1:text-2xl dark:prose-invert ${known === "ko" ? "text-pretty [word-break:keep-all]" : "break-words"}`}>
+                  <p
+                    data-curriculum-number={formatCurriculumNumber(problem.metadata.order)}
+                    className="not-prose mb-3 flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-accent"
+                  >
+                    <span>{formatCurriculumNumber(problem.metadata.order)}</span>
+                    <span>{problem.metadata.kind === "implementation" ? copy.implementation : copy.verification}</span>
+                  </p>
+                  <MDXRemote source={problem.source} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
+                </article>
+                <PracticeSequenceNav labels={sequenceLabels} previous={previousSequence} next={nextSequence} />
+              </>
+            )}
+            workspace={(
+              <div className="min-w-0 xl:flex xl:h-full xl:flex-col">
+                <Link href={`/docs/${known}/${problem.metadata.relatedDocsPath}#practice-${problem.id.replace("/", "-")}`} className="mb-4 inline-flex rounded-sm text-sm font-medium text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  {copy.reviewConcept}
+                </Link>
+                <PracticeWorkspace
+                  problemId={problem.id}
+                  starter={problem.starter.content}
+                  runCommand={problem.metadata.runCommand}
+                  supportsWaveform={problem.metadata.waveform}
+                  strings={copy.workspace}
+                />
+              </div>
+            )}
+          />
         </div>
       </div>
       <SiteFooter locale={known} />
