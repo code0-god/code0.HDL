@@ -6,8 +6,10 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const NEXT_CLI = resolve(ROOT, "node_modules/next/dist/bin/next");
@@ -17,7 +19,11 @@ const BASE = `http://127.0.0.1:${PORT}`;
 import { LANGUAGES, DEFAULT_LOCALE, allDocs, topicsFor } from "./lab-helpers.mjs";
 
 async function navigationFor(locale, language, currentTopic) {
-  const { chapterNavigation } = await import("../lib/docs-navigation.ts");
+  const source = readFileSync(resolve(ROOT, "lib/docs-navigation.ts"), "utf8");
+  const javascript = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext },
+  }).outputText;
+  const { chapterNavigation } = await import(`data:text/javascript,${encodeURIComponent(javascript)}`);
   return chapterNavigation({
     locale,
     language,
