@@ -45,6 +45,11 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7485527798234170"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <div className="flex h-screen flex-col">
