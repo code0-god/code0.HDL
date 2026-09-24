@@ -1,23 +1,34 @@
 import DocNav from '@/components/docs/DocNav'
+import { CompactDocNavigation } from '@/components/docs/CompactDocNavigation'
 import SiteFooter from '@/components/chrome/SiteFooter'
 import { notFound } from 'next/navigation'
 import { topicsFor } from '@/lib/docs'
-import { asLocale } from '@/lib/i18n'
+import { chapterNavigation } from '@/lib/docs-navigation'
+import { LANGUAGES, LANGUAGE_LABEL, asLocale } from '@/lib/i18n'
 
 export default async function DocsLayout({
   children,
   params,
 }: {
   children: React.ReactNode
-  params: Promise<{ locale: string; language: string }>
+  params: Promise<{ locale: string; language: string; topic: string }>
 }) {
-  const { locale, language } = await params
+  const { locale, language, topic } = await params
   const known = asLocale(locale)
   if (!known) notFound()
 
   // Read off disk so a new BSV chapter appears in the rail the moment its
   // directory exists, without a list to keep in step.
   const topics = topicsFor(language)
+  const knownLanguage = LANGUAGES.find((candidate) => candidate === language)
+  if (!knownLanguage) notFound()
+  const navigation = chapterNavigation({
+    locale: known,
+    language,
+    currentTopic: topic,
+    topics,
+  })
+  if (!navigation) notFound()
 
   return (
     <>
@@ -33,7 +44,14 @@ export default async function DocsLayout({
 
         <div className="min-w-0 flex-1">
           <div className="mb-10 border-b border-slate-200 pb-8 dark:border-slate-800/60 lg:hidden">
-            <DocNav locale={known} language={language} topics={topics} />
+            <CompactDocNavigation
+              locale={known}
+              language={language}
+              languageLabel={LANGUAGE_LABEL[knownLanguage]}
+              currentTopic={topic}
+              topics={topics}
+              navigation={navigation}
+            />
           </div>
           <article
             className={`prose prose-slate max-w-none prose-h1:text-2xl dark:prose-invert ${

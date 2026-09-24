@@ -2,77 +2,85 @@
 
 import { useState, type ReactNode } from "react";
 
+type FrontCard = "copy" | "demo";
+
 /**
- * The hero's two planes, stacked like two cards on a table.
+ * Two equal cards, offset like the supplied stacked-card reference.
  *
- * Side by side they ran wider than everything below them. Overlapped they keep
- * to the page's measure and neither has to shrink: the panel is as wide as it
- * ever was, the copy as wide as it ever was, and the panel simply slides under
- * the copy's right edge.
+ * Both cards share one desktop grid cell, so the taller demo establishes one
+ * common frame. One card occupies the rear top-left position and the selected
+ * card occupies the front position forty pixels down and right. Selection
+ * exchanges both cards' physical positions while preserving the stack shape.
  *
- * The pointer decides which card is on top, and it decides alone. Focus cannot:
- * clicking the code leaves CodeMirror holding it for as long as the page is
- * open, and a panel that came forward on a click and never went back is a panel
- * the copy can never be read behind again. A pointer says the same thing by
- * arriving and unsays it by leaving, which is what a card being lifted and put
- * down looks like. Focus brings the panel forward only for a reader who tabbed
- * to it, since they have no pointer to say it with.
+ * Pointer selection and keyboard focus both bring a card forward. CSS transforms
+ * keep the exchange interruptible, while reduced-motion users get the same state
+ * change without movement.
  *
- * Whichever card is behind is blurred, and that is not decoration: the copy
- * overlaps live code, and blur is what keeps two layers of text from reading as
- * one. Exempting the panel while it holds the caret was tried and reverted —
- * sharp code under the sentences made both unreadable, and the sentences are
- * what a reader who has moved the pointer back to them is reading.
- *
- * Blur and opacity only. A scale on the plane behind read well and cost too
- * much: 0.995 of a 19.5px line is 19.4px, so coming forward walked every line
- * of code a fraction upward, and the panel is the one thing on this page whose
- * job is to hold still while it is read.
+ * Both planes stay fully opaque and sharp throughout the exchange.
  */
 export default function HomeStage({ copy, demo }: { copy: ReactNode; demo: ReactNode }) {
-  const [pointerOnDemo, setPointerOnDemo] = useState(false);
-  const [focusInDemo, setFocusInDemo] = useState(false);
-  const [focusFromPointer, setFocusFromPointer] = useState(false);
-
-  const demoInFront = pointerOnDemo || (focusInDemo && !focusFromPointer);
-
-  const motion = "lg:transition-[filter,opacity] lg:duration-200 lg:ease-out motion-reduce:transition-none";
-  const behind = `lg:blur-[2px] lg:opacity-50 ${motion}`;
-  const front = `lg:blur-0 lg:opacity-100 ${motion}`;
+  const [frontCard, setFrontCard] = useState<FrontCard>("copy");
+  const demoInFront = frontCard === "demo";
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-20">
-      <div className="relative flex flex-col gap-10 lg:block">
-        {/* The panel flows and sets the height of the stage; the copy is laid
-            over it. Copy first in the source, so the page still reads title,
-            sentence, buttons, demo when the two are stacked on a phone. */}
+      <div className="relative flex flex-col gap-10 lg:grid lg:gap-0 lg:pb-10 lg:pr-10">
         <div
-          className={`relative lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[25rem] lg:flex-col lg:justify-center ${
-            demoInFront ? `lg:z-10 ${behind}` : `lg:z-20 ${front}`
+          data-home-card="copy"
+          onClick={() => setFrontCard("copy")}
+          onFocusCapture={() => setFrontCard("copy")}
+          className={`relative overflow-hidden rounded-xl border border-slate-300 bg-slate-50 shadow-[0_32px_80px_-34px_rgba(15,23,42,0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:shadow-[0_32px_80px_-32px_rgba(0,0,0,0.8)] lg:col-start-1 lg:row-start-1 lg:h-full ${
+            demoInFront
+              ? `lg:z-10 lg:translate-x-0 lg:translate-y-0`
+              : `lg:z-20 lg:translate-x-10 lg:translate-y-10`
           }`}
         >
           <div
+            data-home-copy-grid
             aria-hidden
-            className="pointer-events-none absolute -inset-y-8 -left-8 right-[-5rem] hidden bg-gradient-to-r from-white via-white to-transparent lg:block dark:from-slate-950 dark:via-slate-950"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:24px_24px] dark:opacity-50"
           />
-          <div className="relative">{copy}</div>
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-accent" />
+          <div data-home-copy-chrome className="relative flex h-full min-h-[24rem] flex-col p-6 sm:p-8 lg:p-10">
+            <div className="flex items-center justify-between border-b border-slate-300/80 pb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              <span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">code0</span>
+                <span className="text-accent">.HDL</span>
+                <span className="mx-2 text-slate-300 dark:text-slate-700">/</span>
+                BSV
+              </span>
+              <span className="flex items-center gap-1.5" aria-hidden>
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                <span className="h-1.5 w-6 rounded-full bg-slate-300 dark:bg-slate-700" />
+                <span className="h-1.5 w-3 rounded-full bg-slate-400 dark:bg-slate-600" />
+              </span>
+            </div>
+
+            <div className="flex flex-1 items-center py-8 sm:px-4 lg:px-8">
+              <div className="max-w-3xl border-l-2 border-accent pl-6 sm:pl-8">{copy}</div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-slate-300/80 pt-4 font-mono text-[10px] tracking-[0.18em] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              <span aria-hidden className="flex items-center gap-2">
+                <span>01</span>
+                <span className="h-px w-10 bg-accent" />
+                <span>03</span>
+              </span>
+              <span className="rounded border border-slate-300 bg-white/70 px-2 py-1 dark:border-slate-700 dark:bg-slate-950/50">
+                BLUESPEC SYSTEMVERILOG
+              </span>
+            </div>
+          </div>
         </div>
 
         <div
-          onPointerEnter={() => setPointerOnDemo(true)}
-          onPointerLeave={() => setPointerOnDemo(false)}
-          // Both, because not every environment that produces a click produces a
-          // pointerdown, and a missed one leaves the panel pinned in front.
-          onPointerDown={() => setFocusFromPointer(true)}
-          onMouseDown={() => setFocusFromPointer(true)}
-          onFocusCapture={() => setFocusInDemo(true)}
-          onBlurCapture={(e) => {
-            if (e.currentTarget.contains(e.relatedTarget as Node)) return;
-            setFocusInDemo(false);
-            setFocusFromPointer(false);
-          }}
-          className={`relative lg:ml-auto lg:w-[54rem] ${
-            demoInFront ? `lg:z-20 ${front}` : `lg:z-10 ${behind}`
+          data-home-card="demo"
+          onClick={() => setFrontCard("demo")}
+          onFocusCapture={() => setFrontCard("demo")}
+          className={`relative min-w-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:h-full lg:[&>*]:h-full ${
+            demoInFront
+              ? `lg:z-20 lg:translate-x-10 lg:translate-y-10`
+              : `lg:z-10 lg:translate-x-0 lg:translate-y-0`
           }`}
         >
           {demo}

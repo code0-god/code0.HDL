@@ -24,7 +24,7 @@ export default function DocNav({
 }: {
   locale: Locale;
   language: string;
-  topics: string[];
+  topics: readonly string[];
 }) {
   const pathname = usePathname();
   const t = UI[locale];

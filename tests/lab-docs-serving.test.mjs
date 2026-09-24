@@ -14,7 +14,17 @@ const NEXT_CLI = resolve(ROOT, "node_modules/next/dist/bin/next");
 const PORT = 10_000 + (process.pid % 40_000);
 const BASE = `http://127.0.0.1:${PORT}`;
 
-import { LANGUAGES, DEFAULT_LOCALE, allDocs } from "./lab-helpers.mjs";
+import { LANGUAGES, DEFAULT_LOCALE, allDocs, topicsFor } from "./lab-helpers.mjs";
+
+async function navigationFor(locale, language, currentTopic) {
+  const { chapterNavigation } = await import("../lib/docs-navigation.ts");
+  return chapterNavigation({
+    locale,
+    language,
+    currentTopic,
+    topics: topicsFor(language),
+  });
+}
 
 let server;
 
@@ -131,6 +141,69 @@ test("all discovered docs pages are served as rendered HTML", async () => {
       assert(!html.includes("runtime:"), `${url}: frontmatter leaked`);
     }
   }
+});
+
+test("chapter navigation omits previous when the current chapter is first", async () => {
+  // Given the first chapter in canonical order
+  const [first] = topicsFor("bsv");
+  assert.ok(first);
+
+  // When its navigation contract is derived
+  const navigation = await navigationFor("en", "bsv", first);
+
+  // Then only the canonical next chapter is linked
+  assert.equal(navigation?.previous, undefined);
+  assert.deepEqual(navigation?.next, {
+    slug: topicsFor("bsv")[1],
+    href: `/docs/en/bsv/${topicsFor("bsv")[1]}`,
+  });
+});
+
+test("chapter navigation links both neighbors when the current chapter is in the middle", async () => {
+  // Given a chapter with canonical neighbors on both sides
+  const topics = topicsFor("bsv");
+  const middleIndex = Math.floor(topics.length / 2);
+  const current = topics[middleIndex];
+  assert.ok(current);
+
+  // When its navigation contract is derived
+  const navigation = await navigationFor("ko", "bsv", current);
+
+  // Then both links use the adjacent canonical slugs
+  assert.deepEqual(navigation?.previous, {
+    slug: topics[middleIndex - 1],
+    href: `/docs/ko/bsv/${topics[middleIndex - 1]}`,
+  });
+  assert.deepEqual(navigation?.next, {
+    slug: topics[middleIndex + 1],
+    href: `/docs/ko/bsv/${topics[middleIndex + 1]}`,
+  });
+});
+
+test("chapter navigation omits next when the current chapter is last", async () => {
+  // Given the last chapter in canonical order
+  const topics = topicsFor("bsv");
+  const last = topics.at(-1);
+  assert.ok(last);
+
+  // When its navigation contract is derived
+  const navigation = await navigationFor("en", "bsv", last);
+
+  // Then only the canonical previous chapter is linked
+  assert.deepEqual(navigation?.previous, {
+    slug: topics.at(-2),
+    href: `/docs/en/bsv/${topics.at(-2)}`,
+  });
+  assert.equal(navigation?.next, undefined);
+});
+
+test("chapter navigation rejects a current chapter outside canonical order", async () => {
+  // Given a topic absent from canonical order
+  // When its navigation contract is derived
+  const navigation = await navigationFor("en", "bsv", "not-a-canonical-topic");
+
+  // Then no navigation contract is produced
+  assert.equal(navigation, null);
 });
 
 test("GFM tables in docs render as tables", async () => {

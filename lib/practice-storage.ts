@@ -5,6 +5,7 @@ export const PRACTICE_DRAFTS_KEY = "code0hdl:practice-drafts:v1";
 export const PRACTICE_RAIL_SCROLL_KEY = "code0hdl:practice-rail-scroll:v1";
 export const PRACTICE_SPLIT_PERCENT_KEY = "code0hdl:practice-split-percent:v1";
 export const PRACTICE_PROGRESS_EVENT = "code0hdl:practice-progress";
+export const PRACTICE_DRAFT_CHANGE_EVENT = "code0hdl:practice-draft-change";
 export const PRACTICE_SPLIT_DEFAULT_PERCENT = 40;
 export const PRACTICE_SPLIT_MIN_PERCENT = 25;
 export const PRACTICE_SPLIT_MAX_PERCENT = 60;
@@ -23,9 +24,11 @@ const PracticeSplitPercentSchema = z.number()
 export type PracticeProgress = Readonly<
   Record<string, Readonly<z.infer<typeof ProgressEntrySchema>>>
 >;
+export type PracticeDrafts = Readonly<Record<string, string>>;
+export type PracticeDraftChangeEvent = CustomEvent<Readonly<{ problemId: string }>>;
 
 const EMPTY_PROGRESS: PracticeProgress = Object.freeze({});
-const EMPTY_DRAFTS: Readonly<Record<string, string>> = Object.freeze({});
+const EMPTY_DRAFTS: PracticeDrafts = Object.freeze({});
 
 function parseProgress(raw: string | null): PracticeProgress {
   if (raw === null) return EMPTY_PROGRESS;
@@ -39,7 +42,7 @@ function parseProgress(raw: string | null): PracticeProgress {
   }
 }
 
-function parseDrafts(raw: string | null): Readonly<Record<string, string>> {
+function parseDrafts(raw: string | null): PracticeDrafts {
   if (raw === null) return EMPTY_DRAFTS;
   try {
     const value: unknown = JSON.parse(raw);
@@ -87,7 +90,7 @@ export function recordPracticeAttempt(problemId: string, passed: boolean): Pract
   return next;
 }
 
-function readPracticeDrafts(): Readonly<Record<string, string>> {
+export function readPracticeDrafts(): PracticeDrafts {
   if (typeof window === "undefined") return EMPTY_DRAFTS;
   try {
     return parseDrafts(window.localStorage.getItem(PRACTICE_DRAFTS_KEY));
@@ -97,7 +100,7 @@ function readPracticeDrafts(): Readonly<Record<string, string>> {
   }
 }
 
-function writePracticeDrafts(drafts: Readonly<Record<string, string>>): boolean {
+function writePracticeDrafts(drafts: PracticeDrafts): boolean {
   if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(PRACTICE_DRAFTS_KEY, JSON.stringify(drafts));
@@ -113,13 +116,28 @@ export function readPracticeDraft(problemId: string): string | null {
 }
 
 export function savePracticeDraft(problemId: string, source: string): boolean {
-  return writePracticeDrafts({ ...readPracticeDrafts(), [problemId]: source });
+  if (!writePracticeDrafts({ ...readPracticeDrafts(), [problemId]: source })) return false;
+  window.dispatchEvent(new CustomEvent<Readonly<{ problemId: string }>>(
+    PRACTICE_DRAFT_CHANGE_EVENT,
+    { detail: { problemId } },
+  ));
+  return true;
 }
 
 export function clearPracticeDraft(problemId: string): boolean {
-  return writePracticeDrafts(
-    Object.fromEntries(Object.entries(readPracticeDrafts()).filter(([id]) => id !== problemId)),
+  const next = Object.fromEntries(
+    Object.entries(readPracticeDrafts()).filter(([id]) => id !== problemId),
   );
+  if (!writePracticeDrafts(next)) return false;
+  window.dispatchEvent(new CustomEvent<Readonly<{ problemId: string }>>(
+    PRACTICE_DRAFT_CHANGE_EVENT,
+    { detail: { problemId } },
+  ));
+  return true;
+}
+
+export function isPracticeStorageEvent(event: Pick<StorageEvent, "key">): boolean {
+  return event.key === PRACTICE_PROGRESS_KEY || event.key === PRACTICE_DRAFTS_KEY;
 }
 
 export function readPracticeRailScrollTop(): number {

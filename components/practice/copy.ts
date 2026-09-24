@@ -47,6 +47,9 @@ type PracticeCopy = Readonly<{
   indexLead: string;
   openProblem: string;
   solved: string;
+  continuePractice: string;
+  inProgress: string;
+  chapterJump: string;
   storageNote: string;
   groupDescriptions: PracticeGroupDescriptions;
   problemCount: (count: number) => string;
@@ -68,6 +71,9 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     indexLead: "Build fluency with short Bluespec problems. Edit the code, run it, then submit your solution.",
     openProblem: "Practice",
     solved: "Solved",
+    continuePractice: "Continue",
+    inProgress: "In progress",
+    chapterJump: "Jump to a chapter",
     storageNote: "Your drafts and solved problems stay in this browser.",
     groupDescriptions: {
       introduction: "Start with registers, guarded rules, and visible state changes.",
@@ -157,6 +163,9 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     indexLead: "짧은 Bluespec 문제로 핵심 개념을 익혀\u00a0보세요. 코드를 수정하고 실행한\u00a0다음 풀이를\u00a0제출할\u00a0수\u00a0있습니다.",
     openProblem: "실습",
     solved: "완료",
+    continuePractice: "이어서 풀기",
+    inProgress: "진행 중",
+    chapterJump: "장 바로가기",
     storageNote: "작성 중인 코드와 완료한 문제는 이 브라우저에 저장됩니다.",
     groupDescriptions: {
       introduction: "레지스터, guard가 있는 rule, 눈에 보이는 상태 변화부터 시작합니다.",

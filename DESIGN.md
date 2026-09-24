@@ -7,7 +7,7 @@ code0.HDL is a restrained bilingual technical workspace built around BSV learnin
 - Documentation and navigation follow the selected site theme.
 - Editors, terminals, waveforms, the home Counter, and Practice execution panes stay dark in both themes.
 - Practice extends current lab patterns. It does not introduce gamified chrome, a new palette, or promotional styling.
-- Visual hierarchy makes BSV primary. Verilog and Chisel remain quiet reference destinations.
+- Visual hierarchy makes BSV primary. Verilog and Chisel remain quiet reference destinations, and navigation groups and order come from the shipped content inventory rather than a duplicated fixed list.
 
 ## 2. Existing Tokens
 
@@ -105,6 +105,8 @@ There is no GitHub, source, repository, CI, or internal-quality link in the publ
 
 On narrow screens, Learn and Practice remain directly reachable. HDLs, theme, and locale may move into one menu if needed, but labels cannot become unlabeled icons. Menus open from their trigger, set `aria-expanded`, close with Escape or outside pointer input, and return focus to the trigger.
 
+The opened HDLs menu projects the discovered documentation inventory in BSV, Verilog, then Chisel order. BSV is the wider primary pane with its chapters in two columns when space permits. Verilog and Chisel share a quieter bordered reference pane. The panes stack in the same BSV-first order on mobile. Each current documentation route is marked in the menu; selecting a route closes it without changing the closed header geometry.
+
 Current route uses accent text and `aria-current`. Hover uses the selected surface. Focus uses a visible 2px accent outline with enough offset to remain distinct from borders.
 
 ## 5. Home
@@ -117,8 +119,11 @@ Home is BSV-only above the quiet reference area.
 - Primary action leads to the first BSV doc.
 - Secondary action leads to the Practice index.
 - Demo plane: one BSV Counter in the established dark editor and result shell.
-- Desktop may retain the incumbent overlapping copy and demo planes inside the 1152px container.
-- Mobile stacks copy, actions, editor, and result in source order.
+- Desktop renders the copy and demo as equal-width, equal-height cards sharing one grid area inside the 1152px container. One card occupies the rear top-left position and the selected card occupies the front position 40px down and right, making both card layers visibly legible at the wide desktop scale.
+- The copy card is a technical BSV cover rather than a plain content panel: a restrained 24px blueprint grid, accent edge, editor-like top and bottom chrome, 56px desktop title, and stronger action treatment give it visual density comparable to the dark executor without copying the executor surface.
+- Clicking a card or moving keyboard focus into it physically exchanges both cards' positions with a 300ms transform: the rear card moves down and right to the front while the former front card moves up and left to the rear. Their shared frame, 40px offset, opacity, filter, blur, and scale stay unchanged throughout. Reduced-motion preference makes the same exchange immediate.
+- Selection remains until the other card is clicked or focused. The exposed top-left or bottom-right edge of the rear card remains a direct pointer target.
+- Mobile removes the overlap and stacks copy, actions, editor, and result in source order.
 
 The Counter starts with source and a pre-rendered waveform. Label the preview as an example result, not as fresh execution. Selecting Run enters a textual running state, executes the source, then replaces preview data with real output and waveform. Run errors appear in the result pane with a useful next action. Do not imply that the preview was executed for this visitor.
 
@@ -143,39 +148,33 @@ Place one related Practice callout after the runnable example that teaches the n
 
 Number Learn chapters and Practice problems with zero-padded two-digit labels. A chapter keeps its reading-order number in the Docs rail and article heading. A Practice problem keeps its launch-order number on the index, related Learn callout, problem rail, problem heading, and previous or next navigation.
 
+### Chapter navigation
+
+At desktop widths, keep the complete current-HDL chapter rail sticky beside the article. On narrower screens, replace the rail with a closed disclosure whose trigger names the current HDL, chapter number, and chapter title. Opening it reveals the complete inventory-derived chapter list in normal document flow; it does not create a nested scroll region.
+
+Keep the compact previous and next chapter row separate from the disclosure. Escape closes an open chapter list and returns focus to its trigger. A chapter-path change closes it after navigation. At the article end, render one previous and next chapter sequence after the prose and optional source note. Omit the unavailable direction on the first or last chapter rather than showing a disabled placeholder; keyboard order is previous, then next.
+
 ### Practice concept return
 
 Place a visible `Review this concept` or natural Korean equivalent near the problem introduction, before the editor. Link to the exact related BSV chapter and preserve the learner's local draft when navigating away.
 
-### Previous and next path
+### Previous and next Practice path
 
 After problem feedback and again at the page end when the workspace is long, provide previous and next problem links in launch order. Include direction, problem title, and group context. Do not render a disabled placeholder at either end of the curriculum. Keyboard focus follows previous, then next.
 
 ## 7. Practice Index
 
-Practice index title and intro identify BSV clearly. Use the same chapter
-boundaries and names as Learn, omitting chapters without Practice problems:
+Practice index title and intro identify BSV clearly. Derive group boundaries, names, order, and problem order from the same shipped documentation and Practice inventory used by Learn. Omit chapters without Practice problems; do not maintain a second fixed group list or current total in this contract.
 
-1. Introduction: 3 problems
-2. Lexical Elements: 3 problems
-3. Packages: 3 problems
-4. Types: 4 problems
-5. Modules and Interfaces: 4 problems
-6. Static and Dynamic Semantics: 3 problems
-7. User-defined Types: 3 problems
-8. Typeclasses and Provisos: 3 problems
-9. Variable Declarations and Statements: 3 problems
-10. Expressions: 3 problems
+A solved progress record takes precedence over attempted progress or any draft. Attempted progress, or the existence of a draft key even when its value is empty, is `In progress` or `진행 중`; all other known problems are untouched. Status is always text-backed, with the solved accent check as supporting structure rather than the only signal. Malformed stored progress or drafts produce the untouched state.
 
-Every group contains three or four problems and includes both implementation and
-verification work. Within each group, preserve the related Learn examples'
-order. Each row contains its two-digit curriculum number, problem title, one
-concise concept description, and solved state when present. Whole row may be a
-link if semantics remain valid. Solved uses accent check plus `Solved` or `완료`,
-never color alone. Do not show points, rank, completion percentage, locked
-problems, streaks, or account prompts.
+When at least one known problem is in progress, show one `Continue` or `이어서 풀기` row before the groups. It points to the first in-progress problem in canonical curriculum order, not the most recently edited problem, and makes no recency claim. Solved and untouched problems are not Continue candidates.
 
-Desktop uses a readable grouped list, not a dashboard card grid. Mobile keeps headings and rows in one column. Group labels remain visible so learners understand the curriculum structure.
+Follow Continue with a closed native chapter-jump disclosure. Its links target the existing group sections, leave the disclosure open after activation, move focus to the target section, and remain in normal page flow. The jump list uses one column on mobile, two on tablet, and four at wide desktop widths without becoming a scroll owner.
+
+Each problem row contains its two-digit curriculum number, kind, title, one concise concept description, action, and solved or in-progress state when present. The whole row may be a link if semantics remain valid. Do not reserve blank status space for untouched rows. Do not show points, rank, completion percentage, locked problems, streaks, account prompts, or a fabricated Continue fallback.
+
+Desktop uses a readable inventory-derived grouped list, not a dashboard card grid. Mobile keeps headings and rows in one column. Group labels remain visible so learners understand the curriculum structure.
 
 ## 8. Practice Problem
 
@@ -205,7 +204,7 @@ Loading and result changes use a polite `aria-live` region. Pass, fail, and solv
 
 ## 9. Responsive Behavior
 
-- At 1024px and wider, docs and problems may use a 208px sticky rail with 48px gap to fluid content.
+- At 1024px and wider, docs use a 208px sticky complete-chapter rail with 48px gap to fluid content. Below that breakpoint, the closed current-chapter disclosure and its separate adjacent row precede the article.
 - Practice detail pages are exempt from the shared 1152px page maximum. They use the full
   viewport width with standard page gutters so problem text and the executor can share available
   desktop space. Their global header and footer use the same full-width container and gutters;
@@ -216,7 +215,8 @@ Loading and result changes use a polite `aria-live` region. Pass, fail, and solv
   breakpoint, they stack in source order with no width handle.
 - The desktop Practice problem pane owns previous/next navigation. Its full content height sets
   the shared row height, and the executor stretches to the same bottom edge.
-- At 375px, actions wrap in source order, full Korean labels remain visible, and primary prose never causes horizontal page scroll.
+- At 375px, actions wrap in source order, the Home planes stack without overlap, full Korean labels remain visible, and primary prose never causes horizontal page scroll.
+- The opened HDLs menu and Practice chapter jump stack into one column at 375px; their wider responsive layouts must remain viewport-bounded.
 - File and result tab strips may scroll horizontally. Editor, terminal, waveform, and long diagnostics own bounded internal overflow.
 - Use `min-width: 0` on flexible text. Truncate only filenames, commands, or paths when the complete value remains available.
 - Test English and Korean at 375px, 768px, and 1280px.
@@ -225,7 +225,8 @@ Loading and result changes use a polite `aria-live` region. Pass, fail, and solv
 
 - Target WCAG 2.2 AA: 4.5:1 normal text contrast, 3:1 large text and meaningful graphics, and 3:1 focus or component boundaries.
 - Keep skip link, landmarks, headings, and reading order valid on every route.
-- Every path works by keyboard: header, docs rail, callout, problem groups, editor, actions, tabs, terminal, waveform controls, concept return, and previous or next links.
+- Every path works by keyboard: header, HDLs menu, docs rail or compact chapter disclosure, chapter jump, callout, problem groups, editor, actions, tabs, terminal, waveform controls, concept return, and previous or next links.
+- Escape closes the HDLs menu and compact chapter disclosure, then restores focus to the relevant trigger. Route changes close either open navigation surface; outside pointer input also closes header menus.
 - Result tabs use a real tablist with arrow-key navigation, `aria-selected`, and one active panel.
 - Do not intercept standard CodeMirror or terminal keyboard behavior.
 - Sticky chrome must not cover focused controls. Modal focus enters deliberately and returns to its trigger.

@@ -4,16 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Check, Chevron, Globe, Moon, Sun } from "./HeaderIcons";
+import { HdlMenu } from "./HdlMenu";
 import {
   DEFAULT_LOCALE,
   LOCALES,
   LOCALE_CHANGE_EVENT,
   LOCALE_COOKIE,
   LOCALE_LABEL,
-  LANGUAGE_LABEL,
   UI,
   asLocale,
-  topicLabel,
   type Language,
   type Locale,
   type LocaleChangeDetail,
@@ -21,15 +20,13 @@ import {
 import { localeFromPath, replacePathLocale } from "@/lib/locale-path";
 
 export interface NavTree {
-  language: Language;
-  topics: string[];
+  readonly language: Language;
+  readonly topics: readonly string[];
 }
 
 const THEME_KEY = "theme";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-/** Which HDL and which locale the reader is currently inside, off the URL. */
-const DOC_PATH = /^\/docs\/([^/]+)\/([^/]+)/;
 const PRACTICE_DETAIL_PATH = /^\/practice\/[^/]+\/bsv\/[^/]+\/[^/]+\/?$/;
 
 function readCookie(name: string): string | null {
@@ -65,7 +62,6 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
   // choice does. Read after mount, so nothing here disagrees with the markup
   // the server sent.
   const locale = pathLocale ?? stored ?? DEFAULT_LOCALE;
-  const language = DOC_PATH.exec(pathname)?.[2] ?? null;
   const t = UI[locale];
   const firstBsvTopic = tree.find((branch) => branch.language === "bsv")?.topics[0] ?? "introduction";
   const learnHref = `/docs/${locale}/bsv/${firstBsvTopic}`;
@@ -185,6 +181,7 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
         <div className="relative">
           <button
             ref={hdlsTriggerRef}
+            data-hdl-trigger
             type="button"
             aria-expanded={open === "hdls"}
             aria-haspopup="true"
@@ -200,44 +197,7 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
           </button>
 
           {open === "hdls" && (
-            <div className="chrome-menu fixed inset-x-4 top-16 z-50 max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-[0_18px_44px_-18px_rgba(15,23,42,0.35)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)] lg:absolute lg:inset-x-auto lg:left-0 lg:top-full lg:mt-2 lg:w-[min(42rem,calc(100vw-2rem))]">
-              <div className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
-                {tree.map(({ language: lang, topics }) => (
-                  <section key={lang}>
-                    <h2 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      <Link
-                        href={`/docs/${locale}/${lang}/${topics[0]}`}
-                        className={`rounded-sm transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:text-slate-100 ${
-                          lang === language ? "text-accent" : ""
-                        }`}
-                      >
-                        {LANGUAGE_LABEL[lang]}
-                      </Link>
-                    </h2>
-                    <ul className="space-y-px">
-                      {topics.map((topic) => {
-                        const href = `/docs/${locale}/${lang}/${topic}`;
-                        return (
-                          <li key={topic}>
-                            <Link
-                              href={href}
-                              aria-current={pathname === href ? "page" : undefined}
-                              className={`block rounded-md px-2 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                                pathname === href
-                                  ? "bg-slate-100 font-medium text-accent dark:bg-slate-800/70"
-                                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
-                              }`}
-                            >
-                              {topicLabel(topic, locale)}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-            </div>
+            <HdlMenu tree={tree} locale={locale} pathname={pathname} />
           )}
         </div>
 

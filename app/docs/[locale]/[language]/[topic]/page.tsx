@@ -1,14 +1,15 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
 import { notFound } from 'next/navigation'
-import { LOCALES, LANGUAGES, allDocs, readDoc, pickExample, type DocExample, type Locale } from '@/lib/docs'
+import { LOCALES, LANGUAGES, allDocs, readDoc, pickExample, topicsFor, type DocExample, type Locale } from '@/lib/docs'
 import Example from '@/components/docs/Example'
 import CodeBlock from '@/components/docs/CodeBlock'
 import SourceNote from '@/components/docs/SourceNote'
+import { DocSequenceNav } from '@/components/docs/DocSequenceNav'
 import { RelatedPracticeProblems } from '@/components/docs/RelatedPracticeProblems'
 import AdSlot from '@/components/ads/AdSlot'
 import { formatCurriculumNumber } from '@/lib/curriculum'
-import { topicsFor } from '@/lib/docs'
+import { chapterNavigation } from '@/lib/docs-navigation'
 import { localeAlternates } from '@/lib/seo'
 import { LANGUAGE_LABEL, UI, asLocale, topicLabel } from '@/lib/i18n'
 import type { Metadata } from 'next'
@@ -73,6 +74,14 @@ export default async function DocsPage({ params }: DocsPageProps) {
     notFound()
   }
 
+  const navigation = chapterNavigation({
+    locale: known,
+    language,
+    currentTopic: topic,
+    topics: topicsFor(language),
+  })
+  if (!navigation) notFound()
+
   let doc
   try {
     doc = readDoc(known, language, topic)
@@ -103,7 +112,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
         relatedExampleId: problem.metadata.relatedExampleId,
       }))
     : []
-  const docNumber = formatCurriculumNumber(topicsFor(language).indexOf(topic) + 1)
+  const docNumber = formatCurriculumNumber(navigation.position + 1)
   const relatedByExampleId = new Map<string, (typeof relatedProblems)[number][]>()
   for (const problem of relatedProblems) {
     const problems = relatedByExampleId.get(problem.relatedExampleId)
@@ -170,6 +179,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
         }}
       />
       {doc.reference && <SourceNote locale={doc.locale} reference={doc.reference} />}
+      <DocSequenceNav locale={known} navigation={navigation} />
     </>
   )
 }

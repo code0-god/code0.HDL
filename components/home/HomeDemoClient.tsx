@@ -154,7 +154,7 @@ export default function HomeDemoClient({
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
         <div className="border-b border-[#2b3138] lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between border-b border-[#2b3138]/70 px-3 py-1.5">
             <span className="truncate font-mono text-[11px] text-[#8b95a1]">{demo.editable}</span>

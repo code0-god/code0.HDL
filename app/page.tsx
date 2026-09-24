@@ -36,30 +36,30 @@ export default async function Home() {
         copy={
           <>
             <h1
-              className={`text-3xl font-bold tracking-tight sm:text-4xl ${
+              className={`text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem] ${
                 locale === 'ko' ? 'text-pretty [word-break:keep-all]' : 'text-balance'
               }`}
             >
               {t.homeTitle}
             </h1>
             <p
-              className={`mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400 ${
+              className={`mt-5 text-lg leading-relaxed text-slate-600 dark:text-slate-300 lg:text-xl ${
                 locale === 'ko' ? 'text-pretty [word-break:keep-all]' : ''
               }`}
             >
               {t.homeLead}
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href={`/docs/${locale}/bsv/${firstBsvChapter}`}
-                className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(10,123,130,0.75)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-[#14181d] dark:shadow-[0_10px_24px_-12px_rgba(0,173,181,0.75)]"
               >
                 {t.homeStart}
               </Link>
               <Link
                 href={`/practice/${locale}/bsv`}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
+                className="rounded-md border border-slate-300 bg-white/60 px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-700 dark:bg-slate-950/30 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
               >
                 {t.practice}
               </Link>
