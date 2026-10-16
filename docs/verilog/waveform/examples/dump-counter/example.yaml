@@ -1,0 +1,9 @@
+order: 1
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Counter.v Tb.v && vvp sim.vvp"
+files:
+  - Counter.v
+  - Tb.v
+waveform: true
+expect:
+  stdout: "VCD info: dumpfile dump\\.vcd opened for output\\.\\nDONE t=76 count=6"

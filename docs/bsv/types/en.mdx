@@ -5,195 +5,339 @@ order: 3
 
 # BSV — Types
 
-BSV is strongly and statically typed: every variable and expression has a type,
-and a hardware-representable type fixes both a bit width and an interpretation
-before elaboration. This chapter covers §4 of the *BSV Language Reference Guide*.
+Every variable and expression in BSV has a static type. For values that can become
+hardware, the type fixes both the bit width and how those bits are interpreted, and
+code whose widths disagree is rejected before any circuit is built. This chapter
+covers §4 of the *BSV Language Reference Guide*.
 
-By the end of the chapter, you should be able to:
+**What you'll learn**
 
-- distinguish a bit pattern, its width, and the meaning assigned by its type;
-- predict whether a width conversion compiles before trying to simulate it;
-- follow type variables and provisos from a polymorphic definition to a call;
-- move deliberately between a numeric type and an elaboration-time value.
+- Widths and interpretations of `Bit#(n)`, `UInt#(n)`, and `Int#(n)`
+- Explicit conversions with `truncate`, `zeroExtend`, `signExtend`, `pack`, and `unpack`
+- Polymorphic types and typeclass provisos
+- Size-relationship provisos such as `Add#` and `Mul#`
+- Numeric types, `SizeOf`, and `valueOf`
 
-You only need the expression and module syntax from the earlier chapters. The
-next chapter will use these rules to define new types of your own.
+**Before you start.** You should be comfortable with sized literals such as
+`4'b1100` and `8'h3f` from [Lexical Elements](lexical-elements) and with package
+structure from [Packages](packages). Every example in this chapter computes a few
+values in one rule, displays them, and stops.
 
-## Mental model: a type is a compile-time hardware contract
+## 1. What type checking checks
 
-Type checking happens before **elaboration**, when BSV turns modules and their
-instances into a hardware structure. A type error therefore does not describe a
-malfunctioning circuit. It says that no circuit was built.
+### 1.1 When type checking happens
 
-Keep four questions separate while reading a declaration:
+Compiling BSV runs through several stages, and type checking comes before
+elaboration, the stage that builds the hardware structure.
 
-1. **Representation:** how many bits exist? `Bit#(4)` has four.
-2. **Interpretation:** what do those bits mean? `UInt#(4)` and `Int#(4)` read the
-   same pattern differently.
-3. **Capability:** which operations are legal? A proviso such as `Eq#(t)` makes
-   equality available for `t`.
-4. **Stage:** is a quantity a type or a value? The `8` in `Bit#(8)` is a numeric
-   type, not an integer available to runtime arithmetic.
+| Stage | What it does |
+|---|---|
+| Parsing | Groups tokens into declarations, expressions, and statements |
+| Type checking | Confirms that every expression's type and width agree |
+| Elaboration | Turns modules and instances into a hardware structure |
+| Simulation | Runs that hardware cycle by cycle |
 
-These are compile-time facts. They can determine wires and operators in the
-elaborated circuit, but they do not change from cycle to cycle. The worked
-traces in this chapter are consequently type-and-value derivations rather than
-register state transitions.
+If type checking fails, no circuit is generated. A type error therefore never
+describes a misbehaving circuit; it tells you that no circuit was built.
 
-## First prediction: rejected narrowing
+### 1.2 Four questions to ask of a type
 
-Read `Narrowing.bsv` from the declaration of `narrow`: its destination has four
-bits, while the literal explicitly supplies five. Before selecting **Run**,
-predict which phase can proceed. Will the compiler discard the leading bit, or
-will simulation start?
+| Question | What to look for | Example |
+|---|---|---|
+| Representation | How many bits exist? | `Bit#(4)` has four |
+| Interpretation | What number do the bits mean? | `UInt#(4)` and `Int#(4)` read the same bits as different numbers |
+| Capability | Which operations are allowed? | With `Eq#(t)`, you may use `==` on `t` |
+| Stage | Is this a type or a value? | The `8` in `Bit#(8)` is a numeric type, not a value |
 
-This example intentionally fails to compile.
+All four are settled at compile time and never change from cycle to cycle. The
+traces in this chapter therefore follow how types and values are worked out, not
+how registers change.
+
+## 2. Widths and type parameters
+
+### 2.1 Parameterized types
+
+A parameterized type writes its parameters after `#`.
+
+**Syntax**
+
+```bsv
+TypeConstructor#(param1, param2, ...)
+```
+
+```bsv
+Bit#(8)              // eight raw bits
+Vector#(4, Bit#(8))  // four 8-bit elements
+Bit#(n)              // width given by numeric type variable n
+```
+
+| Part | Rule |
+|---|---|
+| Type constructor | Starts uppercase, like `Bit` and `Vector`; the Verilog-compatible `int` and `bit` are the exceptions |
+| A fixed number | The `8` in `Bit#(8)` is a fixed numeric type |
+| A type variable | Starts lowercase, like the `n` in `Bit#(n)`, and is settled by the context where it is used |
+
+The Verilog-compatible spelling `bit[m:0]` also means a vector of `m + 1` bits; its
+second index must currently be `0`.
+
+### 2.2 Width changes must be explicit
+
+BSV never adjusts a width on its own. Narrowing and widening assignments are both
+compile errors.
+
+```bsv
+Bit#(4) nibble = 4'b1100;
+Bit#(8) wide   = nibble;      // error T0020: expected Bit#(8), inferred Bit#(4)
+Bit#(4) narrow = 5'b10101;    // error T0060: bit-size mismatch
+```
+
+To change a width, call the function that states your intent.
+
+**Syntax**
+
+```bsv
+truncate(value)      // drop high bits, keep as many low bits as the target needs
+zeroExtend(value)    // widen, filling the new high bits with 0
+signExtend(value)    // widen, copying the top bit into the new high bits
+```
+
+```bsv
+Bit#(4) low  = truncate(8'hA5);   // 4'h5
+Bit#(8) wide = zeroExtend(4'hC);  // 8'h0C
+```
+
+The target's declared type supplies the width, which is why `truncate` takes no
+bit count.
+
+### 2.3 Example: implicit narrowing
+
+This example **fails to compile on purpose.** `narrow` is declared with four bits,
+but the literal `5'b10101` has five.
 
 <Example id="narrowing" file="Narrowing.bsv" />
 
-The visible symptom is diagnostic `T0060`, a bit-size mismatch, before any
-simulation output. The root cause is not the literal's value; `5'b00101` would
-still have five bits. The source asks BSV to perform an implicit narrowing that
-the language does not insert.
+**Predict before you run.** Will `bsc` drop the extra high bit and start the
+simulation, or stop during compilation?
 
-Here is the complete compile-time trace:
+**Check the result.**
 
-1. The literal contributes type `Bit#(5)`.
+| Item | Detail |
+|---|---|
+| Faulty code | A 5-bit literal assigned to a `Bit#(4)` variable |
+| Failing stage | Type checking in `bsc`; elaboration and simulation never start |
+| Message | `T0060` with `bit-size mismatch` |
+| Fix | Widen the target to `Bit#(5)` to keep every bit; write `4'b0101` if the source should be four bits; use `truncate` if dropping the high bit is the intent |
+
+The type derivation is short:
+
+1. The sized literal `5'b10101` has type `Bit#(5)`.
 2. The declaration requires `Bit#(4)`.
-3. Unifying those types would require `5 = 4`, which cannot hold.
-4. Type checking stops, so elaboration, scheduling, and simulation never begin.
+3. Those types match only if 5 equals 4, so type checking fails.
 
-Widening the destination to `Bit#(5)` preserves all bits. Changing the literal
-to `4'b0101` changes the source width. When the source really is wider and
-discarding its high bits is part of the design, `truncate(value)` states that
-choice explicitly and keeps the low bits required by the destination type.
+Whether the value would fit in four bits is irrelevant. `5'b00101` also has type
+`Bit#(5)` and fails the same way.
 
-As a meaningful variation, imagine changing only the destination to
-`Bit#(3)`. Merely making the literal's numerical value fit still cannot satisfy
-the contract; its declared width must fit, or an explicit three-bit conversion
-must be selected. This distinction prevents accidental data loss at hardware
-boundaries.
+**Try it yourself.** If the target were `Bit#(3)`, making the literal's number
+smaller would not help. You would need a 3-bit literal such as `3'b101`, or an
+explicit `truncate`.
 
-## Width is part of a type
+### 2.4 Example: the width of a concatenation
 
-Most type constructors begin with an uppercase letter. The lowercase `int` and
-`bit` forms are Verilog-compatible exceptions. Parameters follow `#`:
-
-```bsv
-Bit#(8)              // 8 raw bits
-Vector#(4, Bit#(8))  // four 8-bit elements
-Bit#(n)              // width supplied by numeric type variable n
-```
-
-Case carries meaning: `Bit` is a type constructor, while `n` names a type
-variable. In `Bit#(8)`, `8` is a fixed numeric type. In `Bit#(n)`, context must
-settle `n`. The Verilog-compatible `bit[m:0]` also denotes a bit vector, with
-`m + 1` bits indexed from `m` to `0`; its second index must currently be `0`.
-
-For the next example, first read the types of `nibble` and `octet`, then the
-concatenation `{ nibble, octet }`. Predict the result width and which operand
-occupies the high end before running it.
+`BitWidth.bsv` joins a 4-bit `nibble` and an 8-bit `octet` as `{ nibble, octet }`
+and stores the result in a `Bit#(12)`. In a concatenation, the first operand takes
+the high bits.
 
 <Example id="bit-width" file="BitWidth.bsv" />
 
-The derivation is mechanical. `nibble` contributes four bits; `octet`
-contributes eight; concatenation places the first operand above the second and
-adds their widths. The result is therefore twelve bits with `1100` at the high
-end and the octet below it. The declaration `Bit#(12)` checks this result; it
-does not cause it.
+**Predict before you run.**
 
-If `nibble` becomes `Bit#(5)` while the result declaration remains unchanged,
-the expression becomes thirteen bits and produces the same class of `T0060`
-failure as the narrowing example. A more instructive variation is to swap the
-operands: the width stays twelve, so compilation still succeeds, but the bit
-positions change. Types prove the total width, while ordering in the expression
-defines the layout.
+1. How wide is the concatenation?
+2. What are the top four bits of `joined`?
 
-## Representation and interpretation
+**Check the result.**
 
-The Prelude and Foundation libraries provide several families of types:
+| Output line | What it shows |
+|---|---|
+| `nibble` | `1100`, four bits |
+| `octet` | `00111111`, eight bits |
+| `joined` | `110000111111`, twelve bits: `nibble` on top, `octet` below |
 
-| Family | Representative types | Contract |
+The width 12 comes from 4 + 8. The `Bit#(12)` declaration checks that result; it
+does not create it.
+
+**Try it yourself.**
+
+| Change | Expected result |
+|---|---|
+| `{ nibble, octet }` to `{ octet, nibble }` | Still twelve bits, so it compiles, and `joined` becomes `001111111100` |
+| Declare `nibble` as `Bit#(5) nibble = 5'b11000;` | To keep the result at twelve bits, `octet` would have to be seven bits, so compilation fails with `T0020`, reporting that `octet` was expected to be `Bit#(7)` |
+
+Types check the total width; the order inside the braces decides the layout.
+
+## 3. Same bits, different meaning
+
+### 3.1 `Bit`, `UInt`, and `Int`
+
+All three are `n` bits wide, yet they are distinct types.
+
+| Type | Interpretation | Range at four bits |
 |---|---|---|
-| Packed values | `Bit#(n)`, `UInt#(n)`, `Int#(n)`, `Bool`, `Maybe#(t)`, `Tuple2#(a, b)` | Values with a finite bit representation when a `Bits` instance exists |
-| Elaboration or simulation values | `Integer`, `Real`, `String`, `Char`, `Fmt` | Host-level calculation or display support; not all are synthesizable |
-| Hardware interfaces | `Reg#(t)`, `FIFO#(t)`, `Clock`, `Reset`, `Inout#(t)` | Stateful elements or hardware connections |
-| Program structure | `Action`, `ActionValue#(t)`, `Rules`, `Module#(ifc)` | State effects, rules, and module construction expressed as types |
+| `Bit#(n)` | raw bit vector | `0000` to `1111` |
+| `UInt#(n)` | unsigned integer | 0 to 15 |
+| `Int#(n)` | two's-complement signed integer | -8 to 7 |
 
-`Action` and `ActionValue#(t)` are ordinary types, not special method syntax.
-Their scheduling role is developed in [Modules and Interfaces](modules-and-interfaces).
+### 3.2 `pack` and `unpack`
 
-Equal width does not imply equal type. `Bit#(n)`, `UInt#(n)`, and `Int#(n)` all
-occupy `n` bits, but only the latter two supply numeric interpretations. Read
-the declarations in `Signedness.bsv` before the displays. For raw pattern
-`1101`, predict both decimal readings. No bits change between them.
+`pack` turns a value into a `Bit#(n)` of the same width, and `unpack` turns a
+`Bit#(n)` into a value of the target type. Neither moves any bits; they change only
+the interpretation.
+
+**Syntax**
+
+```bsv
+Bit#(n) bits = pack(value);
+TargetType v = unpack(bits);
+```
+
+```bsv
+Bit#(4)  raw = 4'b1101;
+UInt#(4) u   = unpack(raw);   // 13
+Int#(4)  s   = unpack(raw);   // -3
+Bit#(4)  b   = pack(s);       // 1101 again
+```
+
+### 3.3 Example: one pattern, two types
+
+`Signedness.bsv` unpacks `raw = 4'b1101` once as `UInt#(4)` and once as `Int#(4)`
+and displays both.
 
 <Example id="signedness" file="Signedness.bsv" />
 
-Worked from the source: `raw` stores `1101`; `unpack(raw)` assigns those four
-bits the destination type. As `UInt#(4)`, the place values sum to 13. As
-`Int#(4)`, the leading bit has two's-complement weight -8, so the same remaining
-bits produce -3. `unpack` changes interpretation, not wires, and introduces no
-runtime conversion hardware by itself.
+**Predict before you run.** Work out `1101` as an unsigned number and as a
+two's-complement number.
 
-Width conversion is a separate operation. To preserve the value of a four-bit
-signed pattern in eight bits, first interpret it as `Int#(4)`, then apply
-`signExtend`. Extending the raw bits with zeros first permanently makes the new
-high bit zero; interpreting that eight-bit result as signed then yields a
-positive value. The observable symptom is wrong output for patterns beginning
-with `1`, while patterns beginning with `0` appear correct. That split points to
-conversion order, not to display formatting.
+**Check the result.**
 
-For a transfer variation, use boundary pattern `1000`. Signed interpretation
-gives the smallest `Int#(4)` value, and sign extension must preserve it. Compare
-that with `0111`, the largest positive value; together they expose a mistaken
-zero extension that a test using only small positive inputs would miss.
+| Output line | What it shows |
+|---|---|
+| `raw` | `1101` |
+| `as UInt#(4)` | 8 + 4 + 1 = 13 |
+| `as Int#(4)` | the top bit weighs -8, so -8 + 4 + 1 = -3 |
 
-## Polymorphism needs stated capabilities
+Both variables hold the same four bits; only their types differ. `unpack` alone adds
+no conversion hardware.
 
-A polymorphic type replaces a concrete parameter with a type variable:
+**Try it yourself.**
+
+| `raw` value | as `UInt#(4)` | as `Int#(4)` |
+|---|---|---|
+| `4'b1000` | 8 | -8, the smallest `Int#(4)` |
+| `4'b0111` | 7 | 7, the largest `Int#(4)` |
+
+### 3.4 Widening a signed value
+
+To keep a signed 4-bit value's meaning in eight bits, order matters: interpret it as
+`Int#(4)` first, then widen with `signExtend`.
 
 ```bsv
-Vector#(n, t)   // n elements, all of one type t
-List#(List#(b)) // lists whose elements are lists of one type b
+Bit#(4) raw = 4'b1101;
+Int#(8) good = signExtend(unpack(raw));   // -3: the sign bit is copied
+Int#(8) bad  = unpack(zeroExtend(raw));   // 13: the new top bit is 0
 ```
 
-A type variable denotes one type per use, not a mixture of element types. Each
-instantiation or function call fixes it independently. A definition still
-needs to say what operations its unknown type supports. A **proviso** records
-that requirement:
+Zero-extending the raw bits first makes the new top bit 0, so the signed reading is
+positive. The mistake shows up only for inputs whose top bit is 1; a positive input
+such as `0111` looks fine. Testing `1000` and `0111` together exposes it.
+
+## 4. A map of common types
+
+The Prelude and Foundation libraries provide types that fall into a few families.
+
+| Family | Representative types | Purpose |
+|---|---|---|
+| Packed values | `Bit#(n)`, `UInt#(n)`, `Int#(n)`, `Bool`, `Maybe#(t)`, `Tuple2#(a, b)` | Values with a fixed bit representation through a `Bits` instance |
+| Elaboration or simulation values | `Integer`, `Real`, `String`, `Char`, `Fmt` | Compile-time calculation and display; not all are synthesizable |
+| Hardware interfaces | `Reg#(t)`, `FIFO#(t)`, `Clock`, `Reset`, `Inout#(t)` | State elements and hardware connections |
+| Program structure | `Action`, `ActionValue#(t)`, `Rules`, `Module#(ifc)` | State changes, rule sets, and module construction |
+
+`Action` and `ActionValue#(t)` are ordinary types, not special method syntax. Their
+role in interfaces and scheduling is covered in
+[Modules and Interfaces](modules-and-interfaces).
+
+## 5. Polymorphic types and provisos
+
+### 5.1 Type variables
+
+A polymorphic type uses a **type variable** in place of a concrete type. Each use
+settles the variable to exactly one type.
+
+```bsv
+Vector#(n, t)   // n elements, all of the same type t
+List#(List#(b)) // a list whose elements are lists of b
+```
+
+### 5.2 Typeclass provisos
+
+If you do not know what `t` is, you also do not know which operations `t` supports.
+You state the operations you need with a **proviso**.
+
+**Syntax**
+
+```bsv
+function ReturnType name(arguments) provisos (Typeclass#(types...), ...);
+```
 
 ```bsv
 function Bit#(n) bitsOf(t x) provisos (Bits#(t, n));
+  return pack(x);
+endfunction
 ```
 
-Common typeclass provisos include:
+`Bits#(t, n)` means "`t` has an `n`-bit representation, so `pack` and `unpack` are
+available". Leave it out and nothing justifies `pack(x)`: compilation fails with
+`T0030`, and the message lists `Bits#(t, n)` as the needed proviso.
 
-| Proviso | Available contract |
+| Proviso | What it makes available |
 |---|---|
 | `Bits#(t, n)` | `pack` and `unpack` between `t` and `Bit#(n)` |
-| `Eq#(t)` / `Ord#(t)` | equality / ordering operations |
-| `Arith#(t)` | arithmetic operations |
-| `Literal#(t)` | interpretation of integer literals through `fromInteger` |
+| `Eq#(t)`, `Ord#(t)` | equality and ordering comparisons |
+| `Arith#(t)` | arithmetic |
+| `Literal#(t)` | integer literals through `fromInteger` |
 | `Bounded#(t)` | `minBound` and `maxBound` |
-| `BitExtend#(t)` | extension and truncation operations |
+| `BitExtend#(t)` | extension and truncation |
 
-In the example, read the function signature first and each typed local second.
-Predict three return widths before **Run**; do not infer one permanent width
-from the first call.
+### 5.3 Example: one function, many types
+
+`bitsOf` in `Polymorphism.bsv` accepts any type with a `Bits` instance and returns
+its bit representation. The rule calls it once each with a `Bool`, a `UInt#(3)`,
+and a `Bit#(4)`.
 
 <Example id="polymorphism" file="Polymorphism.bsv" />
 
-At the `Bool` call, `t = Bool` and its `Bits` instance fixes `n = 1`. At the
-`UInt#(3)` call, `t = UInt#(3)` and `n = 3`. At the `Bit#(4)` call, `n = 4`.
-The same body uses `pack` each time, but every call has its own concrete type
-proof and return width. If a new argument has no `Bits` instance, the symptom is
-a compile-time missing-instance error; changing the function body cannot make
-an unsupported representation appear.
+**Predict before you run.** What do `t` and `n` become at each call, and how many
+bits does each line show?
 
-## Numeric provisos compute widths
+**Check the result.**
 
-Numeric provisos relate numeric types rather than runtime values:
+| Output line | `t` | `n` | What it shows |
+|---|---|---|---|
+| `Bool` | `Bool` | 1 | `True` prints as a single `1` |
+| `UInt#(3)` | `UInt#(3)` | 3 | 5 prints as `101` |
+| `Bit#(4)` | `Bit#(4)` | 4 | `1010` prints unchanged |
+
+There is one definition, but `t` and `n` are settled separately at every call. The
+width from the first call does not carry over to the next.
+
+**Try it yourself.** Pass an `Integer` to `bitsOf`. `Integer` has no `Bits`
+instance, so compilation fails with `T0031`, reporting that no
+`Bits#(Integer, ...)` instance exists. Editing the function body cannot fix that;
+the argument must have a bit representation.
+
+## 6. Size-relationship provisos
+
+### 6.1 Relating widths
+
+Size-relationship provisos relate numeric types, not run-time values.
 
 | Proviso | Relationship |
 |---|---|
@@ -203,49 +347,96 @@ Numeric provisos relate numeric types rather than runtime values:
 | `Max#(a, b, c)` | `max(a, b) = c` |
 | `Log#(a, b)` | `⌈log₂ a⌉ = b` |
 
-Read `pad0101` as a width equation: its argument fixes `n`, the four-bit suffix
-is fixed, and `Add#(n, 4, m)` proves the return width `m`. Predict both result
-widths and suffix positions before running the example.
+```bsv
+function Bit#(m) pad0101(Bit#(n) x) provisos (Add#(n, 4, m));
+  return { x, 4'b0101 };
+endfunction
+```
+
+Read this signature as a width equation: the result width `m` is four more than the
+argument width `n`.
+
+### 6.2 Example: a result width that follows the argument
+
+`WidthProviso.bsv` calls `pad0101` once with the 4-bit `nibble` and once with the
+2-bit `pair`.
 
 <Example id="width-proviso" file="WidthProviso.bsv" />
 
-For the first call, `n = 4`, so the proviso requires `m = 8`; concatenation puts
-the argument above suffix `0101`. For the second, `n = 2`, so `m = 6` with the
-same four low bits. Declaring the second result as `Bit#(8)` fails at that use:
-the definition remains valid, but the call asks for an `m` that cannot satisfy
-both the declaration and `Add#(2, 4, m)`.
+**Predict before you run.** What is `m` at each call, and on which side of the
+result does `0101` land?
 
-Try reasoning about a one-bit input without changing the function. The result
-must be five bits, and the input still occupies the high end. This is genuine
-reuse of the width relationship; hard-coding an eight-bit result would fail it.
+**Check the result.**
 
-## Numeric types are not runtime values
+| Call | `n` | `m` | Result |
+|---|---|---|---|
+| `pad0101(1100)` | 4 | 8 | `11000101` |
+| `pad0101(11)` | 2 | 6 | `110101` |
 
-`SizeOf#(T)` maps a type to the numeric type representing its packed width.
-`valueOf(n)` maps a numeric type to an `Integer` value usable during
-elaboration:
+In both results the argument takes the high bits and `0101` the low four.
+
+**Try it yourself.**
+
+| Change | Expected result |
+|---|---|
+| Declare `shorter` as `Bit#(8)` | Compilation fails with `T0031`, reporting no instance of `Add#(2, 4, 8)` |
+| Store `pad0101(1'b1)` in a `Bit#(5)` | `n` becomes 1 and `m` becomes 5; the result is `10101` |
+
+The definition stays valid. The error belongs to the call, which asks for an `m`
+that cannot satisfy both `Add#(2, 4, m)` and `m = 8`.
+
+## 7. Turning numeric types into values
+
+### 7.1 `SizeOf` and `valueOf`
+
+**Syntax**
+
+```bsv
+SizeOf#(Type)          // the type's bit width, as a numeric type
+valueOf(numericType)   // a numeric type turned into an Integer value
+```
 
 | Form | Takes | Produces |
 |---|---|---|
-| `SizeOf#(T)` | a type | a numeric type |
+| `SizeOf#(T)` | a type | a numeric type for its width |
 | `valueOf(n)` | a numeric type | an `Integer` value |
 
-Before running `TypeSize.bsv`, read each expression from the inside out and
-predict which widths can reach `$display` as values.
+```bsv
+Integer w = valueOf(SizeOf#(Bit#(12)));   // 12
+```
+
+`stringOf` does the same for string types, producing a `String` value. The
+spellings `valueof`/`valueOf` and `stringof`/`stringOf` are both accepted.
+
+### 7.2 Example: printing type widths
+
+`TypeSize.bsv` computes three widths with `valueOf(SizeOf#(...))` and displays them.
+Read each expression from the inside out.
 
 <Example id="sizeof-valueof" file="TypeSize.bsv" />
 
-For `Bool`, for example, `SizeOf#(Bool)` computes numeric type `1`, then
-`valueOf` makes integer value `1` available to the display task. Removing
-`valueOf` produces a stage mismatch: `$display` accepts a value, but
-`SizeOf#(Bool)` is still a type. `stringOf` performs the analogous conversion
-from a string type to a `String` value. The spellings `valueof`/`valueOf` and
-`stringof`/`stringOf` are both accepted.
+**Predict before you run.** How many bits do `Bool`, `Bit#(12)`, and `UInt#(5)`
+occupy?
 
-## Choosing derived representations
+**Check the result.**
 
-A `deriving` clause asks BSV to generate selected typeclass instances for a
-user-defined type:
+| Output line | What it shows |
+|---|---|
+| `Bool` | one bit |
+| `Bit#(12)` | twelve bits |
+| `UInt#(5)` | five bits |
+
+`$display` could print these only because `valueOf` turned each numeric type from
+`SizeOf` into an `Integer`.
+
+**Try it yourself.** Delete `valueOf` from one line and pass `SizeOf#(Bool)`
+directly. A type appears where an expression must go, so parsing fails with
+`P0005`.
+
+## 8. Generating instances with `deriving`
+
+A `deriving` clause on a user-defined type generates the typeclass instances you
+name.
 
 | Clause | Generated behavior |
 |---|---|
@@ -254,33 +445,164 @@ user-defined type:
 | `deriving (FShow)` | structured `fshow` output |
 | `deriving (Bounded)` | `minBound` and `maxBound` |
 
-They can be combined. Derive `Bits` when the compiler-selected packed layout is
-acceptable. Write an explicit `Bits#(T, n)` instance when a protocol or foreign
-hardware boundary fixes the encoding. A type without `Bits` is still legal, but
-it cannot be stored in a `Reg` or cross a separately synthesized interface that
-needs wires; elaboration-only values do not need a packed representation.
+Combine them as in `deriving (Bits, Eq, FShow)`. Derive `Bits` when the
+compiler-chosen layout is fine; write `instance Bits#(T, n)` yourself when a
+protocol or external hardware fixes the encoding.
 
-The syntax belongs on a type definition, so the runnable example appears in
-[User-Defined Types](user-defined-types).
+**Note.** A type without `Bits` is still legal, but it cannot be stored in a `Reg`
+or cross the interface of a separately synthesized module. The runnable example for
+`typedef` and `deriving` is in [User-Defined Types](user-defined-types).
 
-## Checkpoint and handoff
+## 9. Common mistakes
 
-You should now be able to answer these without running code:
+### 9.1 Assigning across widths
 
-1. Why does a five-bit source assigned to `Bit#(4)` prevent simulation rather
-   than overflow during simulation?
-2. What changes, and what does not, when `1101` is unpacked as `UInt#(4)` versus
+```bsv
+// Wrong
+Bit#(4) low  = octet;     // 8 bits into 4: T0020
+Bit#(8) wide = nibble;    // 4 bits into 8: T0020
+
+// Right
+Bit#(4) low  = truncate(octet);
+Bit#(8) wide = zeroExtend(nibble);
+```
+
+BSV adjusts neither direction automatically. Pick the conversion that says what you
+mean.
+
+### 9.2 Zero-extending a signed value
+
+```bsv
+// Wrong: 1101 (-3) becomes 13
+Int#(8) v = unpack(zeroExtend(raw));
+
+// Right: interpret as signed first, then sign-extend
+Int#(8) v = signExtend(unpack(raw));
+```
+
+Both versions compile. Only an input whose top bit is 1 reveals the difference.
+
+### 9.3 Using `pack` without a proviso
+
+```bsv
+// Wrong: T0030
+function Bit#(n) bitsOf(t x);
+  return pack(x);
+endfunction
+
+// Right
+function Bit#(n) bitsOf(t x) provisos (Bits#(t, n));
+  return pack(x);
+endfunction
+```
+
+Operations on a type variable must be declared as provisos. The `T0030` message
+prints the proviso it needs, so you can copy it into the signature.
+
+### 9.4 Using a numeric type without `valueOf`
+
+```bsv
+// Wrong: a type where a value is expected, P0005
+$display("%0d", SizeOf#(Bool));
+
+// Right
+$display("%0d", valueOf(SizeOf#(Bool)));
+```
+
+A numeric type is a type. To use it in an expression, turn it into an `Integer`
+with `valueOf`.
+
+### 9.5 Expecting a declaration to set an expression's width
+
+```bsv
+// Wrong expectation: declaring Bit#(12) trims the concatenation to 12 bits
+Bit#(12) joined = { nibble5, octet };   // 5 + 8 = 13 bits: T0020
+
+// Right: the expression's width comes from its operands; the declaration checks it
+Bit#(13) joined = { nibble5, octet };
+```
+
+## 10. Summary
+
+| Topic | Key point |
+|---|---|
+| Type checking | Runs before elaboration; any error means no circuit is generated |
+| Width | Part of the type; narrowing and widening are explicit with `truncate`, `zeroExtend`, `signExtend` |
+| Interpretation | `Bit`, `UInt`, and `Int` read the same bits differently; `pack`/`unpack` change only the interpretation |
+| Sign extension | Interpret as `Int` first, then `signExtend` |
+| Provisos | Declare the operations and width relationships a type variable needs; variables are settled per call |
+| Numeric types | Compute with `SizeOf`; turn into an `Integer` with `valueOf` |
+
+## 11. Check your understanding
+
+1. Why does assigning a 5-bit value to `Bit#(4)` cause a compile error instead of
+   an overflow during simulation?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Width is part of the type, and type checking runs before elaboration. `Bit#(5)`
+   and `Bit#(4)` are different types, so compilation stops with `T0060` before any
+   circuit exists.
+
+   </details>
+
+2. What changes and what stays the same when `1101` is unpacked as `UInt#(4)` and as
    `Int#(4)`?
-3. How does `Bits#(t, n)` constrain both an operation and a width?
-4. Why can `SizeOf#(T)` participate in a type but not be passed directly to
-   `$display`?
 
-The compact contract is: widths and capabilities are proved before hardware
-exists; representation, interpretation, and conversion are separate choices;
-and provisos let one definition preserve those proofs across many concrete
-types. The next chapter applies that contract to `typedef`, enums, structs, and
-tagged unions, where `deriving` or a manual instance determines how a new type
-is represented.
+   <details>
+   <summary>Show answer</summary>
+
+   The four bits `1101` stay the same. Only the interpretation changes: 13 as
+   `UInt#(4)`, -3 as `Int#(4)`.
+
+   </details>
+
+3. How does `Bits#(t, n)` constrain both an operation and a width?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It makes `pack` and `unpack` available for `t`, and it ties the width of `t`'s
+   representation to `n`. That is how a `Bit#(n)` return type gets its width from
+   the argument type at each call.
+
+   </details>
+
+4. Storing `pad0101(pair)` in a `Bit#(8)` fails. Where, and with what error?
+
+   <details>
+   <summary>Show answer</summary>
+
+   At the call, not in the definition, with `T0031`. With `n = 2`, `Add#(2, 4, m)`
+   requires `m = 6`, while the target requires `m = 8`.
+
+   </details>
+
+5. Why can't `SizeOf#(T)` be passed straight to `$display`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `SizeOf#(T)` is a numeric type, not a value. `$display` takes values, so the
+   width must first become an `Integer` through `valueOf`.
+
+   </details>
+
+## 12. Practice and next chapter
+
+Practice problems follow this chapter's examples. The first asks you to give two
+4-bit fields their roles in a function that zero-extends a nibble to eight bits. The
+second deals with a function that tries to return an 8-bit input as four bits and
+stops at compile time. In the third, a signed value that should be -3 prints as 13.
+The fourth and fifth ask you to complete polymorphic functions constrained by a
+`Bits` proviso and an `Add` proviso. In each, read the width relationships in the
+signature and predict the output before you edit.
+
+The next chapter, [Modules and Interfaces](modules-and-interfaces), shows how types
+such as `Reg#(t)`, `Action`, and `ActionValue#(t)` appear in interface and method
+declarations. Defining new types with `typedef`, enums, structs, and tagged unions
+continues in [User-Defined Types](user-defined-types).
 
 ## Reference
 

@@ -11,59 +11,236 @@ reference:
 
 # Chisel — Introduction
 
-Chisel is a hardware construction language embedded in Scala. A Chisel design
-is an ordinary Scala program. Running it builds a circuit graph; that graph is
-then lowered to FIRRTL, an intermediate representation, and from there either
-to Verilog or into a simulator. This chapter covers the ideas behind the
-*Motivation* and *Supported Hardware* explanations of the official Chisel
-documentation and the two-phase execution model every later chapter relies on.
+Chisel is a hardware construction language embedded in Scala. A Chisel design is
+an ordinary Scala program: when it runs, it builds a circuit, and that circuit is
+then simulated or turned into Verilog. Almost every surprise a beginner meets in
+Chisel comes from mixing up "the program that builds the circuit" with "the
+circuit itself", so this chapter starts there.
 
-Verilog and VHDL began as simulation languages, and much of what they can
-express does not map cleanly to hardware. Chisel takes a different position:
-every construct describes synthesizable binary logic, and the full power of
-Scala (loops, functions, classes, collections) is available for deciding *which*
-circuit to build. The result is a *circuit generator*, a program that produces
-a family of designs from parameters, rather than one fixed netlist.
+**What you'll learn**
 
-After this chapter, you should be able to:
+- The two phases of a Chisel run: elaboration and simulation
+- Scala values versus Chisel hardware values
+- The shape of a module: `Module`, `IO`, `Input`, `Output`, and `:=`
+- Generator parameters and a minimal `chiseltest` testbench
+- The build pipeline every runnable example in this track uses
 
-- separate the elaboration phase, where Scala runs, from the simulation phase,
-  where the generated circuit runs;
-- tell a Scala value such as `Int` or `Boolean` from a Chisel hardware value
-  such as `UInt` or `Bool`;
-- explain why `:=` connects hardware while Scala `=` cannot;
-- read the build pipeline used by every runnable example in this track.
+**Before you start.** This is the first chapter of the Chisel track, so there is
+no earlier chapter to read. You should be able to read basic Scala: a `class`
+with constructor parameters, `val` and `var`, and a `for` loop. From digital logic
+you only need AND, OR, and binary numbers; registers and multiplexers are
+introduced in the chapters that use them.
 
-## Mental model: a program that builds a circuit
+## 1. A program that builds a circuit
 
-A Chisel run has two phases that never overlap.
+Verilog and VHDL began as simulation languages, and much of what they can express
+has no direct hardware meaning. Chisel takes a different position: every hardware
+construct it offers describes synthesizable binary logic, and the full power of
+Scala — loops, functions, classes, collections — is available for deciding
+*which* circuit to build. A Chisel program that produces a family of designs from
+parameters is called a *circuit generator*.
+
+### 1.1 Elaboration and simulation
+
+A Chisel run has two phases, and they never overlap.
 
 | Phase | What runs | What it produces |
 |---|---|---|
 | Elaboration | Your Scala code, once per module instance | A circuit graph of ports, operators, wires, and registers |
-| Simulation | The generated circuit, cycle by cycle | Port values observed by a testbench |
+| Simulation | The generated circuit, cycle by cycle | Port values that a testbench observes |
 
-During elaboration a line such as `val sum = a + b` does not add two numbers.
-It creates an adder node whose inputs are `a` and `b` and returns a reference
-to that node's output. A Scala `for` loop around that line creates several
-adders, one per iteration, and then finishes. Nothing loops at simulation time;
-the hardware is simply the set of nodes the loop left behind.
+During elaboration, a line such as `val sum = a + b` does not add two numbers. It
+adds an adder node whose inputs are `a` and `b` to the circuit, and binds the
+Scala name `sum` to that node's output. Wrap the line in a Scala `for` loop and
+you get one adder per iteration. Once elaboration ends, the loop is gone; the
+circuit contains only the nodes it left behind.
 
-This model explains Chisel's split between two kinds of type. `Int`,
-`Boolean`, and `Seq` are Scala types, known while the generator runs. `UInt`,
-`SInt`, and `Bool` are Chisel types, and their values exist only in the
-simulated or synthesized circuit. Elaboration can inspect a Chisel value's
-*type* and width, but it can never read the value a wire will carry.
+**Note.** The official documentation describes Chisel's scope as binary,
+synchronous logic. An `Analog` type exists for tri-state and other undirected
+nets, but standard flows support it poorly and this track does not use it.
 
-The official documentation describes Chisel's scope as binary, synchronous
-logic. An `Analog` type exists for tri-state and other undirected nets, but
-those are poorly supported by standard flows and this track does not use them.
+### 1.2 Scala values and Chisel values
 
-## How the lab runs a Chisel example
+The two phases split types into two families.
 
-Each example in this track is two kinds of Scala source: a design, such as a
-`Module` subclass, and a testbench `object Main` that drives it. The run
-command compiles both, then executes `Main`:
+| Family | Examples | When the value exists |
+|---|---|---|
+| Scala types | `Int`, `Boolean`, `Seq`, `String` | During elaboration; the generator can compute with them immediately |
+| Chisel types | `UInt`, `SInt`, `Bool` | Only in the simulated or synthesized circuit |
+
+Elaboration can inspect a Chisel value's *type* and *width*, but it can never read
+the number a wire will carry, because that number does not exist yet. Keep this
+table in mind; the two failure examples later in the chapter are both violations
+of it.
+
+## 2. The shape of a Chisel module
+
+### 2.1 Defining a module
+
+A hardware block is a Scala class that extends `Module`. The class body runs once
+during elaboration, and every statement in it adds ports, nodes, or connections
+to the circuit.
+
+**Syntax**
+
+```scala
+import chisel3._
+
+class ModuleName(parameters) extends Module {
+  val io = IO(new Bundle {
+    // port declarations
+  })
+  // circuit description
+}
+```
+
+Here is the smallest useful module: a two-input AND gate.
+
+```scala
+import chisel3._
+
+class AndGate extends Module {
+  val io = IO(new Bundle {
+    val a = Input(Bool())
+    val b = Input(Bool())
+    val y = Output(Bool())
+  })
+  io.y := io.a && io.b
+}
+```
+
+| Code | Meaning |
+|---|---|
+| `import chisel3._` | Brings `Module`, `IO`, `UInt`, `Bool`, `:=`, and the rest of Chisel into scope |
+| `class AndGate extends Module` | Declares a hardware block named `AndGate` |
+| `val io = IO(...)` | Declares the module's ports; `io` is the conventional name |
+| `new Bundle { ... }` | Groups several ports into one value |
+| `io.y := io.a && io.b` | Connects the AND of the two inputs to the output |
+
+**Note.** Every `Module` also receives an implicit clock and reset. The AND gate
+does not use them; registers in the sequential circuits chapter do.
+
+### 2.2 Ports: `IO`, `Input`, and `Output`
+
+A port is a Chisel type with a direction, bound to the module boundary by `IO`.
+
+**Syntax**
+
+```scala
+val name = Input(chiselType)
+val name = Output(chiselType)
+```
+
+```scala
+val io = IO(new Bundle {
+  val data  = Input(UInt(8.W))   // 8-bit unsigned input
+  val valid = Input(Bool())      // 1-bit input
+  val out   = Output(UInt(8.W))  // 8-bit unsigned output
+})
+```
+
+`UInt(8.W)` reads as "an unsigned integer 8 bits wide"; `.W` turns the Scala
+`Int` 8 into a Chisel width. Inside the module you read inputs and drive outputs
+through the `io` value, as `io.data` or `io.out`. The data types chapter covers
+`UInt`, `SInt`, and `Bool` in detail.
+
+### 2.3 Connecting with `:=`
+
+The connection operator `:=` records "drive the left-hand side from the
+right-hand side" in the circuit graph.
+
+**Syntax**
+
+```scala
+sink := source
+```
+
+```scala
+io.out := io.data          // pass the input straight through
+val doubled = io.data + io.data
+io.out := doubled          // a later connection to the same sink wins
+```
+
+| Form | What it does | Phase |
+|---|---|---|
+| `val name = expr` | Builds the hardware for `expr` and binds a Scala name to it | Elaboration |
+| `sink := source` | Adds a connection from `source` to `sink` | Recorded at elaboration, active in the circuit |
+
+The left side of `:=` must be hardware that the module is allowed to drive: an
+output port or a wire. When two connections drive the same sink, the one written
+later takes effect; the combinational circuits chapter builds on that rule.
+
+### 2.4 Generator parameters
+
+Because a module is a Scala class, its constructor parameters are ordinary Scala
+values. They exist only during elaboration, and they decide what hardware gets
+built.
+
+**Syntax**
+
+```scala
+class ModuleName(param: ScalaType) extends Module { ... }
+```
+
+```scala
+class Buffer(width: Int, withParity: Boolean) extends Module {
+  val io = IO(new Bundle {
+    val in  = Input(UInt(width.W))
+    val out = Output(UInt(width.W))
+  })
+  io.out := io.in
+  if (withParity) {
+    println("building a parity port")   // runs during elaboration only
+  }
+}
+```
+
+`new Buffer(16, false)` and `new Buffer(8, true)` produce two different circuits
+from the same source. A Scala `if` is the correct tool here because
+`withParity` is a Scala `Boolean` that is known while the generator runs.
+
+### 2.5 A minimal testbench
+
+The examples in this track drive a module with `chiseltest`. A testbench is a
+Scala `object Main` that elaborates the module and then simulates it.
+
+**Syntax**
+
+```scala
+test(new ModuleName(...)) { dut =>
+  dut.io.port.poke(value)
+  dut.io.port.peek()
+}
+```
+
+```scala
+import chisel3._
+import chiseltest._
+import chiseltest.RawTester.test
+
+object Main extends App {
+  test(new AndGate) { dut =>
+    dut.io.a.poke(true.B)
+    dut.io.b.poke(false.B)
+    println(s"y=${dut.io.y.peek().litValue}")
+  }
+}
+```
+
+| Call | Role |
+|---|---|
+| `test(new AndGate) { dut => ... }` | Elaborates `AndGate`, starts a simulator, and runs the body with the device under test `dut` |
+| `poke(value)` | Drives an input port with a hardware literal such as `true.B` or `3.U` |
+| `peek()` | Reads the current value of a port |
+| `.litValue` | Turns the peeked literal into a Scala `BigInt` you can print |
+
+**Note.** `poke` and `peek` run during simulation. Anything else in the module
+body, including a `println`, ran earlier during elaboration.
+
+## 3. How the lab runs a Chisel example
+
+Every example in this track uses the same command. It compiles all `.scala` files,
+then runs `Main`:
 
 ```sh
 CP=$(printf '%s:' $CHISEL_JARS/*.jar)
@@ -73,117 +250,259 @@ java -cp "$CP" scala.tools.nsc.Main -classpath "$CP" \
 java -cp "$CP:classes" Main
 ```
 
-The first `java` line is the Scala compiler. The sandbox ships jars rather than
-the `scalac` launcher, so the compiler's main class is called directly. The
-Chisel compiler plugin lets Chisel recover the names of `val`s for the
-generated circuit, and `-language:reflectiveCalls` acknowledges the
-anonymous `new Bundle { ... }` port lists used throughout. The second line
-runs `Main`, where `chiseltest` elaborates the module, hands the circuit to the
-treadle simulator on the JVM, and executes the test body. Errors can therefore
-come from three places, and the message's shape tells you which:
-`File.scala:12: error:` is the Scala compiler, an `Exception in thread "main"`
-raised while building is elaboration, and a failed `expect` is simulation.
+| Part | Role |
+|---|---|
+| First `java` | The Scala compiler. The sandbox ships jars rather than the `scalac` launcher, so the compiler's main class is called directly |
+| `-Xplugin:...chisel-plugin...` | The Chisel compiler plugin, which recovers the names of `val`s for the generated circuit |
+| `-language:reflectiveCalls` | Allows field access on the anonymous `new Bundle { ... }` port lists used throughout |
+| Second `java` | Runs `Main`. `chiseltest` elaborates the module, hands the circuit to the treadle simulator on the JVM, and executes the test body |
 
-## Walkthrough: one generator, two phases
+An error can therefore come from three stages, and its shape tells you which.
 
-Read `Doubler` first. Its parameter `stages` is a Scala `Int`. Inside the
-constructor, the `var x` starts as a reference to the input port, and each loop
-iteration replaces it with a reference to a new adder whose two inputs are the
-previous node. The `println` inside the loop is ordinary Scala and runs while
-the loop runs. Then read `Tb.scala`: it builds `Doubler(3)` and pokes three
-input values, printing what the output port carries for each.
+| Message shape | Failing stage |
+|---|---|
+| `File.scala:12: error: ...` | Scala compilation |
+| `Exception in thread "main"` raised while the module is built | Elaboration |
+| A failed `expect` or a wrong value in the output | Simulation |
+
+## 4. Example: one generator, two phases
+
+`Doubler` takes a Scala `Int` parameter, `stages`. Inside the constructor, the
+`var x` starts as a reference to the input port. Each loop iteration builds a new
+adder whose two inputs are the previous node, and moves `x` to that adder's
+output. The `println` inside the loop is plain Scala, so it prints while the loop
+runs. Read the module first, then the testbench, which builds `Doubler(3)` and
+pokes three input values.
 
 <Example id="generator" file="Doubler.scala" />
 
 <Example id="generator" file="Tb.scala" />
 
-Before running, predict two things. How many `ELABORATE` lines appear, and do
-they interleave with the `SIMULATE` lines? What does the circuit compute for
-an input of 3?
+**Predict before you run.**
 
-The loop runs exactly once, while `new Doubler(3)` is constructed, so three
-`ELABORATE` lines appear before any simulation starts. The circuit is three
-chained adders, `((in + in) + ...)`, which multiplies the input by eight. Every
-`poke` after that reuses the same three adders; the Scala loop does not run
-again. In the output, the three elaboration lines come first and every
-simulated output is eight times its input.
+1. How many `ELABORATE` lines appear?
+2. Do the `ELABORATE` lines mix with the `SIMULATE` lines, or do they appear in a
+   separate block?
+3. What does the circuit output for an input of 3?
 
-As a variation, change `Doubler(3)` to `Doubler(5)`. Five elaboration lines
-appear and every output becomes 32 times its input: 1, 3, and 5 produce 32,
-96, and 160. Then add 10 to the poked values. The product 320 does not fit in
-the 8-bit output, and the port shows 64: `+` keeps the wider operand's width,
-so each adder wraps modulo 256. Widths are the subject of the data types
-chapter. For now, notice that changing a Scala parameter produced a different
-circuit without touching any hardware syntax.
+**Check the result.** Press **Run** and compare each part of the output.
 
-## Scala control flow cannot read hardware
+| Output | What it shows |
+|---|---|
+| Three `ELABORATE` lines first | The Scala loop ran exactly once, while `new Doubler(3)` was being constructed, and built three adders |
+| No `ELABORATE` line between `SIMULATE` lines | Every `poke` reuses the same three adders; the loop never runs again |
+| `SIMULATE` outputs 8, 24, and 40 for inputs 1, 3, and 5 | Three chained doublings multiply the input by eight |
 
-A Scala `if` chooses between two pieces of *generator* code. It needs a
-`Boolean` while elaboration is running. A `Bool` port has no value at that
-moment; it only names a wire that will carry 0 or 1 in every future cycle. The
-next example asks Scala to branch on such a wire.
+**Try it yourself.**
 
-This example fails to compile on purpose. The Scala compiler reports a type
-mismatch that names both types involved.
+1. Change `Doubler(3)` to `Doubler(5)` in `Tb.scala`. Five `ELABORATE` lines
+   appear and every output becomes 32 times its input: 1, 3, and 5 produce 32, 96,
+   and 160. You changed a Scala parameter, not hardware syntax, and got a
+   different circuit.
+2. Keep `Doubler(5)` and add 10 to the poked values. The product 320 does not fit
+   in the 8-bit output, and the port shows 64. `+` keeps the wider operand's
+   width, so each adder wraps modulo 256. The data types chapter explains this
+   width rule.
+
+## 5. Scala control flow cannot read hardware
+
+A Scala `if` chooses between two pieces of generator code. It needs a `Boolean`
+while elaboration is running. A `Bool` port has no value at that moment: it only
+names a wire that will carry 0 or 1 in every future cycle.
+
+**Syntax** of the two kinds of choice:
+
+```scala
+if (scalaBoolean) { ... } else { ... }      // chooses what to build
+when (hardwareBool) { ... } .otherwise { ... }  // builds a run-time choice
+```
+
+```scala
+if (withParity) { ... }   // fine: withParity is a Scala Boolean
+if (io.sel) { ... }       // wrong: io.sel is a hardware Bool
+```
+
+This example fails to compile on purpose. `Select` asks Scala to branch on the
+hardware port `io.sel`. Before you press **Run**, decide which of the three stages
+from section 3 will report the error.
 
 <Example id="scala-if" file="ScalaIf.scala" />
 
-The failure happens at the first stage of the pipeline, before any circuit
-exists. The diagnostic `found: chisel3.Bool, required: Boolean` is the precise
-statement of the mental model above: the condition is a hardware type, and
-Scala control flow needs a Scala type. The fix is to describe a hardware
-multiplexer instead of a generator branch. Chisel offers `when`/`.otherwise`
-blocks and the `Mux(sel, a, b)` expression for this, both covered in the
-combinational circuits chapter. A Scala `if` is still correct whenever the
-condition is a generator parameter, for example `if (withParity)` choosing
-whether to build a parity port at all.
+| Item | Detail |
+|---|---|
+| Wrong code | `if (io.sel)` uses a `Bool` port as the condition of a Scala `if` |
+| Failing stage | Scala compilation, before any circuit exists |
+| Error message | `type mismatch; found: chisel3.Bool, required: Boolean` |
+| Fix | Describe a hardware multiplexer with `when`/`.otherwise` or `Mux(sel, a, b)` instead of a Scala branch |
 
-## Connection is not assignment
+The message is the table from section 1.2 in one line: the condition has a
+hardware type, and Scala control flow needs a Scala type. `when` and `Mux` are
+covered in the combinational circuits chapter.
 
-Chisel hardware objects are bound to Scala `val`s, and a `val` cannot be
-rebound. The connection operator `:=` is a method on the left-hand hardware
-object; it records "drive this sink from that source" in the circuit graph.
+## 6. Connection is not assignment
 
-This example fails to compile on purpose. It uses Scala `=` where a hardware
-connection is meant.
+Chisel hardware objects are bound to Scala `val`s, and a `val` cannot be rebound.
+The connection operator `:=` is a method on the left-hand hardware object; it does
+not replace anything, it adds a connection to the graph.
+
+| Statement | Phase | Meaning |
+|---|---|---|
+| `val y = a + b` | Elaboration | Builds an adder and binds the Scala name `y` to it |
+| `x = x + x` with `var x` | Elaboration | Points the Scala variable `x` at a new node |
+| `io.out := x` | Circuit | Drives the output port from node `x` |
+
+This example fails to compile on purpose. It writes Scala `=` where a hardware
+connection is meant. Predict the stage again before you press **Run**.
 
 <Example id="connect-not-assign" file="Assign.scala" />
 
-The Scala compiler rejects the line with `reassignment to val` because
-`io.out` is a field of a `val`, and `=` would replace that field rather than
-wire anything. Replacing `=` with `:=` produces a valid passthrough module.
-The rule is short: if the line describes circuit wiring, it uses `:=`; if it
-names a Scala value or a node for later reuse, it uses `val ... =`. The
-generator example used both correctly. `x = x + x` rebinds a Scala `var` to a
-new node during elaboration, while `io.out := x` wires the final node to the
-output port.
+| Item | Detail |
+|---|---|
+| Wrong code | `io.out = io.in` uses `=` on a field of the `val io` |
+| Failing stage | Scala compilation |
+| Error message | `reassignment to val` |
+| Fix | Write `io.out := io.in`; the module becomes a valid passthrough |
 
-## Diagnosing early mistakes
+The `Doubler` example used both operators correctly: `x = x + x` moves a Scala
+`var` during elaboration, and `io.out := x` wires the final node to the output.
 
-| Symptom | Phase | Usual cause |
-|---|---|---|
-| `type mismatch; found: chisel3.Bool, required: Boolean` | Scala compile | Scala `if`, `while`, or `match` on a hardware value |
-| `reassignment to val` | Scala compile | `=` used for hardware wiring instead of `:=` |
-| Generator `println` appears once while the test runs many cycles | Elaboration | Expected: Scala code builds the circuit once |
-| Simulation output never changes after a parameter edit | Elaboration | The edit changed a Scala value the generator does not use |
+## 7. Common mistakes
 
-## Check your understanding
+### 7.1 Branching on hardware with Scala `if`
 
-1. Why does the `ELABORATE` output appear before every `SIMULATE` line?
-2. Which part of `Doubler` would change if `stages` were read from a file?
-3. Why can a Scala `if` test `stages > 2` but not `io.sel`?
-4. What does `io.out := x` add to the circuit that `x = x + x` does not?
+```scala
+// Wrong: io.sel is hardware; Scala needs a Boolean now
+if (io.sel) { io.out := io.a } else { io.out := io.b }
 
-## Summary and next step
+// Right: build a multiplexer
+when (io.sel) { io.out := io.a } .otherwise { io.out := io.b }
+```
 
-Chisel is a Scala program that builds a circuit. Elaboration runs Scala once
-and leaves behind a graph; simulation runs that graph cycle after cycle. Scala
-types steer generation, Chisel types describe the hardware, and `:=` is the
-operator that records wiring.
+Scala `if`, `while`, and `match` run during elaboration. The compiler reports
+`found: chisel3.Bool, required: Boolean`. Use `if` only for generator parameters.
 
-The next chapter introduces Chisel's data types: `UInt`, `SInt`, `Bool`,
-literals and their widths, casts, and the width inference rules that decide how
-wide each generated node is.
+### 7.2 Using `=` for wiring
+
+```scala
+// Wrong: tries to rebind a field of a val
+io.out = io.in
+
+// Right: record a connection
+io.out := io.in
+```
+
+`=` belongs to Scala names, `:=` to circuit wiring. The compiler reports
+`reassignment to val`.
+
+### 7.3 Connecting a Scala number to a port
+
+```scala
+// Wrong: 5 is a Scala Int, not hardware
+io.out := 5
+
+// Right: turn it into a hardware literal
+io.out := 5.U
+```
+
+The right-hand side of `:=` must be hardware. The Scala compiler reports
+`type mismatch; found: Int(5), required: chisel3.Data`. The suffix `.U` makes an
+unsigned literal; the data types chapter lists the others.
+
+### 7.4 Expecting `println` to show simulated values
+
+```scala
+// Wrong: runs once, during elaboration, and prints a description of the port
+println(io.in)
+
+// Right: read the value in the testbench, during simulation
+println(dut.io.in.peek().litValue)
+```
+
+A `println` in the module body runs while the circuit is being built. It prints the
+port's name and type, in the form `ModuleName.io.in: IO[UInt<8>]`, never a number.
+Values exist only after simulation starts.
+
+## 8. Summary
+
+| Topic | Key point |
+|---|---|
+| Chisel program | A Scala program that builds a circuit; Chisel is a generator, not a fixed netlist |
+| Elaboration | Scala code runs once per module instance and leaves a circuit graph |
+| Simulation | The graph runs cycle by cycle; `poke` and `peek` act here |
+| Scala vs Chisel types | `Int` and `Boolean` steer generation; `UInt`, `SInt`, `Bool` describe hardware |
+| Module | `class X extends Module` with ports in `IO(new Bundle { ... })` |
+| `:=` | Records a connection; Scala `=` only rebinds names |
+| Errors | `File.scala:N: error:` is compilation; an exception while building is elaboration |
+
+## 9. Check your understanding
+
+1. Why does every `ELABORATE` line appear before the first `SIMULATE` line?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The loop that prints `ELABORATE` is Scala code in the module constructor. It
+   runs once while `new Doubler(3)` is elaborated. Simulation starts only after the
+   circuit exists, and it reuses the same adders for every `poke`.
+
+   </details>
+
+2. Why can a Scala `if` test `stages > 2` but not `io.sel`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `stages` is a Scala `Int`, so `stages > 2` is a Scala `Boolean` known during
+   elaboration. `io.sel` is a hardware `Bool` whose value exists only during
+   simulation, so Scala has nothing to branch on.
+
+   </details>
+
+3. What does `io.out := x` add to the circuit that `x = x + x` does not?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A connection from node `x` to the output port. `x = x + x` builds an adder, but
+   the assignment itself only moves a Scala variable; without a `:=`, the adder
+   drives nothing.
+
+   </details>
+
+4. A module prints `println(io.in)` in its body and the testbench pokes ten
+   values. How many lines does that `println` produce, and what do they contain?
+
+   <details>
+   <summary>Show answer</summary>
+
+   One line, printed during elaboration. It describes the port, such as its name
+   and type `UInt<8>`, and contains no simulated value.
+
+   </details>
+
+5. If `stages` were read from a configuration file instead of being written in
+   `Tb.scala`, which phase would read the file?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Elaboration. Generator parameters are Scala values, so any code that computes
+   them runs before the circuit exists.
+
+   </details>
+
+## 10. Practice and next chapter
+
+The Practice problems below the `generator` example apply the elaboration model.
+In the first, a constant multiplier built from adders compiles and runs but
+outputs 0 for every input; you complete the generator loop so it builds the
+adders that the constant factor calls for. In the second, a gain generator is
+right for one call and too large for the other, and its `ELABORATE` lines show how
+much hardware each call really built.
+
+The next chapter introduces Chisel's data types: `UInt`, `SInt`, `Bool`, literals
+and their widths, casts, and the width rules that decide how wide each generated
+node is.
 
 ## Reference
 

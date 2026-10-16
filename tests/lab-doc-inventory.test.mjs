@@ -81,12 +81,12 @@ const BSV_CHAPTERS = [
   [
     "embedding-rtl-in-bsv",
     "Embedding RTL in a BSV Design",
-    "BSV design에 RTL 포함하기",
+    "BSV 설계에 RTL 포함하기",
   ],
   [
     "embedding-c-in-bsv",
     "Embedding C in a BSV Design",
-    "BSV design에 C 포함하기",
+    "BSV 설계에 C 포함하기",
   ],
 ];
 

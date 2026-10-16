@@ -1,0 +1,18 @@
+"A 4-bit counter with a synchronous, active-high reset.": |
+  active-high 동기 리셋을 가진 4비트 카운터.
+"Name the file first, then choose what to record: depth 0 means every level.": |
+  파일 이름을 먼저 정한 뒤 기록 범위를 고른다. 깊이 0은 모든 계층이다.
+"The same AND function, once as a wire and once as a register.": |
+  같은 AND 함수를 wire 한 번, 레지스터 한 번으로 구현한다.
+"One time unit is now 1 ns, so the period is 10 ns.": |
+  이제 시간 단위 하나가 1 ns이므로 주기는 10 ns다.
+"A pulse shorter than a clock period, between two rising edges.": |
+  두 상승 에지 사이에 있는, 클록 주기보다 짧은 펄스.
+"tick is high for one cycle in every four.": |
+  tick은 네 사이클마다 한 사이클 동안 1이다.
+"The LED toggles on every tick from the divider.": |
+  LED는 divider의 tick마다 반전된다.
+"Depth 1: only the signals declared directly in tb.": |
+  깊이 1: tb에 직접 선언한 신호만 기록한다.
+"A second call adds one more scope, here the divider two levels down.": |
+  두 번째 호출은 scope 하나를 추가한다. 여기서는 두 단계 아래의 divider다.

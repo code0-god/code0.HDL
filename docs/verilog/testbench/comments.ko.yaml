@@ -1,0 +1,24 @@
+"A 4-bit counter with a synchronous, active-high reset.": |
+  active-high 동기 리셋을 가진 4비트 카운터.
+"Period 10: rising edges at 5, 15, 25, ...": |
+  주기 10. 상승 에지는 5, 15, 25, ...
+"$display runs at the edge; $strobe waits until the edge's updates are done.": |
+  $display는 에지 시점에, $strobe는 에지의 갱신이 끝난 뒤 출력한다.
+"Change inputs on the falling edge, half a period away from sampling.": |
+  입력은 샘플링과 반 주기 떨어진 하강 에지에서 바꾼다.
+"Two registers that trade values on every rising edge.": |
+  상승 에지마다 값을 교환하는 레지스터 두 개.
+"<= reads both old values first, then updates both registers.": |
+  <=는 이전 값 두 개를 먼저 읽은 뒤 두 레지스터를 갱신한다.
+"The same text with = in place of <=.": |
+  <= 자리에 =를 쓴 같은 코드.
+"= updates x at once, so the next line reads the new x.": |
+  =는 x를 즉시 갱신하므로 다음 줄은 새 x를 읽는다.
+"Sample on the falling edge, when every register has settled.": |
+  모든 레지스터가 안정된 하강 에지에서 샘플링한다.
+"An 8-bit accumulator: clear wins over add.": |
+  8비트 누산기. clear가 add보다 우선한다.
+"Apply one cycle of inputs, then compare the DUT with the model.": |
+  한 사이클 분량의 입력을 인가한 뒤 DUT와 모델을 비교한다.
+"A watchdog ends a run that would otherwise never finish.": |
+  watchdog은 끝나지 않을 실행을 종료한다.

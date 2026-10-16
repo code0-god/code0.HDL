@@ -4,216 +4,687 @@ title: "BSV — 사용자 정의 타입"
 
 # BSV — 사용자 정의 타입
 
-`typedef`는 설계에 고유한 어휘를 만든다. 기존 타입에 반복해서 사용할 이름을 붙이고,
-열거 가능한 상태 집합이나 이름 붙은 필드의 레코드, 여러 형태 중 하나인 값을
-정의한다. 이 장에서는 타입 동의어, `enum`, 구조체, `tagged union`을 다루며,
-*BSV Language Reference Guide* 제7장의 사용자 정의 타입을 따른다.
+`typedef`는 설계에 필요한 타입을 직접 정의하는 선언입니다. 기존 타입에 새 이름을 붙이고,
+가능한 상태를 이름으로 나열하고, 여러 필드를 하나로 묶고, 여러 형태 중 하나를 담는 값을
+만들 수 있습니다. 비트 벡터 대신 의미가 드러나는 타입을 쓰면 잘못 섞어 쓴 값이 하드웨어가
+생성되기 전에 타입 오류로 검출됩니다. 이 장은 *BSV Language Reference Guide* 제7장의
+타입 동의어, `enum`, 구조체, `tagged union`을 다룹니다.
 
-## 학습 목표
+**이 장에서 배울 내용**
 
-이 장을 마치면 type synonym과 distinct nominal type을 구분하고 packed width를
-계산할 수 있어야 한다. Struct field는 이름으로 선택하고, union payload는 tag를
-확인한 뒤 읽어야 하는 이유도 설명할 수 있어야 한다.
+- `typedef`의 선언 위치와 이름 규칙
+- 타입 동의어와 매개변수가 있는 동의어
+- `enum`과 `enum label`의 인코딩
+- 구조체의 생성과 필드 선택
+- `tagged union`, 패턴 매칭, packed 폭 계산
 
-이 declaration은 type checking과 elaboration 단계에서 작동한다. `deriving (Bits)`는
-hardware에 저장할 representation을 만들지만 source type은 잘못된 혼용을 막는
-계약으로 남는다.
+**먼저 알아 두면 좋은 것.** [타입](types) 장의 비트 폭, `deriving`, `SizeOf`와
+`valueOf`를 알고 있어야 합니다. [정적·동적 의미론](static-and-dynamic-semantics) 장의
+`OrderedRuleTransitions.bsv`에서 `enum`을 이미 한 번 사용했습니다.
 
-## 1. 선행 규칙
+이 장의 예제는 대부분 `rule` 하나에서 값을 만들고 `$display`로 출력한 뒤 끝납니다.
+타입 선언이 주제이므로 사이클 추적보다 출력되는 값과 폭에 주목하세요.
 
-사용자 정의 타입은 **패키지 최상위에서 선언한다.** 모듈 안에서는 선언할 수 없으며
-지역 `typedef`는 존재하지 않는다.
+## 1. `typedef`의 기본 규칙
 
-`enum`·구조체·`union`은 **`typedef`로 이름을 정의한 뒤에만 사용할 수 있다.** C와 달리
-익명 구조체를 변수나 인자의 타입으로 직접 지정할 수 없다.
+### 1.1 선언 위치
 
-이 두 규칙의 결과로, 그런 `typedef` 하나하나가 **다른 모든 타입과 구별되는 새
-타입**을 만든다. 필드 이름과 필드 타입이 완전히 같은 구조체 둘도 서로 다른
-타입이다. 교환 가능한 것은 타입 동의어뿐이다.
+사용자 정의 타입은 **패키지 최상위에서만** 선언합니다. 모듈이나 함수 안에서는 선언할 수
+없으며, 지역 `typedef`는 없습니다.
 
-**참고.** 모듈 안에서 타입에 지역 이름을 붙여야 할 때는 `Alias`, `NumAlias`,
-`StrAlias` proviso를 쓴다. 이들이 도입하는 이름은 타입이 아니라 타입 변수이므로
-소문자로 시작한다.
+```bsv
+package Cpu;
+
+typedef Bit#(8) Byte;        // 가능: 패키지 최상위
+
+module mkCpu(Empty);
+  // typedef Bit#(4) Nibble; // 불가능: 모듈 안
+endmodule
+
+endpackage
+```
+
+**참고.** 모듈 안에서 타입에 지역 이름이 필요하면 `Alias`, `NumAlias`, `StrAlias`
+`proviso`를 씁니다. 이 `proviso`가 도입하는 이름은 타입이 아니라 타입 변수이므로
+소문자로 시작합니다.
+
+### 1.2 `typedef`마다 새 타입이 생깁니다
+
+`enum`, 구조체, `union`은 반드시 `typedef`로 이름을 붙인 뒤에 사용합니다. C와 달리
+익명 구조체를 변수나 인자의 타입으로 직접 쓸 수 없습니다.
+
+그리고 `enum`, 구조체, `union`을 정의하는 `typedef`는 각각 **다른 모든 타입과 구별되는
+새 타입**을 만듭니다. 필드 이름과 필드 타입이 완전히 같은 구조체 둘도 서로 다른
+타입이며, 한쪽 값을 다른 쪽 변수에 대입하면 타입 오류가 발생합니다. 원래 타입과 바꿔 쓸
+수 있는 것은 타입 동의어뿐입니다.
+
+### 1.3 이름의 대소문자
+
+| 이름 | 첫 글자 | 예 |
+|---|---|---|
+| 타입 이름 | 대문자 | `Byte`, `Stage`, `Request` |
+| `enum label` | 대문자 | `Fetch`, `Decode` |
+| `tagged union`의 태그 | 대문자 | `Immediate`, `Register` |
+| 구조체 필드 | 소문자 | `addr`, `write` |
+| 타입 변수 | 소문자 | `n`, `element_type` |
 
 ## 2. 타입 동의어
 
-```bsv
-typedef Bit#(8) Byte;
-```
+### 2.1 동의어 선언 형식
 
-타입 동의어는 새 타입을 만들지 않는다. `Byte`와 `Bit#(8)`은 같은 타입의 두 이름이며
-오류 메시지를 포함해 어디서든 서로 대체할 수 있다. 같은 타입이므로 `deriving`도
-지정하지 않는다. `Bit#(8)`에 이미 정의된 연산을 그대로 사용한다.
+타입 동의어는 기존 타입에 다른 이름을 붙입니다. **새 타입을 만들지 않습니다.**
 
-매개변수를 받아 다형(polymorphic) 동의어가 될 수 있다.
+**형식**
 
 ```bsv
-typedef Int#(n) MyInt#(type n);
+typedef 기존_타입 새_이름;
 ```
 
-동의어로 정의된 이름에 다시 동의어를 붙일 수 있고, 인터페이스도 타입이므로 같은
-방법으로 이름을 붙인다.
+```bsv
+typedef Bit#(8)  Byte;
+typedef UInt#(16) Address;
+```
 
-**주의.** 매개변수가 크기를 뜻하는데 컴파일러가 판별하지 못하면 `numeric type n`
-이라고 적는다. 명시하지 않으면 `numeric type`이 아닌 것으로 가정한다.
+`Byte`와 `Bit#(8)`은 이름만 다른 같은 타입입니다. 변환 없이 서로 대입할 수 있고, 오류
+메시지에도 같은 타입으로 나타납니다. 동의어에는 `deriving`을 붙이지 않습니다. `Bit#(8)`에
+정의된 인스턴스를 `Byte`가 그대로 사용합니다.
+
+동의어에 다시 동의어를 정의할 수 있고, 인터페이스도 타입이므로 같은 방법으로 이름을
+붙일 수 있습니다.
+
+### 2.2 매개변수가 있는 동의어
+
+동의어 이름 뒤에 `#(...)`로 매개변수를 받으면 다형 동의어가 됩니다.
+
+**형식**
+
+```bsv
+typedef 기존_타입 새_이름#(type 타입_변수);
+typedef 기존_타입 새_이름#(numeric type 크기_변수);
+```
+
+```bsv
+typedef Int#(n) MyInt#(numeric type n);
+typedef Bit#(TAdd#(n, 1)) Wider#(numeric type n);
+```
+
+| 사용 | 전개 결과 |
+|---|---|
+| `MyInt#(12)` | `Int#(12)` |
+| `Wider#(4)` | `Bit#(TAdd#(4, 1))`, 곧 `Bit#(5)` |
+
+`TAdd#(n, 1)`은 타입 수준에서 `n + 1`을 계산하는 타입 함수입니다.
+
+**주의.** 매개변수가 크기를 나타내는데 사용 형태만으로 알 수 없으면 `numeric type n`으로
+선언합니다. `type n`으로 선언하면 `bsc`는 크기가 아닌 일반 타입으로 간주합니다.
+
+### 2.3 예제: 동의어는 이름만 바꿉니다
+
+`TypeSynonym.bsv`는 동의어 두 개를 선언합니다. 두 `typedef` 줄을 먼저 읽고,
+`rule show`의 지역 변수 세 개를 확인하세요. `raw = named` 대입에는 아무 변환도 적혀
+있지 않습니다.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `named`를 `raw`에 대입할 때 `pack`이나 폭 변환이 필요할까요?
+2. `five`는 몇 비트일까요?
+3. `SizeOf Byte` 줄은 무엇을 출력할까요?
 
 <Example id="type-synonym" file="TypeSynonym.bsv" />
 
-`Byte` 값을 `Bit#(8)` 변수에 대입할 때 변환이 일어나지 않는다. 두 이름이 같은
-타입이기 때문이다. `Wider#(4)`는 매개변수를 받는 동의어이며 `Bit#(5)`로 전개된다.
-실행 전에 `pack`, `unpack`, width conversion이 필요한지 예측한다. Compile 성공은
-synonym이 representation이 아니라 vocabulary를 바꾼다는 점을 확인한다.
+**결과 확인.**
+
+| 출력 줄 | 확인할 내용 |
+|---|---|
+| `Byte` | 200입니다 |
+| `Bit#(8)` | 같은 200입니다. 두 이름이 같은 타입이므로 대입에서 아무 변환도 일어나지 않았습니다 |
+| `Wider#(4)` | 5비트 `10011`입니다. `Wider#(4)`가 `Bit#(5)`로 전개되었습니다 |
+| `SizeOf Byte` | 8입니다. 동의어의 폭은 원래 타입의 폭과 같습니다 |
+
+**직접 바꿔 보세요.**
+
+| 바꿀 곳 | 예상 결과 |
+|---|---|
+| `5'b10011`을 `4'b1001`로 | 컴파일 오류 `T0060`이 발생합니다. `Bit#(5)`에 4비트 값이 쓰였다는 폭 불일치입니다. 동의어도 전개된 타입으로 검사됩니다 |
+| `Wider#(4)`를 `Wider#(7)`로 바꾸고 리터럴을 `8'b10011001`로 | `Bit#(8)`로 전개되어 그대로 컴파일되고 `10011001`이 출력됩니다 |
 
 ## 3. `enum`
+
+### 3.1 `enum` 선언 형식
+
+`enum`은 나열한 `enum label`만 값으로 갖는 새 타입을 만듭니다.
+
+**형식**
+
+```bsv
+typedef enum { 레이블1, 레이블2, ... } 타입_이름 deriving (인스턴스_목록);
+```
 
 ```bsv
 typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
 ```
 
-세 레이블만을 값으로 갖는 **새 타입**이다. `Stage`에 숫자를 대입하거나 정수와
-비교할 수 없다. `enum label`은 대문자로 시작한다. 서로 다른 `enum`이 같은 label을
-써도 된다.
+| 부분 | 의미 |
+|---|---|
+| `enum { Fetch, Decode, Execute }` | 가능한 값이 이 셋뿐인 타입입니다 |
+| `Stage` | 새 타입의 이름입니다 |
+| `deriving (Bits, Eq, FShow)` | 비트 표현, 비교, 출력 인스턴스를 자동으로 만듭니다 |
 
-정수 인코딩을 명시하지 않으면 컴파일러가 첫 레이블에 0을 배정하고 이후 레이블마다
-1씩 늘린다. 레이블 셋에는 2비트가 필요하다.
+`Stage` 변수에는 숫자를 대입할 수 없고, 정수와 비교할 수도 없습니다. 서로 다른 두
+`enum`이 같은 `enum label`을 써도 됩니다.
 
-외부 규격이 인코딩을 지정하는 경우에는 정수 인코딩을 직접 적는다.
+### 3.2 `deriving`이 만드는 인스턴스
+
+| 인스턴스 | 가능해지는 것 | 없으면 |
+|---|---|---|
+| `Bits` | 레지스터에 저장, `pack`과 `unpack` | `Reg#(Stage)`와 `pack`을 쓸 수 없습니다 |
+| `Eq` | `==`, `!=` | 두 값을 비교할 수 없습니다 |
+| `FShow` | `fshow`로 `enum label` 이름 출력 | `fshow` 호출에서 `T0031` 오류가 발생합니다 |
+
+### 3.3 인코딩
+
+인코딩을 적지 않으면 첫 `enum label`이 0이고 다음부터 1씩 커집니다. 폭은 가장 큰
+인코딩을 담을 수 있는 최소 비트 수입니다.
+
+| `enum label` 수 | 기본 인코딩 | 폭 |
+|---|---|---|
+| 2 | 0, 1 | 1 |
+| 3–4 | 0 … 3 | 2 |
+| 5–8 | 0 … 7 | 3 |
+
+외부 규격이 인코딩을 정해 두었다면 `=`로 값을 직접 적습니다.
+
+**형식**
 
 ```bsv
-typedef enum { Idle = 0, Busy = 4, Done = 5 } State deriving (Bits, Eq);
+typedef enum { 레이블1 = 값, 레이블2 = 값, ... } 타입_이름 deriving (...);
 ```
 
-명시한 인코딩 뒤에서 번호를 생략하면 앞 값보다 1 큰 값이 배정된다. 두 레이블에
-같은 번호를 주면 오류다.
+```bsv
+typedef enum { Idle = 0, Busy = 4, Done } State deriving (Bits, Eq);
+```
+
+값을 생략한 `enum label`은 바로 앞 값보다 1 큰 값을 받으므로 `Done`은 5입니다. 가장 큰
+인코딩이 5이므로 폭은 3비트입니다. 두 `enum label`에 같은 값을 주면 컴파일 오류 `T0069`가
+발생합니다.
+
+### 3.4 예제: 이름과 인코딩
+
+`EnumType.bsv`는 `Stage` 값 하나를 네 가지 방식으로 출력합니다. `deriving` 절보다
+`enum label` 목록을 먼저 읽으세요. `fshow`는 이름을, `pack`은 비트를 보여 줍니다.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `Decode`의 인코딩은 몇 비트의 어떤 값일까요?
+2. `is Decode` 줄은 무엇을 출력할까요?
+3. `Stage`의 폭은 몇일까요?
 
 <Example id="enum" file="EnumType.bsv" />
 
-`fshow`는 레이블 이름 `Decode`를 출력하고 `pack`은 컴파일러가 배정한 인코딩 `01`을
-출력한다. 두 함수는 각각 `deriving (FShow)`와 `deriving (Bits)`가 제공한다.
-`deriving` 절에서 `FShow`를 빼면 `fshow` 호출에서 컴파일 오류가 발생한다.
-Deriving clause보다 label을 먼저 읽고 최소 width와 가운데 label의 encoding을
-예측한다. 이 storage fact와 source-level state order를 구분한다.
+**결과 확인.**
 
-## 4. 구조체와 `tagged union`
+| 출력 줄 | 확인할 내용 |
+|---|---|
+| `label` | `FShow` 인스턴스가 `enum label` 이름 `Decode`를 출력합니다 |
+| `encoding` | `Bits` 인스턴스가 배정한 2비트 인코딩 `01`입니다. 두 번째 `enum label`이므로 1입니다 |
+| `is Decode` | `Eq` 인스턴스의 `==` 결과 `True`입니다 |
+| `width` | 레이블 셋을 담는 데 필요한 2비트입니다 |
 
-구조체는 이름 붙은 필드를 묶으며, 모든 필드가 동시에 존재한다.
+**직접 바꿔 보세요.**
+
+| 바꿀 곳 | 예상 결과 |
+|---|---|
+| 레이블에 `Memory` 추가(4개) | 폭은 그대로 2입니다 |
+| `Memory`, `Writeback` 추가(5개) | 폭이 3이 되고 인코딩이 `001`로 출력됩니다 |
+| `{ Fetch = 1, Decode = 4, Execute }` | 인코딩 `100`, 폭 3이 출력됩니다. `Execute`는 5입니다 |
+| `deriving`에서 `FShow` 제거 | `fshow(current)`에서 컴파일 오류 `T0031`이 발생합니다. `FShow#(Stage)` 인스턴스가 없다는 메시지입니다 |
+
+## 4. 구조체
+
+### 4.1 구조체 선언 형식
+
+구조체는 이름 붙은 필드를 묶은 타입입니다. 모든 필드가 동시에 존재합니다.
+
+**형식**
 
 ```bsv
-typedef struct { Byte addr; Bool write; } Request deriving (Bits, Eq, FShow);
+typedef struct {
+  필드_타입 필드_이름;
+  ...
+} 타입_이름 deriving (인스턴스_목록);
 ```
 
-생성 시 필드 이름을 명시한다.
+```bsv
+typedef struct {
+  Byte addr;
+  Bool write;
+} Request deriving (Bits, Eq, FShow);
+```
+
+### 4.2 값 만들기와 필드 읽기
+
+**형식**
+
+```bsv
+타입_이름 { 필드1: 값, 필드2: 값 }   // 생성
+변수.필드                            // 읽기
+변수.필드 = 새_값;                   // 지역 변수의 필드 바꾸기
+```
 
 ```bsv
 Request req = Request { addr: 8'h40, write: True };
+Byte a = req.addr;     // 8'h40
+req.write = False;     // req의 write 필드만 바꿉니다
 ```
+
+| 코드 | 의미 |
+|---|---|
+| `Request { addr: ..., write: ... }` | 필드 이름을 적어 구조체 값을 만듭니다. 적는 순서는 상관없습니다 |
+| `req.addr` | 점 표기로 필드를 읽습니다 |
+| `req.write = False;` | 지역 변수 `req`의 필드 하나를 바꿉니다. 나머지 필드는 그대로입니다 |
+
+### 4.3 비트 배치
+
+`deriving (Bits)`로 만든 구조체의 비트 표현은 **먼저 선언한 필드가 상위 비트**에
+놓입니다. `Request`는 `addr`가 bit 8..1, `write`가 bit 0입니다. 그러나 소스에서 비트
+위치를 계산해 필드를 꺼낼 필요는 없습니다. 필드 이름으로 읽으면 선언 순서가 바뀌어도
+같은 값이 나옵니다.
+
+### 4.4 예제: 필드를 이름으로 읽기
+
+`StructType.bsv`는 `Request` 값 하나를 만들고 필드와 전체 값, 폭을 출력합니다. 각 필드
+초기화 식이 어느 `$display`에서 읽히는지 추적하세요.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `addr` 줄은 `%h`로 무엇을 출력할까요?
+2. `whole` 줄의 `fshow(req)`는 어떤 모양일까요?
+3. `Request`의 폭은 몇일까요?
 
 <Example id="struct" file="StructType.bsv" />
 
-필드는 `req.addr`처럼 점 표기로 읽는다. `fshow(req)`는 필드 이름과 값을 함께
-출력하므로 인코딩을 직접 해석하지 않아도 된다.
-각 named initializer가 어느 selection으로 이어지는지 추적한다. Initializer 작성
-순서를 바꿔도 `req.addr`의 의미는 그대로다. 위치가 아니라 이름이 연결한다.
+**결과 확인.**
 
-`tagged union`은 대안 중 **정확히 하나**를 담되 어느 것인지를 함께 기억한다.
+| 출력 줄 | 확인할 내용 |
+|---|---|
+| `addr` | `req.addr`가 16진수 `40`입니다 |
+| `write` | `fshow`가 `Bool` 값 `True`를 출력합니다 |
+| `whole` | 타입 이름, 필드 이름, 값이 함께 출력됩니다. packed 비트를 손으로 해석할 필요가 없습니다 |
+| `width` | 필드 폭의 합 8 + 1 = 9입니다 |
+
+**직접 바꿔 보세요.**
+
+1. 생성식을 `Request { write: True, addr: 8'h40 }`로 바꿔 보세요. 출력은 하나도 바뀌지
+   않습니다. 생성과 사용은 적는 순서가 아니라 필드 이름으로 연결됩니다.
+2. 생성 다음 줄에 `req.write = False;`를 추가해 보세요. `write`와 `whole` 줄에만
+   `False`가 나타나고 `addr`는 그대로입니다.
+
+## 5. `tagged union`
+
+### 5.1 `tagged union` 선언 형식
+
+`tagged union`은 여러 대안 중 **정확히 하나**를 담고, 지금 어느 대안인지를 태그로 함께
+저장합니다.
+
+**형식**
 
 ```bsv
-typedef union tagged { Byte Immediate; Bit#(3) Register; } Operand deriving (…);
+typedef union tagged {
+  멤버_타입 태그_이름;
+  ...
+} 타입_이름 deriving (인스턴스_목록);
 ```
 
-이 기억이 핵심이며, C의 union과 갈리는 지점이다. 태그는 값과 함께 저장된다.
-`op.Immediate`처럼 멤버를 직접 선택하는 문법은 허용되지만, `op`가 다른 tag를
-담고 있으면 결과가 정의되지 않는다. 패턴 매칭은 태그를 확인한 뒤 멤버 값을
-결합한다. SystemVerilog에는 tag 없는 `union`도 있으나 BSV는 `tagged union`만 둔다.
+```bsv
+typedef union tagged {
+  Byte    Immediate;
+  Bit#(3) Register;
+} Operand deriving (Bits, Eq, FShow);
+```
 
-구조체의 필드 이름은 소문자로, `union`의 tag는 대문자로 시작한다.
+| 부분 | 의미 |
+|---|---|
+| `Immediate`, `Register` | 태그 이름입니다. 값이 어느 대안인지 나타냅니다 |
+| `Byte`, `Bit#(3)` | 각 대안이 담는 값의 타입입니다 |
+
+### 5.2 값 만들기
+
+**형식**
+
+```bsv
+tagged 태그_이름 값
+tagged 태그_이름          // void 멤버
+```
+
+```bsv
+Operand a = tagged Immediate 8'd200;
+Operand b = tagged Register 3'd7;
+```
+
+멤버 타입이 `void`이면 담을 값이 없는 대안이 됩니다. 프렐류드의 `Maybe`가 이런 형태입니다.
+
+```bsv
+typedef union tagged {
+  void Invalid;
+  t    Valid;
+} Maybe#(type t) deriving (Eq, Bits);
+
+Maybe#(Bit#(8)) m = tagged Valid 8'd5;
+Maybe#(Bit#(8)) none = tagged Invalid;
+```
+
+### 5.3 C의 `union`과 다른 점
+
+태그가 값과 함께 저장된다는 점이 C의 `union`과 다릅니다. SystemVerilog에는 태그 없는
+`union`도 있지만 BSV에는 `tagged union`만 있습니다.
+
+**주의.** `op.Immediate`처럼 멤버를 직접 선택하는 문법도 허용됩니다. 그러나 `op`에 다른
+태그가 담겨 있으면 결과는 정의되지 않은 값입니다. 컴파일은 성공하므로 이런 실수는
+타입 검사로 검출되지 않습니다. 태그를 확인한 뒤 값을 꺼내려면 7절의 패턴 매칭을 씁니다.
+
+### 5.4 예제: 대안이 다른 두 값
+
+`TaggedUnion.bsv`는 같은 `Operand` 타입의 두 값을 만듭니다. `fromRegister`는
+`Register` 대안을, `fromImmediate`는 `Immediate` 대안을 담습니다.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `fshow`는 태그 이름까지 출력할까요?
+2. 200은 16진수로 어떻게 출력될까요?
+3. `Operand`의 폭은 지금 담긴 대안에 따라 달라질까요?
 
 <Example id="tagged-union" file="TaggedUnion.bsv" />
 
-같은 `Operand` 타입의 두 값이 각각 다른 대안을 담는다. `fshow`가 태그 이름까지
-출력하므로 어느 대안인지 값 자체에서 알 수 있다.
-실행 전에 각 값에서 의미 있는 payload를 찾는다. 작은 payload 옆의 spare bit는
-source에서 안전하게 읽을 수 있는 추가 값이 아니다.
+**결과 확인.**
 
-### 4.1 폭
-
-둘의 폭 계산 규칙이 다르며, 이 차이를 자주 혼동한다.
-
-| | `deriving (Bits)`에서의 폭 |
+| 출력 줄 | 확인할 내용 |
 |---|---|
-| 구조체 | 각 필드 폭의 합 |
-| `tagged union` | tag에 필요한 비트 + **가장 큰** 멤버의 폭 |
+| `register` | `tagged Register`와 값 `'h7`이 출력됩니다. 값만 보고도 어느 대안인지 알 수 있습니다 |
+| `immediate` | `tagged Immediate`와 200의 16진수 `'hc8`이 출력됩니다 |
+| `width` | 9입니다. 두 값 모두 같은 타입이므로 폭도 같습니다 |
 
-`Request`는 `Byte` 8비트와 `Bool` 1비트를 더해 9비트다. `Operand`도 9비트지만
-이유가 다르다. tag 1비트에 더 큰 대안인 `Immediate`의 8비트를 더한 값이다.
-`Register`로 태그된 값은 그 8비트 중 3비트만 쓴다. 멤버는 오른쪽에 정렬되고 그
-위쪽 비트는 정의되지 않는다.
+## 6. packed 폭 계산
 
-**참고.** `union` 멤버의 타입은 `void`일 수 있다. 담을 값이 없는 대안을 나타내며,
-`Prelude`의 `Maybe`가 그렇게 정의되어 있다.
+### 6.1 폭 계산 규칙
+
+`deriving (Bits)`로 만든 비트 표현의 폭은 종류마다 다르게 계산합니다.
+
+| 종류 | 폭 | `Stage`, `Request`, `Operand`의 경우 |
+|---|---|---|
+| `enum` | 가장 큰 인코딩을 담는 최소 비트 수 | 레이블 3개, 인코딩 0–2이므로 2 |
+| 구조체 | 모든 필드 폭의 합 | 8 + 1 = 9 |
+| `tagged union` | 태그 비트 수 + **가장 큰** 멤버의 폭 | 태그 1 + `Immediate` 8 = 9 |
+
+`Request`와 `Operand`는 둘 다 9비트지만 이유가 다릅니다. `Operand`에서 `Register`
+대안은 8비트 중 하위 3비트만 쓰고, 그 위의 비트는 정의되지 않습니다. 태그는 최상위
+비트에 놓입니다.
+
+**주의.** 폭이 같아도 비트 배치는 전혀 다르고, 두 타입은 서로 대입할 수 없습니다.
+폭은 저장 비용을 알려 줄 뿐 타입의 호환성을 정하지 않습니다.
+
+### 6.2 예제: 세 타입의 폭
+
+`Widths.bsv`는 세 타입의 폭만 출력합니다. 실행하기 전에 위 규칙으로 세 값을 모두
+계산해 보세요.
 
 <Example id="widths" file="Widths.bsv" />
 
-세 타입의 폭이 위 규칙과 일치한다. `Stage`는 레이블 셋을 담는 2비트, `Request`는
-8비트와 1비트를 더한 9비트, `Operand`는 tag 1비트에 가장 큰 멤버 8비트를 더한
-9비트다. `Register` 대안은 3비트만 사용하지만 폭은 줄어들지 않는다.
-실행 전에 세 width를 계산한다. 같은 9-bit라도 서로 다른 layout을 갖고 type도
-교환할 수 없다는 점을 함께 확인한다.
+**결과 확인.** `Stage`, `Request`, `Operand` 줄이 각각 2, 9, 9이면 위 표와 일치합니다.
+`Operand`가 지금 어느 대안을 담는지와 관계없이 9비트라는 점을 확인하세요.
 
-### 4.2 읽기
+**직접 바꿔 보세요.**
+
+| 바꿀 곳 | 예상 결과 |
+|---|---|
+| `Register`를 `Bit#(9)`로 | 가장 큰 멤버가 9비트가 되므로 `Operand`가 10이 됩니다 |
+| `Request`에 `Bool last;` 필드 추가 | 필드 폭의 합이 10이 됩니다 |
+
+## 7. 패턴 매칭으로 `tagged union` 읽기
+
+### 7.1 `case ... matches` 형식
+
+`tagged union`의 값은 태그를 확인하면서 꺼냅니다.
+
+**형식**
 
 ```bsv
-case (op) matches
-  tagged Immediate .v : …
-  tagged Register  .r : …
+case (식) matches
+  tagged 태그1 .이름1 : 문장;
+  tagged 태그2 .이름2 : 문장;
 endcase
 ```
 
-`.v`와 `.r`은 미리 선언한 변수가 아니라 **패턴이 도입하는 새 이름**이다. 태그가
-일치하면 `union`에 담긴 값이 이 이름에 결합되고, 해당 분기 안에서만 사용할 수 있다.
+```bsv
+case (op) matches
+  tagged Immediate .v : $display("immediate %0d", v);
+  tagged Register  .r : $display("register %0d", r);
+endcase
+```
 
-`case` 문은 일부 대안을 생략할 수 있으며, 일치하는 대안이 없으면 아무 문장도 실행하지
-않는다. `case` 식은 값을 반환해야 하지만 현재 `bsc`는 불완전한 식을 compile할 수
-있고, 일치하는 arm이 없으면 unspecified value가 나올 수 있다. Compiler가 모든 누락을
-거부한다고 기대하지 말고 exhaustive coverage를 source contract로 유지한다.
+| 부분 | 의미 |
+|---|---|
+| `matches` | 이 `case`가 값 비교가 아니라 패턴 매칭이라는 표시입니다 |
+| `tagged Immediate .v` | 태그가 `Immediate`이면 담긴 값을 새 이름 `v`에 결합합니다 |
+| `.v`, `.r` | 미리 선언한 변수가 아니라 패턴이 도입하는 이름입니다. 해당 분기 안에서만 쓸 수 있습니다 |
+
+### 7.2 모든 대안 처리하기
+
+`case` 문은 일부 대안을 생략할 수 있고, 일치하는 대안이 없으면 아무 문장도 실행하지
+않습니다. `case`가 값을 반환해야 하는 함수 안에서 쓰일 때는 사정이 다릅니다. 현재 `bsc`는
+대안이 빠진 경우도 컴파일할 수 있으며, 일치하는 분기가 없으면 정해지지 않은 값이 나올 수
+있습니다. 컴파일러가 누락을 모두 검출하지는 않으므로 소스에서 모든 대안을 직접
+처리하세요.
+
+### 7.3 예제: 태그에 따라 값 꺼내기
+
+`PatternMatching.bsv`의 `resolve`는 `Operand`를 받아 8비트 값을 반환합니다. 각 입력을
+태그 확인, 값 결합, 결과 순서로 추적하세요. 두 대안의 값 타입이 다르다는 점에
+주목하세요.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `tagged Immediate 8'd200`에는 어느 분기가 선택될까요?
+2. `Register` 분기에만 `zeroExtend`가 있는 이유는 무엇일까요?
+3. `tagged Register 3'd7`의 결과는 얼마일까요?
 
 <Example id="pattern-matching" file="PatternMatching.bsv" />
 
-`resolve`는 두 대안을 각각 처리한다. `Immediate` 대안의 값은 이미 8비트이고,
-`Register` 대안의 3비트 값은 `zeroExtend`로 8비트로 넓힌다. 패턴이 도입한 `.value`와
-`.number`는 각자의 분기 안에서만 사용할 수 있다.
-각 input을 tag selection, payload binding, result 순서로 추적한다. Payload type이
-다르므로 arm마다 conversion도 다르다.
+**결과 확인.**
 
-## 5. 종합 예제
+| 출력 줄 | 확인할 내용 |
+|---|---|
+| `Immediate 200` | 200입니다. `Immediate`의 값은 이미 8비트이므로 그대로 반환됩니다 |
+| `Register 7` | 7입니다. 3비트 `111`이 `zeroExtend`로 상위에 0을 채운 8비트가 되었습니다 |
 
-앞의 예제들이 각각 다룬 네 가지를 한 프로그램에서 함께 사용한다.
+**직접 바꿔 보세요.**
+
+| 바꿀 곳 | 예상 결과 |
+|---|---|
+| `zeroExtend`를 `signExtend`로 | `111`의 최상위 비트 1이 확장되어 `Register 7`의 결과가 255가 됩니다 |
+| `return zeroExtend(number);`를 `return number;`로 | 컴파일 오류 `T0020`이 발생합니다. 기대한 타입은 `Bit#(8)`, 실제 타입은 `Bit#(3)`입니다 |
+
+## 8. 종합 예제
+
+`UserTypes.bsv`는 네 종류의 사용자 정의 타입을 한 프로그램에서 함께 사용합니다. 동의어
+`Byte`가 구조체 필드와 `union` 멤버의 타입으로 다시 쓰인다는 점을 확인하세요.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `op`에 대해 실행되는 `case` 분기는 어느 쪽일까요?
+2. 마지막 네 줄이 출력하는 폭은 각각 얼마일까요?
 
 <Example id="summary" file="UserTypes.bsv" />
 
-동의어 `Byte`가 구조체 필드와 `union` 멤버의 타입으로 쓰이고, `union`은 `case`
-패턴으로 읽는다. 마지막 네 줄은 네 타입의 폭을 출력한다.
+**결과 확인.**
 
-## 6. Type shape 오류 진단
+| 출력 | 확인할 내용 |
+|---|---|
+| `b`, `stage`, `request`, `operand` | 동의어는 숫자로, 나머지는 `fshow`가 구조를 보여 주는 형태로 출력됩니다 |
+| `register number 7` | `op`가 `Register` 태그이므로 `Register` 분기가 실행되었습니다 |
+| 폭 네 줄 | `Byte` 8, `Stage` 2, `Request` 9, `Operand` 9입니다 |
 
-- 모양이 같은 named struct 둘도 각 `typedef`가 distinct type을 만들었으므로 대입할
-  수 없다. 변환이 필요하면 field를 의도적으로 복사한다.
-- Tag 확인 없이 union member를 읽으면 다른 alternative에서 payload가 정의되지 않는다.
-  Pattern matching은 syntax가 아니라 reasoning error를 고친다.
-- Enum encoding에 산술을 적용하면 label이 없는 bit pattern이 나올 수 있다. State
-  transition은 label과 explicit case로 표현한다.
-- `pack` 또는 `fshow` 위치의 instance error는 필요한 `Bits`나 `FShow` contract가
-  없다는 뜻이다.
+## 9. 자주 하는 실수
 
-## 7. 적용과 정리
+### 9.1 모양이 같은 두 구조체를 서로 대입하기
 
-Enum label을 하나 추가하고 width가 언제 늘어나는지 예측한다. `Operand`에 더 넓은
-payload를 추가해 union width를 다시 계산한다. Struct field declaration 순서를
-바꿔도 named selection은 유지되고 packed layout은 달라지는 이유를 설명한다.
+```bsv
+typedef struct { Bit#(8) addr; Bool write; } Request deriving (Bits);
+typedef struct { Bit#(8) addr; Bool write; } Other   deriving (Bits);
 
-Synonym은 이름을 바꾸고, enum은 state를 제한하며, struct는 동시에 존재하는 field를
-묶는다. Tagged union은 payload 하나와 tag를 함께 보관한다. 다음 장에서는 typeclass와
-proviso로 이런 type에 재사용 가능한 operation과 compile-time evidence를 연결한다.
+// 잘못된 코드: 다른 타입입니다
+Other copy = req;
+
+// 바른 코드: 변환이 의도라면 필드를 명시적으로 복사합니다
+Other copy = Other { addr: req.addr, write: req.write };
+```
+
+`typedef`마다 별개의 타입이 생기므로 `T0020` 오류가 기대한 타입 `Other`와 실제 타입
+`Request`를 보고합니다. 두 타입이 정말 같은 것을 뜻한다면 처음부터 하나의 타입을 쓰세요.
+
+### 9.2 `enum` 값에 산술 연산하기
+
+```bsv
+typedef enum { Red, Green, Yellow } Light deriving (Bits, Eq);
+
+// 잘못된 코드: Light에는 Arith 인스턴스가 없습니다
+Light next = current + 1;
+
+// 바른 코드: enum label로 다음 상태를 적습니다
+function Light nextLight(Light l);
+  case (l)
+    Red:    return Green;
+    Green:  return Yellow;
+    Yellow: return Red;
+  endcase
+endfunction
+```
+
+잘못된 코드는 `Arith#(Light)` 인스턴스가 없다는 `T0031` 오류를 발생시킵니다. `pack`과
+`unpack`으로 우회해 인코딩에 1을 더하면 컴파일은 되지만, 마지막 상태 다음에 이름 없는
+비트 패턴이 생길 수 있습니다.
+
+### 9.3 비트 위치로 구조체 필드 꺼내기
+
+```bsv
+typedef struct { Bit#(4) kind; Bit#(4) len; } Packet deriving (Bits);
+
+// 잘못된 코드: 하위 4비트는 kind가 아니라 len입니다
+Bit#(4) k = pack(p)[3:0];
+
+// 바른 코드
+Bit#(4) k = p.kind;
+```
+
+먼저 선언한 필드가 상위 비트에 놓이므로 `pack(p)[3:0]`은 `len`입니다. 비트 위치로
+읽으면 필드 순서나 폭이 바뀔 때마다 조용히 틀린 값을 읽습니다. 필드는 이름으로 읽으세요.
+
+### 9.4 태그를 확인하지 않고 멤버 읽기
+
+```bsv
+// 잘못된 코드: op가 Register이면 정의되지 않은 값입니다
+Bit#(8) v = op.Immediate;
+
+// 바른 코드: 태그를 확인한 분기에서만 값을 씁니다
+case (op) matches
+  tagged Immediate .imm : v = imm;
+  tagged Register  .r   : v = zeroExtend(r);
+endcase
+```
+
+직접 선택은 컴파일되므로 오류 메시지가 없습니다. 결과가 가끔 이상한 값이면 `union`
+멤버를 직접 읽는 곳이 있는지 확인하세요.
+
+### 9.5 필요한 인스턴스를 `deriving`하지 않기
+
+```bsv
+// 잘못된 코드: fshow를 쓰는데 FShow가 없습니다
+typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq);
+$display("stage = ", fshow(s));
+
+// 바른 코드
+typedef enum { Fetch, Decode, Execute } Stage deriving (Bits, Eq, FShow);
+```
+
+오류는 선언이 아니라 `fshow`를 호출한 줄에서 `T0031`로 보고됩니다. 인스턴스가 없다는
+오류가 나면 해당 타입의 `deriving` 목록을 확인하세요.
+
+## 10. 정리
+
+| 주제 | 핵심 |
+|---|---|
+| 선언 위치 | 패키지 최상위에서만 선언합니다 |
+| 타입 동의어 | 새 타입을 만들지 않습니다. 원래 타입과 자유롭게 바꿔 씁니다 |
+| `enum` | 나열한 `enum label`만 값으로 갖는 새 타입입니다. 기본 인코딩은 0부터 1씩 증가합니다 |
+| 구조체 | 이름 붙은 필드를 동시에 담습니다. 필드는 이름으로 만들고 읽습니다 |
+| `tagged union` | 대안 하나와 그 태그를 함께 담습니다. 패턴 매칭으로 태그를 확인하며 읽습니다 |
+| 폭 | `enum`은 최소 비트 수, 구조체는 필드 폭의 합, `tagged union`은 태그 + 가장 큰 멤버입니다 |
+| 타입 구별 | `typedef`로 만든 `enum`, 구조체, `union`은 모양이 같아도 서로 다른 타입입니다 |
+
+## 11. 확인 문제
+
+1. `Byte`는 `Bit#(8)`에 변환 없이 대입할 수 있는데, 모양이 같은 두 구조체는 서로 대입할
+   수 없는 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   타입 동의어는 새 타입을 만들지 않으므로 `Byte`와 `Bit#(8)`은 같은 타입입니다.
+   구조체를 정의하는 `typedef`는 매번 다른 모든 타입과 구별되는 새 타입을 만듭니다.
+
+   </details>
+
+2. `enum label`이 다섯 개인 `enum`에는 몇 비트가 필요할까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   3비트입니다. 기본 인코딩은 0부터 4까지이고, 4를 담으려면 3비트가 필요합니다.
+
+   </details>
+
+3. `Request`와 `Operand`가 둘 다 9비트인 이유를 각각 설명해 보세요.
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `Request`는 필드 폭의 합으로 `addr` 8비트와 `write` 1비트를 더한 9비트입니다.
+   `Operand`는 태그 1비트와 가장 큰 멤버 `Immediate`의 8비트를 더한 9비트입니다.
+
+   </details>
+
+4. `tagged union`을 읽을 때 `op.Immediate`보다 패턴 매칭이 안전한 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   직접 선택은 태그를 확인하지 않으므로 다른 대안이 담겨 있으면 정의되지 않은 값을
+   읽습니다. 패턴 매칭은 태그가 일치하는 분기에서만 값을 이름에 결합합니다.
+
+   </details>
+
+5. 구조체 필드의 선언 순서를 바꾸면 `req.addr`의 값과 `pack(req)`의 결과는 각각
+   어떻게 될까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `req.addr`는 이름으로 읽으므로 값이 같습니다. `pack(req)`는 먼저 선언한 필드가 상위
+   비트에 놓이므로 비트 배치가 바뀝니다.
+
+   </details>
+
+## 12. 실습과 다음 장
+
+`enum`, 구조체, 패턴 매칭 예제 아래에 각각 실습 문제가 있습니다. 첫 문제에서는
+파이프라인 단계를 나타내는 `enum`을 인코딩이 아니라 `enum label` 기준으로 다음 단계로
+옮겨야 합니다. 두 번째 문제에서는 요청 구조체를 packed 비트로 읽는 코드가 엉뚱한 필드를
+읽습니다. 세 번째 문제에서는 `Maybe` 값에 담긴 값을 꺼내거나, 값이 없으면 0을 반환해야
+합니다. 각 문제에서 값을 이름으로 다루는지, 비트 위치나 인코딩에 의존하는지 먼저
+확인해 보세요.
+
+다음 [타입클래스와 `proviso`](typeclasses-and-provisos) 장에서는 이 타입들에 `==`나
+`pack` 같은 공통 연산을 제공하는 방법, `deriving` 대신 `Bits` 인스턴스를 직접 작성해
+비트 배치를 정하는 방법을 다룹니다.
 
 ## 참고 문헌
 

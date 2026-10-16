@@ -1,0 +1,8 @@
+order: 4
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp CarryChain.v && vvp sim.vvp"
+files:
+  - CarryChain.v
+expect:
+  code: nonzero
+  stderr: "CarryChain\\.v:\\d+: error: port ``cn'' is not a port of u0\\."

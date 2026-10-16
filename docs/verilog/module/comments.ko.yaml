@@ -1,0 +1,24 @@
+"Sum and carry of two bits, with no stored state.": |
+  두 비트의 합과 자리올림. 저장하는 상태는 없다.
+"Named connections: .port(signal), so order in the list does not matter.": |
+  이름 포트 연결 .port(signal)은 목록 순서와 무관하다.
+"Unpack the loop count into the two input bits.": |
+  반복 횟수를 두 입력 비트로 나누어 넣는다.
+"Average of two W-bit values, computed at two different widths.": |
+  W비트 값 두 개의 평균을 서로 다른 두 폭으로 계산한다.
+"Every operand here is W bits, so the carry of a + b is lost.": |
+  모든 피연산자가 W비트이므로 a + b의 자리올림이 사라진다.
+"One W+1-bit operand widens the whole expression.": |
+  W+1비트 피연산자 하나가 식 전체를 넓힌다.
+"A W+1-bit target also widens the addition.": |
+  W+1비트 대입 대상도 덧셈을 넓힌다.
+"One-bit full adder written directly with continuous assignments.": |
+  연속 대입으로 직접 작성한 1비트 전가산기.
+"Four full adders chained through their carries.": |
+  자리올림으로 이어진 전가산기 네 개.
+"Internal nets carry each stage's carry into the next stage.": |
+  내부 net이 각 단의 자리올림을 다음 단으로 전달한다.
+"Compare all 512 input combinations with the + operator.": |
+  입력 조합 512개를 모두 + 연산 결과와 비교한다.
+"The port is named cin, not cn.": |
+  포트 이름은 cn이 아니라 cin이다.

@@ -1,0 +1,8 @@
+order: 2
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp BitFields.v Tb.v && vvp sim.vvp"
+files:
+  - BitFields.v
+  - Tb.v
+expect:
+  stdout: "SELECT high=1100 lsb=1\\nCONCAT framed=10110001010 repeated=01010101\\nRESIZE narrow=0101 wide=000011000101\\nFOLLOW high=1111 framed=10111111110"

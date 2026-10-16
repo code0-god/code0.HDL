@@ -5,64 +5,124 @@ order: 15
 
 # BSV — Embedding C in a BSV Design
 
-`import "BDPI"` gives BSV simulation code a typed function whose implementation
-lives in C. It is useful for reference models, testbench utilities, file-backed
-services, and existing software algorithms. This chapter follows §16
-"Embedding C in a BSV Design" of the *BSV Language Reference Guide*.
+`import "BDPI"` gives BSV simulation code a typed function whose
+implementation lives in C. It is how you connect reference models, testbench
+utilities, file-backed services, and existing software algorithms to a BSV
+simulation. The BSV declaration decides which calls type-check; the C
+prototype must match the bit carriers that `bsc` chooses, and nothing compares
+the two for you. This chapter follows §16 "Embedding C in a BSV Design" of the
+*BSV Language Reference Guide*.
 
-BDPI is a simulation boundary. A design that calls an imported C function is
-not ordinary synthesizable hardware. Keep foreign calls outside the
-synthesizable datapath and place hardware behavior in BSV or RTL.
+**What you'll learn**
 
-## Learning goals
+- the `import "BDPI"` declaration, link names, and the build steps
+- how a packed BSV width selects the C carrier type
+- passing `Int`, `Bool`, and other `Bits` types as raw bit patterns
+- wide and polymorphic values, which travel by pointer
+- value, `Action`, and `ActionValue` return shapes
 
-After this chapter, you should be able to:
+**Before you start.** This chapter follows
+[Embedding RTL in a BSV Design](/docs/en/bsv/embedding-rtl-in-bsv). You need
+`Bits` and `pack`, provisos such as `Add`, `valueOf`, and the `Action` and
+`ActionValue` types from *Expressions*. The previous chapter's question
+carries over: which facts does BSV check, and which must you trust across the
+foreign boundary?
 
-- derive the C carrier from a packed BSV width;
-- preserve signed intent while transporting unsigned bit patterns;
-- distinguish concrete scalar imports from polymorphic pointer imports; and
-- choose a return shape that tells the scheduler whether a call has effects.
+**Note.** BDPI is a simulation boundary. A design that calls an imported C
+function is not ordinary synthesizable hardware. Keep foreign calls outside
+the synthesizable datapath, and describe hardware behavior in BSV or RTL.
 
-The key mental model is an ABI boundary during simulation. BSV types control
-which calls type-check, `Bits` controls the transported representation, and the
-C prototype must match the carrier chosen by BSC exactly.
+## 1. The BDPI declaration
 
-## A BDPI declaration binds a BSV function to a C symbol
+### 1.1 Declaring an imported function
 
-The shortest declaration uses one name on both sides:
+A BDPI declaration looks like a function prototype with no body. An optional
+link name separates the identifier BSV code calls from the symbol C exports.
+
+**Syntax**
+
+```bsv
+import "BDPI" function ResultType name(ArgType arg, ...);
+import "BDPI" c_symbol = function ResultType name(ArgType arg, ...);
+```
 
 ```bsv
 import "BDPI" function Bit#(32) checksum(Bit#(32) value);
-```
 
-An explicit link name separates the BSV-facing API from the exported C symbol:
-
-```bsv
 import "BDPI" c_checksum =
 function Bit#(32) checksum(Bit#(32) value);
 ```
 
-`checksum` is the identifier called from BSV. `c_checksum` is the symbol the
-simulator linker must find in the C object. The explicit link name is not
-restricted by BSV capitalization rules.
+| Part | Meaning |
+|---|---|
+| `import "BDPI"` | the function is implemented in C |
+| `c_checksum =` | the C symbol the simulator must find; without it, the BSV name is used |
+| `function Bit#(32) checksum(...)` | the type BSV callers see and the compiler checks |
 
-Read the BSV declaration and C prototype together. Before running, predict the
-carrier chosen for each argument and the symbol the linker must resolve.
+The link name does not have to follow BSV capitalization rules, so a C name
+such as `c_checksum` is fine.
+
+### 1.2 Build steps
+
+A BDPI design is built in four steps, and each step checks something
+different.
+
+| Step | Command in the examples | Produces or checks |
+|---|---|---|
+| 1. BSV compile | `bsc -verilog -u -g mkTop ...` | `mkTop.v`, one `.ba` file per imported function, and VPI wrapper sources |
+| 2. C compile | `gcc -std=c11 -Wall -Wextra -Werror -c ...` | the C object file |
+| 3. Simulator link | `bsc -verilog -vsim iverilog -e mkTop ... name.ba file.o` | the simulator binary with the C code in a loadable library |
+| 4. Simulate | `vvp sim.out` | loads the library, resolves the C symbols, runs |
+
+Every imported function needs its own `.ba` file in step 3. A design that
+imports `logValue` and `nextCount` passes both `logValue.ba` and
+`nextCount.ba`.
+
+**Tip.** Step 1 writes `vpi_wrapper_<name>.c` for each import. Near the top it
+contains the C prototype that `bsc` expects, under the comment "the type of the
+wrapped function". Compare your C prototype against that line.
+
+### 1.3 Example: a differently named C function
+
+`ScalarBridge.bsv` imports `addBias`, which is implemented by the C function
+`c_add_bias` in `scalar_bridge.c`. Read the BDPI declaration and the C
+prototype side by side.
+
+At the call, `37` crosses as an 8-bit carrier and `5` as a 32-bit carrier. The
+C function widens the first value, adds the two, and returns a 32-bit result.
+
+**Predict before you run.**
+
+1. Which C type receives the `Bit#(8)` argument, and which receives
+   `Bit#(32)`?
+2. Which symbol must the simulator find in the C object?
+3. What value is printed?
 
 <Example id="scalar-link" file="ScalarBridge.bsv" />
 <Example id="scalar-link" file="scalar_bridge.c" />
 
-The example maps the BSV function `addBias` to `c_add_bias`. BSC first compiles
-the BSV package and emits a foreign-import `.ba` file plus VPI wrapper sources.
-The final simulator link receives that `.ba` file and the compiled C object.
-At the call, `37` crosses as an 8-bit carrier and `5` as a 32-bit carrier. C
-widens the first value, adds them, and returns one 32-bit result. Run and verify
-that the observed sum follows this path rather than a BSV-side arithmetic
-implementation.
+**Check the result.**
 
-## Scalar bit vectors use fixed C carriers
+| Observation | What it proves |
+|---|---|
+| `sum = 42` | the C function ran and its result came back as the BSV value |
+| `Foreign import file created: c_add_bias.ba` | the `.ba` file is named after the link name, not the BSV name |
+| a warning that Icarus Verilog's VPI support is incomplete | expected with this simulator; it does not affect the examples |
 
-BDPI chooses a C carrier from the packed BSV width:
+**Try it yourself.**
+
+1. Rename the C function to `c_add_bias2` and leave the BSV declaration
+   alone. BSC compiles the package, gcc compiles the C file, and the simulator
+   binary is created, because nothing before simulation checks that the
+   symbol exists. The failure appears when `vvp` loads the library: it reports
+   an undefined symbol `c_add_bias` and exits with code 127. A misspelled link
+   name is a load-time failure, not a BSV type error and not a C compile error.
+
+## 2. C carrier types
+
+### 2.1 The width selects the carrier
+
+BDPI chooses the C type from the packed width of each argument and result.
 
 | BSV argument or result | C carrier |
 |---|---|
@@ -73,154 +133,431 @@ BDPI chooses a C carrier from the packed BSV width:
 | polymorphic `Bit#(n)` | `unsigned int *` |
 | input `String` | `char *` |
 
-The examples use `uint8_t` and `uint32_t` because the lab platform provides
-the exact widths required by those carriers. A `Bit#(17)` still occupies an
-`unsigned int`; only its low 17 bits contain BSV data.
+```bsv
+import "BDPI" function Bit#(17) scale(Bit#(5) shift, Bit#(40) value);
+```
 
-`String` is accepted only as an argument. It cannot be a BDPI return type.
+```c
+unsigned int scale(unsigned char shift, unsigned long long value);
+```
 
-## Packed BSV types cross as bits
+| BSV type | Width class | Carrier |
+|---|---|---|
+| `Bit#(5) shift` | 0 to 8 | `unsigned char` |
+| `Bit#(40) value` | 33 to 64 | `unsigned long long` |
+| `Bit#(17)` result | 9 to 32 | `unsigned int` |
 
-`Int`, `UInt`, `Bool`, `Maybe`, structs, enums, and tagged unions may cross the
+A `Bit#(17)` still occupies a whole `unsigned int`; only its low 17 bits hold
+BSV data. The examples use `uint8_t` and `uint32_t`, which have exactly the
+widths these carriers need on the lab platform.
+
+**Note.** The wrapper generated by this `bsc` version spells the 8-bit carrier
+as plain `char`. It has the same size as `unsigned char`; using an unsigned
+8-bit type on the C side keeps the bit pattern unambiguous.
+
+### 2.2 `String` is input only
+
+A `String` can be passed to C as `char *`, but it cannot be returned.
+Declaring a `String` result fails with error `T0087`, which says the return
+type of a foreign function cannot be `String`.
+
+## 3. Packed types cross as bits
+
+### 3.1 `Bits` decides the representation
+
+`Int`, `UInt`, `Bool`, `Maybe`, structs, enums, and tagged unions can cross the
 boundary when they have a `Bits` instance. BDPI packs them before the call and
-unpacks returned bits afterward.
+unpacks the returned bits afterward.
 
-Packing preserves the BSV type contract, not a C signed type. Both `Int#(32)`
-and `UInt#(32)` use the 32-bit unsigned carrier. The C implementation decides
-whether those bits represent a signed or unsigned value.
+```bsv
+import "BDPI" function Bool isZero(Int#(32) value);
+```
 
-Predict both comparisons before running. Track `-1` as the packed pattern with
-all bits set and `-3` as its two's-complement pattern; no sign conversion occurs
-at the boundary.
+```c
+uint8_t isZero(uint32_t value);   // Bool comes back in an 8-bit carrier
+```
+
+Packing keeps the BSV type contract, but it does not choose a signed C type.
+`Int#(32)` and `UInt#(32)` both travel as a 32-bit unsigned carrier. Whether
+those bits mean a signed or an unsigned number is decided by the C code.
+
+| BSV value | Bits that reach C | Read as `uint32_t` |
+|---|---|---|
+| `Int#(32)` `-1` | all 32 bits set | `0xffffffff`, the largest unsigned value |
+| `Int#(32)` `-3` | two's complement of 3 | `0xfffffffd` |
+| `Bool` `True` returned from C | `1` in the low bit | unpacked to `True` |
+
+Structs, enums, and tagged unions follow the same rule: the C code must know
+the exact layout produced by the BSV `Bits` instance.
+
+### 3.2 Example: a signed comparison in C
+
+`PackedSigned.bsv` imports `signedGreater`, which takes two `Int#(32)` values.
+`packed_signed.c` receives them as `uint32_t` and converts them back to signed
+numbers in `signed_bits` before comparing. Read the BSV declaration and
+`signed_bits` together. No sign conversion happens at the boundary.
+
+**Predict before you run.**
+
+1. Which bit pattern does `-1` arrive as?
+2. What does `signedGreater(-1, 1)` print?
+3. What does `signedGreater(7, -3)` print?
 
 <Example id="packed-signed" file="PackedSigned.bsv" />
 <Example id="packed-signed" file="packed_signed.c" />
 
-The BSV declaration accepts `Int#(32)`, preventing unsigned values from being
-passed accidentally. The C function receives packed `uint32_t` values,
-interprets their two's-complement bit patterns, and returns a `Bool` through
-an 8-bit carrier.
-The first comparison is false and the second is true only because
-`signed_bits` restores signed interpretation in C. Treating the same carriers
-as ordinary `uint32_t` values would reverse the meaning of the negative cases.
+**Check the result.**
 
-Structs, enums, and tagged unions follow the same rule. Their C implementation
-must understand the exact packed layout produced by the BSV `Bits` instance.
+| Output line | Value | What it proves |
+|---|---|---|
+| `negative greater` | 0 | `-1 > 1` is false, so C compared the values as signed numbers |
+| `positive greater` | 1 | `7 > -3` is true; `-3` survived the boundary as its two's-complement pattern |
 
-## Wide values use arrays of 32-bit words
+The BSV declaration accepts only `Int#(32)`, so an unsigned value cannot be
+passed by accident. The correct results come from `signed_bits`, which
+restores the signed meaning on the C side.
 
-A vector of 65 bits or more is passed by pointer. The pointer addresses an
-array of 32-bit words:
+**Try it yourself.**
 
-- BSV bit 0 is bit 0 of word 0,
-- BSV bit 32 is bit 0 of word 1,
-- later words continue toward more-significant bits.
+1. In C, compare the raw carriers with `left > right` and delete the unused
+   `signed_bits` helper. The build compiles C with `-Werror`, so an unused
+   static function would stop it. `-1` arrives as `0xffffffff`, the largest
+   unsigned value, so the two results flip to 1 and 0. The bits crossed the
+   boundary unchanged; only the C interpretation changed.
+2. Restore the C file and change the BSV parameter types to `UInt#(32)`. The
+   build now stops in BSC, before C is involved, with error `T0051`, "Literal
+   -1 is not a valid UInt#(32)". Signed intent is enforced by the BSV
+   declaration.
 
-BDPI passes the pointer but not the vector width. The C function must already
-know the fixed width or receive it through another argument.
+## 4. Wide values
 
-Wide results reverse the direction. BSC allocates result storage and passes
-its pointer as the first C argument. The C function returns `void`, fills the
-provided words, and does not allocate or free the buffer.
+### 4.1 Arrays of 32-bit words
 
-## Polymorphic imports always use the pointer ABI
+A vector of 65 bits or more travels by pointer to an array of 32-bit words.
 
-An imported `Bit#(n)` is polymorphic even when a proviso proves that `n` never
-exceeds 32. Its C signature therefore still uses `unsigned int *`.
+| BSV bit | Array position |
+|---|---|
+| bit 0 | bit 0 of word 0 |
+| bit 31 | bit 31 of word 0 |
+| bit 32 | bit 0 of word 1 |
+| higher bits | later words, toward more significant bits |
 
-A narrow concrete import plus a polymorphic BSV wrapper is often simpler:
+BDPI passes the pointer but not the width. The C function must already know
+the width or receive it through another argument.
 
-1. import a `Bit#(32)` C function,
+### 4.2 Wide results
+
+A wide result reverses the direction. `bsc` allocates the result storage and
+passes its pointer as the first C argument. The C function returns `void` and
+fills the words; it does not allocate or free the buffer.
+
+```bsv
+import "BDPI" function Bit#(96) mix96(Bit#(96) a);
+```
+
+```c
+void mix96(unsigned int *result, unsigned int *a);   // 3 words each
+```
+
+## 5. Polymorphic imports
+
+### 5.1 Polymorphic widths always use a pointer
+
+An imported `Bit#(n)` is polymorphic, so its C argument is `unsigned int *`
+even when every actual call uses a small width.
+
+```bsv
+import "BDPI" function Bit#(32) popcountPoly(Bit#(n) value);
+```
+
+```c
+unsigned int popcountPoly(unsigned int *value);   // width is not passed
+```
+
+A simpler alternative is to keep the C boundary concrete and recover
+polymorphism in a BSV wrapper:
+
+1. import a C function that takes `Bit#(32)`,
 2. extend the BSV value to 32 bits,
-3. pass `valueOf(n)` as an explicit width,
+3. pass `valueOf(n)` as an explicit width argument,
 4. truncate the returned value to `Bit#(n)`.
 
-Before running, calculate the masks for widths 5 and 12. Then trace the first
-input through zero extension, the explicit width argument, C masking, and the
-final BSV truncation.
+**Syntax**
+
+```bsv
+function Bit#(n) wrapper(Bit#(32) value)
+  provisos (Add#(n, spare, 32));
+  return truncate(rawImport(value, fromInteger(valueOf(n))));
+endfunction
+```
+
+| Part | Role |
+|---|---|
+| `Add#(n, spare, 32)` | proves that `n` fits in the 32-bit carrier |
+| `valueOf(n)` | turns the type-level width into a value |
+| `fromInteger(...)` | converts that value to the C argument's type |
+| `truncate(...)` | returns exactly `n` bits to the caller |
+
+### 5.2 Example: a mask with an explicit width
+
+`WidthWrapper.bsv` imports `maskToWidthRaw`, whose C side keeps only the low
+`width` bits of a 32-bit value. The BSV wrapper `maskToWidth` supplies that
+width from its own result type. Read `maskToWidth` and `width_wrapper.c`.
+
+**Predict before you run.**
+
+1. What are the masks for widths 5 and 12?
+2. What does `Bit#(5) five = maskToWidth(32'h3f)` print?
+3. What does `Bit#(12) twelve = maskToWidth(32'habcd)` print?
 
 <Example id="width-wrapper" file="WidthWrapper.bsv" />
 <Example id="width-wrapper" file="width_wrapper.c" />
 
-`Add#(n, spare, 32)` proves that the requested width fits the concrete
-boundary. The wrapper sends that width explicitly, so the C function needs no
-hidden knowledge of a polymorphic vector.
+**Check the result.**
 
-The 5-bit call keeps only the lowest five bits of `0x3f`; the 12-bit call keeps
-the lowest three hexadecimal digits of `0xabcd`. Run and compare those
-observations with your masks.
+| Output line | Value | What it proves |
+|---|---|---|
+| `five bits` | `1f` | `valueOf(n)` was 5, and C kept the low five bits of `0x3f` |
+| `twelve bits` | `bcd` | `valueOf(n)` was 12, and C kept the low three hex digits of `0xabcd` |
 
-## Return shape expresses effects and ordering
+The C function never sees a polymorphic vector. The result type at each call
+chose the width, and the wrapper sent it explicitly.
 
-An imported function may return a value, `Action`, or `ActionValue#(t)`.
-Choose the return shape from observable behavior:
+**Try it yourself.**
 
-- use a value function only for repeatable, side-effect-free computation,
-- use `Action` when the C call mutates state or performs I/O,
-- use `ActionValue` when one ordered call both performs an effect and returns
-  data.
+1. Change the type of `twelve` to `Bit#(16)`. `valueOf(n)` becomes 16, C keeps
+   four digits, and the output is `abcd`. The C code did not change.
+2. Change it to `Bit#(33)`. `Add#(33, spare, 32)` cannot hold, and BSC stops
+   with error `T0031` before any C code runs. The proviso keeps the concrete
+   32-bit boundary honest.
 
-This distinction controls BSV scheduling. If call count or relative order
-matters, declaring a pure value function makes a false promise to the compiler.
+## 6. Return shapes
 
-Several imported functions can share a C resource such as a file handle or
-memory object. Pass handles between calls as packed bit vectors rather than C
-pointers exposed directly to BSV. The C side owns the resource lifetime.
+### 6.1 Value, `Action`, and `ActionValue`
 
-## Keep the foreign boundary explicit
+An imported function may return a value, an `Action`, or an
+`ActionValue#(t)`. Pick the shape from what the C code actually does.
 
-A reliable BDPI integration records five facts:
+**Syntax**
 
-1. the BSV function type,
-2. the exact C link symbol,
-3. each packed width and C carrier,
-4. any explicit width or size argument,
-5. whether the call has observable effects.
+```bsv
+import "BDPI" function ResultType pureName(...);               // value
+import "BDPI" function Action effectName(...);                 // effect only
+import "BDPI" function ActionValue#(ResultType) bothName(...); // effect and result
+```
 
-Keep conversion policy in a small BSV wrapper and ABI details in a small C
-function. Test both together with the same simulator used by the project.
+```bsv
+import "BDPI" function Action logValue(Bit#(32) v);
+import "BDPI" function ActionValue#(Bit#(32)) nextCount();
 
-## Diagnose boundary failures
+rule step1;
+  logValue(32'd7);
+endrule
 
-BDPI failures occur at different stages, and the stage narrows the cause.
+rule step2;
+  let x <- nextCount();
+  $display("x=%0d", x);
+endrule
+```
 
-- A BSV type error means the imported declaration or wrapper contract is
-  inconsistent before C participates.
-- An unresolved-symbol link error means the explicit link name and exported C
-  symbol disagree, or the object was omitted.
-- A simulation that links but returns corrupted values often indicates a carrier
-  width or pointer-shape mismatch.
-- Correct bits with wrong ordering or duplicated effects indicate that a
-  stateful C call was declared as a pure value function.
+```c
+void logValue(uint32_t v);      // Action: returns nothing
+uint32_t nextCount(void);       // ActionValue: returns the result
+```
 
-Do not repair an ABI mismatch with casts chosen only to silence the C compiler.
-Write down BSV width, BSC carrier, and C prototype side by side first.
+| Shape | Use for | Scheduling meaning |
+|---|---|---|
+| value | repeatable computation with no side effects | may be evaluated whenever the expression is |
+| `Action` | changing C-side state or doing I/O | called exactly when the rule fires |
+| `ActionValue` | one ordered call that both has an effect and returns data | called when the rule fires; read the result with `<-` |
 
-## Transfer checks
+If the call count or order matters, declaring a pure value function makes a
+false promise to the compiler.
 
-For `scalar-link`, change the BSV input from `Bit#(8)` to `Bit#(9)` and predict
-the required C prototype change before compiling. For `width-wrapper`, reason
-about width 32: the proviso still holds, the C mask takes its boundary branch,
-and BSV truncation keeps all bits.
+### 6.2 Shared C resources
 
-If a C helper writes a log entry and returns a result, decide why
-`ActionValue` is a more accurate declaration than a value function. The choice
-is about scheduling truth, not just syntax.
+Several imported functions can share a C resource such as a file handle or a
+memory object. Pass handles between calls as packed bit vectors rather than
+exposing C pointers to BSV, and let the C side own the resource's lifetime.
 
-## Check your understanding
+## 7. Diagnose boundary failures
 
-- Why do `Int#(32)` and `UInt#(32)` use the same C carrier?
-- Why does a polymorphic `Bit#(n)` use a pointer even when a proviso bounds `n`?
-- Which failure stage points to a misspelled link symbol?
-- What information must be passed explicitly for a wide or polymorphic value?
+The failing step narrows the cause.
 
-## Summary
+| Failure | Meaning |
+|---|---|
+| BSV type error | the declaration or wrapper is inconsistent before C takes part |
+| undefined symbol when `vvp` starts, exit code 127 | the link name and the C symbol differ, or the object was left out; the build itself succeeded |
+| runs, but values are corrupted | a carrier width or pointer shape does not match the C prototype |
+| right bits, wrong order or repeated effects | a stateful C call was declared as a pure value function |
 
-BDPI connects typed BSV simulation code to a C ABI. Packed width selects the
-carrier, `Bits` preserves representation, wrappers make width and conversion
-policy explicit, and return shape tells the scheduler about effects. This is
-the final reference chapter: apply the same boundary discipline when building
-larger verification environments.
+A reliable BDPI integration records five facts: the BSV function type, the
+exact C symbol, each packed width and its carrier, any explicit width or size
+argument, and whether the call has observable effects. Keep conversion policy
+in a small BSV wrapper and ABI details in a small C function.
+
+## 8. Common mistakes
+
+### 8.1 A link name that does not match the C symbol
+
+```bsv
+// Wrong: C defines c_add_bias2, so vvp exits 127 with an undefined symbol
+import "BDPI" c_add_bias =
+function Bit#(32) addBias(Bit#(8) value, Bit#(32) bias);
+
+// Right: the link name is exactly the C function name
+import "BDPI" c_add_bias2 =
+function Bit#(32) addBias(Bit#(8) value, Bit#(32) bias);
+```
+
+No compile step looks for the symbol. Copy the name from the C source, and
+remember that the `.ba` file passed to the link step is named after it too.
+
+### 8.2 A scalar C parameter for a polymorphic import
+
+```bsv
+import "BDPI" function Bit#(32) popcountPoly(Bit#(n) value);
+```
+
+```c
+// Wrong: the argument is a pointer, not the number
+unsigned int popcountPoly(unsigned int value);
+
+// Right: polymorphic arguments arrive as an array of words
+unsigned int popcountPoly(unsigned int *value);
+```
+
+The polymorphic type forces the pointer ABI regardless of the actual width.
+If you want a scalar carrier, import a concrete `Bit#(32)` function and wrap
+it, as in the width-wrapper example.
+
+### 8.3 Returning a `String`
+
+```bsv
+// Wrong: T0087, the return type of a foreign function cannot be String
+import "BDPI" function String greet(Bit#(8) id);
+
+// Right: return packed data, and print it on the BSV side
+import "BDPI" function Bit#(32) greetCode(Bit#(8) id);
+```
+
+Only types that can be packed into a bit vector can come back from C.
+
+### 8.4 Unsigned types for signed intent
+
+```bsv
+// Wrong: T0051, "Literal -1 is not a valid UInt#(32)"
+import "BDPI" c_signed_greater =
+function Bool signedGreater(UInt#(32) left, UInt#(32) right);
+
+// Right: the BSV type states the signed meaning
+import "BDPI" c_signed_greater =
+function Bool signedGreater(Int#(32) left, Int#(32) right);
+```
+
+Both versions use the same C carrier, so the C code cannot tell them apart.
+Only the BSV declaration can stop an unsigned value from being passed where a
+signed one is meant.
+
+### 8.5 A stateful C function declared as a value
+
+```bsv
+// Wrong: a counter that changes on every call, declared as pure
+import "BDPI" function Bit#(32) nextCount();
+
+// Right: the effect and the result belong to one ordered call
+import "BDPI" function ActionValue#(Bit#(32)) nextCount();
+```
+
+A value function promises that calling it again gives the same result. A
+counter breaks that promise, and the compiler is free to evaluate the call as
+often as the expression appears.
+
+## 9. Summary
+
+| Topic | Key point |
+|---|---|
+| Declaration | `import "BDPI" [c_symbol =] function ...`; the link name is the C symbol and names the `.ba` file |
+| Build | BSV compile, C compile, link with every `.ba` and the object, then `vvp`; a missing symbol fails only at load time |
+| Carriers | width 0-8: `unsigned char`; 9-32: `unsigned int`; 33-64: `unsigned long long`; wider or polymorphic: `unsigned int *` |
+| Packed types | `Bits` types cross as raw bits; signed meaning is kept by the BSV type and restored in C |
+| Wide values | arrays of 32-bit words, bit 0 in word 0; wide results arrive as a first pointer argument |
+| Polymorphism | polymorphic `Bit#(n)` uses pointers; a concrete import plus a BSV wrapper keeps a scalar carrier |
+| Return shape | value for pure computation, `Action` for effects, `ActionValue` for both |
+
+## 10. Check your understanding
+
+1. Why do `Int#(32)` and `UInt#(32)` use the same C carrier?
+
+   <details>
+   <summary>Show answer</summary>
+
+   BDPI picks the carrier from the packed width only. Both types pack to 32
+   bits, so both travel as a 32-bit unsigned value. The signed meaning lives in
+   the BSV type and must be restored by the C code.
+
+   </details>
+
+2. Why does a polymorphic `Bit#(n)` use a pointer even when a proviso bounds
+   `n`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The C function is compiled once and must serve every width the BSV type
+   allows. Only the pointer ABI works for an unknown width, and a proviso does
+   not change the imported function's type.
+
+   </details>
+
+3. A link name is misspelled. Which step fails, and why does the build still
+   succeed?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Simulation fails: `vvp` reports an undefined symbol when it loads the C
+   library and exits with code 127. Neither `bsc`, gcc, nor the link step
+   checks that the named symbol exists.
+
+   </details>
+
+4. What is the C prototype for
+   `import "BDPI" function Bit#(96) mix96(Bit#(96) a);`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `void mix96(unsigned int *result, unsigned int *a);`. The 96-bit result is
+   written through a pointer passed as the first argument, and the 96-bit
+   argument arrives as a pointer to three 32-bit words.
+
+   </details>
+
+5. A C helper writes a log entry and returns a status code. Which return shape
+   should its import use?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `ActionValue#(t)`. The call has an effect that must happen exactly when the
+   rule fires, and it also returns data. A value function would falsely
+   promise that the call has no effect.
+
+   </details>
+
+## 11. Practice and next steps
+
+Each example in this chapter has a Practice problem below it. Below the
+scalar example, you convert a 32-bit BSV value to the 8-bit carrier that an
+imported C function requires. Below the signed example, you investigate an
+adapter that loses the two's-complement representation of signed values.
+Below the width-wrapper example, you derive the explicit width argument that a
+concrete C boundary needs.
+
+This is the last chapter of the BSV reference track. When you build larger
+verification environments, keep asking the same boundary question: which
+facts does BSV check, and which must you trust?
 
 ## Reference
 

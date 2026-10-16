@@ -5,261 +5,699 @@ order: 13
 
 # BSV — Guiding the Compiler with Attributes
 
-Attributes let source code state facts that ordinary BSV types and rule bodies
-do not express: where generated RTL must keep a boundary, which handshake ports
-exist, and which schedules are legal. This chapter covers §14, "Guiding the
-compiler with attributes," of the *BSV Language Reference Guide*.
+Attributes let you write down facts that ordinary BSV types and rule bodies
+cannot express: where generated RTL must keep a module boundary, what the
+generated ports are called, which handshake signals exist, and which rule
+schedules are acceptable. Some attributes are requests the compiler carries
+out; others are claims it must prove, or claims it simply trusts. This chapter
+covers §14, "Guiding the compiler with attributes," of the *BSV Language
+Reference Guide*.
 
-After this chapter, you should be able to:
+**What you'll learn**
 
-- distinguish a code-generation request from a checked compiler assertion;
-- trace Ready, Enable, rule predicates, and conflicts through one clock cycle;
-- diagnose an unsafe attribute by separating its visible symptom from the false
-  fact it asserts; and
-- choose a hierarchy, protocol, or scheduling attribute only when its contract
-  matches the design.
+- attribute syntax and where an attribute applies
+- module and function boundaries: `synthesize` and `noinline`
+- port naming and protocol attributes, including `always_ready` and
+  `always_enabled`
+- scheduling attributes: urgency, ordering, preemption, and rule assertions
+- `split`, clock and reset naming, and `doc`
 
-You should already be comfortable with modules, interfaces, atomic rules,
-method guards, and implicit conditions. `FIFO` and `FIFOF` are useful examples
-because their readiness changes with stored state.
+**Before you start.** This chapter follows
+[Important Primitives](/docs/en/bsv/important-primitives). You need modules,
+interfaces, atomic rules, method guards, and implicit conditions. `FIFO` and
+`FIFOF` from the previous chapter are useful mental examples, because their
+readiness changes with stored state.
 
-## Attributes are contracts with a compiler phase
+Every example compiles with `bsc`, generates Verilog, and simulates it with
+Icarus Verilog. **Run** performs all the steps in order.
 
-An attribute instance is enclosed by `(*` and `*)`. It contains one or more
-comma-separated names, and a name may have an expression value:
+## 1. Attribute syntax
+
+### 1.1 Writing an attribute
+
+An attribute instance sits between `(*` and `*)`. It holds one or more
+comma-separated names, and a name may take a value after `=`. The attribute
+applies to the construct that immediately follows it.
+
+**Syntax**
+
+```bsv
+(* name *)
+(* name = value *)
+(* name1, name2 = value *)
+```
 
 ```bsv
 (* synthesize, clock_prefix = "CORE_CLK" *)
+module mkCore(CoreIfc);
+  ...
+endmodule
 ```
 
-Placement selects the construct governed by the contract. A module attribute
-precedes `module`, a rule attribute precedes `rule`, and a method attribute
-precedes the method declaration. Attributes are not comments and do not run as
-actions during simulation.
+| Placement | Governs | Examples |
+|---|---|---|
+| before `module` | the whole module | `synthesize`, `clock_prefix` |
+| before `rule` | that rule | `fire_when_enabled`, `descending_urgency` |
+| before a method in an interface | that method's ports | `result`, `always_ready` |
+| before `if` or `case` inside a rule | that conditional | `split`, `nosplit` |
+| before a top-level `function` | that function | `noinline` |
 
-A useful mental model is **source fact -> compiler check or choice -> generated
-hardware contract**:
+**Note.** An attribute is not a comment and does nothing while the simulation
+runs. It changes what the compiler checks or generates.
 
-1. During elaboration and code generation, `synthesize`, `noinline`, naming,
-   clock, and reset attributes determine boundaries and RTL representation.
-2. During scheduling, attributes such as `descending_urgency` constrain which
-   enabled rules may be selected and in what order.
-3. Static assertions such as `always_ready`, `always_enabled`,
-   `fire_when_enabled`, and `no_implicit_conditions` must be proved by the
-   compiler. A contradiction is a compile error.
-4. `mutually_exclusive` and `conflict_free` supply invariants that scheduling
-   analysis is allowed to trust. Because the compiler does not prove those
-   invariants, simulation inserts checks for violations.
+### 1.2 Four kinds of attribute
 
-The fourth category is the dangerous one. A simulation check can expose a bad
-assertion on exercised paths, but it does not prove the assertion for all input
-sequences. Synthesized hardware follows the schedule built from the assertion.
+What an attribute does depends on the compiler phase it addresses.
 
-## `synthesize` preserves a generated module boundary
+| Kind | Examples | Phase | What happens |
+|---|---|---|---|
+| Generation request | `synthesize`, `noinline`, port, clock, and reset names | elaboration and code generation | sets RTL boundaries and names |
+| Scheduling choice | `descending_urgency`, `execution_order`, `preempts` | scheduling | limits which enabled rules are chosen, and in what order |
+| Proved assertion | `always_ready`, `always_enabled`, `fire_when_enabled`, `no_implicit_conditions` | static checking | the compiler must prove the fact; if it cannot, compilation fails |
+| Trusted assertion | `mutually_exclusive`, `conflict_free` | scheduling and simulation | the scheduler believes the claim, and simulation only checks it on the paths you exercise |
 
-`(* synthesize *)` marks a module for separate code generation. Instantiations
-remain references to that generated definition instead of being integrated
-into a larger module. It changes hierarchy and may change scheduling; it does
-not change the mathematical result of a method.
+**Note.** The last kind is the dangerous one. A simulation that never violates
+a trusted claim does not prove the claim for all input sequences, yet the
+synthesized hardware follows the schedule built on it.
 
-Before running the first example, read `Incrementer` and then find both
-`synthesize` attributes. Follow `step` through `loadValue` and `showResult`.
-Predict two things: whether compilation emits separate definitions for
-`mkIncrementer` and `mkTop`, and which value is observed after loading `8'h2a`.
+## 2. Module and function boundaries
+
+### 2.1 `synthesize` keeps a module separate
+
+`(* synthesize *)` asks `bsc` to generate a separate Verilog module for a BSV
+module. Instances elsewhere refer to that generated definition instead of
+being inlined into their parent.
+
+**Syntax**
+
+```bsv
+(* synthesize *)
+module mkName(InterfaceType);
+  ...
+endmodule
+```
+
+```bsv
+(* synthesize *)
+module mkCounter(Counter);
+  Reg#(UInt#(8)) count <- mkReg(0);
+  method Action incr;
+    count <= count + 1;
+  endmethod
+  method UInt#(8) value = count;
+endmodule
+```
+
+The method results stay the same; only the hierarchy changes. A separate
+boundary can still change scheduling. Each method argument becomes a single
+hardware port that carries one value per cycle, so two callers that want
+different arguments in the same cycle conflict. An inlined module could give
+each caller its own logic. Each generated module also has its own scheduler,
+so rule relationships cannot be stated across the boundary.
+
+### 2.2 `noinline` does the same for a function
+
+`(* noinline *)` before a top-level function asks `bsc` to generate the
+function as its own Verilog module rather than expanding it at every call.
+
+**Syntax**
+
+```bsv
+(* noinline *)
+function ResultType name(ArgType arg);
+  ...
+endfunction
+```
+
+```bsv
+(* noinline *)
+function Bit#(1) parity8(Bit#(8) x);
+  return ^x;
+endfunction
+```
+
+Compiling a design that calls `parity8` also writes `module_parity8.v`. The
+arguments and the result become ports, so each must have a `Bits` instance. A
+boundary can reduce compile work and keep the structure visible, at the cost
+of extra wiring.
+
+### 2.3 Example: an incrementer behind a boundary
+
+`ModuleBoundary.bsv` defines an `Incrementer` whose `load` method stores its
+argument plus one. Read the `Incrementer` interface first, then find both
+`synthesize` attributes, then follow `step` through `loadValue` and
+`showResult`. The command generates `mkIncrementer` and `mkTop` separately.
+
+| Cycle start | Rule that fires | State committed at cycle end |
+|---|---|---|
+| `step == 0`, `valueReg == 0` | `loadValue` calls `load(8'h2a)` | `valueReg == 8'h2b`, `step == 1` |
+| `step == 1`, `valueReg == 8'h2b` | `showResult` reads `result` | value printed, simulation ends |
+
+**Predict before you run.**
+
+1. How many Verilog files does the compile step generate, and what are they
+   called?
+2. What decimal value does `showResult` print after `load(8'h2a)`?
+3. Which construct creates the one-cycle gap between loading and reading:
+   `synthesize` or `step`?
 
 <Example id="module-boundary" file="ModuleBoundary.bsv" />
 
-The cycle trace is:
+**Check the result.**
 
-| Cycle start | Enabled action | State committed at cycle end |
-|---|---|---|
-| `step == 0`, `valueReg == 0` | `loadValue` calls `load(8'h2a)` | `valueReg == 8'h2b`, `step == 1` |
-| `step == 1`, `valueReg == 8'h2b` | `showResult` reads `result` | the incremented value is observed and simulation ends |
-
-The one-cycle separation comes from `step`, not from `synthesize`. The
-attribute's evidence is the generated hierarchy. A separate boundary can also
-restrict schedules: one hardware argument port carries one value in a cycle,
-whereas inlining may let two callers use separate logic. Scheduler relationships
-cannot be named across a separate synthesis boundary because each boundary has
-its own scheduler.
-
-As a variation, remove the child's `synthesize` attribute and generate only
-`mkTop`. Predict which functional observation stays the same and which hierarchy
-property disappears. This distinguishes behavior from implementation boundary.
-
-`noinline` makes a similar boundary request for an eligible top-level function.
-Its inputs and result need `Bits` instances so they can become ports. A boundary
-can reduce compiler work and preserve integration structure, but may cost
-cross-call concurrency and create extra RTL wiring.
-
-## Ready and Enable describe different sides of a method call
-
-A synthesized method can expose data ports and two control facts:
-
-- **Ready** says whether the callee can accept or produce a transaction in this
-  cycle. It represents the method's implicit condition.
-- **Enable** says whether the caller requests an action in this cycle.
-
-For an action method, a transaction occurs when its call is selected and its
-readiness permits it. A value method has a result and may have a Ready signal,
-but no action request to commit. Naming attributes change the external RTL
-spelling while BSV callers keep the same method names.
-
-| Attribute | Generated-interface contract |
+| Observation | What it proves |
 |---|---|
-| `result` | names a method result port |
-| `ready` | names its Ready signal |
-| `enable` | names its Enable signal |
-| `port` | names a method argument port |
-| `prefix` | replaces the method or subinterface prefix |
-| `always_ready` | removes Ready and asserts permanent readiness |
-| `always_enabled` | removes Enable, requires execution every cycle, and implies `always_ready` |
+| `incremented = 43` | `8'h2a` is 42; the method added one, so the behavior is correct |
+| `mkIncrementer.v` and `mkTop.v` created | the child kept its own generated boundary |
 
-Read `NamedCounter` before its implementation in the next example. Predict
-which BSV identifiers remain visible to `mkTop`, which RTL names are replaced,
-and whether the counter value can be observed in the cycle in which `load`
-writes it.
+The one-cycle gap comes from `step`, not from `synthesize`. The number checks
+the behavior; the two files check the boundary.
+
+**Try it yourself.**
+
+1. Remove the child's `synthesize` attribute and drop `-g mkIncrementer` from
+   the command so that only `mkTop` is generated. The simulation still prints
+   43, but only `mkTop.v` is created. The incrementer's register and logic are
+   now inlined into the parent. The behavior stayed; the implementation
+   boundary disappeared.
+
+## 3. Port naming and protocol attributes
+
+### 3.1 Ready and Enable
+
+A synthesized method can have data ports plus two control signals. They come
+from different sides of the call.
+
+| Signal | Driven by | Meaning |
+|---|---|---|
+| Ready (`RDY_name`) | the module that implements the method | it can serve a call this cycle; this is the method's implicit condition |
+| Enable (`EN_name`) | the caller | an `Action` method is being called this cycle |
+
+A value method has a result and may have Ready, but it has no Enable because
+there is no action to request.
+
+### 3.2 Renaming generated ports
+
+Naming attributes change only the spelling of generated RTL ports. BSV
+callers keep using the same method names.
+
+**Syntax**
+
+```bsv
+interface Name;
+  (* result = "PORT", ready = "PORT_RDY" *)
+  method Type valueMethod;
+
+  (* enable = "PORT_EN", prefix = "" *)
+  method Action actionMethod((* port = "PORT_IN" *) Type arg);
+endinterface
+```
+
+| Attribute | Names |
+|---|---|
+| `result` | the result port of a value method |
+| `ready` | the Ready port |
+| `enable` | the Enable port |
+| `port` | one method argument port |
+| `prefix` | the prefix put in front of argument ports; `""` removes it |
+
+### 3.3 `always_ready` and `always_enabled`
+
+Two attributes remove a control port, and in exchange make a claim the
+compiler must prove.
+
+**Syntax**
+
+```bsv
+(* always_ready *)   method Type name;          // no Ready port
+(* always_enabled *) method Action name(...);   // no Enable port
+```
+
+```bsv
+interface Tick;
+  (* always_enabled *)
+  method Action tick(Bit#(1) pulse);
+  (* always_ready *)
+  method UInt#(8) count;
+endinterface
+```
+
+| Attribute | Port removed | Claim that must hold |
+|---|---|---|
+| `always_ready` | Ready | the method is ready in every cycle |
+| `always_enabled` | Enable | the method is called in every cycle; it also implies `always_ready` |
+
+If the method has a guard that depends on state, the claim is false and
+compilation fails. The attribute never hides a guard.
+
+### 3.4 Example: a counter with renamed ports
+
+`PortProtocol.bsv` defines a `NamedCounter` with a value method `value` and an
+`Action` method `load`. Read the interface before the implementation. The
+attributes rename `value`'s result port to `COUNT`, claim `value` is always
+ready, and rename `load`'s Enable to `LOAD`.
+
+In cycle 0, `loadValue` presents `8'h3c` and selects the action through the
+Enable now called `LOAD`; `count == 8'h3c` commits at the edge. In cycle 1,
+`showValue` reads the committed value through the port called `COUNT`.
+
+**Predict before you run.**
+
+1. Which identifiers does `mkTop` use: `load` and `value`, or `LOAD` and
+   `COUNT`?
+2. Can `value` observe the new count in the same cycle that `load` writes it?
+3. What decimal value is printed?
+4. Which Ready port disappears from `mkNamedCounter.v`, and which remains?
 
 <Example id="port-protocol" file="PortProtocol.bsv" />
 
-At the first cycle boundary, `loadValue` presents `8'h3c`, selects the action
-through the generated `LOAD` Enable, and commits `count == 8'h3c`. At the next
-cycle, `showValue` reads that committed value through the result port named
-`COUNT`. The `always_ready` assertion on `value` removes its Ready port because
-the register read has no state-dependent guard. BSV source still calls
-`counter.load` and `counter.value`; port attributes affect only generated RTL.
+**Check the result.**
 
-Predict the result of adding a state-dependent guard to `value` while retaining
-`always_ready`. Compilation should fail: removing a Ready port is safe only
-when the callee is ready for every cycle. The repair is to restore the honest
-handshake or redesign the method so the asserted condition is true, not to hide
-the guard.
+| Observation | What it proves |
+|---|---|
+| `named counter = 60` | `8'h3c` is 60; the write committed one cycle before the read |
+| `mkNamedCounter.v` has outputs `COUNT` and `RDY_load` and inputs `LOAD` and `load_next` | the renamed ports exist, and `load` kept its default Ready and argument names |
+| `mkNamedCounter.v` has no Ready output for `value` | `always_ready` removed exactly that one port |
 
-## Scheduling starts with predicates and implicit conditions
+The printed value proves only the behavior. The port contract lives in the
+generated Verilog. BSV code still calls `counter.load` and `counter.value`.
 
-For each cycle, reason in this order:
+**Try it yourself.**
 
-1. Evaluate each rule's explicit predicate from cycle-start state.
-2. Conjoin readiness from every called method; these are implicit conditions.
-3. Identify conflicts, such as writes to the same register or incompatible
-   method calls.
-4. Apply urgency to choose a non-conflicting subset.
-5. Apply legal execution ordering, then commit all selected updates atomically.
+1. Give `value` a state-dependent guard, `if (count != 0)`, and keep
+   `always_ready`. Generating `mkNamedCounter` now fails with error `G0006`,
+   "Method(s) not always ready: value". A Ready port can be removed only when
+   the method really is ready every cycle. Restore the honest handshake, or
+   change the method so the claim becomes true.
 
-`fire_when_enabled` asserts that no scheduling conflict can prevent a rule from
-firing when its explicit and implicit conditions are true.
-`no_implicit_conditions` asserts that every called method condition is
-permanently true. Neither attribute makes a condition disappear; each asks the
-compiler to reject a design where the stated fact cannot be established.
+## 4. Scheduling attributes
 
-Relationship attributes constrain the later scheduling steps:
+### 4.1 How one cycle is scheduled
 
-- `descending_urgency` controls which conflicting enabled rule is considered
-  first. Its ordering is transitive; an urgency cycle is a compile error.
-- `execution_order` orders rules that fire together. If the requested order is
-  incompatible with method scheduling, those rules are forced to conflict.
-- `preempts` both forces a conflict and gives the first rule priority, so the
-  annotated rules cannot fire together.
-- `mutually_exclusive` tells the scheduler that annotated rule predicates never
-  overlap.
-- `conflict_free` tells it that simultaneous execution will not make calls
-  inconsistent with the generated schedule.
+To reason about a scheduling attribute, walk through one cycle in this order.
 
-## Trace urgency through a conflicting cycle
+1. Evaluate each rule's explicit condition from the state at the start of the
+   cycle.
+2. Add the readiness of every method the rule calls; these are its implicit
+   conditions.
+3. Find conflicts, such as two rules writing the same register.
+4. Use urgency to choose a set of enabled rules that do not conflict.
+5. Order the chosen rules legally and commit all their updates together at the
+   end of the cycle.
 
+Scheduling attributes act on steps 3 to 5. None of them can make a false
+condition true.
+
+### 4.2 `descending_urgency`
+
+When two enabled rules conflict, only one can fire. `descending_urgency` says
+which one the scheduler considers first.
+
+**Syntax**
+
+```bsv
+(* descending_urgency = "moreUrgent, lessUrgent" *)
+```
+
+```bsv
+(* descending_urgency = "flush, accept" *)
+rule flush (flushRequested);
+  count <= 0;
+endrule
+
+rule accept (inputValid);
+  count <= count + 1;
+endrule
+```
+
+When both conditions are true in the same cycle, `flush` fires and `accept`
+waits. When only `accept` is enabled, it fires as usual. Urgency is
+transitive, and a cycle such as `a > b`, `b > c`, `c > a` is a compile error.
+
+### 4.3 `execution_order` and `preempts`
+
+**Syntax**
+
+```bsv
+(* execution_order = "first, second" *)
+(* preempts = "winner, loser" *)
+```
+
+```bsv
+(* preempts = "urgent, background" *)
+rule urgent (step == 0);
+  a <= 1;
+  step <= 1;
+endrule
+
+rule background (step < 2);
+  b <= b + 1;
+endrule
+```
+
+| Attribute | Effect |
+|---|---|
+| `execution_order` | orders rules that fire in the same cycle; if the order is incompatible with their method calls, the rules are treated as conflicting |
+| `preempts` | forces a conflict and gives the first rule priority, so the two never fire in the same cycle |
+
+In the snippet, `urgent` and `background` write different registers and could
+fire together. With `preempts`, `background` is suppressed in every cycle that
+`urgent` fires, so after cycle 0, `b` is still 0. Without the attribute, both
+fire in cycle 0 and `b` becomes 1.
+
+### 4.4 Rule assertions: `fire_when_enabled` and `no_implicit_conditions`
+
+These two attributes make claims about a rule that the compiler must prove.
+
+**Syntax**
+
+```bsv
+(* fire_when_enabled *)
+(* no_implicit_conditions *)
+```
+
+```bsv
+(* fire_when_enabled, no_implicit_conditions *)
+rule tick;
+  count <= count + 1;
+endrule
+```
+
+| Attribute | Claim |
+|---|---|
+| `fire_when_enabled` | whenever the rule's explicit and implicit conditions are true, no other rule's conflict can stop it |
+| `no_implicit_conditions` | every method the rule calls is always ready |
+
+`tick` satisfies both, because it only reads and writes a register. Add a call
+to `queue.deq` and `no_implicit_conditions` fails with `G0005`. Put
+`fire_when_enabled` on a rule that a more urgent conflicting rule can block,
+and it also fails with `G0005`, naming the rule that blocks it.
+
+### 4.5 Trusted assertions: `mutually_exclusive` and `conflict_free`
+
+**Syntax**
+
+```bsv
+(* mutually_exclusive = "r1, r2" *)
+(* conflict_free = "r1, r2" *)
+```
+
+```bsv
+(* mutually_exclusive = "left, right" *)
+rule left (step == 1 && sel);
+  a <= a + 1;
+endrule
+
+rule right (step == 1 && !sel);
+  a <= a - 1;
+endrule
+```
+
+| Attribute | Claim the scheduler trusts |
+|---|---|
+| `mutually_exclusive` | the listed rules' conditions are never true in the same cycle |
+| `conflict_free` | when the listed rules fire together, their method calls never actually conflict |
+
+The compiler does not prove these claims. It uses them to build a less
+conservative schedule, and only simulation checks for a violation. Here `sel`
+and `!sel` really are exclusive, so the claim is honest.
+
+### 4.6 Example: urgency between two conflicting rules
+
+`RulePriority.bsv` has two rules that both write `selected` and `pending`.
 Read the initial values of `pending` and `safetyRequested`, then list every
-register written by `chooseSafety` and `chooseNormal`. Before Run, predict both
-enabled predicates and which update can commit.
+register each selection rule writes.
+
+In the first cycle, both conditions are true and the rules conflict.
+`descending_urgency` makes the scheduler consider `chooseSafety` first; it
+commits `selected == 8'ha5` and clears `pending`. `chooseNormal` cannot join
+that cycle. In the next cycle, both selection rules are disabled and
+`showSelection` prints.
+
+**Predict before you run.**
+
+1. Are both selection rules enabled in the first cycle?
+2. Which value of `selected` commits?
+3. Does `chooseNormal` ever fire?
 
 <Example id="rule-priority" file="RulePriority.bsv" />
 
-At the initial cycle, both predicates are true. Both rules write `selected` and
-`pending`, so they conflict. `descending_urgency` makes the scheduler consider
-`chooseSafety` first; it commits `selected == 8'ha5` and clears `pending`.
-`chooseNormal` cannot join that cycle. On the next cycle both selection rules
-are disabled, and `showSelection` observes the safety value.
+**Check the result.**
 
-Now predict a source variation where `safetyRequested` starts `False`.
-`chooseSafety` is disabled, so urgency does not activate it; `chooseNormal`
-commits `8'h11`. Urgency resolves overlap but never substitutes for a guard.
-Also predict replacing urgency with `execution_order`: ordering alone does not
-make two conflicting writes legal in the same cycle.
+| Observation | What it proves |
+|---|---|
+| `selected = a5` | the more urgent rule won the conflicting cycle |
+| no second selection | after `pending` became `False`, neither selection rule was enabled |
 
-## Diagnose unsafe assertions from the violated fact
+**Try it yourself.** Make each change on its own.
 
-An attribute failure should be diagnosed from the contract, not from the line
-where the diagnostic happens.
+1. Start `safetyRequested` at `False`. `chooseSafety` is disabled, urgency has
+   nothing to decide, and `chooseNormal` commits `8'h11`. Urgency resolves
+   overlap; it never replaces a condition.
+2. Reverse the attribute to `"chooseNormal, chooseSafety"`. The output becomes
+   `11`, and `bsc` adds warning `G0021`: `chooseSafety` can never fire. Whenever
+   it is enabled, `pending` is true, so the more urgent `chooseNormal` is
+   enabled too.
+3. Delete the attribute. The output stays `a5`, but `bsc` reports warning
+   `G0010`: it chose `chooseSafety` as more urgent on its own and lists the
+   `pending` read/write conflict. Replacing `descending_urgency` with
+   `execution_order` produces the same warning, because ordering two rules
+   that cannot fire together does not resolve their conflict.
 
-| Visible symptom | False source claim | Correct response |
+## 5. `split` and `nosplit`
+
+A rule that contains an `if` or `case` normally fires as one unit, even when
+the branches touch different state. `(* split *)` before the conditional asks
+the compiler to treat each branch as its own rule fragment with its own
+condition and schedule. `(* nosplit *)` stops splitting below that point.
+
+**Syntax**
+
+```bsv
+(* split *)
+if (condition) action1; else action2;
+```
+
+```bsv
+rule route;
+  (* split *)
+  if (sel) a <= x;
+  else     b <= x;
+endrule
+```
+
+After splitting, the branch that writes `a` can fire alongside a rule that
+only conflicts with writes to `b`.
+
+**Note.** Independent conditionals can multiply the number of fragments
+exponentially, slow scheduling, and add logic that evaluates every branch
+condition each cycle. Use `split` only after you find a branch that is blocked
+for no real reason.
+
+## 6. Clock, reset, argument, and `doc` attributes
+
+These attributes shape the outside of a synthesized module for integration
+with existing RTL.
+
+```bsv
+(* synthesize, clock_prefix = "CORE_CLK", reset_prefix = "CORE_RST_N" *)
+module mkCore(CoreIfc);
+  ...
+endmodule
+
+(* doc = "routes one value per cycle" *)
+rule route;
+  ...
+endrule
+```
+
+| Target | Attributes | When to use |
 |---|---|---|
-| compile error on `always_ready` | a method with a state-dependent guard was claimed permanently ready | expose Ready or remove the state dependence |
-| compile error on `always_enabled` | a caller does not request the action every cycle, or the method is not always ready | retain Enable or redesign the protocol |
-| compile error on `no_implicit_conditions` | a called method, such as `FIFO.deq`, is unavailable in some state | retain the implicit condition |
-| compile error on `fire_when_enabled` | another scheduling choice can block an enabled rule | resolve the conflict or priority requirement explicitly |
-| runtime assertion during simulation | `mutually_exclusive` predicates overlapped, or `conflict_free` calls violated the trusted schedule | repair the invariant or remove the assertion |
+| clock and reset ports | `clock_prefix`, `gate_prefix`, `reset_prefix`, default port attributes | when a wrapper or sign-off flow expects specific names |
+| clock relationships | clock-family attributes | to declare a real relationship used to check cross-clock connections |
+| module arguments | `clocked_by`, `reset_by`, `port`, `parameter` | to set an argument's domain and its port or parameter name |
+| generated comments | `doc` | to record intent in generated RTL; it enforces nothing |
 
-Do not add `mutually_exclusive` or `conflict_free` merely to remove a scheduling
-warning. First state the invariant independently, identify the state transition
-that preserves it, and test boundary sequences that might violate it. If that
-argument cannot be made, the conservative schedule is the correct one.
+**Note.** Port names are part of an external contract. With
+`clock_prefix = "CORE_CLK"`, the clock input of `mkCore` is called `CORE_CLK`,
+and an existing testbench that connects a port called `CLK` no longer
+elaborates. Keep default names inside a closed BSV design.
 
-## `split` trades scheduler freedom for compiler and resource cost
+## 7. Common mistakes
 
-`split` on an `if` or `case` action requests mutually exclusive rule fragments,
-each with its own predicate and schedule position. `nosplit` stops recursive
-splitting below its location. Splitting may allow a non-conflicting branch to
-run concurrently with another rule, or place branches at different logical
-execution positions.
+### 7.1 `always_ready` on a guarded method
 
-The tradeoff is not free. Independent conditionals can multiply the number of
-fragments exponentially, slow scheduling, and reserve resources needed to
-compute branch predicates every cycle. Use `split` after identifying a blocked
-branch and confirming that the new schedule matters; do not use it as a global
-style preference.
+```bsv
+// Wrong: the interface claims always_ready ...
+interface Counter;
+  (* always_ready *)
+  method Bit#(8) value;
+endinterface
+// ... but the module guards the method: G0006 "Method(s) not always ready"
+method Bit#(8) value if (count != 0) = count;
 
-## Clock, reset, argument, and `doc` attributes serve integration
+// Right: drop always_ready from the interface and keep the Ready port
+interface Counter;
+  method Bit#(8) value;
+endinterface
+```
 
-`clock_prefix`, `gate_prefix`, `reset_prefix`, and explicit default-port
-attributes shape synthesized clock and reset ports. Clock-family attributes
-declare relationships used to check cross-clock connections. On module
-arguments, `clocked_by` and `reset_by` associate ports with domains, `port`
-names a value or `Inout` argument, and `parameter` names a generated RTL
-parameter.
+`always_ready` removes Ready, so a caller could read the method when it is not
+valid. The compiler refuses unless the method is ready in every state. Method
+attributes belong in the interface declaration; writing one on the method
+definition inside the module is error `P0022`, "Attributes not allowed for
+method".
 
-These names and domain relationships are an external integration contract.
-Changing one can break an RTL instantiation even when the BSV interface type is
-unchanged. Prefer defaults inside a closed BSV design; specify names and domains
-at a boundary that must match an existing RTL wrapper or sign-off convention.
+### 7.2 `no_implicit_conditions` on a rule that uses a FIFO
 
-`doc` carries explanatory text into generated modules, instances, registers,
-rules, and scheduling signals where the backend has a corresponding location.
-It never enforces behavior. Use a checked attribute for a required protocol and
-`doc` for the reason that requirement exists.
+```bsv
+// Wrong: q.first and q.deq are not always ready, so G0005
+(* no_implicit_conditions *)
+rule drain;
+  r <= q.first;
+  q.deq;
+endrule
 
-## Check your model
+// Right: drop the assertion; the rule waits for data as intended
+rule drain;
+  r <= q.first;
+  q.deq;
+endrule
+```
+
+The attribute does not remove the FIFO's implicit conditions. It claims there
+are none, and that claim is false.
+
+### 7.3 Urgency in the wrong order
+
+```bsv
+// Wrong: the general rule outranks the special one; warning G0021
+(* descending_urgency = "chooseNormal, chooseSafety" *)
+
+// Right: the narrower rule must be more urgent
+(* descending_urgency = "chooseSafety, chooseNormal" *)
+```
+
+When one rule's condition implies another's, the narrower rule has to be more
+urgent, or it can never win. `G0021` is only a warning, so read warnings after
+every schedule change.
+
+### 7.4 `fire_when_enabled` on a rule that can lose a conflict
+
+```bsv
+// Wrong: chooseSafety is more urgent and blocks chooseNormal, so G0005
+(* descending_urgency = "chooseSafety, chooseNormal" *)
+rule chooseSafety (pending); ... endrule
+(* fire_when_enabled *)
+rule chooseNormal (pending); ... endrule
+
+// Right: put the assertion on the rule that wins, or remove the conflict
+```
+
+`fire_when_enabled` promises the rule is never blocked by another rule. A rule
+that loses an urgency decision is blocked by definition.
+
+### 7.5 Adding a trusted assertion to silence a warning
+
+```bsv
+// Wrong: both conditions can be true at once; the claim is false
+(* mutually_exclusive = "left, right" *)
+rule left  (step == 1);         a <= a + 1; endrule
+rule right (step == 1 && sel);  a <= a - 1; endrule
+```
+
+`mutually_exclusive` and `conflict_free` are believed, not proved. Write the
+invariant down separately, find the state transitions that keep it true, and
+only then add the claim. If you cannot make that argument, the conservative
+schedule is the correct one.
+
+## 8. Summary
+
+| Topic | Key point |
+|---|---|
+| Syntax | `(* name, name = value *)` applies to the construct that follows |
+| `synthesize`, `noinline` | generate a separate RTL module; behavior stays, scheduling freedom may shrink |
+| Port naming | `result`, `ready`, `enable`, `port`, `prefix` rename RTL ports only |
+| `always_ready`, `always_enabled` | remove a control port; the compiler must prove the claim (`G0006` when false) |
+| Urgency and order | `descending_urgency` picks a winner among conflicting enabled rules; `preempts` forces a conflict |
+| Rule assertions | `fire_when_enabled` and `no_implicit_conditions` are proved; false claims fail with `G0005` |
+| Trusted assertions | `mutually_exclusive` and `conflict_free` are believed and only checked in simulation |
+| `split` | splits a conditional into separately scheduled fragments, at a compile and logic cost |
+
+## 9. Check your understanding
 
 1. Why can a separate synthesis boundary reduce concurrency without changing a
-   method's functional definition?
-2. Which side of a transaction does Ready describe, and which side does Enable
-   describe?
-3. Why does `descending_urgency` change the example only when both selection
-   rules are enabled and conflicting?
-4. What distinguishes a compiler-proved assertion from a trusted invariant
-   with a simulation check?
-5. When is `split` preferable to rewriting an explicit rule structure?
+   method's result?
 
-## Summary and handoff
+   <details>
+   <summary>Show answer</summary>
 
-Attributes are compiler contracts attached to specific source constructs.
-Hierarchy and naming attributes shape generated RTL; protocol assertions must
-match real readiness and call behavior; scheduling attributes constrain rule
-selection without replacing predicates or atomic updates. The safest workflow
-is to predict predicates, implicit conditions, conflicts, and ports first, then
-use the narrowest attribute that states a fact already true of the design.
+   Each method argument of a separate module is one port that carries one
+   value per cycle, so two callers needing different arguments in one cycle
+   conflict. An inlined module could give each caller its own logic. The
+   computation inside the method is the same either way.
 
-The next integration topic applies the same discipline to embedded RTL: an
-imported module's declared clocks, resets, ports, and schedules must accurately
-describe hardware that the BSV compiler cannot inspect as BSV source.
+   </details>
+
+2. Which side of a method call drives Ready, and which side drives Enable?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The module that implements the method drives Ready; it reports whether the
+   method can serve a call. The caller drives Enable; it reports that an
+   `Action` method is being called this cycle.
+
+   </details>
+
+3. Why does `descending_urgency` change the result of `RulePriority.bsv` only
+   when both selection rules are enabled?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Urgency decides only between enabled rules that conflict. If
+   `chooseSafety`'s condition is false, there is nothing to decide, and
+   `chooseNormal` fires on its own.
+
+   </details>
+
+4. What is the difference between `no_implicit_conditions` and
+   `mutually_exclusive` when the claim is false?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `no_implicit_conditions` is proved by the compiler, so a false claim stops
+   compilation with `G0005`. `mutually_exclusive` is trusted; a false claim
+   compiles, and only a simulation run that actually makes both conditions
+   true can expose it.
+
+   </details>
+
+5. With `(* preempts = "urgent, background" *)`, the two rules write different
+   registers. Can they fire in the same cycle?
+
+   <details>
+   <summary>Show answer</summary>
+
+   No. `preempts` forces a conflict even when none exists, and gives the first
+   rule priority. In any cycle where `urgent` fires, `background` does not.
+
+   </details>
+
+## 10. Practice and next chapter
+
+Two Practice problems sit below the port-naming example. In one, a bounded
+buffer's enqueue method carries a readiness claim that its own state
+contradicts, and compilation fails until the contract is honest. In the other,
+you declare an unconditional tick method as part of an always-enabled RTL
+protocol. The Practice problem below the urgency example presents a rule whose
+scheduling assertion is contradicted by the queue it depends on.
+
+The next chapter, *Embedding RTL in a BSV Design*, applies the same discipline
+to imported Verilog. An imported module's clocks, resets, ports, and schedules
+must describe hardware that the BSV compiler cannot inspect.
 
 ## Reference
 

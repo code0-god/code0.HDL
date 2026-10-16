@@ -1,0 +1,8 @@
+order: 1
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp HalfAdder.v Tb.v && vvp sim.vvp"
+files:
+  - HalfAdder.v
+  - Tb.v
+expect:
+  stdout: "HA a=0 b=0 -> carry=0 sum=0\\nHA a=0 b=1 -> carry=0 sum=1\\nHA a=1 b=0 -> carry=0 sum=1\\nHA a=1 b=1 -> carry=1 sum=0"

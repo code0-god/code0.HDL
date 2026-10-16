@@ -5,276 +5,629 @@ order: 7
 
 # BSV — Typeclasses and Provisos
 
-The symbol `+` works for `Integer`, `UInt#(8)`, and `Int#(16)`, but those
-types do not share one physical adder definition. BSV uses **typeclasses** to
-name groups of overloaded operations, **instances** to provide type-specific
-implementations, and **provisos** to state which implementations generic code
-requires. These mechanisms operate while the program is type-checked and
-elaborated, before rules run and before hardware is generated.
+The symbol `+` works for `Integer`, `UInt#(8)`, and `Int#(16)`, but those types
+do not share one adder implementation. BSV uses **typeclasses** to name groups
+of overloaded operations, **instances** to supply the implementation for a
+particular type, and **provisos** to state which implementations a generic
+definition needs. All three are handled during type checking and elaboration;
+the running circuit contains no logic for choosing an instance. This chapter
+covers §8 of the *BSV Language Reference Guide*.
 
-After this chapter, you should be able to:
+**What you'll learn**
 
-- trace how an overloaded call selects an instance from its argument type;
-- read a proviso as compile-time evidence, including numeric evidence such as
-  `Add#(n, 4, m)`;
-- separate an unresolved-instance diagnostic from an ambiguous-type or
-  width-relation diagnostic; and
-- decide between `deriving`, a hand-written instance, and an ordinary named
-  function.
+- Declaring typeclasses and instances
+- Using provisos to state what a polymorphic function needs
+- Width-relation provisos such as `Add#(n, 4, m)`
+- Hand-written `Bits` instances and protocol encodings
+- `deriving`, isomorphic wrappers, and choosing an implementation strategy
 
-This chapter builds on type variables and numeric types from [Types](types),
-and on `enum`, `struct`, and `deriving` from
-[User-Defined Types](user-defined-types). It covers the typeclass and proviso
-model in §8 of the *BSV Language Reference Guide*.
+**Before you start.** You need type variables and numeric types from
+[Types](types), and enums, structs, and `deriving` from
+[User-Defined Types](user-defined-types).
 
-## A compile-time evidence model
+## 1. Overloading and typeclasses
 
-A typeclass declaration is a contract, not a runtime object. An instance is
-evidence that a particular type satisfies that contract. A proviso asks the
-compiler to find such evidence before accepting a definition or one of its
-uses.
+### 1.1 Polymorphism versus overloading
 
-It is useful to trace resolution as five compile-time steps:
+The two ideas look alike but are different.
 
-1. Infer the types and numeric widths at the use site.
-2. Collect obligations introduced by overloaded operations and provisos.
-3. Match each obligation with an instance or a known numeric relation.
-4. Resolve any requirements introduced by that evidence.
-5. Specialize the selected operations and continue elaboration.
+| Idea | Implementations | Example |
+|---|---|---|
+| Polymorphic function | One body, specialized at many types | `function t pick(Bool c, t a, t b)` |
+| Overloaded operation | A separate implementation per type | `+` on `Bit#(8)` versus `+` on `Int#(16)` |
 
-None of these steps is a rule guard or a simulation event. A proviso does not
-test a condition each cycle, and instance selection does not add a tag, mux,
-or virtual call to the circuit. If evidence cannot be found, compilation stops;
-if it can be found, only the selected implementation contributes hardware.
+A **typeclass** is a name for a group of overloaded operations. `Eq` groups `==`
+and `/=`, `Bits` groups `pack` and `unpack`, and `Arith` groups arithmetic such
+as `+`, `-`, and `*`. An **instance** defines how one particular type implements
+the operations of a typeclass.
 
-This differs from ordinary polymorphism. A polymorphic function has one body
-that can be specialized at several types. An overloaded operation has several
-possible implementations. The polymorphic body may call that operation only
-when its proviso records the required evidence.
+### 1.2 What happens at compile time
 
-## Trace instance selection through a polymorphic function
+When you call a definition that carries provisos, `bsc` resolves instances in
+these steps:
 
-The following declaration permits comparison without fixing `t`:
+1. Infer type variables and widths from the call's arguments and result.
+2. Collect the requirements introduced by overloaded operations and provisos.
+3. Match each requirement with an instance or a known numeric relation.
+4. If a matched instance has requirements of its own, check those too.
+5. Specialize the definition with the chosen implementations and continue
+   elaboration.
 
-```bsv
-function List#(t) sort(List#(t) values)
-  provisos (Ord#(t));
-```
+None of this is a rule guard or a simulation event. No tag, multiplexer, or
+virtual call is added to the circuit. When the instances are found, only the
+chosen implementations contribute hardware; when one is missing, compilation
+stops before simulation.
 
-`Ord#(t)` does not create ordering for every `t`. It says that each use of
-`sort` must supply a type for which ordering evidence already exists. The
-function body can then use `<` and related operations while remaining generic.
+## 2. Declaring a typeclass
 
-Read the next example in this order: the `Priority` declaration, the two
-instances, the proviso on `requestPriority`, and finally the two calls in
-`show`. Before running it, predict which implementation handles `Write` and
-which handles `True`. Also predict whether the choice can vary while the
-circuit is running.
+### 2.1 Typeclass syntax
 
-<Example id="priority-instance" file="PriorityInstance.bsv" />
-
-For `requestPriority(Write)`, inference fixes `value_type` to `RequestKind`.
-The function requires `Priority#(RequestKind)`, and the matching instance maps
-`Write` to priority 2. The call with `True` independently fixes `value_type` to
-`Bool`, so its obligation is `Priority#(Bool)` and the other instance maps the
-value to priority 3. The panel should therefore show those two values in source
-order. This is two compile-time selections feeding one runtime `rule`, not a
-runtime search between instances.
-
-As a meaningful variation, imagine replacing `True` with a `UInt#(8)` value.
-The body of `requestPriority` still type-checks under its proviso, but the new
-use needs `Priority#(UInt#(8))`. Without such an instance, compilation fails
-before `show` can run. Changing only the value from `True` to `False`, by
-contrast, keeps the same `Bool` instance and changes only that implementation's
-result.
-
-## Provisos can prove numeric relationships
-
-Not every proviso selects a user-defined function body. Numeric typeclasses
-describe equations between widths. In the next example,
-`Add#(n, 4, m)` is evidence for the relation `n + 4 = m`:
+**Syntax**
 
 ```bsv
-function Bit#(m) appendTag(Bit#(n) value, Bit#(4) tag)
-  provisos (Add#(n, 4, m));
-```
-
-Read the function signature before its concatenation expression. Then inspect
-the declaration receiving the call in `show`. Before running, predict all
-three widths and the hexadecimal value formed by appending the four-bit tag to
-the three-bit payload.
-
-<Example id="width-proviso" file="WidthProviso.bsv" />
-
-The compile-time trace is concrete. The first argument fixes `n` to 3. The tag
-has width 4. The receiving declaration and concatenation fix `m` to 7. The
-compiler can satisfy `Add#(3, 4, 7)`, so `{ value, tag }` has exactly the
-function's promised result width. At runtime the payload bits `101` are placed
-above tag bits `1010`; the panel displays the resulting seven-bit value as
-hexadecimal `5a`.
-
-Now change the receiving declaration only in your prediction from `Bit#(7)` to
-`Bit#(8)`. The call would demand `Add#(3, 4, 8)`, which is false. There is no
-runtime truncation policy hidden in this proviso: the program has contradictory
-width evidence and must fail during type checking. A valid eight-bit result
-would require changing the input-width relationship, not merely changing the
-destination annotation.
-
-## Read diagnostics as failed proof searches
-
-Typeclass errors become easier to interpret when the visible diagnostic and
-the missing fact are kept separate.
-
-| Diagnostic shape | Missing fact | Typical repair |
-| --- | --- | --- |
-| No instance or unsatisfied proviso | The concrete type has no evidence for the requested class | Use a supported type, define the intended instance, or pass the proviso outward |
-| Ambiguous overloaded expression | Type inference did not determine which instance is needed | Add a type annotation at the expression or receiving declaration |
-| Numeric proviso cannot be satisfied | Width equations imply incompatible numeric types | Correct the signature, argument width, or result width |
-| Missing requirement inside generic code | The body uses an overloaded operation not promised by its context | Add the weakest required proviso to that generic definition |
-
-For example, an error mentioning `Priority#(t)` inside a generic function does
-not mean the instance declaration is necessarily misspelled. If `t` is still
-abstract, the function must carry `Priority#(t)` in its own provisos. At a
-concrete use, an error mentioning `Priority#(UInt#(8))` instead means resolution
-has enough type information but no matching evidence. Likewise,
-`Add#(3,4,8)` is not an ambiguous operation; it is a fully determined but false
-width claim.
-
-Do not repair these errors by adding unrelated provisos. Each proviso enlarges
-the contract that callers must satisfy. The smallest accurate context keeps a
-generic function reusable and makes later diagnostics local to the operation
-that truly needs the evidence.
-
-## Declare classes and instances deliberately
-
-A typeclass names its parameters and the members every instance must provide:
-
-```bsv
-typeclass Priority#(type value_type);
-  function Bit#(2) priorityOf(value_type value);
+typeclass ClassName#(type typeVariable);
+  memberDeclaration;
+  ...
 endtypeclass
 ```
 
-Members may be functions, modules, or values. A class declaration provides no
-implementation by itself. An instance supplies every member for a particular
-type:
+```bsv
+typeclass Describe#(type t);
+  function Bit#(4) code(t value);
+endtypeclass
+```
+
+| Part | Meaning |
+|---|---|
+| `Describe` | The typeclass name; starts uppercase |
+| `type t` | The type variable the class talks about |
+| `function Bit#(4) code(t value);` | A member every instance must implement; a declaration with no body |
+
+Members may be functions, modules, or plain values. A typeclass declaration
+contains no implementation of its own.
+
+### 2.2 Superclass requirements
+
+Adding `provisos` to a typeclass declaration means every instance of that class
+must also satisfy another class.
+
+**Syntax**
 
 ```bsv
-instance Priority#(RequestKind);
-  function Bit#(2) priorityOf(RequestKind value);
-    // type-specific implementation
+typeclass ClassName#(type t) provisos (SuperClass#(t));
+  ...
+endtypeclass
+```
+
+```bsv
+typeclass Ranked#(type t) provisos (Eq#(t));
+  function Bit#(2) rank(t x);
+endtypeclass
+```
+
+Any type with a `Ranked` instance must also have an `Eq` instance. When `bsc`
+resolves instances, it follows these requirements transitively.
+
+## 3. Declaring instances
+
+### 3.1 Instance syntax
+
+An instance defines every member of a typeclass for one particular type.
+
+**Syntax**
+
+```bsv
+instance ClassName#(ConcreteType);
+  memberDefinition;
+  ...
+endinstance
+```
+
+```bsv
+instance Describe#(Bool);
+  function Bit#(4) code(Bool value);
+    return value ? 4'h1 : 4'h0;
   endfunction
 endinstance
 ```
 
-A proviso on a typeclass declaration expresses a superclass requirement. If a
-class requires `Literal#(t)`, every instance of that class must also have
-literal evidence. Resolution therefore follows requirements transitively.
+| Part | Meaning |
+|---|---|
+| `instance Describe#(Bool);` | Starts the `Describe` implementation for `Bool` |
+| `function ... code(Bool value);` | Defines the class member for `Bool` |
+| `endinstance` | Closes the instance |
 
-Operator members use escaped identifiers. A custom `Eq` instance defines
-`\==` and `\!=`; the whitespace terminating an escaped identifier is BSV
-syntax. Removing that whitespace can turn an intended operator definition into
-a lexical error rather than an instance-resolution error.
+### 3.2 Defining operator members
 
-## Hand-written `Bits` instances define protocol meaning
-
-`Bits#(value_type, width)` couples a semantic type to its packed width and
-provides both directions of conversion:
+Operators such as `==` are defined with **escaped identifiers**: names that
+start with a backslash and end with whitespace. The two members of `Eq` are
+`\==` and `\/=`.
 
 ```bsv
-function Bit#(width) pack(value_type value);
-function value_type unpack(Bit#(width) bits);
+typedef struct { Bit#(4) v; } Code deriving (Bits);
+
+instance Eq#(Code);
+  function Bool \== (Code a, Code b) = a.v == b.v;
+  function Bool \/= (Code a, Code b) = a.v != b.v;
+endinstance
 ```
 
-The dependency runs from `value_type` to `width`: knowing `UInt#(16)` fixes a
-16-bit representation, while knowing only that something is 16 bits does not
-identify its semantic type.
+**Note.** The space after `\==` is part of BSV syntax: it ends the identifier.
+Write `\==(Code a, ...)` without it and the parenthesis is swallowed into the
+identifier, giving parse error `P0005`.
 
-Before running the next example, read the `pack` and `unpack` case arms as two
-views of one protocol table. Predict the code for `Stop` and the label decoded
-from `10`.
+## 4. Constraining polymorphic functions with provisos
+
+### 4.1 Proviso syntax
+
+A polymorphic function that uses an overloaded operation must declare, with
+`provisos`, that it only accepts types providing that operation.
+
+**Syntax**
+
+```bsv
+function ReturnType name(arguments) provisos (Class#(typeVariable), ...);
+  ...
+endfunction
+```
+
+```bsv
+function Bool same(t a, t b) provisos (Eq#(t));
+  return a == b;
+endfunction
+```
+
+`Eq#(t)` does not create comparison for every type. It is a contract: each
+call of `same` must pass a type that already has an `Eq` instance. Because of
+that contract, the body may use `==` while staying generic.
+
+| Call | Instance needed | Result |
+|---|---|---|
+| `same(8'd3, 8'd3)` | `Eq#(Bit#(8))` | In the Prelude; compiles |
+| `same(True, False)` | `Eq#(Bool)` | In the Prelude; compiles |
+| A type without `Eq` | That type's `Eq` instance | Compile error `T0031` |
+
+### 4.2 Example: the argument type picks the instance
+
+`PriorityInstance.bsv` defines a `Priority` typeclass, two instances, and a
+polymorphic function `requestPriority` with a proviso. Read it in this order:
+
+1. The `Priority` declaration and its member `priorityOf`
+2. The `Bool` instance and the `RequestKind` instance
+3. `provisos (Priority#(value_type))` on `requestPriority`
+4. The two calls in `show`
+
+**Predict before you run.**
+
+1. Which instance does each of `requestPriority(Write)` and
+   `requestPriority(True)` use?
+2. What priority does each line print?
+3. Can the instance choice change while the circuit is running?
+
+<Example id="priority-instance" file="PriorityInstance.bsv" />
+
+**Check the result.**
+
+| Output line | `value_type` fixed to | Instance needed | What it shows |
+|---|---|---|---|
+| `Write priority` | `RequestKind` | `Priority#(RequestKind)` | `Write` maps to 2 |
+| `True priority` | `Bool` | `Priority#(Bool)` | `True` maps to 3 |
+
+Each call was specialized to a different implementation at compile time. At
+runtime `rule show` simply performs operations that were already chosen; there
+is no circuit that selects an instance.
+
+**Try it yourself.**
+
+| Change | Expected result |
+|---|---|
+| `requestPriority(True)` to `requestPriority(False)` | Same `Bool` instance; only the result changes, to 0 |
+| `True` to ``UInt#(8)'(5)`` | Compile error `T0031`: no instance `Priority#(UInt#(8))` |
+| Delete the `provisos` clause of `requestPriority` | Compile error `T0030`: the provisos are too general, and the message names the needed `Priority#(value_type)` |
+
+Changing the value keeps the same instance and changes only its result;
+changing the type changes which instance is needed.
+
+## 5. Width-relation provisos
+
+### 5.1 Stating relations between widths
+
+Some typeclasses express equations between numeric types instead of supplying
+function bodies. A signature uses them to state how input and output widths
+relate.
+
+**Syntax**
+
+```bsv
+function Bit#(m) name(Bit#(n) x) provisos (Add#(n, k, m));
+```
+
+| Proviso | Meaning | Example |
+|---|---|---|
+| `Add#(a, b, c)` | a + b = c | `Add#(3, 4, 7)` |
+| `Mul#(a, b, c)` | a × b = c | `Mul#(3, 2, 6)` |
+| `Max#(a, b, c)` | c is the larger of a and b | `Max#(3, 5, 5)` |
+| `Log#(a, b)` | b = ceil(log2(a)) | `Log#(5, 3)`, `Log#(8, 3)` |
+
+```bsv
+function Bit#(m) twice(Bit#(n) x) provisos (Mul#(n, 2, m));
+  return {x, x};
+endfunction
+```
+
+Receiving `twice(3'b101)` into a `Bit#(6)` fixes `n = 3` and `m = 6`;
+`Mul#(3, 2, 6)` holds, and the result is `101101`.
+
+**Note.** To *compute* a width inside a type, use type functions such as
+`TAdd#(n, 1)` or `TMul#(n, 2)`. A proviso requires a relation as a condition;
+a type function builds the resulting type directly.
+
+### 5.2 Example: `Add#(n, 4, m)`
+
+`appendTag` in `WidthProviso.bsv` appends a 4-bit tag to a value. Read the
+signature before the concatenation, then the receiving declaration
+`Bit#(7) result` in `show`.
+
+**Predict before you run.**
+
+1. What are `n`, the tag width, and `m`?
+2. Which relation must `bsc` establish?
+3. What is the 7-bit value of `101` followed by `1010`, in hexadecimal?
+
+<Example id="width-proviso" file="WidthProviso.bsv" />
+
+**Check the result.**
+
+| Step | What gets fixed |
+|---|---|
+| First argument `3'b101` | `n = 3` |
+| Second argument | 4 bits, from the signature |
+| Receiving declaration `Bit#(7)` | `m = 7` |
+| Relation to check | `Add#(3, 4, 7)`, which holds |
+| Runtime result | `101` above `1010` gives `1011010`, printed as hexadecimal `5a` |
+
+**Try it yourself.**
+
+| Change | Expected result |
+|---|---|
+| Only the receiving declaration to `Bit#(8)` | Compile error `T0031`: no instance `Add#(3, 4, 8)`. This proviso hides no automatic extension or truncation |
+| `Bit#(8) result = appendTag(4'b1101, 4'ha);` | `Add#(4, 4, 8)` holds, it compiles, and prints `da`. An 8-bit result needs a wider input |
+
+## 6. Reading typeclass diagnostics
+
+### 6.1 Diagnostic versus missing fact
+
+Rewrite the type and proviso in an error message as a concrete requirement
+first. Similar-looking messages point to different missing facts and different
+fixes.
+
+| Code and shape | Missing fact | Where to fix |
+|---|---|---|
+| `T0031`, no instance for a concrete type | That type has no implementation of the requested class | Use a supported type or define the instance |
+| `T0031`, width relation unsatisfiable | A width equation is false | Align argument widths, result width, or the signature |
+| `T0030`, provisos too general | A generic body uses an operation its signature does not require | Add the proviso the message names to that definition |
+| `T0035`, bit vector of unknown size | Nothing determines which instance or width is needed | Add a type annotation and remove unnecessary extensions or truncations |
+
+### 6.2 Same name, different cause
+
+A requirement that still mentions a type variable, such as `Priority#(t)`,
+usually means the generic definition itself is missing a proviso. A requirement
+with a concrete type, such as `Priority#(UInt#(8))`, means the type is already
+known and has no instance. `Add#(3, 4, 8)` is not ambiguous at all; it is a
+fully determined but false relation.
+
+```bsv
+Bit#(4) y = 3;
+Bit#(4) x = truncate(zeroExtend(y));   // T0035: the middle width is unknown
+```
+
+Nothing states the result width of `zeroExtend`, so the width between
+`zeroExtend` and `truncate` cannot be determined, and `bsc` reports `T0035`.
+
+## 7. Hand-written `Bits` instances
+
+### 7.1 The `Bits` typeclass
+
+`Bits#(value_type, width)` ties a semantic type to one bit width and defines
+conversion in both directions.
+
+**Syntax**
+
+```bsv
+instance Bits#(Type, width);
+  function Bit#(width) pack(Type value);
+    ...
+  endfunction
+  function Type unpack(Bit#(width) bits);
+    ...
+  endfunction
+endinstance
+```
+
+Knowing `value_type` fixes `width`, but not the other way round: `UInt#(16)` is
+16 bits wide, yet many other types are 16 bits wide too.
+
+### 7.2 When to write one yourself
+
+`deriving (Bits)` numbers enum labels from 0 upward. When an external protocol
+fixes different codes, write the instance yourself.
+
+| Situation | Approach |
+|---|---|
+| The encoding is internal to the design | `deriving (Bits)` |
+| An external specification fixes the codes | A hand-written `Bits` instance |
+
+### 7.3 Example: a protocol encoding
+
+`Command` in `CustomBits.bsv` does not derive `Bits`; its instance defines
+`pack` and `unpack` by hand. Read the two `case` statements as the two
+directions of one protocol table.
+
+| `Command` | Default encoding would be | Protocol code |
+|---|---|---|
+| `Idle` | `00` | `01` |
+| `Start` | `01` | `10` |
+| `Stop` | `10` | `11` |
+
+**Predict before you run.**
+
+1. What does `pack(Stop)` print?
+2. Which label does `unpack(2'b10)` produce?
 
 <Example id="custom-bits" file="CustomBits.bsv" />
 
-The selected `Bits#(Command, 2)` instance gives `Stop` the non-default code
-`11`, and decodes `10` as `Start`. The compiler proves that both functions use
-two-bit representations, but it cannot prove that their tables are inverses.
-That semantic property needs review or verification such as checking
-`unpack(pack(c)) == c` for every `Command` value.
+**Check the result.**
 
-For a transfer variation, reserve another bit pattern as an error indication
-instead of mapping it to `Idle`. That change affects the semantic result type:
-plain `Command` cannot represent both a valid command and a decode failure.
-The right design may be a tagged result type rather than another arbitrary
-mapping inside `unpack`.
+| Output line | What it shows |
+|---|---|
+| `Stop code` | `11`, the protocol code, not the default `10`; the hand-written `pack` was selected |
+| `10 means` | `unpack` decodes `10` as `Start` |
 
-## Prefer `deriving` for ordinary representations
+Type checking confirms only that both functions use two bits. It does not
+check that the two tables are inverses. Whether `unpack(pack(c)) == c` holds for
+every `Command` value `c` is something you must verify separately.
 
-For enums, structs, and tagged unions, `deriving` asks the compiler to create
-standard instances. `Bits` supplies the ordinary packed representation, `Eq`
-performs structural equality, `Bounded` supplies limits when component types
-have limits, and `FShow` provides structured formatting. These defaults reduce
-code and keep commonplace representations predictable.
+**Try it yourself.**
 
-A one-field struct or one-member tagged union is isomorphic to its member: it
-contains the same information while remaining a distinct type. BSV can derive
-compatible behavior through that wrapper.
+1. Change `unpack(2'b10)` to `unpack(2'b00)`. The protocol never uses that code,
+   so the `default` arm runs and the output shows `Idle`.
+2. If you want an unused code to be an error instead of `Idle`, plain `Command`
+   cannot express it. Representing both a valid command and a decode failure
+   needs a tagged-union result type such as `Maybe#(Command)`.
 
-Read `Credits` first in the following example. Predict whether assigning a raw
-`UInt#(8)` to it is allowed, then predict whether literals and `+` are allowed.
+## 8. `deriving` and isomorphic wrappers
+
+### 8.1 Instances you can derive
+
+For enums, structs, and tagged unions, `deriving` generates instances with the
+language's standard behavior.
+
+| Instance | Generated behavior |
+|---|---|
+| `Bits` | The standard packed representation |
+| `Eq` | Structural equality |
+| `Bounded` | Minimum and maximum, when the component types have bounds |
+| `FShow` | Formatting that shows the structure |
+
+### 8.2 Isomorphic wrappers
+
+A one-field struct or one-member tagged union carries the same information as
+its contents while remaining a distinct type; it is an **isomorphic wrapper**.
+BSV can derive the contents' instances for such a wrapper.
+
+**Syntax**
+
+```bsv
+typedef struct { InnerType field; } WrapperName deriving (..., Literal, Arith);
+```
+
+`Literal` gives the wrapper integer literals, and `Arith` gives it arithmetic,
+both borrowed from the inner type.
+
+### 8.3 Example: integers with a unit
+
+`Credits` in `IsomorphicWrapper.bsv` is a struct wrapping one `UInt#(8)` field.
+Read the `deriving` list on `Credits` first.
+
+**Predict before you run.**
+
+1. Can a literal be assigned directly, as in `Credits first = 5;`?
+2. What are the type and value of `first + second`?
 
 <Example id="isomorphic-wrapper" file="IsomorphicWrapper.bsv" />
 
-`Credits` remains distinct from `UInt#(8)`, preventing accidental mixing, but
-its derived `Literal` and `Arith` evidence reuses the field's behavior. The two
-wrapped literals therefore add to a wrapped value of 12. This is useful when a
-domain-specific unit deserves type safety but its arithmetic should remain
-ordinary.
+**Check the result.** The output line shows the type name `Credits`, the field
+name `amount`, and the value 12 together. The literals 5 and 7 became `Credits`
+values, and their sum keeps the `Credits` type, because the derived `Literal`
+and `Arith` instances reuse the behavior of the inner `UInt#(8)`.
 
-Choose among the available mechanisms by intent:
+**Try it yourself.** Replace `Credits first = 5;` with the two lines
+`UInt#(8) raw = 5;` and `Credits first = raw;`. Compile error `T0020` reports
+the expected type `Credits` against the inferred `UInt#(8)`. The wrapper shares
+literals and arithmetic, but the two types still do not mix.
 
-- Use an ordinary function when a named operation has one implementation and
-  callers do not need ad-hoc overloading.
-- Use `deriving` when the language's standard representation and semantics are
-  the desired contract.
-- Write an instance when generic clients should share an operation name but a
-  type needs deliberate behavior, especially at a protocol boundary.
-- Add a proviso only when the generic body actually uses the corresponding
-  capability or numeric relation.
+## 9. Choosing an implementation strategy
 
-Hand-written instances increase control, but they also create proof and review
-obligations the compiler cannot discharge, such as round-trip correctness.
-Broad typeclasses can also couple unrelated operations and force callers to
-provide more evidence than they use. Small classes and narrow provisos usually
-produce clearer reusable APIs.
+| Intent | Choice | Cost |
+|---|---|---|
+| One implementation, called by a clear name | An ordinary function | No per-type overloading |
+| The language's standard representation and meaning | `deriving` | You accept the language's behavior |
+| Several types share an operation name, but one type needs deliberate behavior | A hand-written instance | Semantic contracts such as round-trips must be verified separately |
+| A generic body uses a particular operation or width relation | The smallest accurate proviso | Callers must satisfy the same condition |
 
-## Check your model
+A broad typeclass bundles unrelated operations into one contract and can force
+callers to provide instances they never use. Small classes and narrow provisos
+let a generic function apply to more types.
 
-1. At what stage is `Priority#(RequestKind)` selected, and what runtime
-   dispatch hardware does that selection add?
-2. Why does `Add#(n, 4, m)` express more than writing a seven-bit result type
-   directly?
-3. How does an ambiguous type diagnostic differ from an unsatisfied concrete
-   proviso?
-4. Which property of a hand-written `Bits` instance is type-checked, and which
-   round-trip property is not?
-5. When is an isomorphic wrapper with `deriving` preferable to a custom
-   forwarding instance?
+## 10. Common mistakes
 
-## Summary and handoff
+### 10.1 Leaving a proviso off a polymorphic function
 
-Typeclasses name overloaded contracts, instances provide compile-time evidence
-for particular types, and provisos make evidence requirements explicit in
-generic code. Resolution uses inferred types and numeric relations before
-elaboration completes; it does not perform runtime dispatch. `Add#(n, 4, m)`
-is the same mental model applied to width arithmetic: a call is accepted only
-when the compiler can prove that the payload width plus four equals the result
-width.
+```bsv
+// Wrong: the body uses priorityOf, but the signature does not require it
+function Bit#(2) requestPriority(value_type value);
+  return priorityOf(value);
+endfunction
 
-The next chapter's pattern matching operates on values and tagged shapes at
-runtime or during generated control logic. Keep the boundary clear: provisos
-establish which operations and widths are legal before hardware exists;
-patterns decide which already-legal value shape a computation handles.
+// Right
+function Bit#(2) requestPriority(value_type value)
+  provisos (Priority#(value_type));
+  return priorityOf(value);
+endfunction
+```
+
+Error `T0030` says the provisos are too general and names the needed
+`Priority#(value_type)` along with where it was introduced. Add exactly the
+proviso the message names.
+
+### 10.2 Changing only the result width
+
+```bsv
+// Wrong: Add#(3, 4, 8) is false
+Bit#(8) result = appendTag(3'b101, 4'ha);
+
+// Right: choose input widths that make the relation hold
+Bit#(8) result = appendTag(4'b1101, 4'ha);
+```
+
+A width-relation proviso has no automatic extension or truncation. If you
+want a zero-padded 8-bit value, receive the result as `Bit#(7)` and widen it
+with `zeroExtend`.
+
+### 10.3 Passing a type that has no instance
+
+```bsv
+// Wrong: there is no Priority#(UInt#(8)) instance
+$display("%0d", requestPriority(UInt#(8)'(5)));
+
+// Right: if you really need that type, define the instance
+instance Priority#(UInt#(8));
+  function Bit#(2) priorityOf(UInt#(8) value) = truncate(pack(value));
+endinstance
+```
+
+When `T0031` names a concrete type, the type is missing an instance; the
+function is fine. Adding unrelated provisos to the generic function will not
+help.
+
+### 10.4 Misspelling an operator member
+
+```bsv
+// Wrong: Eq has no member named \!=
+function Bool \!= (Code a, Code b) = a.v != b.v;
+
+// Right
+function Bool \/= (Code a, Code b) = a.v != b.v;
+```
+
+The inequality member of `Eq` is `\/=`. Writing `\!=` gives `T0016`, saying
+`!=` is not a field of `Eq`. Leaving out the space after an escaped identifier
+gives parse error `P0005`.
+
+### 10.5 Assigning the inner type to an isomorphic wrapper
+
+```bsv
+// Wrong
+UInt#(8) raw = 5;
+Credits c = raw;
+
+// Right: wrap it with a struct expression
+Credits c = Credits { amount: raw };
+```
+
+The wrapper is a different type from its contents, so this is error `T0020`.
+Preventing exactly this kind of mixing is why you use a wrapper.
+
+## 11. Summary
+
+| Topic | Key point |
+|---|---|
+| Typeclass | A named group of overloaded operations; its declaration has member types only |
+| Instance | Implements a class's members for one type |
+| Proviso | States, in a signature, the instances or width relations a generic definition needs |
+| Instance selection | Decided at compile time from argument types; no runtime selection circuit |
+| Width relations | `Add`, `Mul`, `Max`, and `Log` require equations between widths |
+| Hand-written `Bits` | Captures an external encoding exactly, but round-trips need separate verification |
+| Isomorphic wrapper | Stays a distinct type while deriving the inner type's literals and arithmetic |
+| Diagnostics | `T0031` missing instance, `T0030` missing proviso, `T0035` missing type information |
+
+## 12. Check your understanding
+
+1. When is `Priority#(RequestKind)` selected, and does that create a circuit
+   that chooses instances at runtime?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It is selected during type checking and elaboration, from the argument type
+   `RequestKind`. Only the chosen implementation becomes hardware, so there is no
+   runtime selection circuit.
+
+   </details>
+
+2. How does `Add#(n, 4, m)` differ from simply writing the result type as
+   `Bit#(7)`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `Bit#(7)` allows only one width. `Add#(n, 4, m)` requires the relation "result
+   width is input width plus four" for any `n`, so the same function works for
+   many input widths.
+
+   </details>
+
+3. Where do you fix a `T0030`, and where do you fix a `T0031` that names a
+   concrete type?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `T0030` means a generic definition does not require an operation its body
+   uses, so add the proviso to that definition. A `T0031` with a concrete type
+   means that type has no instance, so use another type or define the instance.
+
+   </details>
+
+4. For a hand-written `Bits` instance, what does type checking guarantee, and
+   what does it not?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It guarantees that `pack` and `unpack` use the declared width. It does not
+   guarantee that they are inverses, that is, `unpack(pack(c)) == c`, which you
+   must verify separately.
+
+   </details>
+
+5. When is deriving `Literal` and `Arith` on an isomorphic wrapper the right
+   choice?
+
+   <details>
+   <summary>Show answer</summary>
+
+   When you want the type system to keep a unit separate from plain numbers, but
+   its arithmetic should mean exactly what the inner type's arithmetic means. If
+   the arithmetic must behave differently, write the instance yourself.
+
+   </details>
+
+## 13. Practice and next chapter
+
+Practice problems sit below the instance-selection, width-proviso, and `Bits`
+instance examples. The first asks you to define the priority behavior of
+`RequestKind` used through the polymorphic `Priority` proviso. The second asks
+you to complete a concatenation whose result width is fixed by an `Add`
+proviso. In the third, the decoding contradicts the protocol encoding chosen by
+`pack`. For each, decide first whether the error or wrong output comes from an
+instance, a width relation, or a semantic contract.
+
+The next chapter,
+[Variable Declarations and Statements](variable-declarations-and-statements),
+uses these types in local declarations, assignments, and control flow. Provisos
+settle which operations and widths are legal before hardware exists; statements
+decide what to do with values that are already legal.
 
 ## Reference
 

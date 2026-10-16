@@ -15,8 +15,8 @@
 "Instantiation binds a module to an interface with <-. The element type is inferred from how the stack is used.": |
   <- 는 모듈을 인터페이스에 결합하는 인스턴스화다.
   원소 타입은 스택이 쓰이는 방식에서 추론된다.
-"<- binds what an ActionValue method returns, the same arrow that instantiates a module. A plain = would not compile here.": |
-  <- 는 액션값 메서드의 반환값을 결합한다. 모듈을 인스턴스화하는 그 화살표다.
+"<- runs the ActionValue method and binds its result, the same arrow that instantiates a module.": |
+  <- 는 액션값 메서드를 실행하고 반환값을 결합한다. 모듈 인스턴스화와 같은 화살표다.
   여기서 =는 컴파일되지 않는다.
 "An interface declares what a module offers. A value method reads state and returns a result without changing anything.": |
   인터페이스는 모듈이 제공하는 것을 선언한다. 값 메서드는 상태를 읽어 결과를

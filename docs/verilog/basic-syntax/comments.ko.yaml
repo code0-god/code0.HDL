@@ -1,0 +1,18 @@
+"One stored pattern, printed in three radixes.": |
+  저장된 패턴 하나를 세 가지 진법으로 출력한다.
+"%d pads to the widest decimal an 8-bit value can need.": |
+  %d는 8비트 값의 최대 10진 자릿수만큼 칸을 채운다.
+"A variable nobody has assigned yet holds x in every bit.": |
+  아직 대입하지 않은 변수는 모든 비트가 x다.
+"Any unknown input bit makes the whole sum unknown.": |
+  입력에 미지 비트가 하나라도 있으면 합 전체가 미지값이다.
+"A range selects bits; the result is as wide as the range.": |
+  범위는 비트를 선택하며 결과 폭은 범위의 폭과 같다.
+"Braces join pieces left to right, most significant first.": |
+  중괄호는 왼쪽부터 잇는다. 첫 항목이 최상위 비트다.
+"A wider value loses its top bits; a narrower one is zero-extended.": |
+  넓은 값은 상위 비트를 잃고, 좁은 값은 0으로 확장된다.
+"Give continuous assignments a time step to settle before printing.": |
+  출력하기 전에 연속 대입이 갱신될 시간 단계를 준다.
+"y is a net, so a procedural block cannot assign it.": |
+  y는 net이므로 절차 블록에서 대입할 수 없다.

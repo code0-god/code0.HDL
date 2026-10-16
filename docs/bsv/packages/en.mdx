@@ -5,183 +5,395 @@ order: 2
 
 # BSV — Packages
 
-A BSV file is a package, and a package is the unit of separate compilation and
-of name visibility. This is §3 of the *BSV Language Reference Guide*.
+Every BSV file is one **package**. A package is the unit `bsc` compiles separately,
+and it is also the unit that decides which names are public. Once a design spans
+several files, packages answer the question "who may use which name?" This
+chapter covers §3 of the *BSV Language Reference Guide*.
 
-## Learning goals
+**What you'll learn**
 
-After this chapter, you should be able to:
+- Package declarations and the file-name rule
+- Choosing public names with `export`, and the `(..)` suffix
+- Bringing in another package's names with `import`
+- Lexical scope, name clashes, and qualified names `P::x`
+- Why a package boundary is not a hardware boundary
 
-- separate a package boundary from a generated hardware boundary;
-- predict which names an importing package can use;
-- trace an implicit method condition across a package boundary; and
-- choose between exporting a representation and keeping it abstract.
+**Before you start.** You should know modules, rules, and registers from
+[Introduction](introduction) and the identifier rules from
+[Lexical Elements](lexical-elements). Interfaces and methods appear in detail for
+the first time in this chapter's example; their full syntax is covered in
+[Modules and Interfaces](modules-and-interfaces).
 
-You should already recognize modules, methods, rules, and registers from the
-introduction. Packages organize those declarations before elaboration; they do
-not add registers, wires, or cycles by themselves.
+## 1. Declaring a package
 
-## The outermost structure
+### 1.1 The basic form
 
-A package is a namespace for source code, not a hardware boundary. Each file
-contains one package, and its outer structure puts exports first, imports next,
-then top-level definitions:
+A package starts with `package` and ends with `endpackage`. Inside, `export`
+declarations come first, then `import` declarations, then the top-level
+definitions.
+
+**Syntax**
 
 ```bsv
-package Name;
-  export exportedName;
-  import Other::*;
-  … definitions …
-endpackage: Name
+package PackageName;
+  export publicName, ...;       // optional
+  import OtherPackage::*;       // optional
+  // top-level definitions: types, interfaces, modules, functions, constants
+endpackage: PackageName
 ```
 
-**The package name must match the file name.** `Tally.bsv` holds `package Tally`
-and nothing else. `bsc` finds a package by looking for a file of that name, so
-the two cannot disagree.
+```bsv
+package Counter;
 
-The name after `endpackage:` is optional. The opening `package` line and closing
-`endpackage` line may also be omitted together; when they are absent, the file
-name supplies the package name.
+import FIFO::*;
 
-Definitions at package level — types, interfaces, modules, functions, constants
-— may appear in any order. A definition can refer to one that appears later in
-the file.
+Bit#(8) limit = 10;
 
-### Exporting
+module mkCounter(Empty);
+  Reg#(Bit#(8)) count <- mkReg(0);
+endmodule
 
-Without an `export` declaration, a package exports every name it defines itself,
-but none of the names it imported. Once any `export` declaration is present,
-only the listed items are exported.
+endpackage: Counter
+```
+
+| Part | Meaning |
+|---|---|
+| `package Counter;` | Names the package; the file must be `Counter.bsv` |
+| `import FIFO::*;` | Brings in the names published by library package `FIFO` |
+| `Bit#(8) limit = 10;` | A package-level constant |
+| `endpackage: Counter` | Closes the package; the name after the colon is optional |
+
+### 1.2 Package name and file name
+
+The package name must match the file name, because `bsc` resolves
+`import Tally::*;` by looking for `Tally.bsv`. If the two disagree, a dependency-
+following `-u` compile stops with `S0001`.
+
+You may omit the opening `package` line and the closing `endpackage` line
+together. The file name then supplies the package name.
+
+### 1.3 Order of definitions
+
+Package-level definitions may appear in any order. A module can use a function or
+type that is defined further down the file.
+
+## 2. `export`: choosing public names
+
+### 2.1 The default rule
+
+Without any `export` declaration, a package publishes every name it **defines
+itself**, and none of the names it imported. As soon as one `export` declaration
+appears, only the listed items are published.
+
+| `export` declarations | Published names |
+|---|---|
+| none | every name this package defines |
+| one or more | only the listed names |
+
+### 2.2 The `export` form and `(..)`
+
+**Syntax**
+
+```bsv
+export name1, name2, TypeName(..);
+```
 
 ```bsv
 export TallyIfc(..), mkTally;
 ```
 
-An imported name can be listed to re-export it. `export P::*;` re-exports every
-name that package `P` exports, so users of the current package need not import
-`P` separately.
+| Item | What is published |
+|---|---|
+| `mkTally` | the module name |
+| `TallyIfc` | the type name only; importers see an abstract type with no visible insides |
+| `TallyIfc(..)` | the type name and its representation: an interface's methods, a struct's fields, a tagged union's tags |
 
-The `(..)` suffix exports a type's representation as well as its name. For a
-structure or tagged union, that makes its fields or tags visible. Current `bsc`
-also requires it to expose enum labels and interface methods; without it, the
-imported type is abstract. The language guide describes `(..)` only for
-structures and unions, but the runnable example follows compiler behavior.
+Exporting an interface without `(..)` leaves importers unable to call its methods.
+Current `bsc` also requires `(..)` to expose enum labels and interface methods.
 
-Anything omitted by an explicit export list is private. In the example below,
-`limit` is a package-level constant that callers cannot see or depend on.
+**Note.** The *BSV Language Reference Guide* describes `(..)` only for structs and
+unions. This chapter and its example follow the current compiler's behavior.
 
-### Importing
+### 2.3 Re-exporting
+
+An imported name listed in `export` is published again. `export P::*;` republishes
+everything package `P` publishes.
 
 ```bsv
 import Tally::*;
+export Tally::*;   // importers of this package need not import Tally themselves
 ```
 
-brings every exported name of `Tally` into scope. The `::*` is not optional;
-BSV has no form that imports a package without saying what to take from it.
+## 3. `import`: bringing names in
 
-## Scopes, clashes, and qualified names
+**Syntax**
 
-BSV uses static, or lexical, scope. A name refers to the nearest declaration in
-the surrounding source text, so a declaration in a nested scope hides one with
-the same name farther out. Packages are the outermost scopes; modules,
-interfaces, functions, methods, rules, action blocks, loops, and other blocks
-introduce nested scopes.
+```bsv
+import PackageName::*;
+```
 
-Every reference must still identify one declaration. If a local definition and
-one or more imports make `x` ambiguous, `P::x` selects the `x` exported by
-package `P`.
+```bsv
+import Tally::*;   // every name Tally publishes is now in scope
+```
 
-## The Standard Prelude
+The `::*` is mandatory. BSV has no form of `import` that leaves out what to take,
+so `import Tally;` fails to parse with `P0005`, pointing at the place where `::`
+should be.
+
+An `import` only makes names usable; it creates no hardware. Hardware appears when
+a module is instantiated.
+
+## 4. Scope, clashes, and qualified names
+
+### 4.1 Lexical scope
+
+BSV uses **lexical scope**: a name refers to the nearest enclosing declaration in
+the source text, so an inner declaration hides an outer one with the same name.
+
+```bsv
+Bit#(8) limit = 10;           // package scope
+
+module mkTop(Empty);
+  rule show;
+    Bit#(8) limit = 3;        // rule scope: hides the outer limit
+    $display("%0d", limit);   // displays 3
+    $finish(0);
+  endrule
+endmodule
+```
+
+The package is the outermost scope. Modules, interfaces, functions, methods,
+rules, action blocks, and loops introduce nested scopes.
+
+### 4.2 Qualified names
+
+Every reference must resolve to exactly one declaration. If a local definition and
+an imported one make `x` ambiguous, the **qualified name** `P::x` selects the `x`
+published by package `P`.
+
+**Syntax**
+
+```bsv
+PackageName::name
+```
+
+```bsv
+Tally::TallyIfc c <- Tally::mkTally;   // say exactly which package each name comes from
+```
+
+## 5. The Standard Prelude
 
 The Standard Prelude is imported into every package automatically, with no
-`import` declaration. Every other library package needs an explicit import.
-Defining a new name that clashes with a Prelude name forces qualified references
-and makes the source harder to read, so such names are best avoided.
+`import` line. It supplies basics such as `Bit`, `Bool`, `Reg`, `mkReg`, and
+`Empty`. Other library packages, such as `FIFO` and `Vector`, need an explicit
+`import`.
 
-## Two files
+**Note.** If you define a name that the Prelude already uses, every use of it needs
+qualification and the code gets harder to read. Pick names that do not clash with
+the Prelude.
 
-Read `Tally.bsv` first. Identify the two exported names and the private
-package-level constant. Then read `Top.bsv` and find the one import, the module
-instance, and both rules.
+## 6. Example: a design in two files
 
-Before running, predict three things:
+### 6.1 Read the code
 
-1. Which file supplies `TallyIfc` and `mkTally` to `Top`?
-2. How many times can `drive` call `increment`?
-3. Does the displayed value describe the register before or after that cycle's
-   write commits?
+The example has two files. `Tally.bsv` defines a counter interface and module;
+`Top.bsv` imports and uses them. In `Tally.bsv`, look for:
+
+- the two public names in the `export` list;
+- the package-level constant `limit`, which is not in that list;
+- the condition `if (count < limit)` in the header of method `increment`.
 
 <Example file="Tally.bsv" />
 
+In `Top.bsv`, find the `import`, the `mkTally` instance, and the two rules. `drive`
+has no explicit condition; `stop` is ready when `c.value == 5`.
+
 <Example file="Top.bsv" />
 
-The state trace starts with `count = 0`. While `count < limit`, `increment` is
-ready, so `drive` fires and schedules `count <= count + 1`. The value method in
-that same rule observes the cycle's old register value; the write becomes
-visible on the next cycle. After five accepted calls, `count` commits to `5`.
-The method condition is then false, `drive` loses readiness, and `stop` can
-observe the settled value and finish.
+The command compiles only `Top.bsv` with `bsc -u`. The `-u` flag makes `bsc` follow
+each `import`, find the package it needs (`Tally.bsv`), and compile that first.
 
-Run the example and use the ordering of the printed values to check that trace.
-The result demonstrates two independent contracts: `Top` can use only exported
-package names, and a callee's method readiness can prevent a caller rule from
-firing.
+### 6.2 Predict before you run
 
-`mkTally` is not marked `(* synthesize *)`, so it is inlined into whatever
-instantiates it. Only `mkTop` becomes a Verilog module of its own. That is the
-usual arrangement: mark the boundary you want to see in the generated Verilog,
-and let the compiler flatten the rest.
+1. Which file defines the `TallyIfc` and `mkTally` that `Top` uses?
+2. How many times can `drive` call `increment`?
+3. Does the value `drive` displays come from before or after that cycle's write?
 
-Compiling the top file with `-u` makes `bsc` follow imports and rebuild what it
-needs, which is why the command names only `Top.bsv`.
+### 6.3 Check the result
 
-**Note.** `increment` carries an implicit condition — `if (count < limit)` on
-the method itself. When it is false the method is not ready, and the `drive`
-rule that calls it cannot fire. The rule was not written to check anything; the
-readiness travelled with the method. This is the mechanism §5 builds on.
+Compare the output with this state trace.
 
-## Diagnose package-boundary failures
+| `count` at cycle start | `increment` ready? | Rule that fires | Line printed | `count` after the edge |
+|---|---|---|---|---|
+| 0 | yes | `drive` | `value = 0` | 1 |
+| 1–3 | yes | `drive` | `value = 1`–`3` | 2–4 |
+| 4 | yes | `drive` | `value = 4` | 5 |
+| 5 | no | `stop` | `stopped at 5` | simulation ends |
 
-Package errors often appear at compile time, before any hardware exists.
+| Observation | Meaning |
+|---|---|
+| five `value =` lines | `drive` fired five times; `c.value` in the same rule reads the value from before the write |
+| `drive` stops once `count` is 5 | the implicit condition of `increment` became false, so the whole `drive` rule was no longer ready |
+| `stopped at 5` | `stop` observed 5 and ended the run |
 
-- If the file is named `Tally.bsv` but declares another package name, dependency
-  lookup cannot connect the import to that source file.
-- If an explicit export list omits `mkTally`, `Top` can import the package but
-  cannot elaborate the instance. The visible symptom is an unknown identifier;
-  the root cause is package visibility, not module syntax.
-- If `TallyIfc` is exported without the representation required by the current
-  compiler, its methods may be hidden from the importing package.
+Two independent rules are at work. First, `Top` can use only the names `Tally`
+publishes. Second, a called method's readiness reaches across the package
+boundary and blocks the rule that calls it. `drive` has no condition of its own,
+yet the condition on `increment` stops it.
 
-When a name is missing, first ask where it is declared, then whether that
-declaration is exported, and only then inspect the importing source.
+**Note.** `mkTally` has no `(* synthesize *)`, so it is inlined into whatever
+instantiates it, and only `mkTop` becomes a Verilog module of its own. Hardware
+boundaries come from `(* synthesize *)`, not from packages.
 
-## Try a meaningful variation
+### 6.4 Try it yourself
 
-Change `limit` without changing `Top.bsv`. Predict both the number of accepted
-`increment` calls and the final settled value. This checks why a private
-package-level constant can change implementation policy without changing the
-public interface.
+| Change | Expected result |
+|---|---|
+| Set `limit` in `Tally.bsv` to 7 | Same output: `stop` ends the run in the cycle where `count` is 5 |
+| Set `limit` in `Tally.bsv` to 3 | `count` stops at 3, `stop` never becomes ready, and the simulation never ends |
+| Remove `mkTally` from the `export` list | Compiling `Top.bsv` fails with ``T0004 Unbound variable `mkTally'`` |
 
-For a visibility experiment, temporarily remove `mkTally` from the export list
-and compile again. Read the first diagnostic, restore the export, and explain
-why adding another import in `Top` would not repair a name that `Tally` never
-published.
+Because `limit` is private, you can change the counter's policy without touching
+`Top.bsv`. To make the run end for any `limit`, `stop` must stop depending on the
+literal 5 and instead detect that the counter no longer advances.
 
-## Check your understanding
+## 7. Common mistakes
 
-- Why does an `import` affect source visibility but not create hardware?
-- What changes when the first explicit `export` declaration is added?
-- Why can `drive` be blocked even though its own header has no guard?
-- When would exporting `TypeName` be safer than exporting `TypeName(..)`?
+### 7.1 A package name that differs from the file name
 
-## Summary and next step
+```bsv
+// Wrong: the file is Tally.bsv
+package Counter;
 
-A package gives declarations a compilation and visibility boundary. Exports
-define its public names, imports bring those names into lexical scope, and
-qualified names resolve clashes. Module annotations, not package boundaries,
-select generated hardware boundaries. Next, the type chapter uses names from
-packages to explain width, signedness, polymorphism, and compile-time numeric
-relationships.
+// Right
+package Tally;
+```
+
+A `-u` compile stops with ``S0001 File name `Tally' does not match package name `Counter'``.
+Rename the file or the package so they agree.
+
+### 7.2 `import` without `::*`
+
+```bsv
+// Wrong
+import Tally;
+
+// Right
+import Tally::*;
+```
+
+Without `::*`, parsing fails with `P0005`, and the message says `::` was expected.
+
+### 7.3 Using a name that was never published
+
+```bsv
+// Tally.bsv, wrong
+export TallyIfc(..);            // mkTally is missing
+
+// Tally.bsv, right
+export TallyIfc(..), mkTally;
+```
+
+`Top.bsv` fails with ``T0004 Unbound variable `mkTally'``. The symptom looks like an
+unknown name, but the cause is visibility, not module syntax, and adding another
+`import` to `Top.bsv` cannot help: no import can bring in a name `Tally` never
+published. For the same reason, reading the private constant `limit` from
+`Top.bsv` also fails with `T0004`.
+
+### 7.4 Exporting an interface without `(..)`
+
+```bsv
+// Wrong: the interface becomes an abstract type
+export TallyIfc, mkTally;
+
+// Right: publish the methods too
+export TallyIfc(..), mkTally;
+```
+
+`c.increment` and `c.value` in `Top.bsv` fail with `T0139`, whose message explains
+that `Tally::TallyIfc` is abstract, so its fields are not visible.
+
+## 8. Summary
+
+| Topic | Key point |
+|---|---|
+| Declaration | One package per file; package and file names must match |
+| `export` | No declaration publishes everything defined here; any declaration publishes only what it lists |
+| `(..)` | Publishes a type's representation; needed to call an interface's methods |
+| `import` | Only the `import P::*;` form exists; it creates no hardware |
+| Scope | The nearest declaration wins; use `P::x` when a name is ambiguous |
+| Prelude | Imported into every package automatically |
+| Hardware boundary | Set by `(* synthesize *)`, not by packages |
+
+## 9. Check your understanding
+
+1. Why does an `import` not create hardware?
+
+   <details>
+   <summary>Show answer</summary>
+
+   An `import` only makes another package's published names usable in the current
+   scope. Hardware is created when a module such as `mkTally` is instantiated.
+
+   </details>
+
+2. What changes when a package that had no `export` declarations gets its first
+   one?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Before, every name the package defined was public. Now only the names listed in
+   `export` are public, and everything else is invisible outside the package.
+
+   </details>
+
+3. `drive` has no condition in its header. Why does it stop firing once `count`
+   reaches 5?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It calls `increment`, whose implicit condition is `count < limit`. When that
+   condition is false, `increment` is not ready, and so the whole rule that calls it
+   cannot fire.
+
+   </details>
+
+4. `Top.bsv` reports that `mkTally` is unbound. Which file do you check first?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `Tally.bsv`, starting with its `export` list. Check where the name is declared,
+   then whether it is published, and only then the `import` in the importing file.
+
+   </details>
+
+5. When is exporting `TypeName` safer than exporting `TypeName(..)`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   When users should be able to pass the type around without depending on its
+   insides. For example, exporting a struct abstractly lets you change its fields
+   later without breaking code in other packages.
+
+   </details>
+
+## 10. Practice and next chapter
+
+The Practice problems below the example all deal with the contract between a
+package's public interface and its hidden state. In the first, the `value` method
+fails to carry the private register outward, so its output cannot be trusted. In
+the second, a method's readiness compares against a hard-coded number instead of
+the private constant, so changing the constant has no effect. In the third, a
+package-level constant is left unspecified, and the methods built on it no longer
+agree with each other.
+
+The next chapter, [Types](types), turns to the types that packages define and
+publish: widths, signed and unsigned interpretation, polymorphic types, and
+compile-time numeric relationships.
 
 ## Reference
 

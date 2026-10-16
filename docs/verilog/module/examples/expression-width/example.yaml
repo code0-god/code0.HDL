@@ -1,0 +1,8 @@
+order: 2
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Average.v Tb.v && vvp sim.vvp"
+files:
+  - Average.v
+  - Tb.v
+expect:
+  stdout: "W8 100,50 short=75 full=75 total=150\\nW4 6,4 short=5 full=5 total=10\\nW8 200,100 short=22 full=150 total=300\\nW4 12,10 short=3 full=11 total=22"

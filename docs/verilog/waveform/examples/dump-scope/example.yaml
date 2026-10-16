@@ -1,0 +1,9 @@
+order: 3
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Blinker.v Tb.v && vvp sim.vvp"
+files:
+  - Blinker.v
+  - Tb.v
+waveform: true
+expect:
+  stdout: "LED t=5 led=0\\nLED t=45 led=1\\nLED t=85 led=0\\nLED t=125 led=1"

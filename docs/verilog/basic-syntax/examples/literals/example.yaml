@@ -1,0 +1,7 @@
+order: 1
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Literals.v && vvp sim.vvp"
+files:
+  - Literals.v
+expect:
+  stdout: "RADIX hex=a5 bin=10100101 dec=165\\nPAD \\[  7\\] \\[7\\]\\nFOUR-STATE nibble=10x1\\nUNSET never_set=xxxxxxxx\\nX-ADD xxxx\\nSIZES 8 32"

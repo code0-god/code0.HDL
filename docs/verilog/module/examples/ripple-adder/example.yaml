@@ -1,0 +1,9 @@
+order: 3
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp FullAdder.v Ripple4.v Tb.v && vvp sim.vvp"
+files:
+  - FullAdder.v
+  - Ripple4.v
+  - Tb.v
+expect:
+  stdout: "RIPPLE 9\\+5\\+0 -> cout=0 sum=14\\nRIPPLE 15\\+0\\+1 -> cout=1 sum=0\\nEXHAUSTIVE errors=0"

@@ -1,0 +1,9 @@
+order: 2
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp AndPaths.v Tb.v && vvp sim.vvp"
+files:
+  - AndPaths.v
+  - Tb.v
+waveform: true
+expect:
+  stdout: "VCD info: dumpfile dump\\.vcd opened for output\\.\\nDONE t=59\\.5 ns y_comb=0 y_reg=0"

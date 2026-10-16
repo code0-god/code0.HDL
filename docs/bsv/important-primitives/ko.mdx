@@ -4,133 +4,630 @@ title: "BSV — 주요 primitive"
 
 # BSV — 주요 primitive
 
-BSV 표준 prelude와 library는 비트 벡터, register, queue, simulation 기능을
-primitive로 제공한다. 이 장은 *BSV Language Reference Guide* 제13장 "Important
-primitives" 가운데 `split`, `FIFO`, `FIFOF`, 시스템 태스크를 중심으로 다룬다.
+BSV 설계는 대부분 몇 가지 라이브러리 요소로 만들어집니다. 폭이 정해진 비트 벡터,
+튜플, 레지스터, FIFO, 시뮬레이터의 시스템 태스크가 그 요소입니다. 이 장에서는 각
+요소를 타입이 미리 정하는 사실, 한 클록 사이클 안에서 method가 하는 일, 호출한
+`rule`을 기다리게 하는 조건으로 나누어 배웁니다. 다루는 범위는
+*BSV Language Reference Guide* 제13장입니다.
 
-## 학습 목표
+**이 장에서 배울 내용**
 
-이 장에서는 result type에서 `split` boundary를 계산하고 atomic dequeue 전후의 FIFO
-state를 추적한다. Producer readiness와 consumer readiness를 구분하며 simulation
-task를 hardware behavior와 분리할 수 있어야 한다.
+- `Bit#(n)`, `UInt#(n)`, `Int#(n)`, `Integer`와 명시적인 폭 변환
+- 결과 타입으로 분할 위치를 정하는 `split`과 튜플
+- `mkReg`와 `mkRegU`로 만드는 레지스터
+- `FIFO`와 `FIFOF`의 순서 보존, `implicit condition`, 준비 상태 플래그
+- 시스템 태스크와 하드웨어 동작의 구분
 
-Primitive는 container 이름이 아니라 protocol로 읽는다. 어느 method가 combinational
-observation인지, 어느 action이 clock edge에서 commit되는지, 어떤 implicit condition이
-caller를 막는지를 먼저 확인한다.
+**먼저 알아 두면 좋은 것.** 이 장은 [유한 상태 기계](/docs/ko/bsv/finite-state-machines)
+장 다음에 이어집니다. `Bit#(n)`, `Add` 같은 `proviso`, 그리고 *모듈과 인터페이스*
+장에서 배운 `value method`, `Action method`, 원자적 `rule`을 알고 있어야 합니다.
+FIFO 절에서는 `implicit condition`이 특히 중요합니다.
 
-## 1. 비트 벡터의 폭은 타입에 포함된다
+예제는 모두 `bsc`로 컴파일해 Verilog를 생성하고 Icarus Verilog로 시뮬레이션합니다.
+**Run**을 누르면 이 세 단계가 차례로 실행됩니다.
 
-`Bit#(n)`은 정확히 `n`비트를 저장한다. 폭이 다른 두 `Bit` 타입 사이에는 자동 확장이나
-자동 절단이 적용되지 않는다. 폭을 바꾸려면 `extend`, `zeroExtend`, `signExtend`,
-`truncate` 가운데 목적에 맞는 함수를 명시한다.
+## 1. 비트 벡터와 수 타입
 
-`UInt#(n)`은 `n`비트 부호 없는 정수이고 `Int#(n)`은 `n`비트 부호 있는 정수이다.
-`int`는 `Int#(32)`의 타입 동의어이다. 폭이 제한되지 않는 `Integer`는 정적
-`elaboration`에 사용하며 hardware state를 저장하는 타입으로 사용하지 않는다.
+### 1.1 수를 담는 네 가지 타입
 
-비트 배치가 중요하면 `Bit#(n)`을 사용한다. 산술 연산의 부호 해석이 중요하면
-`UInt#(n)` 또는 `Int#(n)`을 사용한다.
+BSV는 값의 비트 수와 그 비트를 해석하는 방법을 따로 정합니다. 폭은 항상 타입에
+포함되므로, 폭을 잘못 쓰면 회로가 조용히 바뀌지 않고 타입 오류가 발생합니다.
 
-## 2. `split`의 분할 위치는 결과 타입이 결정한다
+**형식**
 
-`split`은 비트 벡터를 상위 부분과 하위 부분으로 나눈다. 입력 폭은 두 결과 폭의 합과
-같아야 한다.
+```bsv
+Bit#(폭)   이름 = 값;   // 산술 의미가 없는 비트 패턴
+UInt#(폭)  이름 = 값;   // 부호 없는 수
+Int#(폭)   이름 = 값;   // 2의 보수로 표현한 부호 있는 수
+Integer    이름 = 값;   // 폭 제한 없음, elaboration 중에만 존재
+```
+
+```bsv
+Bit#(8)  raw    = 8'hA5;
+UInt#(8) count  = 200;
+Int#(8)  offset = -3;
+Integer  depth  = 16;
+```
+
+| 타입 | 폭 | 의미 | 하드웨어가 되는가 |
+|---|---|---|---|
+| `Bit#(n)` | 정확히 `n` | 비트 배치 자체가 중요한 값 | 됩니다 |
+| `UInt#(n)` | 정확히 `n` | 부호 없는 산술과 비교 | 됩니다 |
+| `Int#(n)` | 정확히 `n` | 부호 있는 산술과 비교 | 됩니다 |
+| `int` | 32 | `Int#(32)`의 타입 동의어 | 됩니다 |
+| `Integer` | 없음 | 설계를 `elaboration`하는 동안 쓰는 정수 | 되지 않습니다 |
+
+프레임의 필드처럼 비트의 위치가 중요하면 `Bit#(n)`을 쓰고, 수의 의미가 중요하면
+`UInt#(n)`이나 `Int#(n)`을 쓰세요.
+
+**참고.** `Integer`는 반복 횟수, FIFO 깊이 같은 매개변수에 씁니다. 하드웨어를 생성할
+때는 이미 상수로 바뀌어 있으므로 `Integer` 값을 레지스터에 저장할 수는 없습니다.
+
+### 1.2 폭을 명시적으로 바꾸기
+
+BSV는 비트를 자동으로 채우거나 버리지 않습니다. 폭을 바꿀 때는 라이브러리 함수 네
+가지 가운데 하나를 호출하고, 결과의 폭은 대입받는 쪽의 타입이 정합니다.
+
+**형식**
+
+```bsv
+좁은_값 = truncate(넓은_값);     // 상위 비트를 버린다
+넓은_값 = zeroExtend(좁은_값);   // 새 상위 비트를 0으로 채운다
+넓은_값 = signExtend(좁은_값);   // 원래 최상위 비트를 복사해 채운다
+넓은_값 = extend(좁은_값);       // Bit와 UInt는 0 확장, Int는 부호 확장
+```
+
+```bsv
+Bit#(8)  a = 8'hA5;               // 1010_0101
+Bit#(4)  t = truncate(a);         // 4'h5
+Bit#(12) z = zeroExtend(a);       // 12'h0a5
+Bit#(12) s = signExtend(a);       // 12'hfa5
+Bit#(12) e = extend(a);           // a가 Bit이므로 12'h0a5
+```
+
+| 호출 | `8'hA5`에 일어나는 일 | 결과 |
+|---|---|---|
+| 4비트로 `truncate` | bit 7..4를 버립니다 | `5` |
+| 12비트로 `zeroExtend` | 위쪽에 `0` 네 개를 붙입니다 | `0a5` |
+| 12비트로 `signExtend` | 최상위 비트 `1`을 네 번 복사합니다 | `fa5` |
+| `Bit`에 `extend` | `zeroExtend`와 같습니다 | `0a5` |
+
+`extend`는 타입에 따라 변환 방법을 고릅니다. `-91`을 담은 `Int#(8)`을
+`Int#(12)`로 `extend`하면 값은 그대로 `-91`입니다.
+
+**주의.** 8비트 `a`로 `Bit#(4) b = a;`를 쓰면 컴파일 오류 `T0020`이 발생합니다.
+오류 메시지는 기대한 타입이 `Bit#(4)`이고 추론한 타입이 `Bit#(8)`이라고
+알려 줍니다. `a`를 바꾸지 말고 `truncate`로 남길 비트를 지정하세요.
+
+## 2. `split`과 튜플
+
+### 2.1 `split`의 분할 위치는 결과 타입이 정합니다
+
+`split`은 벡터 하나를 상위 부분과 하위 부분으로 나눕니다. 어디서 나눌지 알려 주는
+인자는 없습니다. 호출하는 쪽이 결과 타입을 쓰면 컴파일 과정에서 두 폭이 결정됩니다.
+
+**형식**
 
 ```bsv
 function Tuple2#(Bit#(m), Bit#(n)) split(Bit#(mn) value)
   provisos (Add#(m, n, mn));
 ```
 
-결과 타입이 `Tuple2#(Bit#(4), Bit#(8))`이면 12비트 입력의 상위 4비트와 하위
-8비트가 반환된다.
+```bsv
+Bit#(8) a = 8'hA5;                             // 1010_0101
+Tuple2#(Bit#(2), Bit#(6)) parts = split(a);
+// tpl_1(parts)는 2'b10, tpl_2(parts)는 6'b100101
+```
+
+| 부분 | 역할 |
+|---|---|
+| `Bit#(m)` | 첫 번째 결과로, 상위 `m`비트입니다 |
+| `Bit#(n)` | 두 번째 결과로, 하위 `n`비트입니다 |
+| `Bit#(mn)` | 입력 벡터입니다 |
+| `Add#(m, n, mn)` | `m + n`이 입력 폭과 같아야 한다는 `proviso`입니다 |
+
+두 결과 폭의 합이 입력 폭과 다르면 `Add`를 만족하는 `m`과 `n`이 없습니다. 이때는
+하드웨어가 생성되기 전에 컴파일이 중단됩니다.
+
+### 2.2 튜플은 소수의 값을 위치로 묶습니다
+
+`Tuple2`부터 `Tuple8`까지는 타입을 따로 선언하지 않고 정해진 개수의 값을 묶습니다.
+`tuple2`, `tuple3` 같은 함수로 만들고, `tpl_1`, `tpl_2` 같은 함수로 원소를 읽습니다.
+`match`를 쓰면 모든 원소를 한 번에 이름과 결합할 수 있습니다.
+
+**형식**
+
+```bsv
+Tuple2#(타입1, 타입2) 이름 = tuple2(값1, 값2);
+타입1 첫째 = tpl_1(이름);
+match {.x, .y} = 이름;
+```
+
+```bsv
+let pair = tuple2(8'h12, True);
+Bit#(8) data  = tpl_1(pair);     // 8'h12
+Bool    valid = tpl_2(pair);     // True
+match {.d, .v} = pair;           // d는 8'h12, v는 True
+```
+
+| 구문 | 역할 |
+|---|---|
+| `tuple2(a, b)` | 원소가 두 개인 튜플을 만듭니다 |
+| `tpl_1(t)`, `tpl_2(t)` | 위치로 원소를 읽습니다 |
+| `match {.x, .y} = t;` | `x`와 `y`를 선언하고 위치 순서대로 결합합니다 |
+
+튜플의 원소에는 이름이 없고 위치만 있습니다. 그래서 `split`의 결과처럼 잠깐 쓰고
+버리는 값에 알맞습니다. 여러 곳에서 다시 쓰는 개념이라면 필드 이름이 있는 구조체를
+쓰세요. 순서를 혼동할 일이 없고 코드가 스스로 의미를 드러냅니다.
+
+### 2.3 예제: 12비트 프레임 나누기
+
+`SplitVector.bsv`는 12비트 프레임을 4비트 `kind`와 8비트 `payload`로 나눕니다. 먼저
+`splitFrame`의 선언을 읽으세요. 분할 위치가 나타나는 곳은 결과 타입뿐입니다. 그다음
+`show` `rule`의 `match` 선언을 읽으세요.
+
+입력 `12'ha5c`는 2진수로 `1010 0101 1100`입니다. 결과 타입
+`Tuple2#(Bit#(4), Bit#(8))`에서 `m = 4`, `n = 8`이 정해지고 `Add#(4, 8, 12)`가
+성립합니다.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `kind`가 되는 비트는 bit 11..8일까요, bit 3..0일까요?
+2. 출력되는 두 16진수 값은 무엇일까요?
+3. `splitFrame`의 본문에 4나 8이라는 숫자가 나올까요?
 
 <Example id="split-vector" file="SplitVector.bsv" />
 
-12비트 frame은 4비트 kind와 8비트 payload로 분리된다. 결과 폭을 바꾸면 `Add`
-proviso도 만족해야 한다. 두 결과 폭의 합이 입력 폭과 다르면 타입 검사 단계에서
-오류가 발생한다.
+**결과 확인.**
 
-## 3. Tuple은 소수의 값을 고정된 순서로 묶는다
+| 출력 필드 | 확인할 내용 |
+|---|---|
+| `kind=a` | 상위 4비트 `1010`이 튜플의 첫 번째 원소가 되었습니다 |
+| `payload=5c` | 하위 8비트 `0101 1100`이 두 번째 원소가 되었습니다 |
 
-`Tuple2`부터 `Tuple8`까지는 별도의 구조체를 선언하지 않고 여러 값을 묶는 타입이다.
-`tuple2` 같은 constructor가 tuple을 만들고 `tpl_1`, `tpl_2` 같은 selector가 field를
-읽는다. Pattern matching으로 각 field를 binding할 수도 있다.
+첫 번째 결과 폭이 지정한 대로 분할 위치는 최상위에서 4비트 아래입니다. 함수 본문에는
+그 위치가 한 번도 나오지 않습니다.
 
-함수 내부의 임시 결과처럼 각 위치의 의미가 분명하면 tuple을 사용한다. 여러 위치에서
-재사용하고 field 이름이 의미를 전달해야 하면 이름이 있는 구조체를 사용한다.
+**직접 바꿔 보세요.**
 
-## 4. Register는 하나의 hardware 값을 저장한다
+1. 결과 타입을 `Tuple2#(Bit#(8), Bit#(4))`로 바꾸세요. 분할 위치가 최하위에서 4비트
+   위로 옮겨 가므로 `kind=a5 payload=c`가 출력됩니다. 함수 본문은 그대로입니다.
+2. 입력은 `Bit#(12)`로 두고 결과 타입을 `Tuple2#(Bit#(4), Bit#(4))`로 바꾸세요.
+   `bsc`가 오류 `T0031`을 보고하며 컴파일이 중단됩니다. 오류 메시지는
+   `Add#(4, 4, 12)` 인스턴스가 없다고 알리고 `split` 호출 위치를 가리킵니다.
+   비트를 잘라 내지 말고 결과 폭의 합을 12에 맞추어 고치세요.
 
-`mkReg(initialValue)`은 초기값이 정의된 `Reg#(a)`를 생성한다. `mkRegU`는 초기값이
-지정되지 않은 register를 생성한다. Register가 저장하는 타입에는 `Bits` instance가
-필요하다.
+## 3. 레지스터
 
-식에서 register를 사용하면 `_read` method가 호출된다. `register <= value`는
-`_write` method를 호출하는 표기이다. Read와 write에는 다른 interface method와 같은
-readiness와 atomic rule semantics가 적용된다.
+### 3.1 `mkReg`와 `mkRegU`
 
-Reset 직후의 값이 설계 계약에 포함되면 `mkReg`를 사용한다. 값을 읽기 전에 다른
-logic이 반드시 값을 설정하는 경우에만 `mkRegU`를 사용한다.
+레지스터는 한 클록 사이클에서 다음 사이클까지 값 하나를 유지합니다. 라이브러리의 두
+생성 함수는 리셋 직후의 값만 다릅니다.
 
-## 5. `FIFO`는 implicit condition으로 순서를 보존한다
+**형식**
 
-`FIFO#(a)`는 `enq`, `first`, `deq`, `clear` method를 제공한다. `enq`는 값을 queue
-끝에 추가한다. `first`는 가장 오래된 값을 읽고 `deq`는 그 값을 제거한다. 하나의
-atomic action에서 `first`와 `deq`를 함께 호출하면 같은 entry를 읽고 제거한다.
+```bsv
+Reg#(타입) 이름 <- mkReg(리셋_값);   // 리셋 직후 값이 정해져 있음
+Reg#(타입) 이름 <- mkRegU;           // 리셋 직후 값이 정해져 있지 않음
+```
+
+```bsv
+Reg#(UInt#(4)) count <- mkReg(0);
+
+rule tick;
+  count <= count + 1;   // 이전 값을 읽고 새 값을 쓴다
+endrule
+```
+
+| 코드 | 의미 |
+|---|---|
+| `Reg#(UInt#(4))` | `UInt#(4)`를 저장하는 레지스터의 인터페이스입니다 |
+| `<- mkReg(0)` | 리셋 값이 0인 레지스터를 인스턴스화합니다 |
+| 식 안의 `count` | 레지스터의 `_read` method를 호출합니다 |
+| `count <= ...` | 레지스터의 `_write` method를 호출합니다 |
+
+레지스터는 결국 정해진 개수의 비트를 저장하므로 저장 타입에 `Bits` 인스턴스가
+있어야 합니다.
+
+### 3.2 읽기는 사이클 시작 시점의 값을 봅니다
+
+`_read`와 `_write`도 일반 method이므로 레지스터는 다른 인터페이스와 같은 `rule`
+의미론을 따릅니다. `rule` 안의 모든 읽기는 사이클이 시작될 때의 값을 보고, 쓰기는
+다음 클록 에지에 반영됩니다. 위의 `tick`에서 `count + 1`은 쓰기 앞뒤에 어떤 문장이
+있든 항상 이전 `count`를 사용합니다.
+
+**주의.** `mkRegU`는 다른 논리가 읽기 전에 반드시 값을 쓴다는 보장이 있을 때만
+쓰세요. 리셋 직후의 값이 설계 동작에 포함된다면 `mkReg`를 써야 합니다.
+
+## 4. `FIFO`: 순서와 `implicit condition`
+
+### 4.1 네 가지 method
+
+FIFO는 값을 들어온 순서대로 보관합니다. `FIFO` 패키지의 `FIFO#(a)`는 method 네 개를
+제공합니다.
+
+**형식**
+
+```bsv
+import FIFO::*;
+
+FIFO#(타입) 이름 <- mkFIFO;              // 깊이는 라이브러리가 정함
+FIFO#(타입) 이름 <- mkSizedFIFO(깊이);   // 깊이를 명시
+FIFO#(타입) 이름 <- mkFIFO1;             // 깊이 1
+```
+
+```bsv
+FIFO#(Bit#(8)) queue <- mkSizedFIFO(4);
+
+rule produce;
+  queue.enq(8'h12);
+endrule
+
+rule consume;
+  Bit#(8) oldest = queue.first;
+  queue.deq;
+endrule
+```
+
+| method | 종류 | 동작 | 준비되는 조건 |
+|---|---|---|---|
+| `enq(x)` | `Action method` | `x`를 맨 뒤에 추가합니다 | 빈 공간이 있을 때 |
+| `first` | `value method` | 가장 오래된 항목을 제거하지 않고 반환합니다 | 항목이 있을 때 |
+| `deq` | `Action method` | 가장 오래된 항목을 제거합니다 | 항목이 있을 때 |
+| `clear` | `Action method` | 모든 항목을 제거합니다 | 항상 |
+
+### 4.2 한 `rule`에서 `first`와 `deq`를 함께 호출할 때
+
+`first`는 사이클 시작 시점의 FIFO를 보고, `deq`는 사이클이 끝날 때 반영됩니다. 따라서
+한 `rule`에서 두 method를 함께 호출하면 `first`는 `deq`가 제거할 바로 그 항목을
+반환합니다. `rule`은 원자적이므로 두 문장의 순서를 바꾸어도 결과는 같습니다.
+
+### 4.3 `implicit condition`이 호출자를 기다리게 합니다
+
+호출하는 쪽에서 가득 찼는지, 비었는지를 따로 검사할 필요가 없습니다. 각 method의 준비
+조건이 그 method를 호출하는 `rule`의 조건에 자동으로 포함됩니다. 위의 코드에서
+`produce`는 FIFO가 가득 찬 동안 실행되지 않고, `consume`은 FIFO가 빈 동안 실행되지
+않습니다.
+
+**참고.** `implicit condition` 때문에 기다리는 `rule`은 오류를 내지 않고 실행되지
+않을 뿐입니다. FIFO 상태를 바꿀 다른 `rule`이 없으면 설계 전체가 진행을 멈춥니다.
+
+### 4.4 예제: 들어온 순서대로 나가는 두 값
+
+`FIFOOrder.bsv`는 바이트 두 개를 넣었다가 다시 꺼냅니다. `mkSizedFIFO(2)`의 깊이를
+확인한 뒤 네 `rule`을 `step` 순서로 읽으세요. `rule`마다 다른 `step` 값을 조건으로
+쓰므로 사이클마다 정확히 하나의 `rule`이 실행됩니다.
+
+| 사이클 | `rule` | 실행 전 FIFO(오래된 순) | 동작 |
+|---|---|---|---|
+| 0 | `enqueueFirst` | 비어 있음 | `12` 추가 |
+| 1 | `enqueueSecond` | `12` | `34` 추가 |
+| 2 | `dequeueFirst` | `12, 34` | `first`가 `12`를 읽고 `deq`가 제거 |
+| 3 | `dequeueSecond` | `34` | `first`가 `34`를 읽고 `deq`가 제거한 뒤 종료 |
+
+**실행하기 전에 예측해 보세요.**
+
+1. `dequeueFirst`와 `dequeueSecond`는 각각 어떤 값을 출력할까요?
+2. FIFO가 비었는지, 가득 찼는지 검사하는 `rule`이 있을까요?
+3. `dequeueFirst`의 `$display`를 `queue.deq` 아래로 옮기면 출력값이 달라질까요?
 
 <Example id="fifo-order" file="FIFOOrder.bsv" />
 
-두 값은 입력된 순서대로 제거된다. Rule에는 empty와 full 검사가 없다. `enq`는 entry를
-받을 수 있을 때만 ready이고 `first`와 `deq`는 entry가 있을 때만 ready이다. Method의
-implicit condition은 호출하는 rule의 guard에 결합된다.
+**결과 확인.**
 
-`mkFIFO`의 capacity는 소스에서 지정하지 않는다. `mkSizedFIFO(depth)`는 capacity를
-명시한다. 기능의 정확성이 queue 깊이에 의존하지 않아야 하면 `mkFIFO`를 사용한다.
-저장 공간과 buffering 동작을 정해야 하면 `mkSizedFIFO`를 사용한다.
+| 출력 줄 | 확인할 내용 |
+|---|---|
+| `first=12` | 먼저 넣은 값이 먼저 나옵니다 |
+| `second=34` | 두 번째 값이 도착 순서대로 뒤따릅니다 |
 
-## 6. `FIFOF`는 queue 상태를 값으로 제공한다
+어느 `rule`도 FIFO 상태를 검사하지 않았고, `implicit condition`이 그 일을
+대신했습니다. `$display`를 `queue.deq` 아래로 옮겨도 `first=12`가 출력됩니다. 원자적
+`rule` 안에서는 문장 순서가 `deq`의 반영 시점을 앞당기지 않습니다.
 
-`FIFOF#(a)`는 `FIFO`의 동작에 `notFull`과 `notEmpty` value method를 추가한다.
-Control logic은 두 method로 enqueue와 dequeue의 실행 가능 상태를 검사할 수 있다.
+**직접 바꿔 보세요.**
+
+1. 깊이를 `mkSizedFIFO(1)`로 바꾸세요. 사이클 1에서 `enqueueSecond`는 가득 찬 FIFO에
+   `enq`를 호출하므로 `implicit condition`이 거짓이 되어 실행되지 않습니다. `step`은
+   1에 머물고 실행 가능한 다른 `rule`도 없으므로 설계가 교착 상태에 빠집니다. 아무것도
+   출력되지 않고 `$finish`에도 도달하지 않아서, 실행 시간 제한이 실행을 끝냅니다.
+   오류 없이 출력만 사라지는 현상은 `implicit condition`으로 멈춘 설계의 전형적인
+   증상입니다.
+
+`mkFIFO`는 용량을 라이브러리에 맡기고 `mkSizedFIFO(깊이)`는 용량을 직접 정합니다.
+정확성이 깊이에 좌우되지 않아야 하면 `mkFIFO`로 시작하세요. 위의 교착 상태처럼 버퍼
+용량이 설계 동작에 영향을 준다면 깊이를 명시하세요.
+
+## 5. `FIFOF`: 준비 상태를 값으로 읽기
+
+### 5.1 `notFull`과 `notEmpty`
+
+`FIFOF` 패키지의 `FIFOF#(a)`는 `FIFO`의 method를 모두 제공하고 `value method` 두 개를
+더합니다. 제어 논리는 이 두 method로 FIFO 상태를 확인할 수 있고, 확인하는 것만으로는
+기다리지 않습니다. 다른 `value method`와 마찬가지로 사이클 시작 시점의 상태를
+반환합니다.
+
+**형식**
+
+```bsv
+import FIFOF::*;
+
+FIFOF#(타입) 이름 <- mkSizedFIFOF(깊이);
+Bool roomLeft = 이름.notFull;    // enq를 수행할 수 있음
+Bool hasData  = 이름.notEmpty;   // first와 deq를 수행할 수 있음
+```
+
+```bsv
+FIFOF#(Bit#(8)) queue <- mkSizedFIFOF(4);
+Reg#(UInt#(8)) stalls <- mkReg(0);
+
+rule countStalls (!queue.notFull);
+  stalls <= stalls + 1;           // 가득 찬 사이클마다 1씩 센다
+endrule
+```
+
+| 플래그 | 참이 되는 조건 | 확인하는 쪽 |
+|---|---|---|
+| `notFull` | 빈 칸이 하나 이상 있을 때 | `enq`를 호출하는 생산자 |
+| `notEmpty` | 저장된 항목이 하나 이상 있을 때 | `first`와 `deq`를 호출하는 소비자 |
+
+`countStalls`는 `enq`도 `deq`도 호출하지 않으므로 FIFO에서 오는
+`implicit condition`이 없습니다. 이 `rule`은 큐가 가득 찬 상태로 시작하는 모든
+사이클에 실행됩니다. FIFO가 준비되지 않았을 때 기다리는 대신 다른 일을 하는 것이
+상태 플래그의 용도입니다.
+
+### 5.2 예제: 채움 수준에 따른 두 플래그
+
+`FIFOFStatus.bsv`는 FIFO에 항목이 0개, 2개, 1개, 0개 있을 때 두 플래그를 출력합니다.
+`mkSizedFIFOF(2)`의 깊이를 확인한 뒤 `step`을 따라 다섯 `rule`을 읽으세요. 각
+`$display`는 같은 `rule`의 `enq`, `deq`, `clear`가 반영되기 전에 실행됩니다.
+
+| 사이클 | `rule` | 사이클 시작 시 항목 수 | 동작 |
+|---|---|---|---|
+| 0 | `enqueueFirst` | 0 | 출력한 뒤 `aa` 추가 |
+| 1 | `enqueueSecond` | 1 | `bb` 추가 |
+| 2 | `removeOne` | 2 | 출력한 뒤 하나 제거 |
+| 3 | `clearRest` | 1 | 출력한 뒤 모두 제거 |
+| 4 | `finish` | 0 | 출력하고 종료 |
+
+**실행하기 전에 예측해 보세요.** 출력되는 네 줄마다 `(notFull, notEmpty)` 쌍을 적어
+보세요.
+
+1. 비어 있는 깊이 2 `FIFOF`는 어떤 값을 보고할까요?
+2. 항목이 두 개일 때는 어떨까요?
+3. 항목이 하나일 때 두 플래그가 동시에 참일 수 있을까요?
 
 <Example id="fifof-status" file="FIFOFStatus.bsv" />
 
-Entry가 두 개인 queue는 empty, full, entry 하나, 다시 empty인 상태를 차례로
-거친다. `notFull`과 `notEmpty`는 다른 value method와 마찬가지로 현재 atomic action이
-시작할 때의 상태를 반환한다.
+**결과 확인.**
 
-호출하는 rule이 ready가 될 때까지 기다리면 되는 경우에는 implicit condition을
-사용한다. 다른 동작을 선택하거나 backpressure를 보고해야 하면 `FIFOF`의 상태
-method를 사용한다.
+| 출력 줄 | `(notFull, notEmpty)` | 확인할 내용 |
+|---|---|---|
+| `empty:` | `(1, 0)` | 빈 FIFO에는 공간이 있고 읽을 항목이 없습니다 |
+| `full:` | `(0, 1)` | 항목 두 개로 깊이 2 `FIFOF`가 가득 찹니다 |
+| `one:` | `(1, 1)` | 항목이 하나이면 생산자와 소비자가 모두 진행할 수 있습니다 |
+| `cleared:` | `(1, 0)` | 이전 사이클의 `clear`가 마지막 항목을 제거했습니다 |
 
-## 7. 시스템 태스크는 simulation 동작을 표현한다
+두 플래그는 서로 독립적으로 변합니다. 생산자를 `notEmpty`에 연결하면 가득 찬 FIFO에
+값을 넣으려 하고, 빈 FIFO 앞에서는 멈춥니다.
 
-`$display`, `$write`, `$finish`, VCD dump 계열은 testbench와 진단에 사용하는
-`Action`이다. `$time` 계열은 simulation 시간을 반환한다. File 관련 시스템 태스크는
-외부 test data를 읽거나 기록한다.
+**직접 바꿔 보세요.**
 
-시스템 태스크는 일반적인 synthesizable datapath 동작을 표현하지 않는다. Testbench
-또는 simulation 전용 구간에 둔다. Synthesizable module의 기능은 출력 문자열이
-아니라 interface와 hardware state로 제공한다.
+1. 깊이를 `mkSizedFIFOF(3)`으로 바꾸세요. 항목 두 개로는 FIFO가 가득 차지 않으므로
+   `full:` 줄에 `notFull=1 notEmpty=1`이 출력되고, `full:`이라는 표시는 사실과
+   맞지 않게 됩니다. 두 플래그는 코드의 `enq` 호출 횟수가 아니라 선택한 깊이를
+   기준으로 용량을 나타냅니다.
 
-## 7. 추적과 진단
+### 5.3 `implicit condition`과 상태 플래그 가운데 고르기
 
-Split example은 실행 전에 result width 두 개를 계산하고 source의 high/low range를
-tuple field에 대응한다. Width mismatch는 runtime truncation이 아니라 type-level
-relation 실패다.
+FIFO가 준비되지 않았을 때 호출자가 해야 할 일로 판단합니다.
 
-FIFO에는 entry 두 개가 받아들여졌다고 가정한다. `first`는 atomic method 시작 state의
-가장 오래된 entry를 보고, `deq`는 제거를 예약한다. 다음 cycle에 둘째 entry가 head가
-된다. Run 전에 반환 순서를 예측한다.
+| FIFO가 준비되지 않았을 때 호출자가 할 일 | 사용할 방식 |
+|---|---|
+| 준비될 때까지 기다립니다 | `FIFO`의 `implicit condition` |
+| `backpressure`를 알리거나, 다른 입력을 고르거나, 다른 제어 조건과 결합합니다 | `FIFOF`의 `notFull`, `notEmpty` |
 
-FIFOF는 `(notFull, notEmpty)`를 empty, partly occupied, full, one removal, drained
-순서로 적는다. Producer를 `notEmpty`에 연결하면 의미가 뒤집혀 empty queue를 거부하고
-full queue가 data를 받을 수 있다고 보고한다.
+## 6. 시스템 태스크
 
-`split` boundary를 정하는 정보, 같은 atomic action에서 `first`를 반환할 수 있는 이유,
-producer와 consumer가 각각 보는 readiness를 설명한다. Queue operation 순서를 바꾸어
-어느 implicit condition이 rule을 막는지도 예측한다. 다음 장에서는 compiler attribute가
-이 readiness를 외부 contract로 바꾸는 과정을 다룬다.
+### 6.1 시뮬레이터가 제공하는 태스크
+
+`$`로 시작하는 이름은 시스템 태스크입니다. 시뮬레이터가 제공하는 Action이나 값이며
+테스트벤치와 디버깅에 씁니다.
+
+**형식**
+
+```bsv
+$display(형식_문자열, 인자...);   // 한 줄 출력
+$write(형식_문자열, 인자...);     // 줄바꿈 없이 출력
+$finish(종료_코드);               // 시뮬레이션 종료
+let now <- $time;                 // 현재 시뮬레이션 시간
+```
+
+```bsv
+rule report (count == 3);
+  let now <- $time;
+  $display("time=%0t count=%0d", now, count);
+  $finish(0);
+endrule
+```
+
+| 태스크 | 역할 |
+|---|---|
+| `$display`, `$write` | 형식에 맞춘 문자열을 출력합니다 |
+| `$finish` | 시뮬레이션을 끝냅니다 |
+| `$time` | 현재 시뮬레이션 시간을 반환하는 `ActionValue`입니다 |
+| `$dumpvars` 계열 | VCD 파형 파일을 기록합니다 |
+
+### 6.2 시스템 태스크는 하드웨어가 아닙니다
+
+`bsc`는 시스템 태스크를 `synopsys translate_off`와 `translate_on` 주석으로 감싼
+Verilog 블록에 생성하고, 합성 도구는 이 블록을 건너뜁니다. 결과를 출력 문자열로만
+보여 주는 모듈은 실제 칩에서 아무 동작도 하지 않습니다. 시스템 태스크는
+테스트벤치나 시뮬레이션 전용 코드에 두고, 모듈의 결과는 인터페이스와 상태로
+제공하세요.
+
+## 7. 자주 하는 실수
+
+### 7.1 변환 없이 폭이 다른 값 대입하기
+
+```bsv
+Bit#(8) a = 8'hA5;
+
+// 잘못된 코드: T0020, 기대한 타입 Bit#(4), 추론한 타입 Bit#(8)
+Bit#(4) b = a;
+
+// 바른 코드: 남길 비트를 지정한다
+Bit#(4) b = truncate(a);
+```
+
+BSV는 비트를 조용히 버리지 않습니다. `truncate`, `zeroExtend`, `signExtend`,
+`extend` 가운데 하나를 써서 폭이 바뀌는 지점을 코드에 드러내세요.
+
+### 7.2 합이 맞지 않는 `split` 결과 폭
+
+```bsv
+Bit#(12) frame = 12'ha5c;
+
+// 잘못된 코드: 4 + 4는 12가 아니므로 Add#(4, 4, 12) 인스턴스가 없다(T0031)
+Tuple2#(Bit#(4), Bit#(4)) bad = split(frame);
+
+// 바른 코드: 결과 폭의 합이 입력 폭과 같다
+Tuple2#(Bit#(4), Bit#(8)) good = split(frame);
+```
+
+오류는 `split` 호출을 가리키지만 고칠 곳은 결과 타입입니다. 필드 폭을 먼저 적고
+그 합이 입력 폭과 같은지 확인하세요.
+
+### 7.3 생산자를 `notEmpty`로 제어하기
+
+```bsv
+// 잘못된 코드: 공간이 아니라 데이터를 기다리는 생산자
+rule produce (queue.notEmpty);
+  queue.enq(x);
+endrule
+
+// 바른 코드: 생산자는 공간이 있는지 확인한다
+rule produce (queue.notFull);
+  queue.enq(x);
+endrule
+```
+
+`notEmpty`는 소비자가 확인하는 플래그입니다. 플래그를 잘못 고르면 생산자는 FIFO가
+비어 있을 때, 곧 가장 일해야 할 때 멈춰 있습니다.
+
+### 7.4 쓰기 전에 `mkRegU` 레지스터 읽기
+
+```bsv
+// 잘못된 코드: 첫 사이클부터 정해지지 않은 값을 읽는다
+Reg#(UInt#(8)) total <- mkRegU;
+rule accumulate;
+  total <= total + 1;
+endrule
+
+// 바른 코드: 시작 값이 동작에 포함된다
+Reg#(UInt#(8)) total <- mkReg(0);
+```
+
+`mkRegU`로 리셋 논리를 줄일 수 있는 경우는 읽기 전에 항상 값을 쓸 때뿐입니다. 누적
+합계는 첫 사이클부터 자기 자신을 읽습니다.
+
+### 7.5 같은 `rule` 안에서 `deq`가 `first`를 바꾼다고 생각하기
+
+```bsv
+rule takeTwo;
+  Bit#(8) a = queue.first;
+  queue.deq;
+  Bit#(8) b = queue.first;   // 여전히 a와 같은 항목
+endrule
+```
+
+두 번의 `first`는 모두 사이클 시작 시점의 상태를 보므로 `a`와 `b`는 같습니다. 한
+사이클에 항목 두 개를 꺼내려면 FIFO를 두 개 쓰거나 두 사이클에 나누는 식으로 구조를
+바꾸어야 합니다.
+
+## 8. 정리
+
+| 주제 | 핵심 |
+|---|---|
+| 수 타입 | `Bit#(n)`은 비트 패턴, `UInt#(n)`과 `Int#(n)`은 산술 의미를 더한 타입, `Integer`는 `elaboration` 중에만 있는 값입니다 |
+| 폭 변환 | `truncate`, `zeroExtend`, `signExtend`, `extend`로 명시합니다. 변환 없이 폭이 다르면 `T0020`입니다 |
+| `split` | 결과 타입이 분할 위치를 정합니다. 합이 맞지 않으면 `T0031`입니다 |
+| 튜플 | `tpl_1`, `tpl_2`, `match`로 위치에 따라 원소를 읽습니다 |
+| 레지스터 | 읽기는 사이클 시작 시점의 값을 보고 쓰기는 다음 에지에 반영됩니다. `mkReg`에는 정해진 리셋 값이 있습니다 |
+| `FIFO` | 순서를 보존하고, `enq`, `first`, `deq`의 `implicit condition`으로 호출자를 기다리게 합니다 |
+| `FIFOF` | 생산자용 `notFull`과 소비자용 `notEmpty`를 더하며, 두 값은 선택한 깊이를 기준으로 합니다 |
+| 시스템 태스크 | 시뮬레이션 전용이며 합성에서 제외됩니다 |
+
+## 9. 확인 문제
+
+1. `split`의 분할 위치는 어디에서 정해지며, 잘못된 위치는 어느 단계에서 검출될까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   결과 타입에서 정해집니다. 두 결과 폭에서 `m`과 `n`이 결정되고
+   `Add#(m, n, mn)`을 검사합니다. 합이 입력 폭과 다르면 하드웨어가 생성되기 전,
+   타입 검사 단계에서 `T0031`이 발생합니다.
+
+   </details>
+
+2. 한 `rule`에서 `first`와 `deq`를 함께 호출하면 `first`가 `deq`로 제거될 항목을
+   반환하는 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `first`는 `value method`이므로 사이클 시작 시점의 상태를 반환합니다. `deq`는
+   사이클이 끝날 때 반영되는 Action입니다. 원자적 `rule` 안에서는 문장 순서가 제거
+   시점을 앞당기지 않습니다.
+
+   </details>
+
+3. 깊이 2인 `FIFOF`에 항목이 하나 있습니다. `notFull`과 `notEmpty`는 각각 어떤
+   값이며, 생산자는 어느 플래그를 확인해야 할까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   둘 다 참입니다. 항목 하나를 더 넣을 공간이 있고 읽을 항목도 하나 있습니다.
+   생산자는 `notFull`을 확인합니다. `notEmpty`는 소비자가 확인하는 플래그입니다.
+
+   </details>
+
+4. `mkSizedFIFO(1)`로 바꾸면 `FIFOOrder.bsv`에서 어느 `rule`이 멈추며, 오류 메시지가
+   없는 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `enqueueSecond`가 멈춥니다. 가득 찬 FIFO에 `enq`를 호출하므로
+   `implicit condition`이 거짓입니다. 거짓인 `implicit condition`은 `rule`의 실행을
+   막을 뿐 오류가 아닙니다. `step`이 바뀌지 않으므로 다른 `rule`도 실행되지 않고,
+   실행 시간 제한이 실행을 끝냅니다.
+
+   </details>
+
+5. `-91`을 담은 `Int#(8)` 값 `x`를 `Int#(12)`로 `extend`하면 결과는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `-91`입니다. 부호 있는 타입에서 `extend`는 부호 확장을 하므로 값이 보존됩니다.
+   `Bit`나 `UInt`였다면 0을 채웁니다.
+
+   </details>
+
+## 10. 실습과 다음 장
+
+이 장의 예제 아래에 있는 실습 문제는 각각 이 장의 계약 하나를 다시 사용합니다.
+`split` 예제 아래에서는 12비트 프레임을 4비트 kind와 8비트 payload로 나누는
+method를 구현합니다. FIFO 예제 아래에서는 가장 오래된 바이트를 반환하고 제거하는
+큐 method를 완성합니다. `FIFOF` 예제 아래에서는 비어 있는데도 데이터를 받을 수
+없다고 보고하는 elastic queue의 원인을 찾습니다.
+
+다음 장 *어트리뷰트로 컴파일러 제어하기*에서는 `bsc`가 하드웨어를 스케줄하고 이름을
+붙이는 방식을 바꾸는 어트리뷰트를 배웁니다. 그 가운데에는 method의 준비 상태를
+단언하는 어트리뷰트가 있으며, 사실과 다른 단언은 일반적인 대기가 아니라 계약
+위반입니다.
 
 ## 참고 문헌
 

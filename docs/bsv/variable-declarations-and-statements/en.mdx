@@ -5,198 +5,440 @@ order: 8
 
 # BSV — Variable Declarations and Statements
 
-Variables in BSV name intermediate values; they do not retain state over time.
-Statements bind those values, construct module and action results, describe
-register updates, choose control-flow paths, and define functions. This chapter
-covers §9 "Variable declarations and statements" of the *BSV Language Reference
-Guide*.
+A BSV variable is a name for a value, not a box that keeps the value from one
+clock cycle to the next. Statements give those names their values, receive the
+results of modules and actions, request register updates, and choose between
+paths. Knowing which statement does which job is what keeps a design from
+silently losing state or doing work in the wrong cycle. This chapter covers §9
+"Variable declarations and statements" of the *BSV Language Reference Guide*.
 
-## Learning goals and prerequisites
+**What you'll learn**
 
-After this chapter, you should be able to distinguish a local value from
-clocked state, choose among `=`, `<-`, and `<=`, and trace a function or rule
-from its entry values to its result or next state. You should also be able to
-separate control flow fixed during elaboration from choices evaluated by the
-generated hardware.
+- Variable declarations, initial values, and arrays
+- How a declared type chooses the meaning of an overloaded literal
+- The three assignment forms `=`, `<-`, and `<=`, and type inference with `let`
+- Register reads, whole-register writes, and selected writes
+- `begin`/`end` blocks, `if` and `case`, static loops, and function definitions
 
-The examples assume packed types, modules, interfaces, methods, and rules. Ask
-one question of every statement: **does it name a value, construct hardware, or
-request a state change?**
+**Before you start.** You should know packed types, modules, interfaces,
+methods, and rules. The previous chapter,
+[Typeclasses and Provisos](/docs/en/bsv/typeclasses-and-provisos), explained
+how an instance such as `Literal#(t)` is chosen for a type; this chapter puts
+that to work in ordinary declarations.
 
-## Variables are values, not storage
+Keep one question in mind for every statement in this chapter: **does it name
+a value, construct hardware, or request a state change?** The answer tells you
+when the statement takes effect.
 
-A declaration gives one or more identifiers a type and optional initial
-values:
+## 1. Declaring variables
+
+### 1.1 Declarations and initial values
+
+A declaration gives one or more identifiers a type and, optionally, an initial
+value. Several names of the same type can share one declaration.
+
+**Syntax**
 
 ```bsv
+type name;
+type name = expression;
+type name1 = expression1, name2 = expression2;
+```
+
+```bsv
+UInt#(8) count = 0;
 Integer x = 16, y = 32;
-Int#(5) samples[3] = { 14, 12, 9 };
+Bool ready;
 ```
 
-Array dimensions must be constant expressions known during static
-elaboration. A BSV array is a structuring mechanism for values or module
-instances; it is not a `RegFile` with hardware read and write ports.
+| Code | Meaning |
+|---|---|
+| `UInt#(8) count = 0;` | an 8-bit unsigned value named `count`, starting at 0 |
+| `Integer x = 16, y = 32;` | two `Integer` values in one declaration |
+| `Bool ready;` | a name with a type but no value yet; a later `=` must give it one |
 
-A variable may be bound more than once with `=`, but it still describes an
-intermediate value in the current computation. The compiler turns dependencies
-among such values into wires, operators, and multiplexers. A variable can
-therefore depend on runtime inputs without retaining anything across a clock
-edge. Persistent state requires a state-holding module such as `Reg`.
+`Integer` is an unbounded integer that exists only during elaboration. It is
+useful for loop indices and constants, but it never becomes a hardware signal.
 
-Keep two stages separate. Type checking and elaboration resolve types,
-constants, instances, and finite replicated structure. In simulation or the
-generated hardware, inputs and current register values determine combinational
-results, while enabled actions request updates for the next clock boundary.
+### 1.2 Variables are values, not storage
 
-## A declared type supplies expression context
-
-The left side's type determines how overloaded expressions on the right are
-interpreted:
+A variable can be assigned more than once with `=`, but each assignment only
+gives the name a new value for the statements that follow. The compiler turns
+the chain of values into wires, operators, and multiplexers. Nothing is
+remembered when the clock ticks.
 
 ```bsv
-UInt#(8) count = 37;
-Int#(16) delta = -4;
+UInt#(8) total = a;
+total = total + b;   // total now names a + b
+total = total + c;   // total now names a + b + c: an adder chain
 ```
 
-Both unsized integer literals use `Literal`, but the declaration selects a
-different instance. A user-defined type can give the same source literal
-domain-specific meaning.
+These three lines describe two adders in a row, evaluated in the same cycle.
+If you need a value that survives into the next cycle, use a state element such
+as `Reg`.
 
-Read the `Percent` representation first, then separate the roles of
-`fromInteger` and `inLiteralRange`. Before Run, predict the stored value for 37
-percent and whether 100 and 101 belong to the literal domain.
+**Note.** "Variable" in BSV means what a local `let` means in many functional
+languages. Treat each `=` as "from here on, this name means...", not as a
+memory write.
+
+### 1.3 Arrays
+
+An array declaration adds dimensions in brackets after the name. Each dimension
+must be a constant that elaboration can compute.
+
+**Syntax**
+
+```bsv
+type name[size];
+type name[size] = { value0, value1, ... };
+```
+
+```bsv
+Int#(5) samples[3] = { 14, 12, 9 };
+Int#(5) middle = samples[1];   // 12
+```
+
+| Part | Meaning |
+|---|---|
+| `Int#(5)` | the element type |
+| `[3]` | three elements, indexed 0 to 2 |
+| `{ 14, 12, 9 }` | the initial elements in index order |
+
+A BSV array groups values or module instances. It is not a memory with read
+and write ports; for that, use a primitive such as `RegFile`.
+
+## 2. A declared type supplies expression context
+
+### 2.1 The left side chooses the literal's meaning
+
+An unsized integer literal such as `37` has no type of its own. The declaration
+it is assigned to supplies the type, and that type's `Literal` instance converts
+the number.
+
+**Syntax**
+
+```bsv
+type name = integerLiteral;   // uses Literal#(type)
+```
+
+```bsv
+UInt#(8) count = 37;   // Literal#(UInt#(8)): the 8-bit value 37
+Int#(16) delta = -4;   // Literal#(Int#(16)): the 16-bit value -4
+```
+
+For built-in types, the compiler also checks the literal's range during
+elaboration. `UInt#(8) c = 300;` stops with error `T0051`,
+`Literal 300 is not a valid UInt#(8).` No simulation runs.
+
+A sized literal such as `8'd37` already carries its width, so it is handled by
+the `SizedLiteral` typeclass instead of `Literal`.
+
+### 2.2 Example: a literal with a domain meaning
+
+A user-defined type can give a literal its own meaning. In
+`OverloadedLiterals.bsv`, a `Percent` stores ten basis points per percent in a
+ten-bit field. Read the struct first, then the two instance functions:
+`fromInteger` converts a source integer into the stored unit, and
+`inLiteralRange` answers whether a source integer belongs to the type's
+domain.
+
+**Predict before you run.**
+
+1. `Percent utilization = 37;` calls which function, with which argument, and
+   what is stored in `basisPoints`?
+2. What does `Percent full = 100;` store?
+3. What do `inLiteralRange(probe, 100)` and `inLiteralRange(probe, 101)`
+   return, given that the ten-bit field could hold values up to 1023?
 
 <Example id="overloaded-literals" file="OverloadedLiterals.bsv" />
 
-The declaration `Percent utilization = 37` supplies the missing type context.
-At compile time, `bsc` resolves `Literal#(Percent)`, checks the semantic range,
-and uses `fromInteger` to form a constant containing 370 basis points. The
-panel also lets you compare the accepted boundary 100 with the rejected range
-probe 101. A ten-bit representation can hold values above 1000, but storage
-capacity does not make 101 a valid percentage literal.
+**Check the result.**
 
-Temporarily changing the typed declaration to `Percent full = 101` should stop
-the build before simulation. No runtime message is expected: the source
-literal violates a compile-time domain contract. Restore the valid declaration
-after this experiment.
+| Output line | What it shows |
+|---|---|
+| `37%` | the declaration selected `Literal#(Percent)`, and `fromInteger(37)` stored 370 |
+| `100%` | the same conversion stored 1000; the token `37` or `100` does not decide this, the declared type does |
+| `100 valid` | 1: 100 is inside the domain the instance describes |
+| `101 valid` | 0: 101 is outside it, even though the field has room for it |
 
-Sized literals are different. `8'd37` is handled by `SizedLiteral`, not
-`Literal`, because its width is explicit in the token.
+**Try it yourself.**
 
-## Assignment forms mean different things
+1. Change `Percent full = 100;` to `Percent full = 101;`. Unlike `UInt#(8)`,
+   the build still succeeds, and the second line reports 1010 basis points.
+   Current `bsc` does not call a user-defined `inLiteralRange` automatically;
+   the function documents the domain and can be called explicitly, but it does
+   not stop a bad literal by itself. Restore 100 afterwards.
+2. Change `Percent utilization = 37;` to `UInt#(8) utilization = 37;` in your
+   head: the same token would now mean the plain value 37, because a different
+   instance is selected.
 
-BSV uses three assignment-like forms:
+## 3. Three assignment forms
 
-| Form | Mental model | Timing |
+### 3.1 `=`, `<-`, and `<=`
+
+BSV has three statements that look like assignments. They mean different
+things and take effect at different times.
+
+**Syntax**
+
+```bsv
+name = expression;            // bind a value
+name <- moduleOrAction;       // bind the result of a module or ActionValue
+register <= expression;       // request a register write
+```
+
+| Form | What it does | When it takes effect |
 |---|---|---|
-| `value = expression;` | bind or rebind an intermediate value | no clocked state update |
-| `result <- contextExpression;` | bind a result produced by module or action context | construction or an ordered action |
-| `register <= expression;` | request a write to explicit state | commit at the clock edge |
-
-In a module body, `<-` commonly binds the interface returned by a module
-instantiation. In an action body, it can bind the value returned by an
-`ActionValue`. It is a contextual bind, not another spelling of a register
-write.
-
-The right side of `<=` is evaluated from the rule-entry state. Updates from one
-atomic action become visible together after the action commits. A later textual
-statement does not read a value that an earlier `<=` has merely scheduled; this
-is not sequential software mutation.
-
-## Implicit declaration with `let`
-
-`let` asks the compiler to infer the identifier's type from its initializer:
+| `value = expression;` | gives a name a value | immediately for the following statements; no state changes |
+| `result <- context;` | instantiates a module, or executes an `ActionValue` and binds its result | during module construction, or when the action fires |
+| `register <= expression;` | schedules a write to state | at the clock edge after the rule fires |
 
 ```bsv
-let encoded = pack(message);
+Reg#(UInt#(8)) counter <- mkReg(0);   // <- : instantiate a module
+UInt#(8) next = counter + 1;           // =  : name a value
+counter <= next;                       // <= : schedule the register write
 ```
 
-Use an explicit declaration when the type supplies needed context or documents
-a hardware width. Use `let` when the initializer already determines one
-unambiguous type. An overloaded expression without enough context remains an
-error.
+### 3.2 Reads in a rule see the entry state
 
-## Register reads and writes
-
-Using a register where a value is expected implicitly calls its read method:
+Every register read in a rule sees the value the register had when the rule
+started. A `<=` earlier in the same rule does not change what a later line
+reads; the write commits only at the clock edge.
 
 ```bsv
-Bit#(16) snapshot = word;
-word <= snapshot + 1;
+rule step;
+  r <= 5;
+  $display("%0d", r);   // still prints the old value of r
+endrule
 ```
 
-Selection syntax can read or update one part of a register. A selected write is
-a read-modify-write of the whole register, still committed at the edge.
+If `r` started at 1, this rule prints 1, and the next cycle reads 5. This is
+not sequential software mutation: all writes of one rule commit together.
 
-Read both register initializers and the guards on `updateLowerByte` and `show`.
-Before Run, predict which rule fires first and whether `show` can observe a
-partially updated word.
+### 3.3 Type inference with `let`
+
+`let` declares a name and lets the compiler infer its type from the
+initializer.
+
+**Syntax**
+
+```bsv
+let name = expression;
+let name <- moduleOrAction;
+```
+
+```bsv
+let encoded = pack(message);   // type follows from message
+let hi = word[15:8];           // Bit#(8)
+```
+
+Use `let` when the initializer already fixes one type. Write the type out when
+it documents a hardware width or when the expression needs it. An expression
+whose type nothing determines remains an error: `let w = unpack(r);` followed
+only by `pack(w)` leaves the type of `w` open, and `bsc` reports `T0033`,
+"There is not enough explicit type information to deduce the types of all
+expressions."
+
+## 4. Register reads and writes
+
+### 4.1 Reading and writing a register
+
+A register used where a value is expected is read implicitly. A `<=` writes
+it.
+
+**Syntax**
+
+```bsv
+type name = register;       // read
+register <= expression;     // whole-register write
+register[hi:lo] <= value;   // selected write
+register.field <= value;    // field write, for a struct register
+```
+
+```bsv
+Bit#(16) snapshot = word;     // read
+word <= snapshot + 1;         // write the whole register
+word[7:0] <= 8'h34;           // replace only the low byte
+```
+
+A selected write is a read-modify-write of the whole register. The unselected
+bits are copied from the current value, and the complete register is written
+at the clock edge. `word[7:0] <= 8'h34;` means the same as
+`word <= { word[15:8], 8'h34 };`.
+
+**Caution.** Because the primitive operation writes the whole register, two
+rules that write different slices of the same register still conflict with
+each other. Selection does not split the register into independently owned
+parts.
+
+### 4.2 Example: replace the low byte
+
+`RegisterSelection.bsv` starts `word` at `16'hABCD` and `updated` at `False`.
+Read both initial values and the guards of `updateLowerByte` and `show`.
+
+**Predict before you run.**
+
+1. Which rule can fire in the first cycle?
+2. What hexadecimal value does `show` print?
+3. Can `show` ever see a word that is only half updated?
 
 <Example id="register-selection" file="RegisterSelection.bsv" />
 
-The state trace is:
+**Check the result.** The state trace explains the single output line.
 
-| Observation point | `word` | `updated` | Consequence |
+| Observation point | `word` | `updated` | What happens |
 |---|---:|---:|---|
-| cycle 0 entry | `16'hABCD` | `False` | only `updateLowerByte` is enabled |
-| cycle 0 action | old value | old value | writes of `16'hAB34` and `True` are scheduled |
-| first edge | `16'hAB34` | `True` | both updates commit together |
-| cycle 1 entry | `16'hAB34` | `True` | `show` sees the completed transition |
+| cycle 0, rule entry | `16'hABCD` | `False` | only `updateLowerByte` is enabled |
+| cycle 0, action | old value | old value | writes of `16'hAB34` and `True` are scheduled |
+| first clock edge | `16'hAB34` | `True` | both writes commit together |
+| cycle 1, rule entry | `16'hAB34` | `True` | `show` prints `ab34` |
 
-Writing `word[7:0]` preserves the upper byte and replaces the lower byte. A
-struct field selection works the same way when the register stores a struct.
-Two rules that write different slices of the same register may still conflict
-because the primitive operation writes the complete register.
+The upper byte `ab` survived because the selected write copied it. `show` can
+never see a half-updated word: both writes of the first rule commit at the same
+edge.
 
-As a meaningful variation, replace the selected write temporarily with an
-explicit whole-register concatenation of the current upper byte and the new
-lower byte. The observed value should be unchanged in this one-rule design.
-The comparison shows that selection syntax expresses read-modify-write intent
-more directly; it does not divide the register's scheduling ownership.
+**Try it yourself.**
 
-## Blocks and conditional statements
+1. Replace `word[7:0] <= 8'h34;` with `word <= zeroExtend(8'h34);`. The program
+   still compiles, but `show` prints `0034`: the upper byte is no longer copied.
+2. Replace it instead with `word <= { word[15:8], 8'h34 };`. The output is
+   `ab34` again, because this is exactly the read-modify-write that the selected
+   form writes more briefly.
 
-`begin` and `end` group statements where one statement is expected. Conditions
-use ordinary `if`/`else` and `case` forms:
+## 5. Blocks and conditional statements
+
+### 5.1 `begin` and `end`
+
+`begin` and `end` group several statements where the syntax expects one.
+
+**Syntax**
 
 ```bsv
-if (valid) begin
-  result = payload;
-end
-else begin
-  result = 0;
+begin
+  statement1;
+  statement2;
 end
 ```
 
-The assignment does not create a register update. If `valid` is a runtime
-signal, the branches become selection logic for the intermediate value
-represented by `result`; elaboration does not choose one branch in advance. In
-action context, a block may also contain method calls and register writes.
+### 5.2 `if` and `else`
 
-Every path must leave later code with a valid value. Initialize a local before
-the conditional or assign it in every branch. A missing result is a definition
-error, not a request for an implicit latch.
+`if` chooses between statements according to a `Bool` condition.
 
-## Loops describe finite structure or logic
+**Syntax**
 
-`for` and `while` statements repeat statement bodies. Synthesis requires the
-compiler to determine a finite amount of hardware. A `for` loop indexed by an
-`Integer` with constant bounds is commonly unfolded during elaboration.
+```bsv
+if (condition) statement
+if (condition) statement else statement
+```
 
-Runtime-dependent unbounded loops do not describe finite hardware. Represent
-multi-cycle repetition with registers, rules, or an FSM instead.
+```bsv
+UInt#(8) result = 0;
+if (valid) begin
+  result = payload;
+end
+```
 
-Read the return width and accumulator initialization first. Then separate the
-static index values 0 through 7 from the runtime input bit selected at each
-index. Before Run, predict the accumulator after every test for
-`8'b10110101`, and decide whether the function takes one cycle or eight.
+| Part | Meaning |
+|---|---|
+| `UInt#(8) result = 0;` | a default value for every path |
+| `if (valid)` | a runtime `Bool` signal |
+| `result = payload;` | on the true path, `result` names `payload` |
+
+When `valid` is a runtime signal, both paths become hardware: the `if` turns
+into a multiplexer that chooses the value of `result`. Elaboration does not
+pick one path in advance. In an action context, a branch may also contain
+register writes and method calls; those writes then happen only when the
+condition is true.
+
+**Caution.** Give every path a value. If a path leaves a variable unassigned,
+`bsc` still compiles but warns with `P0042`, `` Assignment to `result' missing from some paths ``, and the value on that path is not defined. No latch is
+created to remember an older value. Initialize the variable before the `if`, or
+assign it in every branch.
+
+### 5.3 `case`
+
+`case` compares one expression against several values and runs the first
+matching item.
+
+**Syntax**
+
+```bsv
+case (expression)
+  value1: statement
+  value2, value3: statement
+  default: statement
+endcase
+```
+
+```bsv
+Bit#(8) code;
+case (op)
+  2'b00: code = 8'h10;
+  2'b01: code = 8'h20;
+  default: code = 8'hff;
+endcase
+```
+
+| Item | Meaning |
+|---|---|
+| `2'b00: ...` | runs when `op` equals `2'b00` |
+| `default: ...` | runs when no earlier item matched, so every path assigns `code` |
+
+The *Pattern Matching* chapter extends `case` so that items can test the shape
+of structured values.
+
+## 6. Loops describe finite structure
+
+### 6.1 `for` and `while`
+
+`for` and `while` repeat a statement. During elaboration, `bsc` unfolds the
+loop into a fixed number of copies of the body. The loop therefore describes
+how much hardware to build, not a process that runs over several cycles.
+
+**Syntax**
+
+```bsv
+for (init; condition; update) statement
+while (condition) statement
+```
+
+```bsv
+Bit#(4) reversed = 0;
+for (Integer i = 0; i < 4; i = i + 1)
+  reversed[i] = data[3 - i];
+```
+
+| Part | Meaning |
+|---|---|
+| `Integer i = 0` | an elaboration-time index |
+| `i < 4` | a constant bound: four copies of the body |
+| `reversed[i] = data[3 - i];` | each copy wires one bit |
+
+A loop with an `Integer` index and a constant bound always unfolds. If the
+condition depends on a runtime value that elaboration cannot settle, unfolding
+never finishes. For example, `while (c != n) c = c + 1;` with `n` read from a
+register makes `bsc` stop with a stack-space overflow instead of producing
+hardware. Repetition that really spans several cycles belongs in registers and
+rules, or in the FSM notation of the *Finite State Machines* chapter.
+
+### 6.2 Example: count the set bits
+
+`ControlFlowFunction.bsv` counts the 1 bits of a byte with a loop and an `if`.
+Read the return type and the initial value of `count` first. Then separate the
+static index values 0 to 7 from the runtime bit `value[i]` tested at each
+index.
+
+**Predict before you run.**
+
+1. For the input `8'b10110101`, what is `count` after each test?
+2. Does the function take one cycle or eight?
 
 <Example id="control-flow-function" file="ControlFlowFunction.bsv" />
 
-Elaboration unfolds the eight tests. The least-significant-bit-first value
-trace is:
+**Check the result.** Elaboration unfolds eight tests. Starting from the least
+significant bit:
 
-| index | selected bit | accumulator after the `if` |
+| Index | Selected bit | `count` after the `if` |
 |---:|---:|---:|
 | start | — | 0 |
 | 0 | 1 | 1 |
@@ -208,20 +450,35 @@ trace is:
 | 6 | 0 | 4 |
 | 7 | 1 | 5 |
 
-The local `count = count + 1` relationships form one combinational function.
-No loop-counter register or eight-cycle protocol is implied. The surrounding
-rule evaluates the function when it fires. Its bit tests and additions are
-synthesizable, while `$display` and `$finish` are simulation-only observation.
+The printed count is 5. The eight `count = count + 1` assignments form one
+combinational function, evaluated in the single cycle in which `show` fires.
+No loop-counter register is created. The bit tests and adders are
+synthesizable; `$display` and `$finish` are simulation-only.
 
-A loop whose termination depends on changing runtime state needs a different
-mental model. Registers and rules or an FSM make the progress and multi-cycle
-protocol explicit instead of asking elaboration to generate an unknown amount
-of hardware.
+**Try it yourself.**
 
-## Function definitions
+1. Change the bound from `i < 8` to `i < 4`. Only bits 3 to 0, `0101`, are
+   tested, and the result is 2. The input did not change; the bound changed the
+   hardware.
+2. Rewrite the loop as `Integer i = 0; while (i < 8) begin ... i = i + 1; end`
+   with the same `if` inside. The result is still 5, because the condition is
+   still settled during elaboration.
 
-A function has arguments, a result type, and a statement body ending in a
-result:
+## 7. Functions
+
+### 7.1 Defining a function
+
+A function takes arguments, has a result type, and computes its result in a
+statement body.
+
+**Syntax**
+
+```bsv
+function resultType name(argType1 arg1, argType2 arg2);
+  statements
+  return expression;
+endfunction
+```
 
 ```bsv
 function UInt#(8) increment(UInt#(8) value);
@@ -229,52 +486,191 @@ function UInt#(8) increment(UInt#(8) value);
 endfunction
 ```
 
-Functions can also be defined by assignment, passed as higher-order values, and
-constrained with provisos. Calling a function elaborates or builds logic; it
-does not create retained state by itself.
+| Part | Meaning |
+|---|---|
+| `UInt#(8)` before the name | the result type |
+| `(UInt#(8) value)` | one argument |
+| `return value + 1;` | the result |
 
-Function-local variables and control flow must assign a valid result for every
-path. Action-producing behavior belongs in an `Action`, `ActionValue`, method,
-rule, or module context rather than a pure function.
+A short function can also be written as one assignment:
 
-## Diagnose the stage before changing the code
+```bsv
+function UInt#(8) increment(UInt#(8) value) = value + 1;
+```
 
-A visible symptom is not yet a root cause:
+Calling a function builds logic at the call; it does not create state. A
+function can be passed to another function as an argument, and it can carry
+provisos like the ones in the previous chapter. Work that writes registers
+belongs in an `Action`, an `ActionValue`, a method, or a rule, which the
+*Expressions* chapter covers.
 
-- A typed literal outside its semantic range fails compilation; no cycle runs.
-- An ambiguous `let` initializer fails type inference; runtime checks cannot
-  supply the missing type context.
-- A whole-register write used in place of a selected write can compile cleanly
-  yet produce the wrong next state.
-- A data-dependent unbounded loop is not repaired by waiting longer in
-  simulation; the hardware structure itself is not statically finite.
+## 8. Common mistakes
 
-These distinctions also guide design choices. Use a local variable for a named
-combinational intermediate, a `Reg` for state that crosses cycles, a static
-loop for finite replicated logic, and rules or an FSM for runtime iteration.
+### 8.1 Writing a register with `=`
 
-## Check your model
+```bsv
+// Wrong: = cannot change a register
+r = r + 1;
+
+// Right: schedule a register write
+r <= r + 1;
+```
+
+`=` binds a local name, and `r` is not a local name inside a rule. `bsc`
+reports `P0039`, `` Assignment of `r' without declaration, or non-local assignment in possibly wrong context ``, and its message even suggests `<=`.
+
+### 8.2 Using `<=` on a local variable
+
+```bsv
+// Wrong: x is a plain value, not a register
+UInt#(8) x = 0;
+x <= 5;
+
+// Right: rebind the value
+UInt#(8) x = 0;
+x = 5;
+```
+
+`<=` needs a register or another interface with a write method. For a plain
+`UInt#(8)`, `bsc` reports `T0066`, "The left-hand side of an assignment must
+be a register or interface type."
+
+### 8.3 Instantiating a module with `=`
+
+```bsv
+// Wrong: binds the module constructor, not the register
+Reg#(UInt#(8)) r = mkReg(0);
+
+// Right: run the module and bind its interface
+Reg#(UInt#(8)) r <- mkReg(0);
+```
+
+`mkReg(0)` is a module, so its value is a construction step that returns a
+`Reg` interface. Only `<-` runs that step. With `=`, the types do not line up
+and `bsc` reports type error `T0080` at the use of `mkReg`.
+
+### 8.4 Leaving a path unassigned
+
+```bsv
+// Wrong: result has no value when sel is False
+UInt#(8) result;
+if (sel) result = 5;
+return result;
+
+// Right: every path assigns
+UInt#(8) result = 0;
+if (sel) result = 5;
+return result;
+```
+
+The wrong version compiles with warning `P0042`, so it is easy to miss. The
+value returned when `sel` is `False` is not defined, and simulation and
+synthesis are free to disagree about it.
+
+### 8.5 Expecting a write to be visible in the same rule
+
+```bsv
+// Wrong expectation: the display does not show 5
+r <= 5;
+$display("%0d", r);
+
+// Right: read the new value in a later cycle, or name it first
+UInt#(8) next = 5;
+r <= next;
+$display("%0d", next);
+```
+
+Reads in a rule always see the entry state. If the rule needs the new value
+right away, give it a local name with `=` and use that name.
+
+## 9. Summary
+
+| Topic | Key point |
+|---|---|
+| Variable | a name for a value; reassigning with `=` builds logic, not storage |
+| Array | a constant-size group of values or instances, not a memory |
+| Declared type | chooses the `Literal` instance; built-in types range-check literals with `T0051` |
+| `=`, `<-`, `<=` | bind a value; bind a module or `ActionValue` result; schedule a register write |
+| `let` | infers the type from the initializer; an undetermined type is error `T0033` |
+| Selected write | copies unselected bits and still writes the whole register |
+| `if` / `case` | runtime conditions become multiplexers; a missing path is warning `P0042` |
+| Loops | unfolded during elaboration; runtime repetition needs registers and rules |
+| Function | computes a result without creating state |
+
+## 10. Check your understanding
 
 1. Why can a function-local accumulator be assigned eight times without
    becoming an eight-cycle register?
-2. If a rule schedules `r <= r + 1`, what does another expression in the same
-   rule read from `r`?
-3. Which part of `countOnes` is fixed during elaboration, and which part depends
-   on runtime input?
-4. Why can a ten-bit representation hold a value that is illegal as a
-   `Percent` literal?
 
-## Summary and next step
+   <details>
+   <summary>Show answer</summary>
 
-Declarations provide type context and names for values. `=` connects local
-data flow, `<-` binds a result from module or action context, and `<=` schedules
-an explicit state transition. Static control flow determines finite hardware
-structure; dynamic conditions become logic evaluated from current inputs and
-state. Selected register writes preserve unselected bits but remain
-whole-register scheduling operations.
+   Each `=` only gives the name a new value for the following statements.
+   Elaboration unfolds the loop into eight adders in a chain, which together
+   form one combinational function evaluated in a single cycle.
 
-The next chapter, static and dynamic semantics, formalizes these phase
-boundaries and connects them to type checking, rule scheduling, and execution.
+   </details>
+
+2. A rule schedules `r <= r + 1` and later displays `r`. Which value is
+   displayed?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The value `r` had when the rule started. The write commits at the clock
+   edge, so only the next cycle reads the incremented value.
+
+   </details>
+
+3. Which part of `countOnes` is fixed during elaboration, and which part
+   depends on runtime input?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The index values 0 to 7 and the number of tests are fixed during
+   elaboration. The bit `value[i]` and therefore whether each adder adds 1 are
+   runtime values.
+
+   </details>
+
+4. What happens when you write `Percent full = 101;`, and how does that differ
+   from `UInt#(8) c = 300;`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `Percent full = 101;` compiles and stores 1010 basis points, because `bsc`
+   does not call a user-defined `inLiteralRange` automatically.
+   `UInt#(8) c = 300;` stops during elaboration with `T0051`, because built-in
+   types check their literal range.
+
+   </details>
+
+5. What does `show` print if the selected write becomes
+   `word <= zeroExtend(8'h34);`, and why does it still compile?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It prints `0034`. The types are correct, so nothing fails to compile; only
+   the next state is wrong, because the upper byte is no longer copied from
+   the current value.
+
+   </details>
+
+## 11. Practice and next chapter
+
+The Practice problems below the examples apply each section of this chapter.
+Below the percent example, a `Percent` instance stores the wrong number of
+basis points and accepts values outside its domain. Below the register
+example, a write loses the upper byte of a register that should be preserved.
+Below the bit-count example, you build a counting function that currently
+ignores its input.
+
+The next chapter, [Expressions](/docs/en/bsv/expressions), looks inside the
+statements: operators, bit composition and selection, conditional expressions,
+and the expressions that build `Action` and `ActionValue` work.
 
 ## Reference
 

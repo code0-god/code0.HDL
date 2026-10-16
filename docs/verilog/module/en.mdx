@@ -1,49 +1,634 @@
 ---
 title: "Verilog — Module"
+order: 1
+reference:
+  title: "IEEE Std 1364-2005 / IEEE Std 1800"
+  section: "Modules and ports, module instances, parameters, expression bit lengths"
+  url: "https://standards.ieee.org/ieee/1364/3641/"
+  mode: reference
 ---
 
 # Verilog — Module
 
-A **module** is Verilog's unit of encapsulation. It declares named ports,
-hides internal logic, and is instantiated by other modules. The same module
-can be reused many times in a design.
+A module is Verilog's unit of design. It draws a boundary of named ports, hides
+the logic behind them, and can be placed inside other modules as many times as
+you like. Every design larger than a single gate is a tree of modules wired
+together, so declaring and connecting modules is the skill that lets you read
+Verilog at any scale.
 
-## Half-adder module
+**What you'll learn**
 
-A half-adder computes the 1-bit sum and carry of two bits. It has no internal
-state — outputs follow inputs combinationally via `assign`.
+- ANSI-style port declarations and port directions
+- Creating instances, with named and positional port connections
+- Declaring a `parameter` and overriding it per instance
+- The rules that decide an expression's width, and whether a carry survives
+- Building hierarchy by joining child instances with internal nets
 
-<Example file="half_adder.v" />
+**Before you start.** You need vectors, concatenation with `{}`, nets and
+variables, and `assign` from the [Basic Syntax](/docs/en/verilog/basic-syntax)
+chapter. That chapter's testbench already used an instance; this chapter
+explains the syntax properly.
 
-## Testbench that instantiates it
+Hierarchy is settled during **elaboration**. `iverilog` reads every module
+definition, builds the instance tree from the top module down, fixes the value
+of every parameter, and checks every port connection. Only then does `vvp`
+simulate. A misspelled port name is therefore reported before any simulation
+time passes.
 
-To verify the module, a testbench drives `a` and `b` and checks `sum` and
-`carry`. The testbench itself is a module (with no ports) that contains only
-simulation logic — it is never synthesized.
+## 1. Module definitions and ports
 
-<Example file="tb.v" />
+### 1.1 ANSI-style port declarations
 
-Compile and run:
+In the ANSI style, each port's direction, kind, and width are declared right in
+the port list. Every example in this track uses this style.
 
-```sh
-iverilog -g2012 -o sim.vvp half_adder.v tb.v && vvp sim.vvp
-```
-
-## Port and instance syntax
+**Syntax**
 
 ```verilog
-// Port declaration styles
-input  wire clk;          // explicit wire (default for inputs)
-output reg  [7:0] count;  // reg means the output is driven procedurally
-output wire [7:0] data;   // wire means driven by assign
-
-// Instantiation
-module_name #(.PARAM(value))   // parameter override (optional)
-  instance_name (
-    .port_a(signal_a),         // named connections
-    .port_b(signal_b)
-  );
+module module_name (
+  direction [kind] [width] port_name,
+  direction [kind] [width] port_name
+);
+  // module body
+endmodule
 ```
 
-Named connections (`.port(signal)`) are preferred over positional ones because
-they survive port reordering and make the wiring self-documenting.
+```verilog
+module counter (
+  input            clock,
+  input      [7:0] limit,
+  output reg [7:0] count
+);
+```
+
+| Part | Meaning |
+|---|---|
+| `input`, `output` | The port's direction |
+| `reg` | The port's kind. Without it, the port is a `wire` |
+| `[7:0]` | The port's width. Without it, the port is one bit wide |
+| `clock`, `limit`, `count` | Port names. The module body reads and writes the signals by these names |
+
+There is no comma after the last port. The body follows the `);` that closes the
+port list.
+
+### 1.2 Port directions and kinds
+
+| Direction | Inside the module | What the parent may connect |
+|---|---|---|
+| `input` | A net the module only reads | Any expression |
+| `output` | A net by default; a variable if declared `output reg` | A net |
+| `inout` | A bidirectional net | A net |
+
+If an `output` is driven by `assign`, leave it a `wire`. If it is assigned inside
+`always` or `initial`, declare it `output reg`. This is the same net-versus-
+variable rule you met in the basic syntax chapter.
+
+**Tip.** Older code often lists only the port names in the header and declares
+direction and width again in the body. Both styles describe the same module.
+
+```verilog
+module and_old (a, b, y);
+  input  a, b;
+  output y;
+  assign y = a & b;
+endmodule
+```
+
+### 1.3 The top module
+
+The module that no other module instantiates is the top of the hierarchy. In this
+track the top is always a testbench called `tb`, which has no ports. Icarus finds
+the module nobody uses and makes it the top automatically.
+
+## 2. Instances and port connections
+
+### 2.1 Creating an instance
+
+A module definition is a template. Writing the template's name inside another
+module creates an **instance**: a copy with its own name, its own internal
+signals, and its own connections. Two instances of the same definition share no
+state.
+
+**Syntax**
+
+```verilog
+module_name instance_name (connection list);
+```
+
+```verilog
+wire s1, c1, s2, c2;
+half_adder ha0 (.a(x),  .b(y), .sum(s1), .carry(c1));
+half_adder ha1 (.a(s1), .b(z), .sum(s2), .carry(c2));
+```
+
+| Part | Meaning |
+|---|---|
+| `half_adder` | The name of the definition being instantiated |
+| `ha0`, `ha1` | Instance names. They must be unique within the module |
+| `.a(x)` | Connects the child's port `a` to the parent's signal `x` |
+| `s1` | An internal net: `ha0`'s output drives it and `ha1`'s input reads it |
+
+### 2.2 Named port connections
+
+The `.port(signal)` form matches each connection to a port by name. The order
+you write them in does not matter.
+
+**Syntax**
+
+```verilog
+module_name instance_name (.port_name(signal), .port_name(signal));
+```
+
+```verilog
+half_adder u (.carry(c), .sum(s), .b(y), .a(x));   // same wiring, any order
+```
+
+An instance connected by name stays correct even if someone later reorders the
+ports in the definition. A name that the definition does not have is an
+elaboration error.
+
+### 2.3 Positional connections
+
+If you list only signals, without port names, they are connected in the order
+the definition declares its ports.
+
+**Syntax**
+
+```verilog
+module_name instance_name (signal, signal, signal);
+```
+
+```verilog
+// half_adder declares its ports as a, b, sum, carry
+half_adder u (x, y, s, c);
+```
+
+**Note.** A positional list in the wrong order produces no error and no warning
+as long as the widths fit. Use named connections for anything with more than two
+ports.
+
+### 2.4 Unconnected ports
+
+A port left out of the connection list, or written with empty parentheses as
+`.port()`, is unconnected. Nothing drives an unconnected input, so it sits at
+`z`.
+
+```verilog
+full_adder u0 (.a(a), .b(b), .cin(), .sum(s), .cout(co));   // cin is z
+```
+
+A `z` input makes arithmetic and logic results undecidable, so `sum`, which
+depends on `cin`, becomes `x`. Leaving an *output* unconnected is harmless; it
+just means you do not use that output.
+
+### 2.5 Example: one half-adder instance
+
+`HalfAdder.v` is a half adder with two 1-bit inputs and two 1-bit outputs. `sum`
+is the XOR of the inputs and `carry` is their AND. Keep the declaration order in
+mind: `a`, `b`, `sum`, `carry`.
+
+<Example id="half-adder" file="HalfAdder.v" />
+
+`Tb.v` declares variables `a` and `b` for the inputs, nets `sum` and `carry` for
+the outputs, places one instance called `dut`, and loops an integer `i` from 0 to
+3. Two details are worth noticing:
+
+- In `{a, b} = i;` a concatenation is the *target* of an assignment. The low two
+  bits of `i` land in `a` and `b`, from left to right.
+- The connection list names `.carry` before `.sum`, the opposite of the
+  declaration order.
+
+<Example id="half-adder" file="Tb.v" />
+
+**Predict before you run.**
+
+1. How many of the four lines show `carry=1`, and what is `sum` on that line?
+2. Does listing `.carry` first change any printed column?
+
+**Check the result.**
+
+| Output line | What it shows |
+|---|---|
+| `a=0 b=0` | Both outputs are 0 |
+| `a=0 b=1`, `a=1 b=0` | Only `sum` is 1: with exactly one input high, the XOR is 1 |
+| `a=1 b=1` | `carry=1`, `sum=0`, which is 1 + 1 = 2 written as the two bits `10` |
+
+The four lines are the half-adder truth table, and the order of `.carry` and
+`.sum` made no difference, because named connections match by name.
+
+**Try it yourself.** Replace the list with the positional form
+`half_adder dut (a, b, carry, sum);`. Positional connections follow the
+definition's order `a, b, sum, carry`, so the testbench's `carry` net is tied to
+the child's `sum` and its `sum` net to the child's `carry`. It still compiles,
+but the two columns trade places: the middle two lines now show `carry=1`, and
+the last line shows `sum=1`.
+
+## 3. Parameters
+
+### 3.1 Declaring a parameter
+
+A `parameter` gives a name to a width or constant inside a module definition.
+Because each instance can override it, one definition can produce circuits of
+several widths.
+
+**Syntax**
+
+```verilog
+module module_name #(parameter NAME = default) (port list);
+```
+
+```verilog
+module pass #(parameter W = 8) (
+  input  [W-1:0] d,
+  output [W-1:0] q
+);
+  localparam TOP = W - 1;   // a constant used only inside the definition
+  assign q = d;
+endmodule
+```
+
+| Part | Meaning |
+|---|---|
+| `#(parameter W = 8)` | Declares a parameter `W` with default value 8 |
+| `[W-1:0]` | Port widths written in terms of `W`. With `W` = 4 this is `[3:0]` |
+| `localparam TOP` | A constant derived from other values. An instance cannot override it |
+
+### 3.2 Overriding a parameter per instance
+
+Write `#(...)` between the module name and the instance name to change a
+parameter. The override applies to that one instance only.
+
+**Syntax**
+
+```verilog
+module_name #(.NAME(value)) instance_name (connection list);
+module_name #(value)        instance_name (connection list);
+```
+
+```verilog
+pass #(.W(4)) p4  (.d(nibble), .q(q4));   // by name: 4 bits
+pass #(16)    p16 (.d(word),   .q(q16));  // by position: 16 bits
+pass          p8  (.d(data8),  .q(q8));   // default: 8 bits
+```
+
+Parameter values are fixed during elaboration, and each distinct value yields a
+separately sized circuit.
+
+**Note.** If you try to override a `localparam`, as in `#(.TOP(...))`, Icarus
+does not stop with an error. It prints the warning
+`parameter TOP not found in ...` and leaves the value unchanged. Miss that
+warning and you will believe the override took effect.
+
+## 4. Expression width rules
+
+### 4.1 Context-determined and self-determined widths
+
+Most expressions are evaluated at a width chosen from the whole assignment, not
+from each operator alone. Which rule applies depends on where an operand sits.
+
+| Kind | Operand positions | Evaluated at |
+|---|---|---|
+| Context-determined | Operands of arithmetic and bitwise operators, both branches of `?:`, the right-hand side of an assignment | The widest of those operands **and** the assignment target |
+| Self-determined | Each item inside `{ }`, a shift amount, a comparison result, a condition | Its own width only |
+
+```verilog
+wire [7:0] a, b;
+wire [8:0] total;
+wire [7:0] y;
+assign total = a + b;          // evaluated at 9 bits; the carry lands in bit 8
+assign y     = (a + b) >> 1;   // evaluated at 8 bits; the carry is gone before the shift
+```
+
+In the first assignment the 9-bit target makes the addition 9 bits wide. In the
+second, every participant is 8 bits, so bit 8 of the sum is never produced.
+
+### 4.2 Widening on purpose, narrowing by accident
+
+| Expression | Addition width | Why |
+|---|---|---|
+| `{1'b0, a} + b` | 9 bits | One 9-bit operand widens the whole expression |
+| `a + b + 0` | 32 bits | The unsized literal `0` is 32 bits |
+| `{a + b}` | 8 bits | An item inside braces is self-determined |
+
+**Note.** A sum written inside braces is computed at its operands' width, however
+wide the assignment target is. The concatenation may look as if it widens the
+result, but the carry was already dropped before the braces were applied.
+
+### 4.3 Example: averaging at two widths
+
+`Average.v` takes its width from `#(parameter W = 8)` and writes every port width
+in terms of `W`. It averages the same two inputs in two ways and also outputs
+their sum.
+
+| Output | Computation | Addition width |
+|---|---|---|
+| `avg_short` | `(a + b) >> 1` | `W` |
+| `avg_full` | `({1'b0, a} + b) >> 1` | `W+1` |
+| `total` | `a + b` assigned to a `W+1`-bit output | `W+1` |
+
+<Example id="expression-width" file="Average.v" />
+
+`Tb.v` places two instances. `average #(.W(8)) wide` keeps the default, and
+`average #(.W(4)) narrow` overrides `W` to 4, which gives that instance 4-bit
+inputs and a 5-bit `total`. Both instances first get a pair whose sum fits, then
+a pair whose sum overflows.
+
+<Example id="expression-width" file="Tb.v" />
+
+**Predict before you run.** The second 8-bit pair is 200 + 100 = 300, and 300
+needs nine bits.
+
+1. Is `avg_short` 22 or 150?
+2. What are `avg_full` and `total`?
+3. For the 4-bit pair 12 + 10, what are `short` and `full`?
+
+**Check the result.**
+
+| Output line | What it shows |
+|---|---|
+| The first `W8` and `W4` lines | The sums fit, so `short` and `full` agree |
+| `W8 200,100` | `short` is 22: 300 truncated to 8 bits is 44, shifted once. `full` keeps 300 in 9 bits and prints 150. `total` is 300 |
+| `W4 12,10` | 22 loses 16 in four bits and becomes 6, so `short` is 3, while `full` is 11 |
+
+The `+` operator did not lose the carry. The operands and the target were all too
+narrow, so nothing gave the addition a wider context. One definition produced
+two differently sized circuits, and each instance followed the same rule at its
+own `W`.
+
+**Try it yourself.**
+
+| Change | What happens |
+|---|---|
+| `avg_short` to `(a + b + 0) >> 1` | The unsized `0` widens the addition to 32 bits, and the second-pair `short` values become 150 and 11 |
+| `avg_full` to `{a + b} >> 1` | The braced sum is evaluated at `W` bits, so `full` drops to 22 and 3, the same as `short` |
+
+## 5. Building hierarchy from instances
+
+### 5.1 Internal nets
+
+A parent module joins its child instances with **internal nets**: `wire`s
+declared inside the parent, driven by one instance's output and read by another
+instance's input.
+
+**Syntax**
+
+```verilog
+wire internal_net;
+module_a inst1 (.out_port(internal_net), ...);
+module_b inst2 (.in_port(internal_net), ...);
+```
+
+A ripple-carry adder is the classic case. Each one-bit full adder produces a
+carry, and that carry is the next stage's carry input.
+
+### 5.2 Example: a 4-bit ripple-carry adder
+
+`FullAdder.v` is a one-bit full adder written with two `assign` statements. Its
+inputs are `a`, `b`, and `cin`; its outputs are `sum` and `cout`.
+
+<Example id="ripple-adder" file="FullAdder.v" />
+
+`Ripple4.v` places four full-adder instances, `bit0` to `bit3`. Follow these
+connections as you read it.
+
+| Instance | `a`, `b` inputs | `cin` input | `cout` output |
+|---|---|---|---|
+| `bit0` | `a[0]`, `b[0]` | The module input `cin` | `c1` |
+| `bit1` | `a[1]`, `b[1]` | `c1` | `c2` |
+| `bit2` | `a[2]`, `b[2]` | `c2` | `c3` |
+| `bit3` | `a[3]`, `b[3]` | `c3` | The module output `cout` |
+
+<Example id="ripple-adder" file="Ripple4.v" />
+
+`Tb.v` prints two directed cases, then compares all 512 combinations of the two
+4-bit inputs and the carry input against Verilog's own `+`. It counts
+disagreements instead of printing each one.
+
+<Example id="ripple-adder" file="Tb.v" />
+
+**Predict before you run.**
+
+1. What are `cout` and `sum` for 9 + 5 + 0?
+2. For 15 + 0 + 1, through how many stages does the carry travel?
+3. How many errors does the exhaustive comparison report?
+
+**Check the result.**
+
+| Output line | What it shows |
+|---|---|
+| `RIPPLE 9+5+0` | 14 fits in four bits: `cout=0`, `sum=14` |
+| `RIPPLE 15+0+1` | `bit0` adds 1, 0, and 1, writing sum 0 and carry 1; the other three stages do the same. `sum=0`, `cout=1`, so `{cout, sum}` is 16 |
+| `EXHAUSTIVE` | Zero errors: all 512 combinations agree with `+` |
+
+In the comparison `{cout, sum} !== a + b + cin`, the left side is 5 bits, so the
+right-hand addition is evaluated at 5 bits and keeps its carry. The width rules
+from section 4 are what make the check sound.
+
+**Try it yourself.** In `bit2`, change `.cin(c2)` to `.cin(c1)`. The design still
+compiles, and `c2` becomes a net that is driven but never read. For 9 + 5 the
+third stage now receives a carry of 1 instead of 0, and the result becomes
+`cout=1 sum=2`, that is 18 instead of 14. The exhaustive count jumps from 0 to
+128. A miswired internal net compiles cleanly and fails on a precise subset of
+inputs, which is why an exhaustive comparison beats a handful of spot checks.
+
+## 6. Connecting a port that does not exist
+
+Named connections are checked during elaboration. A port name that the child's
+definition does not have stops the build.
+
+The next example **fails during elaboration on purpose.** `carry_chain` connects
+`.cn(c)` to a `full_adder` whose input is called `cin`.
+
+<Example id="unknown-port" file="CarryChain.v" />
+
+**Predict before you run.** Besides the wrong port name, what does the error
+message name: the module `full_adder`, or the instance `u0`?
+
+**Check the result.**
+
+| Item | Content |
+|---|---|
+| Faulty code | `.cn(c)` in the connection list of `u0` |
+| Failing stage | Elaboration in `iverilog`. Nothing is simulated |
+| Error message | ```port ``cn'' is not a port of u0.``` |
+| Fix | Use the definition's port name: `.cin(c)` |
+
+The message names the instance `u0`, not the module. Even with many instances of
+the same module, you can go straight to the connection list that is wrong.
+
+**Note.** If `.cn(c)` is deleted instead of renamed, the design compiles without
+a word. The unconnected `cin` floats at `z`, `sum` is always `x`, and `cout` is
+`x` whenever `a` and `b` differ. A named connection catches typos; it does not
+check that every port is connected.
+
+## 7. Common mistakes
+
+### 7.1 Positional connections in the wrong order
+
+```verilog
+// Wrong: the definition order is a, b, sum, carry
+half_adder u (a, b, carry, sum);
+
+// Right: connect by name
+half_adder u (.a(a), .b(b), .sum(sum), .carry(carry));
+```
+
+Positional connections follow the definition's port order. If the order is wrong
+but the widths match, there is no error or warning; two outputs simply trade
+values.
+
+### 7.2 Leaving an input unconnected
+
+```verilog
+// Wrong: cin is missing and floats at z
+full_adder u0 (.a(a), .b(b), .sum(s), .cout(co));
+
+// Right
+full_adder u0 (.a(a), .b(b), .cin(c), .sum(s), .cout(co));
+```
+
+A missing input becomes `z` without any error, and every output that depends on
+it becomes `x`. If you set the inputs and an output is still `x`, look for a
+missing `.port(...)` in the connection list.
+
+### 7.3 Connecting a name that was never declared
+
+```verilog
+reg  [7:0] din;
+// Wrong: dinn was never declared
+pass8 u (.data(dinn), .q(q));
+
+// Right
+pass8 u (.data(din), .q(q));
+```
+
+An undeclared name in a connection list makes Verilog create a 1-bit `wire` of
+that name on the spot. Instead of an error you get only the warning
+`Port 1 (data) of pass8 expects 8 bits, got 1.`, and `q` reads as seven 0 bits
+on top of a `z` in bit 0. Putting `` `default_nettype none `` at the top of the
+file turns that automatic creation off, and the same typo becomes the error
+`Unable to bind wire/reg/memory`.
+
+### 7.4 Connecting a signal of the wrong width
+
+```verilog
+// pass8's data port is 8 bits
+reg [3:0] nib;
+reg [11:0] wide12;
+// Wrong: mismatched widths only produce warnings
+pass8 u1 (.data(nib),    .q(q1));   // upper 4 bits filled with 0
+pass8 u2 (.data(wide12), .q(q2));   // upper 4 bits dropped
+
+// Right: connect a signal as wide as the port
+reg [7:0] byte_in;
+pass8 u3 (.data(byte_in), .q(q3));
+```
+
+A width mismatch on a port is not a compile error. Icarus prints a warning such
+as `Port 1 (data) of pass8 expects 8 bits, got 4.` followed by a `Padding` or
+`Pruning` line, then zero-extends or truncates by the same rules as an
+assignment. When the compile output mentions port widths, check the declaration
+of the connected signal first.
+
+### 7.5 An unsized literal widening an expression
+
+```verilog
+wire [7:0] a, b, y;
+assign y = (a + b + 1) >> 1;    // 1 is 32 bits, so the whole addition is 32 bits
+assign y = (a + b + 8'd1) >> 1; // an 8-bit addition; the carry is lost
+```
+
+Which line is right depends on what you want, but you should know that one
+literal changes the result. Write sized literals in width-sensitive expressions,
+and when you need a wider result, widen an operand or the target explicitly.
+
+## 8. Summary
+
+| Topic | Key point |
+|---|---|
+| Port declaration | `direction [kind] [width] name`. Without a kind, a port is a `wire` |
+| Instance | `module_name instance_name (...)`. Instances share no state |
+| Named connection | `.port(signal)` matches by name. An unknown port name is an elaboration error |
+| Positional connection | Follows the definition's order. A wrong order goes undetected |
+| Unconnected input | Floats at `z`; outputs that depend on it become `x` |
+| `parameter` | Declared with `#(parameter W = 8)`, overridden per instance with `#(.W(4))` |
+| Expression width | The widest of the operands and the target; items inside braces keep their own width |
+| Hierarchy | Internal nets carry one instance's output to another instance's input |
+
+## 9. Check your understanding
+
+1. The half-adder instance was switched to the positional list
+   `(a, b, carry, sum)`. Why did it still compile?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A positional list just connects signals in the definition's order
+   `a, b, sum, carry`; it never compares names. `carry` and `sum` are both 1-bit
+   nets, so swapping them still fits, and nothing gives the compiler a reason to
+   complain.
+
+   </details>
+
+2. In `average #(.W(4)) narrow`, how wide is `total`, and how wide is the
+   addition that drives `avg_short`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `total` is declared `[W:0]`, so it is 5 bits. The addition for `avg_short` has
+   4-bit operands and a 4-bit target, so it is evaluated at 4 bits.
+
+   </details>
+
+3. Why does `{1'b0, a} + b` keep the carry while `{a + b}` does not?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `{1'b0, a}` is a `W+1`-bit operand, so the whole addition runs at `W+1` bits.
+   `{a + b}` is an item inside braces, so it is self-determined at `W` bits and
+   the carry bit is never produced.
+
+   </details>
+
+4. Which nets in `ripple4` are internal, and which instance drives each one?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The internal nets are `c1`, `c2`, and `c3`, driven by the `cout` of `bit0`,
+   `bit1`, and `bit2` respectively. The `cout` of `bit3` drives the module output
+   `cout`, not an internal net.
+
+   </details>
+
+5. What do you observe if `.cn(c)` is deleted instead of corrected to `.cin(c)`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The design compiles without any message. The unconnected `cin` floats at `z`,
+   so `sum` is always `x`, and `cout` is `x` for the inputs where it depends on
+   `cin`.
+
+   </details>
+
+## 10. Practice and next chapter
+
+There are two Practice problems below this chapter. In the first, a 4-bit adder
+prints results exactly 16 too small whenever the sum exceeds 15; find where the
+width of the result is decided and make all five bits of the sum appear. In the
+second, a full adder built from two half adders prints the wrong total for some
+input combinations; draw the instances as boxes and follow the connections to
+find out why.
+
+The next chapter writes testbenches for clocked designs: generating a clock,
+applying reset, sampling at the clock edge, and checking results automatically.
+
+## Reference
+
+IEEE Std 1364-2005, *IEEE Standard for Verilog Hardware Description Language*:
+modules and ports, module instances, parameters, and bit lengths of expressions.
+[IEEE SA](https://standards.ieee.org/ieee/1364/3641/). IEEE Std 1800-2023,
+*SystemVerilog*. [IEEE SA](https://standards.ieee.org/ieee/1800/7743/).

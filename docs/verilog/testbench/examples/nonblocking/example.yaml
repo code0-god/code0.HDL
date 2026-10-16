@@ -1,0 +1,8 @@
+order: 2
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Swap.v Tb.v && vvp sim.vvp"
+files:
+  - Swap.v
+  - Tb.v
+expect:
+  stdout: "CYCLE 0 load=1 nonblocking x=1 y=2 blocking x=1 y=2\\nCYCLE 1 load=0 nonblocking x=2 y=1 blocking x=2 y=2\\nCYCLE 2 load=0 nonblocking x=1 y=2 blocking x=2 y=2\\nCYCLE 3 load=0 nonblocking x=2 y=1 blocking x=2 y=2"

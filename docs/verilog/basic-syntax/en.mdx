@@ -1,47 +1,547 @@
 ---
 title: "Verilog — Basic Syntax"
+order: 0
+reference:
+  title: "IEEE Std 1364-2005 / IEEE Std 1800"
+  section: "Lexical conventions, data types, expressions, continuous assignments"
+  url: "https://standards.ieee.org/ieee/1364/3641/"
+  mode: reference
 ---
 
 # Verilog — Basic Syntax
 
-Verilog describes hardware as a set of **modules**. Every module declares its
-ports (inputs and outputs) and then describes the logic that connects them.
-Even a trivial program has the full module structure.
+Verilog is a hardware description language: you write text, and the text
+describes a digital circuit. It looks a lot like C, but a line of Verilog is not
+a command to execute. Most lines declare how wires and gates are connected. This
+chapter covers the syntax you need before you can read or write any Verilog at
+all.
 
-## Hello, Verilog
+**What you'll learn**
 
-The simplest runnable Verilog: one module, no ports, one `initial` block that
-prints a message and stops the simulation.
+- The shape of a module, comments, and identifier rules
+- Four-state values (`0`, `1`, `x`, `z`) and sized literals
+- Vector declarations, range selects, concatenation, and replication
+- Nets versus variables, and continuous versus procedural assignment
 
-<Example file="hello.v" />
+**Before you start.** This is the first chapter of the Verilog track, so there is
+no earlier chapter to read. You only need basic logic operations such as AND and
+OR, and binary and hexadecimal notation.
 
-Compile and run with Icarus Verilog:
+Every example runs on Icarus Verilog. `iverilog` compiles the source into a file
+called `sim.vvp`, and `vvp` simulates that file. Pressing **Run** performs both
+steps in order.
 
-```sh
-iverilog -g2012 -o sim.vvp hello.v && vvp sim.vvp
-```
+## 1. The structure of a module
 
-## Key constructs
+A Verilog design is built from **modules**. One module describes one block of
+circuitry, and its ports are the terminals through which it connects to other
+blocks.
 
-| Construct | Meaning |
-|-----------|---------|
-| `module` / `endmodule` | Encapsulates a piece of hardware |
-| `initial` | Procedural block that runs once at time 0 |
-| `$display` | Format and print to stdout (simulation only) |
-| `$finish` | End the simulation |
-
-`$display` and `$finish` are **system tasks** — they exist only in simulation
-and are ignored or removed when synthesizing to real hardware. All system tasks
-start with `$`.
-
-## Data types at a glance
+**Syntax**
 
 ```verilog
-reg  [7:0] count;   // 8-bit storage element (driven procedurally)
-wire [7:0] out;     // combinational net (driven by assign or module output)
-integer    i;       // 32-bit signed integer, handy inside initial/always
+module module_name (port list);
+  // signal declarations
+  // circuit description
+endmodule
 ```
 
-`wire` cannot hold state — it updates continuously from its driver. `reg`
-holds its value between assignments and is used inside `always` and `initial`
-blocks.
+Here is about the smallest useful module: it outputs the AND of two inputs.
+
+```verilog
+module and_gate (input a, input b, output y);
+  assign y = a & b;
+endmodule
+```
+
+| Code | Meaning |
+|---|---|
+| `module and_gate (...)` | Starts a module named `and_gate` and declares its ports |
+| `input a, input b` | Two 1-bit input ports |
+| `output y` | One 1-bit output port |
+| `assign y = a & b;` | Declares that `y` is always the AND of `a` and `b` |
+| `endmodule` | Closes the module |
+
+**Note.** A module body is not a program that runs once from top to bottom.
+`assign y = a & b;` does not mean "put a value in `y` now"; it means "`y` equals
+`a & b`, always". The simulator recomputes `y` every time `a` or `b` changes.
+
+### 1.1 The `initial` block and `$display`
+
+To print values or to make things happen in a particular order during
+simulation, you use a **procedural block**. An `initial` block starts at the
+beginning of simulation, time 0, and executes the statements inside it once, in
+order.
+
+**Syntax**
+
+```verilog
+initial begin
+  statement;
+  statement;
+end
+```
+
+```verilog
+module hello;
+  initial begin
+    $display("Hello, Verilog");
+    $finish;
+  end
+endmodule
+```
+
+| Construct | Role |
+|---|---|
+| `initial begin ... end` | Starts at time 0 and runs the enclosed statements once, in order |
+| `$display(...)` | Prints text and values as one line, much like C's `printf` |
+| `$finish;` | Ends the simulation |
+
+Names that start with `$` are **system tasks**. They are services of the
+simulator and never become hardware. The `always` block, which repeats instead
+of running once, is covered in the testbench chapter.
+
+### 1.2 Lexical rules
+
+| Item | Rule | Example |
+|---|---|---|
+| Case | Significant | `Data` and `data` are different names |
+| Line comment | From `//` to the end of the line | `// output port` |
+| Block comment | From `/*` to `*/` | `/* description */` |
+| End of statement | Every statement ends with `;` | `assign y = a;` |
+| Grouping | Where the syntax expects one statement, `begin` and `end` group several | `initial begin ... end` |
+
+## 2. Values and literals
+
+### 2.1 Four-state values
+
+Each bit in Verilog holds one of four values.
+
+| Value | Meaning | Where you see it |
+|---|---|---|
+| `0` | Logic 0 | |
+| `1` | Logic 1 | |
+| `x` | Unknown | A variable that has never been assigned, or a signal with conflicting drivers |
+| `z` | High impedance: nothing drives the signal | An unconnected wire |
+
+`x` does not mean "0 or 1, I don't care". It means "the simulator cannot tell
+what this bit is right now". When `x` or `z` reaches the input of an operator,
+every result bit that depends on it also becomes `x`.
+
+### 2.2 Writing a literal
+
+A number literal is written as a width, an apostrophe, a radix letter, and the
+digits.
+
+**Syntax**
+
+```verilog
+<width>'<radix><digits>
+```
+
+| Radix letter | Base | Example | Value |
+|---|---|---|---|
+| `b` | Binary | `4'b1010` | 10 |
+| `o` | Octal | `6'o17` | 15 |
+| `d` | Decimal | `8'd7` | 7 |
+| `h` | Hexadecimal | `8'hA5` | 165 |
+
+A few more rules let you read any literal precisely.
+
+- An underscore `_` between digits is ignored. It only makes long numbers
+  easier to read, as in `8'b1100_0101`.
+- `x` and `z` are allowed as digits. `4'b10x1` is a 4-bit value whose bit 1 is
+  unknown.
+- An unsized literal such as `'hA5`, or a plain number such as `12`, is treated
+  as a 32-bit value.
+
+**Note.** An unsized literal is 32 bits wide. When it appears in an expression,
+those 32 bits take part in deciding the width of the result. In circuit code,
+make a habit of writing the width, as in `8'd7`.
+
+### 2.3 Format specifiers
+
+The format string of `$display` uses specifiers similar to C's.
+
+| Specifier | Prints as | `8'hA5` prints |
+|---|---|---|
+| `%b` | Binary | `10100101` |
+| `%h` | Hexadecimal | `a5` |
+| `%d` | Decimal, padded to the largest number of digits the width can need | `165` |
+| `%0d` | Decimal, with no leading padding | `165` |
+
+A format specifier only chooses how the same bits are shown. The stored value
+does not change.
+
+### 2.4 Example: one value in several formats
+
+`Literals.v` exercises literals, format specifiers, and the behavior of `x` in
+one go. Each output line starts with a marker such as `RADIX` or `PAD`, so you can
+tell at once which `$display` produced it. As you read the code, look for three
+things:
+
+- `value` is assigned `8'hA5`.
+- `nibble` is assigned `4'b10x1`, whose bit 1 is `x`.
+- `never_set` is declared but never assigned.
+
+<Example id="literals" file="Literals.v" />
+
+**Predict before you run.**
+
+1. On the `RADIX` line, what are the hexadecimal, binary, and decimal forms of
+   `8'hA5`?
+2. On the `PAD` line, how many spaces appear in front of the 7 printed with
+   `%d`?
+3. Does the never-assigned `never_set` print as 0?
+4. Only bit 1 of `nibble` is `x`. Is only one bit of `nibble + 4'd1` unknown as
+   well?
+
+**Check the result.** Press **Run** and check each line against this table.
+
+| Output line | What it shows |
+|---|---|
+| `RADIX` | The same eight bits print as `a5`, `10100101`, and `165` |
+| `PAD` | The largest 8-bit value, 255, has three digits, so `%d` reserves three columns and prints `  7`. `%0d` prints just `7` |
+| `FOUR-STATE` | The `x` is printed in bit 1, exactly where it was written |
+| `UNSET` | A variable nobody assigned is not 0; it is eight `x` characters |
+| `X-ADD` | Addition passes carries upward, so all four result bits become `x` |
+| `SIZES` | `$bits` returns a width: 8 for `8'hA5`, 32 for the unsized `'hA5` |
+
+**Try it yourself.**
+
+| Change | What happens |
+|---|---|
+| `4'b10x1` to `4'b1001` | No bit is unknown any more, so `X-ADD` prints `1010` |
+| `4'b10x1` to `4'b10z1` | A floating bit is just as unusable in arithmetic, so the sum is `xxxx` again |
+
+## 3. Vectors
+
+### 3.1 Declaring a vector
+
+A signal made of several bits is a **vector**. The brackets in front of the name
+give the number of the most significant bit (MSB) and of the least significant
+bit (LSB).
+
+**Syntax**
+
+```verilog
+wire [MSB:LSB] name;
+reg  [MSB:LSB] name;
+```
+
+```verilog
+wire [7:0] data;   // 8 bits, bit 7 down to bit 0
+reg  [3:0] count;  // 4 bits
+```
+
+Without brackets, a signal is one bit wide. The number on the left is the most
+significant bit.
+
+### 3.2 Range selects
+
+To take some of the bits of a vector, put a range or a single bit number in
+brackets after the name. The result is exactly as wide as the selection.
+
+| Syntax | Result | Width |
+|---|---|---|
+| `data[7:4]` | Bits 7 down to 4 | 4 |
+| `data[0]` | Bit 0 alone | 1 |
+
+### 3.3 Concatenation and replication
+
+Braces `{ }` join several values into one wider vector. **The first item you
+write ends up at the most significant end.**
+
+```verilog
+{2'b10, data, 1'b0}   // 2 + 8 + 1 = 11 bits
+{2{data[3:0]}}        // data[3:0] twice, 8 bits
+```
+
+| Syntax | Name | Result width |
+|---|---|---|
+| `{a, b, c}` | Concatenation | The sum of the item widths |
+| `{n{a}}` | Replication | The width of `a` times `n` |
+
+### 3.4 Assigning between different widths
+
+When the value and the target of an assignment have different widths, Verilog
+silently makes them match.
+
+| Case | Behavior | Example: assign the 8-bit `1100_0101` |
+|---|---|---|
+| Target is narrower | The upper bits are dropped (truncation) | A 4-bit target keeps `0101` |
+| Target is wider | The upper bits are filled with 0 (zero extension) | A 12-bit target holds `0000_1100_0101` |
+
+Neither case is a compile error, and Icarus prints no warning for either. The
+width you declare for a signal is therefore part of how the circuit behaves.
+
+### 3.5 Example: extracting bit fields
+
+`BitFields.v` is a combinational circuit that derives several outputs from one
+input, `data`. Each output has its own `assign`, so check the width of each
+output port first, then read its right-hand side.
+
+<Example id="vectors" file="BitFields.v" />
+
+`Tb.v` is a **testbench** for `bit_fields`. A testbench is a module without
+ports that feeds inputs into a design and looks at its outputs. This one puts a
+value on `data`, waits `#1`, prints the outputs, then changes `data` and prints
+once more. How to create an instance and connect its ports is the subject of the
+next chapter.
+
+<Example id="vectors" file="Tb.v" />
+
+**Predict before you run.** Work out every output by hand for
+`data = 1100_0101`.
+
+| Output | Calculation | Value |
+|---|---|---|
+| `high` | Bits 7..4 | `1100` |
+| `lsb` | Bit 0 | `1` |
+| `framed` | `10`, then the 8 bits of `data`, then `0` | `10_11000101_0` |
+| `repeated` | The low nibble `0101`, twice | `01010101` |
+| `narrow` | A 4-bit target keeps only the low four bits | `0101` |
+| `wide` | A 12-bit target gets four leading zeros | `0000_1100_0101` |
+
+**Check the result.** The `SELECT`, `CONCAT`, and `RESIZE` lines should match the
+table. Then look at the last line, `FOLLOW`. The testbench only changed `data` to
+`8'hFF`, yet `high` and `framed` show new values. An `assign` is not a statement
+that runs once and is done; it is a connection, so the output follows whenever
+the input changes.
+
+**Try it yourself.**
+
+1. Delete the first `#1;` in `Tb.v` and run again. Some of the first three lines
+   now contain `x`. At the instant `data` changes, the `assign` statements have
+   not been re-evaluated yet. Which outputs show `x` depends on the order in
+   which the simulator happens to schedule the updates.
+2. Change the concatenation to `{data, 2'b10, 1'b0}` and predict `framed` on the
+   `FOLLOW` line before you run. The width is still 11 bits, but `data` now takes
+   the top eight bits, so the last three bits become `100`.
+
+## 4. Nets and variables
+
+### 4.1 Two kinds of signal
+
+Verilog signals come in two kinds, **nets** and **variables**. They differ in how
+they receive a value and in whether they keep it.
+
+| Kind | Typical declaration | How it gets a value | Does it keep the value? |
+|---|---|---|---|
+| Net | `wire`. A port is a `wire` unless you say otherwise | `assign`, or the output of another module | No. It always shows whatever drives it |
+| Variable | `reg`, `integer` | Assignment statements inside `initial` or `always` | Yes. It remembers the last value assigned |
+
+A good first picture: a net is a wire in the circuit, and a variable is storage
+that remembers a value.
+
+**Note.** The name `reg` suggests a hardware register, but declaring something
+`reg` does not create a flip-flop. The hardware you get is decided by how the
+signal is assigned, not by the keyword that declares it.
+
+### 4.2 Continuous and procedural assignment
+
+Matching the two kinds of signal, there are two kinds of assignment.
+
+| Assignment | Syntax | Where it appears | Target |
+|---|---|---|---|
+| Continuous | `assign target = expression;` | Module body | A net |
+| Procedural | `target = expression;` or `target <= expression;` | Inside `initial` or `always` | A variable |
+
+A continuous assignment is a connection that holds at every moment. A
+procedural assignment happens at one particular moment, and its target has to
+keep the value until the next assignment. A net cannot keep a value, so **a
+procedural assignment to a net is a compile error.**
+
+The opposite case, `assign` to a variable, depends on the language version.
+
+| Language version (`iverilog` option) | `assign` to a `reg` |
+|---|---|
+| Verilog-2005 (`-g2005`) | An error: `reg y; cannot be driven by primitives or continuous assignment.` |
+| SystemVerilog (`-g2012`) | Allowed, as long as nothing else drives it |
+
+The examples in this track are compiled with `-g2012`.
+
+**Tip.** SystemVerilog's `logic` type was introduced to blur the `wire`/`reg`
+distinction. This track sticks with `wire` and `reg` so that the difference
+between nets and variables stays visible in the code.
+
+### 4.3 Example: a procedural assignment to a net
+
+The next example **fails to compile on purpose.** `majority` is a majority
+circuit: its output is 1 when at least two of its three inputs are 1. The output
+`y` is declared only as `output y`, which makes it a net (`wire`). Yet the code
+assigns `y` inside an `always @*` block. The `@*` means "run this block again
+whenever any signal it reads changes"; it is how you write combinational logic
+as procedural code.
+
+<Example id="net-procedural" file="Majority.v" />
+
+**Predict before you run.** At which stage does this code fail: compilation in
+`iverilog`, or simulation in `vvp`?
+
+**Check the result.**
+
+| Item | Content |
+|---|---|
+| Faulty code | `y = ...` inside an `always @*` block, while `y` is a net |
+| Failing stage | Compilation in `iverilog`. `vvp` never runs |
+| Error message | `y is not a valid l-value in majority.` followed by `y is declared here as wire.` |
+| Fix | Declare `output reg y`, or replace the block with `assign y = ...;` |
+
+An l-value is anything that may appear on the left of an assignment. The second
+line of the message points at the place where `y` was declared a wire, so the
+declaration is the first thing to check.
+
+Both fixes produce the same majority circuit. For logic that is a single
+expression, as here, `assign` is easier to read. For logic with several
+branches, a `reg` target in an `always @*` block is usually clearer.
+
+## 5. Common mistakes
+
+### 5.1 Assigning a net from procedural code
+
+```verilog
+// Wrong: y is a wire
+output y;
+always @* y = a & b;
+
+// Right, option 1: declare a variable
+output reg y;
+always @* y = a & b;
+
+// Right, option 2: use a continuous assignment
+output y;
+assign y = a & b;
+```
+
+Anything you assign inside `always` or `initial` must be declared `reg`. The
+error message for this mistake is `... is not a valid l-value`.
+
+### 5.2 Losing upper bits in a narrow target
+
+```verilog
+wire [3:0] low4;
+assign low4 = 8'hC5;   // low4 is 4'h5; the upper four bits vanish silently
+```
+
+There is no error and no warning, so when a result looks wrong, check the width
+of every signal the data passes through.
+
+### 5.3 Reading a variable before assigning it
+
+```verilog
+reg [7:0] total;
+initial $display("%d", total);   // prints x, not 0
+```
+
+A variable starts as `x`, not 0. When you see `x` in the output, check whether
+the variable was assigned before it was used, and whether any input of the
+calculation contains `x` or `z`.
+
+### 5.4 Reading an output right after changing an input
+
+```verilog
+data = 8'hFF;
+$display("%b", high);   // may still show the old value or x
+#1;
+$display("%b", high);   // shows the new value
+```
+
+At the instant an input changes, the `assign` statements that read it may not
+have been re-evaluated yet. In a testbench, change the input, wait one time unit
+with something like `#1`, and then read the output.
+
+### 5.5 Leading spaces from `%d`
+
+`%d` reserves as many columns as the largest value of that width could need, so
+an 8-bit 7 prints as `  7`. Use `%0d` when you want no padding.
+
+## 6. Summary
+
+| Topic | Key point |
+|---|---|
+| Module | `module ... endmodule` describes one circuit block. Its body is a set of connections, not a program that runs in order |
+| Values | Every bit is `0`, `1`, `x`, or `z`. A variable that was never assigned is `x` |
+| Literals | Written as `<width>'<radix><digits>`. Without a width, a literal is 32 bits |
+| Vectors | Declared as `[MSB:LSB]`. Range selects, concatenation `{}`, and replication `{n{}}` build new vectors |
+| Width matching | A narrower target truncates the upper bits; a wider one fills them with 0. No warning either way |
+| Nets and variables | A net is driven by `assign` and keeps nothing. A variable is assigned in procedural blocks and keeps its value |
+
+## 7. Check your understanding
+
+1. Only one bit of `nibble` is `x`. Why are all four bits of `nibble + 4'd1`
+   `x`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   In addition, the carry from each bit moves into the bit above. If bit 1 is
+   unknown, both the sum at bit 1 and the carry going upward are unknown, so no
+   result bit can be decided.
+
+   </details>
+
+2. What is the width of `{4'hF, 1'b0, data[2:0]}`, and what is its most
+   significant bit?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The width is 4 + 1 + 3 = 8 bits. `4'hF` is written first, so it sits at the
+   most significant end, and the most significant bit is 1.
+
+   </details>
+
+3. An 8-bit value is assigned to a 12-bit `wire`. Which bits become 0, and is
+   there a compile error?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The upper four bits, bits 11..8, are filled with 0. Assignments between
+   different widths are resized automatically, so there is no compile error
+   and no warning.
+
+   </details>
+
+4. Why must the target of an assignment inside an `always` block be a variable?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A procedural assignment happens at one moment, and the target has to keep
+   the value until the next assignment. A net cannot keep a value; it always
+   shows whatever drives it, so it cannot be the target of a procedural
+   assignment.
+
+   </details>
+
+5. After deleting `#1` from the testbench, some outputs printed `x`. Which part
+   needs fixing, the design or the testbench?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The testbench. The `assign` statements in the design are correct, but the
+   testbench read the outputs at the very instant it changed the input, before
+   they had been recomputed.
+
+   </details>
+
+## 8. Practice and next chapter
+
+The Practice problems below this chapter ask you to complete two small modules
+that work on bytes. You will rearrange bits with range selects and
+concatenation, and see for yourself how a vector's width affects the result.
+
+The next chapter covers how a module declares its ports, how one module is
+placed inside another as an instance and connected, `parameter`, and the rules
+that decide how wide an arithmetic expression is.
+
+## Reference
+
+IEEE Std 1364-2005, *IEEE Standard for Verilog Hardware Description Language*:
+lexical conventions, data types, expressions, and continuous assignments.
+[IEEE SA](https://standards.ieee.org/ieee/1364/3641/). IEEE Std 1800-2023,
+*SystemVerilog*, for `logic` and `$bits`.
+[IEEE SA](https://standards.ieee.org/ieee/1800/7743/).

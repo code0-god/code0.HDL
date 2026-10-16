@@ -1,0 +1,8 @@
+order: 1
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Counter.v Tb.v && vvp sim.vvp"
+files:
+  - Counter.v
+  - Tb.v
+expect:
+  stdout: "EDGE t=5 reset=1 count=x\\nAFTER t=5 count=0\\nEDGE t=15 reset=1 count=0\\nAFTER t=15 count=0\\nEDGE t=25 reset=0 count=0\\nAFTER t=25 count=1\\nEDGE t=35 reset=0 count=1\\nAFTER t=35 count=2\\n[\\s\\S]*EDGE t=55 reset=0 count=3\\nAFTER t=55 count=4"

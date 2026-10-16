@@ -11,229 +11,536 @@ reference:
 
 # Chisel — Testbench
 
-Every runnable example in this track has ended with a `Tb.scala` that calls
-`test(...)` and then pokes and peeks ports. This chapter makes that layer
-explicit. A Chisel testbench is ordinary Scala code that uses the
-**chiseltest** library to drive a simulated circuit one clock cycle at a time.
-chiseltest has no explanation page in the Chisel documentation, so the
-reference for this chapter is the chiseltest 6.0 README.
+Every runnable example in this track ends with a `Tb.scala` that calls
+`test(...)` and then drives and reads ports. That file is a **testbench**:
+ordinary Scala code that uses the chiseltest library to run a simulated
+circuit one clock cycle at a time. A testbench is how you find out whether a
+design does what you meant, so its timing rules and its failure messages are
+worth knowing exactly. chiseltest has no explanation page in the Chisel
+documentation, so this chapter follows the chiseltest 6.0 README.
 
-After this chapter, you should be able to:
+**What you'll learn**
 
-- explain what `test(...)` does before your test body runs, and where its
-  files go;
-- use `poke`, `peek`, `expect`, and `clock.step` with correct timing: which
-  values change immediately and which change only at a clock edge;
-- read a `FailedExpectException` and locate the failing step;
-- use `clock.setTimeout` to turn a hung wait loop into a precise failure.
+- the `test(...)` entry point and what it does before your code runs
+- `poke`, `peek`, and `expect` for driving and checking ports
+- `clock.step` and the timing of combinational and register values
+- reading a `FailedExpectException`
+- wait loops and the idle-cycle timeout set by `clock.setTimeout`
 
-## Prerequisites and phase
+**Before you start.** This chapter follows [Printing](/docs/en/chisel/printing).
+You need modules, registers with `RegInit`, and reset from
+[Sequential Circuits](/docs/en/chisel/sequential-circuits), and the difference
+between a testbench `println` and a circuit `printf` from the printing
+chapter.
 
-You need modules (chapter 4), registers and reset (chapter 5), and the
-`printf`/`println` distinction from the printing chapter. A testbench spans
-all phases. `test(new Acc)` first **elaborates** the module, then starts a
-**simulator** and runs your test body, which is plain Scala executing *at
-test time* and talking to the simulator through the testbench API.
+## 1. The shape of a testbench
 
-## Mental model: Scala outside, circuit inside
+### 1.1 `test` and the `dut` handle
 
-chiseltest is the testing library; it is not itself a simulator. It hands the
-elaborated circuit to a simulator *backend* and gives your Scala code a
-handle, conventionally named `dut`, whose ports you can drive and read. This
-lab uses chiseltest's default backend, **treadle**, a FIRRTL interpreter that
-runs inside the same JVM as your test. No Verilog is generated and no external
-simulator is launched.
+A testbench starts by handing a module to `test`. chiseltest elaborates the
+module, starts a simulator, and calls your code with a handle to the running
+circuit. By convention the handle is named `dut`, for "device under test".
 
-`chiseltest.RawTester.test(dut, annotations, name)` is the entry point used
-here. It is the form of `test` that works outside the ScalaTest framework, so
-a plain `object Main extends App` can call it. Before your body runs it:
+**Syntax**
 
-1. elaborates the module and lowers the circuit for the simulator;
-2. creates a working directory, `test_run_dir/<name>/` when you pass a name,
-   otherwise `test_run_dir/chisel_test_<milliseconds>/`;
-3. holds `reset` high for one clock cycle, then releases it, so every
-   `RegInit` starts at its initial value;
-4. calls your body with `dut`.
+```scala
+test(new ModuleName) { dut =>
+  // drive and check dut's ports
+}
+test(new ModuleName, annotations, "name") { dut => ... }
+```
 
-The test body then alternates between two kinds of actions. **Pokes and
-peeks** happen *between* clock edges: the circuit's combinational logic
-settles immediately after each poke. **Steps** advance the clock: each rising
-edge updates every register at once.
+```scala
+import chisel3._
+import chiseltest._
+import chiseltest.RawTester.test
 
-| Call | Effect | Timing |
+object Main extends App {
+  test(new Inverter) { dut =>
+    dut.io.in.poke(true.B)
+    dut.io.out.expect(false.B)
+  }
+}
+```
+
+| Part | Meaning |
+|---|---|
+| `import chiseltest._` | Brings `poke`, `peek`, `expect`, and `step` into scope |
+| `chiseltest.RawTester.test` | The form of `test` that works outside the ScalaTest framework, so a plain `object Main extends App` can call it |
+| `new Inverter` | The module to elaborate and simulate |
+| `dut =>` | Your code receives the running circuit as `dut`; `dut.io.in` is its `io.in` port |
+| `annotations` | Optional options, such as waveform output in the next chapter |
+| `"name"` | Optional working directory name |
+
+chiseltest is a testing library, not a simulator. It passes the circuit to a
+simulator **backend**. This lab uses the default backend, **treadle**, a FIRRTL
+interpreter that runs inside the same JVM as your test, so no Verilog is
+generated and no external simulator is launched.
+
+### 1.2 What happens before your code runs
+
+`test(...)` does four things before calling your code:
+
+| Step | Action |
+|---|---|
+| 1 | Elaborates the module and lowers the circuit for the simulator |
+| 2 | Creates a working directory: `test_run_dir/<name>/` when you pass a name, otherwise `test_run_dir/chisel_test_<milliseconds>/` |
+| 3 | Holds `reset` high for one clock cycle, then releases it, so every `RegInit` starts at its initial value |
+| 4 | Calls your code with `dut` |
+
+Because of step 3, you do not need to reset the design yourself at the start
+of a test. The cycle that chiseltest spends in reset is not counted in the
+step numbers that failure messages report.
+
+## 2. Driving and reading ports
+
+### 2.1 `poke`: driving an input
+
+`poke` sets an input port to a value. The value is a Chisel literal of the
+port's type. It takes effect immediately and **stays** until you poke the
+same port again.
+
+**Syntax**
+
+```scala
+dut.io.port.poke(value)
+```
+
+```scala
+dut.io.en.poke(true.B)      // Bool
+dut.io.in.poke(3.U)         // UInt
+dut.io.offset.poke(-3.S)    // SInt
+dut.reset.poke(true.B)      // reset is an input too
+```
+
+| Rule | What happens otherwise |
+|---|---|
+| Poke only inputs | Poking an output throws `chiseltest.UnpokeableException: Can only poke inputs` |
+| The value must fit the port | Poking `300.U` into an 8-bit port throws a `ChiselException` saying the value does not fit the range 0 ... 255 |
+
+### 2.2 `peek`: reading a port
+
+`peek` returns the current value of any port as a Chisel literal. To use the
+value in Scala, convert it.
+
+**Syntax**
+
+```scala
+dut.io.port.peek()                 // a Chisel literal, such as UInt<8>(3)
+dut.io.port.peek().litValue        // BigInt
+dut.io.flag.peek().litToBoolean    // Boolean, for Bool ports
+```
+
+```scala
+val sum = dut.io.sum.peek().litValue
+println(s"sum is $sum")
+if (dut.io.busy.peek().litToBoolean) dut.clock.step()
+```
+
+| Call | Returns | Typical use |
 |---|---|---|
-| `port.poke(v)` | Drives an input to `v` | Takes effect now and stays until the next poke |
-| `port.peek()` | Returns the port's current value as a Chisel literal | Sees combinational changes from earlier pokes without a step |
-| `.litValue` / `.litToBoolean` | Converts a peeked literal to `BigInt` / `Boolean` | Pure Scala |
-| `port.expect(v[, msg])` | Fails the test if the port does not equal `v` | Checks the current value, like `peek` |
-| `clock.step(n = 1)` | Advances `n` rising edges | Registers update at each edge |
-| `clock.setTimeout(n)` | Fails after `n` cycles with no input poke | Default 1000; `0` disables |
+| `peek()` | A Chisel literal | Passing to other chiseltest calls |
+| `.litValue` | `BigInt` | Printing, arithmetic, comparing with Scala numbers |
+| `.litToBoolean` | `Boolean` | `if` and `while` conditions |
 
-## Walkthrough: driving and observing an accumulator
+**Caution.** Compare a peeked value with a Scala number only after
+`.litValue`. `dut.io.sum.peek() == 3` compiles but is always `false`, because
+it compares a Chisel literal with an `Int`.
 
-Read `Acc.scala` first. `acc` is a register initialized to 0. `io.next` is
-combinational: the register plus the current input. When `io.en` is high, the
-register loads `io.next` at the clock edge. `io.sum` shows the register.
+### 2.3 `expect`: checking a port
+
+`expect` compares a port with a value and fails the test if they differ. An
+optional second argument adds your own message to the failure.
+
+**Syntax**
+
+```scala
+dut.io.port.expect(value)
+dut.io.port.expect(value, "message")
+```
+
+```scala
+dut.io.sum.expect(7.U, "sum after 3 + 4")
+```
+
+When the check fails, chiseltest throws a `FailedExpectException` whose message
+has a fixed shape:
+
+| Part of the message | Meaning |
+|---|---|
+| `In step N` | Number of clock steps your code had taken; the reset cycle is not counted |
+| `io_sum` | The port's name in the lowered circuit; dots become underscores |
+| `=7 (0x7)` | The value the port actually carried |
+| `expected=8 (0x8)` | The value you passed to `expect` |
+| `: message` | Your second argument, if you gave one |
+
+The exception ends the test unless you catch it, so lines after a failing
+`expect` do not run.
+
+### 2.4 `clock.step`: advancing time
+
+`clock.step` advances the clock by one or more rising edges. At each rising
+edge, every register takes its next value at once.
+
+**Syntax**
+
+```scala
+dut.clock.step()     // one rising edge
+dut.clock.step(n)    // n rising edges
+```
+
+Pokes, peeks, and expects all happen **between** clock edges. Combinational
+logic settles as soon as an input changes, so a peek right after a poke
+already sees the new combinational result. Register outputs change only during
+a `step`.
+
+| Kind of output | Responds to a poke | Responds to a `step` |
+|---|---|---|
+| Combinational, such as `a + b` | Immediately, before any step | Also when registers it reads change |
+| Register, such as `RegInit(...)` | No | Yes, at each rising edge |
+
+### 2.5 Example: driving and observing an accumulator
+
+`Acc` keeps a running total. `acc` is a register initialized to 0. `io.next`
+is combinational: the register plus the current input. When `io.en` is high,
+the register loads `io.next` at the clock edge. `io.sum` shows the register.
+Before reading the testbench, find which outputs are combinational and which
+come from a register.
 
 <Example id="poke-peek-expect" file="Acc.scala" />
 
-Then read `Tb.scala` from top to bottom and keep track of `acc`, `io.next`,
-and `io.sum` after each line.
+`Tb.scala` peeks at the start, pokes `en` and `in`, peeks again before and
+after one step, turns `en` off, steps twice, checks the total, and finally
+drives `reset` like an ordinary input. Track `acc`, `io.next`, and `io.sum`
+after each line.
 
 <Example id="poke-peek-expect" file="Tb.scala" />
 
 | After | `en` | `in` | `acc` (= `sum`) | `next` |
 |---|---|---|---|---|
-| `test` starts (reset already pulsed) | 0 | 0 | 0 | 0 |
-| poke `en=1`, `in=3` | 1 | 3 | 0 | 3 |
+| Your code starts (reset already pulsed) | 0 | 0 | 0 | 0 |
+| Poke `en=1`, `in=3` | 1 | 3 | 0 | 3 |
 | `step()` | 1 | 3 | 3 | 6 |
-| poke `en=0`, `step(2)` | 0 | 3 | 3 | 6 |
-| poke `reset=1`, `step()`, poke `reset=0` | 0 | 3 | 0 | 3 |
+| Poke `en=0`, `step(2)` | 0 | 3 | 3 | 6 |
+| Poke `reset=1`, `step()`, poke `reset=0` | 0 | 3 | 0 | 3 |
 
-Predict before pressing Run: what does the `POKE` line show for `next` and
-`sum`, given that no clock edge has happened yet? What does `reset` read as on
-the `START` line?
+**Predict before you run.**
 
-The `START` line shows `sum=0` and `reset=0`: by the time your body runs,
-chiseltest has already pulsed reset and released it. The `POKE` line shows
-`next=3` with `sum=0`. The combinational output followed the poke at once,
-while the register waited for an edge. After one step, `sum` is 3 and `next`
-has become 6, because `next` is computed from the new register value and the
-input that is still poked to 3. Pokes persist: `in` stays 3 for the rest of
-the test. Two more steps with `en=0` leave the sum at 3, which the `expect`
-confirms. Finally, the testbench drives `reset` like any other input, and
-after one edge the register is back at 0.
+1. What does the `START` line show for `reset`?
+2. On the `POKE` line, no clock edge has happened yet. What are `next` and
+   `sum`?
+3. Why is `next` 6 rather than 3 on the `STEP` line?
+4. Does `in` still hold 3 after `en` is poked to 0?
 
-What this proves: the testbench sees the circuit exactly the way logic does.
-Combinational values respond between edges, register values change only on
-`step`, and inputs hold their last poked value.
+**Check the result.**
 
-### Variation
+| Output line | What it shows |
+|---|---|
+| `START` with `sum=0` and `reset=0` | chiseltest pulsed and released reset before your code ran |
+| `POKE` with `next=3` and `sum=0` | The combinational output followed the poke at once; the register waited for an edge |
+| `STEP` with `next=6` and `sum=3` | The register took 3 at the edge; `next` is now the new register value plus the input still poked to 3 |
+| `HOLD` with `sum=3` | With `en` low, two edges left the register unchanged, and the `expect` before this line passed |
+| `RESET sum=0 checked` | Driving `reset` high for one edge returned the register to its initial value |
 
-Delete the line `dut.io.en.poke(false.B)`. Since pokes persist, `en` stays
-high, and the two extra steps add 3 twice more. Predict the result before you
-run it. The `HOLD` line never prints. Instead, the test stops with
-`FailedExpectException: In step 3: io_sum=9 (0x9) did not equal expected=3
-(0x3)`. The failure comes from the unchanged `expect`, three steps into the
-body, and it names the port and both values.
+**Try it yourself.**
 
-## A failed expectation
+1. Delete the line `dut.io.en.poke(false.B)`. Pokes persist, so `en` stays
+   high and the two extra steps add 3 twice more. The `HOLD` line never
+   prints. Instead the test stops with
+   `FailedExpectException: In step 3: io_sum=9 (0x9) did not equal
+   expected=3 (0x3)`: the unchanged `expect`, three steps into your code, names
+   the port and both values.
+2. Restore the line and add `dut.io.in.poke(0.U)` before the reset sequence.
+   Every line stays the same. `in` is not used again after `en` goes low, and
+   reset clears the register regardless of the input.
 
-An `expect` that does not hold throws an exception and ends the test. The
-message is the most useful piece of evidence a testbench produces, so it is
-worth reading once on purpose.
+## 3. Reading a failed expectation
 
-This example fails on purpose. The testbench adds 3 and then 4, but expects
-the running total to be 8. chiseltest reports a `FailedExpectException` with
-the step number, the port, the actual and expected values, and the custom
-message given as `expect`'s second argument.
+An `expect` that does not hold is the most useful thing a testbench can
+produce: it says which step, which port, and which two values disagreed. The
+message is worth reading once on purpose.
+
+This example fails on purpose. It uses the same `Acc`. The testbench adds 3
+and then 4 with `en` high, and then expects the running total to be 8.
 
 <Example id="expect-failure" file="Acc.scala" />
 
 <Example id="expect-failure" file="Tb.scala" />
 
-Read the diagnostic from left to right. `In step 2` counts clock steps taken
-by your body. The reset cycle chiseltest performs before the body is not
-counted. `io_sum` is the port's name in the lowered circuit, where the dot in
-`io.sum` becomes an underscore. `7 (0x7)` is what the port carried and
-`expected=8 (0x8)` is what you asked for. The text after the colon is your own
-message. The `println` after the `expect` never runs, so the test produces no
-standard output at all. The stack trace's `Tb.scala` line points at the
-failing `expect`.
+**Predict before you run.** What step number will the message report, and
+which value will appear as the actual one? Will `not reached` be printed?
 
-To fix the test, decide which side is wrong. Here the design is right and the
-expectation is not: `expect(7.U, ...)` passes. In real work a failure is just
-as often a design bug, and the step number tells you which cycle to inspect,
-for example with a `printf` or a waveform.
+**Check the result.**
 
-## A wait loop that never ends
+| Item | Detail |
+|---|---|
+| Wrong code | `dut.io.sum.expect(8.U, ...)`, while 3 + 4 is 7 |
+| Failing stage | Simulation, at the `expect` after the second step; compilation and elaboration succeed |
+| Error message | `chiseltest.FailedExpectException: In step 2: io_sum=7 (0x7) did not equal expected=8 (0x8): running total after 3 + 4` |
+| Fix | The design is right and the expectation is wrong here: `expect(7.U, ...)` passes |
 
-Testbenches often wait for a design to signal completion:
-`while (!dut.io.done.peek().litToBoolean) dut.clock.step()`. If the design
-never raises `done`, that loop spins forever. chiseltest guards against this
-with an *idle-cycle timeout* on the clock. Each `step` counts as an idle
-cycle; each poke of any input resets the count. `peek` and `expect` do not
-reset it. When the count reaches the limit, the test fails. The default limit
-is 1000 cycles.
+`In step 2` counts the two `clock.step()` calls in the body; the reset cycle
+before the body is not included. The `println` after the `expect` never runs,
+so the run prints nothing on standard output. The stack trace's `Tb.scala`
+line points at the failing `expect`.
+
+In real work a failure is just as often a design bug. Decide which side is
+wrong first. The step number tells you which cycle to inspect, for example
+with a `printf` or a waveform.
+
+## 4. Waiting for an event
+
+### 4.1 Wait loops
+
+Many designs take a variable number of cycles and signal completion on an
+output. A testbench waits for that signal with a loop that peeks and steps.
+
+**Syntax**
+
+```scala
+while (!dut.io.done.peek().litToBoolean) {
+  dut.clock.step()
+}
+```
+
+```scala
+var cycles = 0
+while (!dut.io.ready.peek().litToBoolean) {
+  dut.clock.step()
+  cycles += 1
+}
+println(s"ready after $cycles cycles")
+```
+
+If the design never raises the signal, the loop never ends on its own.
+
+### 4.2 The idle-cycle timeout
+
+chiseltest guards each clock with an **idle-cycle timeout**. Every `step`
+counts one idle cycle. Every poke of any input sets the count back to 0.
+`peek` and `expect` do not change it. When the count reaches the limit, the
+test fails with a `TimeoutException`.
+
+**Syntax**
+
+```scala
+dut.clock.setTimeout(cycles)   // default limit: 1000
+dut.clock.setTimeout(0)        // disables the check
+```
+
+| Call between steps | Effect on the idle count |
+|---|---|
+| `step()` | Adds one |
+| `poke` of any input | Resets to 0 |
+| `peek`, `expect` | None |
+
+A wait loop only peeks, so its steps keep adding up until the limit stops it.
+That is the behavior you want: polling a signal is not progress.
+
+### 4.3 Example: a wait loop that never ends
 
 `Waiter` counts while `start` is high and raises `done` when the count
-reaches 10. The testbench sets a timeout of 20, pulses `start` for one cycle,
-and then waits for `done`.
+reaches 10. The testbench sets a timeout of 20, pokes `start` high for one
+cycle, pokes it low, and then waits for `done`.
 
 This example fails on purpose. Because `start` drops after one cycle, the
-count stops at 1 and `done` never rises. chiseltest raises a
-`TimeoutException` that names the clock and the 20-cycle limit.
+count stops at 1 and `done` never rises. Before running, decide how many steps
+the loop takes before the timeout stops it.
 
 <Example id="timeout" file="Waiter.scala" />
 
 <Example id="timeout" file="Tb.scala" />
 
-The diagnostic, `timeout on Waiter.clock ... at 20 idle cycles`, says that 20
-steps passed after the last poke, which was `start` going low. The timeout
-does not know *why* nothing happened; it only bounds how long the testbench
-waits. The `DONE` line never prints.
+**Check the result.**
 
-### Variations
+| Item | Detail |
+|---|---|
+| Wrong code | `dut.io.start.poke(false.B)` after one step, while `Waiter` counts only while `start` is high |
+| Failing stage | Simulation, inside the wait loop |
+| Error message | `chiseltest.TimeoutException: timeout on Waiter.clock ... at 20 idle cycles` |
+| Fix | Keep `start` high until the count reaches 10, or change the design so that one pulse starts the count |
 
-Delete `dut.io.start.poke(false.B)`. Now `start` stays high, the count reaches
-10 after ten steps, and the test prints `DONE after 10 cycles`. The ten steps
-since the last poke are below the limit of 20.
+The message says that 20 steps passed after the last poke, which was `start`
+going low. The timeout does not know why `done` stayed low; it only bounds how
+long the testbench waits. The `DONE` line never prints.
 
-Keep that fix and change `setTimeout(20)` to `setTimeout(5)`. The design is
-now correct, but the test fails again with `at 5 idle cycles`: a timeout
-smaller than the design's legitimate latency is a testbench bug. Set it above
-the longest expected wait and well below the point where a hang would waste
-time. `setTimeout(0)` disables the check entirely, which turns a design bug
-like the original one back into a test that never finishes on its own.
+**Try it yourself.**
 
-## Diagnosing testbench failures
+1. Delete `dut.io.start.poke(false.B)`. Now `start` stays high, the count
+   reaches 10 after ten steps, and the test prints `DONE after 10 cycles`. Ten
+   steps since the last poke are below the limit of 20.
+2. Keep that fix and change `setTimeout(20)` to `setTimeout(5)`. The design is
+   now correct, but the test fails again, this time `at 5 idle cycles`. A
+   timeout shorter than the design's legitimate latency is a testbench bug.
+3. Restore the original code and use `setTimeout(0)`. The check is off, and
+   the original bug turns back into a test that never finishes on its own.
 
-| Symptom | Cause | Next step |
-|---|---|---|
-| `FailedExpectException: In step N: <port>=<a> did not equal expected=<b>` | Port value differs from the expectation in that step | Decide whether the design or the expectation is wrong; inspect cycle N |
-| `TimeoutException: ... at N idle cycles` | No input poked for N steps, usually a wait loop for a signal that never comes | Find why the awaited signal stays low; set the limit above the real latency |
-| A register output is one cycle "late" | Peeked before stepping | Expected: registers update only on `step` |
-| A combinational output changes "too early" | Peeked after a poke without stepping | Expected: combinational logic settles between edges |
-| Value changes in a later step you did not touch | An earlier poke is still in effect | Pokes persist; poke the input back explicitly |
+Set the limit above the longest wait you expect and well below the point
+where a hang would waste time.
 
-## Design trade-offs
+## 5. Common mistakes
 
-Prefer `expect` over `peek` plus `println` whenever you know the right
-answer. `expect` turns a regression into a failure with a step number, while a
-print needs a person to read it. Use `peek` when the next action depends on
-the value, as in a wait loop, or to report values while exploring.
+### 5.1 Comparing a peeked literal with a Scala number
 
-Keep timeouts explicit and tight in tests that wait for events. The default of
-1000 cycles is generous for small designs and still bounds a hang.
+```scala
+// Wrong: always false
+if (dut.io.sum.peek() == 3) println("three")
 
-treadle keeps this lab's runs short and self-contained: the whole testbench is
-one JVM process with no external simulator to compile. Its cost is speed on
-large designs. chiseltest can target other backends through annotations, but
-none are installed in this lab.
+// Right
+if (dut.io.sum.peek().litValue == 3) println("three")
+```
 
-## Check your understanding
+`peek()` returns a Chisel literal such as `UInt<8>(3)`, which is never equal
+to the `Int` 3. Convert with `.litValue` or `.litToBoolean` first, or use
+`expect` when you know the right value.
 
-1. Why does the `START` line already read `reset=0`?
-2. After `poke(3.U)` and before any `step`, why does `next` change but `sum`
+### 5.2 Checking a register before stepping
+
+```scala
+dut.io.in.poke(3.U)
+// Wrong: the register has not seen an edge yet
+dut.io.sum.expect(3.U)
+
+// Right
+dut.io.in.poke(3.U)
+dut.clock.step()
+dut.io.sum.expect(3.U)
+```
+
+Registers change only during `step`. A combinational output may be checked
+right after a poke; a register output needs at least one step.
+
+### 5.3 Forgetting that pokes persist
+
+```scala
+dut.io.en.poke(true.B)
+dut.clock.step()
+// Wrong: en is still high, so these steps keep accumulating
+dut.clock.step(2)
+
+// Right: turn en off explicitly
+dut.io.en.poke(false.B)
+dut.clock.step(2)
+```
+
+An input keeps its last poked value until you poke it again. A value that
+changes "on its own" in a later step usually comes from an earlier poke that
+is still in effect.
+
+### 5.4 A wait loop without `step`
+
+```scala
+// Wrong: time never advances, and no timeout can stop it
+while (!dut.io.done.peek().litToBoolean) { }
+
+// Right
+while (!dut.io.done.peek().litToBoolean) { dut.clock.step() }
+```
+
+The idle-cycle timeout counts steps. A loop that only peeks never advances the
+clock, so `done` cannot change and the timeout never triggers.
+
+### 5.5 Poking an output
+
+```scala
+// Wrong: throws UnpokeableException
+dut.io.sum.poke(1.U)
+
+// Right: drive the inputs that determine sum, then check it
+dut.io.in.poke(1.U)
+dut.clock.step()
+dut.io.sum.expect(1.U)
+```
+
+Outputs are driven by the circuit. To get a particular output value, drive
+the inputs and let the design produce it.
+
+## 6. Summary
+
+| Topic | Key point |
+|---|---|
+| `test(new M) { dut => ... }` | Elaborates `M`, starts treadle, pulses reset once, then runs your code |
+| `poke` | Drives an input; the value persists until the next poke; outputs cannot be poked |
+| `peek` | Returns a Chisel literal; convert with `.litValue` or `.litToBoolean` |
+| `expect` | Fails with step number, port, actual and expected values, and your message |
+| `clock.step(n)` | Advances `n` rising edges; registers change only here |
+| Timing | Combinational outputs follow pokes immediately; registers follow steps |
+| `setTimeout(n)` | Fails after `n` steps without a poke; default 1000; `0` disables |
+
+## 7. Check your understanding
+
+1. Why does the `START` line already show `reset=0`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `test(...)` holds reset high for one cycle and releases it before calling
+   your code, so the design starts from its initial state and reset is already
+   low.
+
+   </details>
+
+2. After `poke(3.U)` and before any `step`, why does `next` change while `sum`
    does not?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `next` is combinational and settles as soon as the input changes. `sum`
+   shows a register, which changes only at a rising edge, and no edge has
+   happened yet.
+
+   </details>
+
 3. In `In step 2: io_sum=7 ...`, what does "step 2" count, and why is the
    reset cycle not included?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It counts the clock steps taken by your code. The reset cycle belongs to
+   chiseltest's setup before your code runs, so it is not part of the count.
+
+   </details>
+
 4. Why does polling `done` with `peek` not reset the idle-cycle count, and why
-   is that the behavior you want?
+   is that useful?
 
-## Summary and next step
+   <details>
+   <summary>Show answer</summary>
 
-A chiseltest testbench is Scala code that elaborates a module, lets the
-library pulse reset once, and then drives the circuit through its ports.
-Pokes persist and take effect between edges, peeks see combinational results
-immediately, and `clock.step` updates registers. `expect` reports the step,
-port, and both values when a check fails. `setTimeout` bounds the number of
-cycles without an input poke, which turns hung wait loops into precise
-failures.
+   Only pokes reset the count; reading a signal does not change the design's
+   inputs. If polling reset the count, a wait loop for a signal that never
+   arrives would never time out.
 
-Text output shows one value at a time. The next chapter records every signal
-on every cycle with `WriteVcdAnnotation` and copies the resulting VCD file
-where the lab's waveform viewer can display it.
+   </details>
+
+5. A test needs about 40 cycles for a legitimate result and has
+   `setTimeout(30)`. What happens, and what should you change?
+
+   <details>
+   <summary>Show answer</summary>
+
+   If no input is poked during the wait, the test fails with a
+   `TimeoutException` at 30 idle cycles even though the design is correct.
+   Raise the limit above 40, for example to 60, so that it still catches a real
+   hang.
+
+   </details>
+
+## 8. Practice and next chapter
+
+The Practice problems below the `expect-failure` and `timeout` examples put
+these diagnostics to work. In the first, a pulse stretcher's output never
+rises; implement its counter and use the step number in each failed `expect`
+to find the cycle that is still wrong. In the second, a wait loop runs into
+its idle-cycle timeout because a countdown never reports done; use the
+printed trace to find where the count stops moving.
+
+Text output shows one value at a time. The next chapter,
+[Waveform](/docs/en/chisel/waveform), records every named signal on every
+cycle with `WriteVcdAnnotation` and shows the result in the lab's waveform
+viewer.
 
 ## Reference
 

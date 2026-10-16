@@ -5,275 +5,735 @@ order: 1
 
 # BSV — Lexical Elements
 
-Lexical rules describe how `bsc` turns source characters into tokens before
-parsing, type checking, elaboration, scheduling, or simulation. This chapter
-follows §2 of the *BSV Language Reference Guide*.
+Before `bsc` parses anything, it splits the source characters into **tokens**:
+identifiers, keywords, literals, operators, and punctuation. Parsing, type checking,
+and elaboration all work on those tokens, so knowing the token rules tells you
+which stage an error message comes from. This chapter follows §2 of the *BSV
+Language Reference Guide*.
 
-## Learning goals and token model
+**What you'll learn**
 
-By the end of this chapter, you should be able to:
+- Identifier rules, the meaning of an initial capital, and keywords
+- How whitespace and comments separate tokens
+- Integer, `Real`, and string literal spellings, including escapes
+- Where a don't-care value `?` is safe
+- Compiler directives such as macros and conditional compilation
 
-- distinguish identifiers and keywords, and predict where comments separate
-  tokens,
-- choose integer, Real, and string literal spellings with the intended value,
-- diagnose malformed tokens without confusing them with later type errors, and
-- use don't-care values and preprocessing directives only where their contracts
-  fit.
+**Before you start.** You only need to read the `module`, `rule`, `Reg`, and
+`$display` code from [Introduction](introduction). Most examples here display a
+few values from a single rule and stop.
 
-Read source in two passes. First identify tokens: names, keywords, literals,
-punctuation, and directives. Then ask what those tokens mean in context. This
-separation matters because whitespace can separate two tokens, but it cannot
-repair or reconstruct a token after splitting it.
+## 1. Identifiers and keywords
 
-## Identifiers and keywords
+### 1.1 Identifier rules
 
-An identifier contains letters, digits, `$`, and `_`; its first character
-cannot be a digit. Identifiers are case-sensitive. BSV also uses initial case to
-distinguish categories:
+An **identifier** names something: a variable, a module, a type. It consists of
+letters, digits, `_`, and `$`, and it cannot start with a digit. Case matters, so
+`count` and `Count` are different names.
 
-| First letter | Required for |
-|---|---|
-| Uppercase | Packages, types, interface types, enum labels, union members, typeclasses |
-| Lowercase | Variables, modules, interface instances, rules, methods, and other values |
+**Syntax**
 
-Names beginning with `$` are reserved for system tasks and functions. An
-instance name beginning with `_` is omitted from the generated Verilog
-hierarchy name.
+```bsv
+first character (letter, _, $) followed by letters, digits, _, $
+```
 
-Keywords are reserved tokens, not identifiers. BSV includes the SystemVerilog
-keywords; they are generally lowercase, with `valueOf` as the exception.
-`Action` and `ActionValue` are special type names and cannot be redefined.
-Context cannot turn any of these spellings back into an identifier.
+```bsv
+Bit#(8) data_in;   // a valid identifier
+Bit#(8) count2;    // digits are fine after the first character
+Bit#(8) 2count;    // error: starts with a digit
+```
 
-In the next example, inspect the local declaration and predict whether parsing
-can reach the `$display`. Compilation failure is the intended result.
+Names beginning with `$` are reserved for system tasks and functions such as
+`$display` and `$finish`. An instance name beginning with `_` is left out of the
+hierarchical names in the generated Verilog.
+
+### 1.2 What the first letter means
+
+BSV uses the case of the first letter to tell kinds of names apart. This is
+grammar, not style: breaking it is a compile error.
+
+| First letter | Used for | Examples |
+|---|---|---|
+| Uppercase | Packages, types, interface types, enum labels, tagged-union members, typeclasses | `Tally`, `Bit`, `Reg`, `True` |
+| Lowercase | Variables, modules, interface instances, rules, methods, other values | `count`, `mkTop`, `step` |
+
+```bsv
+Bit#(4) Count = 4'd1;   // error: a variable starting with an uppercase letter
+Bit#(4) count = 4'd1;   // correct
+```
+
+The first line fails with `P0005`, and the message says that an
+`identifier starting with lowercase` was expected.
+
+### 1.3 Keywords
+
+A **keyword** is a word the language reserves, so it can never be an identifier.
+`module`, `rule`, `method`, `function`, `if`, and `case` are keywords. BSV
+includes every SystemVerilog keyword. Keywords are lowercase except `valueOf`. The
+special type names `Action` and `ActionValue` cannot be redefined either.
+
+```bsv
+Bit#(4) rule = 4'b1010;       // error: rule is a keyword
+Bit#(4) ruleValue = 4'b1010;  // correct
+```
+
+No context turns a keyword back into a name. When `rule` appears where a variable
+name belongs, `bsc` reads it as the start of a new rule and fails.
+
+### 1.4 Example: a keyword used as a variable name
+
+This example **fails to compile on purpose.** Inside `rule show`, a local variable
+is named `rule`. Compilation stops in `bsc`, so no simulation runs.
 
 <Example id="keyword-as-identifier" file="KeywordAsIdentifier.bsv" />
 
-`rule` is already a keyword, so `bsc` reports `P0005` where the declaration
-requires a lowercase identifier. This is a parsing failure, not a type or
-scheduling failure. Rename only that variable to a non-keyword and predict why
-the same declaration then parses.
+**Predict before you run.** Does the failure come from type checking or from
+parsing? Does `bsc` ever reach the `$display` line?
 
-## Whitespace and comments
+**Check the result.**
 
-Spaces, tabs, newlines, form feeds, and carriage returns may appear between
-lexical tokens. Comments are also whitespace between tokens:
+| Item | Detail |
+|---|---|
+| Faulty code | The keyword `rule` used as a local variable name |
+| Failing stage | Parsing in `bsc`; type checking and simulation never run |
+| Message | `P0005` with ``Unexpected BSV 3.8 keyword `rule'`` |
+| Fix | Rename it to a lowercase non-keyword such as `ruleValue` |
 
-- `//` starts a comment that ends at the newline.
-- `/* ... */` is a block comment that may span lines.
+**Try it yourself.** Rename both occurrences to `ruleValue`. The file compiles and
+displays `1010`.
 
-Block comments do not nest. Inside a line comment, comment markers are ordinary
-text. Inside a block comment, `//` and another `/*` are ordinary text; the first
-`*/` closes the block. If no closing marker occurs, current `bsc` reports
-`P0003` for the unclosed block comment.
+## 2. Whitespace and comments
 
-Because a comment acts like whitespace, `val/* gap */ue` is not the identifier
-`value`. Predict the two identifiers that remain and which one is unexpected in
-the declaration before compiling this intentional failure.
+### 2.1 Whitespace
+
+Spaces, tabs, newlines, form feeds, and carriage returns may appear freely between
+tokens. Whitespace only separates tokens; it never joins two pieces into one.
+
+### 2.2 Line and block comments
+
+**Syntax**
+
+```bsv
+// a comment to the end of the line
+/* a comment that may span lines */
+```
+
+```bsv
+Bit#(8) limit = 8'd5;  // upper bound
+/* the rule below
+   counts up to limit */
+```
+
+| Comment | Ends at | Other comment markers inside it |
+|---|---|---|
+| `//` | the newline | `/*` and `*/` are ordinary text |
+| `/* ... */` | the first `*/` | `//` and a second `/*` are ordinary text |
+
+A comment behaves exactly like whitespace: it separates tokens and never splices
+them.
+
+**Note.** Block comments do not nest. In `/* a /* b */ c */`, the first `*/` closes
+the comment, so ` c */` is left as source code and parsing fails with `P0005`. A
+block comment that is never closed fails with `P0003`.
+
+### 2.3 Example: an identifier split by a comment
+
+This example **fails to compile on purpose.** It puts a block comment in the middle
+of the name `value`: `val/* gap */ue`.
 
 <Example id="token-comment-split" file="TokenCommentSplit.bsv" />
 
-The source tokenizes as `val`, then whitespace, then `ue`. Current `bsc` reports
-`P0005` for the unexpected identifier `ue`; there is no special
-"comment-inside-token" diagnostic. Moving the comment before `value` or after
-it keeps `value` intact and is the meaningful contrast to try.
+**Predict before you run.** Once the comment is gone, which tokens does `bsc` see:
+one identifier `value`, or two?
 
-## Integer literals
+**Check the result.**
 
-A sized literal carries a width and base, as in `8'd42`, `8'b1010_1010`,
-`16'hBEEF`, and `6'o52`. The base letter can be `d`, `h`, `o`, or `b`, in either
-case. Underscores are ignored among the digits, including immediately after the
-base marker as in `16'h_BEEF`.
+| Item | Detail |
+|---|---|
+| Faulty code | A block comment inside an identifier |
+| Failing stage | Parsing in `bsc` |
+| Message | `P0005` with ``Unexpected identifier `ue'`` |
+| Fix | Move the comment between complete tokens, as in `value /* gap */ = ...` |
 
-Unsized literals omit the width, as in `125`, `-16`, or `'h48454a`. A sign is
-part of an unsized integer literal. A sized literal has no sign in its syntax:
-`-8'd1` applies unary minus to a sized literal. This distinction permits
-`Int#(4) x = -8;` even though positive `8` is outside that type's range. The
-context-sized literals `'0` and `'1` respectively supply zero or all ones at the
-width required by context.
+The comment turns into whitespace, leaving two identifiers, `val` and `ue`. A
+declaration cannot have a second identifier there, so the error points at `ue`.
+There is no special "comment inside a token" diagnostic. If `P0005` names an
+unexpected identifier that looks like half a name, check for a comment or a space
+right before it.
 
-A sized literal initially has the bit-vector type stated by its width and uses
-`fromSizedInteger` from `SizedLiteral` for contextual conversion. An unsized
-literal initially has type `Integer` and uses `fromInteger` from `Literal`.
-These conversions let standard and user-defined types accept appropriate
-literal forms; they do not change which characters belong to the token.
+## 3. Integer literals
 
-Before running, predict which declarations represent 42, which two hexadecimal
-declarations are equal, and the widths of the fill literals.
+### 3.1 Sized literals
+
+A **sized literal** writes a width, an apostrophe, a base letter, and digits.
+
+**Syntax**
+
+```bsv
+<width>'<base><digits>
+```
+
+| Base letter | Base | Example | Value |
+|---|---|---|---|
+| `d` or `D` | decimal | `8'd42` | 42 |
+| `b` or `B` | binary | `8'b1010_1010` | 170 |
+| `o` or `O` | octal | `6'o52` | 42 |
+| `h` or `H` | hexadecimal | `16'hBEEF` | 48879 |
+
+Underscores between digits only help reading; they do not change the value. They
+are also allowed right after the base letter, so `16'h_BEEF` equals `16'hBEEF`.
+
+### 3.2 Unsized literals
+
+Leave out the width and you have an **unsized literal**: `125`, `-16`, and
+`'h48454a` are all unsized. The surrounding context decides the width.
+
+```bsv
+Bit#(8) a = 125;     // context is Bit#(8), so the value is 8 bits
+Int#(4) b = -8;      // the sign belongs to the literal: the minimum Int#(4)
+Int#(4) c = 8;       // error: Int#(4) ranges from -8 to 7
+```
+
+| Kind | Sign | Initial type | Converted to the context type by |
+|---|---|---|---|
+| Unsized | part of the literal | `Integer` | `fromInteger` from typeclass `Literal` |
+| Sized | not part of the syntax; in `-8'd1` the `-` is unary minus | a bit vector of the stated width | `fromSizedInteger` from typeclass `SizedLiteral` |
+
+`Int#(4) c = 8;` fails with `T0051`, `Literal 8 is not a valid Int#(4).` The
+literal `-8` includes its sign, so it is in range.
+
+### 3.3 Fill literals
+
+`'0` and `'1` are **fill literals**. They set every bit of whatever width the
+context needs to 0 or to 1.
+
+```bsv
+Bit#(12) zeros = '0;   // all 12 bits zero
+Bit#(5)  ones  = '1;   // all 5 bits one: 5'b11111
+```
+
+A fill literal has no width of its own. The same `'1` produces a different number
+of bits under a different declared type.
+
+### 3.4 Values too large for the width
+
+When a literal's value does not fit, BSV does not drop the upper bits. Compilation
+fails instead.
+
+| Code | Result |
+|---|---|
+| `Bit#(8) x = 8'd300;` | `T0132`, `The value 300 does not fit in 8 bits.` |
+| `Bit#(8) y = 300;` | `T0051`, `Literal 300 is not a valid Bit#(8).` |
+
+### 3.5 Example: printing integer literals
+
+`IntegerLiterals.bsv` stores several literals in variables and displays them. Each
+output line begins with the literal's original spelling, so you can compare
+spelling and value side by side. Look for:
+
+- `decimal` and `octal`, written in two different bases;
+- `hex` and `hexLeadingUnderscore`, which differ only by an underscore;
+- `zeros` and `ones`, fill literals in a `Bit#(12)` context.
 
 <Example id="integer-literals" file="IntegerLiterals.bsv" />
 
-The decimal and octal forms agree, both hexadecimal spellings agree, and the
-12-bit fill values contain all zeroes or all ones. For a meaningful variation,
-change `Bit#(12) ones` to `Bit#(5) ones`: its numeric role stays "all ones," but
-its represented bit pattern and width change with the context.
+**Predict before you run.**
 
-## Real literals
+1. Do `8'd42` and `6'o52` print the same number?
+2. What is `16'h_BEEF` in decimal?
+3. How many hexadecimal digits does the `'1 in Bit#(12)` line show?
 
-A Real literal either has a decimal point followed by digits, such as `1.2`, or
-an exponent, such as `5e-3`. An exponent uses `e` or `E`, an optional sign, and
-at least one digit. Numeric components may contain underscores, but the literal
-cannot begin with one. A leading `+` or `-` is a unary operator, not part of
-Real literal syntax.
+**Check the result.**
 
-Real literals are rounded to the 64-bit IEEE binary floating-point
-representation. A literal defaults to `Real`; contextual conversion applies
-`fromReal`, and a type with a `RealLiteral` instance can accept it. The library
-`FixedPoint` type provides such an instance.
+| Output line | What it shows |
+|---|---|
+| `8'd42`, `6'o52` | Both are 42; octal 52 is 5×8 + 2 |
+| `8'b1010_1010` | Printed as `10101010`, without the underscore |
+| `16'hBEEF`, `16'h_BEEF` | The same value; the second line prints it in decimal, 48879 |
+| `unsized 125` | The unsized literal became 125 in a `Bit#(8)` context |
+| `'0` and `'1` lines | Twelve bits are three hex digits: `000` and `fff` |
 
-Inspect the two spelling pairs in the example. Predict that each pair compares
-equal, then predict which pair is represented exactly: `3.125` is a binary
-fraction, while decimal `0.005` must be rounded.
+**Try it yourself.**
+
+| Change | Expected result |
+|---|---|
+| `Bit#(12) ones` to `Bit#(5) ones` | The same `'1` fills five bits and prints `1f` |
+| `8'd42` to `8'd300` | The value exceeds 8 bits and compilation fails with `T0132` |
+
+## 4. Real literals
+
+### 4.1 Spelling
+
+A `Real` literal needs either digits after a decimal point or an exponent.
+
+**Syntax**
+
+```bsv
+<integer part>.<fraction digits>
+<number>e<exponent>    // E also works; the exponent may have + or -
+```
+
+```bsv
+Real a = 1.2;      // decimal point form
+Real b = 5e-3;     // exponent form, 0.005
+Real c = 1_000.5;  // underscores may separate digits
+```
+
+A leading `+` or `-` is a unary operator, not part of the literal, and a literal
+cannot start with an underscore.
+
+### 4.2 Rounding to binary64
+
+`Real` literals are rounded to IEEE 754 binary64 (64-bit floating point). A value
+that is short in decimal may still have no exact binary form.
+
+| Value | In binary | binary64 encoding |
+|---|---|---|
+| `3.125` | exact (2 + 1 + 1/8) | `4009000000000000` |
+| `0.005` | approximate | `3f747ae147ae147b` |
+
+A `Real` literal has type `Real` by default. Types that provide `fromReal` through
+the `RealLiteral` typeclass, such as the library's `FixedPoint`, can accept it too.
+
+**Note.** `Real` storage and general floating-point datapaths are not synthesized.
+Only `Real` constant expressions whose values are known at compile time are folded
+into bit values.
+
+### 4.3 Example: two spellings of one value
+
+`RealLiterals.bsv` writes each value once with a decimal point and once with an
+exponent, then compares them. `$realtobits` returns a `Real` value's binary64
+encoding as a `Bit#(64)`.
 
 <Example id="real-literals" file="RealLiterals.bsv" />
 
-Current `bsc` folds these constants and `$realtobits` exposes their binary64
-encodings. `3.125` and `3125e-3` share `4009000000000000`; `0.005` and `5e-3`
-share the rounded encoding `3f747ae147ae147b`. This compile-time folding does
-not provide general floating-point registers or arithmetic datapaths. As a
-variation, replace both spellings in one pair with `0.5` and `5e-1`, and explain
-why that value needs no rounding in binary.
+**Predict before you run.**
 
-## String literals
+1. Is `3.125 == 3125e-3` true?
+2. `0.005` has no exact binary form. Is `0.005 == 5e-3` still true?
 
-A string is enclosed in double quotes and must remain on one source line. BSV
-supports these escapes:
+**Check the result.**
 
-| Escape | Character or code |
+| Output line | What it shows |
 |---|---|
-| `\n`, `\t` | Newline, horizontal tab |
-| `\\`, `\"` | Backslash, double quote |
-| `\v`, `\f`, `\a` | Vertical tab, form feed, bell |
-| `\OOO` | Exactly three octal digits in the range `000`–`377` |
-| `\xHH` | Exactly two hexadecimal digits in the range `00`–`FF` |
+| first line | Comparison 1 and encoding `4009000000000000`: an exactly representable value |
+| second line | Comparison 1 and encoding `3f747ae147ae147b`: both spellings round to the same approximation |
 
-The commonly seen `\r` escape is not supported by BSV. A string literal
-defaults to `String`; contextual conversion applies `fromString` for types that
-support it. Strings are useful for messages and related compile-time or
-simulation-facing work, not as an implicit synthesizable byte array.
+Both encodings are settled at compile time; the module contains no floating-point
+hardware.
 
-Before running, count decoded characters rather than source characters. Predict
-that the octal and hexadecimal groups both spell `BSV`, and determine where the
-last character of `"\1024"` comes from.
+**Try it yourself.** Replace the second pair with `0.5` and `5e-1`. The comparison
+still prints 1, and the encoding becomes `3fe0000000000000`. One half is a power of
+two, so it needs no rounding at all.
+
+## 5. String literals
+
+### 5.1 Spelling and escapes
+
+A string literal is enclosed in double quotes and must end on the line where it
+starts. Characters you cannot type directly, such as a double quote or a newline,
+are written as **escapes**.
+
+**Syntax**
+
+```bsv
+"characters"
+```
+
+```bsv
+$display("plain");
+$display("say \"hi\"\n");   // escaped quotes and a newline
+```
+
+| Escape | Character |
+|---|---|
+| `\n` | newline |
+| `\t` | horizontal tab |
+| `\\` | backslash |
+| `\"` | double quote |
+| `\v`, `\f`, `\a` | vertical tab, form feed, bell |
+| `\OOO` | exactly three octal digits, `000` to `377` |
+| `\xHH` | exactly two hexadecimal digits, `00` to `FF` |
+
+Any other escape is an error. Even the familiar `\r` is not supported in BSV; it
+fails with `P0091`.
+
+A string literal has type `String` by default, and types that provide
+`fromString` can accept one. Strings are for messages and compile-time work; a
+`String` is not a synthesizable byte array.
+
+### 5.2 Example: decoding escapes
+
+`StringLiterals.bsv` displays one kind of escape per line. Count characters after
+decoding, not characters in the source.
 
 <Example id="string-literals" file="StringLiterals.bsv" />
 
-An octal escape consumes exactly three digits, so `\1024` decodes `\102` as
-`B` and leaves `4` as a literal character. The hexadecimal examples consume two
-digits after each `x`. Change `\1024` to `\1025`; only the trailing literal
-character should change.
+**Predict before you run.**
 
-### Short octal escapes fail
+1. What do `"\102\123\126"` and `"\x42\x53\x56"` spell? (Octal 102 is decimal 66.)
+2. How many characters does `"\1024"` contain?
 
-The next example intentionally uses only two octal digits. Predict a lexical
-failure rather than output.
+**Check the result.**
+
+| Output line | What it shows |
+|---|---|
+| `quoted` | `\"` and `\\` print as a double quote and a backslash |
+| `tabbed` | A tab separates `a` and `b` |
+| `octal escape`, `hex escape` | Both spell `BSV` |
+| `octal then digit` | `B4`: only `\102` is an escape, and `4` is an ordinary character |
+
+An octal escape consumes exactly three digits, so a digit after it is never
+ambiguous.
+
+**Try it yourself.** Change `"\1024"` to `"\1025"`. The `B` from the escape stays,
+and only the final character becomes `5`.
+
+### 5.3 Example: a short octal escape
+
+This example **fails to compile on purpose.** The octal escape `\10` has only two
+digits.
 
 <Example id="short-octal-escape" file="ShortOctalEscape.bsv" />
 
-Current `bsc` reports `P0091` because `\10` is not the required three-digit
-octal escape. Padding it to `\010` makes one valid 8-bit character code;
-adding an unrelated character outside the escape does not supply a missing
-digit.
+**Check the result.**
 
-### Short hexadecimal escapes fail
+| Item | Detail |
+|---|---|
+| Faulty code | The octal escape `\10` has two digits |
+| Failing stage | Lexical analysis in `bsc` |
+| Message | `P0091` with ``Bad string escape char: `1'`` |
+| Fix | Pad to three digits, `\010`, which is the character with code 8 |
 
-This example intentionally supplies only one hexadecimal digit after `x`.
-Again, predict the diagnostic stage before compiling.
+### 5.4 Example: a short hexadecimal escape
+
+This example also **fails to compile on purpose.** Only one hexadecimal digit
+follows `\x`.
 
 <Example id="short-hex-escape" file="ShortHexEscape.bsv" />
 
-Current `bsc` reports `P0091` for the bad `x` escape. `\x04` is valid because
-it has exactly two hexadecimal digits. Changing case in a complete pair, such
-as `\x4a` to `\x4A`, changes neither validity nor value.
+**Check the result.**
 
-## Don't-care values
+| Item | Detail |
+|---|---|
+| Faulty code | The hexadecimal escape `\x4` has one digit |
+| Failing stage | Lexical analysis in `bsc` |
+| Message | `P0091` with ``Bad string escape char: `x'`` |
+| Fix | Write two digits, `\x04` |
 
-A lone `?` is a don't-care expression. Use it only where a value is provably
-unreachable or irrelevant. The compiler may choose any convenient value, so
-code must not read it or rely on its printed representation. In particular,
-initializing a register with `?` does not define a predictable reset value.
+Case does not matter in hexadecimal digits: `\x4a` and `\x4A` are the same
+character.
 
-Before running, enumerate all values of the 2-bit `code` argument and match each
-to a `case` arm.
+## 6. Don't-care values
+
+### 6.1 What `?` means
+
+A lone question mark `?` says "any bit pattern is acceptable here". The compiler
+may pick whatever value makes the circuit simplest.
+
+**Syntax**
+
+```bsv
+?
+```
+
+```bsv
+case (code)
+  2'd0: return 4'h3;
+  // ... every other value handled as well
+  default: return ?;   // a branch that is never reached
+endcase
+```
+
+**Note.** The value of `?` is unspecified. Never put it where it can reach an
+output, an interface, or another computation; `mkReg(?)` does not give a
+predictable reset value either. Use `?` only where you can show that its value is
+never observed.
+
+### 6.2 Example: an unreachable default branch
+
+`decode` in `DontCare.bsv` maps a 2-bit `code` to a 4-bit value. The `case` covers
+all four values 0 to 3, and its `default` branch returns `?`.
 
 <Example id="dont-care" file="DontCare.bsv" />
 
-All four values are covered explicitly, so the default arm is unreachable and
-its payload cannot affect the endpoint observations. Replacing `?` with `4'h0`
-would preserve behavior here. Widening `code` to three bits without adding arms
-would invalidate the proof: the default could become observable, so `?` would
-no longer be safe.
+**Predict before you run.** How many values can a 2-bit argument take? Can any of
+them reach `default`?
 
-## Compiler directives
+**Check the result.**
 
-Compiler directives preprocess source before normal parsing. They can appear
-anywhere outside strings and comments; they need not start in the first column
-or occupy a line alone. Text that looks like a directive inside a string or
-comment remains uninterpreted.
+| Output line | What it shows |
+|---|---|
+| `decode(0)` | `3`, from an explicit branch |
+| `decode(3)` | `f`, from an explicit branch |
 
-Use typed BSV functions for ordinary expression reuse because they provide
-types and lexical scoping. Functions may still be substituted and inlined
-during elaboration, so they do not guarantee one hardware evaluation or shared
-logic. Reserve macros for jobs that require textual preprocessing, such as
-conditional compilation, include guards, configuration switches, include
-selection, and deliberate token or string construction.
+All four 2-bit values have explicit branches, so `default` is unreachable, and
+whatever value `?` becomes cannot affect any output.
 
-Macros are textual and non-hygienic: an expansion can capture names from its
-context, and repeating a formal repeats the actual text and may duplicate the
-resulting logic. For expression-like macros, parenthesize each formal
-occurrence and the whole replacement, while recognizing that parentheses do
-not prevent textual duplication. Prefer a targeted `` `undef NAME `` when a
-temporary definition is finished; `` `resetall `` removes every current macro
-definition and is rarely the appropriately scoped tool.
+**Try it yourself.** Add `$display("decode(2) = %h", decode(2'd2));` and it prints
+`b`. Then delete the `2'd3` branch: now 3 falls through to `default`, and the
+`decode(3)` line shows whatever `?` became. At that point `?` must be replaced with
+a concrete value.
 
-Inspect `DOUBLE` and `USE_FEATURE` in the example. Predict the substituted
-expression and which conditional branch reaches the parser.
+## 7. Compiler directives
+
+A compiler directive starts with a backtick (`` ` ``) and rewrites source text
+before normal parsing. It need not start in the first column or sit on a line by
+itself, but it is not recognized inside strings or comments.
+
+### 7.1 Including files and adjusting locations
+
+| Directive | Effect |
+|---|---|
+| `` `include "file" `` | Inserts the file's contents at this point |
+| `` `include <file> `` | Inserts the file the same way as the quoted form |
+| `` `line number "file" level `` | Sets the file name and line number used by later diagnostics |
+
+`` `include `` paths are absolute or relative to the current directory, and the
+included file may contain directives too. The `level` of `` `line `` is `1` when
+entering an included file, `2` when returning, and `0` otherwise. `` `line `` is
+mostly used by external preprocessors that want diagnostics to point at the
+original source.
+
+### 7.2 Defining and removing macros
+
+**Syntax**
+
+```bsv
+`define NAME replacement text
+`define NAME(arg1, arg2) replacement text
+`undef NAME
+```
+
+```bsv
+`define WIDTH 8
+`define DOUBLE(v) ((v) + (v))
+
+Bit#(`WIDTH) x = `DOUBLE(8'd6);   // Bit#(8) x = ((8'd6) + (8'd6));
+```
+
+| Element | Meaning |
+|---|---|
+| `` `define NAME text `` | Stores the rest of the line as `NAME`; a trailing backslash continues it on the next line |
+| `` `NAME `` | Replaced by the stored text, verbatim |
+| Formal arguments | Listed in parentheses right after the name and replaced by the actual argument text |
+| `` `undef NAME `` | Removes the definition for the rest of the source |
+| `` `resetall `` | Removes every current macro definition |
+
+Macros are untyped text substitution. A formal used twice copies the argument text
+twice, and names in the replacement can collide with names at the use site.
+Parenthesize the whole replacement and each formal in expression-like macros. For
+reusing arithmetic, a function with real types and scoping is safer.
+
+**Note.** In a macro body, `` `" `` produces a double quote, `` `\`" `` a backslash
+and double quote, and ``` `` ``` joins the text on both sides with no space.
+`` `bluespec `` and `` `BLUESPEC `` are predefined.
+
+**Note.** The *BSV Language Reference Guide* says commas inside strings, comments,
+and parentheses do not split actual arguments. With `bsc` 2026.01, though, commas
+inside strings and comments did split arguments and produced `P0146`; only commas
+inside parentheses stayed within one argument. Wrap an argument containing commas
+in parentheses, and check the behavior on the `bsc` version you use.
+
+### 7.3 Conditional compilation
+
+**Syntax**
+
+```bsv
+`ifdef NAME
+  // kept when NAME is defined
+`elsif OTHER
+  // kept when OTHER is defined
+`else
+  // kept when neither is defined
+`endif
+```
+
+`` `ifndef `` keeps its first branch when the name is *not* defined. You may use
+any number of `` `elsif `` branches and at most one `` `else ``, and groups may
+nest. Only the first branch whose condition holds reaches the parser.
+
+**Note.** Directives choose source text before compilation. They cannot read a
+register or switch behavior from cycle to cycle.
+
+### 7.4 Example: macro substitution and a conditional branch
+
+`Directives.bsv` defines a macro with a formal argument, `DOUBLE`, and a feature
+switch, `USE_FEATURE`. The declaration of `selected` depends on which
+`` `ifdef `` branch survives.
 
 <Example id="directives" file="Directives.bsv" />
 
-The run demonstrates that macro substitution duplicates the argument text and
-that only the defined branch is compiled. `DOUBLE` is a preprocessing example,
-not a recommendation for arithmetic reuse; a typed function is the safer
-choice. Remove the `USE_FEATURE` definition to exercise the other branch, then
-replace `DOUBLE` with a function and compare typed lexical scoping with textual
-substitution.
+**Predict before you run.**
 
-The principal directive families are:
+1. What text does `` `DOUBLE(8'd6) `` become, and what is its value?
+2. Is `selected` `a5` or `5a`?
 
-- `` `include `` inserts a file; include guards conventionally combine
-  `` `ifndef ``, `` `define ``, and `` `endif ``.
-- `` `define ``, macro invocation, `` `undef ``, and `` `resetall `` manage
-  textual definitions. Special macro syntax can quote strings or join tokens.
-- `` `ifdef ``, `` `ifndef ``, `` `elsif ``, `` `else ``, and `` `endif ``
-  select source text, and conditional groups may nest.
-- `` `line `` adjusts the source location used for following diagnostics,
-  chiefly for preprocessors.
+**Check the result.**
 
-These choices happen before runtime. A directive cannot inspect a register or
-select behavior cycle by cycle.
+| Output line | What it shows |
+|---|---|
+| `DOUBLE(8'd6) = 12` | The macro became `((8'd6) + (8'd6))`; the argument text appears twice |
+| `selected = a5` | `USE_FEATURE` is defined, so only the first `` `ifdef `` branch survived |
 
-## Summary and check
+**Try it yourself.**
 
-Lexing fixes token boundaries before later language stages. Keywords never
-become identifiers by context, and comments separate rather than splice tokens.
-Literal syntax determines represented text and value before contextual type
-conversion. Exact-width string escapes are portable BSV; malformed short forms
-fail lexically. A don't-care needs a proof that its chosen value is unobservable,
-and directives are textual compile-time tools rather than hardware control.
+| Change | Expected result |
+|---|---|
+| Delete the `` `define USE_FEATURE `` line | The `` `else `` branch survives and `selected` becomes `5a` |
+| Replace `DOUBLE` with `function Bit#(8) double(Bit#(8) v) = v + v;` and call it | Still 12, but now the argument type is checked and the body has its own scope |
 
-Check your understanding:
+## 8. Common mistakes
 
-1. Why does `val/* gap */ue` produce two identifiers instead of `value`?
-2. What width, base, and value does `16'h_BEEF` state?
-3. Why do `0.005` and `5e-3` share a rounded encoding?
-4. Why is `\1024` valid while `\10` is not?
-5. When should a typed function replace an expression-like macro?
+### 8.1 Uppercase or keyword variable names
 
-The next chapter, [Packages](packages), organizes definitions into files and
-namespaces. Its import, export, and include-guard examples rely on the token and
-preprocessing model established here.
+```bsv
+// Wrong
+Bit#(4) Count = 4'd1;   // variable starting with an uppercase letter
+Bit#(4) rule  = 4'd1;   // keyword
+
+// Right
+Bit#(4) count     = 4'd1;
+Bit#(4) ruleValue = 4'd1;
+```
+
+Both wrong lines fail to parse with `P0005`. Variable names start with a lowercase
+letter and must not be keywords.
+
+### 8.2 Nesting block comments
+
+```bsv
+// Wrong: the first */ closes the comment
+/* outer /* inner */ still outer */
+
+// Right: use a line comment, or a single block comment
+// outer /* inner */ still outer
+```
+
+Block comments do not nest, so the leftover text is read as code and parsing fails
+with `P0005`. To switch off a block of code temporarily, `` `ifdef `` is another
+option.
+
+### 8.3 A literal too large for its width
+
+```bsv
+// Wrong
+Bit#(8) x = 8'd300;    // T0132
+
+// Right: widen the type or fix the value
+Bit#(9) x = 9'd300;
+```
+
+BSV never silently drops a literal's upper bits. Compare the value and width in the
+message and decide which one is wrong.
+
+### 8.4 A macro without parentheses
+
+```bsv
+// Wrong: `TWICE(8'd3) * 2 expands to 8'd3 + 8'd3 * 2, which is 9
+`define TWICE(v) v + v
+
+// Right: the same use expands to ((8'd3) + (8'd3)) * 2, which is 12
+`define TWICE(v) ((v) + (v))
+```
+
+A macro knows nothing about operator precedence. Without parentheses, the
+expansion binds to the surrounding operators in unintended ways.
+
+### 8.5 `?` in a reachable branch
+
+```bsv
+// Wrong: with a 3-bit code, values 4 to 7 reach default and return an unspecified value
+default: return ?;
+
+// Right: a reachable branch returns a concrete value
+default: return 4'h0;
+```
+
+Use `?` only when you can show its value is never observed. First check that the
+explicit branches cover every possible input.
+
+## 9. Summary
+
+| Element | Key point |
+|---|---|
+| Identifiers | Letters, digits, `_`, `$`, not starting with a digit; types start uppercase, values lowercase |
+| Keywords | Never usable as identifiers, in any context |
+| Comments | Separate tokens like whitespace; block comments do not nest |
+| Integer literals | `<width>'<base><digits>`; unsized literals and `'0`/`'1` take their width from context; an oversized value is a compile error |
+| `Real` literals | Rounded to binary64; enter hardware only as compile-time constants |
+| Strings | End on their line; octal escapes take three digits, hexadecimal escapes two |
+| `?` | Only where the value is never observed |
+| Directives | Text substitution before parsing; parenthesize expression macros |
+
+## 10. Check your understanding
+
+1. Why is `val/* gap */ue` not the identifier `value`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A comment acts as whitespace and separates tokens. Two identifiers remain, `val`
+   and `ue`, and a declaration cannot have a second identifier there, so parsing
+   fails with `P0005`.
+
+   </details>
+
+2. Are `16'o42` and `16'd42` the same value?
+
+   <details>
+   <summary>Show answer</summary>
+
+   No. `16'o42` is octal, 4×8 + 2 = 34, while `16'd42` is 42. Both are 16 bits
+   wide.
+
+   </details>
+
+3. `Int#(4) b = -8;` compiles but `Int#(4) c = 8;` does not. Why?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `Int#(4)` holds -8 to 7. In an unsized literal the sign is part of the literal,
+   so `-8` is in range, while `8` is not and fails with `T0051`.
+
+   </details>
+
+4. Explain how `"\1024"` becomes `B4`.
+
+   <details>
+   <summary>Show answer</summary>
+
+   An octal escape consumes exactly three digits, so `\102` is decimal 66, the
+   letter `B`. The remaining `4` is an ordinary character.
+
+   </details>
+
+5. With `` `define TWICE(v) v + v ``, the expression `` `TWICE(8'd3) * 2 `` is 9.
+   How do you make it 12?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Parenthesize the replacement and each formal: `` `define TWICE(v) ((v) + (v)) ``.
+   The use then expands to `((8'd3) + (8'd3)) * 2`, which is 12. If you also want
+   type checking, a function is the safer choice.
+
+   </details>
+
+## 11. Practice and next chapter
+
+Practice problems follow the integer-literal and don't-care examples. In the first,
+four 16-bit constants all come out wrong; use the printed values to work out
+whether the base, the digits, or a fill literal is at fault. In the second, a mask
+meant to keep only the low four bits lets the whole input through. In the third,
+an illegal input code is reported as a valid result.
+
+The next chapter, [Packages](packages), moves from tokens to the outermost
+structure they form: how `package`, `export`, and `import` define file boundaries
+and which names are visible where.
 
 ## Reference
 
 *BSV Language Reference Guide*, §2 "Lexical elements".
+[B-Lang-org/bsc](https://github.com/B-Lang-org/bsc), `doc/BSV_ref_guide`.

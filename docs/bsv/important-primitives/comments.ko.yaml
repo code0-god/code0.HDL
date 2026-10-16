@@ -1,6 +1,6 @@
 "The result widths determine where split divides the vector.": |
-  결과의 비트 폭이 split의 분할 위치를 결정한다.
+  결과 타입의 폭이 split의 분할 위치를 정한다.
 "first reads the oldest entry and deq removes that same entry.": |
-  first는 가장 오래된 entry를 읽고 deq는 같은 entry를 제거한다.
+  first는 가장 오래된 항목을 읽고 deq는 그 항목을 제거한다.
 "A two-entry FIFOF reports notFull false after two enqueues.": |
-  Entry가 두 개인 FIFOF는 enqueue 두 번 뒤에 notFull을 false로 반환한다.
+  깊이 2인 FIFOF는 두 번 enq한 뒤 notFull이 거짓이다.

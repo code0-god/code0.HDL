@@ -1,0 +1,8 @@
+order: 3
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Majority.v && vvp sim.vvp"
+files:
+  - Majority.v
+expect:
+  code: nonzero
+  stderr: "Majority\\.v:\\d+: error: y is not a valid l-value in majority\\.[\\s\\S]*y is declared here as wire"

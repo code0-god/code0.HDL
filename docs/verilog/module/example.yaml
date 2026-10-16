@@ -1,5 +1,0 @@
-runtime: iverilog
-command: "iverilog -g2012 -o sim.vvp half_adder.v tb.v && vvp sim.vvp"
-files:
-  - half_adder.v
-  - tb.v

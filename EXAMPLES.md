@@ -279,7 +279,9 @@ Chisel 예제의 `command`는 모두 같은 한 줄이다. `build.sh`를 예제�
 | 모듈과 인터페이스 | **분리 완료.** 5개 — 값·액션·액션값 메서드, 암묵 조건, 종합 |
 | 사용자 정의 타입 | **분리 완료.** 7개 — 동의어, 열거, 구조체, 태그 유니온, 패턴 매칭, 폭, 종합 |
 
-Verilog는 장당 하나를 유지한다. 네 장이고 주제가 이미 좁다.
+Verilog 네 장도 `examples/<id>/` 형식이며 장당 예제는 3~4개, 모두 13개다. 의도한 실패는
+`iverilog` 컴파일 오류만 쓴다. Icarus는 `$fatal` 보고를 stdout에 쓰므로 실행 중 실패는
+`expect.stderr`로 고정할 수 없다.
 
 Chisel은 공식 Chisel v6.7.0 *Explanations*의 추천 읽기 순서를 따르는 14장이다. 모든 장이
 `examples/<id>/` 형식을 쓰며 장당 예제는 1~4개다. 의도한 실패는 Scala 컴파일 오류나
@@ -301,9 +303,9 @@ order: 3
 
 기본 로케일 파일 하나만 읽는다. 번역본에 적어도 무시되므로 적지 않는다.
 
-`order`가 없는 장은 이름 순으로 뒤에 붙는다. Verilog가 그렇게 정렬되고 있으며,
-알파벳 순서가 곧 읽는 순서라 문제가 없다. Chisel은 공식 문서 순서를 따르므로 모든
-장이 `order`를 가진다.
+`order`가 없는 장은 이름 순으로 뒤에 붙는다. Verilog 네 장은 `order` 0~3으로 기본 문법,
+모듈, 테스트벤치, 파형 순서를 고정한다. Chisel은 공식 문서 순서를 따르므로 모든 장에
+`order`가 있다.
 
 ## 12. 홈 화면의 데모
 
@@ -349,9 +351,9 @@ node scripts/generate-home-preview.mjs   # preview.json 재생성
 | 모듈과 인터페이스 | 5 |
 | 사용자 정의 타입 | 7 |
 
-소개는 `cycle-boundary`, `guard-gap`, `overlap-scheduling` 세 예제로 나뉘었고, 패키지는 종합 예제 하나를 유지한다. Verilog는 장마다 하나를 둔다.
+소개는 `cycle-boundary`, `guard-gap`, `overlap-scheduling` 세 예제로 나뉘었고, 패키지는 종합 예제 하나를 유지한다. Verilog는 4장에 예제 13개를 둔다.
 Chisel은 14장 모두 복수 예제 형식이며 예제는 37개다.
-전체 실행 예제는 103개다. BSV 62개, Verilog 4개, Chisel 37개다.
+전체 실행 예제는 112개다. BSV 62개, Verilog 13개, Chisel 37개다.
 
 아직 구현하지 않은 것:
 

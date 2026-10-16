@@ -1,0 +1,8 @@
+order: 3
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Accumulator.v Tb.v && vvp sim.vvp"
+files:
+  - Accumulator.v
+  - Tb.v
+expect:
+  stdout: "SELF-CHECK checks=7 errors=0 acc=44\\nRESULT PASS"
