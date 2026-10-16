@@ -1,0 +1,13 @@
+title:
+  en: "Reverse the bytes of a word"
+  ko: "워드의 바이트 순서 뒤집기"
+description:
+  en: "View a 32-bit word as a Vec of bytes and pack it back in reverse byte order."
+  ko: "32비트 워드를 바이트 Vec으로 읽고 바이트 순서를 뒤집어 다시 묶습니다."
+kind: implementation
+order: 8
+relatedDocsPath: "chisel/bundles-and-vecs"
+relatedExampleId: "vec"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "ByteSwap"

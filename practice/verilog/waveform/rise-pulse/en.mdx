@@ -1,0 +1,90 @@
+# Turn a level into a one-cycle pulse
+
+## Problem
+
+**Intended behavior.** `rise_pulse` watches a 1-bit input `level` and drives a
+registered output `pulse`. At each rising edge it compares the `level` it
+samples with the `level` it sampled at the previous edge. When the value went
+from 0 to 1, `pulse` is 1 for exactly the next clock period; otherwise `pulse`
+is 0. A level that stays high for many cycles therefore produces one pulse, not
+one per cycle. Reset is synchronous and active-high: it clears `pulse` and
+makes the remembered previous level 0.
+
+**Current behavior.** The starter compiles, runs, and writes a waveform, but
+`pulse` simply copies `level`. In the public output, `pulse` is 1 on every line
+where `level` is 1, so the three-cycle high run at cycles 1 to 3 shows three
+pulses instead of one.
+
+**Your task.** Edit the line under the `TODO` so that `pulse` marks only rising
+transitions of `level`. Keep `prev`, the reset branch, the ports, and the public
+testbench as they are.
+
+## Read the starter and the trace
+
+`prev` already stores the `level` sampled at each edge, so after an edge it
+holds the value from one cycle earlier. The testbench changes `level` on
+falling edges and prints on the following falling edge, so each line shows the
+`level` a rising edge sampled and the `pulse` that same edge produced.
+
+Before editing, write the expected `pulse` column for the twelve cycles. Then
+open the waveform below the output and find `tb.dut.prev`: it is `level`
+delayed by one cycle, and the cycles where `level` is 1 while `prev` is still 0
+are exactly where the pulses belong.
+
+## Fix, run, and confirm in the waveform
+
+Change only the right-hand side under the `TODO`, run again, and compare the
+printed column with your prediction. Then check the waveform, not just the
+text:
+
+- every pulse is high for one full clock period, from one rising edge to the
+  next;
+- `pulse` never changes between rising edges, even when `level` does;
+- no pulse appears while `level` falls.
+
+Finally, explain in one sentence why `pulse` lags the rise of `level` by up to a
+cycle, using the combinational-versus-registered comparison from the Waveform
+chapter.
+
+## Completion check
+
+- Every 0-to-1 change of `level` produces exactly one high cycle of `pulse`,
+  for any pattern, including alternating values and long runs of 1.
+- `pulse` is a register output: it changes only at rising edges.
+- After reset the previous level counts as 0, so a `level` already high on the
+  first edge after reset produces one pulse. While reset is high, `pulse` is 0.
+
+## Progressive hints
+
+<details>
+<summary>Hint 1</summary>
+
+A rise is a relationship between two samples, not a property of one. The
+design already keeps both samples; the output just ignores one of them.
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+At the edge where a rise is detected, the current sample is 1 and the
+remembered one is 0. Write that condition with the two names that hold those
+values.
+</details>
+
+<details>
+<summary>Hint 3</summary>
+
+Nonblocking assignment matters here: inside this block, `prev` still reads the
+previous cycle's value on the line that computes `pulse`, even though `prev` is
+assigned just above it.
+</details>
+
+## Transfer experiment
+
+Move the computation out of the clocked block into a separate `always @*` that
+assigns `pulse` from the same two names. Predict the printed column first: the
+testbench samples on the falling edge, after `prev` has caught up, so every
+line may read 0. Then look at the waveform and find the pulses that the text
+missed, starting at falling edges and ending at rising edges. Explain which
+view you would trust when the output must be stable for a whole cycle, and
+how you would detect falling transitions instead.

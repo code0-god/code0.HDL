@@ -1,0 +1,13 @@
+title:
+  en: "Stretch a trigger into a three-cycle pulse"
+  ko: "trigger를 3 사이클 펄스로 늘리기"
+description:
+  en: "Implement the counter behind a pulse stretcher and use the step number in each failed expect to find the cycle that is still wrong."
+  ko: "펄스 확장기의 카운터를 구현하고, 실패한 expect의 단계 번호로 아직 틀린 사이클을 찾습니다."
+kind: implementation
+order: 25
+relatedDocsPath: "chisel/testbench"
+relatedExampleId: "expect-failure"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "PulseStretch"

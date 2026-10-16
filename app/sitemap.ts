@@ -3,7 +3,7 @@ import { allDocs } from '@/lib/docs'
 import { SITE_URL } from '@/lib/seo'
 import { LOCALES } from '@/lib/i18n'
 import { SITE_PAGES } from '@/lib/i18n-pages'
-import { listPracticeProblems } from '@/lib/practice'
+import { listPracticeProblems, practiceLanguages } from '@/lib/practice'
 
 /**
  * Every chapter in every locale, every operational page, and the home page.
@@ -27,18 +27,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
   )
 
-  const practice = LOCALES.flatMap((locale) => [
+  const practice = LOCALES.flatMap((locale) => practiceLanguages().flatMap((language) => [
     {
-      url: `${SITE_URL}/practice/${locale}/bsv`,
+      url: `${SITE_URL}/practice/${locale}/${language}`,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     },
-    ...listPracticeProblems(locale).map((problem) => ({
-      url: `${SITE_URL}/practice/${locale}/bsv/${problem.id}`,
+    ...listPracticeProblems(locale, language).map((problem) => ({
+      url: `${SITE_URL}/practice/${locale}/${language}/${problem.id}`,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
-  ])
+  ]))
 
   return [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },

@@ -14,8 +14,9 @@ import { localeAlternates } from '@/lib/seo'
 import { LANGUAGE_LABEL, UI, asLocale, topicLabel } from '@/lib/i18n'
 import type { Metadata } from 'next'
 import type { LabLoad } from '@/components/lab/LabPanel'
-import { PRACTICE_COPY } from '@/components/practice/copy'
+import { practiceCopy } from '@/components/practice/copy'
 import { listPracticeProblems } from '@/lib/practice'
+import { asLanguage } from '@/lib/i18n'
 
 interface DocsPageProps {
   params: Promise<{ locale: string; language: string; topic: string }>
@@ -100,8 +101,9 @@ export default async function DocsPage({ params }: DocsPageProps) {
     command: example.command,
     files: example.files,
   })
-  const relatedProblems = language === 'bsv'
-    ? listPracticeProblems(known)
+  const hdl = asLanguage(language)
+  if (!hdl) notFound()
+  const relatedProblems = listPracticeProblems(known, hdl)
       .filter((problem) => problem.metadata.relatedDocsPath === `${language}/${topic}`)
       .map((problem) => ({
         id: problem.id,
@@ -111,7 +113,6 @@ export default async function DocsPage({ params }: DocsPageProps) {
         order: problem.metadata.order,
         relatedExampleId: problem.metadata.relatedExampleId,
       }))
-    : []
   const docNumber = formatCurriculumNumber(navigation.position + 1)
   const relatedByExampleId = new Map<string, (typeof relatedProblems)[number][]>()
   for (const problem of relatedProblems) {
@@ -122,7 +123,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
       relatedByExampleId.set(problem.relatedExampleId, [problem])
     }
   }
-  const relatedCopy = PRACTICE_COPY[known]
+  const relatedCopy = practiceCopy(known, hdl)
 
   return (
     <>
@@ -159,6 +160,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
                 {problems && file === example.files.at(-1)?.name && (
                   <RelatedPracticeProblems
                     locale={known}
+                    language={hdl}
                     heading={relatedCopy.relatedHeading}
                     intro={relatedCopy.relatedIntro}
                     actionLabel={relatedCopy.openProblem}

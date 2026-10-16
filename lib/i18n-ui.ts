@@ -12,7 +12,7 @@ import type { Locale } from "./i18n";
 export interface UiStrings {
   skipToContent: string;
   learn: string;
-  hdls: string;
+  hdlSelector: string;
   darkMode: string;
   theme: string;
   language: string;
@@ -31,10 +31,8 @@ export interface UiStrings {
   homePathLead: string;
   homeLearnLink: string;
   homePracticeLink: string;
-  homeReferencesHeading: string;
-  homeReferencesLead: string;
-  homeReferenceSuffix: string;
   homeChaptersLink: string;
+  homeDemoLanguages: string;
 
   demoRun: string;
   demoReset: string;
@@ -78,7 +76,7 @@ export const UI: Record<Locale, UiStrings> = {
   en: {
     skipToContent: "Skip to content",
     learn: "Learn",
-    hdls: "HDLs",
+    hdlSelector: "Hardware language",
     darkMode: "Dark mode",
     theme: "Theme",
     language: "Language",
@@ -90,18 +88,16 @@ export const UI: Record<Locale, UiStrings> = {
     previousChapter: "Previous chapter",
     nextChapter: "Next chapter",
 
-    homeTitle: "Learn BSV, run it, solve it.",
+    homeTitle: "Learn BSV, Verilog, and Chisel. Run them, solve them.",
     homeLead:
-      "Start with a small Bluespec design. Read how it works, run the counter, then use focused problems to make the ideas stick.",
-    homeStart: "Learn BSV",
-    homePathHeading: "A path through BSV",
-    homePathLead: "Follow the concepts in order, moving between explanations and small programs.",
+      "Pick a hardware language, read how a small design works, run the same counter in all three, then make the ideas stick with focused problems.",
+    homeStart: "Start learning",
+    homePathHeading: "Three tracks, one workflow",
+    homePathLead: "Every HDL follows the same loop: read a chapter, run its example, then solve a problem that checks the idea.",
     homeLearnLink: "Learn",
     homePracticeLink: "Practice",
-    homeReferencesHeading: "Other HDL references",
-    homeReferencesLead: "Need to read an existing design in another HDL? The earlier reference notes remain available.",
-    homeReferenceSuffix: "reference",
     homeChaptersLink: "All chapters",
+    homeDemoLanguages: "Counter language",
 
     demoRun: "Run",
     demoReset: "Reset",
@@ -117,7 +113,7 @@ export const UI: Record<Locale, UiStrings> = {
     demoStatusFailed: "failed — edit the code and run again",
 
     footerTagline:
-      "Learn BSV through connected documentation, runnable examples, and focused practice.",
+      "Learn BSV, Verilog, and Chisel through connected documentation, runnable examples, and focused practice.",
     footerExecution: "Examples run in a self-hosted Piston sandbox.",
 
     footerAbout: "About",
@@ -146,7 +142,7 @@ export const UI: Record<Locale, UiStrings> = {
   ko: {
     skipToContent: "본문으로 건너뛰기",
     learn: "학습",
-    hdls: "HDLs",
+    hdlSelector: "하드웨어 언어",
     darkMode: "다크 모드",
     theme: "테마",
     language: "언어",
@@ -158,17 +154,15 @@ export const UI: Record<Locale, UiStrings> = {
     previousChapter: "이전 장",
     nextChapter: "다음 장",
 
-    homeTitle: "BSV를 배우고, 실행하고, 문제로 익힙니다.",
-    homeLead: "작은 Bluespec 설계를 읽고 카운터를 실행한\u00a0뒤, 짧은\u00a0문제로 개념을 익힙니다.",
-    homeStart: "BSV 학습 시작",
-    homePathHeading: "BSV 학습 순서",
-    homePathLead: "개념을 순서대로 살펴보고, 설명과 작은 프로그램을 오가며 익힙니다.",
+    homeTitle: "BSV, Verilog, Chisel을 배우고, 실행하고, 문제로 익힙니다.",
+    homeLead: "하드웨어 언어를 고르고 작은 설계를 읽은\u00a0뒤, 같은 카운터를 세 언어로 실행하고 짧은\u00a0문제로 개념을 익힙니다.",
+    homeStart: "학습 시작",
+    homePathHeading: "세 언어, 같은 학습 순서",
+    homePathLead: "모든 HDL은 같은 순서로 진행합니다. 장을 읽고 예제를 실행한\u00a0뒤, 개념을 확인하는 문제를 풉니다.",
     homeLearnLink: "학습",
     homePracticeLink: "실습",
-    homeReferencesHeading: "다른 HDL 참고 문서",
-    homeReferencesLead: "다른 HDL로 작성된 설계를 읽어야 할 때는 기존 참고 문서를 이용할 수 있습니다.",
-    homeReferenceSuffix: "참고 문서",
     homeChaptersLink: "전체 장",
+    homeDemoLanguages: "카운터 언어",
 
     demoRun: "실행",
     demoReset: "초기화",
@@ -184,7 +178,7 @@ export const UI: Record<Locale, UiStrings> = {
     demoStatusFailed: "실행 실패 — 코드를 고친 뒤 다시 실행",
 
     footerTagline:
-      "문서와 실행 예제, 실습 문제를 이어서 BSV를 배웁니다.",
+      "문서와 실행 예제, 실습 문제를 이어서 BSV, Verilog, Chisel을 배웁니다.",
     footerExecution: "예제는 자체 호스팅한 Piston 샌드박스에서 실행됩니다.",
 
     footerAbout: "소개",

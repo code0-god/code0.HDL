@@ -37,7 +37,7 @@ export default async function DocsLayout({
             reader scrolls; above the article on narrow screens, where a rail
             would eat the measure. */}
         <aside className="hidden w-52 shrink-0 lg:block">
-          <div className="sticky top-10">
+          <div className="sticky top-24">
             <DocNav locale={known} language={language} topics={topics} />
           </div>
         </aside>
@@ -54,7 +54,7 @@ export default async function DocsLayout({
             />
           </div>
           <article
-            className={`prose prose-slate max-w-none prose-h1:text-2xl dark:prose-invert ${
+            className={`prose prose-slate max-w-none prose-h1:text-3xl dark:prose-invert ${
               known === 'ko' ? 'text-pretty [word-break:keep-all]' : ''
             }`}
           >

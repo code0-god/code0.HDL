@@ -1,0 +1,13 @@
+title:
+  en: "Keep a tag with its request"
+  ko: "요청과 tag를 함께 지연시키기"
+description:
+  en: "Find why a one-cycle retiming stage delivers each request with the next request's tag."
+  ko: "한 사이클 지연 단이 각 요청을 다음 요청의 태그와 함께 내보내는 원인을 찾아 고칩니다."
+kind: verification
+order: 15
+relatedDocsPath: "chisel/interfaces-and-connections"
+relatedExampleId: "bundle-inheritance"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "Retime"

@@ -1,0 +1,13 @@
+title:
+  en: "Find the misplaced opcode"
+  ko: "잘못 번호 매겨진 opcode 찾기"
+description:
+  en: "Find why a ChiselEnum opcode decoder rejects one legal instruction encoding."
+  ko: "ChiselEnum 명령 코드 디코더가 정상 명령어 인코딩 하나를 거부하는 원인을 찾습니다."
+kind: verification
+order: 18
+relatedDocsPath: "chisel/enumerations"
+relatedExampleId: "enum-cast"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "OpcodeDecode"

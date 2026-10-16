@@ -6,7 +6,10 @@ import { parse } from "yaml";
 
 const { groupPracticeProblems, listPracticeProblems, loadPracticeGrader } =
   await import("../lib/practice.ts");
-const { PRACTICE_COPY } = await import("../components/practice/copy.ts");
+const { practiceCopy } = await import("../components/practice/copy.ts");
+const { VERILOG_TESTBENCH_MARKER, sanitizeChiselPracticeSource, sanitizeVerilogPracticeSource } =
+  await import("../lib/practice-source.ts");
+const { topicsFor } = await import("./lab-helpers.mjs");
 
 const expectedIds = [
   "first-steps/intro-counter",
@@ -251,7 +254,7 @@ test("every BSV chapter has three or four problems of both kinds", () => {
 test("every localized Practice group has a chapter description", () => {
   for (const locale of ["en", "ko"]) {
     for (const topic of expectedTopics) {
-      assert.match(PRACTICE_COPY[locale].groupDescriptions[topic], /\S/, `${locale}/${topic}`);
+      assert.match(practiceCopy(locale, "bsv").groupDescriptions[topic], /\S/, `${locale}/${topic}`);
     }
   }
 });
@@ -367,5 +370,71 @@ test("private practice graders contain only trusted Verilog and optional public 
     assert.throws(() => {
       grader.top = "changed";
     });
+  }
+});
+
+const NON_BSV = ["verilog", "chisel"];
+
+for (const language of NON_BSV) {
+  test(`${language} Practice follows its Learn chapters with both kinds per chapter`, () => {
+    const problems = listPracticeProblems("en", language);
+    const groups = groupPracticeProblems("en", language);
+    const chapters = topicsFor(language);
+
+    assert.ok(problems.length > 0);
+    assert.deepEqual(problems.map((problem) => problem.metadata.order), problems.map((_, index) => index + 1));
+    assert.deepEqual(
+      groups.map((group) => group.topic),
+      chapters.filter((topic) => groups.some((group) => group.topic === topic))
+    );
+    for (const group of groups) {
+      assert.deepEqual(
+        [...new Set(group.problems.map((problem) => problem.metadata.kind))].sort(),
+        ["implementation", "verification"],
+        `${language}/${group.topic} must include both practice kinds`
+      );
+      for (const locale of ["en", "ko"]) {
+        assert.match(practiceCopy(locale, language).groupDescriptions[group.topic] ?? "", /\S/, `${locale}/${language}/${group.topic}`);
+      }
+    }
+  });
+
+  test(`${language} problems keep storage keys apart from BSV`, () => {
+    for (const problem of listPracticeProblems("en", language)) {
+      assert.equal(problem.language, language);
+      assert.equal(problem.storageId, `${language}:${problem.id}`);
+    }
+  });
+
+  test(`${language} graders are hand-written practice_tb benches around the graded top`, () => {
+    for (const problem of listPracticeProblems("en", language)) {
+      const grader = loadPracticeGrader(problem.id, language);
+      assert.equal(grader.adapter, undefined);
+      assert.equal(grader.trustedTestbench.name, "TrustedTestbench.v");
+      assert.match(grader.trustedTestbench.content, /^\s*module practice_tb\s*;/m);
+      assert.match(grader.trustedTestbench.content, new RegExp(`\\b${grader.top}\\s+[A-Za-z_]`));
+      assert.equal((grader.trustedTestbench.content.match(/\$display\("PRACTICE_PASS"\)/g) ?? []).length, 1);
+      assert.doesNotMatch(problem.source, /PRACTICE_PASS|practice_tb|TrustedTestbench/);
+    }
+  });
+}
+
+test("Verilog starters keep the graded design above the read-only public testbench", () => {
+  for (const problem of listPracticeProblems("en", "verilog")) {
+    assert.equal(problem.starter.name, "Main.v");
+    const parts = problem.starter.content.split(VERILOG_TESTBENCH_MARKER);
+    assert.equal(parts.length, 2, problem.id);
+    assert.ok(sanitizeVerilogPracticeSource(problem.starter.content, problem.starter.content), problem.id);
+    assert.match(parts[1], /\bmodule tb\b/);
+  }
+});
+
+test("Chisel starters declare the graded class and a public chiseltest entry point", () => {
+  for (const problem of listPracticeProblems("en", "chisel")) {
+    const grader = loadPracticeGrader(problem.id, "chisel");
+    assert.equal(problem.starter.name, "Main.scala");
+    assert.match(problem.starter.content, new RegExp(`class ${grader.top}\\b[^(\\n]*extends`));
+    assert.match(problem.starter.content, /object Main extends App/);
+    assert.ok(sanitizeChiselPracticeSource(problem.starter.content), problem.id);
   }
 });

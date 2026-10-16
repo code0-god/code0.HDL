@@ -1,0 +1,13 @@
+title:
+  en: "Add the yellow phase"
+  ko: "노란불 상태 추가하기"
+description:
+  en: "Extend a two-state ChiselEnum traffic light with a yellow state between green and red."
+  ko: "두 상태인 ChiselEnum 신호등에 초록과 빨강 사이의 노란 상태를 추가합니다."
+kind: implementation
+order: 17
+relatedDocsPath: "chisel/enumerations"
+relatedExampleId: "fsm"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "TrafficLight"

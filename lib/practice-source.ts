@@ -68,6 +68,45 @@ export function sanitizePracticeSource(
   return { source: `${submittedParts.prefix}${starterParts.suffix}` };
 }
 
+/**
+ * Verilog starters end with a server-owned public testbench. Everything above
+ * this marker is the learner's design and becomes the graded artifact; the
+ * testbench below it only serves the public Run and must stay byte-identical.
+ */
+export const VERILOG_TESTBENCH_MARKER = "// ---- public testbench: read-only below this line ----";
+
+const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+
+export function sanitizeVerilogPracticeSource(
+  submitted: string,
+  starter: string
+): Readonly<{ readonly source: string; readonly design: string }> | null {
+  const split = (source: string) => {
+    const index = source.indexOf(VERILOG_TESTBENCH_MARKER);
+    if (index < 0 || source.indexOf(VERILOG_TESTBENCH_MARKER, index + 1) >= 0) return null;
+    return { design: source.slice(0, index), testbench: source.slice(index) };
+  };
+  const starterParts = split(starter);
+  const submittedParts = split(submitted);
+  if (!starterParts || !submittedParts || submittedParts.testbench !== starterParts.testbench) return null;
+
+  const design = submittedParts.design;
+  if (/[$`"\\]/.test(design) || CONTROL_CHARACTERS.test(design)) return null;
+  if (/\bpractice_tb\b/.test(design)) return null;
+  return { source: `${design}${starterParts.testbench}`, design };
+}
+
+/**
+ * Chisel source only ever runs on the public executor, and its Verilog is
+ * checked after firtool, so the source check is limited to what would break
+ * the server-owned elaboration entry point.
+ */
+export function sanitizeChiselPracticeSource(submitted: string): Readonly<{ readonly source: string }> | null {
+  if (CONTROL_CHARACTERS.test(submitted)) return null;
+  if (/\bPracticeEmit\b/.test(submitted)) return null;
+  return { source: submitted };
+}
+
 export function stripSynthesisExcludedVerilog(source: string): string | null {
   let excluded = false;
   let result = "";

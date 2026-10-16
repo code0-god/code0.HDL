@@ -4,6 +4,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 import { executeLab } from "@/lib/lab/client";
+import { modeForFile } from "@/lib/lab/presets";
+import type { Language } from "@/lib/i18n";
+import { STARTER_FILE } from "@/lib/practice-shared";
 import {
   clearPracticeDraft,
   readPracticeDraft,
@@ -36,17 +39,22 @@ const RESULTS_MAX_HEIGHT = 600;
 
 export function PracticeWorkspace({
   problemId,
+  storageId,
+  language,
   starter,
   runCommand,
   supportsWaveform,
   strings,
 }: {
   problemId: string;
+  storageId: string;
+  language: Language;
   starter: string;
   runCommand: string;
   supportsWaveform: boolean;
   strings: PracticeWorkspaceStrings;
 }) {
+  const starterFile = STARTER_FILE[language];
   const [source, setSource] = useState(starter);
   const [busy, setBusy] = useState<BusyState>("idle");
   const [lines, setLines] = useState<TerminalLine[]>([]);
@@ -71,17 +79,17 @@ export function PracticeWorkspace({
   const visibleResultsHeight = Math.min(resultsHeight, resultsMaxHeight);
 
   useEffect(() => {
-    const restored = readPracticeDraft(problemId) ?? starter;
+    const restored = readPracticeDraft(storageId) ?? starter;
     externalSource.current = restored;
     setSource(restored);
-  }, [problemId, starter]);
+  }, [storageId, starter]);
 
   function updateSource(next: string) {
     setSource(next);
     if (externalSource.current === next) externalSource.current = null;
     else {
       externalSource.current = null;
-      savePracticeDraft(problemId, next);
+      savePracticeDraft(storageId, next);
     }
     setGrade(null);
     setGradeError("");
@@ -95,8 +103,8 @@ export function PracticeWorkspace({
     setActiveTab("output");
     const outcome = await executeLab(
       runCommand,
-      [{ name: "Main.bsv", content: source }],
-      "bsv"
+      [{ name: starterFile, content: source }],
+      language
     );
     const errorKind = outcome.failed ? "stderr" : "warn";
     const nextLines: TerminalLine[] = [{ kind: "command", text: runCommand }];
@@ -121,7 +129,7 @@ export function PracticeWorkspace({
     setGradeError("");
     setRunOutcome("idle");
     if (source === starter) {
-      recordPracticeAttempt(problemId, false);
+      recordPracticeAttempt(storageId, false);
       setGrade({ passed: false, stdout: "", stderr: "", compileStderr: "" });
       setBusy("idle");
       return;
@@ -130,7 +138,7 @@ export function PracticeWorkspace({
       const response = await fetch("/api/practice/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId, source }),
+        body: JSON.stringify({ problemId, language, source }),
       });
       const payload: unknown = await response.json();
       const parsed = GradeResponseSchema.safeParse(payload);
@@ -146,7 +154,7 @@ export function PracticeWorkspace({
         setGradeError(strings.submitError);
         return;
       }
-      recordPracticeAttempt(problemId, parsed.data.passed);
+      recordPracticeAttempt(storageId, parsed.data.passed);
       setGrade(parsed.data);
     } catch (error) {
       if (!(error instanceof Error)) throw error;
@@ -159,7 +167,7 @@ export function PracticeWorkspace({
   function reset() {
     if (locked || (dirty && !window.confirm(strings.resetConfirmation))) return;
     externalSource.current = starter;
-    clearPracticeDraft(problemId);
+    clearPracticeDraft(storageId);
     setSource(starter);
     setLines([]);
     setVcd(null);
@@ -194,7 +202,7 @@ export function PracticeWorkspace({
     >
       <div
         data-practice-toolbar="true"
-        className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-[#2b3138] bg-[#1b1f24] px-2.5 py-2"
+        className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-[#2b3138] bg-[#1b1f24] px-2.5 py-2 sm:top-14"
       >
         <span aria-live="polite" className={`font-mono text-[11px] ${statusColor}`}>{status}</span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
@@ -212,14 +220,14 @@ export function PracticeWorkspace({
         </div>
       </div>
       <div className="flex items-center border-b border-[#2b3138] px-3 py-1.5 font-mono text-[11px] text-[#8b95a1]">
-        <span>Main.bsv</span>
+        <span>{starterFile}</span>
         {dirty && <span className="ml-auto">{strings.edited}</span>}
       </div>
       <div
         aria-label={strings.editorLabel}
         className="no-scrollbar min-h-0 min-w-0 flex-1 overflow-hidden"
       >
-        <CodeEditor value={source} onChange={updateSource} readOnly={busy === "submitting"} mode="bsv" dark minHeight="100%" className="h-full" />
+        <CodeEditor value={source} onChange={updateSource} readOnly={busy === "submitting"} mode={modeForFile(starterFile)} dark minHeight="100%" className="h-full" />
       </div>
       <PracticeResults
         open={resultsOpen}

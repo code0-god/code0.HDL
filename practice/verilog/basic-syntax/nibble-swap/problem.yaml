@@ -1,0 +1,13 @@
+title:
+  en: "Swap the halves of a byte"
+  ko: "바이트의 두 nibble 교환하기"
+description:
+  en: "Route the high and low 4-bit halves of an 8-bit vector to opposite halves of the output."
+  ko: "8비트 벡터의 상위 4비트와 하위 4비트를 출력의 반대쪽 절반으로 연결합니다."
+kind: implementation
+order: 1
+relatedDocsPath: "verilog/basic-syntax"
+relatedExampleId: "vectors"
+runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
+waveform: false
+graderTop: "nibble_swap"

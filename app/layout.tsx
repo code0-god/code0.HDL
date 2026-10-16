@@ -4,6 +4,7 @@ import LabPanel from '@/components/lab/LabPanel'
 import SiteHeader from '@/components/chrome/SiteHeader'
 import { SITE_URL } from '@/lib/seo'
 import { LANGUAGES, topicsFor } from '@/lib/docs'
+import { practiceLanguages } from '@/lib/practice'
 
 export const metadata: Metadata = {
   // Absolute URLs for canonical, alternate and Open Graph tags are resolved
@@ -11,10 +12,10 @@ export const metadata: Metadata = {
   // read /en/about and /ko/about as two copies of the same page.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'code0.HDL — Learn and Run BSV',
+    default: 'code0.HDL — Learn and Run BSV, Verilog, and Chisel',
     template: '%s | code0.HDL',
   },
-  description: 'Learn Bluespec SystemVerilog through connected documentation, runnable examples, and focused practice.',
+  description: 'Learn BSV, Verilog, and Chisel through connected documentation, runnable examples, and focused practice.',
   openGraph: {
     siteName: 'code0.HDL',
     type: 'website',
@@ -32,8 +33,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Read off disk, like every other list of topics here, so a new chapter is in
-  // the header menu the moment its directory exists.
+  // Read off disk, like every other list of topics here, so a new chapter or
+  // Practice set is reachable from the header the moment its directory exists.
   const tree = LANGUAGES.map((language) => ({
     language,
     topics: topicsFor(language),
@@ -42,7 +43,10 @@ export default function RootLayout({
   return (
     // The header sets `lang` to match the locale in the path; this is the value
     // before that runs, and the one non-doc pages keep.
-    <html lang="en" suppressHydrationWarning>
+    // data-scroll-behavior lets the router switch the global smooth scrolling
+    // off during route changes. Without it, Next 16 animates its own reset to
+    // the new segment, and the page lands part-way down (often at the footer).
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <script
@@ -52,16 +56,14 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-        <div className="flex h-screen flex-col">
-          <SiteHeader tree={tree} />
-          {/* The footer scrolls with the page; only the header is pinned. Each
-              route renders its own, because the locale it has to be written in
-              is either a segment of that route's path or a cookie, and reading
-              a cookie here would make every doc page dynamic to answer it. */}
-          <main id="content" className="flex-1 overflow-auto">
-            {children}
-          </main>
-        </div>
+        <SiteHeader tree={tree} practiceLanguages={practiceLanguages()} />
+        {/* The page itself scrolls, so the browser keeps its own behavior:
+            mobile toolbars collapse, find-in-page and anchors land, and the
+            back button restores position. The header pins itself from 640px.
+            Each route renders its own footer, because the locale it has to be
+            written in is either a segment of that route's path or a cookie, and
+            reading a cookie here would make every doc page dynamic to answer it. */}
+        <main id="content">{children}</main>
         {/* Rendered by the root layout so it survives navigation between docs. */}
         <LabPanel />
       </body>

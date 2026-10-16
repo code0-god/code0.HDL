@@ -1,4 +1,5 @@
-import type { Locale } from "@/lib/i18n";
+import { LANGUAGE_LABEL, type Language, type Locale } from "../../lib/i18n.ts";
+import { STARTER_FILE } from "../../lib/practice-shared.ts";
 import type { WaveformLabels } from "@/components/lab/WaveformView";
 
 export type PracticeWorkspaceStrings = Readonly<{
@@ -65,17 +66,53 @@ type PracticeCopy = Readonly<{
   workspace: PracticeWorkspaceStrings;
 }>;
 
-export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
+/**
+ * Language-specific fields are authored per language; the rest use `{language}`
+ * and `{file}` placeholders that practiceCopy() fills for the requested HDL.
+ */
+type PracticeCopySource = Omit<PracticeCopy, "indexTitle" | "indexLead" | "groupDescriptions"> & Readonly<{
+  indexTitle: Readonly<Record<Language, string>>;
+  indexLead: Readonly<Record<Language, string>>;
+  groupDescriptions: Readonly<Record<Language, PracticeGroupDescriptions>>;
+}>;
+
+const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
   en: {
-    indexTitle: "BSV Practice",
-    indexLead: "Build fluency with short Bluespec problems. Edit the code, run it, then submit your solution.",
+    indexTitle: { bsv: "BSV Practice", verilog: "Verilog Practice", chisel: "Chisel Practice" },
+    indexLead: {
+      bsv: "Build fluency with short Bluespec problems. Edit the code, run it, then submit your solution.",
+      verilog: "Build fluency with short Verilog problems. Edit the module, run its testbench, then submit your solution.",
+      chisel: "Build fluency with short Chisel problems. Edit the generator, run its chiseltest bench, then submit your solution.",
+    },
     openProblem: "Practice",
     solved: "Solved",
     continuePractice: "Continue",
     inProgress: "In progress",
     chapterJump: "Jump to a chapter",
     storageNote: "Your drafts and solved problems stay in this browser.",
-    groupDescriptions: {
+    groupDescriptions: { verilog: {
+      "basic-syntax": "Declare vector widths, select bit ranges, and drive outputs with continuous assignments.",
+      module: "Size arithmetic results and connect module instances through named ports.",
+      testbench: "Read clocked testbench traces to fix counter wrapping and reset priority.",
+      waveform: "Read VCD waveforms to time registered outputs and spot stages that update on the wrong edge.",
+    }, chisel: {
+      introduction: "Let Scala parameters decide which adders a generator builds, and count what elaboration produced.",
+      printing: "Read printf traces from inside the circuit to check conversions and find a register update that goes wrong.",
+      testbench: "Use expect messages and idle-cycle timeouts to locate the cycle where a design goes wrong.",
+      waveform: "Record VCD waveforms and read register timing at rising edges to latch values and keep counts across pauses.",
+      "data-types": "Read literal widths, keep carries, and control how signed values extend.",
+      "combinational-circuits": "Combine bit fields and reductions, and set priority by connection order.",
+      "bundles-and-vecs": "Pack and unpack Bundles and Vecs with predictable bit layouts.",
+      modules: "Place child instances, wire every input, and count what the generator builds.",
+      "sequential-circuits": "Use registers to remember the previous cycle, and decide which state reset must define.",
+      memories: "Match surrounding logic to each memory's read latency, from same-cycle reads to synchronous SRAM reads.",
+      "interfaces-and-connections":
+        "Keep interfaces whole across connections and make both ends of a ready-valid link agree on every transfer.",
+      enumerations: "Name FSM states with ChiselEnum and keep fixed opcode encodings exact.",
+      "muxes-and-input-selection": "Pick a selection utility from its priority, default, and key assumptions.",
+      "polymorphism-and-parameterization":
+        "Shape generic hardware from a gen template and derive widths from validated parameters.",
+    }, bsv: {
       introduction: "Start with registers, guarded rules, and visible state changes.",
       "lexical-elements": "Read literals, widths, and don't-care expressions precisely.",
       packages: "Expose useful behavior while keeping implementation details private.",
@@ -102,22 +139,22 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "Consume imported RTL methods and parameters through a frozen BVI boundary.",
       "embedding-c-in-bsv":
         "Adapt packed values and widths for typed C simulation boundaries.",
-    },
+    } },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
     reviewConcept: "Review this concept",
     previousProblem: "Previous problem",
     nextProblem: "Next problem",
     relatedHeading: "Practice this concept",
-    relatedIntro: "Use this concept in a short BSV problem as your next step.",
-    railLabel: "BSV problems",
+    relatedIntro: "Use this concept in a short {language} problem as your next step.",
+    railLabel: "{language} problems",
     implementation: "Implementation",
     verification: "Verification",
     workspace: {
-      workspaceLabel: "BSV Practice editor",
+      workspaceLabel: "{language} Practice editor",
       splitResizeLabel: "Resize problem and editor widths",
       workspaceResizeLabel: "Resize Practice editor height",
-      editorLabel: "BSV source editor",
+      editorLabel: "{language} source editor",
       edited: "edited",
       run: "Run",
       runAgain: "Run again",
@@ -141,8 +178,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
       waveform: "Waveform",
       testsEmpty: "Submit your solution to check it.",
       noDiagnostics: "No additional details were returned.",
-      outputEmpty: "Run Main.bsv to see compiler and simulation output.",
-      waveformEmpty: "Run Main.bsv to generate its waveform.",
+      outputEmpty: "Run {file} to see compiler and simulation output.",
+      waveformEmpty: "Run {file} to generate its waveform.",
       waveformUnsupported: "This problem does not produce a waveform.",
       terminalRunning: "running…",
       waveformLabels: {
@@ -159,15 +196,41 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     },
   },
   ko: {
-    indexTitle: "BSV 실습",
-    indexLead: "짧은 Bluespec 문제로 핵심 개념을 익혀\u00a0보세요. 코드를 수정하고 실행한\u00a0다음 풀이를\u00a0제출할\u00a0수\u00a0있습니다.",
+    indexTitle: { bsv: "BSV 실습", verilog: "Verilog 실습", chisel: "Chisel 실습" },
+    indexLead: {
+      bsv: "짧은 Bluespec 문제로 핵심 개념을 익혀\u00a0보세요. 코드를 수정하고 실행한\u00a0다음 풀이를\u00a0제출할\u00a0수\u00a0있습니다.",
+      verilog: "짧은 Verilog 문제로 핵심 개념을 익혀\u00a0보세요. 모듈을 수정하고 테스트벤치를 실행한\u00a0다음 풀이를\u00a0제출할\u00a0수\u00a0있습니다.",
+      chisel: "짧은 Chisel 문제로 핵심 개념을 익혀\u00a0보세요. 회로 생성기를 수정하고 chiseltest로 실행한\u00a0다음 풀이를\u00a0제출할\u00a0수\u00a0있습니다.",
+    },
     openProblem: "실습",
     solved: "완료",
     continuePractice: "이어서 풀기",
     inProgress: "진행 중",
     chapterJump: "장 바로가기",
     storageNote: "작성 중인 코드와 완료한 문제는 이 브라우저에 저장됩니다.",
-    groupDescriptions: {
+    groupDescriptions: { verilog: {
+      "basic-syntax": "벡터 폭을 선언하고 비트 범위를 선택하며 연속 대입으로 출력을 구동합니다.",
+      module: "연산 결과의 폭을 정하고 이름 포트 연결로 모듈 인스턴스를 연결합니다.",
+      testbench: "클록 테스트벤치 출력을 읽고 카운터의 순환과 리셋 우선순위를 고칩니다.",
+      waveform: "VCD 파형으로 레지스터 출력의 타이밍을 읽고 잘못된 에지에서 갱신되는 단을 찾습니다.",
+    }, chisel: {
+      introduction: "Scala 매개변수로 생성기가 만들 덧셈기를 정하고, elaboration 결과를 세어 확인합니다.",
+      printing: "회로 안의 printf 출력을 읽어 변환 결과를 확인하고 잘못된 레지스터 갱신을 찾습니다.",
+      testbench: "expect 메시지와 `idle cycle` timeout으로 설계가 틀리는 사이클을 찾습니다.",
+      waveform: "VCD 파형에서 상승 에지의 레지스터 타이밍을 읽어 값을 래치하고, 일시 정지 중에도 카운트를 유지합니다.",
+      "data-types": "리터럴 폭을 읽고, 자리올림을 보존하며, 부호 있는 값의 확장 방식을 다룹니다.",
+      "combinational-circuits": "비트 필드와 축약 연산을 조합하고 연결 순서로 우선순위를 정합니다.",
+      "bundles-and-vecs": "예측 가능한 비트 배치로 Bundle과 Vec을 변환하고 다시 읽습니다.",
+      modules: "하위 인스턴스를 배치하고 모든 입력을 연결하며 생성기가 만드는 인스턴스 수를 셉니다.",
+      "sequential-circuits": "레지스터로 이전 사이클을 기억하고, 리셋이 정의해야 하는 상태를 구분합니다.",
+      memories: "같은 사이클 읽기부터 동기 SRAM 읽기까지, 메모리의 읽기 지연에 주변 로직을 맞춥니다.",
+      "interfaces-and-connections":
+        "연결을 거쳐도 인터페이스를 온전히 유지하고, ready-valid 연결의 두 끝이 모든 전송에 합의하게 합니다.",
+      enumerations: "ChiselEnum으로 FSM 상태에 이름을 붙이고 고정된 opcode 인코딩을 정확히 유지합니다.",
+      "muxes-and-input-selection": "우선순위, 기본값, 키에 대한 전제를 보고 알맞은 선택 유틸리티를 고릅니다.",
+      "polymorphism-and-parameterization":
+        "gen 템플릿으로 generic 하드웨어를 만들고 검증된 매개변수에서 폭을 계산합니다.",
+    }, bsv: {
       introduction: "레지스터, guard가 있는 rule, 눈에 보이는 상태 변화부터 시작합니다.",
       "lexical-elements": "literal, 비트 폭, don't-care 식을 정확히 읽습니다.",
       packages: "구현 세부 사항은 감추고 필요한 동작만 공개합니다.",
@@ -194,22 +257,22 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
         "고정된 BVI 경계를 통해 import한 RTL method와 parameter를 사용합니다.",
       "embedding-c-in-bsv":
         "Typed C simulation 경계에 맞게 packed 값과 width를 변환합니다.",
-    },
+    } },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",
     reviewConcept: "개념 다시 보기",
     previousProblem: "이전 문제",
     nextProblem: "다음 문제",
     relatedHeading: "이 개념 실습하기",
-    relatedIntro: "다음 단계로 짧은 BSV 문제에 이 개념을 적용해 보세요.",
-    railLabel: "BSV 문제",
+    relatedIntro: "다음 단계로 짧은 {language} 문제에 이 개념을 적용해 보세요.",
+    railLabel: "{language} 문제",
     implementation: "구현 문제",
     verification: "검증 문제",
     workspace: {
-      workspaceLabel: "BSV 실습 편집기",
+      workspaceLabel: "{language} 실습 편집기",
       splitResizeLabel: "문제와 편집기 너비 조절",
       workspaceResizeLabel: "실습 편집기 높이 조절",
-      editorLabel: "BSV 소스 편집기",
+      editorLabel: "{language} 소스 편집기",
       edited: "수정됨",
       run: "실행",
       runAgain: "다시 실행",
@@ -233,8 +296,8 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
       waveform: "파형",
       testsEmpty: "풀이를 제출하면 결과를 확인할 수 있습니다.",
       noDiagnostics: "추가 설명이 없습니다.",
-      outputEmpty: "Main.bsv를 실행하면 컴파일 및 시뮬레이션 출력을 볼 수 있습니다.",
-      waveformEmpty: "Main.bsv를 실행하면 파형을 볼 수 있습니다.",
+      outputEmpty: "{file}를 실행하면 컴파일 및 시뮬레이션 출력을 볼 수 있습니다.",
+      waveformEmpty: "{file}를 실행하면 파형을 볼 수 있습니다.",
       waveformUnsupported: "이 문제에서는 파형을 만들지 않습니다.",
       terminalRunning: "실행 중…",
       waveformLabels: {
@@ -251,3 +314,28 @@ export const PRACTICE_COPY: Record<Locale, PracticeCopy> = {
     },
   },
 };
+
+function fill(text: string, language: Language): string {
+  return text
+    .split("{language}").join(LANGUAGE_LABEL[language])
+    .split("{file}").join(STARTER_FILE[language]);
+}
+
+export function practiceCopy(locale: Locale, language: Language): PracticeCopy {
+  const source = PRACTICE_COPY_SOURCE[locale];
+  return {
+    ...source,
+    indexTitle: source.indexTitle[language],
+    indexLead: source.indexLead[language],
+    groupDescriptions: source.groupDescriptions[language],
+    relatedIntro: fill(source.relatedIntro, language),
+    railLabel: fill(source.railLabel, language),
+    workspace: {
+      ...source.workspace,
+      workspaceLabel: fill(source.workspace.workspaceLabel, language),
+      editorLabel: fill(source.workspace.editorLabel, language),
+      outputEmpty: fill(source.workspace.outputEmpty, language),
+      waveformEmpty: fill(source.workspace.waveformEmpty, language),
+    },
+  };
+}

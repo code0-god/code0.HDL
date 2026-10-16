@@ -12,6 +12,26 @@
   --color-accent: var(--accent);
 }
 
+/* Site neutrals. Tailwind's stock slate leans saturated blue, and in dark mode
+   its 950 page read as a navy slab beside the execution world's #1b1f24 panels.
+   These keep slate's names (every component already uses them) but run as a
+   cooler, quieter gray whose dark end sits just below the lab panel, so docs,
+   chrome, and executors read as one surface family. Contrast is checked in
+   DESIGN.md section 2. */
+@theme {
+  --color-slate-50: #f6f8fa;
+  --color-slate-100: #eef1f4;
+  --color-slate-200: #e1e6eb;
+  --color-slate-300: #cad2da;
+  --color-slate-400: #8e9aa7;
+  --color-slate-500: #64707d;
+  --color-slate-600: #4a5561;
+  --color-slate-700: #333b46;
+  --color-slate-800: #232a33;
+  --color-slate-900: #151b23;
+  --color-slate-950: #0c1016;
+}
+
 /* Everything below must sit inside a layer. Tailwind v4 puts its own rules in
    cascade layers, and an unlayered rule beats every layered one regardless of
    specificity — a bare `* { margin: 0; padding: 0 }` here silently cancelled
@@ -23,7 +43,7 @@
      for, but it reaches only 2.7:1 on white — under the floor for text. Light
      mode darkens that same hue to 5:1 rather than introducing a second one. */
   :root {
-    --accent: #0a7b82;
+    --accent: #08737a;
     color-scheme: light;
   }
 
@@ -34,6 +54,13 @@
 
   html {
     scroll-behavior: smooth;
+  }
+
+  /* The header pins itself from 640px; anchors land below it, not under it. */
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-top: 4.5rem;
+    }
   }
 
   body {

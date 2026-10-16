@@ -8,90 +8,115 @@ const ROOT = resolve(import.meta.dirname, "..");
 const LANGUAGES = ["bsv", "verilog", "chisel"];
 const harness = createRenderedNext("header-navigation");
 
-function topics(language) {
+function firstTopic(language) {
   return readdirSync(join(ROOT, "docs", language), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(ROOT, "docs", language, entry.name, "en.mdx")))
     .map((entry) => ({
       slug: entry.name,
-      order: Number(readFileSync(join(ROOT, "docs", language, entry.name, "en.mdx"), "utf8").match(/^order:\s*(\d+)/m)?.[1]),
+      order: Number(readFileSync(join(ROOT, "docs", language, entry.name, "en.mdx"), "utf8").match(/^order:\s*(\d+)/m)?.[1] ?? Infinity),
     }))
-    .sort((left, right) => left.order - right.order || left.slug.localeCompare(right.slug))
-    .map(({ slug }) => slug);
+    .sort((left, right) => left.order - right.order || left.slug.localeCompare(right.slug))[0].slug;
 }
 
-const expectedHrefs = LANGUAGES.flatMap((language) => topics(language).map((topic) => `/docs/en/${language}/${topic}`));
+const learnHref = (locale, language) => `/docs/${locale}/${language}/${firstTopic(language)}`;
 const evaluate = (expression) => harness.evaluate(expression);
 const waitFor = (expression) => harness.waitFor(expression);
 
-async function navigate(path = "/docs/en/bsv/introduction", width = 375) {
-  await harness.navigate(path, {
-    width,
-    ready: `(() => { const trigger = document.querySelector("[data-hdl-trigger]"); if (!trigger || !document.querySelector("next-route-announcer")?.shadowRoot) return false; const key = Object.keys(trigger).find((item) => item.startsWith("__reactProps$")); return key && typeof trigger[key]?.onClick === "function"; })()`, 
-  });
-  if (await evaluate(`document.querySelector("[data-hdl-trigger]").getAttribute("aria-expanded") === "true"`)) {
-    await evaluate(`document.querySelector("[data-hdl-trigger]").click()`);
-    await waitFor(`document.querySelector("[data-hdl-trigger]").getAttribute("aria-expanded") === "false"`);
-  }
+const TABS_READY = `(() => { const tab = document.querySelector("[data-hdl-tab]"); if (!tab || !document.querySelector("next-route-announcer")?.shadowRoot) return false; const key = Object.keys(tab).find((item) => item.startsWith("__reactProps$")); return key && typeof tab[key]?.onClick === "function"; })()`;
+
+async function navigate(path, width = 375) {
+  await harness.navigate(path, { width, ready: TABS_READY });
 }
 
-async function openMenu() {
-  const clicked = await evaluate(`(() => { const trigger = document.querySelector("[data-hdl-trigger]"); let fired = false; trigger.addEventListener("click", () => { fired = true; }, { once: true }); trigger.click(); return { fired, inert: trigger.inert, disabled: trigger.disabled }; })()`);
-  assert.deepEqual(clicked, { fired: true, inert: false, disabled: false });
-  await waitFor(`document.querySelector("[data-hdl-trigger]").getAttribute("aria-expanded") === "true" && document.querySelector("[data-hdl-menu]")`);
-}
+const headerState = `(() => {
+  const tabs = [...document.querySelectorAll("[data-hdl-tab]")];
+  const nav = document.querySelector("[data-hdl-tabs]").getBoundingClientRect();
+  const wordmark = document.querySelector("header a[href='/']").getBoundingClientRect();
+  const site = [...document.querySelectorAll("header nav")].find((node) => !node.hasAttribute("data-hdl-tabs"));
+  const widths = tabs.map((tab) => tab.getBoundingClientRect().width);
+  return {
+    order: tabs.map((tab) => tab.dataset.hdlTab),
+    current: tabs.filter((tab) => tab.getAttribute("aria-current") === "true").map((tab) => tab.dataset.hdlTab),
+    hrefs: tabs.map((tab) => tab.getAttribute("href")),
+    labelsFit: tabs.every((tab) => tab.scrollWidth <= tab.clientWidth),
+    siteLinks: [...site.querySelectorAll("a")].map((link) => link.getAttribute("href")),
+    secondRow: nav.top >= wordmark.bottom - 1,
+    equalTabs: Math.max(...widths) - Math.min(...widths) <= 1,
+    headerHeight: document.querySelector("header").getBoundingClientRect().height,
+    bounded: nav.left >= 0 && nav.right <= innerWidth,
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  };
+})()`;
 
 before(() => harness.start(), { timeout: 60_000 });
 after(() => harness.close());
 
-test("rendered HDL menu preserves canonical inventory, semantics, hierarchy, and viewport bounds", async () => {
-  await navigate();
-  assert.deepEqual(await evaluate(`(() => { const trigger = document.querySelector("[data-hdl-trigger]"); const header = document.querySelector("header").getBoundingClientRect(); const bar = document.querySelector("[data-chrome-width]").getBoundingClientRect(); return { expanded: trigger.getAttribute("aria-expanded"), popup: trigger.getAttribute("aria-haspopup"), headerHeight: header.height, barHeight: bar.height, barTop: bar.top }; })()`), {
-    expanded: "false", popup: "true", headerHeight: 57, barHeight: 56, barTop: 0,
-  });
-
-  await openMenu();
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll("[data-hdl-topic]")].map((link) => link.getAttribute("href"))`), expectedHrefs);
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll("[data-hdl-language]")].map((node) => node.dataset.hdlLanguage)`), LANGUAGES);
-  assert.equal(await evaluate(`document.querySelectorAll('[data-hdl-topic][aria-current="page"]').length`), 1);
+test("HDL tabs present three equal languages and follow the docs route", async () => {
   for (const width of [375, 768, 1280]) {
-    await harness.viewport(width);
-    const layout = await evaluate(`(() => { const menu = document.querySelector("[data-hdl-menu]").getBoundingClientRect(); const primary = document.querySelector('[data-hdl-pane="primary"]').getBoundingClientRect(); const references = document.querySelector('[data-hdl-pane="references"]').getBoundingClientRect(); const columns = getComputedStyle(document.querySelector('[data-hdl-language="bsv"] ul')).gridTemplateColumns.split(" ").filter(Boolean).length; return { bounded: menu.left >= 0 && menu.right <= innerWidth, primaryBefore: primary.top <= references.top, stacked: references.top >= primary.bottom - 1, primaryWider: primary.width > references.width, columns, overflow: document.documentElement.scrollWidth > innerWidth }; })()`);
-    assert.deepEqual(layout, {
-      bounded: true, primaryBefore: true, stacked: width === 375,
-      primaryWider: width !== 375, columns: width === 375 ? 1 : 2, overflow: false,
-    });
+    await navigate(learnHref("en", "chisel"), width);
+    const state = await evaluate(headerState);
+    assert.deepEqual(state.order, LANGUAGES);
+    assert.deepEqual(state.current, ["chisel"]);
+    assert.deepEqual(state.hrefs, LANGUAGES.map((language) => learnHref("en", language)));
+    assert.deepEqual(state.siteLinks, [learnHref("en", "chisel"), "/practice/en/chisel"]);
+    assert.equal(state.labelsFit, true, `labels clip at ${width}px`);
+    assert.equal(state.bounded, true);
+    assert.equal(state.overflow, false);
+    if (width === 375) {
+      assert.equal(state.secondRow, true, "tabs take their own row at 375px");
+      assert.equal(state.equalTabs, true);
+    } else {
+      assert.equal(state.secondRow, false, `tabs share the bar at ${width}px`);
+      assert.equal(state.headerHeight, 57);
+    }
   }
 });
 
-test("Escape closes the HDL menu and restores trigger focus", async () => {
-  await navigate();
-  await openMenu();
-  await evaluate(`document.querySelector("[data-hdl-topic]").focus()`);
-  await harness.key("Escape");
-  await waitFor(`document.querySelector("[data-hdl-trigger]").getAttribute("aria-expanded") === "false"`);
-  assert.equal(await evaluate(`document.activeElement === document.querySelector("[data-hdl-trigger]")`), true);
-  assert.equal(await evaluate(`document.querySelector("header").getBoundingClientRect().height`), 57);
+test("HDL tabs keep the reader in Practice and Korean labels stay whole at 375px", async () => {
+  await navigate("/practice/ko/verilog", 375);
+  const state = await evaluate(headerState);
+  assert.deepEqual(state.current, ["verilog"]);
+  assert.deepEqual(state.hrefs, LANGUAGES.map((language) => `/practice/ko/${language}`));
+  assert.deepEqual(state.siteLinks, [learnHref("ko", "verilog"), "/practice/ko/verilog"]);
+  assert.equal(state.labelsFit, true);
+  assert.equal(state.overflow, false);
+  assert.equal(
+    await evaluate(`[...document.querySelectorAll("header nav:not([data-hdl-tabs]) a")].every((link) => link.scrollWidth <= link.clientWidth)`),
+    true
+  );
 });
 
-test("outside pointer input closes the HDL menu", async () => {
-  await navigate();
-  await openMenu();
-  await harness.mouse({ type: "mousePressed", x: 370, y: 890, button: "left", clickCount: 1 });
-  await harness.mouse({ type: "mouseReleased", x: 370, y: 890, button: "left", clickCount: 1 });
-  await waitFor(`document.querySelector("[data-hdl-trigger]").getAttribute("aria-expanded") === "false"`);
+test("a chosen HDL carries to the home page demo and actions", async () => {
+  await navigate(learnHref("en", "bsv"), 1280);
+  await evaluate(`document.querySelector('[data-hdl-tab="verilog"]').click()`);
+  await waitFor(`location.pathname === ${JSON.stringify(learnHref("en", "verilog"))}`);
+  await evaluate(`document.querySelector("header a[href='/']").click()`);
+  await waitFor(`location.pathname === "/" && document.querySelector('[data-home-demo-language][aria-selected="true"]')`);
+  assert.deepEqual(
+    await evaluate(`({
+      demo: document.querySelector('[data-home-demo-language][aria-selected="true"]').dataset.homeDemoLanguage,
+      start: document.querySelector("[data-home-start]").dataset.homeStart,
+      tab: document.querySelector('[data-hdl-tab][aria-current="true"]').dataset.hdlTab,
+    })`),
+    { demo: "verilog", start: "verilog", tab: "verilog" }
+  );
+
+  await evaluate(`document.querySelector('[data-home-demo-language="chisel"]').click()`);
+  await waitFor(`document.querySelector("[data-home-start]").dataset.homeStart === "chisel"`);
+  assert.equal(await evaluate(`document.querySelector('[data-hdl-tab][aria-current="true"]').dataset.hdlTab`), "chisel");
+  assert.equal(await evaluate(`document.cookie.includes("hdl=chisel")`), true);
 });
 
-test("keyboard order starts with BSV and route navigation closes the menu", async () => {
-  await navigate();
-  await openMenu();
-  const hrefs = await evaluate(`[...document.querySelectorAll("[data-hdl-menu] a")].map((link) => link.getAttribute("href"))`);
-  assert.match(hrefs[0], /^\/docs\/en\/bsv\//);
-  await evaluate(`document.querySelector("[data-hdl-menu] a").focus()`);
-  for (const href of hrefs.slice(1)) {
+test("keyboard order runs wordmark, HDL tabs, then Learn and Practice", async () => {
+  await navigate(learnHref("en", "bsv"), 1280);
+  await evaluate(`document.querySelector("header a[href='/']").focus()`);
+  const expected = [
+    ...LANGUAGES.map((language) => learnHref("en", language)),
+    learnHref("en", "bsv"),
+    "/practice/en/bsv",
+  ];
+  for (const href of expected) {
     await harness.key("Tab");
     assert.equal(await evaluate(`document.activeElement?.getAttribute("href")`), href);
   }
-  const destination = expectedHrefs.find((href) => href !== "/docs/en/bsv/introduction");
-  await evaluate(`document.querySelector('[data-hdl-topic][href="${destination}"]').click()`);
-  await waitFor(`location.pathname === ${JSON.stringify(destination)} && document.querySelector("[data-hdl-trigger]").getAttribute("aria-expanded") === "false"`);
 });

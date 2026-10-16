@@ -22,15 +22,16 @@ after(() => harness.close());
 
 test("detail shell gives desktop rail bounded scroll while the page remains root scroll owner", async () => {
   // Given
-  await detail("en");
-  await harness.viewport(1280, 400);
+  await detail("en", 1440);
+  await harness.viewport(1440, 400);
 
   // When
   const desktop = await evaluate(`(() => {
     const rail = document.querySelector('aside nav');
-    const root = document.querySelector('main');
+    const root = document.scrollingElement;
     const rootBefore = root.scrollTop;
-    root.scrollTop = 300;
+    // The root carries scroll-behavior: smooth; an instant jump keeps the read synchronous.
+    root.scrollTo({ top: 300, behavior: 'instant' });
     const style = getComputedStyle(rail);
     return {
       groupCount: rail.querySelectorAll(':scope > div > section').length,
@@ -50,14 +51,16 @@ test("detail shell gives desktop rail bounded scroll while the page remains root
     documentOverflow: false,
   });
 
-  await detail("en", 768);
-  const stacked = await evaluate(`(() => {
-    const rail = document.querySelector('aside nav');
-    const aside = rail.closest('aside').getBoundingClientRect();
-    const workspace = document.querySelector('[data-practice-workspace]').getBoundingClientRect();
-    return { overflowY: getComputedStyle(rail).overflowY, railAfterWorkspace: aside.top >= workspace.bottom };
-  })()`);
-  assert.deepEqual(stacked, { overflowY: "visible", railAfterWorkspace: true });
+  for (const width of [768, 1280]) {
+    await detail("en", width);
+    const stacked = await evaluate(`(() => {
+      const rail = document.querySelector('aside nav');
+      const aside = rail.closest('aside').getBoundingClientRect();
+      const workspace = document.querySelector('[data-practice-workspace]').getBoundingClientRect();
+      return { overflowY: getComputedStyle(rail).overflowY, railAfterWorkspace: aside.top >= workspace.bottom };
+    })()`);
+    assert.deepEqual(stacked, { overflowY: "visible", railAfterWorkspace: true }, `rail stacks after the workspace at ${width}px`);
+  }
 });
 
 test("detail chrome is full width while the Practice index stays contained", async () => {
@@ -87,22 +90,45 @@ test("sticky toolbar remains pinned during root scrolling without becoming a scr
 
   // When
   const state = await evaluate(`(() => {
-    const root = document.querySelector('main');
+    const root = document.scrollingElement;
     const workspace = document.querySelector('[data-practice-workspace]');
     const toolbar = document.querySelector('[data-practice-toolbar]');
-    root.scrollTop += workspace.getBoundingClientRect().top - root.getBoundingClientRect().top + 80;
+    root.scrollTo({ top: root.scrollTop + workspace.getBoundingClientRect().top + 80, behavior: 'instant' });
     const toolbarStyle = getComputedStyle(toolbar);
     const shellStyle = getComputedStyle(workspace);
     return {
       position: toolbarStyle.position,
-      top: Math.round(toolbar.getBoundingClientRect().top - root.getBoundingClientRect().top),
+      top: Math.round(toolbar.getBoundingClientRect().top),
       shellOverflowY: shellStyle.overflowY,
       rootScrolled: root.scrollTop > 0,
     };
   })()`);
 
   // Then
-  assert.deepEqual(state, { position: "sticky", top: 0, shellOverflowY: "clip", rootScrolled: true });
+  // The header pins itself from 640px and is 56px tall; the toolbar sits just below it.
+  assert.deepEqual(state, { position: "sticky", top: 56, shellOverflowY: "clip", rootScrolled: true });
+});
+
+test("client navigation into a problem lands at the top of the page", async () => {
+  // Given: the index, at the top, with global smooth scrolling in effect
+  await harness.navigate("/practice/en/bsv", {
+    width: 1280,
+    ready: `document.querySelector("[data-practice-chapter-jump]") !== null`,
+  });
+
+  // When: a row is followed as a client-side route change
+  await evaluate(`document.querySelector('main ol a').click()`);
+  await harness.waitFor(
+    `location.pathname === "/practice/en/bsv/${FIRST}" && document.querySelector("[data-practice-workspace]") !== null`
+  );
+  // Three frames let any animated router scroll begin moving before reading.
+  const landed = await evaluate(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve({
+    scrollY: Math.round(scrollY),
+    routerOverridesSmoothScroll: document.documentElement.dataset.scrollBehavior === "smooth",
+  })))))`);
+
+  // Then: without the router override this read 205px, drifting toward the footer
+  assert.deepEqual(landed, { scrollY: 0, routerOverridesSmoothScroll: true });
 });
 
 test("localized detail wraps Korean without horizontal overflow and owns one canonical sequence", async () => {
@@ -140,11 +166,11 @@ test("localized detail wraps Korean without horizontal overflow and owns one can
 
 test("rail restores tab-scoped scroll state while keeping the current problem visible", async () => {
   // Given
-  await detail("en", 1280);
+  await detail("en", 1440);
   await evaluate(`sessionStorage.setItem("code0hdl:practice-rail-scroll:v1", "320")`);
 
   // When
-  await detail("en", 1280, SECOND);
+  await detail("en", 1440, SECOND);
   const state = await evaluate(`(() => {
     const rail = document.querySelector('aside nav');
     const current = rail.querySelector('[aria-current="page"]');

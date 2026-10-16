@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatCurriculumNumber } from "@/lib/curriculum";
-import type { Locale } from "@/lib/i18n";
+import type { Language, Locale } from "@/lib/i18n";
 import type { PracticeKind } from "@/lib/practice";
 import {
   PRACTICE_DRAFT_CHANGE_EVENT,
@@ -12,12 +12,13 @@ import {
   readPracticeDrafts,
   readPracticeProgress,
 } from "@/lib/practice-storage";
-import { PRACTICE_COPY } from "./copy";
+import { practiceCopy } from "./copy";
 import { createPracticeIndexModel, type PracticeIndexModel } from "./practice-index-model";
 import { SolvedMarker } from "./SolvedMarker";
 
 type PracticeListProblem = Readonly<{
   id: string;
+  storageId: string;
   order: number;
   title: string;
   description: string;
@@ -35,19 +36,19 @@ type PracticeListGroup = Readonly<{
 
 export function PracticeProblemList({
   locale,
+  language,
   groups,
-  openLabel,
   solvedLabel,
   kindLabels,
 }: {
   locale: Locale;
+  language: Language;
   groups: readonly PracticeListGroup[];
-  openLabel: string;
   solvedLabel: string;
   kindLabels: Readonly<Record<PracticeKind, string>>;
 }) {
   const [model, setModel] = useState<PracticeIndexModel>(() => createPracticeIndexModel(groups, {}, {}));
-  const copy = PRACTICE_COPY[locale];
+  const copy = practiceCopy(locale, language);
   const visibleGroups = groups.filter((group) => group.problems.length > 0);
   const continueGroup = visibleGroups.find((group) =>
     group.problems.some((problem) => problem.id === model.continueProblemId)
@@ -74,7 +75,7 @@ export function PracticeProblemList({
     <div className="mt-12 space-y-12">
       {continueProblem && continueGroup && (
         <Link
-          href={`/practice/${locale}/bsv/${continueProblem.id}`}
+          href={`/practice/${locale}/${language}/${continueProblem.id}`}
           data-practice-continue
           data-curriculum-number={formatCurriculumNumber(continueProblem.order)}
           className="group grid min-w-0 gap-2 border-y border-slate-200 py-4 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-800 dark:hover:bg-slate-900/40 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:px-3"
@@ -128,7 +129,7 @@ export function PracticeProblemList({
               return (
                 <li key={problem.id}>
                   <Link
-                    href={`/practice/${locale}/bsv/${problem.id}`}
+                    href={`/practice/${locale}/${language}/${problem.id}`}
                     data-curriculum-number={formatCurriculumNumber(problem.order)}
                     className="group grid min-w-0 gap-2 py-5 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:bg-slate-900/40 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:px-3"
                   >
@@ -136,7 +137,7 @@ export function PracticeProblemList({
                       {formatCurriculumNumber(problem.order)}
                     </span>
                     <span className={`min-w-0 ${locale === "ko" ? "text-pretty [word-break:keep-all]" : ""}`}>
-                      <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         {kindLabels[problem.kind]}
                       </span>
                       <span data-practice-title className="block font-semibold text-slate-900 group-hover:text-accent dark:text-slate-100">
@@ -146,8 +147,7 @@ export function PracticeProblemList({
                         {problem.description}
                       </span>
                     </span>
-                    <span className="flex items-center justify-between gap-4 sm:justify-end">
-                      <span className="font-mono text-[11px] text-accent">{openLabel}</span>
+                    <span className="flex items-center gap-4 sm:justify-end">
                       {status === "solved" ? (
                         <span data-practice-status="solved"><SolvedMarker solved label={solvedLabel} /></span>
                       ) : status === "in-progress" ? (

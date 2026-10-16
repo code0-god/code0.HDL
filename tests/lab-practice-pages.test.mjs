@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 3500 + Math.floor(Math.random() * 300);
@@ -180,6 +180,51 @@ test("unknown practice routes return 404", async () => {
   const responses = await Promise.all([
     fetch(`${BASE}/practice/fr/bsv`),
     fetch(`${BASE}/practice/en/bsv/types/nope`),
+  ]);
+  for (const response of responses) assert.equal(response.status, 404);
+});
+
+function problemIds(language) {
+  const root = resolve(ROOT, "practice", language);
+  return readdirSync(root, { withFileTypes: true })
+    .filter((chapter) => chapter.isDirectory())
+    .flatMap((chapter) =>
+      readdirSync(resolve(root, chapter.name), { withFileTypes: true })
+        .filter((problem) => problem.isDirectory() && existsSync(resolve(root, chapter.name, problem.name, "problem.yaml")))
+        .map((problem) => `${chapter.name}/${problem.name}`)
+    );
+}
+
+const HDL_PRIVATE = /PRACTICE_PASS|practice_tb|TrustedTestbench|Reference\.(?:v|scala)/;
+
+for (const language of ["verilog", "chisel"]) {
+  test(`${language} Practice index, details, and sitemap are served in both locales`, async () => {
+    const ids = problemIds(language);
+    assert.ok(ids.length > 0);
+    const xml = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    for (const locale of ["en", "ko"]) {
+      const index = await fetch(`${BASE}/practice/${locale}/${language}`);
+      const html = await index.text();
+      assert.equal(index.status, 200);
+      for (const id of ids) {
+        assert.match(html, new RegExp(`/practice/${locale}/${language}/${id}`));
+        assert.match(xml, new RegExp(`/practice/${locale}/${language}/${id}`));
+        const detail = await fetch(`${BASE}/practice/${locale}/${language}/${id}`);
+        const detailHtml = await detail.text();
+        assert.equal(detail.status, 200, `${locale}/${language}/${id}`);
+        assert.match(detailHtml, /data-practice-workspace="true"/);
+        assert.doesNotMatch(detailHtml, HDL_PRIVATE);
+      }
+      assert.doesNotMatch(html, HDL_PRIVATE);
+    }
+  });
+}
+
+test("unknown HDL Practice routes return 404", async () => {
+  const responses = await Promise.all([
+    fetch(`${BASE}/practice/en/vhdl`),
+    fetch(`${BASE}/practice/en/verilog/module/nope`),
+    fetch(`${BASE}/practice/en/chisel/first-steps/intro-counter`),
   ]);
   for (const response of responses) assert.equal(response.status, 404);
 });

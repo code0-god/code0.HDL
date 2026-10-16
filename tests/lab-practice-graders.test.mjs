@@ -886,3 +886,287 @@ for (const rejected of rejectedSolutions) {
     assert.equal((await response.json()).passed, false);
   });
 }
+
+const STARTER_FILE = { verilog: "Main.v", chisel: "Main.scala" };
+
+// Each edit is an exact starter substring and its canonical replacement, applied in order.
+const hdlGraders = [
+  {
+    language: "verilog",
+    problemId: "basic-syntax/nibble-swap",
+    edits: [
+      ["assign swapped = value;", "assign swapped = {value[3:0], value[7:4]};"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "basic-syntax/byte-merge",
+    edits: [
+      ["wire [3:0] taken;", "wire [7:0] taken;"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "module/carry-out",
+    edits: [
+      ["assign sum = {1'b0, a + b};", "assign sum = a + b;"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "module/full-adder-wiring",
+    edits: [
+      ["half_adder second (.a(a),  .b(cin)", "half_adder second (.a(s1), .b(cin)"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "testbench/decade-counter",
+    edits: [
+      ["    // TODO: return to 0 after 9 instead of continuing to 10.\n    else       count <= count + 1;", "    else if (count == 9) count <= 0;\n    else       count <= count + 1;"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "testbench/reset-priority",
+    edits: [
+      ["    if (enable) begin\n      if (reset) count <= 0;\n      else       count <= count + 1;\n    end", "    if (reset)       count <= 0;\n    else if (enable) count <= count + 1;"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "data-types/carry-adder",
+    edits: [
+      ["io.sum := io.a + io.b", "io.sum := io.a +& io.b"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "data-types/signed-offset",
+    edits: [
+      ["io.addr := io.base + io.delta.asUInt", "io.addr := (io.base.asSInt + io.delta).asUInt"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "combinational-circuits/parity-frame",
+    edits: [
+      ["io.frame := io.data", "io.frame := Cat(io.data.xorR, io.data)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "combinational-circuits/fan-override",
+    edits: [
+      ["  when (io.temp >= 80.U) {", "  when (io.fault) {\n    io.speed := 3.U\n  } .elsewhen (io.temp >= 80.U) {"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "bundles-and-vecs/byte-swap",
+    edits: [
+      ["io.swapped := bytes.asUInt", "io.swapped := VecInit(bytes.reverse).asUInt"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "bundles-and-vecs/status-word",
+    edits: [
+      ["  val count   = UInt(12.W)\n  val channel = UInt(3.W)", "  val channel = UInt(3.W)\n  val count   = UInt(12.W)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "modules/sort-three",
+    edits: [
+      ["  io.min := first.io.lo\n  io.mid := second.io.lo", "  val third = Module(new Sort2)\n  third.io.a := first.io.lo\n  third.io.b := second.io.lo\n  io.min := third.io.lo\n  io.mid := third.io.hi"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "modules/lane-distance",
+    edits: [
+      ["  val unit = Module(new AbsDiff)\n  for (i <- 0 until 4) {", "  for (i <- 0 until 4) {\n    val unit = Module(new AbsDiff)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "enumerations/traffic-light",
+    edits: [
+      ["  // TODO: add a yellow phase between green and red.\n  val sRed, sGreen = Value", "  val sRed, sGreen, sYellow = Value"],
+      ["      when(io.tick) { state := Light.sRed }\n    }\n  }", "      when(io.tick) { state := Light.sYellow }\n    }\n    is(Light.sYellow) {\n      when(io.tick) { state := Light.sRed }\n    }\n  }"],
+      ["io.stop  := state === Light.sRed", "io.stop  := state.isOneOf(Light.sRed, Light.sYellow)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "enumerations/opcode-gaps",
+    edits: [
+      ["val branch = Value\n", "val branch = Value(0x63.U)\n"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "muxes-and-input-selection/lowest-request",
+    edits: [
+      ["io.out := 0.U", "io.out := MuxCase(0.U, Seq.tabulate(4)(i => req(i) -> io.data(i)))"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "muxes-and-input-selection/burst-lookup",
+    edits: [
+      ["    2.U -> 8.U,", "    3.U -> 8.U,"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "polymorphism-and-parameterization/generic-hold",
+    edits: [
+      ["  io.out := io.in", "  val held = Reg(gen)\n  when(io.en) { held := io.in }\n  io.out := held"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "polymorphism-and-parameterization/limit-width",
+    edits: [
+      ["log2Ceil(limit)", "log2Ceil(limit + 1)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "sequential-circuits/edge-counter",
+    edits: [
+      ["  val rise = io.in", "  val rise = io.in && !RegNext(io.in, false.B)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "sequential-circuits/error-monitor",
+    edits: [
+      ["val seen = Reg(Bool())", "val seen = RegInit(false.B)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "memories/read-valid",
+    edits: [
+      ["  // TODO: raise rvalid in the cycle where rdata holds the requested word.\n  io.rvalid := io.ren", "  io.rvalid := RegNext(io.ren, false.B)"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "memories/regfile-read",
+    edits: [
+      ["val regs = SyncReadMem(8, UInt(8.W))", "val regs = Mem(8, UInt(8.W))"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "interfaces-and-connections/gated-handshake",
+    edits: [
+      ["  // TODO: tell the producer in which cycles its value is taken.\n  io.in.ready := false.B", "  io.in.ready := io.out.ready && io.open"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "interfaces-and-connections/tag-retime",
+    edits: [
+      ["  val stage = Reg(new Link)\n  stage := io.in\n  io.out.data  := stage.data\n  io.out.valid := stage.valid\n  io.out.tag   := io.in.tag", "  val stage = Reg(new TaggedLink)\n  stage := io.in\n  io.out := stage"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "introduction/constant-scaler",
+    edits: [
+      ["      // TODO: when bit number `bit` of factor is 1, add term to total.\n", "      if (((factor >> bit) & 1) == 1) {\n        total = total + term\n      }\n"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "introduction/gain-stages",
+    edits: [
+      ["for (i <- 1 to bias) {", "for (i <- 1 to doublings) {"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "printing/hex-char",
+    edits: [
+      ["io.ascii := '0'.U + io.digit", "io.ascii := Mux(io.digit < 10.U, '0'.U + io.digit, 'a'.U + (io.digit - 10.U))"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "printing/frame-checksum",
+    edits: [
+      ["  when (io.start) {\n    sum := 0.U\n  }\n  when (io.valid) {\n    sum := sum + io.data\n  }\n", "  when (io.valid) {\n    sum := Mux(io.start, io.data, sum + io.data)\n  }\n"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "testbench/pulse-stretch",
+    edits: [
+      ["  // TODO: a trig loads count with 3; otherwise count steps down to 0 and stays there.\n", "  when (io.trig) {\n    count := 3.U\n  } .elsewhen (count =/= 0.U) {\n    count := count - 1.U\n  }\n"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "testbench/countdown-done",
+    edits: [
+      [".elsewhen (count > 1.U) {", ".elsewhen (count =/= 0.U) {"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "waveform/pwm-latch",
+    edits: [
+      ["  // TODO: load level from io.duty at the edge that ends a period, and at no other edge.\n", "  when (last) {\n    level := io.duty\n  }\n"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "waveform/tick-divider",
+    edits: [
+      ["  } .otherwise {\n    phase := 0.U\n  }\n", "  }\n"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "waveform/rise-pulse",
+    edits: [
+      ["pulse <= level;", "pulse <= level & ~prev;"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "waveform/delay-line",
+    edits: [
+      ["stage1 = din;\n      dout   = stage1;", "stage1 <= din;\n      dout   <= stage1;"],
+    ],
+  },
+];
+
+for (const grader of hdlGraders) {
+  test(`${grader.language}/${grader.problemId} starter fails and canonical correction passes`, { timeout: 300_000 }, async () => {
+    const starter = readFileSync(
+      `practice/${grader.language}/${grader.problemId}/starter/${STARTER_FILE[grader.language]}`,
+      "utf-8"
+    );
+    let correction = starter;
+    for (const [from, to] of grader.edits) {
+      assert.equal(correction.split(from).length, 2, `${grader.problemId}: edit anchor must be unique`);
+      correction = correction.replace(from, to);
+    }
+
+    for (const [source, passed] of [[starter, false], [correction, true]]) {
+      const response = await fetch(`${BASE}/api/practice/grade`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ problemId: grader.problemId, language: grader.language, source }),
+      });
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).passed, passed);
+    }
+  });
+}

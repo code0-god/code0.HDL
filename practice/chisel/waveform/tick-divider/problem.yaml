@@ -1,0 +1,13 @@
+title:
+  en: "Keep a tick divider's phase across pauses"
+  ko: "일시 정지 동안 tick 분주기의 phase 유지하기"
+description:
+  en: "Ticks after a pause land in the wrong cycles; find in the waveform what phase does while en is low."
+  ko: "일시 정지 뒤의 tick이 엉뚱한 사이클에 나옵니다. en이 0인 동안 위상이 어떻게 바뀌는지 파형에서 찾습니다."
+kind: verification
+order: 28
+relatedDocsPath: "chisel/waveform"
+relatedExampleId: "vcd"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: true
+graderTop: "TickDivider"

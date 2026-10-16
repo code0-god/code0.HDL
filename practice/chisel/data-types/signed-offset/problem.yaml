@@ -1,0 +1,13 @@
+title:
+  en: "Add a signed offset"
+  ko: "부호 있는 오프셋 더하기"
+description:
+  en: "Find why a negative offset moves an 8-bit address forward."
+  ko: "음수 오프셋이 8비트 주소를 앞으로 옮기는 원인을 찾아 고칩니다."
+kind: verification
+order: 3
+relatedDocsPath: "chisel/data-types"
+relatedExampleId: "literal-widths"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "SignedOffset"

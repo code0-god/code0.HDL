@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatCurriculumNumber } from "@/lib/curriculum";
-import type { Locale } from "@/lib/i18n";
+import type { Language, Locale } from "@/lib/i18n";
 import {
   PRACTICE_PROGRESS_EVENT,
   readPracticeProgress,
@@ -13,19 +13,21 @@ import {
 } from "@/lib/practice-storage";
 import { SolvedMarker } from "./SolvedMarker";
 
-type RailProblem = Readonly<{ id: string; order: number; title: string }>;
+type RailProblem = Readonly<{ id: string; storageId: string; order: number; title: string }>;
 type RailGroup = Readonly<{ id: string; label: string; problems: readonly RailProblem[] }>;
 
 let cachedPracticeProgress: PracticeProgress | undefined;
 
 export function ProblemRail({
   locale,
+  language,
   label,
   groups,
   currentId,
   solvedLabel,
 }: {
   locale: Locale;
+  language: Language;
   label: string;
   groups: readonly RailGroup[];
   currentId: string;
@@ -67,7 +69,7 @@ export function ProblemRail({
     <nav
       ref={railRef}
       aria-label={label}
-      className="no-scrollbar text-sm [overflow-anchor:none] lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2"
+      className="no-scrollbar text-sm [overflow-anchor:none] min-[1440px]:max-h-[calc(100dvh-7.5rem)] min-[1440px]:overflow-y-auto min-[1440px]:overscroll-contain min-[1440px]:pr-2"
     >
       <h2 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {label}
@@ -85,7 +87,7 @@ export function ProblemRail({
                   <li key={problem.id}>
                     <Link
                       ref={current ? currentLinkRef : undefined}
-                      href={`/practice/${locale}/bsv/${problem.id}`}
+                      href={`/practice/${locale}/${language}/${problem.id}`}
                       data-curriculum-number={formatCurriculumNumber(problem.order)}
                       aria-current={current ? "page" : undefined}
                       onClick={() => {
@@ -104,7 +106,7 @@ export function ProblemRail({
                         </span>
                         <span>{problem.title}</span>
                       </span>
-                      <SolvedMarker solved={progress[problem.id]?.status === "solved"} label={solvedLabel} />
+                      <SolvedMarker solved={progress[problem.storageId]?.status === "solved"} label={solvedLabel} />
                     </Link>
                   </li>
                 );

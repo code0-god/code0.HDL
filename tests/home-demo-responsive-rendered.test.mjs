@@ -96,7 +96,7 @@ function demoGeometry() {
       primaryActionColor: primaryAction ? rgb(getComputedStyle(primaryAction).color) : "",
       primaryActionBackground: primaryAction ? rgb(getComputedStyle(primaryAction).backgroundColor) : "",
       hintText: hint.textContent.trim(), hintVisible: hint.getClientRects().length > 0 && getComputedStyle(hint).visibility === "visible",
-      viewport: innerWidth, documentWidth: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth,
     };
   })()`);
 }

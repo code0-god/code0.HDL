@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatCurriculumNumber } from "@/lib/curriculum";
-import type { Locale } from "@/lib/i18n";
+import type { Language, Locale } from "@/lib/i18n";
 
 type RelatedProblem = Readonly<{
   id: string;
@@ -12,12 +12,14 @@ type RelatedProblem = Readonly<{
 
 export function RelatedPracticeProblems({
   locale,
+  language,
   heading,
   intro,
   actionLabel,
   problems,
 }: {
   locale: Locale;
+  language: Language;
   heading: string;
   intro: string;
   actionLabel: string;
@@ -37,7 +39,7 @@ export function RelatedPracticeProblems({
         {problems.map((problem) => (
           <li key={problem.id} id={problem.anchorId} className="scroll-mt-24">
             <Link
-              href={`/practice/${locale}/bsv/${problem.id}`}
+              href={`/practice/${locale}/${language}/${problem.id}`}
               data-curriculum-number={formatCurriculumNumber(problem.order)}
               className="group relative block overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-4 transition-[background-color,border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-accent/[0.04] hover:shadow-[0_10px_28px_-18px_rgba(15,23,42,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-800 dark:bg-slate-900/40 dark:hover:border-accent/50 dark:hover:bg-accent/[0.08] dark:hover:shadow-[0_10px_28px_-18px_rgba(0,0,0,0.9)]"
             >

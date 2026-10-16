@@ -9,14 +9,28 @@ import {
   withExecutionSlot,
 } from "@/lib/lab/server";
 import { LIMITS, utf8ByteLength, validateFiles } from "@/lib/lab/runtimes";
-import { listPracticeProblems, loadPracticeGrader } from "@/lib/practice";
+import { LANGUAGES } from "@/lib/i18n";
+import { listPracticeProblems, loadPracticeGrader, type PublicPracticeProblem } from "@/lib/practice";
 import {
+  artifactFromStdout,
+  artifactName,
+  chiselEmitSource,
+  compileDutCommand,
+  gradeDutCommand,
+  stripPassMarker,
+  type PracticeLanguage,
+} from "@/lib/practice-grading";
+import {
+  sanitizeChiselPracticeSource,
   sanitizePracticeSource,
-  stripSynthesisExcludedVerilog,
+  sanitizeVerilogPracticeSource,
 } from "@/lib/practice-source";
+import type { LabFile, LabToolchain } from "@/lib/lab/runtimes";
 
 const GradeRequestSchema = z.strictObject({
     problemId: z.string().min(1),
+    /** Absent means BSV, which is what every client sent before other languages existed. */
+    language: z.enum(LANGUAGES).optional(),
     source: z
       .string()
       .refine((source) => utf8ByteLength(source) <= LIMITS.maxTotalBytes)
@@ -36,92 +50,42 @@ const PistonGradeResultSchema = z.looseObject({
       .optional(),
   });
 
-const MAX_DUT_VERILOG_BYTES = 32 * 1024;
-const MAX_DUT_VERILOG_BASE64_BYTES = Math.ceil(MAX_DUT_VERILOG_BYTES / 3) * 4;
-const BSC_DIRECTIVES = new Set([
-  "`ifdef BSV_ASSIGNMENT_DELAY",
-  "`define BSV_ASSIGNMENT_DELAY",
-  "`ifdef BSV_POSITIVE_RESET",
-  "`ifdef BSV_NO_INITIAL_BLOCKS",
-  "`define BSV_RESET_VALUE 1'b1",
-  "`define BSV_RESET_EDGE posedge",
-  "`define BSV_RESET_VALUE 1'b0",
-  "`define BSV_RESET_EDGE negedge",
-  "`else",
-  "`endif",
-]);
+const PHASE_ONE_TOOLCHAIN: Readonly<Record<PracticeLanguage, LabToolchain>> = {
+  bsv: "bsv",
+  verilog: "verilog",
+  chisel: "chisel",
+};
 
-function compileDutCommand(top: string, adapter: boolean): string {
-  const compile = "bsc -remove-dollar -no-show-timestamps -no-show-version -verilog -u";
-  const commands = ["set -eu", "rm -f -- *.v"];
-  if (adapter) commands.push(`if ! ${compile} Main.bsv >compile.stdout 2>&1; then cat compile.stdout >&2; exit 1; fi`);
-  commands.push(`if ! ${compile} -g ${top} ${adapter ? "PracticeDut.bsv" : "Main.bsv"} >>compile.stdout 2>&1; then cat compile.stdout >&2; exit 1; fi`);
-  commands.push(
-    "rm -f compile.stdout",
-    `test "$(find . -maxdepth 1 -type f -name '${top}.v' -print | wc -l | tr -d ' ')" = 1`,
-    `bytes="$(wc -c < '${top}.v' | tr -d ' ')"`,
-    `test "$bytes" -gt 0 && test "$bytes" -le ${MAX_DUT_VERILOG_BYTES}`,
-    "printf '%s\\n' '---BEGIN DUT VERILOG---'",
-    `printf '%s\\n%s\\n' '${top}.v' "$bytes"`,
-    `base64 < '${top}.v' | tr -d '\\n'`,
-    "printf '\\n%s\\n' '---END DUT VERILOG---'"
-  );
-  return commands.join("\n");
-}
-
-function gradeDutCommand(top: string): string {
-  return [
-    "set -eu",
-    "mv -- TrustedTestbench.v mkTestbench.v",
-    "bsc -verilog -e mkTestbench -vsim iverilog -o sim.out",
-    `rm -f -- main.sh mkTestbench.v '${top}.v'`,
-    "vvp sim.out",
-  ].join("\n");
-}
-
-function isSafeDutVerilog(source: string, top: string): boolean {
-  if (source.includes("$") || source.includes('"') || source.includes("\\")) return false;
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
-  if (/\b(?:force|release|bind|config|library|primitive|specify)\b/i.test(code)) return false;
-  if (/\\/.test(code) || /\b[A-Za-z_][A-Za-z0-9_]*\s*\.\s*[A-Za-z_][A-Za-z0-9_]*/.test(code)) return false;
-  for (const line of code.split("\n")) {
-    const directive = line.trim();
-    if (directive.startsWith("`") && !BSC_DIRECTIVES.has(directive)) return false;
+/**
+ * What phase one receives from the learner. Verilog sends only the design above
+ * the public testbench; Chisel sends the whole source plus the server-owned
+ * entry point that elaborates the graded module.
+ */
+function phaseOneLearnerFiles(
+  language: PracticeLanguage,
+  problem: PublicPracticeProblem,
+  source: string,
+  top: string
+): LabFile[] | null {
+  switch (language) {
+    case "bsv": {
+      const clean = sanitizePracticeSource(source, problem.starter.content);
+      return clean ? [{ name: "Main.bsv", content: clean.source }] : null;
+    }
+    case "verilog": {
+      const clean = sanitizeVerilogPracticeSource(source, problem.starter.content);
+      return clean ? [{ name: "Dut.v", content: clean.design }] : null;
+    }
+    case "chisel": {
+      const clean = sanitizeChiselPracticeSource(source);
+      return clean
+        ? [
+            { name: "Main.scala", content: clean.source },
+            { name: "PracticeEmit.scala", content: chiselEmitSource(top) },
+          ]
+        : null;
+    }
   }
-  const macros = code.match(/`[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
-  if (!macros.every((macro) => ["`ifdef", "`else", "`endif", "`define", "`BSV_ASSIGNMENT_DELAY", "`BSV_RESET_VALUE"].includes(macro))) return false;
-  const modules = [...code.matchAll(/\bmodule\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)].map((match) => match[1]);
-  return modules.length === 1 && modules[0] === top && (code.match(/\bendmodule\b/g) ?? []).length === 1;
-}
-
-function artifactFromStdout(stdout: string, top: string): string | null {
-  const pattern = new RegExp(`^---BEGIN DUT VERILOG---\\n(${top}\\.v)\\n([1-9][0-9]*)\\n([A-Za-z0-9+/]+={0,2})\\n---END DUT VERILOG---\\n$`);
-  const match = pattern.exec(stdout);
-  if (!match) return null;
-
-  const encoded = match[3];
-  if (encoded.length > MAX_DUT_VERILOG_BASE64_BYTES) return null;
-  const artifact = Buffer.from(encoded, "base64");
-  if (
-    artifact.length === 0 ||
-    artifact.length > MAX_DUT_VERILOG_BYTES ||
-    artifact.length !== Number(match[2]) ||
-    artifact.toString("base64") !== encoded
-  ) return null;
-
-  const safeArtifact = stripSynthesisExcludedVerilog(artifact.toString("utf-8"));
-  if (!safeArtifact || !isSafeDutVerilog(safeArtifact, top)) return null;
-  return safeArtifact;
-}
-
-function stripPassMarker(stdout: string): Readonly<{ readonly found: boolean; readonly stdout: string }> {
-  let count = 0;
-  const visible = stdout.split("\n").filter((line) => {
-    const marker = line === "PRACTICE_PASS" || line === "PRACTICE_PASS\r";
-    if (marker) count++;
-    return !marker;
-  });
-  return { found: count === 1, stdout: visible.join("\n") };
 }
 
 function gradeResponse(
@@ -148,20 +112,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: "invalid grade request" }, { status: 400, headers: cors });
     }
 
-    const knownProblem = listPracticeProblems("en").find((problem) => problem.id === parsed.data.problemId);
+    const language = parsed.data.language ?? "bsv";
+    const knownProblem = listPracticeProblems("en", language).find((problem) => problem.id === parsed.data.problemId);
     if (!knownProblem) {
       return NextResponse.json({ error: "unknown practice problem" }, { status: 400, headers: cors });
     }
 
-    const practiceSource = sanitizePracticeSource(parsed.data.source, knownProblem.starter.content);
-    if (!practiceSource) {
+    const grader = loadPracticeGrader(knownProblem.id, language);
+    const learnerFiles = phaseOneLearnerFiles(language, knownProblem, parsed.data.source, grader.top);
+    if (!learnerFiles) {
       return NextResponse.json({ error: "invalid practice source" }, { status: 400, headers: cors });
     }
 
-    const grader = loadPracticeGrader(knownProblem.id);
     const phaseOneFiles = [
-      { name: "main.sh", content: compileDutCommand(grader.top, Boolean(grader.adapter)) },
-      { name: "Main.bsv", content: practiceSource.source },
+      { name: "main.sh", content: compileDutCommand(language, grader.top, Boolean(grader.adapter)) },
+      ...learnerFiles,
       ...(grader.adapter ? [grader.adapter] : []),
     ];
     const phaseOneFilesResult = validateFiles(phaseOneFiles);
@@ -174,7 +139,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         language: "lab",
         files: phaseOneFilesResult.files,
         stdin: "",
-        toolchain: "bsv",
+        toolchain: PHASE_ONE_TOOLCHAIN[language],
       });
       if (phaseOneExecution.kind === "backend_error") return pistonErrorResponse(phaseOneExecution, cors);
 
@@ -195,7 +160,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         );
       }
 
-      const artifact = artifactFromStdout(phaseOne.data.run.stdout ?? "", grader.top);
+      const artifact = artifactFromStdout(language, phaseOne.data.run.stdout ?? "", grader.top);
       if (!artifact) {
         return pistonErrorResponse(
           { kind: "backend_error", message: "Piston returned an invalid DUT Verilog artifact." },
@@ -204,9 +169,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }
 
       const phaseTwoFiles = [
-        { name: "main.sh", content: gradeDutCommand(grader.top) },
+        { name: "main.sh", content: gradeDutCommand(language, grader.top) },
         grader.trustedTestbench,
-        { name: `${grader.top}.v`, content: artifact },
+        { name: artifactName(language, grader.top), content: artifact },
       ];
       const phaseTwoFilesResult = validateFiles(phaseTwoFiles);
       if (!phaseTwoFilesResult.ok) {
@@ -220,7 +185,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         language: "lab",
         files: phaseTwoFilesResult.files,
         stdin: "",
-        toolchain: "bsv",
+        toolchain: language === "bsv" ? "bsv" : "verilog",
       });
       if (phaseTwoExecution.kind === "backend_error") return pistonErrorResponse(phaseTwoExecution, cors);
 

@@ -40,6 +40,10 @@ export const LOCALE_LABEL: Record<Locale, string> = {
 export const LANGUAGES = ["bsv", "verilog", "chisel"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+export function asLanguage(value: string | undefined | null): Language | null {
+  return LANGUAGES.find((language) => language === value) ?? null;
+}
+
 export const LANGUAGE_LABEL: Record<Language, string> = {
   verilog: "Verilog",
   bsv: "BSV",
@@ -53,8 +57,6 @@ export const LANGUAGE_LABEL: Record<Language, string> = {
  * than blank, the same rule the prose fallback follows.
  */
 export { topicLabel } from "./topic-labels.mjs";
-export { HOME_PATH } from "./i18n-home.ts";
-export type { HomePathStep } from "./i18n-home.ts";
 export { UI } from "./i18n-ui.ts";
 export type { UiStrings } from "./i18n-ui.ts";
 export { LANGUAGE_BLURB } from "./i18n-pages.ts";

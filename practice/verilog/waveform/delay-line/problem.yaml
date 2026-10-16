@@ -1,0 +1,13 @@
+title:
+  en: "Find the missing stage in a delay line"
+  ko: "지연선에서 사라진 단 찾기"
+description:
+  en: "Use the waveform to find why a two-stage delay line passes its input through one cycle early, and correct the register updates."
+  ko: "2단 지연선이 입력을 한 사이클 일찍 출력하는 원인을 파형에서 찾아 레지스터 갱신 방식을 고칩니다."
+kind: verification
+order: 8
+relatedDocsPath: "verilog/waveform"
+relatedExampleId: "dump-scope"
+runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
+waveform: true
+graderTop: "delay2"

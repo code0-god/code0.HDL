@@ -7,9 +7,9 @@ export const metadata: Metadata = {
 }
 
 /**
- * Rendered outside any locale segment, so it stays in the default language
- * rather than guessing. No footer and no ad slot: an error page is not a place
- * to sell anything.
+ * Rendered outside any locale segment, so it cannot know the reader's language
+ * and says the one useful thing in both. No footer and no ad slot: an error page
+ * is not a place to sell anything.
  */
 export default function NotFound() {
   return (
@@ -19,8 +19,12 @@ export default function NotFound() {
       </p>
       <h1 className="mt-3 text-2xl font-bold tracking-tight">This page does not exist</h1>
       <p className="mt-3 text-slate-600 dark:text-slate-400">
-        The chapter may have been renamed, or the address may be mistyped. The HDLs menu in
-        the header lists every chapter that exists.
+        The page may have been renamed, or the address may be mistyped. Choose BSV, Verilog,
+        or Chisel in the header to open that language&rsquo;s chapters.
+      </p>
+      <p lang="ko" className="mt-2 text-slate-600 [word-break:keep-all] dark:text-slate-400">
+        페이지 주소가 바뀜거나 잘못 입력되었을 수 있습니다. 상단에서 BSV, Verilog, Chisel 가운데
+        하나를 고르면 해당 언어의 장 목록으로 이동합니다.
       </p>
       <Link
         href="/"

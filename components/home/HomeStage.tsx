@@ -19,11 +19,21 @@ type FrontCard = "copy" | "demo";
  * Both planes stay fully opaque and sharp throughout the exchange.
  */
 export default function HomeStage({ copy, demo }: { copy: ReactNode; demo: ReactNode }) {
+  // The copy card opens in front: with the demo in front the stack hides the
+  // page title and both actions, which costs more than the executor's hidden
+  // body. The executor's tabs and Run stay visible above the copy card.
   const [frontCard, setFrontCard] = useState<FrontCard>("copy");
   const demoInFront = frontCard === "demo";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-20">
+    <div className="relative isolate mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-20">
+      {/* One soft wash of the accent behind the stage, strongest where the
+          executor sits. Decorative only; it carries no state. */}
+      <div
+        aria-hidden
+        data-home-glow
+        className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[34rem] bg-[radial-gradient(45%_60%_at_62%_40%,rgba(8,115,122,0.10),transparent_70%)] dark:bg-[radial-gradient(45%_60%_at_62%_40%,rgba(0,173,181,0.14),transparent_70%)]"
+      />
       <div className="relative flex flex-col gap-10 lg:grid lg:gap-0 lg:pb-10 lg:pr-10">
         <div
           data-home-card="copy"
@@ -47,7 +57,7 @@ export default function HomeStage({ copy, demo }: { copy: ReactNode; demo: React
                 <span className="font-semibold text-slate-900 dark:text-slate-100">code0</span>
                 <span className="text-accent">.HDL</span>
                 <span className="mx-2 text-slate-300 dark:text-slate-700">/</span>
-                BSV
+                HDL
               </span>
               <span className="flex items-center gap-1.5" aria-hidden>
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -60,14 +70,14 @@ export default function HomeStage({ copy, demo }: { copy: ReactNode; demo: React
               <div className="max-w-3xl border-l-2 border-accent pl-6 sm:pl-8">{copy}</div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-300/80 pt-4 font-mono text-[10px] tracking-[0.18em] text-slate-500 dark:border-slate-700 dark:text-slate-400">
-              <span aria-hidden className="flex items-center gap-2">
+            <div className="flex items-center justify-between border-t border-slate-300/80 pt-4 font-mono text-[11px] tracking-[0.18em] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              <span aria-hidden className="hidden items-center gap-2 sm:flex">
                 <span>01</span>
                 <span className="h-px w-10 bg-accent" />
                 <span>03</span>
               </span>
               <span className="rounded border border-slate-300 bg-white/70 px-2 py-1 dark:border-slate-700 dark:bg-slate-950/50">
-                BLUESPEC SYSTEMVERILOG
+                BSV · VERILOG · CHISEL
               </span>
             </div>
           </div>

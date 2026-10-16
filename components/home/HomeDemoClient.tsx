@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { LAB_LOAD_EVENT, type LabLoad } from "@/components/lab/LabPanel";
 import { LAB_COPY } from "@/components/lab/copy";
 import WaveformView from "@/components/lab/WaveformView";
-import { UI, type Locale } from "@/lib/i18n";
+import { UI, type Language, type Locale } from "@/lib/i18n";
+import { HDL_CHANGE_EVENT, rememberHdl, type HdlChangeDetail } from "@/lib/hdl-preference";
 import { executeLab } from "@/lib/lab/client";
 import { modeForFile } from "@/lib/lab/presets";
 import type { LabFile } from "@/lib/lab/runtimes";
@@ -16,7 +17,7 @@ const loadEditor = () => import("@/components/editor/CodeEditor");
 const CodeEditor = dynamic(loadEditor, { ssr: false });
 
 export type HomeDemoData = Readonly<{
-  id: string;
+  id: Language;
   label: string;
   editable: string;
   command: string;
@@ -31,19 +32,47 @@ export type HomeDemoData = Readonly<{
 type DemoResult = Readonly<{ stdout: string; vcd: string | null }>;
 type DemoStatus = "preview" | "running" | "passed" | "failed";
 
+type DemoState = Readonly<{
+  edit: string | null;
+  status: DemoStatus;
+  result: DemoResult | null;
+}>;
+
+const FRESH: DemoState = { edit: null, status: "preview", result: null };
+
 export default function HomeDemoClient({
   locale,
-  demo,
+  demos,
+  initial,
 }: Readonly<{
   locale: Locale;
-  demo: HomeDemoData;
+  demos: readonly HomeDemoData[];
+  initial: Language;
 }>) {
   const t = UI[locale];
-  const [edit, setEdit] = useState<string | null>(null);
+  const [active, setActive] = useState<Language>(initial);
+  // Each language keeps its own edit and last run, so switching tabs to compare
+  // never throws away what the reader typed in another.
+  const [states, setStates] = useState<Partial<Record<Language, DemoState>>>({});
   const [editorReady, setEditorReady] = useState(false);
   const [view, setView] = useState<HomeDemoView>("waveform");
-  const [status, setStatus] = useState<DemoStatus>("preview");
-  const [result, setResult] = useState<DemoResult | null>(null);
+  const demo = demos.find((candidate) => candidate.id === active) ?? demos[0];
+  const { edit, status, result } = states[demo.id] ?? FRESH;
+  const update = (patch: Partial<DemoState>) =>
+    setStates((current) => ({ ...current, [demo.id]: { ...(current[demo.id] ?? FRESH), ...patch } }));
+  const setEdit = (next: string) => update({ edit: next });
+
+  useEffect(() => {
+    const onHdl = (event: Event) => setActive((event as CustomEvent<HdlChangeDetail>).detail.language);
+    window.addEventListener(HDL_CHANGE_EVENT, onHdl);
+    return () => window.removeEventListener(HDL_CHANGE_EVENT, onHdl);
+  }, []);
+
+  function choose(language: Language) {
+    setActive(language);
+    setView("waveform");
+    rememberHdl(language);
+  }
 
   useEffect(() => {
     let live = true;
@@ -66,23 +95,25 @@ export default function HomeDemoClient({
   }
 
   async function run() {
-    setStatus("running");
+    const id = demo.id;
+    const files = filesWithEdit();
+    setStates((current) => ({ ...current, [id]: { ...(current[id] ?? FRESH), status: "running" } }));
     setView("output");
-    const outcome = await executeLab(demo.command, filesWithEdit(), "bsv");
+    const outcome = await executeLab(demo.command, files, id);
     const stdout = [outcome.compileStderr, outcome.stdout, outcome.stderr]
       .filter((part) => part.trim())
       .join("\n")
       .trimEnd();
 
-    setResult({ stdout, vcd: outcome.vcd });
-    setStatus(outcome.failed ? "failed" : "passed");
+    setStates((current) => ({
+      ...current,
+      [id]: { ...(current[id] ?? FRESH), result: { stdout, vcd: outcome.vcd }, status: outcome.failed ? "failed" : "passed" },
+    }));
     if (!outcome.failed && outcome.vcd) setView("waveform");
   }
 
   function reset() {
-    setEdit(null);
-    setResult(null);
-    setStatus("preview");
+    update(FRESH);
     setView("waveform");
   }
 
@@ -90,7 +121,7 @@ export default function HomeDemoClient({
     const load: LabLoad = {
       id: `home/${demo.id}`,
       label: demo.label,
-      runtime: "bsv",
+      runtime: demo.id,
       command: demo.command,
       files: filesWithEdit(),
     };
@@ -113,9 +144,37 @@ export default function HomeDemoClient({
   return (
     <div className="overflow-hidden rounded-xl border border-[#2b3138] bg-[#1b1f24] shadow-[0_24px_60px_-28px_rgba(2,6,12,0.75)]">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-[#2b3138] px-2.5 py-2">
-        <span className="font-mono text-xs font-medium text-[#d5dae1]">
-          {demo.label} · {demo.editable}
-        </span>
+        <div role="tablist" aria-label={t.homeDemoLanguages} className="flex items-center gap-0.5 rounded-md bg-[#14181d] p-0.5">
+          {demos.map((candidate) => {
+            const selected = candidate.id === demo.id;
+            return (
+              <button
+                key={candidate.id}
+                type="button"
+                role="tab"
+                id={`home-demo-language-${candidate.id}`}
+                data-home-demo-language={candidate.id}
+                aria-selected={selected}
+                aria-controls="home-demo-source"
+                tabIndex={selected ? 0 : -1}
+                onClick={() => choose(candidate.id)}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                  event.preventDefault();
+                  const step = event.key === "ArrowRight" ? 1 : demos.length - 1;
+                  const next = demos[(demos.indexOf(candidate) + step) % demos.length];
+                  choose(next.id);
+                  document.getElementById(`home-demo-language-${next.id}`)?.focus();
+                }}
+                className={`rounded px-2 py-0.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ADB5] ${
+                  selected ? "bg-[#22272e] font-medium text-[#00ADB5]" : "text-[#8b95a1] hover:text-[#d5dae1]"
+                }`}
+              >
+                {candidate.label}
+              </button>
+            );
+          })}
+        </div>
         <span
           aria-live="polite"
           className={`font-mono text-[11px] tabular-nums ${statusColor[status]}`}
@@ -155,7 +214,12 @@ export default function HomeDemoClient({
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
-        <div className="border-b border-[#2b3138] lg:border-b-0 lg:border-r">
+        <div
+          id="home-demo-source"
+          role="tabpanel"
+          aria-labelledby={`home-demo-language-${demo.id}`}
+          className="border-b border-[#2b3138] lg:border-b-0 lg:border-r"
+        >
           <div className="flex items-center justify-between border-b border-[#2b3138]/70 px-3 py-1.5">
             <span className="truncate font-mono text-[11px] text-[#8b95a1]">{demo.editable}</span>
             <span className="shrink-0 pl-3 font-mono text-[11px] text-[#8b95a1]">
@@ -165,6 +229,7 @@ export default function HomeDemoClient({
           {editorReady ? (
             <div className="demo-editor no-scrollbar h-72 overflow-auto lg:h-[19rem]">
               <CodeEditor
+                key={demo.id}
                 value={code}
                 dark
                 mode={modeForFile(demo.editable)}

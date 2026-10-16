@@ -1,0 +1,13 @@
+title:
+  en: "Match a status word format"
+  ko: "상태 워드 형식 맞추기"
+description:
+  en: "Find why a status Bundle packs and unpacks a 16-bit word in the wrong layout."
+  ko: "상태 Bundle이 16비트 워드를 잘못된 배치로 묶고 푸는 원인을 찾아 고칩니다."
+kind: verification
+order: 7
+relatedDocsPath: "chisel/bundles-and-vecs"
+relatedExampleId: "bundle"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "StatusWord"

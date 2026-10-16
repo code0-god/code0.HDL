@@ -1,0 +1,13 @@
+title:
+  en: "Build a constant multiplier in a generator loop"
+  ko: "생성기 루프로 상수 곱셈기 만들기"
+description:
+  en: "Use a Scala if on the factor parameter so the elaboration loop builds only the adders that in * factor needs."
+  ko: "factor 매개변수에 Scala if를 적용해 엘라보레이션 루프가 in * factor에 필요한 덧셈기만 만들게 합니다."
+kind: implementation
+order: 1
+relatedDocsPath: "chisel/introduction"
+relatedExampleId: "generator"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "Scalers"

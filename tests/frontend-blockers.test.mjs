@@ -238,8 +238,8 @@ test("Korean prose balances lines without emergency mid-word splitting", () => {
   const paths = [
     "app/page.tsx",
     "app/docs/[locale]/[language]/[topic]/layout.tsx",
-    "app/practice/[locale]/bsv/page.tsx",
-    "app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx",
+    "app/practice/[locale]/[language]/page.tsx",
+    "app/practice/[locale]/[language]/[chapter]/[slug]/page.tsx",
     "components/practice/PracticeProblemList.tsx",
     "components/practice/ProblemRail.tsx",
   ];
@@ -253,7 +253,7 @@ test("Korean prose balances lines without emergency mid-word splitting", () => {
   }
   assert.match(read("docs/bsv/types/ko.mdx"), /whitespace-nowrap/);
   assert.match(read("practice/bsv/types/bit-width/ko.mdx"), /whitespace-nowrap/);
-  assert.match(read("lib/i18n.ts"), /\\u00a0/i);
+  assert.match(read("lib/i18n-ui.ts"), /\\u00a0/i);
 });
 
 test("Korean semantic units wrap only at their boundaries", () => {
@@ -267,7 +267,7 @@ test("Korean semantic units wrap only at their boundaries", () => {
   for (const unit of [
     "BSV — 타입",
     "타입 체계",
-    "하드웨어 구조로 변환하는 단계다",
+    "하드웨어 구조로 변환하는 단계",
     "이 장은",
   ]) {
     assert.match(types, new RegExp(`<span className="whitespace-nowrap">${unit}</span>`));
@@ -280,13 +280,13 @@ test("Korean semantic units wrap only at their boundaries", () => {
 test("shared detail titles and reviewed Korean docs keep their visual contracts", () => {
   // Given shared Docs and Practice wrappers plus the reviewed Korean chapter
   const docsLayout = read("app/docs/[locale]/[language]/[topic]/layout.tsx");
-  const practiceDetail = read("app/practice/[locale]/bsv/[chapter]/[slug]/page.tsx");
+  const practiceDetail = read("app/practice/[locale]/[language]/[chapter]/[slug]/page.tsx");
   const types = read("docs/bsv/types/ko.mdx");
 
   // When typography and semantic wrap structures are inspected
   // Then shared H1s use the 24px token and only targeted Korean units are atomic
-  assert.match(docsLayout, /prose-h1:text-2xl/);
-  assert.match(practiceDetail, /prose-h1:text-2xl/);
+  assert.match(docsLayout, /prose-h1:text-3xl/);
+  assert.match(practiceDetail, /prose-h1:text-3xl/);
   assert.match(
     types,
     /<span className="whitespace-nowrap"><em>BSV Language Reference Guide<\/em><\/span>/

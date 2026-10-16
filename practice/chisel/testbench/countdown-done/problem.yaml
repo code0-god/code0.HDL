@@ -1,0 +1,13 @@
+title:
+  en: "Fix a countdown that never reports done"
+  ko: "done을 내지 않는 카운트다운 고치기"
+description:
+  en: "A wait loop hits its idle-cycle timeout; use the WAIT trace to find where the counter stops."
+  ko: "대기 루프가 유휴 사이클 타임아웃에 걸립니다. WAIT 출력으로 카운터가 멈추는 지점을 찾습니다."
+kind: verification
+order: 26
+relatedDocsPath: "chisel/testbench"
+relatedExampleId: "timeout"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "Countdown"

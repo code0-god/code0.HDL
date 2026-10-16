@@ -1,0 +1,13 @@
+title:
+  en: "Give every lane its own unit"
+  ko: "레인마다 연산 모듈 두기"
+description:
+  en: "Find why four lanes of absolute differences all report the same value."
+  ko: "네 레인의 절댓값 차이가 모두 같은 값으로 출력되는 원인을 찾아 고칩니다."
+kind: verification
+order: 10
+relatedDocsPath: "chisel/modules"
+relatedExampleId: "hierarchy"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "LaneDistance"

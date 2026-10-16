@@ -1,0 +1,13 @@
+title:
+  en: "Wrap a counter after nine"
+  ko: "9 다음에 0으로 돌아가는 카운터"
+description:
+  en: "Make a clocked counter wrap from 9 back to 0 while keeping its synchronous reset."
+  ko: "동기 리셋을 유지하면서 클록 카운터가 9 다음에 0으로 돌아가도록 만듭니다."
+kind: implementation
+order: 5
+relatedDocsPath: "verilog/testbench"
+relatedExampleId: "counter-trace"
+runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
+waveform: false
+graderTop: "decade_counter"

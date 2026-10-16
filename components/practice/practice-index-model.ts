@@ -2,7 +2,8 @@ import type { PracticeDrafts, PracticeProgress } from "@/lib/practice-storage";
 
 export type PracticeIndexStatus = "solved" | "in-progress" | "untouched";
 
-type PracticeIndexProblem = Readonly<{ id: string }>;
+/** `storageId` is the browser storage key when it differs from the route id. */
+type PracticeIndexProblem = Readonly<{ id: string; storageId?: string }>;
 type PracticeIndexGroup = Readonly<{ problems: readonly PracticeIndexProblem[] }>;
 
 export type PracticeIndexModel = Readonly<{
@@ -20,10 +21,11 @@ export function createPracticeIndexModel(
 
   for (const group of groups) {
     for (const problem of group.problems) {
-      const stored = progress[problem.id];
+      const key = problem.storageId ?? problem.id;
+      const stored = progress[key];
       const status: PracticeIndexStatus = stored?.status === "solved"
         ? "solved"
-        : stored?.status === "attempted" || Object.prototype.hasOwnProperty.call(drafts, problem.id)
+        : stored?.status === "attempted" || Object.prototype.hasOwnProperty.call(drafts, key)
           ? "in-progress"
           : "untouched";
       statusByProblemId[problem.id] = status;

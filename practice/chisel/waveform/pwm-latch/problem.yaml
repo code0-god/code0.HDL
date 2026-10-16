@@ -1,0 +1,13 @@
+title:
+  en: "Latch a PWM duty at the period boundary"
+  ko: "PWM duty를 주기 경계에서 래치하기"
+description:
+  en: "Load the duty register only at the edge that ends a period, and confirm the timing against count and level in the waveform."
+  ko: "듀티 레지스터를 주기가 끝나는 에지에서만 갱신하고, 파형의 count와 level로 타이밍을 확인합니다."
+kind: implementation
+order: 27
+relatedDocsPath: "chisel/waveform"
+relatedExampleId: "vcd"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: true
+graderTop: "PwmLatch"

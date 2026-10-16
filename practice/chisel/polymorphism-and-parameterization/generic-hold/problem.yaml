@@ -1,0 +1,13 @@
+title:
+  en: "Build a generic hold register"
+  ko: "범용 hold 레지스터 만들기"
+description:
+  en: "Give a type-parameterized module a register shaped by its gen template."
+  ko: "타입 매개변수를 받는 모듈에 gen 템플릿 모양의 레지스터를 만듭니다."
+kind: implementation
+order: 21
+relatedDocsPath: "chisel/polymorphism-and-parameterization"
+relatedExampleId: "type-parameter"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "PixelHold"

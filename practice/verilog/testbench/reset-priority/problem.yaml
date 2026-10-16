@@ -1,0 +1,13 @@
+title:
+  en: "Let reset win over enable"
+  ko: "enable보다 리셋을 우선하기"
+description:
+  en: "Find why an enabled counter ignores reset while it is idle and correct the priority."
+  ko: "enable이 꺼진 동안 카운터가 리셋을 무시하는 원인을 찾아 우선순위를 고칩니다."
+kind: verification
+order: 6
+relatedDocsPath: "verilog/testbench"
+relatedExampleId: "self-check"
+runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
+waveform: false
+graderTop: "event_counter"

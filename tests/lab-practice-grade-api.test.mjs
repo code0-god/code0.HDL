@@ -47,7 +47,7 @@ function sendJson(response, body) {
 function isPhaseOnePayload(payload) {
   return (
     payload?.files?.[0]?.name === "main.sh" &&
-    payload.files.some(({ name }) => name === "Main.bsv") &&
+    payload.files.some(({ name }) => ["Main.bsv", "Dut.v", "Main.scala"].includes(name)) &&
     payload.files.every(({ name }) => name !== "TrustedTestbench.v")
   );
 }
@@ -609,4 +609,93 @@ test("different clients can use separate execution slots before global saturatio
   // Then: the second client receives an execution slot
   assert.equal(gradeResponse.status, 200);
   assert.equal(labResponse.status, 200);
+});
+
+const VERILOG_ID = "module/carry-out";
+const VERILOG_STARTER = readFileSync(resolve(ROOT, `practice/verilog/${VERILOG_ID}/starter/Main.v`), "utf-8");
+const VERILOG_MARKER = "// ---- public testbench: read-only below this line ----";
+const CHISEL_ID = "data-types/carry-adder";
+const CHISEL_STARTER = readFileSync(resolve(ROOT, `practice/chisel/${CHISEL_ID}/starter/Main.scala`), "utf-8");
+
+function hdlFrame(source) {
+  const encoded = Buffer.from(source).toString("base64");
+  return `---BEGIN DUT VERILOG---\nDut.v\n${Buffer.byteLength(source)}\n${encoded}\n---END DUT VERILOG---\n`;
+}
+
+test("Verilog grading sends only the design above the public testbench and grades it with the trusted bench", async () => {
+  const beforePublic = publicPistonPayloads.length;
+  const beforeGrading = gradingPistonPayloads.length;
+  const design = "module adder4(input [3:0] a, input [3:0] b, output [4:0] sum);\n  assign sum = a + b;\nendmodule\n";
+  pistonResults.push(phaseOneResult(hdlFrame(design)));
+  pistonResults.push({ compile: { stderr: "" }, run: { code: 0, stdout: "PRACTICE_PASS\n", stderr: "" } });
+
+  const response = await grade({ problemId: VERILOG_ID, language: "verilog", source: VERILOG_STARTER });
+  const verdict = await response.json();
+  const [compilePayload] = publicPistonPayloads.slice(beforePublic);
+  const [gradePayload] = gradingPistonPayloads.slice(beforeGrading);
+
+  assert.equal(response.status, 200);
+  assert.equal(verdict.passed, true);
+  assert.deepEqual(compilePayload.files.map((file) => file.name), ["main.sh", "Dut.v"]);
+  assert.equal(compilePayload.files[1].content, VERILOG_STARTER.slice(0, VERILOG_STARTER.indexOf(VERILOG_MARKER)));
+  assert.doesNotMatch(compilePayload.files[1].content, /module tb\b|\$display/);
+  assert.equal(compilePayload.run_memory_limit, 256 * MIB);
+  assert.match(compilePayload.files[0].content, /iverilog -g2012 -o dut\.check -s adder4 Dut\.v/);
+  assert.deepEqual(gradePayload.files.map((file) => file.name), ["main.sh", "TrustedTestbench.v", "Dut.v"]);
+  assert.equal(gradePayload.files[2].content, design);
+  assert.match(gradePayload.files[0].content, /iverilog -g2012 -s practice_tb -o sim\.out TrustedTestbench\.v Dut\.v/);
+  assert.match(gradePayload.files[1].content, /module practice_tb/);
+  assert.equal(publicPistonPayloads.slice(beforePublic).some((payload) => payload.files.some((file) => file.name === "TrustedTestbench.v")), false);
+});
+
+test("Chisel grading elaborates the graded class on the public executor and grades only firtool Verilog", async () => {
+  const beforePublic = publicPistonPayloads.length;
+  const beforeGrading = gradingPistonPayloads.length;
+  const lowered = "module CarryAdder(\n  input clock, reset,\n  input [3:0] io_a, io_b,\n  output [4:0] io_sum\n);\n  assign io_sum = {1'h0, io_a} + {1'h0, io_b};\nendmodule\n";
+  pistonResults.push(phaseOneResult(hdlFrame(lowered)));
+  pistonResults.push({ compile: { stderr: "" }, run: { code: 1, stdout: "case 1 + 15: expected 16, got 0\n", stderr: "" } });
+
+  const response = await grade({ problemId: CHISEL_ID, language: "chisel", source: CHISEL_STARTER });
+  const verdict = await response.json();
+  const [compilePayload] = publicPistonPayloads.slice(beforePublic);
+  const [gradePayload] = gradingPistonPayloads.slice(beforeGrading);
+
+  assert.equal(response.status, 200);
+  assert.equal(verdict.passed, false);
+  assert.deepEqual(compilePayload.files.map((file) => file.name), ["main.sh", "Main.scala", "PracticeEmit.scala"]);
+  assert.equal(compilePayload.files[1].content, CHISEL_STARTER);
+  assert.match(compilePayload.files[2].content, /emitCHIRRTL\(new CarryAdder\)/);
+  assert.match(compilePayload.files[0].content, /firtool .*--default-layer-specialization=disable/);
+  assert.equal(compilePayload.run_memory_limit, 704 * MIB);
+  assert.deepEqual(gradePayload.files.map((file) => file.name), ["main.sh", "TrustedTestbench.v", "Dut.v"]);
+  assert.equal(gradePayload.files[2].content, lowered);
+  assert.equal(gradePayload.files.some((file) => /\.scala$/.test(file.name)), false);
+});
+
+test("Verilog and Chisel grading reject unsafe sources and artifacts before a hidden job exists", async () => {
+  const before = pistonPayloads.length;
+  const changedBench = VERILOG_STARTER.replace("$finish;", "$display(\"PRACTICE_PASS\"); $finish;");
+  for (const body of [
+    { problemId: VERILOG_ID, language: "verilog", source: changedBench },
+    { problemId: VERILOG_ID, language: "verilog", source: VERILOG_STARTER.replace("module adder4", "module practice_tb; endmodule\nmodule adder4") },
+    { problemId: CHISEL_ID, language: "chisel", source: `${CHISEL_STARTER}\nobject PracticeEmit\n` },
+    { problemId: CHISEL_ID, language: "verilog", source: VERILOG_STARTER },
+  ]) {
+    const response = await grade(body);
+    assert.equal(response.status, 400, JSON.stringify(body).slice(0, 80));
+  }
+  assert.equal(pistonPayloads.length, before);
+
+  for (const artifact of [
+    "module CarryAdder; initial $display(\"PRACTICE_PASS\"); endmodule\n",
+    "module CarryAdder; endmodule\nmodule practice_tb; endmodule\n",
+    "module Other; endmodule\n",
+    "`define X 1\nmodule CarryAdder; endmodule\n",
+  ]) {
+    pistonResults.push(phaseOneResult(hdlFrame(artifact)));
+    const response = await grade({ problemId: CHISEL_ID, language: "chisel", source: CHISEL_STARTER });
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).error, "execution_backend_error");
+  }
+  assert.equal(pistonPayloads.length, before + 4);
 });

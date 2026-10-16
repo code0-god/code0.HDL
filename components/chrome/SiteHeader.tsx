@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, Chevron, Globe, Moon, Sun } from "./HeaderIcons";
-import { HdlMenu } from "./HdlMenu";
+import { Check, Globe, Moon, Sun } from "./HeaderIcons";
 import {
   DEFAULT_LOCALE,
   LOCALES,
   LOCALE_CHANGE_EVENT,
   LOCALE_COOKIE,
+  LANGUAGES,
+  LANGUAGE_LABEL,
   LOCALE_LABEL,
   UI,
   asLocale,
@@ -18,6 +19,14 @@ import {
   type LocaleChangeDetail,
 } from "@/lib/i18n";
 import { localeFromPath, replacePathLocale } from "@/lib/locale-path";
+import {
+  HDL_CHANGE_EVENT,
+  hdlFromPath,
+  isPracticePath,
+  readHdlCookie,
+  rememberHdl,
+  type HdlChangeDetail,
+} from "@/lib/hdl-preference";
 
 export interface NavTree {
   readonly language: Language;
@@ -27,7 +36,7 @@ export interface NavTree {
 const THEME_KEY = "theme";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-const PRACTICE_DETAIL_PATH = /^\/practice\/[^/]+\/bsv\/[^/]+\/[^/]+\/?$/;
+const PRACTICE_DETAIL_PATH = /^\/practice\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/?$/;
 
 function readCookie(name: string): string | null {
   return (
@@ -39,22 +48,28 @@ function readCookie(name: string): string | null {
 }
 
 /**
- * The bar every page wears: the site name, one menu holding all three HDLs and
- * their chapters, and the two global switches on the right.
+ * The bar every page wears: the site name, the three HDLs as equal tabs, Learn
+ * and Practice for the current HDL, and the two global switches on the right.
  *
  * Both switches are client work by necessity — the theme lives on the html
  * element and the locale is a segment of the current path — which is why this
  * whole bar is a client component and takes the chapter tree as a prop rather
  * than reading it off disk itself.
  */
-export default function SiteHeader({ tree }: { tree: NavTree[] }) {
+export default function SiteHeader({
+  tree,
+  practiceLanguages,
+}: {
+  tree: NavTree[];
+  practiceLanguages: readonly Language[];
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const [open, setOpen] = useState<"hdls" | "locale" | null>(null);
+  const [open, setOpen] = useState<"locale" | null>(null);
   const [dark, setDark] = useState<boolean | null>(null);
   const [stored, setStored] = useState<Locale | null>(null);
+  const [storedHdl, setStoredHdl] = useState<Language | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const hdlsTriggerRef = useRef<HTMLButtonElement>(null);
   const localeTriggerRef = useRef<HTMLButtonElement>(null);
 
   const pathLocale = localeFromPath(pathname);
@@ -63,9 +78,16 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
   // the server sent.
   const locale = pathLocale ?? stored ?? DEFAULT_LOCALE;
   const t = UI[locale];
-  const firstBsvTopic = tree.find((branch) => branch.language === "bsv")?.topics[0] ?? "introduction";
-  const learnHref = `/docs/${locale}/bsv/${firstBsvTopic}`;
-  const learnCurrent = pathname.startsWith(`/docs/${locale}/bsv/`);
+  const pathHdl = hdlFromPath(pathname);
+  const hdl = pathHdl ?? storedHdl ?? LANGUAGES[0];
+  const learnHrefFor = (language: Language) =>
+    `/docs/${locale}/${language}/${tree.find((branch) => branch.language === language)?.topics[0] ?? ""}`;
+  const practiceHrefFor = (language: Language) =>
+    practiceLanguages.includes(language) ? `/practice/${locale}/${language}` : learnHrefFor(language);
+  // A tab keeps the reader in the section they are in: Practice stays Practice.
+  const tabHrefFor = (language: Language) =>
+    isPracticePath(pathname) ? practiceHrefFor(language) : learnHrefFor(language);
+  const learnCurrent = pathname.startsWith(`/docs/${locale}/`);
   const practiceCurrent = pathname.startsWith(`/practice/${locale}/`);
   const fullWidth = PRACTICE_DETAIL_PATH.test(pathname);
 
@@ -75,7 +97,15 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
     setStored(asLocale(readCookie(LOCALE_COOKIE)));
+    setStoredHdl(readHdlCookie(document.cookie));
+    const onHdl = (event: Event) => setStoredHdl((event as CustomEvent<HdlChangeDetail>).detail.language);
+    window.addEventListener(HDL_CHANGE_EVENT, onHdl);
+    return () => window.removeEventListener(HDL_CHANGE_EVENT, onHdl);
   }, []);
+
+  useEffect(() => {
+    if (pathHdl) setStoredHdl(pathHdl);
+  }, [pathHdl]);
 
   /** Screen readers announce the page in the language it is actually written in. */
   useEffect(() => {
@@ -92,9 +122,8 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      const trigger = open === "hdls" ? hdlsTriggerRef : localeTriggerRef;
       setOpen(null);
-      trigger.current?.focus();
+      localeTriggerRef.current?.focus();
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -132,7 +161,7 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
   }
 
   return (
-    <header className="shrink-0 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+    <header className="z-40 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 sm:sticky sm:top-0">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-white"
@@ -142,22 +171,48 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
       <div
         ref={barRef}
         data-chrome-width={fullWidth ? "full" : "contained"}
-        className={`mx-auto flex h-14 w-full items-center gap-0 px-4 sm:gap-1 sm:px-6 ${
+        className={`mx-auto flex w-full flex-wrap items-center gap-0 px-4 sm:h-14 sm:flex-nowrap sm:gap-1 sm:px-6 ${
           fullWidth ? "max-w-none" : "max-w-6xl"
         }`}
       >
         <Link
           href="/"
-          className="rounded-md font-mono text-[15px] font-semibold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:text-slate-100"
+          className="flex h-14 items-center rounded-md font-mono text-[15px] font-semibold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:text-slate-100 sm:h-auto"
         >
           code0<span className="text-accent">.HDL</span>
         </Link>
 
-        <nav aria-label={t.siteNavigation} className="ml-1 flex items-center gap-0 sm:ml-3 sm:gap-0.5">
+        <nav
+          aria-label={t.hdlSelector}
+          data-hdl-tabs
+          className="order-last -mx-1 mb-2 grid w-[calc(100%+0.5rem)] grid-cols-3 gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-800 dark:bg-slate-900/40 sm:order-none sm:mx-0 sm:mb-0 sm:ml-4 sm:inline-grid sm:w-auto"
+        >
+          {LANGUAGES.map((language) => {
+            const current = language === hdl;
+            return (
+              <Link
+                key={language}
+                href={tabHrefFor(language)}
+                data-hdl-tab={language}
+                aria-current={current ? "true" : undefined}
+                onClick={() => rememberHdl(language)}
+                className={`flex min-h-11 items-center justify-center rounded-md px-3 py-1 text-center text-sm transition-colors sm:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  current
+                    ? "bg-white font-medium text-accent shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:bg-slate-800 dark:shadow-none"
+                    : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
+                }`}
+              >
+                {LANGUAGE_LABEL[language]}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <nav aria-label={t.siteNavigation} className="ml-1 flex items-center gap-0 sm:ml-2 sm:gap-0.5">
           <Link
-            href={learnHref}
+            href={learnHrefFor(hdl)}
             aria-current={learnCurrent ? "location" : undefined}
-            className={`rounded-md px-1.5 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2.5 ${
+            className={`inline-flex min-h-11 items-center rounded-md px-2 py-1.5 sm:min-h-0 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2.5 ${
               learnCurrent
                 ? "text-accent"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
@@ -166,9 +221,9 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
             {t.learn}
           </Link>
           <Link
-            href={`/practice/${locale}/bsv`}
+            href={practiceHrefFor(hdl)}
             aria-current={practiceCurrent ? "location" : undefined}
-            className={`rounded-md px-1.5 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2.5 ${
+            className={`inline-flex min-h-11 items-center rounded-md px-2 py-1.5 sm:min-h-0 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2.5 ${
               practiceCurrent
                 ? "text-accent"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
@@ -178,29 +233,6 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
           </Link>
         </nav>
 
-        <div className="relative">
-          <button
-            ref={hdlsTriggerRef}
-            data-hdl-trigger
-            type="button"
-            aria-expanded={open === "hdls"}
-            aria-haspopup="true"
-            onClick={() => setOpen(open === "hdls" ? null : "hdls")}
-            className={`inline-flex items-center gap-1 rounded-md px-1.5 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-1.5 sm:px-2.5 ${
-              open === "hdls"
-                ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
-            }`}
-          >
-            {t.hdls}
-            <Chevron open={open === "hdls"} />
-          </button>
-
-          {open === "hdls" && (
-            <HdlMenu tree={tree} locale={locale} pathname={pathname} />
-          )}
-        </div>
-
         <div className="ml-auto flex items-center gap-0.5">
           <button
             type="button"
@@ -208,7 +240,7 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
             aria-pressed={dark ?? undefined}
             aria-label={t.darkMode}
             title={t.darkMode}
-            className="inline-flex items-center rounded-md px-1.5 py-1.5 text-xs text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100 sm:p-2"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1.5 py-1.5 text-xs text-slate-600 sm:min-h-0 sm:min-w-0 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100 sm:p-2"
           >
             <span className="sm:hidden">{t.theme}</span>
             <span className="hidden sm:block">
@@ -226,7 +258,7 @@ export default function SiteHeader({ tree }: { tree: NavTree[] }) {
               aria-label={`${t.language} — ${LOCALE_LABEL[locale]}`}
               title={`${t.language} — ${LOCALE_LABEL[locale]}`}
               onClick={() => setOpen(open === "locale" ? null : "locale")}
-              className={`inline-flex items-center rounded-md px-1.5 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-2 ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1.5 py-1.5 text-xs transition-colors sm:min-h-0 sm:min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-2 ${
                 open === "locale"
                   ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"

@@ -4,26 +4,38 @@ import { parse } from "yaml";
 import { z } from "zod";
 import { LOCALES } from "./i18n.ts";
 import type { Locale } from "./i18n";
+import { PRACTICE_LANGUAGES, type PracticeLanguage } from "./practice-grading.ts";
+import { STARTER_FILE, practiceStorageId, type StarterFileName } from "./practice-shared.ts";
 
-const PRACTICE_DIR = join(process.cwd(), "practice", "bsv");
+export { PRACTICE_LANGUAGES, STARTER_FILE, practiceStorageId, type PracticeLanguage };
+
+const PRACTICE_ROOT = join(process.cwd(), "practice");
 const LocalizedTextSchema = z.object({ en: z.string().min(1), ko: z.string().min(1) }).strict();
 export const PRACTICE_KINDS = ["implementation", "verification"] as const;
 export type PracticeKind = (typeof PRACTICE_KINDS)[number];
 
-export const PracticeProblemSchema = z
-  .object({
-    title: LocalizedTextSchema,
-    description: LocalizedTextSchema,
-    kind: z.enum(PRACTICE_KINDS),
-    order: z.number().int().nonnegative(),
-    relatedDocsPath: z.string().regex(/^bsv\/[a-z-]+$/),
-    relatedExampleId: z.string().min(1),
-    runCommand: z.string().min(1),
-    waveform: z.boolean(),
-    graderTop: z.string().regex(/^mk[A-Za-z0-9_]+$/),
-    graderAdapter: z.literal("PracticeDut.bsv").optional(),
-  })
-  .strict();
+function problemSchema(language: PracticeLanguage) {
+  return z
+    .object({
+      title: LocalizedTextSchema,
+      description: LocalizedTextSchema,
+      kind: z.enum(PRACTICE_KINDS),
+      order: z.number().int().nonnegative(),
+      relatedDocsPath: z.string().regex(new RegExp(`^${language}/[a-z-]+$`)),
+      relatedExampleId: z.string().min(1),
+      runCommand: z.string().min(1),
+      waveform: z.boolean(),
+      graderTop: z.string().regex(language === "bsv" ? /^mk[A-Za-z0-9_]+$/ : /^[A-Za-z_][A-Za-z0-9_]*$/),
+      graderAdapter: z.literal("PracticeDut.bsv").optional(),
+    })
+    .strict()
+    .refine((problem) => language === "bsv" || problem.graderAdapter === undefined, {
+      message: "only BSV problems may declare a grader adapter",
+      path: ["graderAdapter"],
+    });
+}
+
+export const PracticeProblemSchema = problemSchema("bsv");
 
 type PracticeProblemYaml = z.infer<typeof PracticeProblemSchema>;
 
@@ -40,14 +52,17 @@ export type PracticeProblemMetadata = Readonly<{
 
 export type PublicPracticeProblem = Readonly<{
   id: string;
+  language: PracticeLanguage;
+  /** Key for browser progress and drafts; see practiceStorageId. */
+  storageId: string;
   locale: Locale;
   source: string;
-  starter: Readonly<{ name: "Main.bsv"; content: string }>;
+  starter: Readonly<{ name: StarterFileName; content: string }>;
   metadata: PracticeProblemMetadata;
 }>;
 
 export type PracticeGroup = Readonly<{
-  /** The docs topic the group's problems belong to, without the `bsv/` prefix. */
+  /** The docs topic the group's problems belong to, without the language prefix. */
   topic: string;
   problems: readonly PublicPracticeProblem[];
 }>;
@@ -60,11 +75,12 @@ export type PracticeGrader = Readonly<{
 
 type PracticeDirectory = Readonly<{
   id: string;
+  language: PracticeLanguage;
   path: string;
   metadata: PracticeProblemYaml;
 }>;
 
-function readProblemYaml(path: string): PracticeProblemYaml {
+function readProblemYaml(path: string, language: PracticeLanguage): PracticeProblemYaml {
   let raw: unknown;
   try {
     raw = parse(readFileSync(path, "utf-8"));
@@ -72,7 +88,7 @@ function readProblemYaml(path: string): PracticeProblemYaml {
     throw new Error(`${path} is not valid YAML\n${String(error)}`);
   }
 
-  const parsed = PracticeProblemSchema.safeParse(raw);
+  const parsed = problemSchema(language).safeParse(raw);
   if (!parsed.success) {
     throw new Error(`${path} is not a valid practice problem\n${z.prettifyError(parsed.error)}`);
   }
@@ -87,13 +103,14 @@ function requireLocalizedProse(path: string, id: string): void {
   }
 }
 
-function practiceDirectories(): readonly PracticeDirectory[] {
-  if (!existsSync(PRACTICE_DIR)) return [];
+function practiceDirectories(language: PracticeLanguage): readonly PracticeDirectory[] {
+  const languageDir = join(PRACTICE_ROOT, language);
+  if (!existsSync(languageDir)) return [];
 
-  return readdirSync(PRACTICE_DIR, { withFileTypes: true })
+  return readdirSync(languageDir, { withFileTypes: true })
     .filter((chapter) => chapter.isDirectory())
     .flatMap((chapter) => {
-      const chapterPath = join(PRACTICE_DIR, chapter.name);
+      const chapterPath = join(languageDir, chapter.name);
       return readdirSync(chapterPath, { withFileTypes: true })
         .filter(
           (problem) =>
@@ -105,17 +122,18 @@ function practiceDirectories(): readonly PracticeDirectory[] {
           requireLocalizedProse(path, id);
           return {
             id,
+            language,
             path,
-            metadata: readProblemYaml(join(path, "problem.yaml")),
+            metadata: readProblemYaml(join(path, "problem.yaml"), language),
           };
         });
     })
     .sort((left, right) => left.metadata.order - right.metadata.order || left.id.localeCompare(right.id));
 }
 
-function practiceDirectoryFor(problemId: string): PracticeDirectory {
-  const directory = practiceDirectories().find((candidate) => candidate.id === problemId);
-  if (!directory) throw new Error(`Unknown BSV practice problem: ${problemId}`);
+function practiceDirectoryFor(problemId: string, language: PracticeLanguage): PracticeDirectory {
+  const directory = practiceDirectories(language).find((candidate) => candidate.id === problemId);
+  if (!directory) throw new Error(`Unknown ${language} practice problem: ${problemId}`);
   return directory;
 }
 
@@ -136,20 +154,31 @@ function publicProblem(directory: PracticeDirectory, locale: Locale): PublicPrac
   const sourcePath = join(directory.path, `${locale}.mdx`);
   if (!existsSync(sourcePath)) throw new Error(`${directory.id} is missing ${locale}.mdx`);
 
+  const starterName = STARTER_FILE[directory.language];
   return Object.freeze({
     id: directory.id,
+    language: directory.language,
+    storageId: practiceStorageId(directory.language, directory.id),
     locale,
     source: readFileSync(sourcePath, "utf-8"),
     starter: Object.freeze({
-      name: "Main.bsv",
-      content: readFileSync(join(directory.path, "starter", "Main.bsv"), "utf-8"),
+      name: starterName,
+      content: readFileSync(join(directory.path, "starter", starterName), "utf-8"),
     }),
     metadata: publicMetadata(directory.metadata, locale),
   });
 }
 
-export function listPracticeProblems(locale: Locale): readonly PublicPracticeProblem[] {
-  return Object.freeze(practiceDirectories().map((directory) => publicProblem(directory, locale)));
+export function listPracticeProblems(
+  locale: Locale,
+  language: PracticeLanguage = "bsv"
+): readonly PublicPracticeProblem[] {
+  return Object.freeze(practiceDirectories(language).map((directory) => publicProblem(directory, locale)));
+}
+
+/** Languages that ship at least one problem, in the site's language order. */
+export function practiceLanguages(): readonly PracticeLanguage[] {
+  return PRACTICE_LANGUAGES.filter((language) => practiceDirectories(language).length > 0);
 }
 
 /**
@@ -161,11 +190,14 @@ export function listPracticeProblems(locale: Locale): readonly PublicPracticePro
  * Insertion order is launch order, which already follows the chapters, so the
  * groups come out in chapter order without a second list to keep in step.
  */
-export function groupPracticeProblems(locale: Locale): readonly PracticeGroup[] {
+export function groupPracticeProblems(
+  locale: Locale,
+  language: PracticeLanguage = "bsv"
+): readonly PracticeGroup[] {
   const groups = new Map<string, PublicPracticeProblem[]>();
 
-  for (const problem of listPracticeProblems(locale)) {
-    const topic = problem.metadata.relatedDocsPath.replace(/^bsv\//, "");
+  for (const problem of listPracticeProblems(locale, language)) {
+    const topic = problem.metadata.relatedDocsPath.slice(language.length + 1);
     const problems = groups.get(topic);
     if (problems) {
       problems.push(problem);
@@ -179,12 +211,16 @@ export function groupPracticeProblems(locale: Locale): readonly PracticeGroup[] 
   );
 }
 
-export function loadPracticeProblem(problemId: string, locale: Locale): PublicPracticeProblem {
-  return publicProblem(practiceDirectoryFor(problemId), locale);
+export function loadPracticeProblem(
+  problemId: string,
+  locale: Locale,
+  language: PracticeLanguage = "bsv"
+): PublicPracticeProblem {
+  return publicProblem(practiceDirectoryFor(problemId, language), locale);
 }
 
-export function loadPracticeGrader(problemId: string): PracticeGrader {
-  const directory = practiceDirectoryFor(problemId);
+export function loadPracticeGrader(problemId: string, language: PracticeLanguage = "bsv"): PracticeGrader {
+  const directory = practiceDirectoryFor(problemId, language);
   return Object.freeze({
     top: directory.metadata.graderTop,
     adapter: directory.metadata.graderAdapter
