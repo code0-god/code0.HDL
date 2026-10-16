@@ -1,0 +1,255 @@
+---
+title: "Chisel — Enumerations"
+order: 8
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Enumerations (ChiselEnum)"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Enumerations
+
+A state register written as `RegInit(0.U(2.W))` works until someone compares
+it with `3.U` meaning "done" while another file uses `2.U` for the same thing.
+Raw numbers carry no names and no type, so nothing stops the mix-up. Chisel's
+`ChiselEnum` gives each value a name, chooses an encoding and a width, and
+makes the enumeration its own hardware type, so comparing a state with an
+unrelated `UInt` is a compile error. This chapter covers the *Enumerations*
+explanation of the official Chisel documentation, together with the
+`switch`/`is` construct that usually consumes enum values.
+
+After this chapter, you should be able to:
+
+- declare a `ChiselEnum`, predict the encoding and width Chisel assigns, and
+  use it as a register, port, or `Bundle` field;
+- write a finite state machine with `switch`/`is` and trace it cycle by cycle;
+- convert between an enum and raw bits in both directions, and explain why
+  the bits-to-enum direction needs `safe`;
+- recognise the elaboration and compile-time diagnostics enums produce.
+
+## Prerequisites and phase
+
+You need `when`/`.otherwise` from the combinational circuits chapter,
+`RegInit` from the sequential circuits chapter, and the ports and `Bundle`s
+from earlier chapters. An enumeration lives in two phases. Its **declaration**
+is elaboration-time Scala: an `object` whose `Value` calls run once and fix
+every name, number, and the width. Its **values** are hardware: a register of
+an enum type is an ordinary register of that width, and simulation sees bits.
+
+## Mental model: named literals with their own type
+
+```scala
+object State extends ChiselEnum {
+  val sIdle, sCount, sDone = Value
+}
+```
+
+This declares three things at once:
+
+| Declared | What it is | Used as |
+|---|---|---|
+| `State.sIdle`, `State.sCount`, `State.sDone` | Hardware literals numbered 0, 1, 2 | `RegInit(State.sIdle)`, `state := State.sDone` |
+| `State()` | A Chisel type, 2 bits wide | `Output(State())`, a `Bundle` field |
+| `State.Type` | The Scala type of every value | Function parameters, pattern matches in a testbench |
+
+Because `State()` is a subclass of `Data`, everything that accepts a Chisel type
+accepts it: ports, wires, registers, `Vec`s, and `Bundle` fields. An older
+utility, `chisel3.util.Enum(n)`, returns a list of plain `UInt` literals
+instead; it gives names but no type safety.
+
+## Rules and why they hold
+
+1. **Plain `Value` numbers from 0 upward.** Each bare `Value` takes the
+   previous number plus one, starting at 0.
+2. **The width is the smallest that fits the largest value.** Three or four
+   values need 2 bits; a fifth value needs 3. You do not choose the width
+   directly.
+3. **Explicit encodings must strictly increase.** `Value(0x13.U)` assigns an
+   exact number. Each value must be larger than the one before it, so the
+   numbering stays a sorted, duplicate-free table. A following bare `Value`
+   continues from the last explicit number.
+4. **Enum values only compare with the same enum.** `===` on an enum expects
+   another enum value. A `UInt` on the right is a Scala type error, which is
+   the point of the feature.
+5. **Enum-to-bits is free; bits-to-enum is a claim.** `x.asUInt` always works.
+   `State(u)` asserts that `u` holds a declared value, which a raw `UInt` may
+   not. Chisel warns about that cast unless you use `State.safe(u)`, which also
+   returns a validity flag.
+
+## Walkthrough 1: a state machine with `switch`/`is`
+
+`switch(x) { is(a) { ... } is(b) { ... } }` from `chisel3.util` is a compact way
+to write a `when`/`.elsewhen` chain whose conditions all compare one signal
+with constants. It works with any `UInt` too, but it reads best with enum
+values, and it is the usual shape of an FSM.
+
+Read `Timer.scala`. The `object State` declares three states. The module holds
+two registers: `state`, reset to `sIdle`, and a 2-bit down-counter `left`. In
+`sIdle`, a high `start` moves to `sCount` and loads `left` with 2. In
+`sCount`, the machine decrements `left` until it reaches 0 and then moves to
+`sDone`. `sDone` lasts one cycle and returns to `sIdle`. The `done` output is
+just a comparison with `State.sDone`.
+
+<Example id="fsm" file="Timer.scala" />
+
+`Tb.scala` prints the enum's values and width during elaboration, then drives
+`start` high in cycle 0 only and prints the state and `done` before each clock
+edge. A peeked enum port prints as the enum name with its number, which makes
+the trace readable without a lookup table.
+
+<Example id="fsm" file="Tb.scala" />
+
+Before running, predict the width the `ENCODING` line reports, and in which
+cycle `done` is first 1.
+
+| Cycle | State during the cycle | `left` | What happens at the clock edge |
+|---|---|---|---|
+| 0 | `sIdle` | 0 | `start` is high: go to `sCount`, load 2 |
+| 1 | `sCount` | 2 | not 0: decrement |
+| 2 | `sCount` | 1 | not 0: decrement |
+| 3 | `sCount` | 0 | 0: go to `sDone` |
+| 4 | `sDone` | 0 | return to `sIdle` |
+| 5–6 | `sIdle` | 0 | `start` is low: stay |
+
+`done` is 1 only in cycle 4. The three values are numbered 0, 1, 2 and the
+width is 2. Notice that the state register changes *after* the cycle in which
+the condition was seen: `start` in cycle 0 shows up as `sCount` in cycle 1. That
+is the register behaviour from the sequential circuits chapter, unchanged by
+the enum.
+
+Variations that change the prediction:
+
+- Add two unused states, `sWait` and `sError`, to the declaration. The
+  `ENCODING` line now lists five values and the width becomes 3. Add only
+  `sWait` and the width stays 2. The FSM behaviour is unchanged either way,
+  because the existing states keep their numbers.
+- Hold `start` high every cycle. The trace is the same through cycle 5, but in
+  cycle 6 the machine is back in `sCount`: `sIdle` sees `start` and leaves
+  immediately.
+- Delete the `is(State.sDone)` branch. No branch matches in `sDone`, so nothing
+  assigns `state` and the register keeps its value. The machine stays in
+  `sDone` from cycle 4 on, with `done` stuck at 1. A missing branch is a hold,
+  not an error.
+- Change the last line to `io.done := state === 2.U`. Compilation fails with
+  `type mismatch; found: chisel3.UInt, required: chisel3.EnumType`. That is
+  rule 4 at work: the number 2 happens to be `sDone` today, but the type system
+  refuses to rely on it.
+
+## Walkthrough 2: explicit encodings and safe casts
+
+Enums with explicit encodings model fields whose bit patterns are fixed by
+someone else, such as an instruction opcode. Most patterns of such a field are
+not legal opcodes, and decoding hardware must tell the difference.
+
+Read `Decode.scala`. `Opcode` gives three values exact encodings, 0x03, 0x13,
+and 0x23, in increasing order. The largest is 35, so the width is 6 bits, and
+the `raw` input is declared 6 bits to match. `Opcode.safe(io.raw)` returns a
+pair: the enum value built from the bits, and a `Bool` that is true only when
+the bits equal one of the declared encodings. The module exposes the flag, the
+enum converted back with `asUInt`, and `memory`, which uses `isOneOf` to test
+for `load` or `store`.
+
+<Example id="enum-cast" file="Decode.scala" />
+
+`Tb.scala` prints the width and the literal values from `Opcode.all` during
+elaboration, then pokes the three legal encodings and one illegal pattern,
+0x05.
+
+<Example id="enum-cast" file="Tb.scala" />
+
+Before running, predict `valid`, `bits`, and `memory` for 0x05.
+
+The three legal inputs report `valid=1` and come back unchanged through
+`asUInt`; `memory` is 1 for 0x03 and 0x23. For 0x05, `valid` is 0 while `bits`
+still shows 0x05: the cast does not change any bits, it only reports whether
+they form a declared value. `memory` is 0 because the module ANDs `isOneOf`
+with `valid`. The testbench reads the enum as `UInt` bits on purpose. Calling
+`peek()` on an enum-typed port that holds an undeclared pattern fails with
+`java.util.NoSuchElementException: None.get`, because there is no name to
+attach to it.
+
+Variations:
+
+- Replace `Opcode.safe(io.raw)` with the plain cast `Opcode(io.raw)` (and set
+  the flag to `true.B` so the module still compiles). The design elaborates,
+  but stdout shows a `[W001]` warning before the simulation lines, `Casting non-literal UInt to
+  Opcode. You can use Opcode.safe to cast without this warning.`, and 0x05 now
+  flows through without any indication.
+- Widen `raw` to `UInt(7.W)`. Elaboration stops with a `ChiselException`:
+  `The UInt being cast to Opcode is wider than Opcode's width (6)`. Both
+  `safe` and the plain cast refuse input bits that the enum could never
+  represent; drop the extra bit explicitly if you mean to.
+- Move `imm` above `load` in the declaration. The encodings 0x13, 0x03 are no
+  longer increasing, and the program fails while the `Opcode` object is being
+  initialised: a `java.lang.ExceptionInInitializerError` caused by
+  `Enums must be strictly increasing: Opcode`.
+- Add a bare `val next = Value` after `store`. It takes 36, one more than the
+  previous value, and the width remains 6.
+
+When a raw value is known to be valid, for example a whole `Bundle` loaded
+from a memory that only ever stores legal values, the warning can be silenced
+for a region with `suppressEnumCastWarning { ... }`. Prefer `safe` everywhere
+else; the flag costs a comparator and makes illegal inputs visible.
+
+## Diagnosing enum problems
+
+| Symptom | Phase | Usual cause |
+|---|---|---|
+| `type mismatch; found: chisel3.UInt, required: chisel3.EnumType` | Scala compile | Comparing or assigning an enum with a `UInt` |
+| `[W001] Casting non-literal UInt to ...` on stdout | Elaboration (warning) | `Enum(u)` cast without `safe` |
+| `The UInt being cast to X is wider than X's width (n)` | Elaboration | Source `UInt` wider than the enum |
+| `Enums must be strictly increasing: X` | Object initialisation | Explicit `Value(...)` encodings out of order |
+| `NoSuchElementException: None.get` from `peek()` | Simulation | Port holds a pattern that is not a declared value |
+| FSM stuck in one state | Simulation | No `is` branch, or no assignment in it, for that state |
+
+## Design trade-offs
+
+Let Chisel choose the encoding for internal state. Any numbering works for an
+FSM, and adding a state later costs one line. Use explicit encodings only when
+the bit patterns are an external contract (opcodes, protocol fields), and then
+declare the incoming field at exactly the enum's width.
+
+A `ChiselEnum` encodes values in binary with the minimum width. If you need a
+specific width, for example to match a 3-bit field while only two values are
+legal, the official documentation's workaround is to declare an extra value at
+the top of the range. Signed encodings are not supported; cast with `asSInt`
+after `asUInt` if a signed view is required.
+
+`switch`/`is` reads well for "one signal against constants". When conditions
+mix different signals, or when one value should override another, a
+`when`/`.elsewhen` chain or the multiplexer utilities of the next chapter say
+more plainly what the hardware does.
+
+## Check your understanding
+
+1. Why does adding a fourth state leave the width unchanged, while a fifth
+   changes it?
+2. In the FSM trace, why is the state still `sIdle` in the cycle where `start`
+   is high?
+3. What does `Opcode.safe` change about the bits it receives, and what does it
+   add?
+4. Why does the testbench read `io.bits` as a `UInt` instead of peeking an
+   `Opcode` port?
+5. Which variation fails at Scala compile time, which during elaboration, and
+   which only produces a warning?
+
+## Summary and next step
+
+`ChiselEnum` turns a set of names into a hardware type: Chisel numbers the
+values, picks the minimum width, and refuses comparisons with unrelated
+`UInt`s. `switch`/`is` dispatches on such a value and holds the register when
+no branch assigns it. Converting an enum to bits is free; converting bits to
+an enum is a claim, which `safe` checks and reports as a `Bool`.
+
+The FSM picked its next state with `switch`, a structured multiplexer. The
+next chapter covers Chisel's multiplexer family directly: `Mux`, `MuxCase`,
+`MuxLookup`, `Mux1H`, and `PriorityMux`, and the priority and one-hot
+assumptions each one makes.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Enumerations".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

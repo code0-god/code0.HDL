@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Timer.scala
+  - Tb.scala
+expect:
+  stdout: "ENCODING State\\(0=sIdle\\) State\\(1=sCount\\) State\\(2=sDone\\) width=2\\n[\\s\\S]*cycle=0 state=State\\(0=sIdle\\) done=0\\ncycle=1 state=State\\(1=sCount\\) done=0\\ncycle=2 state=State\\(1=sCount\\) done=0\\ncycle=3 state=State\\(1=sCount\\) done=0\\ncycle=4 state=State\\(2=sDone\\) done=1\\ncycle=5 state=State\\(0=sIdle\\) done=0\\ncycle=6 state=State\\(0=sIdle\\) done=0"

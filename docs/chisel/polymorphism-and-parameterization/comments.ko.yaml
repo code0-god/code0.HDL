@@ -1,0 +1,20 @@
+"A generic function: both choices must share one type T.": |
+  제네릭 함수다. 두 선택지는 같은 타입 T를 공유해야 한다.
+"gen is a Chisel type; it only shapes the ports.": |
+  gen은 Chisel 타입이며 포트의 형태만 정한다.
+"Runs once per instance, after T is already fixed.": |
+  T가 확정된 뒤 인스턴스마다 한 번 실행된다.
+"The same class, built for a plain 8-bit UInt.": |
+  같은 클래스를 8비트 UInt용으로 생성한다.
+"The same class again, now carrying a three-field Bundle.": |
+  같은 클래스를 필드 세 개짜리 Bundle용으로 다시 생성한다.
+"Elaboration-time parameters, checked before any hardware exists.": |
+  elaboration 매개변수. 하드웨어가 생기기 전에 검사한다.
+"The carry port exists only when the configuration asks for it.": |
+  carry 포트는 설정이 요구할 때만 생성된다.
+"+& keeps the carry bit; the register keeps only the low bits.": |
+  +&는 carry 비트를 유지하고 레지스터는 하위 비트만 저장한다.
+"Each configuration elaborates a different circuit.": |
+  설정마다 서로 다른 회로가 elaboration된다.
+"An absent port is None, so the testbench prints a dash.": |
+  없는 포트는 None이므로 테스트벤치는 대시를 출력한다.

@@ -1,0 +1,220 @@
+---
+title: "Chisel — 열거형"
+---
+
+# Chisel — 열거형
+
+이 장은 공식 Chisel 문서 *Explanations*의 "Enumerations"를 다룬다. `ChiselEnum`으로
+값에 이름과 하드웨어 타입을 부여하는 방법, `switch`/`is`로 상태 기계를 작성하는 방법,
+원시 비트와 열거형 사이의 변환 규칙을 설명한다.
+
+## 1. 학습 목표
+
+상태나 opcode는 숫자가 아니라 이름 있는 타입으로 선언한다. `RegInit(0.U(2.W))`로 만든
+상태 레지스터는 이름도 타입도 없으므로 파일마다 다른 숫자를 같은 상태로 써도 오류가
+검출되지 않는다.
+
+이 장을 마치면 다음 작업을 수행할 수 있다.
+
+- `ChiselEnum`을 선언하고 Chisel이 정하는 인코딩과 폭을 예측한다. 열거형을 레지스터,
+  포트, `Bundle` 필드로 사용한다.
+- `switch`/`is`로 FSM을 작성하고 사이클 단위로 추적한다.
+- 열거형과 원시 비트를 양방향으로 변환하고, 비트에서 열거형으로의 변환에 `safe`가
+  필요한 이유를 설명한다.
+- 열거형이 발생시키는 컴파일 오류와 `elaboration` 진단을 구분한다.
+
+선행 개념은 `when`/`.otherwise`(조합 회로 장), `RegInit`(순차 회로 장), 포트와
+`Bundle`(앞선 장들)이다.
+
+## 2. 선언 하나가 정의하는 세 가지
+
+열거형 선언은 `elaboration` 단계의 Scala 코드다. `object` 안의 `Value` 호출은 한 번만
+실행되며 이름, 번호, 폭을 모두 확정한다. 열거형 값은 하드웨어다. 열거형 타입의
+레지스터는 같은 폭의 일반 레지스터이고 시뮬레이션은 비트를 다룬다.
+
+```scala
+object State extends ChiselEnum {
+  val sIdle, sCount, sDone = Value
+}
+```
+
+| 선언 결과 | 의미 | 사용 예 |
+|---|---|---|
+| `State.sIdle`, `State.sCount`, `State.sDone` | 번호 0, 1, 2인 하드웨어 리터럴 | `RegInit(State.sIdle)`, `state := State.sDone` |
+| `State()` | 2비트 Chisel 타입 | `Output(State())`, `Bundle` 필드, `Vec(2, State())` |
+| `State.Type` | 모든 값의 Scala 타입 | 함수 매개변수, 테스트벤치의 패턴 매칭 |
+
+`State()`는 `Data`의 하위 클래스이므로 Chisel 타입을 받는 모든 곳에 사용할 수 있다.
+
+**참고.** 이전 유틸리티 `chisel3.util.Enum(n)`은 일반 `UInt` 리터럴 목록을 반환한다.
+이름은 생기지만 타입 검사는 없다.
+
+## 3. 인코딩과 타입 규칙
+
+| 규칙 | 이유 |
+|---|---|
+| 인자 없는 `Value`는 0부터 1씩 증가한다 | 내부 상태는 번호가 무엇이든 동작이 같다 |
+| 폭은 가장 큰 값을 담는 최소 폭이다 | 값 세 개나 네 개는 2비트, 다섯 개는 3비트다 |
+| `Value(0x13.U)`처럼 명시한 인코딩은 엄격히 증가해야 한다 | 번호 표가 정렬되고 중복이 없도록 유지된다 |
+| 명시한 값 뒤의 인자 없는 `Value`는 그 값에 1을 더한다 | 일부만 고정하고 나머지는 자동으로 번호를 매긴다 |
+| 열거형 값은 같은 열거형과만 비교한다 | 오른쪽에 `UInt`를 쓰면 Scala 타입 오류가 발생한다 |
+| 열거형에서 비트로의 변환 `asUInt`는 항상 성공한다 | 값은 이미 선언된 비트 패턴이다 |
+| 비트에서 열거형으로의 변환은 경고 대상이다 | 원시 `UInt`는 선언되지 않은 패턴을 담을 수 있다. `safe`는 유효 플래그를 함께 반환한다 |
+
+## 4. `switch`/`is`로 작성한 상태 기계
+
+### 4.1 코드 읽기
+
+`chisel3.util`의 `switch(x) { is(a) { ... } is(b) { ... } }`는 한 신호를 상수들과
+비교하는 `when`/`.elsewhen` 연쇄를 간결하게 기술한다. `UInt`에도 사용할 수 있고
+`is(2.U, 3.U)`처럼 값 여러 개를 한 분기에 묶을 수 있다. FSM에서는 열거형과 함께
+사용한다.
+
+`Timer`는 레지스터 두 개를 가진다. `sIdle`로 초기화되는 `state`와 2비트 하강 카운터
+`left`다.
+
+| 상태 | 동작 |
+|---|---|
+| `sIdle` | `start`가 1이면 `sCount`로 전이하고 `left`에 2를 적재한다 |
+| `sCount` | `left`가 0이 될 때까지 감소시키고 0이면 `sDone`으로 전이한다 |
+| `sDone` | 한 사이클 뒤 `sIdle`로 돌아간다 |
+
+출력 `done`은 `state`와 `State.sDone`의 비교 결과다.
+
+<Example id="fsm" file="Timer.scala" />
+
+`Tb.scala`는 `elaboration` 중에 열거형의 값과 폭을 출력한다. 이어서 0 사이클에만
+`start`를 1로 인가하고 클록 에지 직전마다 상태와 `done`을 출력한다. 열거형 포트를
+`peek`한 결과는 `State(1=sCount)`처럼 이름과 번호를 함께 표시한다.
+
+<Example id="fsm" file="Tb.scala" />
+
+### 4.2 예측과 추적
+
+실행 전에 예측한다. `ENCODING` 줄이 보고하는 폭은 얼마이고 `done`이 처음 1이 되는
+사이클은 언제인가.
+
+| 사이클 | 그 사이클의 상태 | `left` | 클록 에지에서 일어나는 일 |
+|---|---|---|---|
+| 0 | `sIdle` | 0 | `start`가 1이므로 `sCount`로 전이하고 2 적재 |
+| 1 | `sCount` | 2 | 0이 아니므로 감소 |
+| 2 | `sCount` | 1 | 0이 아니므로 감소 |
+| 3 | `sCount` | 0 | `sDone`으로 전이 |
+| 4 | `sDone` | 0 | `sIdle`로 복귀 |
+| 5–6 | `sIdle` | 0 | `start`가 0이므로 유지 |
+
+`done`은 4 사이클에만 1이다. 세 값의 번호는 0, 1, 2이고 폭은 2비트다. 0 사이클의
+`start`는 1 사이클의 `sCount`로 나타난다. 레지스터는 조건을 본 사이클이 끝난 뒤
+갱신되며 열거형을 써도 이 규칙은 같다.
+
+### 4.3 변형
+
+| 변경 | 결과 |
+|---|---|
+| 사용하지 않는 `sWait`, `sError`를 선언에 추가한다 | 값 다섯 개가 출력되고 폭이 3이 된다. `sWait`만 추가하면 폭은 2를 유지한다. 기존 상태의 번호가 같으므로 FSM 동작은 그대로다 |
+| `start`를 매 사이클 1로 유지한다 | 5 사이클까지 같고 6 사이클에 다시 `sCount`가 된다. `sIdle`에서 `start`를 보고 바로 전이한다 |
+| `is(State.sDone)` 분기를 삭제한다 | `sDone`에서 일치하는 분기가 없어 `state`가 갱신되지 않는다. 4 사이클부터 `sDone`에 머물고 `done`은 계속 1이다 |
+| 마지막 줄을 `io.done := state === 2.U`로 바꾼다 | `type mismatch; found: chisel3.UInt, required: chisel3.EnumType` 컴파일 오류가 발생한다 |
+
+**주의.** `switch`에서 분기가 빠진 상태는 오류가 아니라 값 유지로 동작한다. FSM이 한
+상태에서 멈추면 그 상태의 `is` 분기와 그 안의 대입부터 확인한다.
+
+## 5. 명시 인코딩과 안전한 변환
+
+### 5.1 코드 읽기
+
+명령어 opcode처럼 비트 패턴이 외부에서 정해진 필드는 인코딩을 명시한 열거형으로
+기술한다. 이런 필드의 비트 패턴 대부분은 합법 opcode가 아니므로 디코더는 둘을
+구분해야 한다.
+
+`Opcode`는 0x03, 0x13, 0x23을 증가 순서로 선언한다. 최댓값이 35이므로 폭은 6비트이고
+입력 `raw`도 6비트로 선언한다. `Opcode.safe(io.raw)`는 쌍을 반환한다. 첫째는 비트로
+만든 열거형 값이고 둘째는 비트가 선언된 인코딩 가운데 하나와 같을 때만 참인
+`Bool`이다. 모듈은 이 플래그, `asUInt`로 되돌린 비트, `isOneOf`로 `load` 또는
+`store`인지 판정한 `memory`를 출력한다.
+
+<Example id="enum-cast" file="Decode.scala" />
+
+`Tb.scala`는 `elaboration` 중에 폭과 `Opcode.all`의 리터럴 값을 출력한다. 이어서 합법
+인코딩 세 개와 불법 패턴 0x05를 인가한다.
+
+<Example id="enum-cast" file="Tb.scala" />
+
+### 5.2 예측과 해석
+
+실행 전에 0x05에 대한 `valid`, `bits`, `memory`를 예측한다.
+
+| 입력 | `valid` | `bits` | `memory` |
+|---|---|---|---|
+| 0x03, 0x13, 0x23 | 1 | 입력과 같음 | 0x03과 0x23에서 1 |
+| 0x05 | 0 | 0x05 | 0 |
+
+`safe`는 비트를 바꾸지 않고 선언된 값인지 여부만 보고한다. `memory`는 `isOneOf`와
+`valid`의 AND이므로 0x05에서 0이다.
+
+**주의.** 선언되지 않은 패턴을 담은 열거형 포트를 `peek()`하면 붙일 이름이 없으므로
+`java.util.NoSuchElementException: None.get`이 발생한다. 이 테스트벤치는 같은 이유로
+열거형을 `UInt` 비트로 변환해 읽는다.
+
+### 5.3 변형
+
+| 변경 | 결과 |
+|---|---|
+| `Opcode.safe(io.raw)`를 `Opcode(io.raw)`로 바꾸고 플래그를 `true.B`로 둔다 | `elaboration`은 성공한다. 시뮬레이션 출력 앞에 `[W001] Casting non-literal UInt to Opcode. You can use Opcode.safe to cast without this warning.` 경고가 출력되고 0x05가 아무 표시 없이 통과한다 |
+| `raw`를 `UInt(7.W)`로 넓힌다 | `The UInt being cast to Opcode is wider than Opcode's width (6)` 메시지의 `ChiselException`으로 `elaboration`이 중단된다. `safe`와 일반 변환 모두 같다 |
+| 선언에서 `imm`을 `load` 위로 옮긴다 | 인코딩이 증가하지 않으므로 `Opcode` 객체 초기화 중에 실패한다. `java.lang.ExceptionInInitializerError`의 원인으로 `Enums must be strictly increasing: Opcode`가 출력된다 |
+| `store` 뒤에 `val next = Value`를 추가한다 | 직전 값에 1을 더한 36이 되고 폭은 6을 유지한다 |
+
+**참고.** `Bundle` 전체를 합법 값만 저장하는 메모리에서 읽는 경우처럼 원시 값의
+유효성이 이미 보장되면 `suppressEnumCastWarning { ... }`으로 해당 구간의 경고를 끌 수
+있다. 그 밖의 경우에는 `safe`를 쓴다. 플래그는 비교기 하나로 구현되고 불법 입력을
+드러낸다.
+
+## 6. 열거형 오류 진단
+
+| 증상 | 단계 | 대표 원인 |
+|---|---|---|
+| `type mismatch; found: chisel3.UInt, required: chisel3.EnumType` | Scala 컴파일 | 열거형을 `UInt`와 비교하거나 대입함 |
+| 출력의 `[W001] Casting non-literal UInt to ...` | `elaboration` 경고 | `safe` 없이 `Enum(u)`로 변환함 |
+| `The UInt being cast to X is wider than X's width (n)` | `elaboration` | 변환할 `UInt`가 열거형보다 넓음 |
+| `Enums must be strictly increasing: X` | 객체 초기화 | 명시한 `Value(...)` 인코딩의 순서가 틀림 |
+| `peek()`에서 `NoSuchElementException: None.get` | 시뮬레이션 | 포트 값이 선언되지 않은 패턴임 |
+| FSM이 한 상태에 머묾 | 시뮬레이션 | 그 상태의 `is` 분기나 분기 안의 대입이 없음 |
+
+## 7. 설계 판단
+
+내부 상태의 인코딩은 Chisel에 맡긴다. FSM은 번호와 무관하게 동작하고 상태 추가는 한
+줄로 끝난다. 비트 패턴이 opcode나 프로토콜 필드처럼 외부 계약일 때만 인코딩을
+명시하며, 이때 입력 필드의 폭을 열거형 폭과 정확히 맞춘다.
+
+`ChiselEnum`은 최소 폭의 이진 인코딩을 사용한다. 합법 값이 둘뿐인 3비트 필드처럼 특정
+폭이 필요하면 공식 문서는 범위 끝에 값 하나를 추가로 선언하는 방법을 제시한다. 부호
+있는 인코딩은 지원하지 않으므로 필요하면 `asUInt` 뒤에 `asSInt`로 변환한다.
+
+`switch`/`is`는 한 신호를 상수와 비교할 때 적합하다. 서로 다른 신호가 조건에 섞이거나
+한 값이 다른 값보다 우선해야 하면 `when`/`.elsewhen` 연쇄나 다음 장의 멀티플렉서
+유틸리티가 하드웨어 동작을 더 직접 드러낸다.
+
+## 8. 점검과 다음 장
+
+1. 네 번째 상태를 추가하면 폭이 그대로이고 다섯 번째 상태를 추가하면 폭이 바뀌는
+   이유는 무엇인가.
+2. FSM 추적에서 `start`가 1인 사이클의 상태가 여전히 `sIdle`인 이유는 무엇인가.
+3. `Opcode.safe`는 입력 비트에서 무엇을 바꾸고 무엇을 추가하는가.
+4. 테스트벤치가 `Opcode` 포트를 `peek`하지 않고 `io.bits`를 `UInt`로 읽는 이유는
+   무엇인가.
+5. 변형 가운데 Scala 컴파일에서 실패하는 것, `elaboration`에서 실패하는 것, 경고만
+   출력하는 것은 각각 무엇인가.
+
+`ChiselEnum`은 이름 집합을 하드웨어 타입으로 만든다. Chisel이 번호와 최소 폭을 정하고
+관계없는 `UInt`와의 비교를 막는다. `switch`/`is`는 열거형 값에 따라 분기하며 대입하는
+분기가 없으면 레지스터 값을 유지한다. 열거형에서 비트로의 변환은 항상 성공하고, 비트에서
+열거형으로의 변환은 `safe`가 검사해 `Bool`로 보고한다.
+
+다음 장은 `switch`보다 일반적인 멀티플렉서 계열인 `Mux`, `MuxCase`, `MuxLookup`,
+`Mux1H`, `PriorityMux`를 다루고, 각 구문이 전제하는 우선순위와 one-hot 조건을 설명한다.
+
+## 참고 문헌
+
+Chisel 문서 v6.7.0, *Explanations*: "Enumerations".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel), `docs/src/explanations`.

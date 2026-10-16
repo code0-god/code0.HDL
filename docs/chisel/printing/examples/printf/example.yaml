@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Tracer.scala
+  - Tb.scala
+expect:
+  stdout: "TB reset released\\nTB poke 65\\n\\[ +0\\] in= +65 hex=41 bin= *1000001 win=Vec\\( +65, +0\\) s=Sample\\(addr -> +65, ok -> +1\\)\\nC-style in= +65 last=00\\nTB poke 0\\n\\[ +1\\] in= +0 [^\\n]*\\n\\[ +1\\] zero input\\nC-style in= +0 last=41\\nTB poke 255\\n\\[ +2\\] in= +255 hex=ff bin=11111111 [^\\n]*\\nC-style in= +255 last=00\\nTB done"

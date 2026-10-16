@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Edge.scala
+  - Tb.scala
+expect:
+  stdout: "cycle=0 in=0 delayed=0 rise=0\\ncycle=1 in=1 delayed=0 rise=1\\ncycle=2 in=1 delayed=1 rise=0\\ncycle=3 in=1 delayed=1 rise=0\\ncycle=4 in=0 delayed=1 rise=0\\ncycle=5 in=1 delayed=0 rise=1\\ncycle=6 in=0 delayed=1 rise=0\\ncycle=7 in=0 delayed=0 rise=0"

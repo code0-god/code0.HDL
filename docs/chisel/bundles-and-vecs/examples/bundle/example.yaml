@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Pixel.scala
+  - Tb.scala
+expect:
+  stdout: "WIDTH Pixel=16\\n[\\s\\S]*PACK r=31 g=0 b=0 packed=f800\\nPACK r=0 g=63 b=0 packed=07e0\\nPACK r=0 g=0 b=31 packed=001f\\nUNPACK raw=07e0 green=63\\nUNPACK raw=1234 green=17"

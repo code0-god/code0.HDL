@@ -1,0 +1,8 @@
+order: 3
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Pipeline.scala
+  - Tb.scala
+expect:
+  stdout: "cycle=0 ready=0 enq=1 count=0 deq=-\\ncycle=1 ready=0 enq=1 count=1 deq=-\\ncycle=2 ready=0 enq=0 count=2 deq=-\\ncycle=3 ready=1 enq=0 count=2 deq=10\\ncycle=4 ready=1 enq=1 count=1 deq=11\\ncycle=5 ready=1 enq=1 count=1 deq=12\\ncycle=6 ready=1 enq=1 count=1 deq=13\\ncycle=7 ready=1 enq=0 count=1 deq=14\\ncycle=8 ready=1 enq=0 count=0 deq=-"

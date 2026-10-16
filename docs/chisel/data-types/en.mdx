@@ -1,0 +1,256 @@
+---
+title: "Chisel — Data Types"
+order: 1
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Data Types, Chisel Type vs Scala Type, Width Inference"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Data Types
+
+Every wire, port, and register in a Chisel design carries a value of some
+Chisel data type. The type decides how many bits the value occupies and how
+those bits are read: as an unsigned number, a two's-complement number, or a
+single truth value. This chapter covers the *Data Types*, *Chisel Type vs Scala
+Type*, and *Width Inference* explanations of the official documentation: the
+ground types `UInt`, `SInt`, and `Bool`, literals and their widths, casts, the
+width rules of arithmetic operators, and the difference between a type and a
+piece of hardware.
+
+After this chapter, you should be able to:
+
+- predict the width of a literal such as `5.U`, `-8.S`, or `"h00ff".U`;
+- explain what sign extension, zero extension, and truncation do when a value
+  is connected to a port of a different width;
+- choose between `+` and `+&` by asking whether the carry must survive;
+- tell a Chisel type such as `UInt(8.W)` from hardware such as `0.U(8.W)` or a
+  port, and read the exception raised when they are confused.
+
+## Prerequisites and phase
+
+This chapter builds on the introduction: a Chisel program elaborates once,
+producing a circuit, and the testbench then simulates that circuit. Data types
+straddle both phases. A value's *width* is a Scala-side fact that exists during
+elaboration; you can print it with `getWidth` before any simulation starts. The
+*value* on a wire exists only during simulation. Keep that split in mind: every
+example below prints `WIDTH` lines at elaboration and `SIMULATE` lines from the
+testbench.
+
+## Mental model: bits plus an interpretation
+
+A Chisel ground type is a bit vector with a rule for reading it.
+
+| Type | Bits | Reading |
+|---|---|---|
+| `UInt(n.W)` | `n` | unsigned integer, 0 to 2<sup>n</sup>−1 |
+| `SInt(n.W)` | `n` | two's complement, −2<sup>n−1</sup> to 2<sup>n−1</sup>−1 |
+| `Bool()` | 1 | `true.B` or `false.B`; a `Bool` is also a 1-bit `UInt` |
+
+These are different from Scala's `Int` and `Boolean`. A Scala `Int` is a number
+the generator can compute with right now; a `UInt` describes bits that a wire
+will carry in every future cycle. You move from the first world to the second
+with literal constructors: `.U`, `.S`, and `.B` turn Scala values into hardware
+constants, and `.W` turns a Scala `Int` into a Chisel *width*.
+
+The same bit pattern means different things under different types. The four
+bits `1101` are 13 as a `UInt` and −3 as an `SInt`. A cast such as `asUInt`
+changes only the reading; it never changes a bit. Width changes, by contrast,
+happen at connections: when a value flows into a sink of a different width,
+Chisel pads it (with zeros for `UInt`, copies of the sign bit for `SInt`) or
+drops its high bits.
+
+## Core rules
+
+**A literal without a width gets the minimum width that holds its value.**
+`5.U` needs three bits. A signed literal reserves a sign bit, so `5.S` takes
+four bits, and so does `-8.S` (`1000` in two's complement). String literals
+count the value, not the digits: `"h00ff".U` is 8 bits wide even though the
+string spells sixteen. Reason: Chisel stores the literal as a number, and
+leading zeros are not part of a number.
+
+**An explicit width must be large enough.** `8.U(6.W)` is six bits with the
+value 8, zero-extended. `8.U(3.W)` cannot hold 8 and is an elaboration error,
+not a silent wrap. Reason: a literal's width is a promise you wrote down; Chisel
+checks the promise rather than guessing which bits you meant to lose.
+
+**Connections adapt widths silently.** Connecting a narrower value to a wider
+sink pads it; connecting a wider value to a narrower sink keeps the low bits.
+Reason: `:=` describes wiring, and wiring 8 bits into 4 simply leaves four
+wires unconnected. This is convenient and also the most common source of lost
+bits, so declare port widths explicitly.
+
+**Operator widths follow fixed rules.** The width inference explanation lists
+them. The ones you will use most:
+
+| Expression | Result width |
+|---|---|
+| `x + y`, `x - y` | `max(w(x), w(y))` |
+| `x +& y`, `x -& y` | `max(w(x), w(y)) + 1` |
+| `x * y` | `w(x) + w(y)` |
+| `x & y`, `x \| y`, `x ^ y` | `max(w(x), w(y))` |
+| `Cat(x, y)` | `w(x) + w(y)` |
+
+`+` wraps modulo 2<sup>max width</sup> because Chisel grew up building
+processors, where an adder is as wide as its datapath. `+&` keeps the carry.
+
+**Casts reinterpret; they do not convert.** `asUInt` and `asSInt` keep the
+width and the bits. They accept no width argument; if you need a different
+width, connect the result to a sink of that width and let the connection pad or
+truncate.
+
+**A Chisel type is not hardware.** `UInt(8.W)` is a Scala object that describes
+eight unsigned bits. It becomes hardware only when something binds it: `IO(...)`
+makes a port, `Wire(...)` makes a wire (next chapter), a literal such as
+`0.U(8.W)` is a constant node. Only hardware may appear on either side of `:=`.
+The Scala compiler cannot tell the two apart, since both have Scala type
+`UInt`, so the mistake surfaces as an elaboration exception.
+
+## Walkthrough: literal widths and extension
+
+Read the `lits` sequence in `Literals.scala` first. Each entry pairs the text
+of a literal with the literal itself, and the loop prints the width Chisel
+assigned. Then read the three connections at the bottom: a 4-bit signed input
+`in` drives an 8-bit signed output `wide`, a 4-bit unsigned output `bits` through
+`asUInt`, and an 8-bit unsigned output `widebits` through the same cast. The
+testbench pokes 5, −3, and −8 into `in`.
+
+<Example id="literal-widths" file="Literals.scala" />
+
+<Example id="literal-widths" file="Tb.scala" />
+
+Before running, predict the seven `WIDTH` values, then predict `bits` and
+`widebits` for an input of −3.
+
+Trace −3 through the circuit. As a 4-bit `SInt` it is `1101`. `io.wide` is a
+wider `SInt`, so the connection copies the sign bit into the four new positions
+and `wide` shows −3 again. `asUInt` turns the same `1101` into the unsigned
+value 13, and `bits` shows 13. `widebits` is wider, but the value arriving at
+it is now a `UInt`, so the connection pads with zeros and `widebits` also shows
+13. For −8 (`1000`) the same reasoning gives 8 for both unsigned outputs. In the
+output, look for the `WIDTH` lines first; they appear before any `SIMULATE`
+line because widths are settled during elaboration.
+
+Variation: change the last connection to `io.widebits := io.wide.asUInt`. Now
+the cast happens *after* sign extension, so it reinterprets the 8-bit pattern
+`11111101`. An input of −3 then produces 253 on `widebits`, and −8 produces
+248, while `bits` stays at 13 and 8. The order of "extend" and "reinterpret"
+decides the value; the bits of the input never changed.
+
+## Walkthrough: `+`, `+&`, and truncation
+
+`Adder.scala` computes the same sum twice. `plainSum` uses `+` and
+`expandSum` uses `+&`; both feed 9-bit output ports. A third output `low` is
+only 4 bits wide and is driven straight from the 8-bit input `a`. The
+`println` reports both sum widths during elaboration.
+
+<Example id="expanding-add" file="Adder.scala" />
+
+<Example id="expanding-add" file="Tb.scala" />
+
+Predict before running: for `a = 200` and `b = 100`, what do `plain`, `expand`,
+and `low` show? Note that both sum ports are 9 bits wide.
+
+The elaboration line reports 8 bits for `a + b` and 9 for `a +& b`. That is the
+whole story of the second row. The true sum 300 is `1_0010_1100` in binary.
+`+` produces only the low 8 bits, 44, and the connection to a 9-bit port pads
+44 with a zero; the carry was already gone before the port saw it. `+&`
+produces all nine bits, so `expand` shows 300. For `low`, the input 200 is
+`1100_1000`; keeping four bits leaves `1000`, which is 8. The third row shows
+the same truncation on `0xab`: `low` is `0xb`, 11. No warning appears for any
+of these: the circuit is legal, it just discards bits.
+
+Variation: replace `+` with `-` and `+&` with `-&` and add the input pair
+`(3, 5)`. Both operators compute `3 − 5`, which is negative, but the operands
+are `UInt`. `-` wraps in 8 bits and gives 254. `-&` gives a 9-bit result and
+shows 510: the extra bit is not a sign, because the result is still unsigned.
+If you need a negative answer, the operands must be `SInt`.
+
+## Failure: a literal that does not fit
+
+This example fails on purpose. It asks for the value 8 in a 3-bit literal, and
+elaboration stops with an `IllegalArgumentException` whose message names the
+value, the requested width, and the width actually needed.
+
+<Example id="literal-too-narrow" file="TooNarrow.scala" />
+
+The Scala compiler accepts the file; `8.U(3.W)` is well-typed Scala. The check
+runs while `new TooNarrow` is being elaborated, so the stack trace points at the
+connection line inside the module. The message, *at least 4 bits are required*,
+gives the fix: write `8.U(4.W)`. Connecting that 4-bit literal to the 3-bit
+output is then legal and silently truncates it to 0, the same rule the `low`
+port showed. The distinction is deliberate: a width written on a literal is
+checked, a width difference at a connection is not.
+
+## Failure: a Chisel type used as hardware
+
+This example also fails on purpose. It binds `UInt(8.W)` to a Scala `val` and
+connects that `val` to an output, and elaboration raises
+`ExpectedHardwareException` because the right-hand side is a bare Chisel type.
+
+<Example id="bare-chisel-type" file="BareType.scala" />
+
+`val zero = UInt(8.W)` compiles because it is ordinary Scala: it creates a
+description of eight unsigned bits. Nothing in the circuit carries that
+description, so `io.out := zero` has no source to wire. The exception names the
+type, `UInt<8>`, and suggests wrapping it in `Wire(_)` or `IO(_)`. The direct fix
+here is a literal, `0.U(8.W)`, which is hardware with a known value. A port
+declaration shows the same rule from the other side: `Output(UInt(8.W))` is only
+a type until `IO(...)` binds it.
+
+## Diagnosing type and width mistakes
+
+| Symptom | Phase | Cause |
+|---|---|---|
+| `The literal value N was elaborated with a specified width of W bits` | Elaboration | Explicit literal width too small |
+| `must be hardware, not a bare Chisel type` | Elaboration | A type such as `UInt(8.W)` used where a port, wire, or literal is needed |
+| A sum is smaller than expected, no message | Simulation | `+` dropped the carry; use `+&` or widen operands first |
+| High bits disappear at an output, no message | Simulation | Connection into a narrower sink truncates |
+| A negative value reads as a large positive one | Simulation | `asUInt` reinterpreted a sign-extended pattern |
+| `Width of ... is unknown!` from the testbench | Simulation | Port declared without a width, for example `Output(UInt())`; declare it |
+
+## Design trade-offs
+
+Declaring every port and register width explicitly costs a few characters and
+makes truncation visible at the declaration. Leaving widths unspecified lets the
+FIRRTL compiler infer the minimum width from incoming connections, which is
+convenient inside a module but hides where bits are lost, and an unconnected
+unspecified width is an error. Prefer explicit widths at module boundaries and
+let inference handle internal intermediate values.
+
+Choose `+&` when the carry is part of the answer (accumulators, comparisons by
+subtraction, overflow detection). Choose `+` when the datapath width is the
+specification, as in a program counter or a wrapping index, and the wrap is the
+intended behavior.
+
+## Check your understanding
+
+1. Why is `"h00ff".U` 8 bits wide rather than 16?
+2. A 4-bit `SInt` holding −1 drives an 8-bit `UInt` port through `asUInt`. What
+   value appears, and what changes if the cast happens after an 8-bit `SInt`
+   connection instead?
+3. Why does `8.U(3.W)` fail while `io.out := 8.U(4.W)` into a 3-bit port does
+   not?
+4. Both `UInt(8.W)` and `0.U(8.W)` have Scala type `UInt`. Which is hardware,
+   and how would you discover a mix-up?
+
+## Summary and next step
+
+A Chisel ground type is bits plus a reading. Literal widths are minimal unless
+you specify one, and a specified width is checked. Operators have fixed result
+widths; `+` keeps the operand width and `+&` adds a bit. Connections pad or
+truncate silently, and casts reinterpret bits without changing them. A Chisel
+type becomes hardware only when a port, wire, register, or literal binds it.
+
+The next chapter assembles these values into combinational logic: bitwise and
+bit-field operators, `Wire` with `when` blocks, and Scala functions that return
+hardware.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Data Types", "Chisel Type vs
+Scala Type", and "Width Inference".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

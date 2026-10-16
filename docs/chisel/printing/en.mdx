@@ -1,0 +1,241 @@
+---
+title: "Chisel — Printing"
+order: 11
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Printing, Naming"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Printing
+
+So far every value you have seen came from the testbench: it pokes inputs,
+peeks outputs, and prints what it read. That view stops at the ports. When a
+register deep inside a module misbehaves, you want the circuit itself to
+report what it holds, every cycle, without adding debug ports. Chisel's
+`printf` does exactly that. This chapter covers the official *Printing*
+explanation and a short part of *Naming*, which decides the signal names you
+will meet in generated FIRRTL and, in a later chapter, in waveforms.
+
+After this chapter, you should be able to:
+
+- explain when a `printf` fires and which values it reports;
+- format values with the `cf` interpolator and the `%d`, `%x`, `%b`, `%c`
+  specifiers, including whole `Vec`s and Bundles;
+- tell an elaboration-time `println` from a simulation-time `printf`, and
+  recognize the compile error raised by `printf(s"...")`;
+- predict which signals keep their Scala names in the generated circuit.
+
+## Prerequisites and phase
+
+You need registers and `RegNext` (chapter 5), Bundles and `VecInit`
+(chapter 3), and `when` (chapter 2). The key distinction is the phase.
+
+| Statement | Runs during | How often | Sees |
+|---|---|---|---|
+| `println(...)` in a module body | Elaboration | Once per instance | Scala values, Chisel *types* |
+| `println(...)` in a testbench | Test execution | Each time the line runs | Peeked literals |
+| `printf(...)` in a module body | Simulation | Every clock edge where it is enabled | Hardware values |
+
+## Mental model: a printf is a hardware node
+
+A `printf` call does not print anything when the Scala line runs. Like `+` or
+`RegNext`, it adds a node to the circuit: a print statement attached to the
+module's clock, with an enable condition and a list of signals. The simulator
+evaluates that node at every rising clock edge. If the enable is true, it
+formats the signals' current values, which are the values just *before* the
+edge updates any register, and writes one message.
+
+Two things feed the enable condition:
+
+1. **The enclosing `when` blocks.** A `printf` written inside `when (c)` is
+   enabled only on cycles where `c` holds.
+2. **Reset.** Chisel wraps every `printf` in an implicit "not in reset"
+   condition. A module held in reset prints nothing, which keeps the noise
+   from the initialization cycle out of your log.
+
+Because it is a hardware node, a `printf` cannot read Scala variables that
+change at simulation time. There are none. It can read any hardware value in
+scope: ports, wires, registers, and expressions over them.
+
+## Core rules
+
+1. **Use the `cf` interpolator.** `cf"..."` looks like a Scala string
+   interpolator, but it builds a `Printable` that refers to the hardware nodes
+   it mentions. Each `$x` or `${expr}` may be followed by a format specifier.
+   Without one, a number prints in decimal.
+2. **Never use `s"..."` inside `printf`.** The `s` interpolator would call
+   `toString` on the Chisel object during elaboration and bake that text into
+   the message, so every cycle would print the same description of the wire
+   instead of its value. Chisel turns this into a compile error.
+3. **Aggregates print themselves.** A `Vec` prints as `Vec(...)` with its
+   elements, and a Bundle prints as its class name with `field -> value`
+   pairs. A Bundle class can override `toPrintable` to choose its own format.
+4. **C-style is still available.** `printf("x=%d\n", x)` takes a plain format
+   string followed by the arguments in order. It is useful when a format
+   string comes from elsewhere, but `cf` keeps each value next to its label.
+5. **Fields are padded to the signal width.** In this simulator `%d` and `%b`
+   pad with spaces and `%x` pads with zeros, so the columns line up from cycle
+   to cycle.
+
+| Specifier | Meaning | 8-bit value 65 prints as |
+|---|---|---|
+| `%d` (or none) | Decimal | `65` with leading spaces |
+| `%x` | Hexadecimal, zero-padded | `41` |
+| `%b` | Binary | `1000001` with a leading space |
+| `%c` | The value as an 8-bit ASCII character | `A` |
+
+## Walkthrough: printing from inside a module
+
+Read `Tracer.scala` first. The module has one 8-bit input. It keeps a free
+cycle counter `cycle`, delays the input by one cycle in `last`, collects the
+current and previous input in a two-element `Vec` called `window`, and builds
+a `Sample` Bundle from the input. Three `printf`s follow: one unconditional
+`cf` line with four formats, a `Vec`, and a Bundle; one inside
+`when (io.in === 0.U)`; and one C-style line.
+
+<Example id="printf" file="Tracer.scala" />
+
+Then read `Tb.scala`. It holds reset high for one step, releases it, and
+prints a marker. Then it pokes 65, 0, and 255 in turn, printing a marker
+before each clock step.
+
+<Example id="printf" file="Tb.scala" />
+
+Trace the run before pressing Run. During the reset step every `printf` is
+disabled, so the log jumps straight from the testbench's own markers to
+`TB reset released`. After `TB poke 65`, the step reaches a rising edge.
+Just before that edge, `cycle` is 0, `io.in` is 65, and `last` still holds its
+reset value 0, so the first line reports cycle 0, `41` in hex, `1000001` in
+binary, a window of 65 and 0, and `ok -> 1` because 65 is odd. The edge then
+moves `cycle` to 1 and `last` to 65. On the next step `io.in` is 0, which
+also enables the `when` branch, so cycle 1 produces an extra `zero input`
+line between the main line and the C-style line.
+
+Predict before running:
+
+- Which line comes first after each `TB poke`: the testbench marker or the
+  circuit's message?
+- What does the C-style line report as `last` on the third step, when the
+  input is 255?
+- How many `zero input` lines appear in total?
+
+In the output, every `printf` message appears after the `TB poke` marker that
+preceded the step: messages are produced inside `clock.step()`. The window on
+the second line is `Vec(0, 65)`, which shows `last` carrying the previous
+cycle's input. On the third line `last` prints `00` in hex, since the input
+on the previous step was 0. Only cycle 1 prints `zero input`. Note too that the
+`[cycle]` field in that line has no specifier and still prints in decimal.
+
+What this proves: a `printf` reports register *state before* the edge and
+combinational values for the current inputs. It respects `when` and reset,
+and its messages are interleaved with the testbench's own output in time
+order.
+
+### Variation: a custom Bundle format
+
+Add an override to `Sample`:
+
+```scala
+override def toPrintable: Printable = cf"@$addr%x/${Mux(ok, 'y'.U, 'n'.U)}%c"
+```
+
+Now every `s=` field changes from the default `Sample(addr -> ..., ok -> ...)`
+form to a compact one such as `@41/y` for input 65 or `@02/n` for input 2. The
+override is ordinary hardware: the `Mux` selects one of two character codes
+each cycle, and `%c` prints the selected code as a character. Any `cf` that
+mentions a `Sample`, in any module, uses the new format.
+
+## The s-interpolator mistake
+
+Scala programmers reach for `s"..."` by habit. In a `printf` it would format
+the hardware object's Scala description once, during elaboration, rather than
+the wire's value on each cycle. Chisel turns that pattern into a Scala
+compile error.
+
+This example fails to compile on purpose. The Scala compiler reports an error
+whose text starts with `The s-interpolator prints the Scala .toString of Data
+objects`.
+
+<Example id="s-interpolator" file="Probe.scala" />
+
+The failure happens in the first stage, before any circuit exists, and the
+message names both alternatives. Change `s"` to `cf"` for a per-cycle
+hardware print. If you wanted a one-time message while the module is built,
+use `println` with `s"..."` instead: that is ordinary Scala, and it may
+mention widths and other elaboration-time facts.
+
+## How signals get their names
+
+Printing is the first place where you see the circuit through a tool rather
+than through Scala, and names start to matter. In the generated FIRRTL for
+`Tracer`, the registers are called `cycle` and `last`, the wires `window` and
+`s`, and the three print statements `printf`, `printf_1`, and `printf_2`.
+None of those names were written as strings in the source.
+
+The Chisel compiler plugin (the `-Xplugin` flag in every example's command)
+rewrites each `val x = ...` whose value is hardware so that the node is named
+`x`. Expressions that are not bound to a `val`, such as the `cycle + 1.U` in
+`cycle := cycle + 1.U`, get generated names that start with an underscore and
+often include the connection's target, like `_cycle_T`. When you want a
+specific name for an intermediate value, bind it with a `val`, or call
+`.suggestName("flip_now")` on the expression. Generated names are stable only
+as long as the surrounding code is unchanged, so a `val` name is the reliable
+way to make a signal easy to find. The waveform chapter shows where these
+names appear in a VCD file.
+
+## Diagnosing printing problems
+
+| Symptom | Phase | Cause |
+|---|---|---|
+| `error: The s-interpolator prints the Scala .toString of Data objects` | Scala compile | `printf(s"...")` instead of `printf(cf"...")` |
+| A `println` in the module prints once, with no values | Elaboration | Expected: `println` runs while the generator builds the circuit |
+| No `printf` output for some cycles | Simulation | Reset was high, or an enclosing `when` was false |
+| A printed register looks one cycle late | Simulation | Expected: `printf` reports values before the edge updates registers |
+| A signal is called `_x_T_1` in generated output | Elaboration | The expression was not bound to a `val`; name it or use `suggestName` |
+
+## Design trade-offs
+
+`printf` is a debugging aid for simulation, not part of the circuit's
+function. It costs nothing in the testbench and shows internal state that
+ports cannot reach without changing the interface. It also prints every
+enabled cycle, so a long run produces long logs. Guard detailed messages with
+`when` around the events you care about, and keep formats fixed-width so lines
+stay comparable.
+
+For checking values, prefer testbench `expect` calls (next chapter): they stop
+the test with a precise message when a value is wrong, while a `printf` only
+reports. For seeing many signals across many cycles, a waveform (the chapter
+after that) scales better than reading text.
+
+## Check your understanding
+
+1. Why does the first `printf` line report `last` as 0 even though the
+   testbench has just poked 65?
+2. What two conditions can disable a `printf` on a given cycle?
+3. Why is `printf(s"...")` rejected at compile time instead of printing
+   something unhelpful?
+4. After `val sum = a + b`, what is the adder node called in FIRRTL, and what
+   might it be called if you wrote `out := a + b` instead?
+
+## Summary and next step
+
+A `printf` is a node in the circuit that writes a message at each enabled
+rising edge, reporting values as they stand before the edge. Enclosing `when`
+blocks and the implicit not-in-reset condition decide when it fires. The `cf`
+interpolator formats numbers in decimal, hex, binary, or as characters, and
+prints `Vec`s and Bundles whole. The compiler plugin turns `val` names into
+signal names; unnamed expressions get underscore-prefixed names.
+
+The next chapter turns to the other side of the boundary: the `chiseltest`
+testbench API, where `poke`, `peek`, `expect`, and `clock.step` drive and check
+a design, and where failed checks and stalled tests produce their own
+diagnostics.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Printing" and "Naming".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

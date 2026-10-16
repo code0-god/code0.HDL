@@ -1,0 +1,244 @@
+---
+title: "Chisel — Muxes and Input Selection"
+order: 9
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Muxes and Input Selection"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Muxes and Input Selection
+
+Almost every datapath ends in a choice: which register feeds the ALU, which
+requester gets the bus, which table entry an index names. Chisel offers one
+two-way primitive, `Mux`, and a small family of utilities in `chisel3.util`
+that build wider selectors from it. They differ less in what they compute
+than in what they *assume* about the selectors: that one condition beats
+another, that the selector is an index, or that exactly one selector is true.
+This chapter covers the *Muxes and Input Selection* explanation of the
+official Chisel documentation and makes those assumptions observable.
+
+After this chapter, you should be able to:
+
+- write the same selection with `Mux`, `MuxCase`, `MuxLookup`, `Mux1H`, and
+  `PriorityMux`, and say which form fits which kind of selector;
+- predict each form's output when several selectors are true at once, or none;
+- explain why `Mux1H` is cheaper than a priority chain and what that costs;
+- diagnose the type and syntax mistakes these utilities typically produce.
+
+## Prerequisites and phase
+
+You need `Mux(cond, a, b)` and `===` from the combinational circuits chapter,
+and Scala `Seq`s of pairs written `key -> value`. All of these utilities are
+**elaboration-time** functions. Each call runs once while the module is built
+and leaves behind a tree of ordinary two-way multiplexers or AND-OR gates; no
+"`MuxCase` hardware" exists in the circuit. The priority and one-hot rules are
+properties of that generated tree, observed at **simulation** time.
+
+## Mental model: what the selector promises
+
+| Utility | Selector form | Rule when several selectors are true | When none is true |
+|---|---|---|---|
+| `Mux(c, a, b)` | One `Bool` | Not applicable | `b` |
+| `MuxCase(default, Seq(c -> v, ...))` | Independent `Bool` conditions | The first listed true condition wins | `default` |
+| `MuxLookup(key, default)(Seq(k -> v, ...))` | One value compared with constant keys | Keys are distinct values of one signal, so at most one matches | `default` |
+| `PriorityMux(sels, values)` | `Bool`s in priority order | The lowest-index true selector wins | Falls through to the last value |
+| `Mux1H(sels, values)` | One-hot `Bool`s | **Undefined**: the caller promised this never happens | Undefined as well |
+
+Read the table as a contract. `MuxCase` and `PriorityMux` build a chain of
+`Mux`es, so later entries sit behind earlier ones; that chain is what gives
+them priority. `MuxLookup` is a `MuxCase` whose conditions are all
+`key === k`, which can never overlap. `Mux1H` uses the promise that at most
+one selector is true to skip the chain entirely: it ANDs each value with its
+selector and ORs the results. That is shallower and smaller hardware, and the
+price is that a broken promise produces a bit-wise OR of several values.
+
+## Rules and why they hold
+
+1. **Both inputs of `Mux` must be the same kind of `Data`.** `Mux` returns one
+   value whose type must describe both branches. Mixing `UInt` and `SInt`
+   stops elaboration rather than guessing a conversion.
+2. **`MuxCase` and `PriorityMux` order is priority.** The first true entry is
+   chosen, so reordering the list changes the hardware whenever conditions
+   overlap.
+3. **`MuxLookup` takes its mapping in a second argument list.** In Chisel 6
+   the form is `MuxLookup(key, default)(mapping)`. The older three-argument
+   call no longer compiles. The key can be a `UInt` or a `ChiselEnum` value.
+4. **Parenthesise comparisons inside pairs.** In Scala, `->` binds tighter
+   than `===`, so `sel === 0.U -> a` means `sel === (0.U -> a)`. Write
+   `(sel === 0.U) -> a`.
+5. **Use `Mux1H` only when exclusivity is guaranteed by construction.** A
+   one-hot state encoding, a decoded index, or an arbiter's grant vector are
+   good sources. Simulation will not warn you when the assumption fails.
+
+## Walkthrough 1: five ways to say the same thing
+
+Read `Select.scala`. Four constant inputs, 11, 22, 33, and 44, are selected
+by a 2-bit `sel`. The Scala `Seq.tabulate` builds four `Bool`s during
+elaboration; `hit(i)` is `sel === i`, so for any `sel` exactly one of them is
+true. The module then drives five outputs from the same inputs:
+
+| Output | Construction |
+|---|---|
+| `nested` | Three hand-nested `Mux` calls, last input as the final else |
+| `muxCase` | `MuxCase` with three conditions and input 3 as the default |
+| `muxLookup` | `MuxLookup` on `sel` with keys 0–2 and input 3 as the default |
+| `oneHot` | `Mux1H` over all four `hit` bits |
+| `priority` | `PriorityMux` over all four `hit` bits |
+
+<Example id="mux-family" file="Select.scala" />
+
+`Tb.scala` pokes every `sel` value and prints all five outputs side by side.
+
+<Example id="mux-family" file="Tb.scala" />
+
+Predict before running: is there any `sel` for which two outputs disagree?
+
+They cannot. Because the `hit` bits are exclusive by construction, priority
+never comes into play and the one-hot promise always holds. Every line shows
+the same value in all five columns, `sel=0` through `sel=3` selecting 11 to 44.
+The `sel=3` row is the interesting one: `nested`, `muxCase`, and `muxLookup`
+reach 44 through their default or final else branch, while `oneHot` and
+`priority` reach it through the true `hit(3)` bit.
+
+The utilities agree on *values* here, but not on the hardware they generate.
+That difference only becomes visible when the assumptions are broken, which is
+the next walkthrough.
+
+Variations:
+
+- Add a duplicate key to the `MuxLookup` mapping, `1.U -> 99.U`, after the
+  existing three. The `sel=1` row now shows 99 in the `lookup` column and 22
+  everywhere else. The lookup is built as a chain over the list, and the entry
+  listed last ends up outermost, so a duplicate key silently overrides the
+  earlier one.
+- Replace the last input of the nested `Mux` with `-1.S`. Elaboration stops
+  with `java.lang.AssertionError: can't create Mux with heterogeneous types
+  class chisel3.UInt and class chisel3.SInt` (rule 1).
+- Write the first `MuxCase` condition as `io.sel === 0.U -> values(0)`. The
+  Scala compiler reports `type mismatch; found: (chisel3.UInt, chisel3.UInt),
+  required: chisel3.UInt`, pointing at the `===`: the pair was built first and
+  then handed to `===` (rule 4).
+- Call `MuxLookup(io.sel, values(3), Seq(...))` with three arguments. The
+  compiler lists the two curried overloads, one for `UInt` keys and one for
+  `EnumType` keys, and reports that neither `cannot be applied to` three
+  arguments (rule 3).
+
+## Walkthrough 2: when the selectors overlap
+
+Read `Pick.scala`. A 4-bit request vector `req` is split into four `Bool`s with
+`asBools`; bit 0 is requester 0. The same four values, 11 to 44, belong to the
+four requesters. Three outputs choose among them:
+
+- `lowFirst` uses `PriorityMux`, so the lowest-numbered request wins.
+- `highFirst` uses `MuxCase` with the list written from requester 3 down to
+  requester 0, so the highest-numbered request wins, and 0 is the default.
+- `oneHot` uses `Mux1H`, which assumes at most one request.
+
+<Example id="priority" file="Pick.scala" />
+
+`Tb.scala` drives four request patterns, printed most significant bit first:
+one request, two adjacent requests, two separated requests, and none.
+
+<Example id="priority" file="Tb.scala" />
+
+Before running, predict all three outputs for `0110` and for `0000`. For the
+`oneHot` column with two requests, work out 22 OR 33 in binary.
+
+| `req` | Requests | `low` | `high` | `onehot` |
+|---|---|---|---|---|
+| `0100` | 2 | 33 | 33 | 33 |
+| `0110` | 1 and 2 | 22 | 33 | 22 OR 33 = 55 |
+| `1010` | 1 and 3 | 22 | 44 | 22 OR 44 = 62 |
+| `0000` | none | 44 | 0 | 0 |
+
+With one request all three agree, so `Mux1H` is a valid choice for that input.
+With two requests, the priority utilities each pick a winner according to
+their order, while `Mux1H` returns a value that belongs to no requester:
+`010110` OR `100001` is `110111`, 55. That is exactly the AND-OR structure
+described in the mental model, observed in simulation. Treat it as an
+illustration, not a behaviour to rely on; the contract calls it undefined and
+a different input type or a future version may generate a different structure.
+
+The empty request is also instructive. `MuxCase` returns its explicit default,
+0. `Mux1H` ANDs every value with a 0 selector and returns 0. `PriorityMux`
+has no default argument: its chain falls through to the last value, 44, as if
+requester 3 had asked. If "no request" must be distinguishable, test `req` for
+zero separately or use `MuxCase` with a default.
+
+Variations:
+
+- Reverse the `MuxCase` list so it starts at requester 0. The `high` column
+  now matches the `low` column in every row with a request; only `0000` still
+  differs, 0 against 44, because the two utilities handle "none" differently.
+  List order alone decided which requester had priority.
+- Feed `Mux1H` a vector that is one-hot by construction:
+  `Mux1H(UIntToOH(PriorityEncoder(io.req)), values)`. `PriorityEncoder`
+  returns the index of the lowest set bit and `UIntToOH` decodes it back to a
+  single bit. The `onehot` column then equals `low` in every row, including 44
+  for `0000`, because `PriorityEncoder` of zero falls through to the last
+  index just as `PriorityMux` does.
+
+## Diagnosing selection mistakes
+
+| Symptom | Phase | Usual cause |
+|---|---|---|
+| `can't create Mux with heterogeneous types` | Elaboration | `Mux` branches of different `Data` kinds, such as `UInt` and `SInt` |
+| `type mismatch; found: (chisel3.UInt, chisel3.UInt)` | Scala compile | Missing parentheses around `===` inside a `->` pair |
+| `overloaded method apply ... cannot be applied to` on `MuxLookup` | Scala compile | Old three-argument `MuxLookup` call |
+| Output is a value no input has | Simulation | `Mux1H` with more than one selector true |
+| Idle request selects the last input | Simulation | `PriorityMux` with no selector true |
+| One table entry never selected | Simulation | Duplicate `MuxLookup` key, or an earlier `MuxCase` condition that always covers it |
+
+## Design trade-offs
+
+Choose the utility from the selector you actually have, not from habit:
+
+- An index or an enum value: `MuxLookup`, or a `Vec` indexed by the value when
+  the entries form a dense table, as in the bundles chapter.
+- Overlapping conditions with a deliberate order: `MuxCase` when you also need
+  an explicit default, `PriorityMux` when the selectors already form a priority
+  vector and the fall-through is acceptable.
+- A selector that is one-hot by construction: `Mux1H`. It avoids the depth of
+  a priority chain, which matters for wide selections on a critical path.
+
+The priority forms are always safe and sometimes slow: an N-way chain is N - 1
+multiplexers deep before synthesis restructures it. The one-hot form is fast
+and wrong if the promise fails, and nothing in Chisel or the simulator checks
+the promise for you. When exclusivity is not obvious from the code, either
+derive it explicitly or keep the priority form.
+
+A `when`/`.elsewhen` chain assigning one wire produces the same priority
+structure as `MuxCase`. Use the statement form when each branch drives several
+signals, and the expression form when one value is being chosen.
+
+## Check your understanding
+
+1. Why do all five columns of the first example agree for every `sel`?
+2. Which utility returned 44 for an empty request, and why does it not use a
+   default?
+3. Where does the value 62 come from in the `1010` row?
+4. What changes in the hardware, not just the output, when you swap
+   `PriorityMux` for `Mux1H`?
+5. Why does `sel === 0.U -> a` fail to compile, and what is the fix?
+
+## Summary and next step
+
+`Mux` is the only primitive; `MuxCase`, `MuxLookup`, `PriorityMux`, and `Mux1H`
+are elaboration-time builders that produce trees of it, or AND-OR logic for
+the one-hot case. List order sets priority in the chain-based forms; `MuxLookup`
+needs no priority because its keys cannot overlap; `Mux1H` buys depth and area
+with a promise the caller must keep.
+
+Every module so far has fixed its widths and data types in the source. The
+next chapter, polymorphism and parameterization, makes those choices
+parameters: modules generic over any `Data` type, and configuration objects
+that decide which ports and logic a generator builds.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Muxes and Input Selection".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

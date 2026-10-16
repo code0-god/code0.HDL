@@ -1,0 +1,8 @@
+order: 3
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Max4.scala
+  - Tb.scala
+expect:
+  stdout: "(ELABORATE Max2\\n){3}[\\s\\S]*SIMULATE in=4,9,2,7 out=9\\nSIMULATE in=1,2,3,200 out=200\\nSIMULATE in=50,50,10,10 out=50"

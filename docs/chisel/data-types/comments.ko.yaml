@@ -1,0 +1,18 @@
+"Literal widths are fixed while the generator runs.": |
+  리터럴 폭은 생성기가 실행되는 동안 결정된다.
+"A narrow SInt connected to a wider SInt is sign-extended.": |
+  좁은 SInt를 넓은 SInt에 연결하면 부호 확장된다.
+"asUInt keeps the same bits and the same width.": |
+  asUInt는 비트와 폭을 그대로 유지한다.
+"A narrow UInt connected to a wider UInt is zero-extended.": |
+  좁은 UInt를 넓은 UInt에 연결하면 0으로 확장된다.
+"Operator result widths are decided during elaboration.": |
+  연산자 결과 폭은 elaboration 중에 결정된다.
+"A 9-bit port cannot recover a carry that + already dropped.": |
+  +가 이미 버린 자리올림은 9비트 포트로도 복원되지 않는다.
+"Connecting 8 bits to a 4-bit port keeps only the low bits.": |
+  8비트를 4비트 포트에 연결하면 하위 비트만 남는다.
+"Eight needs four bits, so a 3-bit literal cannot hold it.": |
+  8에는 4비트가 필요하므로 3비트 리터럴에 담을 수 없다.
+"UInt(8.W) only describes a type; nothing in the circuit carries it.": |
+  UInt(8.W)는 타입을 기술할 뿐이며 회로의 어떤 노드도 아니다.

@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Grade.scala
+  - Tb.scala
+expect:
+  stdout: "SIMULATE level=0 force=false grade=0 alarm=0\\nSIMULATE level=50 force=false grade=1 alarm=0\\nSIMULATE level=150 force=false grade=2 alarm=0\\nSIMULATE level=250 force=false grade=3 alarm=1\\nSIMULATE level=250 force=true grade=0 alarm=0"

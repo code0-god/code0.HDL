@@ -1,0 +1,18 @@
+"last holds the previous cycle's input; false.B is its reset value.": |
+  last는 이전 사이클의 입력을 저장한다. 리셋 값은 false.B다.
+"High only when in is 1 now and was 0 last cycle.": |
+  in이 이번 사이클 1이고 이전 사이클 0일 때만 참이다.
+"The register samples in at this clock edge.": |
+  레지스터가 이 클럭 에지에서 in을 저장한다.
+"Counts 0 to max, then wraps back to 0.": |
+  0부터 max까지 센 뒤 0으로 돌아간다.
+"Flips its state in every cycle where p is true.": |
+  p가 참인 사이클마다 상태를 반전한다.
+"Reset loads 5 into this register.": |
+  리셋이 이 레지스터에 5를 저장한다.
+"No reset value: reset does not touch this register.": |
+  리셋 값이 없으므로 리셋이 이 레지스터를 바꾸지 않는다.
+"Load 9 into every register.": |
+  모든 레지스터에 9를 저장한다.
+"Hold reset for one edge while in changes to 6 and en is low.": |
+  in을 6, en을 0으로 두고 에지 하나 동안 리셋을 인가한다.

@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Mismatch.scala
+expect:
+  code: nonzero
+  stderr: "ChiselException: Connection between left \\(Bridge\\.io\\.out: IO\\[Link\\]\\) and source \\(Bridge\\.io\\.in: IO\\[TaggedLink\\]\\) failed @\\.tag: Left Record missing field \\(tag\\)"

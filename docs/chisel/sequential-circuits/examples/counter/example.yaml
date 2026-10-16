@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Blinker.scala
+  - Tb.scala
+expect:
+  stdout: "cycle=0 count=0 pulse=1 wave=0\\ncycle=1 count=1 pulse=0 wave=1\\ncycle=2 count=2 pulse=0 wave=1\\ncycle=3 count=0 pulse=1 wave=1\\ncycle=4 count=1 pulse=0 wave=0\\ncycle=5 count=2 pulse=0 wave=0\\ncycle=6 count=0 pulse=1 wave=0\\ncycle=7 count=1 pulse=0 wave=1\\ncycle=8 count=2 pulse=0 wave=1"

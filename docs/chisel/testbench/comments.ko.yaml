@@ -1,0 +1,12 @@
+"next is combinational: it follows a poke without a clock step.": |
+  next는 조합 출력이다. 클록 step 없이 poke를 따라간다.
+"chiseltest has already pulsed reset once before this line runs.": |
+  이 줄 이전에 chiseltest가 reset을 이미 한 번 인가했다.
+"A poked value stays until the testbench pokes again.": |
+  poke한 값은 테스트벤치가 다시 poke할 때까지 유지된다.
+"The wrong expectation: 3 + 4 is 7, not 8.": |
+  잘못된 기댓값이다. 3 + 4는 8이 아니라 7이다.
+"The count advances only while start is held high.": |
+  start가 1로 유지되는 동안에만 count가 증가한다.
+"The bug: start drops after one cycle, so done never rises.": |
+  버그: start가 한 사이클 뒤 내려가므로 done이 1이 되지 않는다.

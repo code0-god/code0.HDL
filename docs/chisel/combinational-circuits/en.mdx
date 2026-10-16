@@ -1,0 +1,284 @@
+---
+title: "Chisel — Combinational Circuits"
+order: 2
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Combinational Circuits, Operators, Functional Abstraction, Unconnected Wires"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Combinational Circuits
+
+A combinational circuit computes its outputs from its current inputs, with no
+memory of earlier cycles. In Chisel you describe one by writing expressions and
+connections; elaboration turns each operator into a node of a circuit graph.
+This chapter covers the *Combinational Circuits*, *Operators*, *Functional
+Abstraction*, and *Unconnected Wires* explanations of the official
+documentation: the operator set, bit fields and concatenation, `Wire` with
+`when` blocks, Scala functions that build hardware, and the rule that every
+output must be driven.
+
+After this chapter, you should be able to:
+
+- predict the value of bitwise, bit-field, reduction, and comparison
+  expressions on a given input, including where `Cat` places each argument;
+- trace a `when`/`.elsewhen`/`.otherwise` chain and apply the
+  last-connection-wins rule;
+- write a Scala `def` that returns hardware and explain how many copies of that
+  hardware each call creates;
+- read a *not fully initialized* error and name the path that left a signal
+  undriven.
+
+## Prerequisites and phase
+
+You need the previous chapter's ground types and width rules. Everything here
+happens at two moments. During elaboration, each expression adds nodes to the
+graph and each `:=` records a connection; `when` blocks record *conditions* on
+those connections. During simulation, the graph is evaluated on every input
+change. A Scala `if` still chooses which hardware to build, while `when`
+describes hardware that chooses between values at run time.
+
+## Mental model: expressions build trees, names build graphs
+
+`(a & b) | (~c & d)` is a tree: input wires at the leaves, operators inside,
+and the final `|` at the root. A `val` gives a name to an intermediate node so
+it can feed several later expressions. That fan-out turns trees into an
+arbitrary directed acyclic graph. The `val` binds a Scala name to the node; it
+creates no extra hardware.
+
+Connections work differently from expressions. `Wire(UInt(8.W))` creates a
+named node that has no driver yet. Each `:=` to it, possibly inside a `when`,
+adds a candidate driver guarded by the enclosing condition. When elaboration
+ends, Chisel resolves the candidates in program order: a later connection whose
+condition holds overrides an earlier one. The result is a chain of
+multiplexers, with the last connection closest to the output.
+
+## Core rules
+
+**Chisel operators are Scala methods with Chisel names.** Bitwise `~ & | ^`,
+arithmetic `+ - * / %`, comparisons `< <= > >=`, and logical `! && ||` on
+`Bool` read as in most languages. Equality is `===` and inequality `=/=`,
+because Scala reserves `==` for comparing Scala objects; `==` returns a Scala
+`Boolean`, which cannot drive hardware.
+
+**Precedence is Scala's, not Verilog's.** Scala decides by an operator's first
+character, and `=` ranks above `&`, `^`, and `|`. So `x & y === y` parses as
+`x & (y === y)`. When in doubt, parenthesize.
+
+**Bit fields count from the least significant bit.** `x(0)` is the LSB,
+`x(7, 4)` is the high nibble of an 8-bit `x` (high index first). With Scala
+`Int` indices the selection is fixed during elaboration and costs no logic, only
+wiring. `Cat(a, b)`
+places `a` in the most significant bits. `andR`, `orR`, and `xorR` reduce all
+bits of a value to one `Bool`: all ones, any one, and odd parity.
+
+**`Mux(sel, a, b)` is the expression form of a choice.** It produces `a` when
+`sel` is true, `b` otherwise, at the width of the wider input. It suits a single
+two-way choice; `when` suits several signals or several conditions. The muxes
+chapter covers the wider family.
+
+**The last connection wins.** Within a module, if two connections drive the
+same sink and both conditions hold, the one written later takes effect. An
+unconditional connection followed by a conditional one is how you write a
+default.
+
+**Every output and wire must be driven on every path.** If some combination of
+`when` conditions leaves a sink without a connection, the circuit has no value
+for it. Chisel does not invent one. The FIRRTL check that runs before
+simulation rejects the circuit with *not fully initialized*. Either connect a
+default first, cover the remaining case with `.otherwise`, use
+`WireDefault(value)`, or connect `DontCare` to state that the value does not
+matter.
+
+## Walkthrough: the operator set
+
+`Ops.scala` applies one operator per output to two 8-bit inputs. Read the
+three commented groups: bit fields, `Cat`, and reductions. The testbench prints
+every output in hexadecimal for three input pairs.
+
+<Example id="operators" file="Ops.scala" />
+
+<Example id="operators" file="Tb.scala" />
+
+Before running, work out the first row by hand for `x = 0xc5` and `y = 0x0f`.
+In binary, `x` is `1100_0101`.
+
+| Output | Computation | Value |
+|---|---|---|
+| `and` | `1100_0101 & 0000_1111` | `05` |
+| `or` | `1100_0101 \| 0000_1111` | `cf` |
+| `xor` | `1100_0101 ^ 0000_1111` | `ca` |
+| `not` | `~1100_0101` | `3a` |
+| `hi` | `x(7, 4)` | `c` |
+| `msb` | `x(7)` | `1` |
+| `swap` | `Cat(x(3, 0), x(7, 4))` = `0101` then `1100` | `5c` |
+| `all`, `any`, `par` | four ones: not all, some, even count | `0`, `1`, `0` |
+| `same` | `x === y` | `0` |
+
+The run confirms each column, and the other two rows test the edges: `0xff`
+makes `andR` true and `xor` zero; `0x00` makes `orR` false and `not` all ones.
+`swap` in particular shows `Cat` order: the low nibble came first in the
+argument list and now occupies the high nibble.
+
+Variation one: replace `===` with `==`. The Scala compiler stops with a type
+mismatch that reports `found: Boolean` and `required: chisel3.Data`. Scala
+compared the two port objects during elaboration, got a plain `Boolean`, and
+`:=` cannot connect that to hardware.
+
+Variation two: change the last line to `io.same := io.x & io.y === io.y`,
+intending "all bits of `y` are set in `x`". The first row now reports `same=1`,
+although `0x05` is not `0x0f`. Precedence made it `io.x & (io.y === io.y)`: the
+comparison is always true, so the result is `x & 1`, and connecting that 8-bit
+value to a `Bool` keeps bit 0 of `x`, which is 1 for `0xc5`. Writing
+`(io.x & io.y) === io.y` restores the intended zero.
+
+## Walkthrough: `Wire`, `when`, and last connection wins
+
+`Grade.scala` classifies an 8-bit `level` into four grades. Read the `grade`
+wire first: a four-way `when` chain drives it, and then a separate `when
+(io.force)` drives it again. Then read `alarm`: `WireDefault(false.B)` gives it
+a value on every path, and a single `when` raises it for grade 3.
+
+<Example id="wire-when" file="Grade.scala" />
+
+<Example id="wire-when" file="Tb.scala" />
+
+Predict all five rows. The interesting one is the last: `level = 250` with
+`force` high.
+
+Trace that row. The chain tests `level > 200` first, which holds, so the chain
+connects 3. The `.elsewhen` branches are skipped, because a chain picks only
+its first true condition. Then the separate `when (io.force)` block, written
+later, also holds and connects 0. Its connection is later in program order, so
+it wins: `grade` is 0. `alarm` compares the final `grade`, not the chain's
+intermediate choice, so it stays at its default `false`. In the output, compare
+the fourth and fifth rows: the same level gives grade 3 with the alarm raised,
+then grade 0 with the alarm low.
+
+Variation one: move the `when (io.force)` block above the chain. The fifth row
+changes to `grade=3 alarm=1`. The chain always connects something, because
+`.otherwise` covers every remaining case, so a connection written after the
+force block always overrides it. Position in the source, not the condition's
+importance, decides priority.
+
+Variation two: delete the `.otherwise` branch. The circuit no longer drives
+`grade` when `level` is 0 and `force` is low. The run fails before simulation
+with `RefNotInitializedException` and *Reference grade is not fully
+initialized*, and the message prints the multiplexer chain with `VOID` as the
+missing case. The next failure example studies the same error on a port.
+
+## Walkthrough: functions that return hardware
+
+`Ripple.scala` builds a ripple-carry adder from a Scala function. `fullAdd`
+takes three `Bool`s and returns a Scala tuple of two `Bool` nodes, the sum and
+the carry. Its `println` runs on each call. `Ripple` calls it once per bit in a
+Scala `for`, threading the carry through a Scala `var`, and finally
+concatenates the carry and the sum bits with `Cat`.
+
+<Example id="function-abstraction" file="Ripple.scala" />
+
+<Example id="function-abstraction" file="Tb.scala" />
+
+Predict how many `ELABORATE` lines appear for `Ripple(4)` and whether any of
+them appear between `SIMULATE` lines. Then predict `sum` for `9 + 7`.
+
+`fullAdd` is called four times during elaboration, so four `ELABORATE` lines
+come first and none later: the testbench reuses the same four full adders on
+every poke. A Scala function is a way to write the gates once and stamp them out
+several times. Each call adds new nodes; nothing is shared between calls the way
+a software subroutine is shared. Tracing `9 + 7` (`1001 + 0111`): bit 0 gives
+sum 0 and carry 1; bits 1 and 2 each see `0 + 1 + 1` and give sum 0, carry 1;
+bit 3 sees `1 + 0 + 1` and gives sum 0, carry 1. `Cat` places the final carry
+on top, so `sum` is `10000`, which is 16. The 5-bit output is wide enough for
+`15 + 15 = 30`.
+
+Variation one: pass `false.B` instead of `carry` to `fullAdd`. The four calls
+still happen, but no adder sees the previous carry. Each bit becomes `a ^ b`,
+and only bit 3's carry reaches the output. `3 + 5` gives 6, `9 + 7` gives 14,
+and `15 + 15` gives 16. The structure of the calls decides the circuit; the
+function body did not change.
+
+Variation two: change the testbench to `new Ripple(8)`. Eight `ELABORATE` lines
+appear and the sums are unchanged. Width is a Scala parameter, so the generator
+built a different circuit from the same source.
+
+## Failure: an output not driven on every path
+
+This example fails on purpose. `Gate` drives `io.out` only inside
+`when (io.en)`, and the FIRRTL check that chiseltest runs before simulation
+raises `RefNotInitializedException` with *Reference io is not fully
+initialized*.
+
+<Example id="unconnected-output" file="Gate.scala" />
+
+Read the diagnostic from the bottom up. The last line, starting with a colon,
+shows the offending sink and its driver: `io.out` receives a `mux` of `io.en`,
+`io.in`, and `VOID`, where `VOID` marks the path with no connection. The first
+line names the module and the aggregate `io`, which holds the bad field.
+
+Elaboration itself succeeds: emitting CHIRRTL for `Gate` prints a module with a
+lone `when io.en` connection. The check belongs to the compiler pass that
+chiseltest runs before handing the circuit to the simulator, so the error
+appears when `test(...)` starts, not when `new Gate` is constructed. Two
+one-line fixes pass: add `io.out := 0.U` before the `when` as a default, or add
+`io.out := DontCare` to say the value is irrelevant while `en` is low.
+`DontCare` leaves the value unspecified, so use it only when no consumer reads
+the output in that state.
+
+## Diagnosing combinational mistakes
+
+| Symptom | Phase | Cause |
+|---|---|---|
+| `type mismatch; found: Boolean, required: chisel3.Data` | Scala compile | `==` used instead of `===` |
+| A comparison result looks like a single input bit | Simulation | Scala precedence grouped `===` before `&`, `^`, or `\|` |
+| `Reference X is not fully initialized` with `VOID` in a `mux` | Pre-simulation check | Some `when` path leaves `X` undriven |
+| A condition seems ignored | Simulation | A later connection to the same sink overrides it |
+| More gates than expected | Elaboration | Each call of a hardware-building function adds a fresh copy |
+
+## Design trade-offs
+
+`Mux` keeps a two-way choice in one expression and states the result width
+directly. `when` scales to several signals that change together and to priority
+chains, but every sink it touches needs a value on every path.
+`WireDefault(v)` makes the default visible at the declaration, which reads
+better than a separate first connection when the default is a constant.
+
+A Scala function is the lightest form of reuse: no new module boundary, no
+ports, and its arguments can be any Scala values, including widths or other
+functions. The cost is that the gates are inlined into the caller. When you want
+a named, separately visible block, a `Module` is the tool, covered in the
+modules chapter.
+
+## Check your understanding
+
+1. In `Cat(x(3, 0), x(7, 4))`, which argument ends up in bits 7 to 4, and why?
+2. A wire is connected to 1 unconditionally and then to 2 inside `when (c)`. What
+   does it carry when `c` is false, and when `c` is true?
+3. How many full adders exist in the circuit after `Ripple(4)` elaborates, and
+   how many after the testbench has poked ten input pairs?
+4. Why does deleting `.otherwise` in `Grade` fail, while `alarm` needs no
+   `.otherwise` at all?
+5. Where in the pipeline does *not fully initialized* come from, and why does
+   emitting CHIRRTL not report it?
+
+## Summary and next step
+
+Expressions build trees of operator nodes and `val` names add fan-out. Chisel
+spells equality `===` and inherits Scala's precedence. Bit fields count from the
+LSB and `Cat` puts its first argument on top. A `Wire` collects connections,
+`when` guards them, and the last true connection wins. A Scala function that
+returns hardware stamps out a new copy on each call. Every sink needs a driver on
+every path, or the pre-simulation check rejects the circuit.
+
+The next chapter groups signals into aggregates: `Bundle` for named fields,
+`Vec` for indexed elements, and `Flipped` for interfaces whose fields point in
+both directions.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Combinational Circuits",
+"Operators", "Functional Abstraction", and "Unconnected Wires".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

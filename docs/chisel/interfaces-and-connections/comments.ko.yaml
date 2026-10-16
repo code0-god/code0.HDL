@@ -1,0 +1,14 @@
+"A subclass inherits data and valid and adds one more field.": |
+  하위 클래스는 data와 valid를 상속하고 필드 하나를 추가한다.
+"Flipped turns every field of in into an input of the stage.": |
+  Flipped는 in의 모든 필드를 stage의 입력으로 바꾼다.
+"Drop the word if its parity bit disagrees with the data.": |
+  parity 비트가 data와 맞지 않으면 그 word를 무효로 만든다.
+"<> pairs fields by name; tag has no partner on the left.": |
+  <>는 이름으로 필드를 짝짓는다. 왼쪽에는 tag의 짝이 없다.
+"Offer five values; advance only when the consumer took one.": |
+  값 다섯 개를 제공하고, 소비자가 받아 간 사이클에만 다음 값으로 넘어간다.
+"One <> per link connects valid, bits, and ready in their own directions.": |
+  링크마다 <> 하나가 valid, bits, ready를 각자의 방향으로 연결한다.
+"The testbench is the consumer: it refuses data for three cycles.": |
+  테스트벤치가 소비자 역할을 하며 처음 세 사이클은 데이터를 받지 않는다.

@@ -1,0 +1,282 @@
+---
+title: "Chisel — Polymorphism and Parameterization"
+order: 10
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Polymorphism and Parameterization"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Polymorphism and Parameterization
+
+Every chapter so far has written generators with a fixed shape: an 8-bit
+counter, a 4-entry ROM, a queue of `UInt`. Real designs repeat the same
+structure for many payloads and sizes. A pipeline register looks the same
+whether it carries a byte or a packet header; an accumulator is the same
+circuit at 4 bits or 32. This chapter covers the official *Polymorphism and
+Parameterization* explanation: how Scala type parameters and ordinary
+constructor arguments let one class describe that whole family.
+
+After this chapter, you should be able to:
+
+- write a function or module that is generic over a Chisel type `T <: Data`
+  and instantiate it with both a `UInt` and a `Bundle`;
+- explain why the `gen` argument must be a Chisel type and never hardware;
+- collect a module's Scala parameters in a `case class`, validate them with
+  `require`, and make a port optional with `Option`;
+- read the diagnostics that appear when a type bound, a `gen` argument, or a
+  parameter check is violated.
+
+## Prerequisites and phase
+
+You need Bundles (chapter 3), module instantiation (chapter 4), `RegInit`
+(chapter 5), and `Mux` (chapters 2 and 9). Everything in this chapter happens
+during **elaboration**. Type parameters are resolved by the Scala compiler,
+before any circuit exists, and constructor arguments are read while the
+generator runs. The simulated circuit never sees `T` or `AccConfig`; it sees
+only the ports and nodes that those values caused the generator to build.
+
+## Mental model: two kinds of parameter
+
+A Chisel class can be parameterized in two ways, and they fail in different
+phases.
+
+| Kind | Example | Decided by | Wrong value is caught by |
+|---|---|---|---|
+| Type parameter | `class Pick[T <: Data](gen: T)` | Scala compiler, from the argument's static type | Scala compiler (bound check) |
+| Value parameter | `class Accumulator(cfg: AccConfig)` | Generator code, while it runs | Your own `require`, at elaboration |
+
+A **type parameter** says "this circuit works for any payload type in some
+family". The upper bound after `<:` names the family. `T <: Data` admits
+every Chisel type, including Bundles and Vecs. `T <: Bits` admits only types
+with a flat bit-vector view such as `UInt`, `SInt`, and `Bool`, so a generic
+body may use bit operations on it. The bound is a promise in both directions.
+The body may use only what the bound guarantees, and callers may pass only
+types inside it.
+
+A Chisel class needs more than the Scala type `T`, though. To declare a port
+it must know the exact width and field layout, and a Scala type parameter is
+erased by the time the generator runs. That is why generic Chisel classes
+take a `gen: T` argument: a *Chisel type* object such as `UInt(8.W)` or
+`new Pixel` that serves as a template. `Input(gen)`, `Output(gen)`, `Wire(gen)`
+and `Reg(gen)` each make a fresh hardware copy shaped like that template. The
+template itself is never connected to anything.
+
+A **value parameter** is any Scala value the generator reads: an `Int` width,
+a `Boolean` feature switch, a sequence of constants. Chisel adds nothing here.
+These are ordinary Scala constructor arguments, and the generator branches on
+them with Scala `if`, exactly as the introduction's `if (withParity)` remark
+suggested.
+
+## Core rules
+
+1. **Bound the type parameter by what the body needs.** `Choose` only calls
+   `Mux`, which accepts any `Data`, so `T <: Data` is right. A body that
+   extracts a bit with `x(0)` needs `T <: Bits`; under `T <: Data` the same
+   line fails to compile with `T does not take parameters`. A tighter bound
+   than necessary rejects useful payloads at compile time.
+2. **Pass a Chisel type as `gen`, never hardware.** `UInt(8.W)` and `new Pixel`
+   are types. `0.U(8.W)`, `io.in`, or a `Wire` are hardware. A port cannot be
+   shaped like a wire that already belongs to another module, and Chisel stops
+   elaboration with `ExpectedChiselTypeException` if you try.
+3. **Let the type checker relate arguments.** When a generic function takes
+   two arguments of type `T`, Scala infers one `T` for both. That is the
+   compile-time guarantee that both inputs of a multiplexer have the same
+   shape.
+4. **Group value parameters and check them once.** A `case class` gives the
+   parameter set a name, equality, and a single place for `require` checks.
+   Those checks run before the module constructor touches any hardware.
+5. **Make optional ports `Option`s.** `Some(IO(...))` creates the port and
+   `None` omits it from the circuit entirely. Code that drives or reads the
+   port uses `foreach` or `map` so it disappears together with the port.
+
+## Walkthrough: one class, two payload types
+
+Read `Pick.scala` first. `Pixel` is a plain three-field Bundle. `Choose` is a
+generic function: given a `Bool` and two values of the same type `T`, it
+returns a `Mux` of type `T`. `Pick[T <: Data]` takes a template `gen` and uses
+it for three ports. The `println` runs during elaboration and reports which
+template it received and how wide that template is.
+
+<Example id="type-parameter" file="Pick.scala" />
+
+Then read `Tb.scala`. It runs two separate tests. The first builds
+`Pick(UInt(8.W))`, pokes 17 and 99 into `a` and `b`, and reads `out` for both
+selector values. The second builds `Pick(new Pixel)` and pokes all six fields
+of the two Bundles. For the Bundle output it prints each field and also the
+whole Bundle packed into one `UInt`.
+
+<Example id="type-parameter" file="Tb.scala" />
+
+Trace the elaboration before running. The first `test` call constructs
+`Pick` with `T = UInt`, so the generator creates three 8-bit ports and one
+8-bit multiplexer, and prints a line naming `UInt` with 8 bits. The second
+call constructs a different circuit from the same class: `T = Pixel`, three
+24-bit Bundle ports, and a Bundle-wide multiplexer. `Choose` itself did not
+change. Scala inferred `T` from the arguments at each call.
+
+Predict before pressing Run:
+
+- What widths do the two `ELABORATE` lines report?
+- With `sel = 1`, which input reaches `out` in each test?
+- The packed value concatenates the fields in declaration order with the first
+  field in the most significant bits. What hex value does `sel = 0` produce for
+  `r=1, g=2, b=3`?
+
+In the output, look for an 8-bit `UInt` and a 24-bit `Pixel` elaboration
+line, each immediately followed by that test's simulation lines. `sel = 0`
+selects `a` and `sel = 1` selects `b` in both circuits. The Bundle result is
+`b` field for field: the multiplexer switched all 24 bits together. The packed
+values `0x10203` and `0xa141e` are `r`, `g`, `b` concatenated with `r` on
+top, the same `asUInt` order you saw in the Bundles chapter.
+
+What this proves: the type parameter is resolved once per instance, during
+elaboration, and the resulting circuits are as different as two hand-written
+modules would be. Nothing generic survives into simulation.
+
+### Variations
+
+Change the bound from `T <: Data` to `T <: Bits` in `class Pick` and run
+again. The Scala compiler now rejects `new Pick(new Pixel)` in `Tb.scala`
+with `inferred type arguments [Pixel] do not conform to ... type parameter
+bounds [T <: chisel3.Bits]`. Nothing elaborates, not even the valid `UInt`
+test, because the whole program must compile first. The bound is a contract
+on callers, checked where the caller writes the argument.
+
+Restore the bound and instead change the first test to `new Pick(0.U(8.W))`.
+This compiles, because a literal is still a `UInt` to Scala. Elaboration then
+stops inside `Input(gen)` with `chisel3.package$ExpectedChiselTypeException:
+'UInt<8>(0)' must be a Chisel type, not hardware`. The type checker cannot
+tell a template from a hardware value; Chisel checks that at elaboration.
+
+## Walkthrough: a configuration object and an optional port
+
+Read `Accumulator.scala`. `AccConfig` is a `case class` with two fields and a
+`require` that rejects widths below 2. `Accumulator` reads `cfg.width` for
+every port and register width. It reads `cfg.withCarry` with a Scala `if` to
+decide whether a `carry` output exists at all. The register update uses `+&`,
+the width-expanding add from the data types chapter: the sum is one bit wider
+than `acc`, the low bits go back into the register, and the top bit drives the
+optional `carry` port.
+
+<Example id="scala-parameters" file="Accumulator.scala" />
+
+`Tb.scala` loops over two configurations: 4 bits with a carry port, and 8 bits
+without one. For each, it reports whether the `carry` port exists, then adds
+5, 6, and 7, printing the registered sum and the carry of the pending
+addition before each clock step.
+
+<Example id="scala-parameters" file="Tb.scala" />
+
+Trace the 4-bit configuration. The register starts at 0. Adding 5 gives 5,
+then adding 6 gives 11. Before the third step, `acc +& io.in` computes 11 + 7
+= 18, a 5-bit result `1_0010`. The carry port shows 1 for that addition, and
+the register keeps the low 4 bits, 2. The 8-bit configuration follows the same
+additions, never overflows, and ends at 18.
+
+Predict before running: how many `carry` values does the 8-bit test print,
+and what does it print in their place? Does the 4-bit circuit still behave
+correctly after its carry fires?
+
+The run shows `carryPort=true` for the first configuration and a carry of 1
+only on the third line. The second configuration reports `carryPort=false`,
+and its carry column is a dash, because `dut.carry` is `None` and the
+testbench maps over it. The final sums, 2 and 18, are the same three
+additions taken modulo 16 and modulo 256.
+
+### Variations
+
+Change the first configuration to `AccConfig(1, withCarry = true)`. Nothing
+reaches the circuit: constructing the case class throws
+`java.lang.IllegalArgumentException: requirement failed: width must be at least
+2, got 1` during elaboration. Your own `require` gives a parameter error that
+names the parameter, instead of a later and more obscure width failure.
+
+In the testbench, replace the `map`/`getOrElse` line with
+`dut.carry.get.peek()`. The 4-bit test still works, but the 8-bit test throws
+`java.util.NoSuchElementException: None.get`. Optional ports push the same
+discipline onto every user: code that touches the port must handle its
+absence.
+
+## Parameterizing by module
+
+A generator can also take another *module* as its parameter. Declare a Scala
+trait that lists the ports the outer module needs, and bound the parameter by
+both `BaseModule` and that trait. Pass the child as a by-name argument
+(`=> T`) so it is constructed inside the parent's `Module(...)` call:
+
+```scala
+trait TwoInOne { def a: UInt; def b: UInt; def y: UInt }
+
+class Wrap[T <: BaseModule with TwoInOne](child: => T) extends Module {
+  val io = IO(new Bundle {
+    val a = Input(UInt(8.W)); val b = Input(UInt(8.W)); val y = Output(UInt(8.W))
+  })
+  val inner = Module(child)
+  inner.a := io.a; inner.b := io.b; io.y := inner.y
+}
+```
+
+With one `RawModule` (a module without the implicit clock and reset) that
+adds and another that subtracts, `new Wrap(new Add)` and `new Wrap(new Sub)`
+build two different circuits around the same wrapper. The trait gives the
+compiler enough information to type-check `inner.a`. A plain `Module`
+parameter would not.
+
+## Diagnosing parameter mistakes
+
+| Symptom | Phase | Cause |
+|---|---|---|
+| `inferred type arguments [X] do not conform to ... type parameter bounds` | Scala compile | Payload type outside the declared bound |
+| `ExpectedChiselTypeException: '...' must be a Chisel type, not hardware` | Elaboration | Hardware (literal, port, wire) passed as `gen` |
+| `IllegalArgumentException: requirement failed: <your message>` | Elaboration | A `require` in the parameter set rejected the value |
+| `NoSuchElementException: None.get` | Elaboration or test | Optional port accessed in a configuration that omits it |
+
+## Design trade-offs
+
+Type parameters pay off when the *structure* is identical and only the payload
+differs: registers, queues, arbiters, multiplexers. When the structure itself
+changes with the payload, a type parameter plus many `match` cases is usually
+harder to read than two modules.
+
+Configuration objects grow. Keep each `case class` to parameters that really
+change the circuit, give fields names rather than positional `Int`s, and put
+the derived values, such as an address width computed from a depth, in the case
+class body so every module agrees on them.
+
+Optional ports keep unused hardware out of small configurations, but each
+`Option` doubles the configurations a testbench must cover. A port that is
+always present but tied to a constant is simpler when the area cost does not
+matter.
+
+## Check your understanding
+
+1. Why does `Pick` need the `gen` argument when the class already has the type
+   parameter `T`?
+2. Why does `T <: Bits` break the Bundle test at compile time while
+   `Pick(0.U(8.W))` breaks only at elaboration?
+3. In the 4-bit accumulator, which hardware node produces the carry, and why is
+   it one bit wider than the register?
+4. What would you change in `Tb.scala` to add a third configuration of 6 bits
+   with a carry port, and what final sum and carry pattern do you expect?
+
+## Summary and next step
+
+Generic Chisel code works on two levels. Scala type parameters, bounded by
+`Data` or a narrower family, fix the payload type at compile time, while a
+`gen` template supplies the widths and fields the generator needs. Value
+parameters are plain Scala, best grouped in a validated `case class`, and they
+can add or remove ports through `Option`. All of it is decided during
+elaboration and leaves an ordinary, fixed circuit behind.
+
+The next chapter turns to observation inside that circuit: `printf` with the
+`cf` interpolator, which prints simulation-time values every clock cycle, and
+how Chisel names the signals you will later see in waveforms.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Polymorphism and
+Parameterization". [chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

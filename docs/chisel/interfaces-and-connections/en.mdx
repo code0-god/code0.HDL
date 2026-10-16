@@ -1,0 +1,343 @@
+---
+title: "Chisel — Interfaces and Connections"
+order: 7
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Interfaces and Connections, Connectable Operators"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Interfaces and Connections
+
+A port list written field by field works for one module. It stops working when
+the same group of signals crosses five module boundaries and every change must
+be repeated at each one. Chisel's answer is to treat an interface as a type: a
+`Bundle` subclass that captures the group once, can be extended by inheritance,
+and can be connected to a matching interface in one statement. This chapter
+covers the *Interfaces and Connections* explanation of the official Chisel
+documentation, the standard ready-valid interface `Decoupled`, and a short look
+at the newer *Connectable* operators.
+
+After this chapter, you should be able to:
+
+- build a family of interfaces with `Bundle` inheritance and nest them with
+  `Flipped` to describe both sides of a module;
+- predict what the bulk connection `<>` connects, in which direction, and
+  which mismatches stop elaboration;
+- read a ready-valid handshake cycle by cycle and say when a transfer happens;
+- choose between `:=`, `<>`, and `:<>=` for a given connection.
+
+## Prerequisites and phase
+
+This chapter builds on the bundles chapter (`Bundle`, `Flipped`, `Output`
+directions), the modules chapter (`Module(new ...)` instances), and registers
+from the sequential circuits chapter. Interface classes and bulk connections
+are entirely an **elaboration** concern: `<>` walks two bundle types in Scala,
+pairs fields by name, and records one ordinary connection per leaf. After
+elaboration nothing of the bundle structure survives except flattened port
+names such as `io_out_valid`. The handshake in the last walkthrough, by
+contrast, is a **simulation** concern: whether a transfer happens is decided
+every cycle by two wires.
+
+## Mental model: an interface is a type, a connection is a walk
+
+Think of a `Bundle` subclass as a named list of leaves, each with a direction
+relative to the bundle. `Flipped` inverts every direction underneath it, so one
+class can describe the producer's view and, flipped, the consumer's view of the
+same link.
+
+A bulk connection does not move a "bundle value". It walks both sides
+together:
+
+| Step | What `<>` does |
+|---|---|
+| 1 | Pair every field on the left with the field of the same name on the right |
+| 2 | Fail if a name exists on only one side |
+| 3 | For each leaf pair, look at which side may drive it (an output of this module, an input of a child) |
+| 4 | Record one `:=` per leaf in whichever direction is legal |
+
+Step 3 is the reason `<>` exists. A ready-valid link has `valid` and `bits`
+flowing one way and `ready` flowing back. A plain `:=` can only drive left from
+right, so it cannot express that link in one statement. `<>` looks at each
+leaf and drives it from whichever end is its source.
+
+## Rules and why they hold
+
+1. **Bundle subclasses inherit fields.** `class ParityLink extends Link` keeps
+   `data` and `valid` and adds `parity`. Every place that accepts a `Link` type
+   in Scala also accepts the subclass, but connections compare *field names*,
+   not Scala classes, as the failure example shows.
+2. **`Flipped` is recursive.** Wrapping a bundle flips every leaf inside it,
+   including nested bundles. Two flips cancel.
+3. **`<>` needs matching field names on both sides.** A field present on only
+   one side is a hard error during elaboration, because Chisel cannot tell
+   whether you forgot a wire or meant to drop it.
+4. **`<>` needs a legal driver for every leaf.** If both ends of a leaf are
+   outputs that would drive, there is no direction to choose, and elaboration
+   stops.
+5. **`:=` is one-way and tolerates extra fields on the right.** It drives every
+   field of the left side from the right side and ignores right-side fields the
+   left does not have. That convenience is also a hazard: a dropped field is
+   silent.
+6. **`Decoupled(T)` is a bundle of `ready`, `valid`, and `bits: T`.** As a port
+   it is the producer's view (`valid`, `bits` out, `ready` in);
+   `Flipped(Decoupled(T))` is the consumer's view. A transfer happens in a cycle
+   exactly when `valid` and `ready` are both high, which the `fire` method
+   computes.
+
+## Walkthrough 1: an interface family connected in a chain
+
+Read `Chain.scala` from the top. `Link` is a minimal producer-side interface.
+`ParityLink` extends it with one field. `StageIO` nests two of them: `in` is
+flipped, so all three of its fields become inputs to whatever module uses
+`StageIO`; `out` is not flipped, so its fields are outputs. `AddOne` uses that
+interface, passes `data + 1` forward, regenerates parity for the new value, and
+clears `valid` if the incoming parity bit does not match the incoming data
+(`xorR` is the reduction XOR from the combinational circuits chapter).
+Finally, `Chain` instantiates two stages and connects them with three `<>`
+statements: parent input to first stage, first stage to second stage, second
+stage to parent output.
+
+<Example id="bundle-inheritance" file="Chain.scala" />
+
+`Tb.scala` first prints the field names of a fresh `ParityLink` during
+elaboration, then drives three words into the chain: 5 with correct parity
+(even, so 0), 5 with a wrong parity bit, and 254 with correct parity (seven
+ones, so 1).
+
+<Example id="bundle-inheritance" file="Tb.scala" />
+
+Before running, predict: how many fields does `ParityLink` report, and in what
+order? For each input, what are `out`, its parity, and `valid`?
+
+Trace the first word. `first` sees `5` (binary `101`, parity 0) with parity 0,
+so its check passes and it forwards `6` (`110`, parity 0) with `valid` high.
+`second` sees a consistent word, forwards `7` (`111`, parity 1), and keeps
+`valid` high. For the second word only the incoming parity bit changed:
+`first` still computes 6 and 7 comes out of the chain, but `first` drops
+`valid`, and because `second` ANDs its own check with the incoming `valid`,
+the chain output reports `valid=0`. For 254, the two adders produce 255 and
+then 0; `+` keeps 8 bits, so the sum wraps, and the parity of 0 is 0.
+
+The `FIELDS` line shows three names, which is the observable proof of
+inheritance: `parity` from the subclass, `valid` and `data` from `Link`. The
+order is reversed from declaration order (newest field first). Chisel stores
+bundle elements that way so that the first-declared field ends up in the most
+significant bits when the bundle is packed with `asUInt`.
+
+Two variations are worth predicting before you try them:
+
+- Change `second.io.in <> first.io.out` to `second.io.in := first.io.out`. Every
+  field of `ParityLink` flows in the same direction across that link, so `:=`
+  can express it, and the output is identical. Keep that in mind for the
+  ready-valid walkthrough, where the same edit fails.
+- Remove `Flipped` from `StageIO.in`. Now `first.io.out` and `second.io.in` are
+  both child outputs, so both sides of every leaf want to drive. Elaboration
+  stops with a `ChiselException` whose message ends `failed @.parity: Both Left
+  and Right are drivers`. The bundle shape matched; the directions did not.
+
+The official documentation also groups interfaces into vectors, for example a
+crossbar whose port is a `Vec` of flipped links plus a selector. That is the
+same idea one level up: `Vec(n, Flipped(new ParityLink))` is a type, and `<>`
+walks it element by element. Two `Vec`s must have the same length to connect;
+a 2-element and a 3-element `Vec` stop elaboration with `Left and Right are
+different length Vecs`.
+
+```scala
+class CrossbarIO(n: Int) extends Bundle {
+  val in  = Vec(n, Flipped(new ParityLink))
+  val sel = Input(UInt(log2Ceil(n).W))
+  val out = Vec(n, new ParityLink)
+}
+```
+
+## Walkthrough 2: a field with no partner
+
+Bulk connection is convenient because it is strict. The next example connects
+an input `TaggedLink` (which adds a 4-bit `tag`) to an output `Link`. The
+connection is written as `io.out <> io.in`, so `io.out` is the *left* side.
+
+This example fails on purpose, during elaboration. Chisel raises a
+`ChiselException` that names both sides with their Scala types, the path of the
+offending field, and which side lacks it: `failed @.tag: Left Record missing
+field (tag)`.
+
+<Example id="bulk-mismatch" file="Mismatch.scala" />
+
+Read the message from left to right. `Bridge.io.out: IO[Link]` and
+`Bridge.io.in: IO[TaggedLink]` identify the two operands. `@.tag` is the path
+inside the bundle where the walk stopped. "Left Record missing field" says the
+left operand, the 2-field `Link`, has no `tag`. Because the exception is raised
+while `new Bridge` is being built, no FIRRTL is printed.
+
+Variations, each verified on this toolchain:
+
+| Edit | Result |
+|---|---|
+| Swap the operands: `io.in <> io.out` | Same failure, now reported as `Right Record missing field (tag)` |
+| Use `io.out := io.in` | Elaborates. The emitted FIRRTL connects only `data` and `valid`; `tag` is silently dropped |
+| Use `io.out :<>= io.in` | Fails earlier, at Scala compile time: `Cannot prove that Link =:= TaggedLink` |
+| Declare `out` as a `TaggedLink` too | Elaborates; every name now has a partner |
+
+The middle two rows show the trade-off between operators. `:=` accepts the
+mismatch and loses a signal without warning. `:<>=` refuses mismatched Scala
+types before Chisel even runs. The right fix depends on intent: if `tag`
+should travel, add it to the output interface; if it should be dropped, say so
+explicitly by connecting the shared fields or by using `:=` with a comment
+explaining why.
+
+## Walkthrough 3: ready-valid through a queue
+
+`Decoupled` is Chisel's standard handshake interface. Reuse it instead of
+inventing your own `valid`/`ready` pair: library components such as `Queue`
+and arbiters speak it, and `<>` connects it in one statement.
+
+Read `Pipeline.scala`. `Producer` has a `Decoupled(UInt(8.W))` output. It
+offers `10 + sent` while fewer than five values have been sent, and its counter
+advances only in cycles where `io.out.fire` is true, meaning the consumer
+actually took the value. `Pipeline` places a two-entry `Queue` (from
+`chisel3.util`) between the producer and its own `Decoupled` output. The two
+`<>` lines each connect three leaves: `valid` and `bits` flow toward the queue
+or the output, `ready` flows back. Two extra outputs expose whether the queue
+accepted a value this cycle and how many entries it holds.
+
+<Example id="decoupled-queue" file="Pipeline.scala" />
+
+`Tb.scala` plays the consumer. It holds `ready` low for cycles 0–2 and high
+from cycle 3 on. Before each clock edge it prints `ready`, whether the queue's
+input fired, the occupancy, and the value transferred at the output (`-` when
+nothing transferred).
+
+<Example id="decoupled-queue" file="Tb.scala" />
+
+Predict before running: in which cycle does the producer first stall, and in
+which cycle does the last value, 14, leave the pipeline?
+
+The trace follows from one rule, *a transfer happens when both `valid` and
+`ready` are high in the same cycle*, plus one property of the default `Queue`:
+its input `ready` is high only while it is not full.
+
+| Cycle | Consumer ready | Queue input | Count | Output |
+|---|---|---|---|---|
+| 0 | 0 | 10 accepted | 0 | none |
+| 1 | 0 | 11 accepted | 1 | none |
+| 2 | 0 | full, producer holds 12 | 2 | none |
+| 3 | 1 | still full at the start of the cycle | 2 | 10 |
+| 4–6 | 1 | 12, 13, 14 accepted | 1 | 11, 12, 13 |
+| 7 | 1 | producer done | 1 | 14 |
+| 8 | 1 | none | 0 | none |
+
+Cycle 2 is backpressure: `Producer.io.out.valid` is high, but the queue
+deasserts `ready`, so `fire` is false and `sent` does not advance. The value 12
+stays on `bits` without being lost or duplicated. Cycle 3 shows that a
+non-pipelined queue does not accept and release in the same cycle while full;
+the slot freed by the dequeue becomes visible one cycle later. From cycle 4 on,
+one value enters and one leaves each cycle with one entry in flight.
+
+Variations:
+
+- Replace `queue.io.enq <> producer.io.out` with `:=`. Elaboration fails with a
+  `ChiselException` reporting that `io.enq.ready in Queue2_UInt8 cannot be
+  written from module Producer`. `:=` tried to drive every leaf right-to-left,
+  including `ready`, which flows the other way. Compare this with the chain,
+  where the same edit was harmless.
+- Replace both `<>` with `:<>=`. The trace is identical: for two
+  `DecoupledIO` of the same type, the newer operator connects `valid`/`bits`
+  forward and `ready` backward exactly like `<>`.
+- Construct the queue as `new Queue(UInt(8.W), 2, pipe = true)`. A pipelined
+  queue may accept while full if the output is being drained in the same
+  cycle, so in cycle 3 the queue input fires as well, the producer finishes
+  one cycle sooner, and the occupancy stays at 2. The output column does not
+  change: 10 through 14 still leave in cycles 3 to 7, because the consumer
+  takes one value per cycle either way.
+- Change the producer's `when(io.out.fire)` to `when(io.out.valid)`. The
+  counter also advances in cycles 2 and 3, while the full queue refuses the
+  offer, so 12 and 13 are skipped: the consumer receives only 10, 11, and 14.
+
+`Decoupled` makes no promise that `valid` stays high or that `bits` stays
+stable until a transfer happens. Chisel also offers `IrrevocableIO`, whose
+convention is that once `valid` is raised, `bits` holds until the transfer.
+That promise is a convention only; Chisel does not generate checks for it.
+
+## Choosing a connection operator
+
+The *Connectable* explanation recommends a family of operators for new code.
+Each symbol carries meaning: `:` marks the consumer (left), `=` marks the
+producer (right), `<` means some leaves are driven right-to-left, `>` means
+some are driven left-to-right, and `#` means "ignore directions".
+
+| Operator | Drives | Use when |
+|---|---|---|
+| `c := p` | Every leaf of `c` from `p`; no flipped leaves allowed | Plain values, all-one-direction bundles |
+| `c <> p` | Each leaf from whichever side is its source | Older code; connecting ports of modules |
+| `c :<>= p` | Aligned leaves of `c` from `p`, flipped leaves of `p` from `c` | Ready-valid and other mixed-direction links in new code |
+| `c :<= p` / `c :>= p` | Only the aligned / only the flipped leaves | Splitting a mixed link into its two halves |
+| `c :#= p` | Every leaf of `c` from `p`, ignoring flips | Monitoring a link, copying a full interface into a wire |
+
+`:<>=` also requires the two sides to have the same structure, checked
+partly at Scala compile time, which is why the mismatch variation failed
+before elaboration even started. The *Connectable* page describes waivers and
+squeezing for deliberately mismatched interfaces; this track does not need
+them.
+
+## Diagnosing connection failures
+
+| Symptom | Phase | Usual cause |
+|---|---|---|
+| `Left Record missing field (x)` / `Right Record missing field (x)` | Elaboration | `<>` between bundles whose field names differ |
+| `Both Left and Right are drivers` | Elaboration | A missing or extra `Flipped`, so both ends of a leaf are sources |
+| `... cannot be written from module ...` | Elaboration | `:=` used on a link with a flipped field such as `ready` |
+| `Cannot prove that A =:= B` | Scala compile | `:<>=` between different bundle classes |
+| A field never arrives, no error | Simulation | `:=` silently dropped a right-side field |
+| Producer values go missing downstream | Simulation | Producer advanced on `valid` alone instead of `fire` |
+
+## Design trade-offs
+
+Interface classes pay off as soon as a signal group crosses more than one
+boundary. Inheritance is the cheap way to add a field, but remember that
+connections match names, not classes: a `Link` and a `ParityLink` are not
+interchangeable on the two sides of `<>`.
+
+Prefer `Decoupled` for any flow-controlled link. It costs one wire in each
+direction, and it lets you insert a `Queue` to decouple timing without
+touching either endpoint. The queue depth is the trade-off: deeper queues
+absorb longer stalls at the cost of storage; `pipe` and `flow` options reduce
+latency at the cost of a longer combinational path through the queue.
+
+For new code, `:<>=` is stricter than `<>`. It refuses mismatched types early,
+it has assignment precedence, and its family lets you state exactly which half
+of a link you mean to connect.
+
+## Check your understanding
+
+1. Why does the `FIELDS` line list `parity` first even though `ParityLink`
+   declares it last?
+2. In the chain, why does a wrong parity bit on the input clear `valid` at the
+   *output* of the second stage?
+3. Why can `:=` connect two stages of the chain but not a `Decoupled` producer
+   to a queue?
+4. In the queue trace, what single fact explains why nothing enters the queue
+   in cycle 3 even though the consumer starts reading?
+5. Which operator would have caught the `tag` mismatch at Scala compile time,
+   and which would have let it through silently?
+
+## Summary and next step
+
+An interface is a `Bundle` type. Inheritance extends it, `Flipped` reverses it,
+and bulk connection walks two such types field by field, pairing names and
+choosing a direction per leaf. `<>` and `:<>=` can connect links whose
+fields flow both ways; `:=` cannot, and it silently drops extra right-side
+fields. `Decoupled` packages the ready-valid handshake, where a transfer happens
+exactly in cycles where `valid` and `ready` are both high.
+
+The FSM in the next chapter needs a set of named states, and the opcodes of a
+decoder need named encodings. The enumerations chapter introduces `ChiselEnum`
+for both, along with `switch`/`is` and safe casts from raw bits.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Interfaces and Connections" and
+"Connectable Operators". [chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

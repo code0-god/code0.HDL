@@ -1,0 +1,217 @@
+---
+title: "Chisel — Memories"
+order: 6
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Memories"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Memories
+
+A memory is many words of state behind one address. You could build one from
+a `Vec` of registers, but real hardware offers dedicated structures: constant
+tables folded into logic, register files, and SRAM macros. They differ in one
+property that changes how surrounding logic must be written: when read data
+becomes available. This chapter covers the *Memories* explanation of the
+official Chisel documentation: read-only memories made with `VecInit`, and the
+read-write memories `Mem` and `SyncReadMem`.
+
+After this chapter, you should be able to:
+
+- build a ROM whose contents Scala computes during elaboration, and step
+  through it with `chisel3.util.Counter`;
+- state the read timing of `Mem` and `SyncReadMem` and predict, cycle by cycle,
+  what each returns for the same address sequence;
+- choose between the two memories based on read latency and the hardware each
+  maps to;
+- recognize the cases in which `SyncReadMem` read data is undefined.
+
+Prerequisites are `Vec` and `VecInit` from the bundles and vecs chapter and the
+current-value/next-value model of registers from the previous chapter.
+Contents of a ROM are fixed at elaboration; contents of a read-write memory
+change only at clock edges during simulation.
+
+## Mental model: read latency is the whole difference
+
+| Memory | Write | Read | Likely implementation |
+|---|---|---|---|
+| `VecInit(...)` ROM | none | Combinational: same cycle | Constant logic |
+| `Mem` | At the clock edge | Combinational: same cycle | Register bank (flip-flops) |
+| `SyncReadMem` | At the clock edge | Synchronous: address captured at the edge, data in the next cycle | Technology SRAM |
+
+Writes behave the same in both read-write memories: the write port is sampled
+at the rising edge, like a register's next value. Reads differ. A `Mem` read
+works like indexing a `Vec`: the data for this cycle's address is visible in
+this cycle. A `SyncReadMem` read registers the *address* at the edge, so the
+data for the address you present now appears one cycle later. Most SRAMs on
+modern FPGAs and ASIC processes only support that registered read, which is
+why `SyncReadMem` is the memory that maps to them and `Mem` usually becomes
+flip-flops.
+
+## Read-only memories with `VecInit`
+
+A ROM is a `Vec` of literals. `VecInit` accepts the literals as arguments or
+as a Scala `Seq`, so the contents can be the result of any Scala computation:
+a list, a formula, data read from a file at elaboration time. A dynamic index,
+`table(addr)` with a hardware `UInt`, becomes a multiplexer over the
+constants.
+
+`chisel3.util.Counter(n)` is a ready-made version of the wrap counter from
+the previous chapter. It creates a register that counts 0 to `n - 1`. Its
+`value` field is the current count, and `inc()` adds the increment logic and
+returns a `Bool` that is true in the cycle where the count is about to wrap.
+
+Read `PrimeRom` first. Scala holds the list `2, 3, 5, 7, 11, 13`, maps each
+entry to a literal, and `VecInit` builds the table. The elaboration `println`
+reports the table's length and its element width. `Counter(table.length)`
+generates addresses, `inc()` is called once so the counter advances every
+cycle, and the outputs show address, data, and wrap flag. The testbench
+prints eight cycles.
+
+<Example id="rom" file="PrimeRom.scala" />
+
+<Example id="rom" file="Tb.scala" />
+
+Predict the elaboration line first. The literals carry their own minimal
+widths: `2.U` is 2 bits, `13.U` is 4 bits. A `Vec` needs one element type, so
+`VecInit` widens them all to the widest, 4 bits. Then predict the trace:
+which cycle has `wrap` high, and what does cycle 6 show?
+
+The elaboration line reports six entries of width 4. The trace walks the
+primes at addresses 0 to 5, with `wrap` high only in cycle 5, the last
+address, and returns to address 0 and data 2 in cycle 6. The wrap flag is
+combinational on the counter's current value. It marks the cycle *before* the
+counter returns to zero, which is when downstream logic must act if it wants
+to react in time.
+
+As a variation, append 17 to the Scala list. Predict two changes, one per
+phase. At elaboration, the line reports seven entries of width 5, because 17
+needs 5 bits. At simulation, the counter now wraps after address 6, `wrap` is
+high in cycle 6 with data 17, and address 0 returns in cycle 7. You did not
+touch the counter or the `Vec` code; the table length and width both came from
+the Scala list.
+
+## Read-write memories: `Mem` and `SyncReadMem`
+
+Both constructors take a depth and an element type, for example
+`Mem(16, UInt(8.W))`. `mem.write(addr, data)` creates a write port, active in
+the cycles where the surrounding `when` holds. `mem.read(addr)` creates a read
+port. `SyncReadMem` also offers `read(addr, enable)`. When `enable` is low,
+the read is skipped.
+
+The official documentation gives `SyncReadMem` three caveats:
+
+- if the same address is written and read at the same clock edge, the read
+  data is undefined;
+- if the read enable is cleared, the read data is undefined;
+- read data is not guaranteed to be held after the cycle in which it appears;
+  if you need it later, register it yourself.
+
+Read `MemCompare`. It declares a `Mem` and a `SyncReadMem` of the same depth
+and type, sends the same write port to both, and reads both at the same
+address `raddr`. The `SyncReadMem` read is enabled only when no write is
+happening, which avoids the read-during-write case above. The testbench writes
+11, 22, 33, 44 to addresses 0 to 3, then presents the address sequence
+2, 0, 3, 1, 1 and prints both outputs each cycle.
+
+<Example id="read-latency" file="MemCompare.scala" />
+
+<Example id="read-latency" file="Tb.scala" />
+
+Trace before running. In read cycle 0, `raddr` is 2. `Mem` shows
+`mem[2] = 33` immediately. `SyncReadMem` shows whatever its previous read
+captured, but the previous cycle was a write cycle with the read disabled, so
+that value is undefined and the testbench prints `--`. At the edge,
+`SyncReadMem` captures address 2. In cycle 1, `raddr` is 0: `Mem` shows 11,
+and `SyncReadMem` shows 33, the data for the address presented one cycle
+earlier. Continue the trace for cycles 2 to 4.
+
+The output confirms the rule. The `mem` column follows the address column
+directly: 33, 11, 44, 22, 22. The `syncmem` column is the `mem` column
+shifted down one line: `--`, 33, 11, 44, 22. In cycle 4 the address repeats,
+so both columns agree. Holding an address steady is the only situation in
+which the latency is invisible.
+
+As a variation, make the `Mem` read synchronous by hand. Change its output to
+`io.asyncOut := RegNext(comb.read(io.raddr))`. Predict the `mem` column:
+from cycle 1 on, it becomes identical to `syncmem` (33, 11, 44, 22). Cycle 0
+now shows 11, the register's copy of `mem[0]`, because `raddr` was 0 during
+the last write cycle. Adding a register after a combinational read yields the
+same visible timing as a synchronous-read memory. The hardware still differs,
+though: it is a register bank plus an output register, not an SRAM.
+
+### Ports, masks, and the `SRAM` API
+
+Beyond one read port and one write port, the official documentation covers
+three related tools. Each is used rarely enough here that a short description
+is enough.
+
+| Feature | How it is written | What it gives |
+|---|---|---|
+| Single-ported memory | Read and write in mutually exclusive branches of one `when` on `mem(addr)`, or `mem.readWrite(addr, data, enable, isWrite)` | One shared read/write port, as in a single-port SRAM |
+| Write mask | Element type `Vec(n, T)` and `mem.write(addr, data, mask)` with `mask: Vec(n, Bool)` | Writes only the lanes whose mask bit is set, such as byte enables |
+| `chisel3.util.SRAM` | `SRAM(depth, type, nRead, nWrite, nReadWrite)` | A `SyncReadMem` with an explicit number of ports, driven through port bundles |
+
+A single-ported memory read in a `when` leaves the output undriven in other
+cycles, so the official example assigns `io.dataOut := DontCare` first to
+satisfy the unconnected-wire check. Memories can also be initialized from a
+binary or hex file for synthesis or simulation. That feature is documented as
+experimental and is not used in this track.
+
+## Diagnosing memory mistakes
+
+| Symptom | Phase | Usual cause |
+|---|---|---|
+| Read data belongs to the previous address | Simulation | `SyncReadMem` read latency treated as combinational |
+| Read data is garbage right after a write cycle | Simulation | `SyncReadMem` read enable was low in the previous cycle |
+| Read data at the written address is unreliable | Simulation | `SyncReadMem` read and write to the same address at the same edge |
+| Read data disappears one cycle after it appeared | Simulation | `SyncReadMem` does not hold read data; register it |
+| ROM values wrap or lose high bits | Elaboration | An element type narrower than an entry, or a narrow port downstream |
+| A large `Mem` becomes huge flip-flop logic | Synthesis | Combinational read cannot map to SRAM; use `SyncReadMem` |
+
+## Design trade-offs
+
+Use `VecInit` for small constant tables: lookup tables, coefficients,
+microcode. They synthesize into logic, so a large table costs area quickly. Use
+`Mem` when the memory is small and a same-cycle read keeps the surrounding
+logic simple, for example a small register file. Use `SyncReadMem` when the
+memory is large enough that an SRAM matters. Then design the surrounding logic
+around the one-cycle read, which usually means pipelining the address or the
+operation that consumes the data.
+
+A `Mem` followed by `RegNext` matches the timing of `SyncReadMem`, so you can
+switch between them while keeping a testbench valid. The choice then becomes
+purely about the implementation the synthesis tool can infer.
+
+## Check your understanding
+
+1. Why does the ROM's element width change from 4 to 5 bits when 17 is added,
+   and in which phase is that width decided?
+2. In which cycle relative to the wrap does `Counter`'s `inc()` return true?
+3. In the `MemCompare` trace, why is the first `syncmem` value not printed?
+4. Which two signals would you compare to show that `RegNext(comb.read(...))`
+   and `SyncReadMem` have the same timing, and from which cycle are they
+   expected to agree?
+
+## Summary and next step
+
+A ROM is a `Vec` of literals whose contents Scala computes during elaboration.
+`Mem` and `SyncReadMem` both write at the clock edge. `Mem` returns read data
+in the same cycle, while `SyncReadMem` registers the address and returns data
+one cycle later, with undefined data after a disabled read or a same-address
+read-during-write. The read latency decides what hardware the memory can
+become and how the logic around it must be timed.
+
+Memories and registers produce data that consumers must be ready to take. The
+next chapter covers interfaces and connections: `Decoupled` ready/valid
+handshakes, `Queue`, and the bulk connection operators that wire whole bundles
+at once.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Memories".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

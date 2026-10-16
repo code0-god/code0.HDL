@@ -1,64 +1,199 @@
 ---
 title: "Chisel — Waveform"
+order: 13
+reference:
+  title: "chiseltest (v6.0.0)"
+  section: "README: WriteVcdAnnotation and test output directories"
+  url: "https://github.com/ucb-bar/chiseltest"
+  license: "Apache-2.0"
+  mode: reference
 ---
 
 # Chisel — Waveform
 
-chiseltest can write a VCD file by adding `WriteVcdAnnotation` to the test
-options. The VCD records every signal in the treadle simulation — ports,
-internal registers, and wires — at each clock step.
+A `printf` shows the values you thought to print, and an `expect` checks the
+values you thought to check. A waveform records *every* named signal on
+*every* cycle, so you can look for the problem you did not anticipate. This
+chapter shows how chiseltest writes a VCD (Value Change Dump) file, what that
+file contains for a small design, and how the example hands it to the lab's
+waveform viewer.
 
-## Counter DUT
+After this chapter, you should be able to:
 
-<Example file="Counter.scala" />
+- enable VCD output with `WriteVcdAnnotation` and predict where the file is
+  written and what it is called;
+- copy the VCD to `dump.vcd` from the testbench, failing loudly when it is
+  missing;
+- read the recorded timeline: when reset ends, where rising edges fall, and
+  why pokes appear between edges;
+- predict which Chisel signals appear in the VCD and which do not.
 
-## Testbench with VCD output
+## Prerequisites and phase
 
-`WriteVcdAnnotation` tells chiseltest to open a VCD file before simulation
-starts. The file is written under `test_run_dir/<test-name>/`. The build
-script copies it to `dump.vcd` where the lab's waveform viewer expects it.
+You need the testbench API from the previous chapter and the naming rules
+from the printing chapter. A waveform is produced entirely during
+**simulation**: the simulator writes one record each time a signal changes.
+Elaboration decides only which signals exist and what they are called.
+
+## Mental model: a change log, not a sample table
+
+A VCD file has two parts. The header declares each signal once, with a width
+and a short identifier such as `!` or `#`. The body is a time-ordered log: a
+line `#11` sets the current time, and the lines after it record only the
+signals whose value *changed* at that time. A viewer rebuilds each signal's
+trace by holding its last value until the next change.
+
+chiseltest writes this file when the test's annotation list contains
+`WriteVcdAnnotation`. treadle then records:
+
+| Recorded | Example in `Blinker` |
+|---|---|
+| Top-level ports, flattened with `_` | `io_en`, `io_led`, `io_count` |
+| The implicit clock and reset | `clock`, `reset` |
+| Registers bound to a `val` | `count`, `led` |
+| Combinational nodes bound to a `val` | `wrap` |
+
+Unnamed temporaries, which the printing chapter showed with names such as
+`_count_T` or `_GEN_0`, exist in the simulated circuit but are left out of
+the VCD. A signal you want to see in a waveform must be bound to a `val`.
+
+The file goes into the test's working directory, `test_run_dir/<name>/`, and
+is named after the top module: `Blinker.vcd`. Without a name argument the
+directory is `test_run_dir/chisel_test_<milliseconds>/`, which changes on
+every run. Passing a fixed name such as `"tb"` makes the path predictable.
+
+The lab shows a waveform only for a file called `dump.vcd` in the run's working
+directory; after the command finishes, the runtime prints that file back to
+the browser. chiseltest does not know about that convention, so the testbench
+copies the file itself after the test returns.
+
+## Walkthrough: recording a blinker
+
+Read `Blinker.scala` first. `count` is a 3-bit register that counts 0 to 5
+and wraps while `io.en` is high. `wrap` is a named combinational signal that
+is true when `count` is 5. `led` toggles on each wrap. Both registers are also
+driven to output ports.
+
+<Example file="Blinker.scala" />
+
+Then read `Tb.scala`. The test passes `Seq(WriteVcdAnnotation)` and the name
+`"tb"`. It pokes `en` high, steps eight times while printing `count` and
+`led`, then pokes `en` low and steps twice more. After `test` returns, the
+simulator has closed the VCD. The testbench checks that
+`test_run_dir/tb/Blinker.vcd` exists, throws an exception if it does not, and
+copies it to `dump.vcd`.
 
 <Example file="Tb.scala" />
 
-## Build script
+Trace the first eight cycles. `count` goes 1, 2, 3, 4, 5. While `count` is 5,
+`wrap` is true, so at the next edge `count` returns to 0 and `led` flips to 1.
+Then `count` continues 1, 2. The two steps with `en` low change nothing.
 
-The last line finds the VCD that chiseltest wrote and copies it to `dump.vcd`
-so the lab's waveform viewer can pick it up.
+Predict before pressing Run:
 
-<Example file="build.sh" />
+- At which `CYCLE` line does `led` first read 1?
+- In the waveform, how many rising edges of `clock` happen while `reset` is
+  high?
+- Does `en` change exactly at a rising edge, or somewhere between edges?
 
-Run:
+The text output matches the trace: `led` reads 1 from `CYCLE 6`, together
+with `count` returning to 0. The run ends with a `COPIED` line, and the lab
+displays the waveform below the output. In the waveform, look for these
+points:
 
-```sh
-bash build.sh
-```
+- **Reset.** `reset` is high from time 0 through exactly one rising edge of
+  `clock`, at time 1, and drops at time 6. That is the reset cycle chiseltest
+  performs before your test body, now visible.
+- **Clock.** The clock period is 10 time units of the `1ns` timescale. Rising
+  edges occur at 11, 21, 31, and so on, and falling edges at 16, 26, ...
+- **Pokes.** `io_en` rises at time 6 and falls at 86, both falling-edge
+  times, halfway between rising edges. A poke happens between steps, and
+  treadle records it at the current time, which sits in the middle of the
+  cycle.
+- **Registers.** `count` and `io_count` change only at rising edges. `wrap`
+  rises at 51 together with `count` reaching 5, and at the edge at 61
+  `count`, `wrap`, `led`, and `io_led` all change at once.
 
-The file `dump.vcd` is written after the run. Load it in GTKWave or the
-built-in waveform viewer to see `clock`, `reset`, `count`, and the treadle
-internal nodes.
+The viewer places time 0 at the left edge because that is when the first
+value change is recorded; it computes the start from the change log, not from
+any header field.
 
-## WriteVcdAnnotation options
+What this proves: the VCD is the same simulation the testbench printed,
+recorded for every named signal. It also exposes timing the text hid: the
+reset cycle and the half-cycle offset between pokes and edges.
 
-```scala
-// Default: one VCD in test_run_dir/<name>/
-test(new MyModule, Seq(WriteVcdAnnotation), "test-name") { dut => ... }
+### Variations
 
-// No VCD (default when annotation is omitted)
-test(new MyModule) { dut => ... }
-```
+Replace the `val wrap` by writing `count === 5.U` directly in both places
+where `wrap` is used. The circuit behaves exactly as before, but `wrap`
+disappears from the VCD's signal list; only the ports, `clock`, `reset`,
+`count`, and `led` remain. The comparison still exists, under a generated
+name that the VCD omits. Naming is how you choose what a waveform shows.
 
-The third argument to `test` is the directory name inside `test_run_dir`. If
-omitted, chiseltest uses a default derived from the module class name. Naming
-it explicitly (`"tb"`) makes the VCD path predictable for the `find` command
-in `build.sh`.
+Remove `WriteVcdAnnotation` from the `test` call by passing `Seq()`. The test
+body runs and prints the same eight lines, but no VCD is written. The
+existence check then fails the run with `java.lang.RuntimeException: VCD not
+found: test_run_dir/tb/Blinker.vcd`. That check is there on purpose. Without
+it, a missing annotation would end in a silent success with no waveform.
 
-## Waveform content
+Restore the annotation but drop the `"tb"` argument. The VCD is now written
+under a directory such as `test_run_dir/chisel_test_1792139124602/`, and the
+fixed path no longer matches, so the same `VCD not found` error appears.
 
-chiseltest records:
-- All `io` ports of the top-level module
-- All internal `Reg` and `Wire` nodes that treadle tracks
-- The implicit `clock` and `reset` signals
+## Diagnosing waveform problems
 
-The VCD starts at time 0 with `reset` high (active), matching the Chisel
-reset convention. The lab's viewer reads `startTime` from the VCD header so
-the waveform timeline is correctly offset.
+| Symptom | Cause | Fix |
+|---|---|---|
+| `VCD not found: test_run_dir/tb/Blinker.vcd` | `WriteVcdAnnotation` missing, or no `"tb"` name argument | Pass both; the copy path must match the name and the top module |
+| Run succeeds, no waveform shown | Nothing created `dump.vcd` in the working directory | Copy the VCD to `dump.vcd` after `test` returns |
+| A signal you expected is missing | It is an unnamed expression | Bind it to a `val`, or use `suggestName` |
+| Inputs appear to change mid-cycle | Pokes are recorded at the time they happen, between rising edges | Expected; read register changes at rising edges |
+| Activity before your first poke | chiseltest's reset cycle | Expected: one rising edge with `reset` high |
+
+## Design trade-offs
+
+A waveform costs file size. Every recorded change is written to disk, and
+the lab sends the whole file to the browser.
+Keep waveform runs short and focused: tens of cycles around the behavior you
+are studying, not the whole regression.
+
+Text and waveforms complement each other. `expect` gives a pass or fail and a
+step number. `printf` gives a compact, searchable log of selected values. The
+waveform shows relationships among many signals at once. A common workflow is
+to let an `expect` locate the failing step, then record a short waveform
+around that step.
+
+Naming is part of debuggability. Binding key intermediate values to `val`s
+costs nothing in the generated hardware and makes them visible in both
+FIRRTL and VCD.
+
+## Check your understanding
+
+1. Why does the testbench copy the VCD after `test` returns rather than from
+   inside the test body?
+2. Which rising edge in the waveform belongs to the reset cycle, and why is
+   it not counted as `CYCLE 1`?
+3. Why does `io_en` change at time 6 instead of at a rising edge?
+4. What would you change so that the condition `io.en && wrap` appears in the
+   waveform under the name `toggle`?
+
+## Summary
+
+`WriteVcdAnnotation` makes chiseltest write `<TopModule>.vcd` into the test's
+working directory, which is predictable only when you pass a test name. The
+VCD records ports, clock, reset, and every `val`-named register and wire,
+while unnamed temporaries are omitted. The timeline shows chiseltest's reset
+cycle, rising edges every 10 time units, and pokes recorded between edges. In
+this lab the testbench copies the file to `dump.vcd`, and fails loudly if it
+is missing, so the waveform viewer can display it.
+
+With this chapter, every observation tool used in the track is in place:
+`println` at elaboration, `printf` inside the circuit, `expect` in the
+testbench, and the waveform across all named signals. Further official
+explanations, such as multiple clock domains and black boxes, rely on the
+same elaborate, simulate, and observe loop.
+
+## Reference
+
+chiseltest v6.0.0 README: `WriteVcdAnnotation` and test output directories.
+[ucb-bar/chiseltest](https://github.com/ucb-bar/chiseltest).

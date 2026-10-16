@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - VecPick.scala
+  - Tb.scala
+expect:
+  stdout: "SELECT sel=0 picked=11 mask=01\\nSELECT sel=1 picked=22 mask=02\\nSELECT sel=2 picked=33 mask=04\\nSELECT sel=3 picked=44 mask=80\\nFIXED third=33 packed=44332211"

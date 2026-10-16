@@ -1,6 +1,0 @@
-runtime: chisel
-command: "bash build.sh"
-files:
-  - Counter.scala
-  - Tb.scala
-  - build.sh

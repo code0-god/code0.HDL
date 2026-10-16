@@ -1,0 +1,10 @@
+"One line per rising edge, with the values seen just before it.": |
+  상승 에지마다 한 줄을 출력하며, 에지 직전의 값을 보고한다.
+"A printf inside when fires only on cycles where the condition holds.": |
+  when 안의 printf는 조건이 참인 사이클에만 출력한다.
+"C-style: a plain format string followed by the arguments.": |
+  C 형식: 일반 형식 문자열 뒤에 인자를 나열한다.
+"printf is silent while reset is high.": |
+  reset이 1인 동안 printf는 출력하지 않는다.
+"The s-interpolator would format the Scala object, not the wire value.": |
+  s-interpolator는 wire 값이 아니라 Scala 객체를 문자열로 만든다.

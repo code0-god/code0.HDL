@@ -1,0 +1,8 @@
+"Three named states; Chisel picks the encoding and the width.": |
+  이름 있는 상태 세 개. 인코딩과 폭은 Chisel이 정한다.
+"Pulse start for one cycle only.": |
+  start를 한 사이클 동안만 1로 인가한다.
+"Explicit encodings must increase; the gaps are not legal opcodes.": |
+  명시한 인코딩은 증가해야 한다. 사이의 값은 합법 opcode가 아니다.
+"safe returns the enum plus a flag that is true only for a declared value.": |
+  safe는 enum 값과 함께, 선언된 값일 때만 참인 플래그를 반환한다.

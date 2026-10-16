@@ -1,0 +1,9 @@
+order: 3
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Waiter.scala
+  - Tb.scala
+expect:
+  code: nonzero
+  stderr: "chiseltest\\.TimeoutException: timeout on Waiter\\.clock[^\\n]* at 20 idle cycles"

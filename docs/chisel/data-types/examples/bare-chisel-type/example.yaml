@@ -1,0 +1,8 @@
+order: 4
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - BareType.scala
+expect:
+  code: "nonzero"
+  stderr: "chisel3\\.package\\$ExpectedHardwareException: data to be connected 'UInt<8>' must be hardware, not a bare Chisel type"

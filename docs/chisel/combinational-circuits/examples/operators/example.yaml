@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Ops.scala
+  - Tb.scala
+expect:
+  stdout: "SIMULATE x=c5 y=0f and=05 or=cf xor=ca not=3a hi=c msb=1 swap=5c all=0 any=1 par=0 same=0\\nSIMULATE x=ff y=ff and=ff or=ff xor=00 not=00 hi=f msb=1 swap=ff all=1 any=1 par=0 same=1\\nSIMULATE x=00 y=80 and=00 or=80 xor=80 not=ff hi=0 msb=0 swap=00 all=0 any=0 par=0 same=0"

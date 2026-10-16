@@ -1,0 +1,9 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Acc.scala
+  - Tb.scala
+expect:
+  code: nonzero
+  stderr: "chiseltest\\.FailedExpectException: In step 2: io_sum=7 \\(0x7\\) did not equal expected=8 \\(0x8\\): running total after 3 \\+ 4"

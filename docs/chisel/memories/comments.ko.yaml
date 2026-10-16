@@ -1,0 +1,16 @@
+"Scala computes the contents; VecInit turns them into constant hardware.": |
+  Scala가 내용을 계산하고 VecInit이 상수 하드웨어로 만든다.
+"Counter(n) is a register that counts 0 to n-1 and wraps.": |
+  Counter(n)은 0부터 n-1까지 센 뒤 순환하는 레지스터다.
+"Same depth, same element type; only the read timing differs.": |
+  깊이와 원소 타입은 같고 읽기 타이밍만 다르다.
+"Mem: data for raddr appears in the same cycle.": |
+  Mem: raddr의 데이터가 같은 사이클에 나타난다.
+"SyncReadMem: raddr is captured at the edge; data appears next cycle.": |
+  SyncReadMem: 에지에서 raddr를 저장하고 다음 사이클에 데이터가 나타난다.
+"Write 11, 22, 33, 44 into addresses 0 to 3.": |
+  주소 0–3에 11, 22, 33, 44를 쓴다.
+"Read the same address sequence from both memories.": |
+  두 메모리에서 같은 주소 순서로 읽는다.
+"Cycle 0 has no earlier enabled read, so its sync value is not shown.": |
+  사이클 0에는 앞선 활성 읽기가 없으므로 동기 읽기 값을 표시하지 않는다.

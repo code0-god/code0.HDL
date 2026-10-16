@@ -1,0 +1,273 @@
+---
+title: "Chisel — Sequential Circuits"
+order: 5
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Sequential Circuits, Reset"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Sequential Circuits
+
+Every circuit so far computed its outputs from its current inputs alone. A
+sequential circuit also remembers: part of what it outputs depends on what
+happened in earlier clock cycles. In Chisel, memory of the past comes from
+registers, and registers use the implicit `clock` and `reset` that every
+`Module` has been carrying since the modules chapter. This chapter covers the
+*Sequential Circuits* and *Reset* explanations of the official Chisel
+documentation.
+
+After this chapter, you should be able to:
+
+- read a register's left and right sides correctly: the current value on the
+  right of `:=`, the next value on the left;
+- produce a cycle-by-cycle trace for `RegNext` delays, edge detectors,
+  counters, and toggles before simulating them;
+- predict which registers reset changes and which it leaves alone;
+- name the three reset types and say how a module's reset type is decided.
+
+Prerequisites are `Mux`, `when`, and last-connect semantics from the
+combinational circuits chapter, and module structure from the previous one.
+Registers are created during elaboration like any other node, but what they
+hold is a simulation-time fact: elaboration builds the flip-flop and its
+next-value logic, and only the clock edges at simulation time move values
+through it.
+
+## Mental model: two values per register
+
+A Chisel register is a positive edge-triggered flip-flop on the module's
+implicit clock. At any moment it has two values that matter.
+
+| Name | Where it appears | Meaning |
+|---|---|---|
+| Current value | `r` on the right of `:=`, or used in an expression | What the flip-flop holds during this cycle |
+| Next value | `r := expr` | What it will hold after the next rising edge |
+
+The combinational logic around a register sees only the current value. A
+connection to the register does not change what anything reads in the same
+cycle; it decides what the register will capture at the edge. This is why a
+counter can be written `x := x + 1.U` without a loop: the right side is this
+cycle's count, and the left side is next cycle's.
+
+In a chiseltest testbench this gives a fixed rhythm. `poke` changes inputs
+immediately, `peek` reads outputs as combinational functions of the current
+register values and the inputs just poked, and `clock.step()` performs one
+rising edge, after which every register holds what its next value was.
+
+## The register constructors
+
+| Constructor | Reset value | Typical use |
+|---|---|---|
+| `RegNext(x)` | none | A copy of `x` delayed by one cycle; type and width inferred from `x` |
+| `RegNext(x, init)` | `init` | The same delay, with a defined value after reset |
+| `RegInit(init)` | `init` | State updated by explicit `:=`, starting from `init` |
+| `Reg(t)` | none | State of type `t` with no reset; updated by `:=` |
+
+`RegNext` connects its own next value. `RegInit` and `Reg` create a register
+whose next value you connect, usually inside `when`. A register that receives
+no connection in a cycle keeps its current value; unlike a wire, it never
+needs a default.
+
+## Walkthrough: a delay and a rising-edge detector
+
+Read `Edge` first. `last` is `RegNext(io.in, false.B)`: each edge it captures
+the input, and during reset it is forced to false. `delayed` shows `last`
+directly. `rise` is true when the input is high now and `last` says it was low
+in the previous cycle. Then read the testbench: in every cycle it pokes one
+value from the pattern `0 1 1 1 0 1 0 0`, prints the outputs, and steps.
+
+<Example id="regnext" file="Edge.scala" />
+
+<Example id="regnext" file="Tb.scala" />
+
+Trace the first few cycles before running. Cycle 0: `last` holds its reset
+value 0, and `in` is 0, so both outputs are 0. Cycle 1: `in` becomes 1 while
+`last` is still 0, so `rise` is 1 and `delayed` is 0. Cycle 2: the edge at the
+end of cycle 1 captured the 1, so `delayed` is 1 and `rise` drops to 0 even
+though `in` stays high. Predict the rest: where does `rise` fire again, and
+how does `delayed` relate to `in`?
+
+In the output, the `delayed` column is the `in` column shifted down by one
+line, and `rise` is 1 on exactly two lines, cycles 1 and 5, the two cycles in
+which a 0 is followed by a 1. A long high stretch produces one pulse, not one
+per cycle. This is the observable contract of an edge detector: one cycle of
+output per transition.
+
+Two variations change the trace in different ways:
+
+- Change `rise` to `!io.in && last`. The detector now fires on falling edges:
+  cycles 4 and 6, where a 1 is followed by a 0. Same register, different
+  combinational logic around it.
+- Restore the original and wrap it in another register:
+  `io.rise := RegNext(io.in && !last, false.B)`. The pulses move to cycles 2
+  and 6, one cycle later. A registered output is cleaner to use across module
+  boundaries, but it costs a cycle of latency, and the trace shows exactly
+  where that cycle went.
+
+## Walkthrough: counter, pulse, and toggle
+
+Small register functions compose into useful blocks. Read the two Scala
+functions inside `Blinker` first. `wrapCounter(max)` creates a `RegInit`
+register just wide enough for `max` (`log2Ceil(max + 1)` bits, computed by
+Scala) and connects it to `0` when it equals `max` and to `x + 1` otherwise.
+`toggle(p)` creates a `RegInit(false.B)` register that inverts itself in
+every cycle where `p` is true. `Blinker(3)` counts 0 to 2, defines `pulse` as
+"the counter is at 0", and toggles `wave` on each pulse.
+
+<Example id="counter" file="Blinker.scala" />
+
+<Example id="counter" file="Tb.scala" />
+
+Each function returns the register itself, so a caller receives its current
+value. Each call creates a new register, as each `Module(...)` call created a
+new instance in the previous chapter.
+
+Trace before running. After reset, `count` is 0, so `pulse` is 1 in cycle 0,
+while `wave` still holds its reset value 0. At the edge, the toggle sees
+`pulse` true and flips, so `wave` is 1 from cycle 1. The counter goes 1, 2,
+then wraps to 0 in cycle 3; the pulse in cycle 3 flips `wave` back to 0 from
+cycle 4. Predict the period of `pulse` and of `wave`.
+
+The output shows `count` repeating 0, 1, 2, `pulse` high every third cycle
+(0, 3, 6), and `wave` changing one cycle after each pulse: low in cycle 0,
+high in cycles 1 to 3, low in cycles 4 to 6, high again from cycle 7. The
+square wave's period is six cycles, twice the counter's, because it takes two
+pulses to return to the same level. The one-cycle offset between a pulse and
+the change it causes is the same register delay the edge detector showed.
+
+As a variation, remove the wrap: change the counter's connection to
+`x := x + 1.U`. The register is still 2 bits wide because its width came from
+`max = 2`, so it wraps at 4 instead of 3: `count` runs 0, 1, 2, 3, pulses
+come every four cycles (0, 4, 8), and the `wave` period becomes eight. The
+`Mux` was the only thing enforcing the modulus; without it the register's
+width decides. Separately, `Blinker(5)` gives a 3-bit counter running 0 to 4,
+pulses at cycles 0, 5, and 10, and a ten-cycle wave. Both changes alter the
+period, but for different reasons: one by width, one by parameter.
+
+## Reset: what it changes and what it does not
+
+Reset applies only to registers that declare a reset value. `RegInit(v)` and
+`RegNext(x, v)` load `v` while reset is asserted. `Reg(t)` and one-argument
+`RegNext(x)` have no reset connection at all, so asserting reset does not
+touch them; they continue doing whatever their next-value logic says.
+
+Read `ResetDemo`. `withInit` and `noInit` both load `in` only while `en` is
+high; the first has reset value 5. `next` and `nextInit` are one-cycle delays
+of `in`, the second with reset value 0. The testbench loads 9 everywhere, then
+asserts reset for one edge with `en` low and `in` changed to 6, then releases
+reset.
+
+<Example id="reset-behavior" file="ResetDemo.scala" />
+
+<Example id="reset-behavior" file="Tb.scala" />
+
+The first line prints only `withInit`: chiseltest pulses reset once before the
+test body runs, so `withInit` is defined as 5, while the registers without a
+reset value have no defined starting value. Treadle happens to start them at
+0, but hardware does not promise that, so the testbench does not print them
+before loading.
+
+Predict each column on the `reset-before-edge` and `reset-after-edge` lines.
+Before the edge, nothing has changed yet; poking `reset` alone does not move
+any register. After the edge, reason register by register:
+
+| Register | Reset value? | Value after the reset edge | Why |
+|---|---|---|---|
+| `withInit` | 5 | 5 | Reset overrides its next-value logic |
+| `noInit` | none | 9 | `en` is low, so it holds; reset does not apply |
+| `next` | none | 6 | It keeps tracking `in`, reset or not |
+| `nextInit` | 0 | 0 | Reset overrides the delay |
+
+After release, `withInit` and `noInit` hold because `en` is still low, and
+`nextInit` resumes tracking `in`, showing 6. The `reset-before-edge` line
+proves that this module's reset is *synchronous*: asserting it changes
+nothing until a clock edge.
+
+### Reset types
+
+Chisel has three reset types, all implementing the trait `Reset`:
+
+| Type | Constructed with | Emitted as |
+|---|---|---|
+| `Bool` | `Bool()` | Synchronous-reset registers |
+| `AsyncReset` | `AsyncReset()` | Asynchronous-reset registers |
+| `Reset` | `Reset()` | Abstract; the concrete type is inferred during FIRRTL compilation |
+
+A `Module`'s implicit `reset` is abstract. Inference resolves it from what
+drives it. If only asynchronous resets drive an abstract reset, it becomes
+`AsyncReset`. Mixing `Bool` and `AsyncReset` is an error. Every other case,
+including a top-level module with nothing driving its reset, defaults to
+`Bool`. That default is why `ResetDemo`, used as the top, has a synchronous
+reset. Its CHIRRTL declares `input reset : UInt<1>`. Abstract reset makes a
+block reusable in either reset discipline without edits.
+
+To force the type, mix a trait into the module. Change the class header to
+`class ResetDemo extends Module with RequireAsyncReset` and emit CHIRRTL: the
+port becomes `input reset : AsyncReset` while the registers are declared
+exactly as before. The testbench then stops at `dut.reset.poke(true.B)` with
+`chiseltest.LiteralTypeException: don't know how to poke` an
+`IO[AsyncReset]` with a `Bool`, because the port's type really changed.
+`RequireSyncReset` forces `Bool`, and `reset.asBool` / `reset.asAsyncReset`
+together with `withReset` change the reset for a region of a module. Those
+casts are not checked by the compiler, so use them only when you know the
+reset's actual discipline.
+
+## Diagnosing register mistakes
+
+| Symptom | Phase | Usual cause |
+|---|---|---|
+| An output reacts one cycle later than expected | Simulation | The signal passed through a register you did not count, or you read the register expecting its next value |
+| An edge detector fires on every high cycle | Simulation | It compares `in` with itself, not with a registered copy |
+| A counter wraps at a power of two instead of `max` | Simulation | The wrap `Mux` is missing; the register's width decides |
+| A register keeps its old value through reset | Simulation | It was created with `Reg` or one-argument `RegNext`, which have no reset value |
+| A value is nonzero or random before the first load | Simulation | Register without reset value; nothing defines its start |
+| `LiteralTypeException: don't know how to poke ... AsyncReset` | Simulation | The module's reset type is `AsyncReset`; the testbench pokes it as `Bool` |
+
+## Design trade-offs
+
+Give a register a reset value when its starting state matters to correctness:
+control state, counters, valid flags. A register that only carries data and is
+always overwritten before it is read, such as a pipeline data stage
+accompanied by a reset valid bit, can skip reset. That saves reset wiring
+and, in many ASIC libraries, area. The cost is that simulation and hardware
+may start from different values, so the testbench must not depend on them, as
+`ResetDemo` avoids printing them at the start.
+
+Registering an output, as in the second edge variation, separates a module's
+timing from the logic behind it but adds a cycle. Decide it per interface, and
+record the latency where callers will see it.
+
+## Check your understanding
+
+1. In `x := x + 1.U`, which `x` is read in the current cycle, and which one
+   changes after the edge?
+2. Why does `rise` stay low in cycle 2 of the edge example even though `in`
+   is still 1?
+3. Why is the square wave's period twice the counter's, and why does `wave`
+   change one cycle after each pulse?
+4. Which registers in `ResetDemo` would change on the `reset-before-edge` line
+   if the reset were asynchronous, and why can the shipped testbench not show
+   that directly?
+
+## Summary and next step
+
+A register has a current value, read by surrounding logic, and a next value,
+set by `:=` and captured at the rising edge. `RegNext` delays a signal,
+`RegInit` gives explicit state a reset value, and `Reg` creates state without
+one. Reset changes only registers that declare a reset value; everything else
+keeps following its next-value logic. The reset type is abstract until
+inference or a `Require...Reset` trait makes it concrete, and the top-level
+default is synchronous `Bool`.
+
+A register file is many registers behind one address. The next chapter covers
+Chisel's memories: read-only tables built with `VecInit`, and the two
+read-write memories, `Mem` and `SyncReadMem`, whose difference is a single
+cycle of read latency.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Sequential Circuits" and
+"Reset". [chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - SatAdd.scala
+  - Tb.scala
+expect:
+  stdout: "MODULE SatAdd4\\nMODULE SatAdd8\\nMODULE Top\\n[\\s\\S]*SIMULATE a=3 b=4 narrow=7 wide=7\\nSIMULATE a=9 b=8 narrow=15 wide=17\\nSIMULATE a=200 b=100 narrow=12 wide=255"

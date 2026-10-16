@@ -1,0 +1,278 @@
+---
+title: "Chisel — 인터페이스와 연결"
+---
+
+# Chisel — 인터페이스와 연결
+
+이 장은 공식 Chisel 문서 *Explanations*의 "Interfaces and Connections"와
+"Connectable Operators"를 다룬다. 신호 묶음을 `Bundle` 타입으로 정의하고, 상속과
+`Flipped`로 확장하며, 묶음 전체를 한 문장으로 연결하는 방법을 설명한다. 표준
+ready-valid 인터페이스인 `Decoupled`도 함께 다룬다.
+
+## 1. 학습 목표
+
+여러 모듈 경계를 지나는 신호 묶음은 타입 하나로 정의한다. 필드를 하나씩 연결하면
+필드가 바뀔 때마다 모든 경계를 고쳐야 한다.
+
+이 장을 마치면 다음 작업을 수행할 수 있다.
+
+- `Bundle` 상속으로 인터페이스 계열을 만들고 `Flipped`로 양쪽 시점을 기술한다.
+- 일괄 연결 `<>`가 어떤 필드를 어느 방향으로 연결하는지, 어떤 불일치에서
+  `elaboration`이 중단되는지 예측한다.
+- ready-valid 핸드셰이크를 사이클 단위로 추적하고 전송이 일어나는 사이클을 찾는다.
+- 연결마다 `:=`, `<>`, `:<>=` 가운데 알맞은 연산자를 고른다.
+
+선행 개념은 `Bundle`과 `Flipped`(번들과 벡터 장), `Module(new ...)` 인스턴스화(모듈
+장), `RegInit`(순차 회로 장)이다.
+
+## 2. 인터페이스는 타입이고 연결은 필드 순회다
+
+인터페이스 클래스와 일괄 연결은 `elaboration` 단계에서만 작동한다. `<>`는 Scala
+코드로 두 `Bundle` 타입을 함께 순회하고, 이름이 같은 필드를 짝지은 뒤, leaf 신호마다
+일반 연결 하나를 기록한다. 생성된 회로에는 `io_out_valid` 같은 평탄화된 포트 이름만
+남는다.
+
+| 단계 | `<>`가 수행하는 일 |
+|---|---|
+| 1 | 왼쪽의 각 필드를 오른쪽의 같은 이름 필드와 짝짓는다 |
+| 2 | 한쪽에만 있는 이름이 있으면 실패한다 |
+| 3 | leaf 쌍마다 어느 쪽이 구동할 수 있는지 판정한다. 현재 모듈의 출력이나 자식 모듈의 입력이 구동 대상이다 |
+| 4 | 판정한 방향으로 leaf마다 `:=` 하나를 기록한다 |
+
+`Flipped`는 감싼 `Bundle` 안의 모든 leaf 방향을 재귀적으로 뒤집는다. 두 번 뒤집으면
+원래 방향이 된다. 따라서 클래스 하나로 생산자 시점과 소비자 시점을 모두 기술한다.
+
+**참고.** ready-valid 링크는 `valid`와 `bits`가 한 방향으로, `ready`가 반대 방향으로
+흐른다. `:=`는 오른쪽에서 왼쪽으로만 구동하므로 이 링크를 한 문장으로 연결하지
+못한다. `<>`는 leaf마다 방향을 따로 정하므로 연결할 수 있다.
+
+## 3. 연결 규칙
+
+| 규칙 | 이유 |
+|---|---|
+| `Bundle` 하위 클래스는 상위 클래스의 필드를 상속한다 | 필드 하나를 추가할 때 기존 정의를 다시 쓰지 않는다 |
+| `Flipped`는 중첩된 `Bundle`까지 모든 leaf를 뒤집는다 | 생산자와 소비자가 같은 클래스를 공유한다 |
+| `<>`는 양쪽 필드 이름이 정확히 일치해야 한다 | 한쪽에만 있는 필드가 실수인지 의도인지 Chisel이 판정할 수 없다 |
+| `<>`는 leaf마다 합법적인 구동 방향이 하나 있어야 한다 | 양쪽이 모두 구동하려 하면 방향을 정할 수 없다 |
+| `:=`는 한 방향이며 오른쪽의 여분 필드를 무시한다 | 편리하지만 필드가 경고 없이 빠진다 |
+| `Decoupled(T)`는 `ready`, `valid`, `bits: T`의 묶음이다 | 같은 사이클에 `valid`와 `ready`가 모두 1이면 전송이 일어나며 `fire`가 이 조건을 계산한다 |
+
+`Decoupled(T)`를 포트로 쓰면 생산자 시점이다. `valid`와 `bits`가 출력, `ready`가
+입력이다. `Flipped(Decoupled(T))`는 소비자 시점이다.
+
+## 4. 인터페이스 상속과 연쇄 연결
+
+### 4.1 코드 읽기
+
+`Link`는 `data`와 `valid`를 가진 최소 인터페이스다. `ParityLink`는 `Link`를 상속하고
+`parity` 필드를 추가한다. `StageIO`는 `ParityLink` 두 개를 중첩한다. `in`은
+`Flipped`로 감쌌으므로 세 필드가 모두 입력이 되고, `out`의 필드는 출력이 된다.
+
+`AddOne`은 `data + 1`을 내보내고 새 값의 parity를 다시 계산한다. 들어온 parity 비트가
+`data`의 축약 XOR(`xorR`)과 다르면 `valid`를 0으로 만든다. `Chain`은 `AddOne`
+두 개를 만들고 `<>` 세 개로 부모 입력, 첫 단, 둘째 단, 부모 출력을 차례로 연결한다.
+
+<Example id="bundle-inheritance" file="Chain.scala" />
+
+`Tb.scala`는 `elaboration` 중에 `ParityLink`의 필드 이름을 출력한다. 이어서 세 입력을
+인가한다. parity가 맞는 5, parity 비트가 틀린 5, parity가 맞는 254다.
+
+<Example id="bundle-inheritance" file="Tb.scala" />
+
+### 4.2 예측과 추적
+
+실행 전에 예측한다. `ParityLink`의 필드는 몇 개이고 어떤 순서로 출력되는가. 각
+입력에 대해 출력 `data`, `parity`, `valid`는 무엇인가.
+
+| 입력 | 첫 단 | 둘째 단 | 체인 출력 |
+|---|---|---|---|
+| 5, parity 0 | 검사 통과, 6 출력 | 검사 통과, 7 출력 | `out=7`, `parity=1`, `valid=1` |
+| 5, parity 1 | 검사 실패, 6과 `valid=0` 출력 | 7 출력, 들어온 `valid`가 0 | `out=7`, `parity=1`, `valid=0` |
+| 254, parity 1 | 255 출력 | 8비트 덧셈이 순환해 0 출력 | `out=0`, `parity=0`, `valid=1` |
+
+둘째 단은 자기 검사 결과와 들어온 `valid`를 AND한다. 따라서 첫 단에서 무효가 된
+word는 체인 끝에서도 무효다.
+
+`FIELDS` 줄에는 이름 세 개가 출력된다. 하위 클래스의 `parity`와 상속한 `valid`,
+`data`다. 순서는 선언 순서의 역순이다. Chisel은 `asUInt`로 묶을 때 먼저 선언한
+필드가 최상위 비트에 놓이도록 원소를 이 순서로 저장한다.
+
+### 4.3 변형
+
+| 변경 | 결과 |
+|---|---|
+| `second.io.in <> first.io.out`을 `:=`로 바꾼다 | 출력이 같다. 이 링크의 모든 필드가 같은 방향으로 흐른다 |
+| `StageIO.in`에서 `Flipped`를 제거한다 | `elaboration`이 `ChiselException`으로 중단되고 메시지는 `failed @.parity: Both Left and Right are drivers`로 끝난다 |
+
+**주의.** 첫 번째 변경은 ready-valid 링크에서 실패한다. 6절에서 같은 변경을 다시
+적용한다.
+
+**참고.** 공식 문서는 인터페이스를 `Vec`으로 묶은 crossbar 포트도 제시한다.
+`Vec(n, Flipped(new ParityLink))` 역시 타입이며 `<>`는 원소 단위로 순회한다. 길이가
+다른 두 `Vec`을 연결하면 `Left and Right are different length Vecs` 오류로
+`elaboration`이 중단된다.
+
+```scala
+class CrossbarIO(n: Int) extends Bundle {
+  val in  = Vec(n, Flipped(new ParityLink))
+  val sel = Input(UInt(log2Ceil(n).W))
+  val out = Vec(n, new ParityLink)
+}
+```
+
+## 5. 짝이 없는 필드
+
+일괄 연결은 엄격하다. 다음 예제는 4비트 `tag`를 추가한 입력 `TaggedLink`를 출력
+`Link`에 `io.out <> io.in`으로 연결한다. 왼쪽 피연산자는 `io.out`이다.
+
+다음 예제는 의도적으로 `elaboration` 오류를 발생시킨다. `ChiselException` 메시지는
+두 피연산자와 각각의 Scala 타입, 순회가 멈춘 필드 경로, 필드가 없는 쪽을 함께
+출력하며 `failed @.tag: Left Record missing field (tag)`로 끝난다.
+
+<Example id="bulk-mismatch" file="Mismatch.scala" />
+
+| 확인 항목 | 내용 |
+|---|---|
+| 잘못된 코드 | 필드가 두 개인 `Link`와 세 개인 `TaggedLink`를 `<>`로 연결한다 |
+| 실패 단계 | `elaboration`. `new Bridge`를 구성하는 중이므로 FIRRTL이 출력되지 않는다 |
+| 오류 | `Bridge.io.out: IO[Link]`와 `Bridge.io.in: IO[TaggedLink]`, 경로 `@.tag`, `Left Record missing field (tag)` |
+| 수정 | `tag`를 전달하려면 출력도 `TaggedLink`로 선언한다. 버리려면 공통 필드만 명시적으로 연결한다 |
+
+연산자를 바꾸면 결과가 달라진다.
+
+| 변경 | 결과 |
+|---|---|
+| `io.in <> io.out`으로 순서를 바꾼다 | 같은 실패가 `Right Record missing field (tag)`로 보고된다 |
+| `io.out := io.in` | `elaboration`이 성공한다. 생성된 FIRRTL은 `data`와 `valid`만 연결하고 `tag`는 경고 없이 빠진다 |
+| `io.out :<>= io.in` | 더 이른 Scala 컴파일 단계에서 `Cannot prove that Link =:= TaggedLink` 오류가 발생한다 |
+| `out`도 `TaggedLink`로 선언한다 | 모든 이름에 짝이 생겨 `elaboration`이 성공한다 |
+
+**주의.** `:=`는 불일치를 허용하고 신호를 조용히 잃는다. `:<>=`는 Chisel이 실행되기
+전에 서로 다른 Scala 타입을 거부한다.
+
+## 6. 큐를 통과하는 ready-valid
+
+### 6.1 코드 읽기
+
+흐름 제어가 필요한 링크에는 직접 만든 `valid`/`ready` 쌍 대신 `Decoupled`를 쓴다.
+`Queue` 같은 `chisel3.util` 구성 요소가 이 인터페이스를 사용하며 `<>` 한 문장으로
+연결된다.
+
+`Producer`의 출력은 `Decoupled(UInt(8.W))`다. 보낸 값이 다섯 개 미만이면 `10 + sent`를
+제공한다. 카운터 `sent`는 `io.out.fire`가 참인 사이클, 곧 소비자가 실제로 값을 받은
+사이클에만 증가한다. `Pipeline`은 생산자와 자기 `Decoupled` 출력 사이에 2단 `Queue`를
+둔다. 두 `<>`는 각각 leaf 세 개를 연결한다. `valid`와 `bits`는 소비자 쪽으로,
+`ready`는 생산자 쪽으로 흐른다.
+
+<Example id="decoupled-queue" file="Pipeline.scala" />
+
+`Tb.scala`가 소비자 역할을 한다. 0–2 사이클에는 `ready`를 0으로, 3 사이클부터는 1로
+인가한다. 클록 에지 직전마다 `ready`, 큐 입력의 전송 여부, 점유 수, 출력에서 전송된
+값을 출력한다. 전송이 없으면 `-`를 출력한다.
+
+<Example id="decoupled-queue" file="Tb.scala" />
+
+### 6.2 예측과 추적
+
+실행 전에 예측한다. 생산자가 처음 멈추는 사이클은 언제이고, 마지막 값 14가 출력되는
+사이클은 언제인가.
+
+추적에는 두 사실만 필요하다. `valid`와 `ready`가 같은 사이클에 모두 1이면 전송이
+일어난다. 기본 `Queue`의 입력 `ready`는 큐가 가득 차지 않은 동안에만 1이다.
+
+| 사이클 | 소비자 `ready` | 큐 입력 | 점유 수 | 출력 |
+|---|---|---|---|---|
+| 0 | 0 | 10 수락 | 0 | 없음 |
+| 1 | 0 | 11 수락 | 1 | 없음 |
+| 2 | 0 | 가득 참. 생산자가 12를 유지 | 2 | 없음 |
+| 3 | 1 | 사이클 시작 시점에 여전히 가득 참 | 2 | 10 |
+| 4–6 | 1 | 12, 13, 14 수락 | 1 | 11, 12, 13 |
+| 7 | 1 | 생산자 종료 | 1 | 14 |
+| 8 | 1 | 없음 | 0 | 없음 |
+
+2 사이클은 `backpressure`이다. 생산자의 `valid`는 1이지만 큐가 `ready`를 0으로
+내리므로 `fire`가 거짓이고 `sent`는 증가하지 않는다. 값 12는 잃거나 중복되지 않고
+`bits`에 유지된다. 3 사이클은 파이프라인이 아닌 큐가 가득 찬 상태에서 같은 사이클에
+받고 내보내지 못함을 보여 준다. 출력으로 비워진 칸은 한 사이클 뒤에 입력 쪽에
+반영된다.
+
+### 6.3 변형
+
+| 변경 | 결과 |
+|---|---|
+| `queue.io.enq <> producer.io.out`을 `:=`로 바꾼다 | `io.enq.ready in Queue2_UInt8 cannot be written from module Producer` 메시지와 함께 `elaboration`이 중단된다. `:=`가 반대 방향인 `ready`까지 오른쪽에서 왼쪽으로 구동하려 했다 |
+| 두 `<>`를 `:<>=`로 바꾼다 | 추적 결과가 같다. 같은 타입의 `DecoupledIO` 두 개에서 `valid`/`bits`는 정방향, `ready`는 역방향으로 연결된다 |
+| `new Queue(UInt(8.W), 2, pipe = true)` | 같은 사이클에 출력이 비워지면 가득 찬 큐도 입력을 받는다. 3 사이클에 큐 입력도 전송되고 생산자가 한 사이클 일찍 끝나며 점유 수는 2를 유지한다. 출력 열은 그대로이며 10부터 14까지 3–7 사이클에 출력된다 |
+| 생산자의 `when(io.out.fire)`를 `when(io.out.valid)`로 바꾼다 | 가득 찬 큐가 거부한 2, 3 사이클에도 카운터가 증가한다. 12와 13을 건너뛰어 소비자는 10, 11, 14만 받는다 |
+
+**참고.** `Decoupled`는 전송 전까지 `valid`나 `bits`를 유지한다고 보장하지 않는다.
+`IrrevocableIO`는 `valid`가 1이 된 뒤 전송될 때까지 `bits`를 유지한다는 규약을
+따른다. 이 규약은 관례일 뿐이며 Chisel은 검사 회로를 생성하지 않는다.
+
+## 7. 연결 연산자 선택
+
+*Connectable* 문서는 새 코드에 다음 연산자 계열을 권장한다. 기호마다 의미가 있다.
+`:`는 소비자(왼쪽), `=`는 생산자(오른쪽), `<`는 오른쪽에서 왼쪽으로 구동하는
+leaf, `>`는 왼쪽에서 오른쪽으로 구동하는 leaf, `#`는 방향 무시를 뜻한다.
+
+| 연산자 | 구동 대상 | 사용하는 경우 |
+|---|---|---|
+| `c := p` | `c`의 모든 leaf를 `p`에서 구동. 뒤집힌 leaf는 허용하지 않는다 | 단일 값, 한 방향 `Bundle` |
+| `c <> p` | leaf마다 원천 쪽에서 구동 | 기존 코드, 모듈 포트 연결 |
+| `c :<>= p` | `c`의 정렬된 leaf는 `p`에서, `p`의 뒤집힌 leaf는 `c`에서 구동 | 새 코드의 ready-valid 같은 혼합 방향 링크 |
+| `c :<= p` / `c :>= p` | 정렬된 leaf만 / 뒤집힌 leaf만 | 혼합 방향 링크를 절반씩 연결 |
+| `c :#= p` | 방향과 무관하게 `c`의 모든 leaf를 `p`에서 구동 | 링크 관찰, 인터페이스 전체를 wire에 복사 |
+
+`:<>=`는 양쪽 구조가 같아야 하며 일부는 Scala 컴파일 단계에서 검사한다. 5절의
+불일치 변형이 `elaboration` 전에 실패한 원인이다.
+
+## 8. 연결 오류 진단
+
+| 증상 | 단계 | 대표 원인 |
+|---|---|---|
+| `Left Record missing field (x)` / `Right Record missing field (x)` | `elaboration` | 필드 이름이 다른 `Bundle`을 `<>`로 연결함 |
+| `Both Left and Right are drivers` | `elaboration` | `Flipped`가 빠지거나 남아 leaf 양쪽이 모두 원천임 |
+| `... cannot be written from module ...` | `elaboration` | `ready` 같은 뒤집힌 필드가 있는 링크에 `:=`를 사용함 |
+| `Cannot prove that A =:= B` | Scala 컴파일 | 서로 다른 `Bundle` 클래스에 `:<>=`를 사용함 |
+| 필드가 도착하지 않고 오류도 없음 | 시뮬레이션 | `:=`가 오른쪽 여분 필드를 버림 |
+| 생산자 값이 하류에서 사라짐 | 시뮬레이션 | 생산자가 `fire`가 아니라 `valid`만 보고 다음 값으로 넘어감 |
+
+## 9. 설계 판단
+
+신호 묶음이 모듈 경계를 두 번 이상 지나면 인터페이스 클래스로 정의한다. 필드 추가에는
+상속이 간단하다. 다만 연결은 클래스가 아니라 필드 이름을 비교하므로 `Link`와
+`ParityLink`는 `<>` 양쪽에서 서로 대체되지 않는다.
+
+흐름 제어가 필요한 링크에는 `Decoupled`를 쓴다. 방향마다 wire 하나만 추가되고, 양
+끝을 고치지 않고 `Queue`를 삽입해 타이밍을 분리할 수 있다. 큐 깊이는 더 긴 정지를
+흡수하는 대신 저장 공간을 쓴다. `pipe`와 `flow` 옵션은 지연을 줄이는 대신 큐를
+통과하는 조합 경로를 늘린다.
+
+새 코드에서는 `<>`보다 엄격한 `:<>=`를 쓴다. 타입 불일치를 일찍 검출하고, 대입
+우선순위를 가지며, 같은 계열의 연산자로 링크의 어느 절반을 연결할지 명시할 수 있다.
+
+## 10. 점검과 다음 장
+
+1. `ParityLink`가 `parity`를 마지막에 선언하는데 `FIELDS` 줄에서 `parity`가 먼저
+   출력되는 이유는 무엇인가.
+2. 입력 parity 비트가 틀리면 둘째 단의 출력 `valid`까지 0이 되는 이유는 무엇인가.
+3. `:=`가 체인의 두 단은 연결하지만 `Decoupled` 생산자와 큐는 연결하지 못하는 이유는
+   무엇인가.
+4. 큐 추적에서 소비자가 읽기 시작한 3 사이클에 큐 입력이 전송되지 않는 이유는
+   무엇인가.
+5. `tag` 불일치를 Scala 컴파일 단계에서 검출하는 연산자와 경고 없이 통과시키는
+   연산자는 각각 무엇인가.
+
+인터페이스는 `Bundle` 타입이다. 상속은 필드를 추가하고 `Flipped`는 방향을 뒤집는다.
+일괄 연결은 두 타입을 필드 단위로 순회하며 이름을 짝짓고 leaf마다 방향을 정한다.
+`<>`와 `:<>=`는 양방향 필드가 섞인 링크를 연결하고, `:=`는 연결하지 못하며 오른쪽
+여분 필드를 조용히 버린다. `Decoupled`는 `valid`와 `ready`가 모두 1인 사이클에만
+전송이 일어나는 핸드셰이크를 묶는다.
+
+다음 장은 FSM의 상태와 디코더의 opcode에 이름을 붙이는 `ChiselEnum`을 다룬다.
+`switch`/`is` 구문과 원시 비트에서 열거형으로의 안전한 변환도 함께 설명한다.
+
+## 참고 문헌
+
+Chisel 문서 v6.7.0, *Explanations*: "Interfaces and Connections", "Connectable Operators".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel), `docs/src/explanations`.

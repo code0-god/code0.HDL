@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Doubler.scala
+  - Tb.scala
+expect:
+  stdout: "ELABORATE adder 1\\nELABORATE adder 2\\nELABORATE adder 3\\n[\\s\\S]*SIMULATE in=1 out=8\\nSIMULATE in=3 out=24\\nSIMULATE in=5 out=40"

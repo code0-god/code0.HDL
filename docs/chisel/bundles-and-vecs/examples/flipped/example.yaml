@@ -1,0 +1,8 @@
+order: 3
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Stage.scala
+  - Tb.scala
+expect:
+  stdout: "DIRECTION up\\.data = Input\\nDIRECTION up\\.ready = Output\\nDIRECTION down\\.data = Output\\nDIRECTION down\\.ready = Input\\n[\\s\\S]*SIMULATE up\\.data=41 down\\.ready=true down\\.data=42 up\\.ready=1\\nSIMULATE up\\.data=255 down\\.ready=false down\\.data=0 up\\.ready=0"

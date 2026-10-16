@@ -1,0 +1,249 @@
+---
+title: "Chisel — Modules"
+order: 4
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Modules, Functional Module Creation"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Modules
+
+Up to now every example was a single module with one `io` bundle. Real designs
+are trees: a top module instantiates children, wires their ports together, and
+each child may do the same. This chapter covers the *Modules* and *Functional
+Module Creation* explanations of the official Chisel documentation: how a
+module is defined, how `Module(new ...)` places a child in the hierarchy, how
+Scala constructor parameters turn one class into many module definitions, and
+how a companion `apply` lets a child be used like a function in an expression.
+
+After this chapter, you should be able to:
+
+- build a parent module from child instances and wire every child port;
+- predict how many instances a generator creates by reading its Scala code;
+- explain how a constructor parameter produces distinct module definitions and
+  where their names come from;
+- wrap a module in a companion `apply` and say what each call adds to the
+  circuit.
+
+Prerequisites are the previous three chapters: widths and `+&` from data types,
+`Mux` and the "fully initialized" rule from combinational circuits, and
+`Bundle`/`Vec` ports from bundles and vecs. Everything here happens during
+elaboration; simulation only confirms that the wiring you elaborated is the
+wiring you meant.
+
+## Mental model: a class is a template, `Module(...)` is a placement
+
+A Chisel module is a Scala class that extends `Module`. Its constructor body is
+the module's description: it declares ports with `IO(...)`, creates internal
+hardware, and connects things with `:=`. Three different things are easy to
+blur, so keep them apart.
+
+| Thing | When it exists | What it is |
+|---|---|---|
+| `class Mux2 extends Module` | Scala source | A recipe; nothing is built yet |
+| `Module(new Mux2)` | Elaboration, each time it executes | One *instance* in the parent, with its own ports |
+| Module definition in CHIRRTL | After elaboration | The emitted circuit text; Chisel emits one per elaborated instance and makes repeated names unique |
+
+`new Mux2` alone runs the constructor, but only `Module(...)` registers the
+result as a child of the module currently being built and gives it a clock,
+reset, and instance name. Every call creates a new instance. There is no
+implicit sharing: two calls give two copies of the hardware, exactly like two
+chips on a board.
+
+From the parent's side, a child is visible only through its ports. The parent
+reaches them as `child.io.field`, and the directions flip from the parent's
+point of view: a child's `Input` is something the parent must drive, and a
+child's `Output` is a value the parent may read. The unconnected-wire check
+from the combinational chapter applies to those child inputs too. Every input
+of every instance must be driven, or elaboration fails.
+
+Every `Module` also receives an implicit `clock` and `reset` input. They are
+wired to the children automatically, which is why none of the examples below
+mention them. The sequential circuits chapter puts them to work. A `RawModule`
+is the variant with no implicit clock or reset. It is used when a design must
+expose clock and reset ports under specific names or polarities, and it is not
+needed in this track.
+
+## Walkthrough: a 4-way multiplexer from three 2-way ones
+
+Read `Mux2` first. It has a `Bool` select and two 4-bit data inputs, and its
+body is one `Mux`. The `println` runs once per constructor execution, so it
+counts instances. Then read `Mux4`: it creates three instances named `lo`,
+`hi`, and `top`. The low select bit drives the select of both `lo` and `hi`,
+and the high select bit drives `top`, whose data inputs are the outputs of the
+other two. The testbench pokes four distinct values and checks every select
+value with `expect`.
+
+<Example id="hierarchy" file="Mux4.scala" />
+
+<Example id="hierarchy" file="Tb.scala" />
+
+Trace `sel = 2` (binary `10`) before running. Bit 0 is 0, so `lo` passes
+`in(0)` and `hi` passes `in(2)`. Bit 1 is 1, so `top` picks its `in1`, which is
+`hi`'s output, giving `in(2)`. The same reasoning gives `in(sel)` for every
+select value. Predict how many `ELABORATE Mux2` lines appear and whether they
+come before or after the `SIMULATE` lines.
+
+Three `Module(new Mux2)` calls produce exactly three elaboration lines, all
+before simulation starts, and the four `SIMULATE` lines report 3, 5, 9, and 12
+followed by the `CHECK` marker. The four poked values are distinct, so a
+wrong route would show up as the wrong number, and `expect` turns that wrong
+number into a failure instead of a line you might skim past. Four select
+values with distinct data is an exhaustive test of this routing.
+
+As a variation, change `hi.io.sel := io.sel(0)` to `io.sel(1)`. Predict which
+select value breaks first. For `sel = 0` and `sel = 1`, `top` still chooses
+`lo`, so both pass. For `sel = 2`, `hi` now selects `in(3)`. The run stops with
+`chiseltest.FailedExpectException` reporting `io_out=12 (0xc) did not equal
+expected=9 (0x9)`. The hierarchy elaborated fine. Only the testbench could
+catch this mistake, because it is a wrong connection, not a missing one.
+
+Now restore that line and delete `hi.io.in1 := io.in(3)` instead. This time
+elaboration finishes, but the FIRRTL check stops the run before simulation with
+`RefNotInitializedException`: `Reference hi is not fully initialized`, with a
+detail line naming `hi.io.in1 <= VOID`. A child's input is a sink in the parent
+module, so leaving it undriven is the same error as leaving one of your own
+outputs undriven.
+
+## Parameterized modules: one class, several definitions
+
+A module class can take ordinary Scala constructor parameters. They are read
+while the constructor runs, so they can size ports, choose widths, select
+whole blocks of hardware, or reject impossible configurations with `require`.
+Each distinct elaboration becomes its own module definition in the output.
+
+Read `SatAdd` first. `width` sets the port widths. `+&` produces a
+`width + 1` bit sum, the top bit `full(width)` is the carry, and the `Mux`
+replaces an overflowing sum with the largest representable value. The maximum
+is computed by Scala, `(1 << width) - 1`, before any hardware exists.
+`desiredName` overrides the name the module definition gets in the output.
+`Top` instantiates `SatAdd(4)` and `SatAdd(8)` and feeds the narrow one only the
+low nibble of each input. The testbench first elaborates `Top` to CHIRRTL and
+prints each module definition, then simulates three input pairs.
+
+<Example id="parameterized" file="SatAdd.scala" />
+
+<Example id="parameterized" file="Tb.scala" />
+
+Predict the module list and the three result pairs. For `a = 9, b = 8`, the
+4-bit instance sees 9 and 8, whose 17 overflows 4 bits, so it saturates to 15.
+The 8-bit instance sees 17 exactly. For `a = 200, b = 100`, the low nibbles are
+8 and 4, so the narrow instance computes 12 without overflow. The wide one
+gets 300, which saturates to 255.
+
+The output lists `SatAdd4`, `SatAdd8`, and `Top`. One Scala class produced two
+module definitions because the two constructor runs built different hardware.
+The result lines confirm that each instance behaves according to its own
+width: 7 and 7, then 15 and 17, then 12 and 255.
+
+Three variations show where parameters act:
+
+- Delete the `desiredName` line. The list becomes `SatAdd` and `SatAdd_1`.
+  Chisel still emits two definitions, but it can only disambiguate them with a
+  numeric suffix. Naming by parameter makes generated Verilog much easier to
+  read.
+- Restore the name and add a third instance, `Module(new SatAdd(8))`, with
+  its inputs connected. The list now contains `SatAdd8` and `SatAdd8_1`: Chisel
+  emits one definition per instance it elaborated and makes the duplicate
+  name unique.
+- Change `new SatAdd(4)` to `new SatAdd(1)`. Nothing is printed; the run fails
+  with `java.lang.IllegalArgumentException: requirement failed: SatAdd width
+  must be at least 2, got 1`. `require` is plain Scala and runs before the
+  ports of that instance exist, so an invalid configuration never reaches
+  circuit checking. The stack trace points at the `Module(new SatAdd(1))` line
+  in `Top`.
+
+## Functional module creation: a companion `apply`
+
+Wiring `m.io.a := ...; m.io.b := ...` for every instance is verbose when a
+module is really a function of its inputs. A Scala companion object can define
+`apply` to do the instantiation and the input wiring, then return the output
+port. A call such as `Max2(x, y)` then reads like an expression, but it still
+executes `Module(new Max2)`, so every call places a new instance.
+
+Read the `Max2` class and its companion object. `apply` creates the child,
+drives both inputs from its arguments, and returns `m.io.out`. Then read
+`Max4`: one line nests three calls into a two-level tree. The testbench applies
+three input vectors, including a tie.
+
+<Example id="functional-creation" file="Max4.scala" />
+
+<Example id="functional-creation" file="Tb.scala" />
+
+Predict the number of `ELABORATE Max2` lines by counting calls, not by counting
+lines of code: three. Scala evaluates the two inner calls before the outer one,
+so the inner instances are elaborated first, and the outer instance receives
+their output ports as arguments. The outputs are 9, 200, and 50; for the tie,
+`>` is false and the `Mux` picks `b`, which is equal anyway.
+
+As a variation, replace the expression with `io.in.reduce(Max2(_, _))`. The
+result values do not change and three instances are still created, but the
+shape is now a chain: `Max2(Max2(Max2(in0, in1), in2), in3)`, three levels deep
+instead of two. Then change the port to `Vec(8, UInt(8.W))` and poke eight
+values. The `reduce` line is unchanged, yet seven `ELABORATE Max2` lines
+appear: the Scala collection method decided the instance count from the
+`Vec` length during elaboration.
+
+The companion `apply` changes how a parent *writes* the instantiation, not
+what it builds. The module boundary stays visible in the generated hierarchy,
+which a plain Scala `def` returning a `Mux` would not have.
+
+## Diagnosing hierarchy mistakes
+
+| Symptom | Phase | Usual cause |
+|---|---|---|
+| `RefNotInitializedException: Reference <child> is not fully initialized` | FIRRTL check | A child input was never driven by the parent |
+| `FailedExpectException ... did not equal expected` | Simulation | Ports are all connected, but one is connected to the wrong source |
+| `requirement failed: ...` during construction | Elaboration | A `require` in the module rejected a parameter |
+| Module names `X`, `X_1`, `X_2` in the output | Elaboration | Several elaborations of one class without a parameter-based `desiredName` |
+| More instances than expected | Elaboration | Each `Module(...)` or `apply` call creates one; calls inside loops or `reduce` multiply |
+
+## Design trade-offs
+
+A child module draws a boundary that downstream tools keep: it appears in
+generated Verilog, in waveforms as a scope, and in physical design as a unit
+that can be placed. Use a module when that boundary is useful: a block reused
+in many places, a unit you want to test alone, or a block that owns state.
+Use a plain Scala function returning hardware, as in the combinational
+chapter, when the logic is a small expression and a module boundary would only
+add names. A companion `apply` sits between the two. It keeps the module
+boundary but gives callers expression syntax. It works best when the module
+has one output; a module with several outputs is usually clearer instantiated
+directly.
+
+Parameters should be checked where they enter. A `require` in the constructor
+fails at elaboration with your own message, while an unchecked bad width may
+surface later as a confusing width or connection error far from its cause.
+
+## Check your understanding
+
+1. Why does `Mux4` produce exactly three `ELABORATE Mux2` lines, no matter how
+   many cycles the testbench simulates?
+2. Which test catches a child input connected to the wrong signal, and which
+   check catches a child input connected to nothing?
+3. What determines whether `SatAdd(4)` and `SatAdd(8)` become separate module
+   definitions, and what would their names be without `desiredName`?
+4. How many `Max2` instances does `io.in.reduce(Max2(_, _))` create for a
+   `Vec` of length `n`, and when is that number decided?
+
+## Summary and next step
+
+A module is a Scala class whose constructor describes hardware. `Module(new
+...)` executes that description once and places the result as a child with
+its own ports, which the parent must drive completely. Constructor parameters
+are Scala values, so they shape each elaboration, and different shapes become
+different module definitions. A companion `apply` packages instantiation and
+wiring into a function call without hiding the instance it creates.
+
+Every module so far has been combinational, even though each one quietly
+received a clock and reset. The next chapter uses them: registers built with
+`RegNext` and `RegInit`, counters, and what reset does and does not change.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Modules" and "Functional Module
+Creation". [chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

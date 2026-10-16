@@ -1,0 +1,6 @@
+"A named val becomes a signal in the waveform.": |
+  이름 있는 val은 파형의 신호가 된다.
+"The third argument fixes the directory: test_run_dir/tb/.": |
+  세 번째 인자가 디렉터리를 test_run_dir/tb/로 고정한다.
+"The VCD is named after the top module; copy it where the lab looks.": |
+  VCD 이름은 최상위 모듈 이름이다. 실습 환경이 읽는 위치로 복사한다.

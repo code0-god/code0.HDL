@@ -207,6 +207,21 @@
 | suffix | `suffix` |
 | don't-care value | `don't-care value` |
 | pack / payload | `pack` / `payload` |
+| carry | 자리올림 |
+| sign / zero extension | 부호 확장 / 0 확장 |
+| truncation | 절단 |
+| cast | 형변환 |
+| reduction (operator) | 축약 연산 |
+| combinational / sequential circuit | 조합 회로 / 순차 회로 |
+| rising / falling edge | 상승 / 하강 에지 |
+| synchronous / asynchronous reset | 동기 / 비동기 리셋 |
+| read latency / write mask | 읽기 지연 / 쓰기 마스크 |
+| type parameter / upper bound | 타입 매개변수 / 상한 |
+| format specifier | 형식 지정자 |
+| one-hot / ready-valid | one-hot / ready-valid |
+| handshake / fire | 핸드셰이크 / `fire` |
+| backpressure | `backpressure` |
+| annotation / backend / idle cycle | `annotation` / `backend` / `idle cycle` |
 
 새 용어를 정할 때 이 표에 추가한다.
 

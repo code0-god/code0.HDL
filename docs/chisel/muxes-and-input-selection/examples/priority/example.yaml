@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Pick.scala
+  - Tb.scala
+expect:
+  stdout: "req=0100 low=33 high=33 onehot=33\\nreq=0110 low=22 high=33 onehot=55\\nreq=1010 low=22 high=44 onehot=62\\nreq=0000 low=44 high=0 onehot=0"

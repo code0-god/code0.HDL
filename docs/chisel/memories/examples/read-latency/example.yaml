@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - MemCompare.scala
+  - Tb.scala
+expect:
+  stdout: "cycle=0 raddr=2 mem=33 syncmem=--\\ncycle=1 raddr=0 mem=11 syncmem=33\\ncycle=2 raddr=3 mem=44 syncmem=11\\ncycle=3 raddr=1 mem=22 syncmem=44\\ncycle=4 raddr=1 mem=22 syncmem=22"

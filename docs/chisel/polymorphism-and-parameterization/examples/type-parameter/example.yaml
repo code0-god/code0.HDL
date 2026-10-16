@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Pick.scala
+  - Tb.scala
+expect:
+  stdout: "ELABORATE Pick of UInt, 8 bits\\nPICK UInt sel=0 out=17\\nPICK UInt sel=1 out=99\\n[\\s\\S]*ELABORATE Pick of Pixel, 24 bits\\nPICK Pixel sel=0 r=1 g=2 b=3 packed=0x10203\\nPICK Pixel sel=1 r=10 g=20 b=30 packed=0xa141e"

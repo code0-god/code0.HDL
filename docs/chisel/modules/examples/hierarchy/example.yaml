@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Mux4.scala
+  - Tb.scala
+expect:
+  stdout: "(ELABORATE Mux2\\n){3}[\\s\\S]*SIMULATE sel=0 out=3\\nSIMULATE sel=1 out=5\\nSIMULATE sel=2 out=9\\nSIMULATE sel=3 out=12\\nCHECK all 4 selections matched"

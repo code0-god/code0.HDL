@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Acc.scala
+  - Tb.scala
+expect:
+  stdout: "START sum=0 reset=0\\nPOKE next=3 sum=0\\nSTEP next=6 sum=3\\nHOLD sum=3\\nRESET sum=0 checked"

@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Literals.scala
+  - Tb.scala
+expect:
+  stdout: "WIDTH 5\\.U = 3\\nWIDTH 5\\.S = 4\\nWIDTH -8\\.S = 4\\nWIDTH \"b1010\"\\.U = 4\\nWIDTH \"h00ff\"\\.U = 8\\nWIDTH 8\\.U\\(6\\.W\\) = 6\\nWIDTH true\\.B = 1\\n[\\s\\S]*SIMULATE in=5 wide=5 bits=5 widebits=5\\nSIMULATE in=-3 wide=-3 bits=13 widebits=13\\nSIMULATE in=-8 wide=-8 bits=8 widebits=8"

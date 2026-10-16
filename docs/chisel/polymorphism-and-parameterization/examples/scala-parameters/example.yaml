@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Accumulator.scala
+  - Tb.scala
+expect:
+  stdout: "CONFIG width=4 carryPort=true\\nADD in=5 sum=0 carry=0\\nADD in=6 sum=5 carry=0\\nADD in=7 sum=11 carry=1\\nFINAL sum=2\\n[\\s\\S]*CONFIG width=8 carryPort=false\\nADD in=5 sum=0 carry=-\\nADD in=6 sum=5 carry=-\\nADD in=7 sum=11 carry=-\\nFINAL sum=18"

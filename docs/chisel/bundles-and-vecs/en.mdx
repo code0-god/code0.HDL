@@ -1,0 +1,240 @@
+---
+title: "Chisel — Bundles and Vecs"
+order: 3
+reference:
+  title: "Chisel documentation (v6.7.0)"
+  section: "Explanations: Bundles and Vecs, Ports"
+  url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+  license: "Apache-2.0"
+  mode: reference
+---
+
+# Chisel — Bundles and Vecs
+
+Real interfaces are rarely a single number. A pixel has three color channels, a
+register file has many entries, and a handshake carries data one way and an
+acknowledgment the other. Chisel's aggregate types describe such groups as one
+value. This chapter covers the *Bundles and Vecs* and *Ports* explanations of the
+official documentation: user-defined `Bundle`s with named fields, `Vec`s with
+indexed elements, how both pack into a flat bit vector, and how directions inside
+a `Bundle` turn it into a port, including `Flipped` for the far side of an
+interface.
+
+After this chapter, you should be able to:
+
+- define a `Bundle`, use it as a port or wire type, and predict its `asUInt`
+  layout from the field order;
+- build a `Vec` port and a constant `VecInit` table, and explain the difference
+  between a Scala index and a hardware index;
+- declare a two-direction interface once and use `Flipped` to obtain its
+  mirror image, predicting the direction of every field.
+
+## Prerequisites and phase
+
+You need ground types and widths from the data types chapter and `:=`, `Cat`,
+and fan-out from the combinational circuits chapter. Aggregate *types* are Scala
+classes that exist during elaboration; `new Pixel` is a Chisel type, exactly like
+`UInt(8.W)`, and becomes hardware only inside `IO`, `Wire`, or a register. Field
+access such as `io.in.g` is plain Scala member access and creates no logic.
+Indexing a `Vec` with a hardware value, by contrast, creates a multiplexer that
+works during simulation.
+
+## Mental model: names over bits
+
+Every aggregate is still a bit vector; `Bundle` and `Vec` give names and
+positions to slices of it.
+
+| Aggregate | Elements | Access | Packing with `asUInt` |
+|---|---|---|---|
+| `Bundle` | named fields, each its own type | `b.field`, fixed during elaboration | first declared field in the most significant bits |
+| `Vec(n, t)` | `n` elements of the same type `t` | `v(i)` with Scala `Int`, or `v(idx)` with a hardware `UInt` | element 0 in the least significant bits |
+
+Both, along with `UInt`, `SInt`, and `Bool`, are subclasses of `Data`, so
+anything that accepts a `Data` accepts an aggregate. Aggregates nest freely: a
+`Bundle` may hold a `Vec` of `Bundle`s.
+
+A *port* is a `Data` whose elements carry directions. `Input(t)` and `Output(t)`
+set the direction of a whole type; inside a `Bundle`, wrapping individual fields
+gives a mixed-direction interface. `Flipped(t)` swaps every direction in `t`,
+recursively. Directions are part of the type you declare, but they take effect
+only when `IO(...)` binds that type to the module's boundary.
+
+## Core rules
+
+**A `Bundle` is a Scala class.** Define it by extending `Bundle` and declaring
+each field as a `val` with a Chisel type. Create it with `new`; built-in types
+such as `UInt` do not need `new` because their companion objects provide an
+`apply`. Since Chisel 3.5 the compiler plugin clones parameterized bundles
+automatically; do not write `cloneType`.
+
+**Field order defines the bit layout.** `asUInt` concatenates fields in
+declaration order, first field on top, the same convention as `Cat`.
+`x.asTypeOf(new Pixel)` reads a flat value back through that layout. Neither
+checks meaning: reordering fields silently changes every packed value.
+
+**A `Vec` holds identical elements.** `Vec(4, UInt(8.W))` is a type of four
+8-bit values. `VecInit(seq)` builds a `Vec` *hardware* value from a Scala
+sequence of hardware values, which is how you write a constant lookup table. All
+elements must share one type; `chisel3.util.MixedVec` exists for the rare case of
+differing widths.
+
+**Scala indices select; hardware indices multiplex.** `v(2)` picks element 2
+during elaboration and adds no logic; an out-of-range Scala index fails
+elaboration immediately. `v(sel)` with a hardware `sel` builds a multiplexer over
+all elements. Its index should be exactly `log2(n)` bits wide; Chisel warns when
+it is wider and uses only the low bits.
+
+**A module can drive its outputs and read its inputs, never the reverse.**
+Connecting to an input port from inside the module fails elaboration with a
+*cannot be written from module* exception. `Flipped` changes which fields are
+inputs, so it changes which connections are legal.
+
+## Walkthrough: a `Bundle` and its bit layout
+
+Read `Pixel` first: an RGB565 pixel with a 5-bit red, 6-bit green, and 5-bit blue
+field, declared in that order. `PixelPack` takes a `Pixel` input, `in`, and
+packs it into `packed`; it also takes a flat 16-bit input `raw` and extracts the
+green field through `asTypeOf`. The elaboration-time `println` reports the total
+width of the bundle.
+
+<Example id="bundle" file="Pixel.scala" />
+
+<Example id="bundle" file="Tb.scala" />
+
+Predict the three `packed` values for a pure red, pure green, and pure blue
+pixel, each field at its maximum, and the `green` value extracted from `0x1234`.
+
+The bundle is 5 + 6 + 5 = 16 bits, which the `WIDTH` line confirms. `Input(new
+Pixel)` made all three fields inputs, so the testbench pokes them one by one.
+Red is declared first, so it occupies bits 15 to 11: red at 31 packs to `f800`.
+Green sits in bits 10 to 5 and packs to `07e0`; blue, declared last, takes bits 4
+to 0 and packs to `001f`. Unpacking reverses the same map. `0x07e0` is all green,
+so `green` is 63. For `0x1234`, or `0001_0010_0011_0100`, bits 10 to 5 are
+`010001`, which is 17.
+
+Variation: reorder the fields to `b`, `g`, `r` without touching anything else.
+The red pixel now packs to `001f` and the blue pixel to `f800`, while green stays
+`07e0` and both unpacking rows are unchanged, because green is still the middle
+six bits. Nothing failed to compile: the layout is a property of the declaration,
+so a reordering changes the hardware encoding with no warning. Fix the field order
+when a bundle describes an external format.
+
+## Walkthrough: `Vec`, `VecInit`, and indexing
+
+`VecPick` has a `Vec` input `table` with four 8-bit entries and a 2-bit selector
+`sel`. Read the four outputs in order: `picked` indexes the table with `sel`;
+`mask` indexes a constant `VecInit` table with the same `sel`; `third` indexes with
+the Scala literal 2; `packed` flattens the whole table.
+
+<Example id="vec" file="VecPick.scala" />
+
+<Example id="vec" file="Tb.scala" />
+
+The testbench writes `0x11`, `0x22`, `0x33`, and `0x44` into entries 0 to 3 and
+sweeps `sel`. Predict `picked` and `mask` for each `sel`, then `third` and `packed`.
+
+`picked` follows `sel` through the multiplexer: `11`, `22`, `33`, `44`. `mask`
+reads the constant table built from the Scala sequence `0x01, 0x02, 0x04, 0x80`;
+the `.map(_.U(8.W))` turned four Scala `Int`s into four 8-bit literals during
+elaboration, and `VecInit` made them one hardware `Vec`. `third` is fixed at `33`
+because the index 2 was resolved during elaboration: it is a wire to entry 2, not
+a multiplexer. `packed` reads `44332211`: element 0 is in the low byte. Compare
+that with the bundle, whose *first* field went to the *high* bits. A `Vec` behaves
+like an array in memory, with index 0 at the lowest address.
+
+Variation one: widen `sel` to `UInt(3.W)` and poke 5. Elaboration prints warning
+`W004`, *Dynamic index with width 3 is too wide for Vec of size 4 (expected index
+width 2)*, once for each dynamic index, and then the run continues. With `sel = 5`,
+`picked` shows `22` and `mask` shows `02`: only the low two bits of `101` were
+used, selecting element 1. A wider selector does not give an out-of-range error at
+run time; it aliases.
+
+Variation two: change `io.table(2)` to `io.table(4)`. A Scala index is checked
+while the circuit is built, and elaboration stops with
+`IndexOutOfBoundsException: 4 is out of bounds (min 0, max 3)`.
+
+## Walkthrough: `Flipped` and port directions
+
+`Link` describes one side of a simple handshake: `data` flows out and `ready`
+flows back in. `Stage` uses it twice: `down` as declared, toward the next stage,
+and `up` as `Flipped(new Link)`, facing the previous stage. The `println` loop
+asks `DataMirror.directionOf` for the actual direction of each field after
+binding. The logic passes `data` forward incremented by one and passes `ready`
+backward.
+
+<Example id="flipped" file="Stage.scala" />
+
+<Example id="flipped" file="Tb.scala" />
+
+Predict the four `DIRECTION` lines, then predict both `SIMULATE` rows. Note which
+fields the testbench pokes: it can poke only inputs.
+
+On `down`, the declared directions apply: `data` is `Output` and `ready` is
+`Input`. `Flipped` swaps both on `up`: `up.data` is `Input` and `up.ready` is
+`Output`. That is why the testbench pokes `up.data` and `down.ready` and peeks the
+other two. The first row sends 41 forward and receives 42 on `down.data`, and
+`ready` passes back as 1. The second row pokes 255, and `down.data` shows 0: the
+`+` in `up.data + 1.U` wraps in 8 bits, the rule from the data types chapter.
+One `Link` declaration served both ends of the connection; the receiving end did
+not need a separate bundle with the directions written backwards.
+
+Variation one: remove `Flipped` from `up`. Both instances now have `data` as an
+output and `ready` as an input. Elaboration stops at `up.ready := down.ready` with
+a `ChiselException` saying *up.ready in Stage cannot be written from module Stage*:
+`up.ready` has become an input, and a module cannot drive its own inputs.
+
+Variation two: keep `Flipped` and add `up.data := 0.U`. The same exception names
+`up.data` this time. Directions are enforced per field, so the checker points at
+exactly the field whose direction forbids the connection.
+
+## Diagnosing aggregate mistakes
+
+| Symptom | Phase | Cause |
+|---|---|---|
+| Packed values have fields in unexpected positions | Simulation | Field declaration order; first field is most significant |
+| `Vec` packed value looks byte-reversed versus a `Bundle` | Simulation | Element 0 is least significant in a `Vec` |
+| `[W004] Dynamic index with width N is too wide` | Elaboration warning | Selector wider than `log2(size)`; high bits are ignored |
+| `IndexOutOfBoundsException: N is out of bounds` | Elaboration | Scala `Int` index past the end of the `Vec` |
+| `X in M cannot be written from module M` | Elaboration | Connecting to an input, often a missing or extra `Flipped` |
+
+## Design trade-offs
+
+Use a `Bundle` when the elements mean different things and a `Vec` when they are
+interchangeable and you need to index them, especially with a hardware index. A
+`Bundle` of eight separately named bits reads better at every use, while a `Vec`
+of eight `Bool`s can be swept by a loop and selected at run time.
+
+Declare an interface once, from the point of view of the side that produces the
+data, and use `Flipped` at the consumer. Writing a second bundle with the
+directions reversed by hand doubles the definitions and lets them drift apart.
+Chisel's standard `Decoupled` interface, covered in the interfaces chapter, is
+built exactly this way. For conversions between a bundle and a flat bus, rely on
+`asUInt` and `asTypeOf` only when the field order is the documented format, since
+neither performs any width or meaning check.
+
+## Check your understanding
+
+1. In `Pixel`, why does the pure blue pixel pack to `001f` while the pure red one
+   packs to `f800`? What single source change swaps them?
+2. `v.asUInt` for `VecInit(1.U(4.W), 2.U(4.W))` produces which 8-bit value?
+3. Why does `io.table(2)` add no multiplexer while `io.table(io.sel)` does?
+4. A module declares `val in = IO(Flipped(new Link))`. Which fields of `in` may
+   the module drive?
+
+## Summary and next step
+
+A `Bundle` names fields of different types; a `Vec` indexes elements of one type.
+Both are `Data` and both pack to a bit vector, with a bundle's first field on top
+and a vector's element 0 at the bottom. Scala indices are resolved while the
+circuit is built; hardware indices build multiplexers and use only the bits they
+need. Directions inside a bundle make it a port, and `Flipped` mirrors every
+direction so one declaration serves both ends.
+
+The next chapter builds hierarchy: modules instantiated inside other modules,
+parameterized by Scala values, and connected through the ports described here.
+
+## Reference
+
+Chisel documentation v6.7.0, *Explanations*: "Bundles and Vecs" and "Ports".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel),
+`docs/src/explanations`.

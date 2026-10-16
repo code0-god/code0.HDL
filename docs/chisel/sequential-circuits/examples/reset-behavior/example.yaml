@@ -1,0 +1,8 @@
+order: 3
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - ResetDemo.scala
+  - Tb.scala
+expect:
+  stdout: "start withInit=5\\nloaded withInit=9 noInit=9 next=9 nextInit=9\\nreset-before-edge withInit=9 noInit=9 next=9 nextInit=9\\nreset-after-edge withInit=5 noInit=9 next=6 nextInit=0\\nreleased withInit=5 noInit=9 next=6 nextInit=6"

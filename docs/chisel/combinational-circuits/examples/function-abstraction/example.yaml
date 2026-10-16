@@ -1,0 +1,8 @@
+order: 3
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Ripple.scala
+  - Tb.scala
+expect:
+  stdout: "(?:ELABORATE fullAdd\\n){4}(?![\\s\\S]*ELABORATE)[\\s\\S]*SIMULATE a=3 b=5 sum=8\\nSIMULATE a=9 b=7 sum=16\\nSIMULATE a=15 b=15 sum=30"

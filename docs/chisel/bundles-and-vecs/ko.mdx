@@ -1,0 +1,237 @@
+---
+title: "Chisel — Bundle과 Vec"
+---
+
+# Chisel — Bundle과 Vec
+
+Chisel 집합체 타입은 여러 신호를 값 하나로 묶는다. `Bundle`은 이름 있는 필드를,
+`Vec`은 번호로 접근하는 같은 타입의 원소를 묶는다. 이 장은 공식 Chisel 문서
+*Explanations*의 "Bundles and Vecs"와 "Ports"를 다룬다.
+
+## 1. 학습 목표
+
+픽셀의 색 채널, 레지스터 파일의 항목, 데이터와 응답이 반대 방향으로 흐르는 핸드셰이크는
+모두 숫자 하나로 표현되지 않는다. 집합체 타입은 이런 묶음을 타입 하나로 선언하게 한다.
+
+이 장을 마치면 다음 작업을 수행할 수 있다.
+
+- `Bundle`을 정의해 포트나 wire의 타입으로 사용하고, 필드 순서로 `asUInt` 비트 배치를
+  예측한다.
+- `Vec` 포트와 상수 `VecInit` 테이블을 만들고 Scala 인덱스와 하드웨어 인덱스의 차이를
+  설명한다.
+- 양방향 인터페이스를 한 번 선언하고 `Flipped`로 반대편 인터페이스를 얻으며, 각 필드의
+  방향을 예측한다.
+
+**참고.** 집합체 타입은 `elaboration` 중에 존재하는 Scala 클래스다. `new Pixel`은
+`UInt(8.W)`와 같은 Chisel 타입이며 `IO`, `Wire`, 레지스터 안에서만 하드웨어가 된다.
+`io.in.g` 같은 필드 접근은 Scala 멤버 접근이므로 논리를 만들지 않는다. 하드웨어 값으로
+`Vec`을 인덱싱하면 시뮬레이션 중에 동작하는 멀티플렉서가 생성된다.
+
+## 2. 집합체는 비트 벡터에 이름과 위치를 부여한다
+
+모든 집합체는 여전히 비트 벡터다. `Bundle`과 `Vec`은 벡터의 구간에 이름이나 번호를
+부여한다.
+
+| 집합체 | 원소 | 접근 | `asUInt` 배치 |
+|---|---|---|---|
+| `Bundle` | 이름 있는 필드. 필드마다 타입이 다를 수 있다 | `b.field`. `elaboration` 중에 고정 | 먼저 선언한 필드가 최상위 비트 |
+| `Vec(n, t)` | 같은 타입 `t`의 원소 `n`개 | Scala `Int`로 `v(i)`, 하드웨어 `UInt`로 `v(idx)` | 원소 0이 최하위 비트 |
+
+`Bundle`, `Vec`, `UInt`, `SInt`, `Bool`은 모두 `Data`의 하위 클래스다. `Data`를 받는
+구문은 집합체도 받으며, `Bundle` 안에 `Bundle`의 `Vec`을 두는 식으로 자유롭게 중첩할 수
+있다.
+
+## 3. 핵심 규칙
+
+### 3.1 `Bundle`은 Scala 클래스다
+
+`Bundle`을 상속한 클래스를 정의하고 각 필드를 Chisel 타입의 `val`로 선언한다. 사용자
+정의 `Bundle`은 `new`로 생성한다. `UInt` 같은 내장 타입은 companion object가 `apply`를
+제공하므로 `new`가 필요 없다.
+
+**참고.** Chisel 3.5부터 컴파일러 플러그인이 매개변수가 있는 `Bundle`의 복제 방법을
+자동으로 생성한다. `cloneType`을 직접 작성하지 않는다.
+
+### 3.2 필드 순서가 비트 배치를 정한다
+
+`asUInt`는 필드를 선언 순서대로 연결하며 첫 필드를 최상위에 둔다. `Cat`과 같은 규칙이다.
+`x.asTypeOf(new Pixel)`은 평탄한 값을 같은 배치로 다시 읽는다.
+
+**주의.** 두 변환 모두 의미를 검사하지 않는다. 필드 순서를 바꾸면 모든 `asUInt` 결과가 경고 없이
+달라진다.
+
+### 3.3 `Vec`의 원소는 모두 같은 타입이다
+
+`Vec(4, UInt(8.W))`는 8비트 값 네 개로 이루어진 타입이다. `VecInit(seq)`은 하드웨어
+값의 Scala 시퀀스로부터 `Vec` 하드웨어 값을 만들며, 상수 조회 테이블을 작성할 때 사용한다.
+폭이 서로 다른 원소가 필요하면 `chisel3.util.MixedVec`을 사용한다.
+
+### 3.4 인덱스의 종류가 생성되는 회로를 정한다
+
+| 인덱스 | 처리 시점 | 생성되는 회로 | 범위 밖 인덱스 |
+|---|---|---|---|
+| Scala `Int`, 예: `v(2)` | `elaboration` | 원소 하나로 가는 배선 | `elaboration` 예외 |
+| 하드웨어 `UInt`, 예: `v(sel)` | 시뮬레이션 | 모든 원소에 대한 멀티플렉서 | 필요한 하위 비트만 사용 |
+
+하드웨어 인덱스의 폭은 `log2(n)`비트여야 한다. 더 넓으면 Chisel이 경고를 출력하고 하위
+비트만 사용한다.
+
+### 3.5 포트 방향
+
+포트는 원소에 방향이 있는 `Data`다.
+
+| 구문 | 의미 |
+|---|---|
+| `Input(t)`, `Output(t)` | 타입 `t` 전체의 방향을 지정한다 |
+| `Bundle` 안의 `Input(...)`, `Output(...)` 필드 | 필드마다 방향이 다른 인터페이스 |
+| `Flipped(t)` | `t` 안의 모든 방향을 재귀적으로 뒤집는다 |
+| `IO(...)` | 방향이 있는 타입을 모듈 경계에 결합해 포트로 만든다 |
+
+모듈은 자기 출력을 구동하고 입력을 읽을 수 있다. 모듈 안에서 입력 포트에 연결하면
+`cannot be written from module` 예외가 `elaboration` 중에 발생한다. `Flipped`는 어떤
+필드가 입력인지를 바꾸므로 허용되는 연결도 바꾼다.
+
+## 4. `Bundle`의 비트 배치 추적하기
+
+`Pixel`은 RGB565 픽셀이며 5비트 `r`, 6비트 `g`, 5비트 `b`를 이 순서로 선언한다.
+`PixelPack`은 `Pixel` 입력 `in`을 `asUInt`로 변환해 `packed`에 연결하고, 평탄한 16비트 입력 `raw`에서
+`asTypeOf`로 녹색 필드를 추출한다. `elaboration` 중의 `println`이 `Bundle` 전체 폭을
+출력한다.
+
+<Example id="bundle" file="Pixel.scala" />
+
+<Example id="bundle" file="Tb.scala" />
+
+실행 전에 각 필드를 최댓값으로 둔 빨강, 녹색, 파랑 픽셀의 `packed` 값과, `0x1234`에서
+추출한 `green` 값을 예측한다.
+
+`WIDTH` 줄은 5 + 6 + 5 = 16비트를 보고한다. `Input(new Pixel)`이 세 필드를 모두 입력으로
+만들었으므로 테스트벤치는 필드를 하나씩 인가한다.
+
+| 필드 | 비트 위치 | 최댓값 픽셀의 `packed` |
+|---|---|---|
+| `r` (첫 번째 선언) | 15–11 | `f800` |
+| `g` | 10–5 | `07e0` |
+| `b` (마지막 선언) | 4–0 | `001f` |
+
+`asTypeOf`는 같은 배치를 거꾸로 적용한다. `0x07e0`은 녹색 비트만 1이므로 `green`은 63이다.
+`0x1234`(`0001_0010_0011_0100`)의 비트 10–5는 `010001`이며 값은 17이다.
+
+필드 선언 순서를 `b`, `g`, `r`로 바꾸면 빨강 픽셀은 `001f`, 파랑 픽셀은 `f800`으로
+변환된다. 녹색은 여전히 가운데 6비트이므로 `07e0`이고 `asTypeOf` 결과 두 줄도 그대로다. 컴파일
+오류는 발생하지 않는다. 배치는 선언의 성질이며 순서를 바꾸면 하드웨어 인코딩이 경고 없이
+바뀐다.
+
+**주의.** `Bundle`이 외부 형식을 기술할 때는 필드 순서를 형식 명세에 맞춰 고정한다.
+
+## 5. `Vec`, `VecInit`, 인덱싱 추적하기
+
+`VecPick`은 8비트 항목 네 개를 갖는 `Vec` 입력 `table`과 2비트 선택 신호 `sel`을 갖는다.
+
+| 출력 | 구성 |
+|---|---|
+| `picked` | `sel`로 `table`을 인덱싱 |
+| `mask` | 같은 `sel`로 상수 `VecInit` 테이블을 인덱싱 |
+| `third` | Scala 리터럴 2로 인덱싱 |
+| `packed` | 테이블 전체를 `asUInt`로 평탄화 |
+
+<Example id="vec" file="VecPick.scala" />
+
+<Example id="vec" file="Tb.scala" />
+
+테스트벤치는 항목 0–3에 `0x11`, `0x22`, `0x33`, `0x44`를 쓰고 `sel`을 0부터 3까지
+바꾼다. 실행 전에 각 `sel`의 `picked`와 `mask`, 그리고 `third`와 `packed`를 예측한다.
+
+`picked`는 멀티플렉서를 거쳐 `11`, `22`, `33`, `44`가 된다. `mask`는 Scala 시퀀스
+`0x01, 0x02, 0x04, 0x80`으로 만든 상수 테이블을 읽는다. `.map(_.U(8.W))`가 `elaboration`
+중에 Scala `Int` 네 개를 8비트 리터럴 네 개로 변환했고, `VecInit`이 이를 하드웨어 `Vec`
+하나로 만들었다. `third`는 인덱스 2가 `elaboration` 중에 결정되므로 항상 `33`이며,
+멀티플렉서가 아니라 항목 2로 가는 배선이다. `packed`는 `44332211`로 원소 0이 최하위
+바이트에 있다. `Bundle`은 첫 필드를 최상위에 두었으므로 배치 방향이 반대다. `Vec`은 원소
+0이 가장 낮은 주소에 있는 메모리 배열처럼 배치된다.
+
+| 변형 | 결과 |
+|---|---|
+| `sel`을 `UInt(3.W)`로 넓히고 5를 인가 | `elaboration` 중에 `[W004] Dynamic index with width 3 is too wide for Vec of size 4 (expected index width 2)` 경고가 동적 인덱스마다 한 번씩 출력되고 실행은 계속된다. `sel = 5`(`101`)의 하위 2비트만 사용되어 `picked`는 `22`, `mask`는 `02`다 |
+| `io.table(2)`를 `io.table(4)`로 변경 | `elaboration` 중에 `IndexOutOfBoundsException: 4 is out of bounds (min 0, max 3)`가 발생한다 |
+
+**주의.** 넓은 선택 신호는 실행 중 범위 오류를 만들지 않고 다른 원소를 가리킨다.
+
+## 6. `Flipped`와 포트 방향 추적하기
+
+`Link`는 단순한 핸드셰이크의 한쪽을 기술한다. `data`는 나가고 `ready`는 들어온다.
+`Stage`는 `Link`를 두 번 사용한다. 다음 단계를 향한 `down`은 선언한 방향 그대로이고,
+이전 단계를 향한 `up`은 `Flipped(new Link)`다. `println` 반복문은
+`DataMirror.directionOf`로 결합 뒤 각 필드의 실제 방향을 출력한다. 회로는 `data`를 1
+증가시켜 앞으로 전달하고 `ready`를 뒤로 전달한다.
+
+<Example id="flipped" file="Stage.scala" />
+
+<Example id="flipped" file="Tb.scala" />
+
+실행 전에 `DIRECTION` 네 줄과 `SIMULATE` 두 줄을 예측한다. 테스트벤치는 입력만 인가할 수
+있다.
+
+| 필드 | 방향 | 테스트벤치 동작 |
+|---|---|---|
+| `up.data` | `Input` (뒤집힘) | `poke` |
+| `up.ready` | `Output` (뒤집힘) | `peek` |
+| `down.data` | `Output` | `peek` |
+| `down.ready` | `Input` | `poke` |
+
+첫 줄은 41을 보내 `down.data`에서 42를 받고 `ready` 1을 되돌려 받는다. 둘째 줄은 255를
+인가하며 `down.data`는 0이다. `up.data + 1.U`의 `+`가 8비트에서 순환하기 때문이며, 데이터
+타입 장의 폭 규칙과 같다. `Link` 선언 하나가 연결의 양쪽 끝에 사용되었고, 받는 쪽을 위해
+방향을 거꾸로 쓴 `Bundle`을 따로 만들 필요가 없다.
+
+| 변형 | 결과 |
+|---|---|
+| `up`에서 `Flipped` 제거 | 두 인스턴스 모두 `data`가 출력, `ready`가 입력이 된다. `up.ready := down.ready`에서 `ChiselException`과 `up.ready in Stage cannot be written from module Stage`가 발생한다 |
+| `Flipped`를 유지하고 `up.data := 0.U` 추가 | 같은 예외가 이번에는 `up.data`를 가리킨다. 방향은 필드마다 검사되며 메시지는 연결이 금지된 필드를 정확히 지목한다 |
+
+## 7. 집합체 오류 진단
+
+| 증상 | 단계 | 원인 |
+|---|---|---|
+| `asUInt` 결과에서 필드 위치가 예상과 다름 | 시뮬레이션 | 필드 선언 순서. 첫 필드가 최상위 비트 |
+| `Vec`의 `asUInt` 결과가 `Bundle`과 반대 순서로 보임 | 시뮬레이션 | `Vec`은 원소 0이 최하위 비트 |
+| `[W004] Dynamic index with width N is too wide` | `elaboration` 경고 | 선택 신호가 `log2(size)`보다 넓음. 상위 비트는 무시된다 |
+| `IndexOutOfBoundsException: N is out of bounds` | `elaboration` | Scala `Int` 인덱스가 `Vec` 범위를 벗어남 |
+| `X in M cannot be written from module M` | `elaboration` | 입력에 연결함. 대개 `Flipped`가 빠졌거나 불필요하게 추가됨 |
+
+## 8. 설계 판단
+
+| 상황 | 선택 |
+|---|---|
+| 원소마다 의미가 다름 | `Bundle`. 사용하는 곳마다 필드 이름이 드러난다 |
+| 원소를 서로 바꿀 수 있고 인덱스가 필요함 | `Vec`. 반복문으로 순회하고 실행 중에 선택할 수 있다 |
+| 인터페이스의 양쪽 끝 | 데이터를 생성하는 쪽 기준으로 한 번 선언하고 받는 쪽에 `Flipped` |
+| 집합체와 평탄한 버스 사이 변환 | 필드 순서가 문서화된 형식일 때만 `asUInt`, `asTypeOf` |
+
+방향을 손으로 뒤집은 두 번째 `Bundle`을 작성하면 정의가 두 벌이 되고 둘이 어긋날 수 있다.
+Chisel 표준 인터페이스 `Decoupled`도 같은 방식으로 구성되며 인터페이스와 연결 장에서
+다룬다.
+
+## 9. 점검과 다음 장
+
+1. `Pixel`에서 파랑 픽셀은 `001f`, 빨강 픽셀은 `f800`으로 변환되는 이유는 무엇인가. 둘을
+   맞바꾸는 소스 수정 하나는 무엇인가.
+2. `VecInit(1.U(4.W), 2.U(4.W))`의 `asUInt`는 어떤 8비트 값인가.
+3. `io.table(2)`는 멀티플렉서를 추가하지 않는데 `io.table(io.sel)`은 추가하는 이유는
+   무엇인가.
+4. 모듈이 `val in = IO(Flipped(new Link))`를 선언했다. 모듈이 구동할 수 있는 `in`의
+   필드는 무엇인가.
+
+`Bundle`은 타입이 다른 필드에 이름을 붙이고 `Vec`은 같은 타입의 원소에 번호를 붙인다. 둘
+다 `Data`이며 비트 벡터로 변환된다. `Bundle`은 첫 필드를 최상위에, `Vec`은 원소 0을
+최하위에 둔다. Scala 인덱스는 회로를 구성할 때 결정되고 하드웨어 인덱스는 멀티플렉서를
+만들며 필요한 비트만 사용한다. `Bundle` 안의 방향이 `Bundle`을 포트로 만들고, `Flipped`는
+모든 방향을 뒤집어 선언 하나를 양쪽 끝에 사용하게 한다.
+
+다음 장은 계층 구조를 다룬다. 모듈 안에 다른 모듈을 인스턴스화하고 Scala 값으로
+매개변수화하며, 이 장의 포트로 연결한다.
+
+## 참고 문헌
+
+Chisel 문서 v6.7.0, *Explanations*: "Bundles and Vecs", "Ports".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel), `docs/src/explanations`.

@@ -1,0 +1,18 @@
+"The low select bit chooses inside each pair.": |
+  선택 신호의 하위 비트가 각 쌍 안에서 고른다.
+"The high select bit chooses between the two pair winners.": |
+  선택 신호의 상위 비트가 두 쌍의 결과 중 하나를 고른다.
+"Distinct inputs make every routing mistake visible.": |
+  입력값이 모두 다르면 경로 오류가 모두 드러난다.
+"Scala checks the parameter before any hardware is built.": |
+  Scala가 하드웨어를 만들기 전에 매개변수를 검사한다.
+"+& keeps the carry bit, so overflow is visible.": |
+  +&는 올림 비트를 유지하므로 오버플로를 확인할 수 있다.
+"The 4-bit instance only sees the low nibble of each input.": |
+  4비트 인스턴스는 각 입력의 하위 4비트만 받는다.
+"List the module definitions the generator produced.": |
+  생성기가 만든 모듈 정의 목록을 출력한다.
+"The companion apply hides the port wiring behind a function call.": |
+  companion apply가 포트 연결을 함수 호출 안에 감춘다.
+"Every Max2(...) call instantiates one more module.": |
+  Max2(...)를 호출할 때마다 모듈이 하나씩 인스턴스화된다.

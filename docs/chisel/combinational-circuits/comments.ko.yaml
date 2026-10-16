@@ -1,0 +1,22 @@
+"A bit field is written (high, low); bit 0 is the least significant.": |
+  비트 필드는 (상위, 하위) 순으로 쓰며 비트 0이 최하위 비트다.
+"Cat places its first argument in the most significant bits.": |
+  Cat은 첫 번째 인자를 최상위 비트에 배치한다.
+"Reductions fold every bit of x into one Bool.": |
+  축약 연산은 x의 모든 비트를 Bool 하나로 합친다.
+"=== builds a comparator; Scala == would compare Scala objects.": |
+  ===는 비교기를 만든다. Scala ==는 Scala 객체를 비교한다.
+"The first true condition in the chain chooses the connection.": |
+  체인에서 처음으로 참인 조건이 연결을 선택한다.
+"A later connection wins over the chain whenever force is high.": |
+  force가 1이면 뒤에 쓴 연결이 체인보다 우선한다.
+"WireDefault drives the wire on every path that has no other connection.": |
+  WireDefault는 다른 연결이 없는 모든 경로에서 wire를 구동한다.
+"Every call adds one more full adder to the module being built.": |
+  호출할 때마다 구성 중인 모듈에 전가산기가 하나씩 추가된다.
+"carry is a Scala var naming the newest carry node.": |
+  carry는 가장 최근 자리올림 노드를 가리키는 Scala var다.
+"Reversing puts bit 0 last, so Cat places it in the LSB.": |
+  뒤집으면 비트 0이 마지막에 오므로 Cat이 최하위 비트에 배치한다.
+"Nothing drives out while en is low, so the circuit is incomplete.": |
+  en이 0이면 out을 구동하는 연결이 없으므로 회로가 불완전하다.

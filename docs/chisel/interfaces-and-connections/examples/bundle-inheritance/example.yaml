@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Chain.scala
+  - Tb.scala
+expect:
+  stdout: "FIELDS parity,valid,data\\n[\\s\\S]*CHAIN in=5 parity=0 -> out=7 parity=1 valid=1\\nCHAIN in=5 parity=1 -> out=7 parity=1 valid=0\\nCHAIN in=254 parity=1 -> out=0 parity=0 valid=1"

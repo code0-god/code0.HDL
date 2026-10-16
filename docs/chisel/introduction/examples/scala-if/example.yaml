@@ -1,0 +1,8 @@
+order: 2
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - ScalaIf.scala
+expect:
+  code: nonzero
+  stderr: "ScalaIf\\.scala:\\d+: error: type mismatch;\\s*found\\s*: chisel3\\.Bool\\s*required: Boolean"

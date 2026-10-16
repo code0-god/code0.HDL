@@ -1,0 +1,6 @@
+"A Scala var holds a reference to a hardware node, not a runtime value.": |
+  Scala var는 실행 중의 값이 아니라 하드웨어 노드에 대한 참조를 저장한다.
+"Scala if needs a Scala Boolean while the module is being built.": |
+  Scala if는 모듈을 구성하는 동안 Scala Boolean 값을 요구한다.
+"Scala = tries to rebind the val; hardware wiring needs :=.": |
+  Scala =은 val을 다시 결합하려 한다. 하드웨어 연결에는 :=을 쓴다.

@@ -1,0 +1,190 @@
+---
+title: "Chisel — 소개"
+---
+
+# Chisel — 소개
+
+Chisel은 Scala 안에 구현된 하드웨어 구성 언어다. Chisel 설계는 일반 Scala
+프로그램이며, 프로그램을 실행하면 회로 그래프가 만들어진다. 이 그래프는 중간 표현인
+FIRRTL로 변환된 뒤 Verilog로 출력되거나 시뮬레이터에서 실행된다. 이 장은 공식 Chisel
+문서 *Explanations*의 "Motivation"과 "Supported Hardware"를 다룬다.
+
+## 1. 학습 목표
+
+Chisel 코드는 회로를 직접 기술하지 않고 회로를 만드는 절차를 기술한다. 따라서 코드
+한 줄이 언제 실행되는지를 먼저 구분해야 한다.
+
+이 장을 마치면 다음 작업을 수행할 수 있다.
+
+- Scala가 실행되는 `elaboration` 단계와 생성된 회로가 실행되는 시뮬레이션 단계를
+  구분한다.
+- `Int`, `Boolean` 같은 Scala 값과 `UInt`, `Bool` 같은 Chisel 하드웨어 값을
+  구분한다.
+- 하드웨어 연결에 Scala `=`이 아니라 `:=`을 사용하는 이유를 설명한다.
+- 이 트랙의 모든 실행 예제가 사용하는 빌드 과정을 읽는다.
+
+## 2. Chisel이 해결하려는 문제
+
+Verilog와 VHDL은 시뮬레이션 언어로 출발했다. 두 언어로 작성할 수 있는 구문 가운데
+상당수는 합성할 수 없거나 하드웨어 구조로 직관적으로 대응되지 않는다. Chisel의 모든
+하드웨어 구문은 합성 가능한 이진 논리를 기술한다.
+
+Chisel은 새 언어를 처음부터 만들지 않고 Scala에 하드웨어 구성 기본 요소를 추가했다.
+그 결과 반복문, 함수, 클래스, 컬렉션을 사용해 **어떤 회로를 만들지** 결정할 수 있다.
+매개변수에 따라 서로 다른 설계를 출력하는 프로그램을 회로 생성기(circuit
+generator)라고 한다.
+
+**참고.** Chisel은 이진 동기 논리를 대상으로 한다. 삼상태 버스 같은 방향 없는 네트에는
+`Analog` 타입이 있지만 표준 설계 흐름에서 지원이 약하며 이 트랙에서는 사용하지 않는다.
+
+## 3. `elaboration`과 시뮬레이션은 겹치지 않는다
+
+Chisel 실행은 두 단계로 나뉜다.
+
+| 단계 | 실행 대상 | 결과 |
+|---|---|---|
+| `elaboration` | 사용자가 작성한 Scala 코드. 모듈 인스턴스마다 한 번 | 포트, 연산자, wire, 레지스터로 이루어진 회로 그래프 |
+| 시뮬레이션 | 생성된 회로. 사이클 단위 | 테스트벤치가 관찰하는 포트 값 |
+
+`elaboration` 중에 `val sum = a + b`는 두 수를 더하지 않는다. 입력이 `a`와 `b`인
+덧셈기 노드를 회로에 추가하고, 그 출력에 대한 참조를 `sum`에 결합한다. 이 문장을
+Scala `for`로 감싸면 반복 횟수만큼 덧셈기가 생성된다. 반복문은 `elaboration`이 끝나면
+사라지고 회로에는 생성된 노드만 남는다.
+
+타입도 같은 기준으로 나뉜다. `Int`, `Boolean`, `Seq`는 Scala 타입이며 생성기가 실행되는
+동안 값이 확정된다. `UInt`, `SInt`, `Bool`은 Chisel 타입이며 값은 시뮬레이션되거나
+합성된 회로에만 존재한다. `elaboration`은 Chisel 값의 타입과 폭을 확인할 수 있지만
+wire가 실제로 전달할 값은 읽을 수 없다.
+
+## 4. 실행 예제의 빌드 과정
+
+이 트랙의 예제는 두 종류의 Scala 소스로 구성된다. 하나는 `Module`을 상속한 설계이고,
+다른 하나는 설계를 구동하는 테스트벤치 `object Main`이다. 실행 명령은 두 소스를
+컴파일한 뒤 `Main`을 실행한다.
+
+```sh
+CP=$(printf '%s:' $CHISEL_JARS/*.jar)
+java -cp "$CP" scala.tools.nsc.Main -classpath "$CP" \
+  -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls \
+  -d classes *.scala
+java -cp "$CP:classes" Main
+```
+
+| 명령 | 역할 |
+|---|---|
+| 첫 번째 `java` | Scala 컴파일러. 샌드박스에 `scalac` 실행 스크립트가 없으므로 컴파일러 main 클래스를 직접 호출한다 |
+| `-Xplugin` | Chisel 컴파일러 플러그인. 생성 회로에서 `val` 이름을 복원한다 |
+| `-language:reflectiveCalls` | 익명 `new Bundle { ... }` 포트 목록 접근에 필요한 Scala 기능을 허용한다 |
+| 두 번째 `java` | `Main` 실행. `chiseltest`가 모듈을 `elaboration`하고 JVM 시뮬레이터 treadle에서 테스트 본문을 실행한다 |
+
+오류 메시지의 형태로 실패 단계를 구분한다.
+
+| 메시지 형태 | 실패 단계 |
+|---|---|
+| `File.scala:12: error:` | Scala 컴파일 |
+| 회로 구성 중 `Exception in thread "main"` | `elaboration` |
+| `expect` 실패 | 시뮬레이션 |
+
+## 5. 생성기 하나를 두 단계로 추적하기
+
+`Doubler`의 매개변수 `stages`는 Scala `Int`다. 생성자 안의 `var x`는 처음에 입력
+포트를 가리킨다. 반복할 때마다 `x`는 직전 노드를 두 입력으로 받는 새 덧셈기의 출력을
+가리킨다. 반복문 안의 `println`은 일반 Scala 문장이므로 반복문이 실행되는 동안에만
+출력된다. `Tb.scala`는 `Doubler(3)`을 만들고 입력 세 개를 차례로 인가한 뒤 출력
+포트 값을 출력한다.
+
+<Example id="generator" file="Doubler.scala" />
+
+<Example id="generator" file="Tb.scala" />
+
+실행 전에 두 가지를 예측한다. `ELABORATE` 줄은 몇 개이며 `SIMULATE` 줄과 섞여
+출력되는가. 입력이 3이면 회로는 어떤 값을 출력하는가.
+
+반복문은 `new Doubler(3)`을 생성할 때 한 번만 실행된다. 따라서 `ELABORATE` 세 줄이
+시뮬레이션보다 먼저 출력된다. 생성된 회로는 덧셈기 세 개가 직렬로 연결된 구조이며
+입력에 8을 곱한다. 이후의 `poke`는 모두 같은 덧셈기 세 개를 사용하고 Scala 반복문은
+다시 실행되지 않는다. 입력 1, 3, 5에 대해 출력은 8, 24, 40이다.
+
+`Doubler(3)`을 `Doubler(5)`로 바꾸면 `ELABORATE` 줄이 다섯 개가 되고 출력은 입력의
+32배가 된다. 인가 값에 10을 추가하면 곱 320은 8비트 출력에 담기지 않으므로 포트에는
+64가 나타난다. `+`의 결과 폭은 두 피연산자 중 넓은 쪽의 폭이며 각 덧셈기에서 256을
+법으로 값이 순환한다. 폭 규칙은 다음 장에서 다룬다.
+
+**참고.** Scala 매개변수 하나를 바꿨을 뿐 하드웨어 구문은 수정하지 않았다. 그래도
+생성되는 회로의 노드 수와 기능이 달라진다.
+
+## 6. Scala 제어문은 하드웨어 값을 읽을 수 없다
+
+Scala `if`는 생성기 코드의 두 분기 가운데 하나를 선택하며 `elaboration` 중에
+`Boolean` 값을 요구한다. `Bool` 포트는 그 시점에 값이 없고, 이후 매 사이클 0 또는 1을
+전달할 wire를 가리킬 뿐이다.
+
+다음 예제는 의도적으로 컴파일 오류를 발생시킨다. 하드웨어 wire에 Scala `if`를
+적용했기 때문에 Scala 컴파일러가 두 타입을 명시한 타입 불일치 오류를 출력한다.
+
+<Example id="scala-if" file="ScalaIf.scala" />
+
+| 확인 항목 | 내용 |
+|---|---|
+| 잘못된 코드 | `if (io.sel)`이 `Bool` 포트로 Scala 분기를 결정한다 |
+| 실패 단계 | Scala 컴파일. 회로가 만들어지기 전이다 |
+| 오류 | `type mismatch; found: chisel3.Bool, required: Boolean` |
+| 수정 | Scala 분기 대신 하드웨어 멀티플렉서를 기술한다 |
+
+하드웨어 선택에는 `when`/`.otherwise` 블록이나 `Mux(sel, a, b)` 식을 사용한다. 두
+구문은 조합 회로 장에서 다룬다.
+
+**주의.** 조건이 생성기 매개변수라면 Scala `if`가 올바른 선택이다. 예를 들어
+`if (withParity)`는 패리티 포트를 생성할지 여부를 `elaboration` 중에 결정한다.
+
+## 7. 연결은 대입이 아니다
+
+Chisel 하드웨어 객체는 Scala `val`에 결합되며 `val`은 다시 결합할 수 없다. 연결
+연산자 `:=`은 왼쪽 하드웨어 객체의 method이고, 오른쪽 노드가 왼쪽 노드를 구동한다는
+연결을 회로 그래프에 기록한다.
+
+다음 예제는 의도적으로 컴파일 오류를 발생시킨다. 하드웨어 연결 대신 Scala `=`을
+사용했다.
+
+<Example id="connect-not-assign" file="Assign.scala" />
+
+`io.out`은 `val`의 필드이므로 `=`은 연결이 아니라 필드 재결합으로 해석된다. Scala
+컴파일러는 `reassignment to val` 오류를 출력한다. `=`을 `:=`로 바꾸면 입력을 그대로
+출력하는 올바른 모듈이 된다.
+
+| 문장 | 단계 | 의미 |
+|---|---|---|
+| `val y = a + b` | `elaboration` | 덧셈기 노드를 만들고 Scala 이름 `y`에 결합한다 |
+| `x = x + x` (`var x`) | `elaboration` | Scala 변수 `x`가 새 노드를 가리키게 한다 |
+| `io.out := x` | 회로 | 노드 `x`가 출력 포트를 구동하도록 연결한다 |
+
+## 8. 초기 오류 진단
+
+| 증상 | 단계 | 대표 원인 |
+|---|---|---|
+| `type mismatch; found: chisel3.Bool, required: Boolean` | Scala 컴파일 | 하드웨어 값에 Scala `if`, `while`, `match`를 사용함 |
+| `reassignment to val` | Scala 컴파일 | 하드웨어 연결에 `:=` 대신 `=`을 사용함 |
+| 테스트는 여러 사이클을 실행하는데 생성기 `println`은 한 번만 출력됨 | `elaboration` | 정상 동작. Scala 코드는 회로를 한 번 생성한다 |
+| 매개변수를 바꿨는데 출력이 그대로임 | `elaboration` | 생성기가 사용하지 않는 Scala 값을 바꿈 |
+
+## 9. 점검과 다음 장
+
+1. `ELABORATE` 출력이 모든 `SIMULATE` 줄보다 먼저 나타나는 이유는 무엇인가.
+2. `stages`를 파일에서 읽도록 바꾸면 `Doubler`의 어느 부분이 달라지는가.
+3. Scala `if`가 `stages > 2`는 검사할 수 있지만 `io.sel`은 검사할 수 없는 이유는
+   무엇인가.
+4. `io.out := x`가 회로에 추가하는 것 가운데 `x = x + x`가 추가하지 않는 것은
+   무엇인가.
+
+Chisel 설계는 회로를 생성하는 Scala 프로그램이다. `elaboration`은 Scala 코드를 한 번
+실행해 회로 그래프를 남기고, 시뮬레이션은 그 그래프를 사이클 단위로 실행한다. Scala
+타입은 생성 과정을 제어하고 Chisel 타입은 하드웨어를 기술하며, `:=`은 연결을
+기록한다.
+
+다음 장은 `UInt`, `SInt`, `Bool`, 리터럴과 폭, 형변환, 각 노드의 폭을 결정하는 폭
+추론 규칙을 다룬다.
+
+## 참고 문헌
+
+Chisel 문서 v6.7.0, *Explanations*: "Motivation", "Supported Hardware".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel), `docs/src/explanations`.

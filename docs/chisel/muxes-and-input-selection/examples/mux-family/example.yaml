@@ -1,0 +1,8 @@
+order: 1
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - Select.scala
+  - Tb.scala
+expect:
+  stdout: "sel=0 nested=11 case=11 lookup=11 onehot=11 priority=11\\nsel=1 nested=22 case=22 lookup=22 onehot=22 priority=22\\nsel=2 nested=33 case=33 lookup=33 onehot=33 priority=33\\nsel=3 nested=44 case=44 lookup=44 onehot=44 priority=44"

@@ -1,0 +1,241 @@
+---
+title: "Chisel — 다형성과 매개변수화"
+---
+
+# Chisel — 다형성과 매개변수화
+
+이 장은 공식 Chisel 문서 *Explanations*의 "Polymorphism and Parameterization"을
+다룬다. 하나의 Scala 클래스로 payload 타입과 크기가 다른 회로 여러 개를 생성하는
+방법이 주제다.
+
+## 1. 학습 목표
+
+같은 구조의 회로를 payload 타입이나 폭만 바꿔 반복해서 작성하지 않는다. Scala 타입
+매개변수와 생성자 인자가 그 차이를 표현한다.
+
+이 장을 마치면 다음 작업을 수행할 수 있다.
+
+- `T <: Data`에 대해 제네릭한 함수와 모듈을 작성하고 `UInt`와 `Bundle`로 각각
+  인스턴스화한다.
+- `gen` 인자에 하드웨어가 아니라 Chisel 타입을 전달해야 하는 이유를 설명한다.
+- 모듈의 Scala 매개변수를 `case class`로 묶고 `require`로 검사하며 `Option`으로
+  선택적 포트를 만든다.
+- 타입 상한, `gen` 인자, 매개변수 검사를 위반했을 때 출력되는 진단을 구분한다.
+
+선행 개념은 `Bundle`(3장), 모듈 인스턴스화(4장), `RegInit`(5장), `Mux`(2장과
+9장)다.
+
+## 2. 매개변수는 모두 `elaboration`에서 결정된다
+
+타입 매개변수와 값 매개변수는 모두 시뮬레이션 전에 확정된다. 시뮬레이션되는 회로에는
+`T`나 `AccConfig`가 남지 않고, 그 값에 따라 생성된 포트와 노드만 남는다.
+
+| 종류 | 예 | 결정 주체 | 잘못된 값이 검출되는 단계 |
+|---|---|---|---|
+| 타입 매개변수 | `class Pick[T <: Data](gen: T)` | Scala 컴파일러가 인자의 정적 타입으로 결정 | Scala 컴파일 (상한 검사) |
+| 값 매개변수 | `class Accumulator(cfg: AccConfig)` | 실행 중인 생성기 코드 | 사용자가 작성한 `require`, `elaboration` 중 |
+
+### 2.1 타입 상한
+
+`<:` 뒤의 타입은 타입 매개변수가 허용하는 타입의 범위, 곧 상한을
+정한다.
+
+| 상한 | 허용하는 타입 | 본문에서 쓸 수 있는 연산 |
+|---|---|---|
+| `T <: Data` | `UInt`, `SInt`, `Bool`, `Bundle`, `Vec` 등 모든 Chisel 타입 | `Mux`, `:=`, `asUInt`처럼 모든 `Data`에 정의된 연산 |
+| `T <: Bits` | `UInt`, `SInt`, `Bool`처럼 평평한 비트 벡터 타입 | 위 연산과 `x(0)` 같은 비트 추출 |
+
+상한은 양쪽에 대한 계약이다. 본문은 상한이 보장하는 연산만 사용하고, 호출하는 쪽은
+상한 안의 타입만 전달한다. `T <: Data`인 본문에서 `x(0)`을 쓰면 `T does not take
+parameters` 컴파일 오류가 발생한다.
+
+### 2.2 `gen` 템플릿
+
+Scala 타입 매개변수는 생성기가 실행될 때 지워진다. 포트를 선언하려면 정확한 폭과
+필드 구성이 필요하므로 제네릭 Chisel 클래스는 `gen: T` 인자를 함께 받는다. `gen`은
+`UInt(8.W)`나 `new Pixel` 같은 Chisel 타입 객체이며 템플릿 역할만 한다.
+`Input(gen)`, `Output(gen)`, `Wire(gen)`, `Reg(gen)`은 템플릿과 같은 형태의 새
+하드웨어를 만든다. 템플릿 자체는 어디에도 연결되지 않는다.
+
+**주의.** `0.U(8.W)`, `io.in`, `Wire`는 Chisel 타입이 아니라 하드웨어다. 이런 값을
+`gen`으로 전달하면 Scala 타입 검사는 통과하지만 `elaboration` 중에
+`ExpectedChiselTypeException`이 발생한다.
+
+### 2.3 값 매개변수
+
+값 매개변수는 생성기가 읽는 일반 Scala 값이다. `Int` 폭, `Boolean` 기능 스위치,
+상수 목록이 여기에 해당한다. Chisel은 값 매개변수에 별도 기능을 추가하지 않는다.
+생성기는 Scala `if`로 값 매개변수에 따라 분기한다.
+
+## 3. 핵심 규칙
+
+| 규칙 | 이유 |
+|---|---|
+| 타입 매개변수의 상한은 본문이 사용하는 연산에 맞춘다 | 필요 이상으로 좁은 상한은 유효한 payload를 컴파일 단계에서 막는다 |
+| `gen`에는 하드웨어가 아니라 Chisel 타입을 전달한다 | 다른 위치에 이미 속한 wire 형태로 포트를 만들 수 없다 |
+| 같은 타입이어야 하는 인자는 같은 `T`로 선언한다 | Scala가 `T`를 하나로 추론하므로 두 입력의 형태가 같다는 사실이 컴파일 단계에서 보장된다 |
+| 값 매개변수는 `case class`로 묶고 `require`로 검사한다 | 매개변수 집합에 이름이 생기고, 검사가 하드웨어 생성 전에 한 곳에서 실행된다 |
+| 선택적 포트는 `Option`으로 만든다 | `None`이면 포트가 회로에서 완전히 빠지고, `foreach`/`map`을 쓴 연결도 함께 빠진다 |
+
+## 4. 클래스 하나로 두 payload 타입 생성하기
+
+`Pick.scala`의 `Choose`는 제네릭 함수다. `Bool` 하나와 같은 타입 `T`의 값 두 개를
+받아 타입 `T`의 `Mux`를 반환한다. `Pick[T <: Data]`는 템플릿 `gen`으로 포트 세 개를
+선언한다. `println`은 `elaboration` 중에 실행되며 전달된 템플릿의 클래스 이름과 폭을
+출력한다.
+
+<Example id="type-parameter" file="Pick.scala" />
+
+`Tb.scala`는 테스트 두 개를 실행한다. 첫 번째는 `Pick(UInt(8.W))`에 17과 99를
+인가하고 `sel` 두 값에 대해 `out`을 읽는다. 두 번째는 `Pick(new Pixel)`의 두 입력
+`Bundle` 필드 여섯 개를 모두 인가하고, 출력을 필드별로 출력한 뒤 하나의 `UInt`로
+`pack`한 값도 출력한다.
+
+<Example id="type-parameter" file="Tb.scala" />
+
+### 4.1 실행 전 예측
+
+| 질문 | 근거 |
+|---|---|
+| 두 `ELABORATE` 줄이 보고하는 폭은 몇 비트인가 | `UInt(8.W)`와 8비트 필드 세 개의 합 |
+| `sel = 1`일 때 각 테스트의 `out`은 어느 입력인가 | `Choose`는 `sel`이 참이면 `whenTrue`를 선택한다 |
+| `r=1, g=2, b=3`을 `pack`한 16진 값은 무엇인가 | 첫 필드가 최상위 비트에 놓인다 |
+
+### 4.2 결과 해석
+
+첫 번째 `test`는 `T = UInt`로 `Pick`을 생성하므로 8비트 포트 세 개와 8비트
+멀티플렉서 하나를 만든다. 두 번째 `test`는 같은 클래스에서 `T = Pixel`로 24비트
+`Bundle` 포트 세 개와 `Bundle` 전체를 고르는 멀티플렉서를 만든다. `Choose`의 코드는
+바뀌지 않았고, Scala가 각 호출에서 인자로부터 `T`를 추론했다.
+
+출력에서 8비트 `UInt`와 24비트 `Pixel`의 `ELABORATE` 줄이 각 테스트의 시뮬레이션 줄
+바로 앞에 나타난다. 두 회로 모두 `sel = 0`이면 `a`를, `sel = 1`이면 `b`를 출력한다.
+`Bundle` 출력은 필드 세 개가 함께 전환되며 `pack` 값 `0x10203`과 `0xa141e`는 `r`을
+최상위에 둔 연결이다.
+
+**참고.** 타입 매개변수는 인스턴스마다 `elaboration`에서 한 번 결정된다. 생성된 두
+회로는 따로 작성한 두 모듈만큼 서로 다르며, 시뮬레이션에는 제네릭한 요소가 남지
+않는다.
+
+### 4.3 변형
+
+| 변경 | 실패 단계 | 결과 |
+|---|---|---|
+| `class Pick`의 상한을 `T <: Bits`로 바꾼다 | Scala 컴파일 | `inferred type arguments [Pixel] do not conform to ... type parameter bounds [T <: chisel3.Bits]` |
+| 첫 번째 테스트를 `new Pick(0.U(8.W))`로 바꾼다 | `elaboration` | `ExpectedChiselTypeException: 'UInt<8>(0)' must be a Chisel type, not hardware` |
+
+상한을 바꾸면 올바른 `UInt` 테스트도 실행되지 않는다. 프로그램 전체가 먼저 컴파일되어야
+하기 때문이다. 리터럴은 Scala 입장에서 여전히 `UInt`이므로 두 번째 변경은 컴파일을
+통과하고, `Input(gen)`에서 Chisel이 템플릿과 하드웨어를 구분할 때 실패한다.
+
+## 5. 설정 객체와 선택적 포트
+
+`AccConfig`는 필드 두 개와 `require` 하나를 가진 `case class`다. `require`는 폭이
+2보다 작으면 예외를 발생시킨다. `Accumulator`는 모든 포트와 레지스터 폭에
+`cfg.width`를 사용하고, `cfg.withCarry`를 Scala `if`로 읽어 `carry` 출력의 존재
+여부를 결정한다. 레지스터 갱신에는 폭을 늘리는 덧셈 `+&`를 사용한다. 합은 `acc`보다
+한 비트 넓고, 하위 비트는 레지스터로, 최상위 비트는 선택적 `carry` 포트로 간다.
+
+<Example id="scala-parameters" file="Accumulator.scala" />
+
+`Tb.scala`는 4비트·carry 포트 있음, 8비트·carry 포트 없음의 두 설정을 차례로
+실행한다. 각 설정에서 `carry` 포트의 존재 여부를 출력한 뒤 5, 6, 7을 더하며, 클록
+step 전마다 레지스터 합과 진행 중인 덧셈의 carry를 출력한다.
+
+<Example id="scala-parameters" file="Tb.scala" />
+
+### 5.1 4비트 설정 추적
+
+| step 전 | `acc` | `io.in` | `acc +& io.in` | `carry` | 다음 `acc` |
+|---|---|---|---|---|---|
+| 1 | 0 | 5 | 5 | 0 | 5 |
+| 2 | 5 | 6 | 11 | 0 | 11 |
+| 3 | 11 | 7 | 18 (`1_0010`) | 1 | 2 |
+
+8비트 설정은 같은 덧셈을 수행하지만 넘침이 없으므로 18로 끝난다.
+
+### 5.2 결과 해석
+
+첫 번째 설정은 `carryPort=true`를 출력하고 세 번째 줄에서만 carry가 1이다. 두 번째
+설정은 `carryPort=false`를 출력하며 carry 열에 대시가 나타난다. `dut.carry`가
+`None`이고 테스트벤치가 `map`/`getOrElse`로 처리하기 때문이다. 최종 합 2와 18은 같은
+세 덧셈을 각각 16과 256으로 나눈 나머지다.
+
+### 5.3 변형
+
+| 변경 | 결과 |
+|---|---|
+| 첫 설정을 `AccConfig(1, withCarry = true)`로 바꾼다 | `case class` 생성 중 `java.lang.IllegalArgumentException: requirement failed: width must be at least 2, got 1`이 발생하고 회로는 생성되지 않는다 |
+| 테스트벤치의 `map`/`getOrElse` 줄을 `dut.carry.get.peek()`로 바꾼다 | 4비트 테스트는 통과하지만 8비트 테스트에서 `java.util.NoSuchElementException: None.get`이 발생한다 |
+
+**주의.** 선택적 포트를 쓰면 그 포트를 다루는 모든 코드가 포트가 없는 경우를 처리해야
+한다. `Option` 하나가 테스트벤치가 확인할 설정 수를 두 배로 늘린다.
+
+## 6. 모듈을 매개변수로 받기
+
+생성기는 다른 모듈을 매개변수로 받을 수 있다. 바깥 모듈에 필요한 포트를 Scala
+trait로 선언하고, 타입 매개변수의 상한을 `BaseModule`과 그 trait로 지정한다. 자식은
+by-name 인자(`=> T`)로 전달하여 부모의 `Module(...)` 호출 안에서 생성되게 한다.
+
+```scala
+trait TwoInOne { def a: UInt; def b: UInt; def y: UInt }
+
+class Wrap[T <: BaseModule with TwoInOne](child: => T) extends Module {
+  val io = IO(new Bundle {
+    val a = Input(UInt(8.W)); val b = Input(UInt(8.W)); val y = Output(UInt(8.W))
+  })
+  val inner = Module(child)
+  inner.a := io.a; inner.b := io.b; io.y := inner.y
+}
+```
+
+덧셈 `RawModule`과 뺄셈 `RawModule`을 각각 전달하면 `new Wrap(new Add)`와
+`new Wrap(new Sub)`가 같은 wrapper로 서로 다른 회로를 생성한다. `RawModule`은 암묵적
+클록과 리셋이 없는 모듈이다. trait가 있어야 컴파일러가 `inner.a`의 타입을 검사할 수
+있다.
+
+## 7. 매개변수 오류 진단
+
+| 증상 | 단계 | 원인 |
+|---|---|---|
+| `inferred type arguments [X] do not conform to ... type parameter bounds` | Scala 컴파일 | payload 타입이 선언한 상한 밖에 있음 |
+| `T does not take parameters` | Scala 컴파일 | 상한이 보장하지 않는 연산(비트 추출 등)을 사용함 |
+| `ExpectedChiselTypeException: '...' must be a Chisel type, not hardware` | `elaboration` | 리터럴, 포트, wire를 `gen`으로 전달함 |
+| `IllegalArgumentException: requirement failed: <메시지>` | `elaboration` | 매개변수 집합의 `require`가 값을 거부함 |
+| `NoSuchElementException: None.get` | `elaboration` 또는 테스트 | 포트를 생략한 설정에서 선택적 포트에 접근함 |
+
+## 8. 설계 판단
+
+- 타입 매개변수는 구조가 같고 payload만 다른 회로에 적합하다. 레지스터, 큐, arbiter,
+  멀티플렉서가 대표적이다. payload에 따라 구조가 달라지면 `match` 분기를 늘린 제네릭
+  모듈보다 모듈 두 개가 읽기 쉽다.
+- 설정 `case class`에는 회로를 실제로 바꾸는 매개변수만 둔다. 위치 기반 `Int` 대신
+  이름 있는 필드를 사용하고, 깊이에서 계산하는 주소 폭 같은 파생 값은 `case class`
+  본문에 두어 모든 모듈이 같은 값을 사용하게 한다.
+- 선택적 포트는 작은 설정에서 쓰지 않는 하드웨어를 제거한다. 면적이 중요하지 않으면
+  항상 존재하고 상수에 연결된 포트가 더 단순하다.
+
+## 9. 점검과 다음 장
+
+1. 클래스에 이미 타입 매개변수 `T`가 있는데 `Pick`에 `gen` 인자가 필요한 이유는
+   무엇인가.
+2. `T <: Bits`는 `Bundle` 테스트를 컴파일 단계에서 막고 `Pick(0.U(8.W))`는
+   `elaboration` 단계에서 실패하는 이유는 무엇인가.
+3. 4비트 누산기에서 carry를 만드는 노드는 무엇이며 레지스터보다 한 비트 넓은 이유는
+   무엇인가.
+4. carry 포트가 있는 6비트 설정을 추가하려면 `Tb.scala`의 어디를 바꾸는가. 최종 합과
+   carry 패턴은 어떻게 예상되는가.
+
+제네릭 Chisel 코드는 두 수준에서 작동한다. `Data` 또는 더 좁은 상한을 가진 Scala
+타입 매개변수가 컴파일 단계에서 payload 타입을 정하고, `gen` 템플릿이 생성기에 필요한
+폭과 필드를 제공한다. 값 매개변수는 일반 Scala 값이며 검사를 포함한 `case class`로
+묶고 `Option`으로 포트를 추가하거나 제거한다. 모든 결정은 `elaboration`에서 끝나고
+고정된 회로만 남는다.
+
+다음 장은 회로 내부를 관찰하는 `printf`와 `cf` interpolator, 그리고 waveform에
+나타나는 신호 이름을 Chisel이 정하는 방식을 다룬다.
+
+## 참고 문헌
+
+Chisel 문서 v6.7.0, *Explanations*: "Polymorphism and Parameterization".
+[chipsalliance/chisel](https://github.com/chipsalliance/chisel), `docs/src/explanations`.

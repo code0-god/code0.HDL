@@ -1,0 +1,14 @@
+"The first declared field lands in the most significant bits.": |
+  먼저 선언한 필드가 최상위 비트에 놓인다.
+"asTypeOf reads the same bits back through the Bundle layout.": |
+  asTypeOf는 같은 비트를 Bundle 배치에 따라 다시 읽는다.
+"A hardware index builds a multiplexer over all four elements.": |
+  하드웨어 인덱스는 네 원소 전체에 대한 멀티플렉서를 만든다.
+"VecInit turns Scala-side constants into a hardware lookup table.": |
+  VecInit은 Scala 상수를 하드웨어 조회 테이블로 변환한다.
+"A Scala Int index selects one element during elaboration.": |
+  Scala Int 인덱스는 elaboration 중에 원소 하나를 선택한다.
+"Element 0 lands in the least significant byte.": |
+  원소 0이 최하위 바이트에 놓인다.
+"Flipped turns every Output in Link into an Input and the reverse.": |
+  Flipped는 Link의 모든 Output을 Input으로, Input을 Output으로 바꾼다.
