@@ -1,9 +1,9 @@
 title:
   en: "Build a bounded rule expression"
-  ko: "한계가 있는 rule 식 만들기"
+  ko: "상한이 있는 rule 식 만들기"
 description:
   en: "Return a reusable Rules value that advances a register to a supplied bound."
-  ko: "Register를 주어진 한계까지 증가시키는 재사용 가능한 Rules 값을 반환한다."
+  ko: "레지스터를 주어진 한계까지 증가시키는 재사용 가능한 Rules 값을 반환합니다."
 kind: implementation
 order: 32
 relatedDocsPath: "bsv/expressions"

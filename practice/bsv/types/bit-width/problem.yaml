@@ -1,9 +1,9 @@
 title:
   en: "Zero-extend a nibble"
-  ko: "니블을 0으로\u00A0확장하기"
+  ko: "니블을 0으로 확장하기"
 description:
   en: "Build an 8-bit value by placing zeros above a 4-bit input."
-  ko: "4비트 입력 위에 0을 배치해 8비트 값을 만든다."
+  ko: "4비트 입력 위에 0을 배치해 8비트 값을 만듭니다."
 kind: implementation
 order: 11
 relatedDocsPath: "bsv/types"

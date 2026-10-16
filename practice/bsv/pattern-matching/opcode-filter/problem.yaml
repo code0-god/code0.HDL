@@ -3,7 +3,7 @@ title:
   ko: "경계 opcode 제외하기"
 description:
   en: "Find an inclusive pattern filter that accepts one payload beyond its range."
-  ko: "범위를 하나 넘은 payload까지 허용하는 inclusive 패턴 filter를 찾아 고친다."
+  ko: "범위를 하나 넘은 페이로드까지 허용하는 경계 포함 패턴 필터를 찾아 고칩니다."
 kind: verification
 order: 34
 relatedDocsPath: "bsv/pattern-matching"

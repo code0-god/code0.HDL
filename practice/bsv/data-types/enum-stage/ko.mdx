@@ -1,62 +1,73 @@
 # 파이프라인 stage 진행하기
 
-## 1. 읽기와 예측
+## 1. 목표와 수정 범위
 
-`Stage`는 파이프라인 슬롯이 거치는 네 단계를 나타내며, 각 label에 인코딩이 직접
-지정되어 있다. `Fetch = 1`, `Decode = 2`, `Execute = 6`, `Retire = 7`이다.
+`nextStage`는 파이프라인 슬롯이 다음 사이클에 머물 단계를 반환해야 합니다. 단계는
+`Fetch`, `Decode`, `Execute`, `Retire` 순서로 하나씩 진행하고, `Retire` 다음에는
+`Fetch`로 돌아갑니다. `stall`이 `True`이면 슬롯은 움직이지 않고 현재 단계를 유지합니다.
 
-`nextStage`를 구현한다. 이 함수는 슬롯이 다음 사이클에 놓일 위치를 반환한다.
-기본적으로 `Fetch`, `Decode`, `Execute`, `Retire` 순서로 한 단계 나아가고
-`Retire` 다음에는 `Fetch`로 돌아온다. `stall`이 `True`이면 슬롯이 움직이지 못하므로
-현재 위치를 그대로 유지한다.
+`Stage`의 각 `enum label`에는 인코딩이 직접 지정되어 있습니다. `Fetch = 1`,
+`Decode = 2`, `Execute = 6`, `Retire = 7`입니다.
 
-수정 전에 explicit encoding을 확인하고 label 기준 transition 네 개를 적는다.
-`pack(current)`에 산술을 적용하면 `Decode`와 `Execute` 사이 빈 구간에서 실패하는
-이유를 예측한다.
+수정 범위는 `TODO`가 있는 `nextStage` 본문입니다. 함수 시그니처, `Stage` 선언, `mkTop`은
+그대로 두세요.
 
-## 2. 구현 순서
+## 2. starter 읽기와 예측
 
-먼저 `stall`을 모든 state를 멈추는 policy로 처리하고, 정상 진행은 label case로
-표현한다. Public driver를 실행해 한 번의 wraparound를 추적한다. Numeric encoding이
-바뀌어도 declared stage order가 같으면 동작을 유지해야 한다.
+수정하기 전에 네 단계 각각의 다음 단계를 label 이름으로 적어 보세요. 그다음
+`pack(current)`에 1을 더하는 방식이 `Decode`와 `Execute` 사이에서 실패하는 이유를
+인코딩 값으로 설명해 보세요.
 
-## 3. 완료 조건
+`mkTop`은 세 결과의 인코딩을 출력합니다. `Fetch`에서 진행한 결과, `Retire`에서 진행한
+결과, `stall` 상태인 `Execute`의 결과입니다. starter는 항상 `Fetch`를 반환하므로 세 줄
+모두 1이 출력될 것이라고 예측한 뒤, 한 번 실행해 확인해 보세요.
 
-- `Fetch`는 `Decode`로, `Decode`는 `Execute`로, `Execute`는 `Retire`로 진행한다.
-- `Retire`는 `Fetch`로 되돌아간다.
-- `stall`이 `True`이면 `current`를 그대로 반환한다.
-- 함수 시그니처와 `Stage` 선언을 유지한다.
-- stalled input과 advancing input에서 모든 label을 처리한다. 화면의 transition 하나만
-  맞추어서는 완료가 아니다.
+## 3. 구현과 실행 결과 해석
 
-## 4. 단계형 힌트
+먼저 `stall`이 참이면 어떤 단계든 그대로 두는 규칙을 처리하세요. 정상 진행은 label마다
+다음 label을 지정하는 분기로 표현합니다.
+
+구현한 뒤 다시 실행하면 세 줄에 `Decode`, `Fetch`, `Execute`의 인코딩인 2, 1, 6이
+차례로 출력되어야 합니다. 둘째 줄은 산술 연산이 아니라 label 사이의 관계로 순환했음을
+보여 줍니다. 셋째 줄은 `stall`이 진행보다 우선한다는 것을 보여 줍니다. 인코딩 숫자를
+바꾸어도 단계 순서가 같다면 구현은 그대로 동작해야 합니다.
+
+## 4. 완료 조건
+
+- `Fetch`는 `Decode`로, `Decode`는 `Execute`로, `Execute`는 `Retire`로 진행합니다.
+- `Retire`는 `Fetch`로 돌아갑니다.
+- `stall`이 `True`이면 `current`를 그대로 반환합니다.
+- 함수 시그니처와 `Stage` 선언을 유지합니다.
+- 네 label 모두에 대해 `stall`이 참일 때와 거짓일 때를 처리합니다. 화면에 보이는 전이
+  하나만 맞추어서는 완료가 아닙니다.
+
+## 5. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
-`current`에 대한 `case`는 네 label을 모두 다루며, 숫자를 쓰지 않고 각 label의 다음
-label을 직접 지정한다.
+`Decode = 2`와 `Execute = 6` 사이에는 인코딩 공백이 있습니다. 저장된 인코딩에 1을
+더하면 `Stage`에 없는 비트 패턴이 나옵니다.
 </details>
-
-## 5. 추가 실험
-
-Label order는 그대로 두고 explicit encoding 하나를 바꾼다. Label 기반 구현이 계속
-동작하는 이유를 예측한다. 다음으로 stage 하나를 더 추가한다고 가정하고 transition
-policy에서 늘어나야 할 한 위치를 찾는다.
 
 <details>
 <summary>힌트 2</summary>
 
-`Decode = 2`와 `Execute = 6` 사이에는 빈 구간이 있다. 저장된 인코딩에 1을 더하면
-`Stage`에 없는 비트 패턴이 나온다.
+`current`에 대한 `case`로 네 label을 모두 다루고, 숫자 없이 각 label의 다음 label을
+직접 지정하세요.
 </details>
 
 <details>
 <summary>개념 설명</summary>
 
-enum은 나열한 label만을 값으로 갖는 새 타입이다. `deriving (Bits)`가 배정하거나
-여기처럼 직접 적은 인코딩은 label을 저장하는 방식일 뿐 label의 의미가 아니다.
-다음 단계가 무엇인지는 설계자가 정하는 순서이므로 label 사이의 관계로 코드에
-남겨야 한다. 인코딩을 계산해서 다음 단계를 얻으면, 인코딩 숫자만 바꾸어도 동작이
-조용히 달라진다.
+`enum`은 나열한 label만 값으로 갖는 새 타입입니다. `deriving (Bits)`가 배정한 인코딩이든
+이 문제처럼 직접 적은 인코딩이든, 인코딩은 label을 저장하는 방식일 뿐 label의 의미가
+아닙니다. 다음 단계는 설계자가 정하는 순서이므로 코드에도 label 사이의 관계로 적습니다.
+인코딩을 계산해 다음 단계를 얻으면 인코딩 숫자만 바꾸어도 동작이 예고 없이 달라집니다.
 </details>
+
+## 6. 추가 실험
+
+단계 순서는 그대로 두고 인코딩 하나를 바꿔 보세요. label 기반 구현이 계속 동작하는
+이유를 예측해 보세요. 이어서 단계를 하나 더 추가한다고 가정하고, 다음 단계 규칙에서
+늘려야 하는 곳을 찾아보세요.

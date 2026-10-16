@@ -16,15 +16,24 @@ address used by the calculation.
 it. Keep the `Request` declaration, constructor, and function signatures
 unchanged.
 
+## Read and predict
+
 Read the struct declaration and constructor before `lastAddr`. For a fixed
 address, predict whether toggling `write` should affect the result, then explain
 why slicing `pack(req)` violates that expectation.
 
+`mkTop` builds a request with address `8'h40`, length 3, and `write` set, then
+prints `addr` and `lastAddr`. The first declared field occupies the high end of
+the packed value. Work out which field bits land in the low eight positions and
+predict the starter's `lastAddr` before running it once.
+
 ## Repair path
 
 Change only the source of the starting address. Keep the existing explicit
-extension for `length` so the addition occurs at eight bits. Run cases that
-change `length` and `write` independently, including one sum that wraps.
+extension for `length` so the addition occurs at eight bits. After the repair,
+the public run should print `43` for `lastAddr`. Explain why that value no longer
+depends on `write`, then try cases that change `length` and `write`
+independently, including one sum that wraps.
 
 ## Completion contract
 
@@ -44,11 +53,6 @@ The dot operator selects a struct field by name, without exposing where its
 bits happen to sit in the packed representation.
 </details>
 
-## Transfer experiment
-
-Imagine the fields are reordered or a new flag is inserted. Explain why named
-selection survives both changes while a fixed packed slice must be audited.
-
 <details>
 <summary>Hint 2</summary>
 
@@ -64,3 +68,8 @@ the complete struct an encoding, but bit positions are a storage detail rather
 than the interface between fields and logic. Named selection keeps the source
 correct if field widths or declaration order later change.
 </details>
+
+## Transfer experiment
+
+Imagine the fields are reordered or a new flag is inserted. Explain why named
+selection survives both changes while a fixed packed slice must be audited.

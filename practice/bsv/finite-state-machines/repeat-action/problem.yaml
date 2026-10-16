@@ -1,9 +1,9 @@
 title:
   en: "Repeat an FSM action four times"
-  ko: "FSM action 네 번 반복하기"
+  ko: "FSM 동작 네 번 반복하기"
 description:
   en: "Find why a repeated FSM body stops one iteration before its required count."
-  ko: "반복되는 FSM body가 필요한 횟수보다 한 iteration 일찍 끝나는 원인을 찾아 고친다."
+  ko: "반복되는 FSM 본문이 필요한 횟수보다 한 번 일찍 끝나는 원인을 찾아 고칩니다."
 kind: verification
 order: 37
 relatedDocsPath: "bsv/finite-state-machines"

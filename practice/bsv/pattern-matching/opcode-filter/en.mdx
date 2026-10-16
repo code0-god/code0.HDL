@@ -1,51 +1,65 @@
 # Reject the boundary opcode
 
-## Predict arm selection
+## Problem
 
-`decodeSmall` should accept instructions with a `1010` prefix only when their
-four-bit payload is below ten. Its literal pattern is correct, but the filter
-also accepts the boundary value ten.
+`decodeSmall` should accept an instruction whose upper nibble is `1010` only
+when its four-bit payload is below ten, and return that payload. Every other
+instruction returns zero. The literal pattern is correct, but the filter after
+it also lets the boundary value ten through. In the public run, the
+`payload 10` line shows `10` where the contract requires `0`.
 
-Find and fix the filter without replacing pattern matching with a bit mask.
+Fix the filter only. Keep the `8'b1010_????` pattern, the `default` arm and its
+position, the function signature, and `mkTop`. Do not replace pattern matching
+with a bit mask.
 
-Read the arms in order. Predict the result below, at, and above the boundary,
-plus one value with another prefix.
+## Read and predict
 
-Change only the range policy after the successful literal match. Keep later
-arms available for rejected payloads and other prefixes, then run all four
-categories.
+1. Read the first arm in two parts: the pattern before `&&&`, then the filter
+   after it.
+2. Read the `default` arm. It handles every instruction the first arm rejects,
+   whether the pattern or the filter rejected it.
+3. Read the three calls in `mkTop`: payload nine, payload ten, and an
+   instruction with a different prefix.
+
+Before pressing **Run**, predict all three lines for the starter. Payload nine
+gives `9`, payload ten gives `10`, and the other prefix gives `0`. Only the
+middle line is wrong. Also predict payload eleven: it already falls through to
+`default`.
+
+## Make the repair
+
+The defect sits at exactly one point of the range: the comparison accepts
+equality. Change only the comparison in the filter so that ten fails it, then
+run again. The middle line must now show `0` while the other two lines stay the
+same. Explain which arm produced each of the three results.
 
 ## Completion contract
 
-- Keep the `8'b1010_????` literal pattern.
-- Return payloads zero through nine for matching instructions.
-- Return zero for payloads ten through fifteen and for every other prefix.
-- Keep the function signature and supplied `mkTop` module unchanged.
-- Preserve arm order so a broad fallback cannot shadow the filtered case.
+- Instructions with prefix `1010` and payload zero through nine return their
+  payload, including payload zero.
+- Payloads ten through fifteen with that prefix return zero.
+- Every other prefix returns zero, whatever its low nibble.
+- Arm order is unchanged, so the filtered arm is still tried before `default`.
+- The contract covers all 256 instruction values, not only the three printed
+  ones; state the accepted range as a rule rather than excluding one sample.
 
 ## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: two tests in one arm</summary>
 
-The filter appears after `&&&` and runs only after the literal pattern matches.
+A filtered arm runs two tests in order. The pattern picks the instruction
+family first, and the filter after `&&&` narrows a successful match.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: read the requirement literally</summary>
 
-Decide whether the phrase "below ten" includes equality, then inspect the
-comparison operator rather than the pattern.
+Decide whether "below ten" includes ten. Then look at the comparison operator,
+not at the pattern.
 </details>
 
 ## Transfer experiment
 
-Move a broad fallback above the filtered arm on paper. Predict why the
-specialized result becomes unreachable.
-
-<details>
-<summary>Concept</summary>
-
-A filtered case arm has two sequential tests. The pattern selects the data
-shape or constant family first, then the filter refines that successful match.
-</details>
+On paper, move the `default` arm above the filtered arm. Predict all three
+outputs and explain why the filtered arm becomes unreachable.

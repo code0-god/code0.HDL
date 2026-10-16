@@ -1,53 +1,54 @@
-# scalar BDPI carrier 좁히기
+# 스칼라 BDPI carrier 폭 줄이기
 
-## 1. 읽기와 예측
+## 1. 문제와 수정 범위
 
-Immutable adapter는 `scalarCarrier(value)`를 8-bit foreign function contract에
-전달한다. 현재 editable function은 항상 0을 반환하므로 모든 32-bit 입력이
-`8'h00`으로 경계를 통과한다.
+`mkScalarAdapter.encode`는 32비트 BSV 값을 `scalarCarrier`에 통과시킨 뒤
+`foreignEchoByte`에 넘깁니다. 이 외부 함수 선언은 8비트 carrier를 받고 반환합니다. C 쪽이
+기대하는 값은 입력의 하위 바이트입니다. 그런데 수정할 수 있는 `scalarCarrier`가 0을
+반환하므로 모든 입력이 `8'h00`으로 경계를 넘고, 공개 실행은 `32'h1234`에 대해
+`carrier = 00`을 출력합니다.
 
-C carrier에 필요한 하위 8 bit를 유지한다.
+`scalarCarrier`의 본문만 수정하세요. `Bit#(32) -> Bit#(8)` 타입, 인터페이스, adapter, 외부
+함수 선언, `mkTop`은 그대로 둡니다.
 
-`scalarCarrier`를 찾고 result가 `encode`, `foreignEchoByte`를 지나는 경로를 따른다.
-수정 전에 input `32'h1234`의 public display와 boundary에 남아야 할 byte를 예측한다.
+## 2. starter 읽기와 실행 전 예측
 
-## 2. 해결 순서
+1. `scalarCarrier`의 시그니처를 읽어 보세요. 반환 타입이 목표 폭을 이미 정하고 있습니다.
+2. 결과가 `encode`를 거쳐 `foreignEchoByte`로 가는 경로를 따라가 보세요. 기본 **Run**에서는
+   `else` 쪽에 같은 시그니처로 인자를 그대로 반환하는 BSV 대역 함수가 정의됩니다. 따라서
+   화면에는 C 경계를 넘을 값이 그대로 출력됩니다. 실제 C 파일이 있으면 `import` 쪽이
+   쓰이며, 타입 계약은 같습니다.
+3. **Run** 전에 starter의 출력을 예측하고, 올바르게 고친 뒤 `32'h1234`에 대한 출력도
+   예측해 보세요. 어느 바이트가 남고 어느 비트가 버려질까요?
 
-conversion function만 바꾼다. Adapter와 foreign signature가 이미 8-bit ABI를
-표현한다. 실행한 뒤 sample뿐 아니라 모든 32-bit input에서 low byte가 결과를
-결정하는 이유를 설명한다.
+## 3. 최소 수정과 완료 조건
 
-## 3. 완료 조건
+이 변환은 절단입니다. 하위 8비트를 남기고 상위 24비트를 버립니다. 반환 식만 바꾼 뒤 다시
+실행해 예측과 비교해 보세요. sample뿐 아니라 모든 32비트 입력에서 출력이 하위 바이트만으로
+정해지는 이유도 설명해 보세요.
 
-- `scalarCarrier`에서 `value`의 하위 8 bit를 반환한다.
-- Function의 입력과 결과 타입을 변경하지 않는다.
-- 제공된 `mkTop`, adapter, foreign-function contract를 변경하지 않는다.
-- 하위 8 bit를 모두 보존하고 나머지는 버린다. sample constant를 반환해서는 다른
-  input 계약을 만족할 수 없다.
+- 모든 32비트 입력에서 carrier는 입력의 하위 8비트와 같습니다.
+- 상위 24비트만 바꾸면 carrier는 바뀌지 않습니다.
+- 함수 타입과 외부 함수 선언은 바뀌지 않습니다.
+- `8'h34`를 상수로 반환하면 화면의 sample에서만 맞습니다.
 
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 폭은 이미 정해져 있습니다</summary>
 
-Result 타입에 target width가 이미 지정되어 있다.
+반환 타입이 목표 폭을 8비트로 고정합니다. 산술이 아니라 폭 변환 문제입니다.
+</details>
+
+<details>
+<summary>힌트 2: 쓸 변환</summary>
+
+상위 비트를 버리고, 남길 비트 수를 기대 결과 타입에서 정하는 BSV 표준 변환 함수를
+쓰세요.
 </details>
 
 ## 5. 추가 실험
 
-상위 24 bit만 다르고 low byte는 `8'h34`로 같은 input을 사용한다. Carrier가 그대로인
-이유를 예측한다. 다음에는 low byte도 바꾸어 결과를 비교한다.
-
-<details>
-<summary>힌트 2</summary>
-
-상위 bit를 제거하는 표준 conversion을 사용한다.
-</details>
-
-<details>
-<summary>개념 설명</summary>
-
-`Bit#(8)`은 8-bit unsigned C carrier를 통해 scalar BDPI 경계를 통과한다. Immutable
-branch는 foreign contract를 유지한다. 기본 Run path는 learner가 C file을 제공하지
-않아도 같은 typed adapter를 검사할 수 있다.
-</details>
+상위 24비트만 다르고 하위 바이트는 여전히 `8'h34`인 입력을 넣어, carrier가 그대로인
+이유를 예측해 보세요. 다음에는 하위 바이트를 바꾸고 새 carrier를 예측해 보세요. 확인한
+뒤에는 원래 입력으로 되돌리세요.

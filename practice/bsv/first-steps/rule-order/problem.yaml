@@ -1,9 +1,9 @@
 title:
   en: "Split work across two rules"
-  ko: "두 rule로 작업 나누기"
+  ko: "누적과 전달을 두 단계로 나누기"
 description:
   en: "Give two rules conditions that never overlap so each one fires in its own turn."
-  ko: "겹치지 않는 condition을 두 rule에 주어 각자 자기 차례에 실행되게 한다."
+  ko: "겹치지 않는 조건을 두 rule에 주어 각자 자기 차례에 실행되게 합니다."
 kind: implementation
 order: 3
 relatedDocsPath: "bsv/introduction"

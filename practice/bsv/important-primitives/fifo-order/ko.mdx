@@ -1,51 +1,68 @@
-# FIFO entry를 입력 순서대로 제거하기
+# FIFO 항목을 들어온 순서대로 꺼내기
 
-## 1. Atomic removal 추적
+## 1. 문제와 수정 범위
 
-`ByteQueue.deq`는 가장 오래된 byte를 반환하고 해당 entry를 제거해야 한다. 현재
-method는 항상 0을 반환하며 queue를 변경하지 않는다.
+`ByteQueue.deq`는 가장 오래된 바이트를 반환하고, 바로 그 항목을 하나의 원자적 동작
+안에서 제거해야 합니다. starter는 `noAction`을 실행하고 0을 반환합니다. 큐가 줄지
+않으므로 공개 실행은 `12`와 `34` 대신 `first = 00`, `second = 00`을 출력합니다.
 
-`FIFO` 동작으로 `ActionValue` method를 완성한다.
+기존 `FIFO`의 method만 써서 `deq`의 본문을 완성하세요. 인터페이스, `enq`, 깊이 2,
+`mkTop`은 그대로 둡니다. 큐 내용을 따로 복사해 두는 레지스터도 추가하지 않습니다.
 
-Interface, internal queue, public two-entry sequence를 읽는다. 각 clock boundary 뒤의
-queue head와 반환값 두 개를 예측한다.
+## 2. starter 읽기와 실행 전 예측
 
-같은 atomic action에서 가장 오래된 entry를 관찰하고 제거해야 한다. Parallel state
-copy를 만들지 말고 기존 FIFO operation을 사용한다.
+1. `ByteQueue` 인터페이스를 읽어 보세요. `deq`는 `ActionValue method`이므로 한 번의
+   호출에서 상태를 바꾸고 값을 반환합니다.
+2. 내부의 `FIFO#(Bit#(8))`을 읽어 보세요. `FIFO` 인터페이스는 맨 앞 항목을 보는 동작과
+   제거하는 동작을 따로 제공합니다.
+3. `mkTop`을 `step`별로 따라가 보세요. 서로 다른 사이클에 두 번 넣고 두 번 꺼냅니다.
 
-## 2. 완료 조건
+**Run** 전에 수정된 설계를 기준으로 다음 표를 채워 보세요.
 
-- `queue.first`로 가장 오래된 entry를 읽는다.
-- `queue.deq`로 해당 entry를 제거한다.
-- 제거되는 값을 반환한다.
-- Interface, queue 깊이, 제공된 `mkTop` module을 변경하지 않는다.
-- Entry가 둘보다 많거나 call이 반복되어도 arrival order를 보존한다.
+| `step` | 동작 | 클록 에지 뒤 맨 앞 항목 |
+|---|---|---|
+| 0 | `12` 넣기 | `12` |
+| 1 | `34` 넣기 | ? |
+| 2 | 꺼내기 | ? |
+| 3 | 꺼내기 | ? |
 
-## 3. 단계형 힌트
+## 3. 최소 수정과 완료 조건
+
+원자적 method 안의 모든 읽기는 동작이 시작될 때의 상태를 보고, 제거는 동작이 반영된
+뒤에 효과를 냅니다. 이 규칙을 이용해 반환하는 값과 제거하는 항목이 같은 원소가 되게
+하세요. 수정한 뒤 다시 실행하고, 첫 번째 꺼내기가 같은 동작 안에서 `12`를 제거하는데도
+`34`를 반환하지 않는 이유를 설명해 보세요.
+
+- 호출할 때마다 큐에 남은 가장 오래된 항목을 반환하고 그 항목만 제거합니다.
+- 값이 둘보다 많거나 호출을 반복해도 들어온 순서대로 나갑니다.
+- 빈 큐에서는 `deq`가 실행되지 않습니다. 큐 자체의 준비 조건을 그대로 이어받습니다.
+- `12`와 `34`를 상수로 출력하면 다른 입력에서 실패합니다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 호출 한 번, 효과 두 개</summary>
 
-`ActionValue` method는 하나의 atomic operation에서 action을 실행하고 값을 반환할 수
-있다.
+`ActionValue method`는 원자적 동작 하나에서 상태 변경과 값 반환을 함께 수행할 수
+있습니다. 이 문제에는 두 효과가 모두 필요합니다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: `FIFO` method 두 개</summary>
 
-한 FIFO method는 current head를 관찰하고 다른 method는 제거를 예약한다. Atomic
-method 안에서는 둘 다 같은 pre-commit state를 사용한다.
+한 `FIFO` method는 아무것도 바꾸지 않고 맨 앞 항목을 읽고, 다른 method는 맨 앞 항목의
+제거를 예약합니다. method 하나 안에서는 둘 다 반영 전 상태를 봅니다.
 </details>
-
-## 4. 추가 실험
-
-서로 다른 value 세 개를 enqueue하고 제거 순서를 실행 전에 예측한다. 다음 cycle에서
-읽으면 다른 head를 보게 되는 이유도 설명한다.
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 본문 안의 순서</summary>
 
-`first`는 가장 오래된 entry를 읽고 `deq`는 해당 entry의 제거를 예약한다. State
-update는 method가 끝난 뒤 commit된다. 따라서 다음 entry가 아니라 제거되는 entry가
-반환된다.
+제거는 동작 문장으로 호출하고, 읽은 맨 앞 항목을 반환하세요. 제거는 method가 끝난 뒤
+반영되므로 두 줄의 순서를 바꿔도 반환값은 달라지지 않습니다.
 </details>
+
+## 5. 추가 실험
+
+별도 사본에서 큐 깊이를 3으로 늘리고, 서로 다른 값 세 개를 넣은 뒤 모두 꺼내 보세요.
+출력될 값을 실행 전에 모두 예측하고, 다음 사이클에 맨 앞 항목을 다시 읽으면 다른 항목이
+보이는 이유를 설명해 보세요.

@@ -1,9 +1,9 @@
 title:
   en: "Split a frame by result width"
-  ko: "결과 비트 폭으로 frame 분할하기"
+  ko: "결과 폭으로 프레임 나누기"
 description:
   en: "Implement a method that divides a 12-bit frame into its 4-bit kind and 8-bit payload."
-  ko: "12비트 frame을 4비트 kind와 8비트 payload로 나누는 method를 구현한다."
+  ko: "12비트 프레임을 4비트 종류와 8비트 페이로드로 나누는 method를 구현합니다."
 kind: implementation
 order: 39
 relatedDocsPath: "bsv/important-primitives"

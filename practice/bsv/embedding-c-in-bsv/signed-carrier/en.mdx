@@ -1,55 +1,61 @@
 # Preserve signed packed bits
 
-## Diagnose the conversion
+## Problem
 
-The adapter accepts `Int#(32)` but its conversion function returns zero. A
-foreign C function would therefore receive none of the original
-two's-complement bit pattern.
+`mkSignedAdapter.encode` accepts an `Int#(32)` and sends `signedCarrier(value)`
+to `foreignSignedBits`, whose foreign signature carries 32 unsigned bits. The C
+side must receive the value's complete two's-complement bit pattern so it can
+reinterpret the sign itself. The editable `signedCarrier` returns zero, so the
+public run prints `carrier = 00000000` for `-7`.
 
-Find the conversion that loses the signed value and preserve its packed bits.
+Change only the body of `signedCarrier`. Keep the `Int#(32)` input type, the
+`Bit#(32)` result type, the adapter, the foreign-function declaration, and
+`mkTop`.
 
-Read the input and result types before the function body. For `-7`, predict the
-32-bit two's-complement pattern that should reach `foreignSignedBits`, then
-compare it with the current zero result.
+## Read and predict
 
-## Repair path
+1. Read `signedCarrier`'s types before its body. The input type records signed
+   meaning; the result type is a plain bit vector of the same width.
+2. Follow the result into `foreignSignedBits`. In the default Run, a BSV
+   stand-in with the same signature returns its argument, so the display shows
+   exactly what would cross the C boundary.
+3. Before pressing **Run**, write the 32-bit two's-complement pattern of `-7` in
+   hexadecimal. Predict the starter's output and the repaired output.
 
-Keep this as a representation conversion, not arithmetic. Change only
-`signedCarrier`, run, and explain why the sign bit is preserved even though
-the foreign carrier type is unsigned.
+## Make the repair
+
+This is a change of representation, not a computation. No negation, absolute
+value, or extension is involved: both types are 32 bits wide, and every bit
+must reach the carrier unchanged. Replace only the returned expression, run
+again, and explain why the sign bit survives even though the carrier type is
+unsigned.
 
 ## Completion contract
 
-- Return the packed representation of `value` from `signedCarrier`.
-- Keep the `Int#(32)` input type and `Bit#(32)` result type.
-- Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
-- Preserve every bit for negative, zero, and positive inputs; special-casing
-  the displayed value is insufficient.
+- For every `Int#(32)` value, the carrier equals that value's packed bits.
+- Negative values, zero, and positive values all keep every bit, including the
+  sign bit.
+- The function's types and the foreign signature are unchanged.
+- Special-casing the displayed `-7` does not satisfy other inputs.
 
 ## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: meaning versus bits</summary>
 
 The C carrier is unsigned, but the BSV input type still records signed intent.
+The boundary needs the bits, and the receiver restores the meaning.
+</details>
+
+<details>
+<summary>Hint 2: which conversion</summary>
+
+Convert the typed value to its `Bits` representation without any arithmetic.
+Both types are 32 bits wide, so no width change is needed.
 </details>
 
 ## Transfer experiment
 
-Predict the packed results for `-1`, `0`, and `1` before changing the public
-driver. This checks the boundary between signed interpretation and bit
-transport.
-
-<details>
-<summary>Hint 2</summary>
-
-Convert the typed value to its `Bits` representation without arithmetic.
-</details>
-
-<details>
-<summary>Concept</summary>
-
-BDPI packs `Int#(32)` into the same 32-bit unsigned carrier used by
-`UInt#(32)`. Preserving all bits lets the C implementation interpret the sign
-bit according to the typed BSV declaration.
-</details>
+Before changing the public driver, predict the carriers for `-1`, `0`, and `1`.
+Then change the driver to one of them, run, and restore `-7`. This checks the
+line between signed interpretation and bit transport.

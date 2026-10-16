@@ -1,19 +1,31 @@
 # Read a Maybe value
 
-## Read both alternatives
+## Problem
 
 Implement `valueOrZero` with `case ... matches`. A `Maybe#(Bit#(8))` contains
-either an 8-bit `Valid` value or a payloadless `Invalid` alternative.
+either an 8-bit `Valid` value or a payloadless `Invalid` alternative. The
+function must return the stored value for `Valid` and zero for `Invalid`.
+
+Edit only the body of `valueOrZero` at the `TODO`. Keep the function signature
+and `mkTop` unchanged.
+
+## Read and predict
 
 Before editing, identify which pattern introduces a payload name and which
 cannot. Predict the result for `Valid 0`, another nonzero `Valid`, and
-`Invalid`; the first and third share bits but not meaning.
+`Invalid`; the first and third share a result but not meaning.
+
+`mkTop` prints one `Valid` call with `8'ha5` and one `Invalid` call, both in
+decimal. The starter always returns zero, so predict two zeros and run it once
+to confirm that the `Valid` payload is lost.
 
 ## Implementation path
 
 Use tag-aware matching and return one value from every alternative. Do not
-inspect a payload before its pattern has proved the active tag. Run both union
-shapes, not only one sample.
+inspect a payload before its pattern has proved the active tag. Run again: the
+`Valid` line should now print 165, the decimal value of `8'ha5`, and the
+`Invalid` line should still print 0. Explain why the second zero comes from the
+`Invalid` arm rather than from a stored payload.
 
 ## Completion contract
 
@@ -31,11 +43,6 @@ shapes, not only one sample.
 Use `case (value) matches` to inspect the tag and bind the stored value.
 </details>
 
-## Transfer experiment
-
-Replace the fallback value on paper with a function argument. Identify which
-case arm changes and why the `Valid` arm remains independent of that policy.
-
 <details>
 <summary>Hint 2</summary>
 
@@ -48,3 +55,8 @@ Only the `Valid` pattern introduces a name for a stored value.
 A tagged union stores one alternative together with its tag. Pattern matching
 checks that tag before introducing the value name used by an arm.
 </details>
+
+## Transfer experiment
+
+Replace the fallback value on paper with a function argument. Identify which
+case arm changes and why the `Valid` arm remains independent of that policy.

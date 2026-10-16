@@ -1,70 +1,73 @@
-# FSM step 두 개 순서대로 실행하기
+# FSM 단계 두 개를 순서대로 실행하기
 
-## 1. 완료해야 할 동작
+## 1. 문제와 수정 범위
 
-`orderedSteps`는 첫 action의 commit 결과를 다음 action이 읽는 `Stmt`를 반환해야 한다.
-첫 step은 register를 3으로 만들고 다음 step은 현재 값에 4를 더한다. Starter의
-`noAction`은 상태를 바꾸지 않으므로 controller가 끝나도 `value`는 초기값 0이다.
+`orderedSteps`는 서로 의존하는 동작 두 개를 담은 `Stmt`를 반환해야 합니다. 첫 단계는
+레지스터를 3으로 만들고, 다음 단계는 반영된 3에 4를 더합니다. starter의 `seq`에는
+`noAction`만 있어 상태가 바뀌지 않습니다. 그래서 controller가 끝나도 `value`는 초깃값
+0입니다.
 
-수정 전에 public Run의 마지막 값을 예측한다. Compile 성공과 필요한 state transition의
-실행은 서로 다른 조건이다.
+컴파일에 성공했다고 해서 의도한 과정이 실행된 것은 아닙니다. `orderedSteps` 안의
+`noAction`만 바꾸세요. 함수 시그니처와 `mkTop`은 실행과 관찰을 맡으므로 그대로 둡니다.
 
-## 2. Starter에서 제어 경로 찾기
+## 2. starter 읽기와 실행 전 예측
 
-`starter/Main.bsv`는 다음 순서로 읽는다.
+`starter/Main.bsv`를 다음 순서로 읽어 보세요.
 
-1. `orderedSteps`의 `Reg#(UInt#(8))` 인자와 반환 타입 `Stmt`를 확인한다.
-2. `seq ... endseq` 안에서 현재 실행되는 statement를 찾는다.
-3. 반환된 `Stmt`가 `mkTop`의 `mkFSM`으로 전달되는 경로를 확인한다.
-4. `start` rule과 `controller.done`을 guard로 사용하는 `finish` rule을 연결한다.
+1. `orderedSteps`의 `Reg#(UInt#(8))` 인자와 반환 타입 `Stmt`를 확인합니다.
+2. `seq ... endseq`의 범위와 그 안의 `noAction`을 표시합니다.
+3. 반환된 `Stmt`가 `mkTop`의 `mkFSM`에 전달되는 경로를 따라갑니다.
+4. `start`는 FSM을 한 번만 시작하고, `finish`는 `controller.done`이 참이 된 뒤에만
+   `value`를 출력한다는 점을 확인합니다.
 
-수정 범위는 `orderedSteps` 안의 placeholder이다. 함수 시그니처와 제공된 `mkTop`
-모듈은 실행과 관찰을 담당하므로 유지한다.
+**Run** 전에 `finish`가 출력할 값을 예측해 보세요. `noAction` 단계는 아무것도 쓰지
+않으므로 `value = 0`이 출력됩니다.
 
-## 3. 최소 수정의 근거
+## 3. 최소 수정과 완료 조건
 
-의존하는 register 연산은 두 commit 경계를 가져야 한다. 첫 write가 clock 경계에서
-commit되어야 다음 action이 3을 읽을 수 있다. 기존 `seq` 구조 안에서 placeholder만
-필요한 action statement로 바꾼다. 마지막 값 7을 한 번에 쓰면 sample 값은 맞아도
-순차 FSM의 계약은 만족하지 않는다.
+두 연산은 서로 의존합니다. 더하기가 3을 읽으려면 3을 쓰는 동작이 먼저 클록 경계에서
+반영되어야 합니다. 기존 `seq` 구조를 유지한 채 `noAction`을 동작 문장 두 개로 바꾸면
+반영 시점이 두 번 생깁니다. 최종값 7을 한 번에 쓰면 출력은 맞아도 순서 있는 FSM 동작을
+보여 주지 못합니다.
 
-Run 전에는 다음 상태를 순서대로 적는다.
+수정한 뒤 **Run**을 누르기 전에 상태를 순서대로 적어 보세요.
 
-- 시작 전: `value == 0`, controller는 idle이다.
-- 첫 action 뒤: `value == 3`, 다음 action이 남아 있다.
-- 둘째 action 뒤: `value == 7`이다.
-- 두 write가 모두 commit된 뒤에 `finish`가 실행된다.
+| 시점 | `value` | FSM 상태 |
+|---|---|---|
+| 시작 전 | 0 | 대기 |
+| 첫 동작 반영 뒤 | 3 | 남은 단계 있음 |
+| 둘째 동작 반영 뒤 | 7 | 완료 |
 
-## 4. 관찰 가능한 완료 조건
+공개 실행은 `value = 7`을 출력하고 끝나야 합니다. 7은 서로 다른 FSM 단계 두 개를 거쳐
+만들어져야 하고, 둘째 동작은 첫 동작이 반영한 레지스터 값을 읽어야 합니다. controller는
+두 쓰기가 모두 반영되기 전에 완료를 알리거나 중간에 멈추면 안 됩니다. 결과를 확인한 뒤
+두 단계 사이에 경계가 필요한 이유를 설명해 보세요.
 
-Public simulation은 7을 관찰하고 종료해야 한다. 7은 독립된 FSM step 두 개를 통과해
-만들어져야 한다. 둘째 action은 첫 action이 commit한 register 값을 읽어야 하며,
-controller는 두 write보다 먼저 완료되거나 실행 중 정지해서는 안 된다.
-
-## 5. 단계형 힌트
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1: step의 의미</summary>
+<summary>힌트 1: `seq`의 규칙</summary>
 
-`seq` 안의 서로 다른 action statement 사이에는 register commit 경계가 생긴다.
+`seq` 안의 서로 다른 동작 문장은 소스 순서대로 실행되며, FSM 단계 사이에서 레지스터
+쓰기가 반영됩니다.
 </details>
 
 <details>
 <summary>힌트 2: 수정 위치</summary>
 
-`orderedSteps`의 placeholder만 제어 동작이 빠져 있다. `mkFSM`, `start`, `finish`는
-변경할 필요가 없다.
+`orderedSteps`의 `noAction`만 바꾸면 됩니다. `mkFSM`, `start`, `finish`는 이미 알맞은
+시점에 값을 관찰합니다.
 </details>
 
 <details>
-<summary>힌트 3: 두 action의 관계</summary>
+<summary>힌트 3: 두 동작의 관계</summary>
 
-먼저 기준값을 만드는 assignment가 필요하다. 뒤의 assignment는 최종 상수를 직접 쓰지
-않고 register를 읽어 값을 계산해야 한다.
+먼저 기준값을 쓰는 대입이 필요합니다. 뒤의 대입은 최종 상수를 쓰지 않고, 레지스터를
+읽어 값을 계산합니다.
 </details>
 
-## 6. 전이 실험
+## 5. 추가 실험
 
-필수 구현이 통과한 뒤 두 assignment의 식은 유지하고 source order만 잠시 바꾼다.
-중간 상태와 마지막 상태를 먼저 계산한 다음 Run한다. 산술식이 같아도 순서가 바뀌면
-state trace가 달라진다. Grading 전에는 요구된 순서로 복원한다.
+필수 수정을 확인한 뒤 두 대입의 식은 그대로 두고 순서만 잠시 바꿔 보세요. 중간 상태와
+최종 상태를 먼저 계산한 다음 **Run**합니다. 식이 같아도 순서가 바뀌면 상태 변화가
+달라집니다. 채점하기 전에는 요구된 순서로 되돌리세요.

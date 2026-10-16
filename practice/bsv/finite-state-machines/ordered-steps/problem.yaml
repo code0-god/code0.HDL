@@ -1,9 +1,9 @@
 title:
   en: "Sequence two FSM steps"
-  ko: "FSM step 두 개 순서대로 실행하기"
+  ko: "FSM 단계 두 개를 순서대로 실행하기"
 description:
   en: "Build a sequential statement whose second action reads the first action's result."
-  ko: "둘째 action이 첫 action의 결과를 읽는 순차 statement를 만든다."
+  ko: "둘째 액션이 첫 액션의 결과를 읽는 순차 문장을 만듭니다."
 kind: implementation
 order: 36
 relatedDocsPath: "bsv/finite-state-machines"

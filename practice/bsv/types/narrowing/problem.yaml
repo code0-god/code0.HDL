@@ -1,9 +1,9 @@
 title:
   en: "Narrow a byte explicitly"
-  ko: "바이트를 명시적으로\u00A0줄이기"
+  ko: "바이트를 명시적으로 줄이기"
 description:
   en: "Find the rejected implicit narrowing and make the conversion explicit."
-  ko: "허용되지 않는 implicit narrowing을 찾아 명시적 변환으로 고친다."
+  ko: "허용되지 않는 암묵적 폭 축소를 찾아 명시적 변환으로 고칩니다."
 kind: verification
 order: 10
 relatedDocsPath: "bsv/types"

@@ -1,9 +1,9 @@
 title:
   en: "Extract a nested request payload"
-  ko: "중첩 request payload 추출하기"
+  ko: "중첩된 요청에서 payload 꺼내기"
 description:
   en: "Match a tagged packet and bind one field from its struct payload."
-  ko: "Tag가 있는 packet을 검사하고 struct payload의 field 하나를 binding한다."
+  ko: "태그가 있는 패킷을 검사하고 struct 페이로드의 필드 하나를 바인딩합니다."
 kind: implementation
 order: 33
 relatedDocsPath: "bsv/pattern-matching"

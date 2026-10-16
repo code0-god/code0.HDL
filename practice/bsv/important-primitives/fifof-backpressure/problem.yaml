@@ -1,9 +1,9 @@
 title:
   en: "Report when a FIFOF can accept data"
-  ko: "FIFOF가 data를 받을 수 있는 상태 보고하기"
+  ko: "FIFOF가 데이터를 받을 수 있는지 알리기"
 description:
   en: "Find why an elastic queue reports that it cannot accept data while empty."
-  ko: "비어 있는 elastic queue가 data를 받을 수 없다고 보고하는 원인을 찾아 고친다."
+  ko: "비어 있는 탄력 큐가 데이터를 받을 수 없다고 보고하는 원인을 찾아 고칩니다."
 kind: verification
 order: 41
 relatedDocsPath: "bsv/important-primitives"

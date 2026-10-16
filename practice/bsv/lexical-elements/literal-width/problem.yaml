@@ -1,9 +1,9 @@
 title:
   en: "Size the mask literal"
-  ko: "마스크 리터럴의 폭\u00A0맞추기"
+  ko: "마스크 리터럴의 폭 맞추기"
 description:
   en: "Find the fill literal that widened to the whole context and give the mask its intended width."
-  ko: "문맥 전체 폭으로 채워진 리터럴을 찾아 의도한 폭의 마스크로 고친다."
+  ko: "문맥 전체 폭으로 채워진 리터럴을 찾아 의도한 폭의 마스크로 고칩니다."
 kind: verification
 order: 5
 relatedDocsPath: "bsv/lexical-elements"

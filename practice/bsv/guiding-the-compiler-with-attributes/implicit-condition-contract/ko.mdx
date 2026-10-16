@@ -1,77 +1,75 @@
-# 잘못된 implicit-condition 계약 수정하기
+# 잘못된 implicit condition 계약 고치기
 
 ## 1. 문제와 수정 범위
 
-Rule의 실행 조건에는 header의 explicit predicate와 호출한 method의 implicit
-condition이 모두 포함된다. `consume`은 `active`를 explicit predicate로 사용하면서
-`FIFOF.first`와 `FIFOF.deq`도 호출한다. Queue가 empty이면 두 method를 사용할 수
-없는데 scheduling 어트리뷰트는 implicit condition이 없다고 선언한다.
+`rule`의 실행 조건에는 머리에 적은 명시적 조건과, 본문에서 호출한 method의
+`implicit condition`이 모두 들어갑니다. `consume`은 `active`를 명시적 조건으로 쓰면서
+`FIFOF`의 `first`와 `deq`도 호출합니다. 큐가 비어 있으면 두 method를 쓸 수 없는데,
+`consume` 앞의 scheduling 어트리뷰트는 호출한 method가 조건을 더하지 않는다고
+선언합니다. 이 모순 때문에 컴파일 오류가 발생합니다.
 
-수정 대상은 `consume`의 scheduling 계약이다. Queue 동작, state update, interface,
-제공된 `mkTop`은 변경하지 않는다.
+`consume`의 scheduling 계약만 수정하세요. 큐 동작, 레지스터 갱신, 인터페이스, `mkTop`은
+그대로 둡니다.
 
-## 2. Starter 분석과 실행 전 예측
+## 2. starter 읽기와 실행 전 예측
 
-State와 condition을 분리하여 읽는다.
+상태와 조건을 나누어 읽어 보세요.
 
-| 읽을 대상 | 확인할 사실 |
+| 읽을 곳 | 확인할 사실 |
 |---|---|
-| `active`, `doneReg`, `resultReg` | reset 직후 state |
-| `consume` header | source에 보이는 explicit predicate |
-| `queue.first`, `queue.deq` | empty state에서 거짓인 readiness |
-| `fill`, `start`, `show` | enqueue부터 결과 관찰까지의 순서 |
+| `active`, `doneReg`, `resultReg` | 리셋 직후 상태 |
+| `consume` 머리 | 소스에 보이는 명시적 조건 |
+| `queue.first`, `queue.deq` | 큐가 비어 있으면 거짓이 되는 준비 조건 |
+| `fill`, `start`, `show` | 값을 넣고 결과를 볼 때까지의 순서 |
 
-Starter는 scheduling 단계에서 compile 오류가 발생해야 한다. Assertion은 `active`만
-참이면 `consume`을 실행할 수 있다고 요구한다. 실제 조건은 `active`와 queue entry
-존재 여부의 conjunction이다. Compile 오류는 simulation timeout이 아니며 `active`
-predicate 자체의 오류도 아니다.
+**Run** 전에 컴파일 결과를 먼저 예측해 보세요. 어트리뷰트는 `active`만 참이면 `consume`이
+실행될 수 있다고 요구합니다. 하지만 실제 조건은 `active`가 참이고 큐에 항목이 있다는 두
+조건의 논리곱입니다. 이 오류는 scheduling 단계에서 검출됩니다. 시뮬레이션 시간 초과가
+아니며, `active` 조건이 틀렸다는 뜻도 아닙니다.
 
-## 3. 최소 수정과 근거
+## 3. 최소 수정과 완료 조건
 
-Compiler가 queue method의 실제 implicit condition을 schedule에 유지하게 한다.
-Explicit `active` predicate, `first`, `deq`, register update를 그대로 둔다.
-`queue.notEmpty`를 header에 중복해서 추가하지 않는다. 명시적인 상태 검사는 같은
-control을 표현할 수 있지만 method readiness가 이미 필요한 조건을 제공한다.
+컴파일러가 큐 method의 실제 `implicit condition`을 실행 조건에 남기게 하세요. 명시적
+`active` 조건, `first`, `deq`, 레지스터 갱신은 그대로 둡니다. `queue.notEmpty`를 머리에
+덧붙이지도 마세요. 같은 제어를 표현할 수는 있지만, method의 준비 조건이 이미 `rule`
+조건에 들어간다는 점을 가립니다.
 
-`consume`은 active 상태이면서 entry가 있을 때만 fire해야 한다. 해당 conjunction을
-보존하면 empty queue에서 rule이 기다리고 유효하지 않은 read나 dequeue를 수행하지
-않는다.
+`consume`은 `active`가 참이고 항목이 있을 때만 실행되어야 합니다. 이 논리곱이 유지되면
+빈 큐에서는 `rule`이 기다리고, 유효하지 않은 읽기나 꺼내기를 하지 않습니다.
 
-## 4. 관찰 가능한 완료 조건
+수정한 뒤 **Run**은 컴파일에 성공하고 `result = 7c`를 출력해야 합니다. 그 과정은 다음
+순서를 따릅니다. `fill`이 바이트를 넣고, `start`가 `active`를 세우고, `consume`이 같은
+바이트를 `resultReg`에 반영하면서 `doneReg`를 참으로 만듭니다. `show`는 `done`이 참이 된
+뒤에만 결과를 읽습니다. 빈 큐에서 `start`가 먼저 실행되어도 `consume`은 기다리다가 값이
+들어온 뒤에 실행되어야 합니다. 공개 실행의 값 하나만 저장하는 구현은 완료 조건을
+만족하지 못합니다.
 
-Run은 compile에 성공해야 한다. `fill`이 byte를 저장하고 `start`가 `active`를
-설정한 뒤 `consume`이 같은 byte를 `resultReg`에 commit한다. `doneReg`가 true가 된
-뒤에만 `show`가 결과를 관찰한다.
-
-Empty queue에서 `start`가 먼저 실행되는 sequence도 안전해야 한다. 해당 상태에서는
-`consume`이 기다리고 나중에 enqueue가 readiness를 참으로 바꿔야 한다. 공개 sequence의
-한 값만 저장하는 구현으로는 완료 조건을 만족하지 못한다.
-
-## 5. 단계형 힌트
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1: condition 종류를 나눈다</summary>
+<summary>힌트 1: 조건의 종류 나누기</summary>
 
-`active`는 rule header에 직접 적힌 predicate이다. 호출 method에서 전달되는 readiness는
-source header에 보이지 않아도 별도 implicit condition이다.
+`active`는 `rule` 머리에 직접 적힌 조건입니다. 호출한 method에서 이어받는 준비 조건은
+머리에 보이지 않아도 별개의 `implicit condition`입니다.
 </details>
 
 <details>
-<summary>힌트 2: 모순 위치를 좁힌다</summary>
+<summary>힌트 2: 모순 위치 좁히기</summary>
 
-`consume` 바로 앞의 어트리뷰트가 약속하는 사실과 empty 상태의 `queue.first`,
-`queue.deq` 계약을 비교한다.
+`consume` 바로 앞의 어트리뷰트가 약속하는 내용과, 큐가 비었을 때 `queue.first`와
+`queue.deq`의 계약을 비교해 보세요.
 </details>
 
 <details>
-<summary>힌트 3: inferred guard를 유지한다</summary>
+<summary>힌트 3: 추론된 조건 남기기</summary>
 
-올바른 schedule에는 compiler가 생성한 queue condition이 필요하다. Condition의 부재를
-assertion하는 선언을 수정하고 rule header와 queue operation은 유지한다.
+올바른 scheduling에는 컴파일러가 만든 큐 조건이 필요합니다. `rule` 머리나 큐 연산을
+바꾸지 말고, 그런 조건을 금지하는 선언을 고치세요.
 </details>
 
-## 6. 전이 실험
+## 5. 추가 실험
 
-필수 수정을 마친 뒤 top-level에서 `start`가 `fill`보다 먼저 실행된다고 가정한다.
-어느 rule이 기다리는지, enqueue 뒤 어떤 implicit condition이 바뀌는지, empty dequeue가
-발생하지 않는 이유를 설명한다. Rule 순서 변경은 제출 전에 되돌린다.
+수정을 마친 뒤 별도 사본에서 `start`가 `fill`보다 먼저 실행되도록 순서를 바꿔 보세요.
+어느 `rule`이 기다리는지, 값을 넣은 뒤 어떤 `implicit condition`이 바뀌는지, 빈 큐에서
+꺼내기가 일어나지 않는 이유를 예측해 보세요. 채점 대상이 아니므로 제출하기 전에
+되돌리세요.

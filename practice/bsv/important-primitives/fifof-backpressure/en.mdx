@@ -1,51 +1,74 @@
 # Report when a FIFOF can accept data
 
-## Observe the capacity states
+## Problem
 
-`ElasticQueue.canEnq` should report whether the queue has room for another
-entry. The current queue reports false while empty and true while full.
+`ElasticQueue.canEnq` must report whether the two-entry queue has room for one
+more value, so a producer can hold back instead of attempting an enqueue that
+cannot proceed. The starter reports the opposite in the two edge states: false
+while empty and true while full. `canDeq` and the data methods are already
+correct.
 
-Find the status method connected to the wrong condition.
+Fix only the expression of `canEnq`. Keep the interface, `canDeq`, `enq`,
+`deq`, the queue depth, and `mkTop` unchanged.
 
-Run the starter and follow the labeled empty, one-entry, full, post-dequeue,
-and drained observations. Before editing, predict where producer and consumer
-readiness should differ.
+## Read and predict
 
-Change only the producer-facing status method. Keep the data path and
-consumer-facing condition as independent evidence.
+1. Read the four interface methods and sort them into producer side (`enq`,
+   `canEnq`) and consumer side (`deq`, `canDeq`).
+2. Read the two status methods in `mkElasticQueue`. Note that both are
+   connected to the same `FIFOF` status.
+3. Trace `mkTop`. Each labeled line prints the status pair before that step's
+   action: empty, one entry, full, after one dequeue, and drained.
+
+Before pressing **Run**, write the required pair for each label.
+
+| label | entries | `canEnq` | `canDeq` |
+|---|---|---|---|
+| `empty` | 0 | ? | 0 |
+| `one` | 1 | ? | 1 |
+| `full` | 2 | ? | 1 |
+| `after deq` | 1 | ? | 1 |
+| `drained` | 0 | ? | 0 |
+
+Then run the starter and mark the lines where its `canEnq` disagrees with your
+table.
+
+## Make the repair
+
+Producer readiness depends on free capacity; consumer readiness depends on
+stored data. These are different conditions that happen to agree in the middle
+states, which is why the starter looks right on two lines. Connect `canEnq` to
+the status that describes capacity, run again, and check every row. Explain why
+the `one` and `after deq` rows could not catch the defect.
 
 ## Completion contract
 
-- Make `canEnq` true whenever the `FIFOF` has free capacity.
-- Make `canEnq` false when both entries are occupied.
-- Leave `canDeq` tied to entry availability.
-- Keep the interface, queue depth, and data methods unchanged.
-- Match every labeled capacity transition, not only the initial empty state.
+- `canEnq` is true whenever at least one slot is free and false only when both
+  entries are occupied.
+- `canDeq` still reports whether an entry is available.
+- Every labeled line matches the table, not only the initial empty state.
+- The status follows the actual queue state, so it also holds for other
+  sequences of enqueues and dequeues.
 
 ## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: what accepting data requires</summary>
 
-Accepting data depends on free capacity, not on whether stored data exists.
+Whether the queue can accept data depends on free space, not on whether stored
+data exists.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: compare the FIFOF status methods</summary>
 
-Compare the two status methods exposed by `FIFOF` and choose the one whose name
-describes remaining capacity.
+`FIFOF` exposes two Boolean status methods. One already serves `canDeq`; pick
+the other by what its name says about remaining capacity.
 </details>
 
 ## Transfer experiment
 
-Swap enqueue and dequeue order in the public trace on paper. Predict which
-operations block and how each status pair changes.
-
-<details>
-<summary>Concept</summary>
-
-`notFull` is the producer-facing readiness signal, while `notEmpty` is the
-consumer-facing readiness signal. Together they express backpressure without
-attempting an operation that cannot proceed.
-</details>
+On paper, change `mkTop` so that it enqueues three times before any dequeue.
+Predict which rule would wait, and explain why that rule prints nothing while
+it waits: its `$display` belongs to the same atomic action as the blocked
+enqueue.

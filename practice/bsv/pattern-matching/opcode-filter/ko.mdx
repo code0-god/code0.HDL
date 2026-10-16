@@ -1,49 +1,60 @@
 # 경계 opcode 제외하기
 
-## 1. Arm 선택 예측
+## 1. 문제와 수정 범위
 
-`decodeSmall`은 `1010` prefix를 가진 instruction 중 4비트 payload가 10보다 작은 값만
-허용해야 한다. Literal 패턴은 올바르지만 filter가 경계값 10도 허용한다.
+`decodeSmall`은 상위 4비트가 `1010`인 명령 가운데 하위 4비트 `payload`가 10보다 작은
+경우에만 그 `payload`를 반환해야 합니다. 나머지 명령은 모두 0을 반환합니다. 리터럴
+패턴은 올바르지만 뒤의 filter가 경곗값 10까지 통과시킵니다. 그래서 공개 실행의
+`payload 10` 줄은 0이 아니라 10으로 출력됩니다.
 
-패턴 매칭을 bit mask로 바꾸지 말고 filter를 찾아 고친다.
+filter만 수정하세요. `8'b1010_????` 패턴, `default` 분기와 그 위치, 함수 시그니처,
+`mkTop`은 그대로 둡니다. 패턴 매칭을 비트 마스크 연산으로 바꾸지 마세요.
 
-Arm을 순서대로 읽고 boundary 아래, 같은 값, 위의 값과 다른 prefix 하나의 result를
-예측한다.
+## 2. starter 읽기와 실행 전 예측
 
-Literal match 뒤의 range policy만 바꾼다. 뒤 arm은 제외된 payload와 다른 prefix를
-계속 처리하게 두고 category 네 개를 실행한다.
+1. 첫 분기를 `&&&` 앞의 패턴과 뒤의 filter로 나누어 읽어 보세요.
+2. `default` 분기를 읽어 보세요. 패턴에서 걸러졌든 filter에서 걸러졌든, 첫 분기가 받지
+   않은 명령은 모두 여기서 처리됩니다.
+3. `mkTop`의 호출 세 개를 읽어 보세요. `payload` 9, `payload` 10, 다른 상위 비트를 가진
+   명령입니다.
 
-## 2. 완료 조건
+**Run** 전에 starter의 세 줄을 예측해 보세요. 9는 `9`, 10은 `10`, 다른 상위 비트는
+`0`입니다. 틀린 줄은 가운데뿐입니다. `payload` 11도 예측해 보세요. 11은 이미 `default`로
+넘어갑니다.
 
-- `8'b1010_????` literal 패턴을 유지한다.
-- 일치하는 instruction의 payload 0부터 9까지 반환한다.
-- Payload 10부터 15까지와 다른 모든 prefix에서는 0을 반환한다.
-- 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
-- 넓은 fallback이 filtered case를 가리지 않도록 arm order를 유지한다.
+## 3. 최소 수정과 완료 조건
 
-## 3. 단계형 힌트
+결함은 범위의 한 점, 즉 비교가 같음을 포함한다는 데 있습니다. filter의 비교만 고쳐 10이
+통과하지 못하게 하세요. 수정한 뒤 **Run**에서 가운데 줄은 `0`이 되고 나머지 두 줄은
+그대로여야 합니다. 세 결과가 각각 어느 분기에서 나왔는지 설명해 보세요.
+
+| 입력 | 기대 결과 |
+|---|---|
+| 상위 `1010`, `payload` 0부터 9 | `payload` 그대로(0 포함) |
+| 상위 `1010`, `payload` 10부터 15 | 0 |
+| 다른 상위 비트 | 하위 비트와 상관없이 0 |
+
+분기 순서는 유지하므로 filter가 있는 분기가 `default`보다 먼저 검사됩니다. 완료 조건은
+출력된 세 값이 아니라 가능한 명령 256개 전체에 적용됩니다. 값 하나를 따로 제외하지 말고
+허용 범위를 규칙으로 표현하세요.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 분기 하나 안의 두 검사</summary>
 
-Filter는 `&&&` 뒤에 있으며 literal 패턴이 성공한 뒤에만 평가된다.
+filter가 있는 분기는 두 검사를 차례로 수행합니다. 패턴이 명령 집합을 먼저 고르고,
+`&&&` 뒤의 filter가 맞은 경우의 범위를 더 좁힙니다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: 요구 조건을 글자 그대로 읽기</summary>
 
-"10보다 작음"에 equality가 들어가는지 판단하고 pattern이 아니라 comparison
-operator를 확인한다.
+"10보다 작다"에 10이 들어가는지 판단해 보세요. 그다음 패턴이 아니라 비교 연산자를
+보세요.
 </details>
 
-## 4. 추가 실험
+## 5. 추가 실험
 
-넓은 fallback을 filtered arm 위로 옮긴다고 가정한다. Specialized result가 도달할 수
-없게 되는 이유를 예측한다.
-
-<details>
-<summary>개념 설명</summary>
-
-Filter가 있는 case arm은 두 검사를 순서대로 수행한다. 패턴이 데이터 구조나 상수
-집합을 먼저 선택하고, filter가 성공한 match의 범위를 더 좁힌다.
-</details>
+`default` 분기를 filter가 있는 분기보다 위로 옮긴다고 가정해 보세요. 세 출력을 예측하고,
+filter가 있는 분기에 도달할 수 없게 되는 이유를 설명해 보세요.

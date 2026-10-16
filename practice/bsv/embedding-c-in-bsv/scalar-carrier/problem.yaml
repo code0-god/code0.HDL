@@ -1,9 +1,9 @@
 title:
   en: "Narrow a scalar BDPI carrier"
-  ko: "scalar BDPI carrier 좁히기"
+  ko: "스칼라 BDPI carrier 폭 줄이기"
 description:
   en: "Convert a 32-bit BSV value to the 8-bit carrier required by an imported C function."
-  ko: "32-bit BSV 값을 import한 C function에 필요한 8-bit carrier로 변환한다."
+  ko: "32비트 BSV 값을 가져온 C 함수에 필요한 8비트 전달 타입으로 변환합니다."
 kind: implementation
 order: 48
 relatedDocsPath: "bsv/embedding-c-in-bsv"

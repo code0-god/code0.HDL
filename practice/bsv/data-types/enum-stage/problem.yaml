@@ -3,7 +3,7 @@ title:
   ko: "파이프라인 stage 진행하기"
 description:
   en: "Move an enum through its stages by label, not by its encoding."
-  ko: "인코딩이 아니라 label을 기준으로 enum을 다음 stage로 옮긴다."
+  ko: "인코딩이 아니라 레이블을 기준으로 enum을 다음 단계로 옮깁니다."
 kind: implementation
 order: 21
 relatedDocsPath: "bsv/user-defined-types"

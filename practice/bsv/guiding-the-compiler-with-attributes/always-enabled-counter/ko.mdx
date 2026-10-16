@@ -2,72 +2,73 @@
 
 ## 1. 문제와 수정 범위
 
-`FreeRunningCounter.tick`은 매 cycle 실행되는 action으로 선언해야 한다. 현재 method
-body에는 guard와 state-dependent method call이 없고 `mkTop.drive`도 predicate 없이
-`tick`을 호출한다. 그러나 interface는 일반 Enable 입력이 있는 protocol을 사용한다.
+`FreeRunningCounter.tick`은 매 사이클 반드시 실행되는 동작으로 선언되어야 합니다. `tick`
+본문에는 guard가 없고, 상태에 따라 준비 여부가 바뀌는 method도 호출하지 않습니다.
+`mkTop`의 `drive`도 조건 없이 매 사이클 `tick`을 호출합니다. 그런데 인터페이스는 아직
+`tick`을 Enable 입력이 있는 일반 `Action method`로 선언하고 있습니다.
 
-수정 대상은 starter의 interface method 선언이다. Method body, counter state,
-`count`, 제공된 `mkTop`은 변경하지 않는다.
+인터페이스의 `tick` 선언만 수정하세요. method 본문, 카운터 레지스터, `count`, `mkTop`은
+그대로 둡니다.
 
-## 2. Starter 분석과 실행 전 예측
+## 2. starter 읽기와 실행 전 예측
 
-Starter는 interface에서 구현과 caller 순서로 읽는다.
+인터페이스, 구현, 호출하는 쪽 순서로 읽어 보세요.
 
-| 읽을 대상 | 확인할 계약 |
+| 읽을 곳 | 확인할 계약 |
 |---|---|
-| `tick` prototype | 생성 protocol을 지정한 어트리뷰트가 있는가 |
-| `tick` 구현 | readiness를 제한하는 guard나 내부 method가 있는가 |
-| `drive` rule | 모든 cycle에 enable되는가 |
-| `advance`, `show` rule | `cycle`이 언제 3이 되고 값을 언제 읽는가 |
+| `tick` 선언 | 생성될 포트 프로토콜을 정하는 어트리뷰트가 있는지 |
+| `tick` 구현 | 준비 여부를 제한하는 guard나 내부 method 호출이 있는지 |
+| `drive` | 모든 사이클에 실행되는지 |
+| `advance`, `show` | `cycle`이 언제 3이 되고 값을 언제 읽는지 |
 
-수정 전 code도 일반 Enable protocol로는 유효하므로 compile과 simulation이 성공할 수
-있다. Counter도 `show`가 실행되기 전 완료된 cycle마다 증가한다. 현재 증상은 산술
-오류가 아니라 외부 RTL caller가 `tick`을 생략할 수 있는 protocol이다.
+**Run** 전에 결과를 예측해 보세요. 일반 Enable 프로토콜도 유효하므로 starter는 컴파일과
+시뮬레이션에 성공하고, `show` 전에 지난 사이클마다 카운터가 1씩 늘어난 값이 출력됩니다.
+틀린 것은 산술 결과가 아닙니다. 생성된 RTL에서 외부 호출자가 `tick`을 생략할 수 있다는
+점이 문제입니다.
 
-## 3. 최소 수정과 근거
+## 3. 최소 수정과 완료 조건
 
-`tick`을 매 cycle module 동작에 포함하는 method protocol을 선언한다. Interface의
-prototype 한 곳만 수정한다. Guard를 추가하거나 `drive`를 복제하거나 update 식을
-바꾸면 안 된다.
+`tick`이 매 사이클 모듈 동작에 포함된다는 method 프로토콜을 선언하세요. 인터페이스 선언
+한 곳만 고칩니다. guard를 추가하거나, 호출을 복제하거나, 갱신식을 바꾸어 데이터 경로에서
+프로토콜을 흉내 내지 마세요.
 
-`tick`은 모든 state에서 ready이고 `drive`는 모든 cycle에 call을 제공한다. 따라서
-Enable 입력을 제거해도 callee readiness와 caller 동작이 모두 유지된다. 해당 protocol은
-permanent readiness도 포함한다.
+`tick`은 모든 상태에서 준비되어 있고 `drive`는 모든 사이클에 이 method를 호출합니다. 따라서
+Enable 입력을 없애도 호출되는 쪽과 호출하는 쪽의 동작이 그대로 맞습니다. 이 프로토콜에는
+항상 준비되어 있다는 조건도 함께 들어 있습니다.
 
-## 4. 관찰 가능한 완료 조건
+수정한 뒤 **Run**은 성공해야 하고, 출력되는 `count`는 `show` 전에 끝난 사이클마다 한
+번씩 증가한 값이어야 합니다. `mkFreeRunningCounter`를 따로 합성하면 `tick`의 Enable
+입력이 없어야 하고, `count`는 읽기 전용 `value method`로 남아야 합니다. `delta`가 1인
+공개 실행만 맞추어서는 충분하지 않습니다. 0과 8비트 범위를 넘어 되돌아가는 값을 포함한
+모든 `delta`에서 한 사이클에 한 번 같은 덧셈을 수행해야 합니다.
 
-Run은 compile과 simulation을 완료해야 한다. 표시되는 count는 `show` 이전에 완료된
-cycle마다 한 번 증가한 상태여야 한다. `mkFreeRunningCounter`를 별도로 생성하면
-`tick`용 Enable 입력이 없어야 하며 `count`는 기존 value method로 유지되어야 한다.
-
-`delta`가 1인 공개 실행만 맞추면 충분하지 않다. 0과 8비트 wraparound를 포함한 모든
-`delta`에서도 한 cycle에 한 번 같은 덧셈을 수행해야 한다.
-
-## 5. 단계형 힌트
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1: 제거할 control을 구분한다</summary>
+<summary>힌트 1: 없앨 신호 구분하기</summary>
 
-일반 action method의 Enable은 caller가 action을 요청한다는 뜻이다. 이 문제에서는
-요청의 이름을 바꾸는 것이 아니라 매 cycle 요청을 protocol에 포함한다.
+일반 `Action method`의 Enable은 호출자가 동작을 요청한다는 뜻입니다. 이 문제에서는
+동작이 매 사이클 필수이므로 요청 신호 자체를 없앱니다. 요청 신호의 이름을 바꾸는 것이
+아닙니다.
 </details>
 
 <details>
-<summary>힌트 2: 선언 위치를 좁힌다</summary>
+<summary>힌트 2: 선언 위치 좁히기</summary>
 
-Protocol 어트리뷰트는 `FreeRunningCounter` interface의 `tick` prototype 바로 앞에
-둔다. 구현 method에는 별도 수정이 필요하지 않다.
+프로토콜 어트리뷰트는 `FreeRunningCounter` 인터페이스의 `tick` 선언 바로 앞에 둡니다.
+구현 쪽 method에는 따로 붙일 것이 없습니다.
 </details>
 
 <details>
-<summary>힌트 3: 어트리뷰트를 선택한다</summary>
+<summary>힌트 3: 어트리뷰트 고르기</summary>
 
-값 식 없이 사용하는 `always_enabled`가 필요한 계약이다. 완성된 method 선언 전체를
-바꾸지 말고 어트리뷰트만 추가한다.
+값 없이 쓰는 method 어트리뷰트 가운데 이름이 "항상 enable된다"는 뜻인 것을 쓰세요. 이
+어트리뷰트는 항상 준비되어 있다는 성질도 함께 뜻합니다.
 </details>
 
-## 6. 전이 실험
+## 5. 추가 실험
 
-필수 수정을 마친 뒤 `drive`에 `cycle < 2` guard가 있다고 가정한다. Method body는
-여전히 항상 ready이지만 caller가 매 cycle call하지 않으므로 어떤 protocol 조건이
-깨지는지 예측한다. 실험용 변경은 제출 전에 되돌린다.
+필수 수정을 마친 뒤 `drive`에 `cycle < 2` guard를 잠시 붙인다고 가정해 보세요. method
+본문은 여전히 항상 준비되어 있지만 호출자가 매 사이클 호출하지 않습니다. 이때 어떤
+프로토콜 조건이 깨지는지 예측해 보세요. 채점 대상이 아니므로 실험한 변경은 제출하기 전에
+되돌리세요.

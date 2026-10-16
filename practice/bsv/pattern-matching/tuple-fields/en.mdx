@@ -1,48 +1,70 @@
 # Destructure two tuple fields
 
-## Read the fixed tuple shape
+## Problem
 
-`joinFields` receives a tuple containing two four-bit values. Use match
-assignment to bind both fields, then concatenate the bound values in tuple
-order.
+`joinFields` receives a `Tuple2` of two four-bit values and must return them
+concatenated in tuple order: the first field becomes the upper nibble and the
+second the lower nibble. The starter ignores its argument and returns `8'h00`,
+so the public run prints `joined = 00` instead of `a5`.
 
-Read the tuple type and result width first. Predict which source field must
-occupy each result half.
+Edit only the body of `joinFields`, and bind the fields with a `match`
+assignment. Keep the signature and `mkTop` unchanged.
 
-Use match assignment because the shape has no alternatives. Introduce one
-fresh name per field, form the result from those names, and run with visibly
-different values.
+## Read and predict
+
+1. Read the argument type. A `Tuple2` has exactly one shape, so there is no
+   alternative to choose between, only fields to name.
+2. Read the result type and compare widths: two four-bit fields fill eight bits
+   with nothing left over.
+3. Read the call in `mkTop`. It passes `4'ha` first and `4'h5` second, values
+   chosen to be easy to tell apart.
+
+Before pressing **Run**, predict the starter's output (`00`) and the output
+after a correct repair. Decide which input field ends up in which half.
+
+## Make the repair
+
+First destructure, then rebuild. One `match` statement introduces one fresh name
+per tuple position. The next statement forms the result from those names. The
+two steps are independent decisions: the pattern fixes what each name means,
+and the result expression fixes where each name goes.
+
+Run again and confirm the new output. Then explain why swapping the two names
+in the result, without touching the pattern, would print `5a`.
 
 ## Completion contract
 
-- Use `match` assignment with a tuple pattern.
-- Bind both tuple fields to pattern variables.
-- Return the first field as the upper nibble and the second as the lower nibble.
-- Keep the function signature and supplied `mkTop` module unchanged.
-- Preserve tuple order for arbitrary inputs instead of matching one sample.
+- A `match` assignment with a tuple pattern binds both fields.
+- The first field is the upper nibble and the second is the lower nibble, for
+  every pair of inputs.
+- Equal fields, zero fields, and all-ones fields keep their positions.
+- Returning `8'ha5` matches only the visible sample.
 
 ## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: why `match` fits</summary>
 
-Count tuple fields and choose one fresh pattern variable for each position.
+A `match` assignment binds typed variables for the statements that follow it,
+without selecting a `case` arm. It suits tuples and structs whose shape is
+already fixed.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: build the pattern</summary>
 
-Compare each binding width with the upper and lower parts of the result.
+Count the tuple positions and write a tuple pattern with one fresh pattern
+variable in each position.
+</details>
+
+<details>
+<summary>Hint 3: rebuild the result</summary>
+
+Compare each bound width with the halves of `Bit#(8)`. A bit concatenation of
+the two names, in tuple order, has exactly the result width.
 </details>
 
 ## Transfer experiment
 
 Swap the result halves while keeping the pattern unchanged. Predict the new
-value and explain why destructuring and reconstruction are separate decisions.
-
-<details>
-<summary>Concept</summary>
-
-Match assignment introduces typed variables for following statements without
-selecting an arm. It suits tuples and structs whose shape is already known.
-</details>
+output before running, then restore the required order.

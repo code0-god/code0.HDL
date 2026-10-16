@@ -1,59 +1,67 @@
 # value method로 비공개 상태 공개하기
 
-## 1. Starter 읽기
+## 1. 공개 범위와 수정 범위
 
-패키지는 인터페이스만 공개하고 나머지는 감춘다. 여기서 공개 표면은 `Tally`이며
-호출자가 닿을 수 있는 이름은 `increment`와 `value`뿐이다. `mkTally` 안의 `count`
-레지스터는 비공개라서 호출자가 직접 읽을 수 없다.
+패키지는 `export`한 이름만 밖으로 공개합니다. 이 문제에서 공개되는 것은 `Tally`
+인터페이스와 `mkTally`이고, 호출자가 사용할 수 있는 method는 `increment`와 `value`뿐입니다.
+`mkTally` 안의 `count` 레지스터는 비공개이므로 호출자가 직접 읽을 수 없습니다.
 
-`TODO` 위치의 `value` method를 완성해 비공개 레지스터가 인터페이스를 거쳐 밖으로
-전달되게 한다. Public behavior에서는 초기값과 각 increment 뒤의 committed value를
-`value`로 관찰할 수 있어야 한다.
+`TODO` 아래 `value` method의 식만 완성하세요. `count`의 값이 인터페이스를 거쳐 호출자에게
+전달되어야 합니다. 공개 상태를 새로 추가하거나 `count`를 복제하지 마세요. 기존 레지스터가
+유일한 상태 원본입니다. `increment`와 `mkTop`은 바꾸지 않습니다.
 
-수정하기 전에 interface declaration, private register, method implementation 두 개를
-찾는다. `value`가 don't-care expression인 상태에서 `Run` 결과가 안정적인 관찰 계약이
-될 수 있는지 예측한다. compile 성공만으로 올바른 값을 보장하지는 않는다.
+## 2. starter 읽기와 예측
 
-## 2. 해결 순서
+수정하기 전에 다음 세 곳을 찾아보세요.
 
-`value` method가 가진 expression만 바꾼다. public state를 추가하거나 `count`를 복제하지
-않는다. 이미 있는 register가 유일한 상태 원본이다. 수정한 뒤 public simulation을
-실행하고, 세 번 받아들인 increment가 combinational value method를 통해 보이는 이유를
-설명한다.
+1. `interface Tally`의 method 두 개와 각 반환 타입
+2. `mkTally` 안의 비공개 레지스터 `count`
+3. `increment`와 `value` 두 method의 구현
 
-## 3. 완료 조건
+`mkTop`의 `drive` `rule`은 `increment`를 세 번 호출하고, 그 뒤에 `show` `rule`이 `value`를
+출력합니다. 현재 `value`는 `?`이므로 컴파일은 되어도 출력값이 `count`와 아무 관계가
+없습니다. 실행하기 전에 이 출력을 상태를 관찰한 값이라고 할 수 있는지 판단해 보세요.
 
-- `value`가 현재 `count`를 반환한다.
-- `count`를 모듈 내부의 비공개 상태로 유지한다.
-- `increment` method를 바꾸지 않는다.
-- 초기값과 각 increment 뒤의 state transition을 모두 보존한다. 마지막 값 하나를
-  고정해 반환해서는 만족할 수 없다.
+## 3. 수정과 설명
 
-## 4. 단계형 힌트
+`value`가 현재 `count`를 반환하도록 식 하나를 작성하세요. 수정한 뒤 실행하고, 받아들여진
+세 번의 `increment`가 출력값에 반영되는 이유를 설명해 보세요. `value method`는 조합 논리로
+레지스터의 현재 값을 읽으므로 `show`가 실행되는 사이클의 `count`를 그대로 보여 줍니다.
+
+## 4. 완료 조건
+
+- `value`가 현재 `count`를 반환합니다.
+- `count`는 모듈 내부의 비공개 상태로 남습니다.
+- `increment` method는 바뀌지 않습니다.
+- 초기값 0과 각 `increment` 뒤의 상태가 모두 `value`로 관찰됩니다. 마지막 값 3을 고정해
+  반환하는 구현은 이 조건을 만족하지 못합니다.
+
+## 5. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
-public method는 새 register를 만들지 않고 이미 있는 상태를 관찰해야 한다.
+공개 method는 새 레지스터를 만들지 않고 이미 있는 상태를 관찰해야 합니다.
 </details>
 
 <details>
 <summary>힌트 2</summary>
 
-value method는 `=` 뒤에 expression 하나로 쓸 수 있다. interface를 건너야 하는
-committed value를 가진 private declaration을 찾는다.
+`value method`는 `=` 뒤에 식 하나로 정의할 수 있습니다. 인터페이스 밖으로 전달해야 하는
+값을 저장한 비공개 선언을 찾아보세요.
 </details>
 
 <details>
 <summary>개념 설명</summary>
 
-패키지의 공개 인터페이스와 비공개 상태는 서로 다른 것이다. 모듈 안에서 선언한 상태는
-모듈 밖에서 보이지 않는다. 따라서 value method가 호출자에게 무엇을 보일지 결정하는
-창이 된다.
+패키지의 공개 인터페이스와 모듈의 비공개 상태는 분리되어 있습니다. 모듈 안에서 선언한
+상태는 모듈 밖에서 보이지 않습니다. 호출자가 관찰할 수 있는 값은 `value method`가 반환하는
+값뿐입니다.
 </details>
 
-## 5. 추가 실험
+## 6. 추가 실험
 
-필수 수정을 마친 뒤 public driver의 increment 횟수를 한 번 또는 다섯 번으로 바꾼다.
-실행 전에 마지막 관찰값을 예측한다. 채점 조건은 아니며, sample 하나에 맞춘 값이 아니라
-실제 상태를 보고하는지 확인하는 실험이다.
+필수 수정을 마친 뒤 `mkTop`의 `increment` 호출 횟수를 한 번 또는 다섯 번으로 바꿔 보세요.
+실행하기 전에 마지막 출력값을 예측합니다. 채점 조건은 아니며, `value`가 특정 실행 결과에
+맞춘 값이 아니라 실제 상태를 보고하는지 확인하는 실험입니다. 제출하기 전에는 원래 횟수로
+되돌리세요.

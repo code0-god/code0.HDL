@@ -1,48 +1,67 @@
-# 중첩 request payload 추출하기
+# 중첩된 요청에서 payload 꺼내기
 
-## 1. Nested shape 추적
+## 1. 문제와 수정 범위
 
-`payloadOrZero`는 `Request` struct를 담은 `Data` packet 또는 payload가 없는 `Flush`
-packet을 받는다. Packet을 raw bit로 `unpack`하지 않고 패턴 매칭 `case` 하나로
-request payload를 반환한다.
+`payloadOrZero`가 받는 `Packet`은 `Request` 구조체를 담은 `Data`이거나, 값이 없는
+`Flush`입니다. `Data`이면 요청의 `payload`를, `Flush`이면 `8'h00`을 반환해야 합니다.
+starter는 인자를 보지 않고 항상 `8'h00`을 반환합니다. 그래서 공개 실행에서는 `Data`
+줄도 `a5`가 아니라 `00`으로 출력됩니다.
 
-Outer union, nested struct, starter case 순서로 읽는다. Data packet과 flush의
-result를 수정 전에 예측한다.
+`payloadOrZero`의 본문만 수정하세요. 두 타입 선언, 함수 시그니처, `mkTop`은 그대로
+둡니다. 패킷을 비트로 `unpack`해서 필드를 잘라 내지 말고, 타입의 구조에 패턴을 맞추세요.
 
-Outer constructor에서 안쪽으로 match를 만든다. Tag와 struct가 확인된 뒤에만 payload
-name을 만들고 shape 두 가지를 모두 실행한다.
+## 2. starter 읽기와 실행 전 예측
 
-## 2. 완료 조건
+1. `Packet`을 먼저 읽어 보세요. 선택지가 두 개이고, 값을 담는 쪽은 `Data`뿐입니다.
+2. `Request`를 읽어 보세요. `Data`에 담긴 구조체에는 `channel`과 `payload`가 있고, 결과에
+   필요한 필드는 하나입니다.
+3. `mkTop`의 호출 두 개를 읽어 보세요. 하나는 `payload`가 `8'ha5`인
+   `tagged Data request`를, 다른 하나는 `tagged Flush`를 전달합니다.
 
-- Tagged union 대안과 중첩된 `Request` struct를 함께 검사한다.
-- 모든 `Data` packet에서 `payload` field를 binding해 반환한다.
-- `Flush`에서는 `8'h00`을 반환한다.
-- 함수 시그니처와 제공된 `mkTop` module을 변경하지 않는다.
-- zero를 포함한 모든 payload를 보존하고 sample value를 고정해 반환하지 않는다.
+**Run** 전에 두 줄을 예측해 보세요. starter에서는 두 줄 모두 `00`이고, 틀린 줄은 `Data`
+쪽입니다. 상수를 반환해도 타입이 맞으므로 컴파일은 성공합니다. 이것은 동작 오류입니다.
 
-## 3. 단계형 힌트
+## 3. 최소 수정과 완료 조건
+
+상수 반환을, 선택지마다 분기가 하나씩 있는 `case ... matches`로 바꾸세요. `Data` 분기는
+바깥에서 안쪽으로 만듭니다. tag를 먼저 맞추고, 그 안의 구조체를 맞춘 뒤, 마지막에
+필요한 필드에만 이름을 붙입니다. 결과에 쓰지 않는 필드는 구조체 패턴에서 생략할 수
+있습니다.
+
+수정한 뒤 **Run**에서 `Data` 줄은 `a5`, `Flush` 줄은 `00`이어야 합니다. `payload`를 묶은
+변수가 `Data` 분기 안에서만 존재하는 이유도 설명해 보세요. 다른 분기에는 필드를 꺼낼
+요청이 없습니다.
+
+- 모든 `Data` 패킷은 자기 `payload`를 반환합니다. `payload`가 0이거나 `channel`이
+  달라도 마찬가지입니다.
+- 모든 `Flush` 패킷은 `8'h00`을 반환합니다.
+- `tagged union`과 그 안의 구조체 모두에 패턴 매칭을 씁니다.
+- 화면의 `8'ha5`를 상수로 반환하면 다른 `payload`에서 실패합니다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 타입 구조대로 패턴 세우기</summary>
 
-첫 arm을 `tagged Data`로 시작하고 뒤에 struct 패턴을 둔다.
+패턴은 데이터와 같은 구조로 중첩됩니다. 바깥 패턴이 활성 tag를 검사하고, 안쪽 구조체
+패턴이 담긴 값의 필드 하나를 변수에 묶습니다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: `Data` 분기 시작하기</summary>
 
-Struct pattern에서는 필요 없는 field를 생략할 수 있다. Result에 필요한 값을 가진
-나머지 field를 찾는다.
+첫 분기는 `Data` tag로 시작하고, 그 뒤에 `Request` 구조체 패턴을 둡니다. 구조체 전체를
+변수 하나로 받지 마세요.
 </details>
-
-## 4. 추가 실험
-
-Payload 대신 `channel`을 binding한다고 가정한다. 그대로 필요한 outer tag와 struct
-check를 찾는다.
 
 <details>
-<summary>개념 설명</summary>
+<summary>힌트 3: 반환할 필드만 묶기</summary>
 
-패턴은 타입이 있는 데이터와 같은 구조로 중첩할 수 있다. 바깥 패턴은 활성 tag를
-검사하고 안쪽 struct 패턴은 선택한 field만 binding한다.
+구조체 패턴 안에서 결과에 필요한 필드에만 패턴 변수를 붙이세요. `Flush` 분기에는 묶을
+값이 없습니다.
 </details>
+
+## 5. 추가 실험
+
+`payload` 대신 2비트 `channel`을 결과 폭으로 확장해 반환한다고 가정해 보세요. 패턴에서
+그대로 남는 부분과 위치가 바뀌는 변수를 종이에 적어 보세요.

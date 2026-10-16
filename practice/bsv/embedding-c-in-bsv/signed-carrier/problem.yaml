@@ -1,9 +1,9 @@
 title:
   en: "Preserve signed packed bits"
-  ko: "signed packed bit 보존하기"
+  ko: "부호 있는 값의 비트 보존하기"
 description:
   en: "Find why a BDPI adapter loses the two's-complement representation of signed BSV values."
-  ko: "BDPI adapter가 signed BSV 값의 two's-complement 표현을 잃는 원인을 찾아 수정한다."
+  ko: "BDPI 어댑터가 부호 있는 BSV 값의 2의 보수 표현을 잃는 원인을 찾아 수정합니다."
 kind: verification
 order: 49
 relatedDocsPath: "bsv/embedding-c-in-bsv"

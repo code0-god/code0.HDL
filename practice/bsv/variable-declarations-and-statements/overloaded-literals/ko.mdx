@@ -1,59 +1,76 @@
 # 퍼센트 리터럴 정의하기
 
-## 1. 타입 계약
+## 1. 문제와 수정 범위
 
-`Percent`의 크기 미지정 정수 리터럴은 정수 퍼센트를 뜻하고 field에는 basis point를
-저장한다. 1퍼센트는 10 basis point로 변환해야 한다. 소스에서 허용하는 범위는 0부터
-100까지이며 두 경곗값을 포함한다.
+`Percent` 타입의 크기 미지정 정수 리터럴은 정수 퍼센트를 뜻하고, 필드 `basisPoints`에는
+basis point 단위로 저장됩니다. 1퍼센트는 10 basis point입니다. 소스에 쓸 수 있는
+리터럴은 0부터 100까지이며, 두 끝값을 포함합니다.
 
-`Percent` 구조체, 명시적인 `Literal#(Percent)` instance, 10비트 field는 유지한다.
-`fromInteger`와 `inLiteralRange`의 body만 수정한다. 한 method는 저장값을 만들고 다른
-method는 소스 리터럴의 유효성을 판정한다.
+starter의 `Literal#(Percent)` instance는 이 계약을 지키지 않습니다. `fromInteger`는
+정수를 단위 변환 없이 그대로 저장하고, `inLiteralRange`는 10비트 필드가 표현할 수 있는
+0부터 1023까지를 모두 허용합니다.
 
-## 2. Starter 읽기와 예측
+`fromInteger`와 `inLiteralRange`의 본문만 수정하세요. `Percent` 구조체, instance 선언,
+10비트 필드, `mkTop`은 그대로 둡니다.
 
-코드는 구조체, 변환 method, 범위 method, `show`의 typed 선언 순서로 읽는다.
-`Percent sample = 37`의 왼쪽 타입이 크기 미지정 리터럴에 context를 제공한다.
+## 2. starter 읽기와 실행 전 예측
 
-Starter의 `fromInteger`는 단위를 변환하지 않는다. 현재 상태로 Run하면 37퍼센트가
-37 basis point로 관찰된다. 컴파일은 성공하므로 폭 오류가 아니다. 범위 method도
-10비트 표현의 최댓값을 기준으로 삼기 때문에 101과 1023을 잘못 허용한다.
+구조체, `fromInteger`, `inLiteralRange`, `mkTop`의 `show` 순서로 읽어 보세요. 구조체는
+저장 단위를, `fromInteger`는 변환 규칙을, `inLiteralRange`는 허용할 리터럴을 정합니다.
+`Percent sample = 37`에서는 왼쪽 타입 선언이 크기 미지정 리터럴 `37`의 타입을 정합니다.
 
-## 3. 최소 추론과 완료 조건
+**Run** 전에 출력을 예측해 보세요. 컴파일은 성공하고 37퍼센트가 37 basis point로
+출력됩니다. 폭 오류가 아니라 단위 변환 오류입니다. 범위 함수는 101과 1023도 허용하지만,
+공개 실행은 이 값을 쓰지 않으므로 출력에는 드러나지 않습니다.
 
-표현 범위와 의미상 리터럴 범위는 별도 계약이다. `UInt#(10)`은 1000을 저장할 수 있어
-100퍼센트 표현에 충분하다. 남는 비트 pattern이 모두 유효한 퍼센트를 뜻하지는 않는다.
-변환은 허용된 `Integer`에 단위 scale을 적용한 뒤 field 타입으로 바꾼다. 범위 판정은
-scale된 저장값이 아니라 소스의 정수 퍼센트를 비교한다.
+## 3. 최소 수정과 완료 조건
 
-Run에서 sample field가 370 basis point로 관찰되어야 한다. 0과 100은 허용되고 바로
-바깥의 값은 거부되어야 한다. 37만 특별 처리하면 전체 도메인 계약을 만족하지 못한다.
+표현 범위와 리터럴 범위는 서로 다른 계약입니다. `UInt#(10)`은 1000까지 저장할 수 있어
+100퍼센트를 담기에 충분합니다. 그렇다고 남는 비트 패턴이 모두 유효한 퍼센트가 되지는
+않습니다.
+
+두 함수의 역할을 나누어 고치세요.
+
+| 함수 | 수정 후 동작 |
+|---|---|
+| `fromInteger` | 정수 퍼센트에 단위 배율을 적용한 뒤 필드 타입으로 변환합니다 |
+| `inLiteralRange` | 배율을 적용하기 전의 정수 퍼센트가 0 이상 100 이하인지 판정합니다 |
+
+**주의.** bsc는 리터럴을 컴파일할 때 사용자 정의 `inLiteralRange`를 호출하지 않습니다.
+범위 검사가 컴파일 단계에서 자동으로 적용되는 것은 내장 타입뿐입니다. `Percent`의 범위
+함수는 코드에서 직접 호출해야 효과가 있는 계약입니다.
+
+수정한 뒤 **Run**에서 sample 필드가 370 basis point로 출력되어야 합니다.
+`inLiteralRange`는 0과 100에서 `True`, -1과 101에서 `False`를 반환해야 합니다. 37만 따로
+처리하면 나머지 값에서 계약이 깨집니다. 수정이 끝나면 저장 단위와 소스 단위가 다른 이유를
+한 문장으로 설명해 보세요.
 
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1: method 역할 나누기</summary>
+<summary>힌트 1: 두 함수의 역할 나누기</summary>
 
-`Percent` 값을 반환하는 method와 `Bool`을 반환하는 method를 구분한다. 범위 판정에
-단위 변환을 섞지 않는다.
+`Percent` 값을 반환하는 함수와 `Bool`을 반환하는 함수를 구분하세요. 범위 판정에 단위
+변환을 섞지 않습니다.
 </details>
 
 <details>
 <summary>힌트 2: 단위 따라가기</summary>
 
-`fromInteger`의 인자는 `elaboration` 시점의 정수 퍼센트이다. field 타입으로 변환하기
-전에 한 퍼센트에 해당하는 basis point 수를 적용한다.
+`fromInteger`의 인자는 `elaboration` 시점의 정수 퍼센트입니다. 필드 타입으로 바꾸기 전에
+1퍼센트에 해당하는 basis point 수를 곱하세요.
 </details>
 
 <details>
-<summary>힌트 3: 양쪽 경계 검사하기</summary>
+<summary>힌트 3: 양쪽 끝값 검사하기</summary>
 
-하한 비교와 상한 비교를 함께 사용한다. 문서에 적힌 두 endpoint는 포함하고 각각의
-바깥 이웃은 제외한다.
+하한 비교와 상한 비교를 함께 쓰세요. 두 끝값은 포함하고, 바로 바깥의 정수는 제외합니다.
 </details>
 
-## 5. 전이 실험
+## 5. 추가 실험
 
-완성 뒤 상한값으로 typed 선언을 하나 추가하고 저장될 field를 예측한다. 리터럴을
-상한보다 1 큰 값으로 바꾸면 simulation까지 진행하지 않고 컴파일 단계에서 실패해야
-한다. 실험 뒤 원래 sample 선언으로 복원한다.
+수정을 마친 뒤 상한값 100으로 `Percent` 선언을 하나 더 추가하고, 저장될 필드 값을 예측해
+보세요. 이어서 리터럴을 101로 바꾸고 다시 예측해 보세요. bsc가 사용자 정의
+`inLiteralRange`를 리터럴에 적용하지 않으므로 빌드는 성공하고 1010 basis point가
+저장됩니다. `inLiteralRange`를 100과 101로 직접 호출하는 `$display`를 잠시 추가하면 범위
+함수가 101을 거부하는 것을 볼 수 있습니다. 확인한 뒤에는 `mkTop`을 원래대로 되돌리세요.

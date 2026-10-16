@@ -1,9 +1,9 @@
 title:
   en: "Swap two registers atomically"
-  ko: "두\u00A0레지스터를 원자적으로\u00A0교환하기"
+  ko: "두 레지스터를 원자적으로 교환하기"
 description:
   en: "Use values from the same rule entry state to swap two registers."
-  ko: "하나의 rule이 시작할 때의 값으로 두 레지스터를 교환한다."
+  ko: "하나의 rule이 시작할 때의 값으로 두 레지스터를 교환합니다."
 kind: implementation
 order: 18
 relatedDocsPath: "bsv/static-and-dynamic-semantics"

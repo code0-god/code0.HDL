@@ -1,53 +1,52 @@
-# polymorphic vector width 전달하기
+# 다형 벡터의 폭 전달하기
 
-## 1. 값보다 type 먼저 읽기
+## 1. 문제와 수정 범위
 
-Immutable adapter는 concrete C 경계에 전달할 크기를 `vectorWidth`에서 얻는다. 현재
-function은 모든 `Bit#(n)` 인자에 0을 반환한다.
+다형 BDPI import는 벡터를 포인터로 받으며, 폭을 자동으로 전달받지 못합니다. 그래서 이
+설계는 C 함수를 구체 타입으로 둡니다. `foreignWidth`는 8비트 폭 값 하나를 받고, 다형 BSV
+함수 `vectorWidth`가 어떤 `Bit#(n)` 인자에 대해서든 이 폭을 계산해야 합니다. starter는
+모든 타입에서 0을 반환하므로 공개 실행은 17비트 값에 대해 `width = 0`을 출력합니다.
 
-Runtime 값이 아니라 인자의 타입에서 width를 계산한다.
+`vectorWidth`의 본문만 수정하세요. 함수 시그니처, method 세 개가 있는 인터페이스,
+adapter, 외부 함수 선언, `mkTop`은 그대로 둡니다.
 
-Type parameter `n`이 `vectorWidth`에서 adapter method 세 개로 이어지는 경로를
-따른다. 수정 전에 width 5, 17, 31의 result를 예측하고 argument bit pattern으로는
-이 질문에 답할 수 없는 이유를 설명한다.
+## 2. starter 읽기와 실행 전 예측
 
-## 2. 해결 순서
+1. `vectorWidth`의 시그니처를 읽어 보세요. 폭은 인자의 비트가 아니라 타입 매개변수 `n`에
+   들어 있습니다.
+2. `mkWidthAdapter`를 읽어 보세요. 같은 정의가 `Bit#(5)`, `Bit#(17)`, `Bit#(31)` 세 타입에
+   쓰이고, 쓰일 때마다 `n`이 따로 정해집니다.
+3. **Run** 전에 세 폭의 결과를 각각 예측해 보세요. 인자의 비트 패턴으로는 이 질문에 답할
+   수 없는 이유도 설명해 보세요. `17'h0`과 `17'h1ffff`는 폭이 같습니다.
 
-Type-level width conversion만 바꾼다. 17-bit public path를 실행한 뒤 나머지 두
-instantiation도 추론한다. 같은 polymorphic definition이 각 type에 맞게 specialize되어야
-한다.
+## 3. 최소 수정과 완료 조건
 
-## 3. 완료 조건
+타입 수준의 수를 값으로 바꾼 뒤 8비트 결과로 변환하세요. 반환 식만 바꾸고 17비트 공개
+경로를 실행합니다. 나머지 두 인스턴스화는 실행하지 않고 추론으로 확인합니다.
 
-- `vectorWidth`에서 `n`을 8-bit 값으로 반환한다.
-- 같은 `Bit#(n)` 타입의 모든 값에 동일한 width를 생성한다.
-- 제공된 `mkTop`, adapter, foreign-function contract를 변경하지 않는다.
-- runtime value와 무관하게 5, 17, 31을 각각 보고한다. Public sample에 맞춘 constant로는
-  완료할 수 없다.
+- `vectorWidth`는 쓰인 모든 `Bit#(n)`에서 `n`을 8비트 값으로 반환합니다.
+- 같은 타입의 값은 비트와 상관없이 모두 같은 폭을 반환합니다.
+- adapter의 세 method는 각각 5, 17, 31을 보고합니다.
+- `17`을 상수로 반환하면 공개 sample에서만 맞습니다.
 
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 폭이 있는 곳</summary>
 
-Width는 function 인자의 bit가 아니라 type parameter에 속한다.
+폭은 함수 인자의 비트가 아니라 타입 매개변수에 속합니다. 값이 생기기 전인 `elaboration`
+시점에 이미 정해져 있습니다.
+</details>
+
+<details>
+<summary>힌트 2: 타입에서 값으로</summary>
+
+BSV에는 `numeric type`을 `Integer`로 바꾸는 함수가 있습니다. 이 함수를 `n`에 적용하고,
+`Integer`를 선언된 반환 타입으로 변환하세요.
 </details>
 
 ## 5. 추가 실험
 
-같은 adapter method를 zero와 all-ones input으로 각각 호출한다. 두 call이 같은 width를
-보고하는 이유를 예측한다. Width는 data가 아니라 elaboration-time type information이다.
-
-<details>
-<summary>힌트 2</summary>
-
-`valueOf`를 사용하고 `Integer` 결과를 `Bit#(8)`로 변환한다.
-</details>
-
-<details>
-<summary>개념 설명</summary>
-
-Polymorphic BDPI import는 pointer ABI를 사용하며 width를 자동으로 전달하지 않는다.
-Concrete C function과 polymorphic BSV wrapper를 조합하면 foreign signature를 scalar로
-유지하면서 `valueOf(n)`을 명시적으로 전달할 수 있다.
-</details>
+adapter method 하나를 모든 비트가 0인 값과 모든 비트가 1인 값으로 각각 호출한다고 가정해
+보세요. 실행하기 전에 두 호출이 같은 폭을 보고하는 이유를 예측하고, 확인한 뒤에는 원래
+호출로 되돌리세요.

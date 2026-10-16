@@ -1,9 +1,9 @@
 title:
   en: "Build a width-checked suffix"
-  ko: "폭 검사를 만족하는 suffix\u00A0만들기"
+  ko: "폭 검사를 만족하는 suffix 만들기"
 description:
   en: "Complete a concatenation whose result width is constrained by an Add proviso."
-  ko: "Add proviso가 결과 폭을 제약하는 연결식을 완성한다."
+  ko: "Add proviso가 결과 폭을 제약하는 연결식을 완성합니다."
 kind: implementation
 order: 25
 relatedDocsPath: "bsv/typeclasses-and-provisos"

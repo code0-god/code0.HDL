@@ -3,7 +3,7 @@ title:
   ko: "비공개 패키지 상수 정의하기"
 description:
   en: "Give the meter one package-private budget that its guard and both reports agree on."
-  ko: "guard와 두 보고 method가 함께 따르는 패키지 비공개 budget 하나를 정의한다."
+  ko: "guard와 두 보고 method가 함께 따르는 패키지 비공개 한도 하나를 정의합니다."
 kind: implementation
 order: 9
 relatedDocsPath: "bsv/packages"

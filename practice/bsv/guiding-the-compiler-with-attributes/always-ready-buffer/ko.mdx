@@ -1,73 +1,71 @@
-# 잘못된 always-ready 계약 수정하기
+# 잘못된 always-ready 계약 고치기
 
 ## 1. 문제와 수정 범위
 
-Bounded queue에 연결된 method의 Ready는 queue capacity에 따라 변해야 한다.
-`BufferedSink.put`은 depth가 1인 `FIFOF`의 `enq`를 호출하지만 interface는 permanent
-readiness를 선언한다. Full 상태에서 enqueue할 수 없으므로 compile 단계에서 protocol
-모순이 검출된다.
+크기가 정해진 큐에 값을 넣는 method의 Ready는 큐 상태에 따라 바뀌어야 합니다.
+`BufferedSink.put`은 깊이 1인 `FIFOF`의 `enq`를 호출하지만, 인터페이스는 `put`이 항상
+준비되어 있다고 선언합니다. 가득 찬 큐에는 값을 넣을 수 없으므로 이 모순은 시뮬레이션
+전, 컴파일 단계에서 검출됩니다.
 
-Interface 계약만 수정한다. `FIFOF` depth, `put`·`take` 구현, 제공된 `mkTop`은
-신뢰하는 영역이다.
+인터페이스의 계약 선언만 수정하세요. `FIFOF`와 그 깊이, `put`과 `take`의 구현, `mkTop`은
+그대로 둡니다.
 
-## 2. Starter 분석과 compile 예측
+## 2. starter 읽기와 컴파일 결과 예측
 
-다음 순서로 source contract를 추적한다.
+다음 순서로 계약을 따라가 보세요.
 
-| 읽을 대상 | 판단할 내용 |
+| 읽을 곳 | 확인할 내용 |
 |---|---|
-| `put` prototype | Ready port를 제거하는 assertion이 있는가 |
-| `entries` 선언 | queue가 몇 entry를 저장하는가 |
-| `put` 구현 | `entries.enq`의 implicit condition을 상속하는가 |
-| `fill`, `drain` rule | occupancy가 empty에서 full을 거쳐 empty가 되는가 |
+| `put` 선언 | Ready 포트를 없애는 어트리뷰트가 붙어 있는지 |
+| `entries` 선언 | 큐에 항목이 몇 개 들어가는지 |
+| `put` 구현 | `entries.enq`의 `implicit condition`을 이어받는지 |
+| `fill`, `drain` | 큐가 비어 있음, 가득 참, 비어 있음 순서로 바뀌는지 |
 
-Run 전에는 출력값보다 compile 결과를 먼저 예측한다. Empty 상태의 `enq`는 ready이고
-full 상태의 `enq`는 ready가 아니다. Compiler는 모든 state에서 참이어야 하는
-assertion을 증명할 수 없다. Diagnostic에 나타나는 어트리뷰트는 증상이고 root cause는
-한 entry가 차 있는 queue state이다.
+**Run** 전에 출력값보다 컴파일 결과를 먼저 예측해 보세요. 빈 큐에서는 `enq`가 준비되어
+있지만, 가득 찬 큐에서는 준비되어 있지 않습니다. 모든 상태에서 참이어야 하는 선언을
+증명할 수 없으므로 컴파일 오류가 발생합니다. 오류 메시지는 어트리뷰트를 가리키지만,
+원인은 항목 하나로 가득 차는 큐 상태에 있습니다.
 
-## 3. 최소 수정과 근거
+## 3. 최소 수정과 완료 조건
 
-`put`의 실제 state-dependent readiness가 생성 interface에 나타나게 한다. 잘못된
-protocol 선언 한 곳만 수정한다. Queue를 크게 만들거나 explicit fullness guard를
-추가하거나 enqueue body를 다시 작성하면 안 된다.
+`put`의 실제 준비 조건이 생성되는 인터페이스에 드러나게 하세요. 잘못된 선언 한 곳만
+고칩니다. 큐를 바꾸거나 늘리거나, 가득 찼는지 검사하는 조건을 직접 추가하거나, `enq`
+본문을 다시 쓰지 마세요.
 
-Depth를 늘려도 유한한 queue에는 full 상태가 존재한다. Readiness가 상수가 아니므로
-Ready handshake를 유지하는 것이 정확한 계약이다. 잘못된 promise를 제거해도 method
-기능은 줄지 않는다. 기존 implicit condition이 caller에 전달된다.
+깊이를 늘려도 유한한 큐에는 가득 찬 상태가 있습니다. 준비 조건이 상수가 아니므로 Ready
+핸드셰이크를 남기는 것이 정확한 계약입니다. 사실이 아닌 약속을 지워도 method의 기능은
+줄지 않습니다. method 구현에 이미 있는 조건이 호출하는 쪽에 전달될 뿐입니다.
 
-## 4. 관찰 가능한 완료 조건
+수정한 뒤 **Run**은 컴파일과 시뮬레이션을 마치고 `buffered = 5a`를 출력해야 합니다. 큐
+용량은 항목 하나로 유지됩니다. 재사용되는 모듈 경계에서 `put`은 큐가 비어 있을 때 준비
+상태이고, 항목이 차 있을 때는 준비 상태가 아니어야 합니다. 공개 입력 `8'h5a`만 맞추는
+구현은 이 상태 계약을 만족하지 못합니다.
 
-Run은 compile에 성공하고 `fill`이 저장한 byte를 `drain`이 그대로 반환해야 한다.
-Queue capacity는 한 entry로 유지한다. 재사용 가능한 module boundary에서는 empty일 때
-`put`이 ready이고 entry가 차 있으면 ready가 아니어야 한다. 공개 입력 `8'h5a`를
-hard-code한 구현은 occupancy 계약을 만족하지 못한다.
-
-## 5. 단계형 힌트
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1: 두 state를 비교한다</summary>
+<summary>힌트 1: 두 상태 비교하기</summary>
 
-Permanent readiness는 reset state에서만 참이면 안 된다. Empty와 full에서 enqueue가
-각각 가능한지 판단한다.
+항상 준비되어 있다는 선언은 리셋 직후뿐 아니라 도달할 수 있는 모든 상태에서 참이어야
+합니다. 빈 큐와 가득 찬 큐에서 `enq`가 각각 가능한지 판단해 보세요.
 </details>
 
 <details>
-<summary>힌트 2: 수정 위치를 찾는다</summary>
+<summary>힌트 2: 수정 위치 찾기</summary>
 
-`entries.enq` 구현은 정확한 implicit condition을 이미 제공한다. `BufferedSink`
-interface의 대응 prototype 바로 앞을 확인한다.
+method 구현은 `entries.enq`의 준비 조건을 정확히 이어받고 있습니다. `BufferedSink`
+인터페이스에서 해당 method 선언 바로 앞을 보세요.
 </details>
 
 <details>
-<summary>힌트 3: backpressure를 보존한다</summary>
+<summary>힌트 3: `backpressure` 보존하기</summary>
 
-Availability가 state에 따라 바뀌는 method에는 생성 Ready 신호가 필요하다. Ready를
-제거하는 assertion을 다른 무조건 assertion으로 교체하지 않는다.
+준비 여부가 상태에 따라 바뀌는 method에는 생성된 Ready 신호가 필요합니다. 그 신호를
+없애는 다른 무조건 선언으로 바꾸지 마세요.
 </details>
 
-## 6. 전이 실험
+## 5. 추가 실험
 
-수정을 완료한 뒤 queue depth가 2이고 `take` 없이 `put`을 두 번 호출한다고 가정한다.
-각 accepted call 뒤의 occupancy와 Ready가 false로 바뀌는 시점을 예측한다. Depth 변경은
-채점 대상이 아니며 제출 전에 되돌린다.
+수정을 마친 뒤 큐 깊이가 2이고 `take` 없이 `put`을 연속 두 번 호출한다고 가정해 보세요.
+호출이 받아들여질 때마다 항목 수가 어떻게 바뀌는지, Ready가 어느 사이클에 거짓이 되는지
+예측해 보세요. 채점 대상이 아니므로 깊이를 바꿨다면 제출하기 전에 되돌리세요.

@@ -3,7 +3,7 @@ title:
   ko: "잘못된 정수 리터럴 네 개 진단하기"
 description:
   en: "Diagnose four compiling literal mistakes and restore their required values."
-  ko: "컴파일되는 리터럴 오류 네 개를 진단하고 요구된 값을 복구한다."
+  ko: "컴파일되는 리터럴 오류 네 개를 진단하고 요구된 값을 복구합니다."
 kind: implementation
 order: 4
 relatedDocsPath: "bsv/lexical-elements"

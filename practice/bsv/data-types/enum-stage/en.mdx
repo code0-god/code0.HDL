@@ -1,6 +1,6 @@
 # Advance a pipeline stage
 
-## Read and predict
+## Problem
 
 `Stage` names the four steps a pipeline slot walks through, and its labels carry
 explicit encodings: `Fetch = 1`, `Decode = 2`, `Execute = 6`, `Retire = 7`.
@@ -10,16 +10,29 @@ one step further along `Fetch`, `Decode`, `Execute`, `Retire`, wrapping from
 `Retire` back to `Fetch`. When `stall` is `True` the slot cannot move and stays
 where it is.
 
+Edit only the body of `nextStage` at the `TODO`. Keep its signature, the
+`Stage` declaration, and `mkTop` unchanged.
+
+## Read and predict
+
 Before editing, inspect the explicit encodings and list the four intended
 transitions by label. Predict why arithmetic on `pack(current)` fails at the
 gap between `Decode` and `Execute`.
 
+`mkTop` prints the encoding of three results: advancing from `Fetch`, advancing
+from `Retire`, and a stalled `Execute`. The starter always returns `Fetch`, so
+predict that all three lines print 1, then run it once to confirm.
+
 ## Implementation path
 
 Handle `stall` as the policy that freezes every state, then express normal
-movement with label cases. Run the public driver and trace at least one full
-wraparound. The implementation should remain correct if the numeric encodings
-change but the declared stage order does not.
+movement with label cases. Run the public driver again. The three lines should
+now print the encodings of `Decode`, `Fetch`, and `Execute`: 2, 1, and 6.
+
+Explain the middle line as a wraparound decided by labels, not by arithmetic,
+and the last line as the stall policy overriding movement. The implementation
+should remain correct if the numeric encodings change but the declared stage
+order does not.
 
 ## Completion contract
 
@@ -35,21 +48,15 @@ change but the declared stage order does not.
 <details>
 <summary>Hint 1</summary>
 
-A `case` on `current` covers all four labels and names the successor of each one
-directly, with no number in sight.
+The gap between `Decode = 2` and `Execute = 6` is real. Adding one to the stored
+encoding produces a bit pattern that is not a `Stage` at all.
 </details>
-
-## Transfer experiment
-
-Change one explicit encoding without changing label order. Predict why a
-label-based implementation keeps working. Then add a fifth stage on paper and
-identify the one place where transition policy must grow.
 
 <details>
 <summary>Hint 2</summary>
 
-The gap between `Decode = 2` and `Execute = 6` is real. Adding one to the stored
-encoding produces a bit pattern that is not a `Stage` at all.
+A `case` on `current` covers all four labels and names the successor of each one
+directly, with no number in sight.
 </details>
 
 <details>
@@ -61,3 +68,9 @@ not what the label means. Successor order is part of your design, so it belongs
 in the source as a decision about labels; the moment you compute on the encoding
 instead, an unrelated change to the numbers silently changes the behavior.
 </details>
+
+## Transfer experiment
+
+Change one explicit encoding without changing label order. Predict why a
+label-based implementation keeps working. Then add a fifth stage on paper and
+identify the one place where transition policy must grow.

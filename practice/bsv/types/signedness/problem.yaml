@@ -1,9 +1,9 @@
 title:
   en: "Sign-extend a four-bit integer"
-  ko: "4비트 정수의 부호\u00A0확장하기"
+  ko: "4비트 정수의 부호 확장하기"
 description:
   en: "Find why negative inputs lose their sign and correct the conversion."
-  ko: "음수 입력의 부호가 사라지는 원인을 찾아 변환을 고친다."
+  ko: "음수 입력의 부호가 사라지는 원인을 찾아 변환을 고칩니다."
 kind: verification
 order: 12
 relatedDocsPath: "bsv/types"

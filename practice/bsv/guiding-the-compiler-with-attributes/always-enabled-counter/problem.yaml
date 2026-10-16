@@ -3,7 +3,7 @@ title:
   ko: "action method를 always enabled로 만들기"
 description:
   en: "Declare an unconditional tick method as part of an always-enabled RTL protocol."
-  ko: "조건 없는 tick method를 always-enabled RTL protocol로 선언한다."
+  ko: "조건 없는 tick method를 항상 활성화되는 RTL 프로토콜로 선언합니다."
 kind: implementation
 order: 43
 relatedDocsPath: "bsv/guiding-the-compiler-with-attributes"

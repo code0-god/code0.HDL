@@ -1,9 +1,9 @@
 title:
   en: "Finish only after readiness"
-  ko: "Ready 이후에만 완료하기"
+  ko: "준비된 뒤에만 완료하기"
 description:
   en: "Find why an FSM reports completion before its awaited work has finished."
-  ko: "FSM이 await한 작업보다 먼저 완료를 보고하는 원인을 찾아 고친다."
+  ko: "FSM이 기다리는 작업보다 먼저 완료를 보고하는 원인을 찾아 고칩니다."
 kind: verification
 order: 38
 relatedDocsPath: "bsv/finite-state-machines"

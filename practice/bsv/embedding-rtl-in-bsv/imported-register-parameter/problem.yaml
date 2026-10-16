@@ -1,9 +1,9 @@
 title:
   en: "Set an imported RTL parameter"
-  ko: "import한 RTL parameter 설정하기"
+  ko: "가져온 RTL의 parameter 설정하기"
 description:
   en: "Pass the required initial value through a frozen BVI parameter mapping."
-  ko: "고정된 BVI parameter mapping에 필요한 initial value를 전달한다."
+  ko: "고정된 BVI 매개변수 연결에 필요한 초깃값을 전달합니다."
 kind: implementation
 order: 47
 relatedDocsPath: "bsv/embedding-rtl-in-bsv"

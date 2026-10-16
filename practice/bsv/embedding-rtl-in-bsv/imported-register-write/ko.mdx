@@ -1,64 +1,66 @@
-# import RTL의 write 값 mapping하기
+# 가져온 RTL에 쓰는 값 연결하기
 
-## 1. 고장 범위
+## 1. 문제와 수정 범위
 
-수정 대상은 `mapWrite`의 값 변환으로 제한한다. `mkRegisterWriter`와 BVI 선언은
-이미 `write` 호출을 RTL의 `D_IN`과 `EN`에 연결한다. Starter는 컴파일되지만
-`load`에 전달한 8-bit 값과 이후 표시되는 저장값이 일치하지 않는다.
+`mkRegisterWriter`는 이미 가져온 레지스터의 `write` method를 호출합니다. 그런데 수정할 수
+있는 `mapWrite` 함수가 값을 경계 앞에서 바꿔 버립니다. starter는 컴파일되고 실행도 되므로
+BVI 문법 오류가 아니라 데이터 경로의 결함입니다. `load`에 전달한 8비트 값과 나중에
+출력되는 저장값이 일치하지 않습니다.
 
-Interface, `mkTop`, wrapper module, BVI 선언은 변경하지 않는다. Clock이나 schedule을
-수정해도 현재 data path 결함은 해결되지 않는다.
+`mapWrite`의 값 변환만 수정하세요. 두 인터페이스, `mkTop`, `mkRegisterWriter`, BVI 선언은
+그대로 둡니다. 클록, 리셋, `schedule`을 바꿔도 이 결함은 해결되지 않습니다.
 
-## 2. Starter 추적과 실행 전 예측
+## 2. starter 읽기와 실행 전 예측
 
-먼저 `mapWrite`의 인자와 반환 타입을 확인한다. 다음으로
-`mkRegisterWriter.load`가 function 결과를 어느 method에 전달하는지 읽는다. 마지막으로
-BVI의 `method write(D_IN) enable(EN)` 선언에서 값 port와 call 제어 port를 구분한다.
+`mapWrite`의 인자와 반환 타입을 먼저 확인하세요. 다음으로 `mkRegisterWriter.load`가 함수
+결과를 어느 method에 넘기는지 읽습니다. 마지막으로 BVI의 `method write(D_IN) enable(EN)`에서
+값 포트와 호출 표시 포트를 구분합니다.
 
-값 전달 순서는 다음과 같다.
-
-| 단계 | 관찰할 값 또는 동작 |
+| 단계 | 값 또는 동작 |
 |---|---|
-| `mkTop` | `load`에 8-bit 값을 전달한다. |
-| wrapper | `mapWrite` 결과로 imported `write`를 호출한다. |
-| BVI 경계 | 결과가 `D_IN`에 연결되고 호출 cycle에 `EN`이 asserted된다. |
-| 외부 register | 저장된 값이 `read`를 통해 표시된다. |
+| `mkTop` | `load`에 `8'h5a`를 전달합니다 |
+| wrapper | `mapWrite`의 결과로 가져온 `write`를 호출합니다 |
+| BVI 경계 | 결과가 `D_IN`에 연결되고, 호출한 사이클에 `EN`이 1이 됩니다 |
+| 외부 레지스터 | 저장된 값이 다음 단계에서 `read`로 출력됩니다 |
 
-편집 전에 Run 결과를 예측한다. 현재 code는 type 오류가 없으므로 compile failure가
-아니다. 표시값이 호출 인자와 달라지는 원인을 editable function의 인자와 반환값
-관계로 설명한다.
+**Run** 전에 결과를 예측해 보세요. 타입 오류가 없으므로 컴파일은 성공하고, 출력되는
+저장값은 `5a`가 아닙니다. 그 이유를 `mapWrite`의 인자와 반환값의 관계로 설명해 보세요.
 
-## 3. 완료 조건
+## 3. 최소 수정과 완료 조건
 
-`mapWrite`의 `Bit#(8)` 타입을 유지하면서 모든 bit pattern을 변경 없이 전달한다.
-새 state, conversion, method call은 필요하지 않다. 수정 후 Run에서 `load` 인자와
-표시된 저장값이 같아야 한다. 특정 sample만 맞추는 constant는 완료 조건을 만족하지
-않는다.
+`Bit#(8) -> Bit#(8)` 함수 타입을 유지하면서 요청된 비트 패턴이 그대로 전달되게 하세요.
+호출 순서를 바꾸거나 가져온 레지스터를 새로 만들지 않습니다. 새 상태, 형변환, method
+호출은 필요하지 않습니다.
+
+수정한 뒤 **Run**에서 `load`의 인자와 출력된 저장값이 같아야 합니다. 0이 아닌 비트가
+섞인 어떤 8비트 값에서도 마찬가지입니다. 수정이 맞는 이유도 설명해 보세요. 함수는 폭도
+의미도 바꾸지 않고, `D_IN`과 `EN`은 여전히 고정된 `Action method`가 제어합니다. 특정
+sample만 맞추는 상수는 완료 조건을 만족하지 않습니다.
 
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1: 경계 계약</summary>
+<summary>힌트 1: 경계의 계약</summary>
 
-외부 RTL까지의 연결은 이미 완성되어 있다. 입력 data를 보존하는 mapping만 필요하다.
+외부 RTL까지의 연결은 이미 완성되어 있습니다. 필요한 것은 입력 데이터를 그대로 두는
+변환뿐입니다. 클록, 리셋, `schedule`은 관련이 없습니다.
 </details>
 
 <details>
 <summary>힌트 2: 수정 위치</summary>
 
-`mapWrite` 안에서 caller의 원래 8-bit pattern을 가진 식과 현재 반환되는 식을
-비교한다.
+`mapWrite` 안에서, 호출자가 요청한 8비트를 담은 값과 현재 반환되는 값을 비교해 보세요.
 </details>
 
 <details>
-<summary>힌트 3: 최소 수정</summary>
+<summary>힌트 3: 가장 작은 수정</summary>
 
-Function body의 result expression 하나만 기존 인자에 직접 의존하게 만든다. 폭을
-바꾸는 연산은 추가하지 않는다.
+함수의 반환 식 하나만 기존 인자에 직접 의존하게 바꾸세요. 폭을 바꾸는 연산은 넣지
+않습니다.
 </details>
 
-## 5. 전이 실험
+## 5. 추가 실험
 
-완료 후 `mkTop`의 입력을 `8'ha5`처럼 0과 1이 섞인 값으로 바꾼다. 실행 전에 표시값을
-예측한다. 같은 수정으로 새 pattern도 보존되어야 하며 이 실험은 필수 채점 조건이
-아니다.
+수정을 마친 뒤 `mkTop`이 넘기는 값을 `8'ha5`처럼 상위와 하위 비트가 모두 섞인 값으로
+바꾸고, 실행하기 전에 출력을 예측해 보세요. 같은 수정으로 새 값도 그대로 저장되어야
+합니다. 이 실험은 채점 조건이 아닙니다.

@@ -1,51 +1,79 @@
 # Remove FIFO entries in arrival order
 
-## Trace one atomic removal
+## Problem
 
-`ByteQueue.deq` should return the oldest buffered byte and remove that entry.
-The current method always returns zero and leaves the queue unchanged.
+`ByteQueue.deq` must return the oldest buffered byte and remove that same entry
+in one atomic action. The starter performs `noAction` and returns zero, so the
+queue never shrinks and the public run prints `first = 00` and `second = 00`
+instead of `12` and `34`.
 
-Complete the `ActionValue` method with the `FIFO` operations.
+Complete only the body of `deq`, using the operations of the existing `FIFO`.
+Keep the interface, `enq`, the queue depth of two, and `mkTop` unchanged. Do
+not add a register that shadows the queue contents.
 
-Read the interface, internal queue, and public two-entry sequence. Predict both
-returned values and the queue head after each clock boundary.
+## Read and predict
 
-The method must observe and remove the same oldest entry in one atomic action.
-Use existing FIFO operations; do not add a parallel state copy.
+1. Read the `ByteQueue` interface. `deq` is an `ActionValue` method: it changes
+   state and returns a value in the same call.
+2. Read the internal `FIFO#(Bit#(8))`. Its interface separates looking at the
+   head from removing it.
+3. Trace `mkTop` by `step`: two enqueues on separate cycles, then two dequeues.
+
+Before pressing **Run**, fill in this table for the repaired design: after each
+step, which entry is at the head, and what does each dequeue print?
+
+| `step` | action | head after the clock edge |
+|---|---|---|
+| 0 | enqueue `12` | `12` |
+| 1 | enqueue `34` | ? |
+| 2 | dequeue | ? |
+| 3 | dequeue | ? |
+
+## Make the repair
+
+Inside one atomic method, every read sees the state from the start of the
+action, and every removal takes effect only after the action commits. Use that
+rule to make the returned value and the removed entry be the same element. Run
+again and explain why the first dequeue does not return `34`, even though it
+removes `12` in the same action.
 
 ## Completion contract
 
-- Read the oldest entry through `queue.first`.
-- Remove that entry through `queue.deq`.
-- Return the value that was removed.
-- Keep the interface, queue depth, and supplied `mkTop` module unchanged.
-- Preserve order across more than two entries and repeated calls.
+- Each call returns the oldest entry still in the queue and removes exactly that
+  entry.
+- Values leave in the order they arrived, for more than two values and across
+  repeated calls.
+- `deq` cannot fire on an empty queue; it inherits the queue's own readiness.
+- Printing `12` and `34` from constants does not satisfy other inputs.
 
 ## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: one call, two effects</summary>
 
-An `ActionValue` method may perform an action and return a value in one atomic
-operation.
+An `ActionValue` method can perform an action and return a value in a single
+atomic operation. Both effects are needed here.
 </details>
 
 <details>
-<summary>Hint 2</summary>
+<summary>Hint 2: two FIFO methods</summary>
 
-One FIFO method observes the current head and another schedules its removal.
-Both operate on the same pre-commit state inside one atomic method.
+One `FIFO` method observes the current head without changing anything; another
+schedules the head's removal. Both see the same pre-commit state inside one
+method.
+</details>
+
+<details>
+<summary>Hint 3: order inside the body</summary>
+
+Call the removal as an action statement and return the observed head. Because
+removal commits after the method, the order of the two lines does not change
+which value is returned.
 </details>
 
 ## Transfer experiment
 
-Enqueue three distinct values and predict all removals before running. Explain
-why reading in the next cycle would instead observe a different head.
-
-<details>
-<summary>Concept</summary>
-
-`first` observes the oldest entry and `deq` schedules its removal. The state
-update commits after the method completes, so the returned value is the entry
-being removed rather than the next one.
-</details>
+In a scratch copy, enqueue three distinct values with a queue depth of three,
+then dequeue all of them. Predict every printed value before running, and
+explain why reading the head again in the next cycle would show a different
+entry.

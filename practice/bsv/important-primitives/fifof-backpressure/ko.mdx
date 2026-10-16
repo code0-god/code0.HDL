@@ -1,51 +1,66 @@
-# FIFOF가 data를 받을 수 있는 상태 보고하기
+# FIFOF가 데이터를 받을 수 있는지 알리기
 
-## 1. Capacity state 관찰
+## 1. 문제와 수정 범위
 
-`ElasticQueue.canEnq`는 queue가 entry를 하나 더 받을 수 있는지 보고해야 한다. 현재
-queue는 비어 있을 때 false를 반환하고 full일 때 true를 반환한다.
+`ElasticQueue.canEnq`는 항목 두 개짜리 큐에 값을 하나 더 넣을 자리가 있는지 알려야
+합니다. 생산자는 이 신호를 보고, 진행할 수 없는 넣기를 시도하지 않고 기다립니다.
+starter는 양 끝 상태에서 정반대로 보고합니다. 비어 있으면 거짓, 가득 차면 참입니다.
+`canDeq`와 데이터 method는 이미 올바릅니다.
 
-잘못된 조건에 연결된 상태 method를 찾는다.
+`canEnq`의 식만 수정하세요. 인터페이스, `canDeq`, `enq`, `deq`, 큐 깊이, `mkTop`은 그대로
+둡니다.
 
-Starter를 실행해 empty, one-entry, full, post-dequeue, drained label을 순서대로
-추적한다. 수정 전에 producer와 consumer readiness가 어느 state에서 달라져야 하는지
-예측한다.
+## 2. starter 읽기와 실행 전 예측
 
-Producer-facing status method만 바꾼다. Data path와 consumer-facing condition은 별도
-evidence로 유지한다.
+1. 인터페이스의 method 네 개를 생산자 쪽(`enq`, `canEnq`)과 소비자 쪽(`deq`, `canDeq`)으로
+   나누어 보세요.
+2. `mkElasticQueue`의 상태 method 두 개를 읽어 보세요. 둘 다 같은 `FIFOF` 상태에 연결되어
+   있습니다.
+3. `mkTop`을 따라가 보세요. 각 줄은 그 단계의 동작 전에 상태 쌍을 출력합니다. 순서는
+   비어 있음, 항목 하나, 가득 참, 하나 꺼낸 뒤, 모두 꺼낸 뒤입니다.
 
-## 2. 완료 조건
+**Run** 전에 출력 라벨마다 요구되는 값을 적어 보세요.
 
-- `FIFOF`에 빈 capacity가 있으면 `canEnq`가 true가 되게 한다.
-- 두 entry가 모두 사용 중이면 `canEnq`가 false가 되게 한다.
-- `canDeq`는 entry 존재 여부와 연결된 상태를 유지한다.
-- Interface, queue 깊이, data method를 변경하지 않는다.
-- 초기 empty state뿐 아니라 label이 있는 모든 capacity transition을 만족한다.
+| 라벨 | 항목 수 | `canEnq` | `canDeq` |
+|---|---|---|---|
+| `empty` | 0 | ? | 0 |
+| `one` | 1 | ? | 1 |
+| `full` | 2 | ? | 1 |
+| `after deq` | 1 | ? | 1 |
+| `drained` | 0 | ? | 0 |
 
-## 3. 단계형 힌트
+starter를 실행하고, `canEnq`가 표와 다른 줄을 표시해 보세요.
+
+## 3. 최소 수정과 완료 조건
+
+생산자 쪽 준비 조건은 남은 자리에, 소비자 쪽 준비 조건은 저장된 데이터에 달려 있습니다.
+두 조건은 중간 상태에서 우연히 같은 값이 되므로 starter가 두 줄에서는 맞아 보입니다.
+`canEnq`를 남은 자리를 나타내는 상태에 연결하고, 다시 실행해 모든 줄을 확인하세요. `one`과
+`after deq` 줄로는 결함을 찾을 수 없는 이유도 설명해 보세요.
+
+- 빈 자리가 하나라도 있으면 `canEnq`가 참이고, 두 항목이 모두 차 있을 때만 거짓입니다.
+- `canDeq`는 계속해서 꺼낼 항목이 있는지를 알립니다.
+- 처음의 빈 상태만이 아니라 라벨이 붙은 모든 줄이 표와 일치합니다.
+- 상태 신호가 실제 큐 상태를 따르므로 넣기와 꺼내기 순서가 달라도 성립합니다.
+
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 데이터를 받기 위한 조건</summary>
 
-Data 수용 가능 여부는 저장된 data의 존재가 아니라 빈 capacity로 결정된다.
+큐가 데이터를 받을 수 있는지는 저장된 데이터가 있는지가 아니라 빈 자리가 있는지로
+정해집니다.
 </details>
 
 <details>
-<summary>힌트 2</summary>
+<summary>힌트 2: `FIFOF`의 상태 method 비교하기</summary>
 
-`FIFOF`가 제공하는 status method 두 개를 비교하고 남은 capacity를 설명하는 이름을
-고른다.
+`FIFOF`는 `Bool`을 반환하는 상태 method 두 개를 제공합니다. 하나는 이미 `canDeq`가 쓰고
+있습니다. 이름이 남은 자리를 가리키는 나머지 하나를 고르세요.
 </details>
 
-## 4. 추가 실험
+## 5. 추가 실험
 
-Public trace에서 enqueue와 dequeue 순서를 바꾼다고 가정한다. 어느 operation이
-block되고 status pair가 어떻게 바뀌는지 예측한다.
-
-<details>
-<summary>개념 설명</summary>
-
-`notFull`은 producer가 사용하는 readiness이고 `notEmpty`는 consumer가 사용하는
-readiness이다. 두 상태 method로 실행할 수 없는 동작을 시도하지 않고 backpressure를
-표현한다.
-</details>
+`mkTop`이 꺼내기 전에 세 번 넣도록 바뀌었다고 가정해 보세요. 어느 `rule`이 기다리게
+되는지 예측해 보세요. `$display`는 막힌 넣기와 같은 원자적 동작에 속하므로, 기다리는
+동안 그 `rule`은 아무것도 출력하지 않습니다.

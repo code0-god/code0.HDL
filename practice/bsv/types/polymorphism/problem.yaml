@@ -3,7 +3,7 @@ title:
   ko: "다형 값을 pack하기"
 description:
   en: "Return the packed bits of any value with a Bits proviso."
-  ko: "Bits proviso가 있는 모든 값을 pack한 비트를 반환한다."
+  ko: "Bits proviso가 있는 모든 값을 pack한 비트를 반환합니다."
 kind: implementation
 order: 13
 relatedDocsPath: "bsv/types"

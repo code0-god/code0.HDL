@@ -1,52 +1,55 @@
-# signed packed bit 보존하기
+# 부호 있는 값의 비트 보존하기
 
-## 1. Conversion 진단
+## 1. 문제와 수정 범위
 
-Adapter의 입력은 `Int#(32)`이지만 conversion function이 0을 반환한다. 이 상태에서는
-foreign C function이 원래 two's-complement bit pattern을 받지 못한다.
+`mkSignedAdapter.encode`는 `Int#(32)`를 받아 `signedCarrier(value)`를
+`foreignSignedBits`에 넘깁니다. 이 외부 함수 선언은 부호 없는 32비트 carrier를 씁니다.
+C 쪽이 부호를 직접 해석하려면 값의 2의 보수 비트 패턴 전체를 받아야 합니다. 그런데
+수정할 수 있는 `signedCarrier`가 0을 반환하므로 공개 실행은 `-7`에 대해
+`carrier = 00000000`을 출력합니다.
 
-Signed 값을 잃는 conversion을 찾아 packed bit를 그대로 유지한다.
+`signedCarrier`의 본문만 수정하세요. `Int#(32)` 입력 타입, `Bit#(32)` 반환 타입, adapter,
+외부 함수 선언, `mkTop`은 그대로 둡니다.
 
-Function body보다 input과 result type을 먼저 읽는다. `-7`이
-`foreignSignedBits`에 도달할 때 필요한 32-bit two's-complement pattern을 예측하고,
-현재 0 result와 비교한다.
+## 2. starter 읽기와 실행 전 예측
 
-## 2. 해결 순서
+1. `signedCarrier`의 본문보다 타입을 먼저 읽어 보세요. 입력 타입에는 부호 의미가 있고,
+   반환 타입은 폭이 같은 비트 벡터입니다.
+2. 결과가 `foreignSignedBits`로 가는 경로를 따라가 보세요. 기본 **Run**에서는 같은
+   시그니처로 인자를 그대로 반환하는 BSV 대역 함수가 쓰이므로, C 경계를 넘을 값이 그대로
+   출력됩니다.
+3. **Run** 전에 `-7`의 32비트 2의 보수 패턴을 16진수로 적어 보세요. starter의 출력과 고친
+   뒤의 출력을 예측해 보세요.
 
-산술 계산이 아니라 representation conversion으로 고친다. `signedCarrier`만 바꾸고
-실행한다. Foreign carrier type이 unsigned여도 sign bit가 보존되는 이유를 설명한다.
+## 3. 최소 수정과 완료 조건
 
-## 3. 완료 조건
+이 변환은 계산이 아니라 표현의 변경입니다. 부호 반전, 절댓값, 확장은 필요하지 않습니다.
+두 타입이 모두 32비트이므로 모든 비트가 그대로 carrier에 도착해야 합니다. 반환 식만 바꾼
+뒤 다시 실행하고, carrier 타입에 부호가 없는데도 부호 비트가 남는 이유를 설명해 보세요.
 
-- `signedCarrier`에서 `value`의 packed representation을 반환한다.
-- `Int#(32)` 입력 타입과 `Bit#(32)` 결과 타입을 유지한다.
-- 제공된 `mkTop`, adapter, foreign-function contract를 변경하지 않는다.
-- negative, zero, positive input의 모든 bit를 보존한다. 화면의 값 하나만 따로 처리하면
-  완료가 아니다.
+- 모든 `Int#(32)` 값에서 carrier는 그 값을 `pack`한 비트와 같습니다.
+- 음수, 0, 양수 모두 부호 비트를 포함한 모든 비트를 유지합니다.
+- 함수 타입과 외부 함수 선언은 바뀌지 않습니다.
+- 화면의 `-7`만 따로 처리하면 다른 입력에서 실패합니다.
 
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1</summary>
+<summary>힌트 1: 의미와 비트 구분하기</summary>
 
-C carrier는 unsigned지만 BSV 입력 타입에는 signed 의미가 남아 있다.
+C carrier에는 부호가 없지만 BSV 입력 타입에는 부호 의미가 남아 있습니다. 경계는 비트만
+넘기고, 받는 쪽이 의미를 다시 붙입니다.
+</details>
+
+<details>
+<summary>힌트 2: 쓸 변환</summary>
+
+산술 연산 없이 타입 있는 값을 `Bits` 표현으로 변환하세요. 두 타입의 폭이 같으므로 폭
+변환은 필요하지 않습니다.
 </details>
 
 ## 5. 추가 실험
 
-Public driver를 바꾸기 전에 `-1`, `0`, `1`의 packed result를 예측한다. Signed
-interpretation과 bit transport의 경계를 확인하는 실험이다.
-
-<details>
-<summary>힌트 2</summary>
-
-산술 연산 없이 typed 값을 `Bits` representation으로 변환한다.
-</details>
-
-<details>
-<summary>개념 설명</summary>
-
-BDPI는 `Int#(32)`를 `UInt#(32)`와 동일한 32-bit unsigned carrier에 pack한다. 모든
-bit를 보존하면 C implementation이 typed BSV declaration에 맞게 sign bit를 해석할
-수 있다.
-</details>
+공개 입력을 바꾸기 전에 `-1`, `0`, `1`의 carrier를 예측해 보세요. 그중 하나로 입력을
+바꾸어 실행한 뒤 `-7`로 되돌리세요. 부호 해석과 비트 전달이 어디서 나뉘는지 확인하는
+실험입니다.

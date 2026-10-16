@@ -1,9 +1,9 @@
 title:
   en: "Pass a polymorphic vector width"
-  ko: "polymorphic vector width 전달하기"
+  ko: "다형 벡터의 폭 전달하기"
 description:
   en: "Derive the explicit width argument required by a concrete C boundary."
-  ko: "concrete C 경계에 필요한 명시적 width 인자를 계산한다."
+  ko: "구체적인 C 경계에 필요한 명시적 폭 인자를 계산합니다."
 kind: implementation
 order: 50
 relatedDocsPath: "bsv/embedding-c-in-bsv"

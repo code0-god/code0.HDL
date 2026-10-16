@@ -1,9 +1,9 @@
 title:
   en: "Complete a parity frame"
-  ko: "Parity frame 완성하기"
+  ko: "패리티 프레임 완성하기"
 description:
   en: "Compose typed bit fields and derive the frame's parity with a reduction expression."
-  ko: "타입이 있는 bit field를 연결하고 reduction 식으로 frame parity를 계산한다."
+  ko: "타입이 있는 비트 필드를 연결하고 리덕션 식으로 프레임 패리티를 계산합니다."
 kind: verification
 order: 30
 relatedDocsPath: "bsv/expressions"

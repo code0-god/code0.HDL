@@ -20,17 +20,20 @@ unit-conversion error, not a width error. Its range predicate would also accept
 101 and 1023 even though neither is a valid whole-percent literal for this
 domain.
 
-Reason about two contracts separately. Conversion maps an accepted source
-integer into the stored unit. Range checking decides whether that source
-integer is accepted at compile time. The ten-bit field has enough room for
-1000 basis points, but its maximum bit pattern must not define the source
-language's percentage limit.
+Reason about two contracts separately. Conversion maps a source integer into
+the stored unit. The range predicate answers whether that source integer
+belongs to the percentage domain. bsc does not call a user-defined
+`inLiteralRange` while compiling literals, so the predicate is a contract that
+code calls explicitly, not an automatic compile-time check.
+
+The ten-bit field has enough room for 1000 basis points, but its maximum bit
+pattern must not define the percentage limit.
 
 ## Required change and observable completion
 
 - Store ten basis points for each whole percentage.
-- Accept the inclusive source range from 0 through 100 and reject values just
-  outside either boundary.
+- Make `inLiteralRange` return `True` for the inclusive range 0 through 100
+  and `False` for the values just outside either boundary.
 - Keep the explicit `Literal#(Percent)` instance and ordinary unsized literal
   syntax.
 
@@ -66,6 +69,8 @@ not.
 
 After the valid implementation runs, add a temporary typed declaration at the
 upper boundary and predict its stored field. Then move that literal one above
-the boundary. The second edit should fail during compilation rather than
-produce a runtime value. Restore the original sample after observing the phase
-difference.
+the boundary and predict again. The build still succeeds and stores 1010 basis
+points, because bsc does not apply your `inLiteralRange` to the literal. Add a
+temporary `$display` that calls `inLiteralRange` directly with 100 and 101 to
+see the predicate itself reject the second value. Restore the original `mkTop`
+afterward.

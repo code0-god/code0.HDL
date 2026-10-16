@@ -1,54 +1,61 @@
 # Narrow a scalar BDPI carrier
 
+## Problem
+
+`mkScalarAdapter.encode` passes a 32-bit BSV value through `scalarCarrier` and
+then into `foreignEchoByte`, whose foreign signature takes and returns an 8-bit
+carrier. The C side expects the low byte of the value. The editable
+`scalarCarrier` returns zero, so every input reaches the boundary as `8'h00`
+and the public run prints `carrier = 00` for `32'h1234`.
+
+Change only the body of `scalarCarrier`. Keep its `Bit#(32) -> Bit#(8)` type,
+the interface, the adapter, the foreign-function declaration, and `mkTop`.
+
 ## Read and predict
 
-The immutable adapter sends `scalarCarrier(value)` through an 8-bit foreign
-function contract. The editable function currently returns zero, so every
-32-bit input reaches that boundary as `8'h00`.
+1. Read `scalarCarrier`'s signature. The result type already states the target
+   width.
+2. Follow the result through `encode` into `foreignEchoByte`. In the default
+   Run, the `else` branch defines a BSV stand-in with the same signature that
+   returns its argument, so the display shows exactly what would cross the C
+   boundary. With a real C file the import branch is used instead; the typed
+   contract is the same.
+3. Before pressing **Run**, predict the starter's output, then predict the
+   output after a correct repair for `32'h1234`. Which byte survives, and which
+   bits are discarded?
 
-Keep the low eight bits required by the C carrier.
+## Make the repair
 
-Find `scalarCarrier`, then follow its result through `encode` and
-`foreignEchoByte`. Before editing, predict the public display for input
-`32'h1234` and identify which byte should survive the boundary.
-
-## Repair path
-
-Change only the conversion function. The adapter and foreign signature already
-express the required 8-bit ABI. Run after the edit and explain why the output
-depends on the low byte for every 32-bit input, not only the sample.
+The conversion is a narrowing: keep the low eight bits and drop the upper
+twenty-four. Replace only the returned expression, run again, and compare with
+your prediction. Explain why the output depends only on the low byte for every
+32-bit input, not just the sample.
 
 ## Completion contract
 
-- Return the low eight bits of `value` from `scalarCarrier`.
-- Keep the function's input and result types unchanged.
-- Keep the supplied `mkTop`, adapter, and foreign-function contract unchanged.
-- Preserve all eight low bits and discard every high bit; returning a sample
-  constant does not satisfy other inputs.
+- For every 32-bit input, the carrier equals the input's low eight bits.
+- Changing only the upper twenty-four bits never changes the carrier.
+- The function's types and the foreign signature are unchanged.
+- Returning `8'h34` as a constant matches only the visible sample.
 
 ## Progressive hints
 
 <details>
-<summary>Hint 1</summary>
+<summary>Hint 1: the width is already decided</summary>
 
-The result type already states the target width.
+The result type fixes the target width at eight bits. The task is a width
+conversion, not arithmetic.
+</details>
+
+<details>
+<summary>Hint 2: which conversion</summary>
+
+Use the standard BSV conversion that discards high bits and lets the expected
+result type determine how many remain.
 </details>
 
 ## Transfer experiment
 
-Try an input whose high 24 bits differ but low byte remains `8'h34`. Predict
-why the carrier stays unchanged. Then try a different low byte.
-
-<details>
-<summary>Hint 2</summary>
-
-Use the standard conversion that discards high bits.
-</details>
-
-<details>
-<summary>Concept</summary>
-
-`Bit#(8)` crosses a scalar BDPI boundary through an 8-bit unsigned C carrier.
-The immutable branch preserves that foreign contract, while the default Run
-path uses the same typed adapter without requiring a learner-supplied C file.
-</details>
+Try an input whose upper twenty-four bits differ but whose low byte is still
+`8'h34`, and predict why the carrier is unchanged. Then change the low byte and
+predict the new carrier. Restore the original input afterward.

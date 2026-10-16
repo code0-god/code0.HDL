@@ -1,9 +1,9 @@
 title:
   en: "Implement a typeclass instance"
-  ko: "타입클래스 instance 구현하기"
+  ko: "타입클래스 인스턴스 구현하기"
 description:
   en: "Define RequestKind priority behavior used through a polymorphic Priority proviso."
-  ko: "다형 Priority proviso가 사용하는 RequestKind 우선순위 동작을 정의한다."
+  ko: "다형 Priority proviso가 사용하는 RequestKind 우선순위 동작을 정의합니다."
 kind: implementation
 order: 24
 relatedDocsPath: "bsv/typeclasses-and-provisos"

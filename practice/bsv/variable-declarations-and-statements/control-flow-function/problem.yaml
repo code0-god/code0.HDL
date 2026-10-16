@@ -1,9 +1,9 @@
 title:
   en: "Count set bits with control flow"
-  ko: "제어 흐름으로 set bit 세기"
+  ko: "제어 흐름으로 1인 비트 세기"
 description:
   en: "Use a statically bounded loop and a conditional to count the set bits in a byte."
-  ko: "정적으로 한정된 loop와 조건문으로 byte의 set bit를 센다."
+  ko: "정적으로 한정된 반복문과 조건문으로 바이트에서 1인 비트를 셉니다."
 kind: implementation
 order: 29
 relatedDocsPath: "bsv/variable-declarations-and-statements"

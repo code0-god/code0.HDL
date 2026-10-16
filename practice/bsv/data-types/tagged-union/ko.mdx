@@ -1,48 +1,62 @@
 # Maybe 값 읽기
 
-## 1. 두 alternative 읽기
+## 1. 목표와 수정 범위
 
-`case ... matches` 패턴 매칭으로 `valueOrZero`를 구현한다. `Maybe#(Bit#(8))`은
-8비트 값을 담은 `Valid` 또는 값이 없는 `Invalid` 대안을 담는다.
+`valueOrZero`는 `Maybe#(Bit#(8))` 값을 받아 `Valid`이면 저장된 8비트 값을, `Invalid`이면
+0을 반환해야 합니다. `Maybe`는 `tagged union`입니다. `Valid`는 8비트 값을 함께 담고
+`Invalid`는 값을 담지 않습니다.
 
-수정 전에 어느 pattern이 payload name을 만들고 어느 pattern은 만들 수 없는지 찾는다.
-`Valid 0`, zero가 아닌 `Valid`, `Invalid`의 result를 예측한다. 첫째와 셋째는 같은
-bit를 보일 수 있어도 의미는 다르다.
+`case ... matches` 패턴 매칭으로 구현하세요. 수정 범위는 `TODO`가 있는 `valueOrZero`
+본문입니다. 함수 시그니처와 `mkTop`은 그대로 두세요.
 
-## 2. 구현 순서
+## 2. starter 읽기와 예측
 
-Tag를 확인하는 pattern matching으로 모든 alternative에서 result를 만든다. Pattern이
-active tag를 증명하기 전에 payload를 읽지 않는다. Union shape 두 가지를 모두 실행한다.
+수정하기 전에 어느 패턴이 저장된 값에 이름을 붙일 수 있고 어느 패턴은 그럴 수 없는지
+구분해 보세요. `Valid 0`, 0이 아닌 `Valid`, `Invalid`의 결과도 각각 예측해 보세요.
+`Valid 0`과 `Invalid`는 결과가 같지만 의미는 다릅니다.
 
-## 3. 완료 조건
+`mkTop`은 `Valid 8'ha5`와 `Invalid`를 전달한 결과를 십진수로 출력합니다. starter는
+항상 0을 반환하므로 두 줄 모두 0이 나올 것이라고 예측하고, 한 번 실행해 `Valid` 값이
+사라지는 것을 확인해 보세요.
 
-- 모든 `Valid` 입력에서 저장된 8비트 값을 반환한다.
-- `Invalid`에서는 `8'h00`을 반환한다.
-- 함수 시그니처를 유지한다.
-- zero를 포함한 모든 `Valid` payload를 보존하고 `Invalid`는 별도로 처리한다.
+## 3. 구현과 실행 결과 해석
 
-## 4. 단계형 힌트
+태그를 확인하는 패턴 매칭으로 두 경우 모두 결과를 반환하세요. 패턴이 태그를 확인하기
+전에는 저장된 값을 읽지 않습니다.
+
+다시 실행하면 `Valid` 줄에는 `8'ha5`의 십진값 165가, `Invalid` 줄에는 0이 출력되어야
+합니다. 두 번째 줄의 0이 저장된 값이 아니라 `Invalid` 분기에서 나온다는 점을 설명해
+보세요.
+
+## 4. 완료 조건
+
+- 모든 `Valid` 입력에서 저장된 8비트 값을 반환합니다.
+- `Invalid`에서는 `8'h00`을 반환합니다.
+- 함수 시그니처를 유지합니다.
+- 0을 포함한 모든 `Valid` 값을 그대로 반환하고, `Invalid`는 별도 분기로 처리합니다.
+
+## 5. 단계형 힌트
 
 <details>
 <summary>힌트 1</summary>
 
-`case (value) matches`로 태그를 확인하고 저장된 값에 이름을 붙인다.
+`case (value) matches`로 태그를 확인하고 저장된 값에 이름을 붙이세요.
 </details>
 
 <details>
 <summary>힌트 2</summary>
 
-저장된 값에 사용할 이름은 `Valid` 패턴에서만 도입된다.
+저장된 값에 쓸 이름은 `Valid` 패턴에서만 도입됩니다.
 </details>
 
 <details>
 <summary>개념 설명</summary>
 
-tagged union은 한 대안과 그 태그를 함께 저장한다. 패턴 매칭은 태그를 확인한 뒤 해당
-분기에서 사용할 값의 이름을 도입한다.
+`tagged union`은 여러 대안 중 하나를 그 태그와 함께 저장합니다. 패턴 매칭은 태그를
+확인한 뒤, 해당 분기에서 쓸 값의 이름을 도입합니다.
 </details>
 
-## 5. 추가 실험
+## 6. 추가 실험
 
-Fallback value를 function argument로 받는다고 가정한다. 어느 case arm만 바뀌는지,
-`Valid` arm은 이 policy와 무관한 이유를 설명한다.
+`Invalid`일 때 반환할 기본값을 함수 인자로 받는다고 가정해 보세요. 어느 분기만 바뀌는지
+찾고, `Valid` 분기가 이 기본값 정책과 무관한 이유를 설명해 보세요.

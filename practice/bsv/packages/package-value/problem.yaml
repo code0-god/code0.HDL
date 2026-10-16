@@ -3,7 +3,7 @@ title:
   ko: "value method로 비공개 상태 공개하기"
 description:
   en: "Report module-private state through the only observation method the package publishes."
-  ko: "패키지가 공개한 관찰 method로 module 내부의 비공개 상태를 보고한다."
+  ko: "패키지가 공개한 관찰 method로 모듈 내부의 비공개 상태를 보고합니다."
 kind: implementation
 order: 7
 relatedDocsPath: "bsv/packages"

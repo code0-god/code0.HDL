@@ -1,67 +1,67 @@
-# FSM action 네 번 반복하기
+# FSM 동작 네 번 반복하기
 
-## 1. 오류의 범위
+## 1. 문제와 수정 범위
 
-`repeatIncrement`는 같은 증가 action을 네 FSM iteration에서 실행해야 한다. 현재 body의
-register assignment는 iteration마다 1을 정확히 더한다. 잘못된 부분은 body가 아니라
-반복 제어이다. 초기값 0에서 현재 state trace는 `0 -> 1 -> 2 -> 3`으로 끝난다.
+`repeatIncrement`는 같은 증가 동작을 정확히 네 번 실행한 뒤 끝나야 합니다. 반복 본문의
+레지스터 대입은 실행될 때마다 정확히 1을 더하므로 결함이 아닙니다. 결함은 반복 횟수를
+정하는 부분에 있습니다. 초깃값 0에서 starter의 상태 변화는 `0 -> 1 -> 2 -> 3`에서
+끝납니다.
 
-수정 전에는 public Run이 관찰할 마지막 값과 process가 실행한 action 횟수를 각각
-예측한다. Assignment를 하나 더 붙이면 특정 마지막 값만 맞고 반복 계약은 표현하지
-못한다.
+함수 시그니처, 두 `seq`의 중첩 구조, 증가식, `mkTop`은 그대로 두세요. 본문을 몇 번
+실행할지 정하는 선언만 수정합니다.
 
-## 2. Starter의 중첩 구조 읽기
+## 2. starter 읽기와 실행 전 예측
 
-`starter/Main.bsv`에서 `repeatIncrement`의 구조를 바깥쪽부터 확인한다.
+`repeatIncrement`를 바깥에서 안쪽으로 읽어 보세요.
 
-1. 함수는 `Stmt`를 반환한다.
-2. 바깥 `seq` 안에 `repeat` 제어가 있다.
-3. 안쪽 `seq`에는 증가 assignment 하나가 있다.
-4. `mkTop`은 반환된 `Stmt`로 controller를 만들고 완료 뒤 `count`를 관찰한다.
+1. 함수는 `Stmt`를 반환합니다.
+2. 바깥 `seq` 안에 `repeat` 제어가 있습니다.
+3. 안쪽 `seq`에는 증가 대입 하나가 있습니다.
+4. `mkTop`은 반환된 `Stmt`로 controller를 만들고, 완료된 뒤 `count`를 출력합니다.
 
-함수 시그니처, 두 `seq`의 중첩, 증가식, 제공된 `mkTop` 모듈은 유지한다. 유효한 body를
-몇 번 실행할지 정하는 declaration만 수정 대상이다.
+**Run** 전에 출력될 최종값과 본문이 실행된 횟수를 따로 예측해 보세요. starter는
+`count = 3`을 출력합니다. 대입을 하나 더 붙이면 이번 출력만 맞을 뿐, "같은 동작을 네 번
+반복한다"는 계약은 표현하지 못합니다.
 
-## 3. State transition으로 수정 검증하기
+## 3. 최소 수정과 완료 조건
 
-한 iteration은 `count <= count + 1`의 실행과 commit 하나를 만든다. 필요한 작업은 같은
-body의 네 번 실행이다. Body 복제, 추가 assignment, 마지막 상수 write는 최소 수정이
-아니다.
+반복 한 번은 `count <= count + 1`의 실행과 반영을 하나 만듭니다. 필요한 것은 같은
+본문을 네 번 실행하는 것입니다. 본문 복제, 대입 추가, 최종 상수 쓰기는 최소 수정이
+아닙니다.
 
-수정한 뒤 Run을 누르기 전에 `0 -> 1 -> 2 -> 3 -> 4`를 적는다. 각 화살표가 서로 다른
-body 실행인지 확인한다. 마지막 write가 commit된 뒤에만 controller가 완료되어야 한다.
+수정한 뒤 **Run** 전에 `0 -> 1 -> 2 -> 3 -> 4`를 적고, 화살표마다 서로 다른 본문
+실행인지 확인해 보세요. controller는 마지막 쓰기가 반영된 뒤에만 완료되어야 합니다.
 
-## 4. 관찰 가능한 완료 조건
+`finish`가 controller 완료를 관찰하는 순간 `count`는 4여야 합니다. 세 번에서 멈추는
+것도, 다섯 번까지 가는 것도 실패입니다. controller는 멈추지 않고 완료까지 진행해야 하며,
+4는 직접 쓴 상수가 아니라 네 번 증가한 결과여야 합니다.
 
-`finish` rule이 controller 완료와 `count == 4`를 함께 관찰해야 한다. 세 번만 실행한
-조기 완료와 다섯 번 실행한 초과 동작은 모두 실패이다. Controller가 정지하지 않고
-`done`까지 진행해야 하며, 4는 직접 쓴 상수가 아니라 네 번의 증가 결과여야 한다.
-
-## 5. 단계형 힌트
+## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1: body와 제어 분리</summary>
+<summary>힌트 1: 본문과 반복 제어 나누기</summary>
 
-Body는 실행될 때마다 이미 한 번 증가한다. 요구되는 state transition 수와 현재 body
-실행 횟수를 비교한다.
+본문은 실행될 때마다 이미 1을 더합니다. 필요한 상태 전이 수와 controller가 본문을
+실행하는 횟수를 비교해 보세요.
 </details>
 
 <details>
-<summary>힌트 2: off-by-one 위치</summary>
+<summary>힌트 2: 하나 모자란 값의 위치</summary>
 
-중첩된 `seq`의 assignment가 아니라 `repeat`에 연결된 횟수 표현을 확인한다.
+안쪽 `seq`의 대입이 아니라 `repeat`에 붙은 횟수 표현을 보세요. 본문 안에 동작을 더할
+필요는 없습니다.
 </details>
 
 <details>
-<summary>힌트 3: 유지할 계약</summary>
+<summary>힌트 3: 유지할 구조</summary>
 
-`repeat`는 고정된 작업량을 표현한다. Increment 식이나 FSM의 시작과 종료 구조를 바꾸지
-않고 iteration specification만 바로잡는다.
+`repeat`는 고정된 작업량을 표현합니다. 증가식이나 FSM의 시작과 종료 구조는 그대로 두고
+반복 횟수만 바로잡으세요.
 </details>
 
-## 6. Loop 선택 실험
+## 5. 추가 실험
 
-필수 수정이 완료된 뒤 별도 실험에서 `count` 초기값을 2로 바꾼다. 고정 횟수 반복의
-마지막 상태를 먼저 계산한다. 같은 초기 상태에서 `while (count < 4)`를 사용했을 때의
-전이 수도 비교한다. 하나는 작업량을 보장하고 다른 하나는 목표 상태를 보장한다.
-Grading 전에는 요구된 starter 구조로 복원한다.
+필수 수정을 확인한 뒤 별도 사본에서 `count`의 초깃값을 2로 바꾸고, 고정 횟수 반복의
+최종값을 먼저 계산해 보세요. 같은 초깃값에서 `while (count < 4)`를 쓰면 전이가 몇 번
+일어나는지도 비교해 보세요. 앞의 것은 작업량을, 뒤의 것은 목표 상태를 보장합니다. 명세에
+맞는 반복을 고르는 연습이며, 채점하기 전에는 starter 구조로 되돌리세요.

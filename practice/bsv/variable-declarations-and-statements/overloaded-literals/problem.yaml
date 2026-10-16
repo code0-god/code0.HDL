@@ -1,9 +1,9 @@
 title:
   en: "Define percent literals"
-  ko: "퍼센트 literal 정의하기"
+  ko: "퍼센트 리터럴 정의하기"
 description:
   en: "Convert whole percentages to basis points and enforce their semantic literal range."
-  ko: "정수 퍼센트를 basis point로 변환하고 의미상 literal 범위를 적용한다."
+  ko: "정수 퍼센트를 베이시스 포인트로 변환하고 의미상 리터럴 범위를 적용합니다."
 kind: implementation
 order: 27
 relatedDocsPath: "bsv/variable-declarations-and-statements"

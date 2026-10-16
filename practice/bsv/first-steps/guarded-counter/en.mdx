@@ -49,12 +49,12 @@ reset behavior, and methods unchanged.
 
 ## Run and explain
 
-Run the starter and compare its output with your prediction. Cycle eight prints
-the final default-phase observation, cycle nine calls `setLimit(2)` without an
-output row, and cycle ten exposes the reset to zero. After the fix, each equality
-disables `step`, so both five
-and two remain visible instead of being followed by an overshoot. Stopping one
-cycle earlier would miss the target, while stopping one cycle later passes it.
+Run the repaired design and compare its output with your prediction. Cycle
+eight prints the final default-phase observation, cycle nine calls
+`setLimit(2)` without an output row, and cycle ten exposes the reset to zero.
+Explain why each equality now disables `step`, so both five and two remain
+visible instead of being followed by an overshoot. Stopping one cycle earlier
+would miss the target, while stopping one cycle later passes it.
 
 ## Completion check
 

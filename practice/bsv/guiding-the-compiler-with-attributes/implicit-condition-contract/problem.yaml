@@ -1,9 +1,9 @@
 title:
   en: "Repair a false implicit-condition contract"
-  ko: "잘못된 implicit-condition 계약 수정하기"
+  ko: "잘못된 implicit condition 계약 고치기"
 description:
   en: "Remove a scheduling assertion contradicted by a queue-dependent rule."
-  ko: "queue 상태에 의존하는 rule과 모순되는 scheduling assertion을 제거한다."
+  ko: "큐 상태에 의존하는 rule과 모순되는 스케줄링 단언을 제거합니다."
 kind: verification
 order: 44
 relatedDocsPath: "bsv/guiding-the-compiler-with-attributes"

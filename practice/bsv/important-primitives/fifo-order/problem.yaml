@@ -1,9 +1,9 @@
 title:
   en: "Remove FIFO entries in arrival order"
-  ko: "FIFO entry를 입력 순서대로 제거하기"
+  ko: "FIFO 항목을 들어온 순서대로 꺼내기"
 description:
   en: "Complete a queue method that returns and removes the oldest buffered byte."
-  ko: "가장 오래된 byte를 반환하고 제거하는 queue method를 완성한다."
+  ko: "가장 오래된 바이트를 반환하고 제거하는 큐 method를 완성합니다."
 kind: implementation
 order: 40
 relatedDocsPath: "bsv/important-primitives"

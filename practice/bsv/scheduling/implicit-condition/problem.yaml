@@ -1,9 +1,9 @@
 title:
   en: "Bound a method with readiness"
-  ko: "ready condition으로 method\u00A0제한하기"
+  ko: "ready condition으로 method 제한하기"
 description:
   en: "Add the missing method readiness condition so callers stop at the bound."
-  ko: "누락된 method ready condition을 추가해 호출자가 한계에서 멈추게 한다."
+  ko: "누락된 method 준비 조건을 추가해 호출자가 한계에서 멈추게 합니다."
 kind: verification
 order: 17
 relatedDocsPath: "bsv/modules-and-interfaces"
