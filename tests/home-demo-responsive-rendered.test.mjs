@@ -6,7 +6,7 @@ import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const EVIDENCE_FRAMES = resolve(ROOT, ".omo/evidence/task-8-frames");
-const SWAP_EVIDENCE = resolve(ROOT, ".omo/evidence/home-card-swap");
+const SWAP_EVIDENCE = resolve(ROOT, ".omo/evidence/home-stage");
 const harness = createRenderedNext("home-demo-responsive");
 const evaluate = (expression) => harness.evaluate(expression);
 const waitFor = (expression) => harness.waitFor(expression);
@@ -25,7 +25,10 @@ function contrastRatio(foreground, background) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+// The geometry below needs an open tab, so these visits carry a choice the
+// reader made earlier; a first visit opens on no language at all.
 async function navigate(locale, width) {
+  await harness.send("Network.setCookie", { name: "hdl", value: "bsv", url: `http://127.0.0.1:${harness.state.port}` });
   await harness.navigate("/", {
     locale,
     width,
@@ -57,10 +60,10 @@ function assertResponsiveGeometry(layout, width) {
     assert.ok(layout.copyPlane.bottom <= layout.demoPlane.top);
     assert.ok(layout.result.top >= layout.editor.bottom - tolerance);
   } else {
-    assert.ok(Math.abs(layout.copyPlane.width - layout.demoPlane.width) <= tolerance);
+    // Side by side, neither card covering the other, sharing one top edge.
+    assert.ok(layout.copyPlane.right <= layout.demoPlane.left);
+    assert.ok(Math.abs(layout.copyPlane.top - layout.demoPlane.top) <= tolerance);
     assert.ok(Math.abs(layout.copyPlane.height - layout.demoPlane.height) <= tolerance);
-    assert.ok(Math.abs(layout.copyPlane.left - layout.demoPlane.left - 40) <= tolerance);
-    assert.ok(Math.abs(layout.copyPlane.top - layout.demoPlane.top - 40) <= tolerance);
     assert.equal(layout.editor.top, layout.result.top);
   }
 }
@@ -104,22 +107,27 @@ function demoGeometry() {
 before(() => harness.start(), { timeout: 60_000 });
 after(() => harness.close());
 
-test("desktop Home hero uses equal offset cards with reciprocal sharp plane order", async () => {
+test("desktop Home hero shows title, both actions, and the demo at once", async () => {
   rmSync(SWAP_EVIDENCE, { recursive: true, force: true });
   mkdirSync(SWAP_EVIDENCE, { recursive: true });
   await navigate("en", 1280);
   const initial = await demoGeometry();
-  await harness.screenshot(resolve(SWAP_EVIDENCE, "copy-front.png"));
-  assert.ok(initial.demoPlane.width > 800);
-  assert.ok(Math.abs(initial.copyPlane.width - initial.demoPlane.width) <= 1);
-  assert.ok(Math.abs(initial.copyPlane.height - initial.demoPlane.height) <= 1);
-  assert.deepEqual(
-    [initial.copyPlane.left - initial.demoPlane.left, initial.copyPlane.top - initial.demoPlane.top],
-    [40, 40],
-  );
+  await harness.screenshot(resolve(SWAP_EVIDENCE, "side-by-side.png"));
+  assert.ok(initial.demoPlane.width > 600);
+  assert.ok(initial.copyPlane.right <= initial.demoPlane.left);
   assert.equal(initial.copyChromeVisible, true);
   assert.notEqual(initial.copyGridBackground, "none");
   assert.ok(initial.titleFontSize >= 48);
+  // The title, both actions, and the result pane all sit inside the first viewport.
+  const visible = await evaluate(`(() => {
+    const rect = (node) => node.getBoundingClientRect();
+    const title = rect(document.querySelector("h1"));
+    const start = rect(document.querySelector("[data-home-start]"));
+    const fundamentals = rect(document.querySelector("[data-home-fundamentals]"));
+    const result = rect(document.querySelector("#home-demo-result"));
+    return [title, start, fundamentals, result].every((box) => box.top >= 0 && box.bottom <= innerHeight && box.width > 0);
+  })()`);
+  assert.equal(visible, true);
   await evaluate(`document.documentElement.classList.add("dark")`);
   const dark = await demoGeometry();
   assert.ok(
@@ -131,54 +139,6 @@ test("desktop Home hero uses equal offset cards with reciprocal sharp plane orde
     JSON.stringify({ color: dark.leadColor, background: dark.copyBackgroundColor }),
   );
   assert.equal(initial.editor.top, initial.result.top);
-  assert.deepEqual([initial.copyZ, initial.demoZ, initial.copyOpacity, initial.demoOpacity, initial.copyFilter, initial.demoFilter], ["20", "10", "1", "1", "none", "none"]);
-
-  const exposedX = initial.demoPlane.left + 100;
-  const exposedY = initial.demoPlane.top + 10;
-  const exposedCard = await evaluate(`document.elementFromPoint(${exposedX}, ${exposedY})?.closest("[data-home-card]")?.dataset.homeCard`);
-  assert.equal(exposedCard, "demo");
-  await evaluate(`(() => {
-    window.__homeCardTransition = Promise.all(
-      [...document.querySelectorAll("[data-home-card]")].map(
-        (card) => new Promise((resolve) => card.addEventListener("transitionend", resolve, { once: true })),
-      ),
-    );
-    return true;
-  })()`);
-  await harness.mouse({ type: "mouseMoved", x: exposedX, y: exposedY });
-  await harness.mouse({ type: "mousePressed", x: exposedX, y: exposedY, button: "left", clickCount: 1 });
-  await harness.mouse({ type: "mouseReleased", x: exposedX, y: exposedY, button: "left", clickCount: 1 });
-  await waitFor(`getComputedStyle(document.querySelector('[data-home-card="demo"]')).zIndex === "20"`);
-  await evaluate(`window.__homeCardTransition`);
-  const active = await demoGeometry();
-  await harness.screenshot(resolve(SWAP_EVIDENCE, "demo-front.png"));
-  assert.deepEqual([active.copyZ, active.demoZ], ["10", "20"]);
-  assert.deepEqual([active.copyOpacity, active.demoOpacity, active.copyFilter, active.demoFilter], ["1", "1", "none", "none"]);
-  assert.ok(Math.abs(active.copyPlane.width - active.demoPlane.width) <= 1);
-  assert.ok(Math.abs(active.copyPlane.height - active.demoPlane.height) <= 1);
-  assert.deepEqual(
-    [active.demoPlane.left - active.copyPlane.left, active.demoPlane.top - active.copyPlane.top],
-    [40, 40],
-  );
-
-  await harness.send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-  });
-  const reducedX = active.copyPlane.left + 100;
-  const reducedY = active.copyPlane.top + 10;
-  const reducedTarget = await evaluate(`document.elementFromPoint(${reducedX}, ${reducedY})?.closest("[data-home-card]")?.dataset.homeCard`);
-  assert.equal(reducedTarget, "copy");
-  await harness.mouse({ type: "mouseMoved", x: reducedX, y: reducedY });
-  await harness.mouse({ type: "mousePressed", x: reducedX, y: reducedY, button: "left", clickCount: 1 });
-  await harness.mouse({ type: "mouseReleased", x: reducedX, y: reducedY, button: "left", clickCount: 1 });
-  await waitFor(`getComputedStyle(document.querySelector('[data-home-card="copy"]')).zIndex === "20"`);
-  const reduced = await demoGeometry();
-  assert.deepEqual(
-    [reduced.copyPlane.left - reduced.demoPlane.left, reduced.copyPlane.top - reduced.demoPlane.top],
-    [40, 40],
-  );
-  assert.equal(await evaluate(`getComputedStyle(document.querySelector('[data-home-card="copy"]')).transitionProperty`), "none");
-  await harness.send("Emulation.setEmulatedMedia", { features: [] });
 });
 
 test("Home demo keeps localized responsive content visible and intrinsically bounded", async () => {

@@ -14,7 +14,7 @@ function stripLineBreaks(html: string): string {
   return html.replace(/<\/span>\n<span class="line">/g, '</span><span class="line">');
 }
 
-export default async function HomeDemo({ locale, initial }: { locale: Locale; initial: Language }) {
+export default async function HomeDemo({ locale, initial }: { locale: Locale; initial: Language | null }) {
   const recorded = readHomeDemo();
   const demos: HomeDemoData[] = await Promise.all(
     LANGUAGES.map(async (id) => {

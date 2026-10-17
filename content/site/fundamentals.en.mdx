@@ -1,0 +1,192 @@
+---
+title: Hardware fundamentals
+description: Bits and width, combinational and sequential circuits, clock and reset, reading a waveform, and the role of a testbench — the ideas shared by the BSV, Verilog and Chisel tracks.
+updated: 2026-10-17
+noAds: true
+---
+
+# Hardware fundamentals
+
+BSV, Verilog and Chisel are three independent tracks with their own notation and
+reading order. All three describe the same thing: digital circuits built from bits,
+logic and clocked registers. This page collects the ideas every track relies on, in
+language-neutral form. It is not a prerequisite; start with any track and return
+here when a term is unfamiliar.
+
+## Bits and width
+
+Every value in hardware is a fixed number of bits. That number is the value's
+*width*. It is chosen when a signal is declared and does not change while the
+circuit runs.
+
+A signal of width *n* can hold 2^n distinct bit patterns. The same pattern means
+different numbers depending on how it is read:
+
+| Width | Unsigned range | Signed (two's complement) range |
+|---|---|---|
+| 4 bits | 0 to 15 | -8 to 7 |
+| 8 bits | 0 to 255 | -128 to 127 |
+| *n* bits | 0 to 2^n - 1 | -2^(n-1) to 2^(n-1) - 1 |
+
+The 4-bit pattern `1111` is 15 read as unsigned and -1 read as signed; the bits are
+identical.
+
+A result that does not fit is *truncated*: the high bits are dropped. In 4 bits,
+9 + 8 = 17, which is `10001` and needs 5 bits; stored in a 4-bit signal it becomes
+`0001`, which is 1. An adder that must keep the carry needs an output one bit wider
+than its inputs. Whether a width mismatch is an error, an automatic extension or a
+silent truncation depends on the language; the chapters below say which.
+
+**Where this appears in each track**
+
+- BSV: [Types](/docs/en/bsv/types), [Important Primitives](/docs/en/bsv/important-primitives), [Lexical Elements](/docs/en/bsv/lexical-elements)
+- Verilog: [Basic Syntax](/docs/en/verilog/basic-syntax), [Module](/docs/en/verilog/module)
+- Chisel: [Data Types](/docs/en/chisel/data-types)
+
+## Combinational and sequential circuits
+
+A *combinational* circuit's output depends only on its current inputs. Change an
+input and, after a small propagation delay, the output follows. It stores nothing.
+A truth table describes it completely:
+
+| `a` | `b` | `a AND b` |
+|---|---|---|
+| 0 | 0 | 0 |
+| 0 | 1 | 0 |
+| 1 | 0 | 0 |
+| 1 | 1 | 1 |
+
+A *sequential* circuit contains registers, so its output depends on its inputs
+*and* on the stored values. A counter is the standard example: while `enable` is
+held at 1, the output changes every cycle even though the input does not.
+
+The pseudo-code below is illustrative, not any one language's syntax. The first
+line is combinational; the second is sequential.
+
+```text
+next  = count + 1            // computed from the current value, no memory
+count = next  (at the edge)  // stored, so it survives to the next cycle
+```
+
+Most designs mix the two: combinational logic computes the next value, and
+registers hold it until the next clock edge.
+
+**Where this appears in each track**
+
+- BSV: [Modules and Interfaces](/docs/en/bsv/modules-and-interfaces), [Important Primitives](/docs/en/bsv/important-primitives), [Expressions](/docs/en/bsv/expressions)
+- Verilog: [Module](/docs/en/verilog/module), [Testbench](/docs/en/verilog/testbench)
+- Chisel: [Combinational Circuits](/docs/en/chisel/combinational-circuits), [Sequential Circuits](/docs/en/chisel/sequential-circuits)
+
+## Clock and reset
+
+The *clock* is a signal that alternates between 0 and 1 at a fixed period. A
+register updates only at the clock's *rising edge*, the instant the clock goes
+from 0 to 1. Between edges the register's output holds steady. The time from one
+rising edge to the next is *one cycle*.
+
+At the edge, a register captures the value on its input immediately before the
+edge. Every register in the design does this at the same instant, which is what
+makes behaviour predictable cycle by cycle.
+
+*Reset* forces registers to a known starting value; without it their contents at
+the start of simulation are undefined, often shown as `x`. A *synchronous* reset
+takes effect at the next rising edge; an *asynchronous* reset takes effect as soon
+as it is asserted. The tracks differ in the default, and in whether clock and reset
+are written explicitly or connected implicitly.
+
+The table traces a counter with reset value 0 that increments at every edge:
+
+| Rising edge | `rst` just before | `count` just before | `count` just after |
+|---|---|---|---|
+| 1 | 1 | undefined | 0 |
+| 2 | 0 | 0 | 1 |
+| 3 | 0 | 1 | 2 |
+| 4 | 0 | 2 | 3 |
+
+**Where this appears in each track**
+
+- BSV: [Important Primitives](/docs/en/bsv/important-primitives), [Static and Dynamic Semantics](/docs/en/bsv/static-and-dynamic-semantics), [Introduction](/docs/en/bsv/introduction)
+- Verilog: [Testbench](/docs/en/verilog/testbench), [Module](/docs/en/verilog/module)
+- Chisel: [Sequential Circuits](/docs/en/chisel/sequential-circuits), [Modules](/docs/en/chisel/modules)
+
+## Reading a waveform
+
+A waveform records each signal's value over time. Time runs left to right; each row
+is one signal. The rising edges of the clock are the reference points for reading
+everything else.
+
+In the illustrative trace below, each column is one time unit. `q` is a register
+that adds 1 at every rising edge where `en` is 1.
+
+```text
+time   0         10        20        30
+clk    _____-----_____-----_____-----_____-----
+en     0000000000111111111111111111110000000000
+q      0000000000000001111111111222222222222222
+edge        ^         ^         ^         ^
+            1         2         3         4
+```
+
+Read it edge by edge:
+
+- `en` rises at time 10, between edges 1 and 2. Nothing happens to `q` yet.
+- At edge 2 (time 15), `en` was 1 just before the edge, so `q` becomes 1 just after.
+- At edge 3 (time 25), `en` is still 1, so `q` becomes 2.
+- `en` falls at time 30. At edge 4 (time 35) `en` was 0, so `q` holds at 2.
+
+Two rules follow. A register's input is *sampled* just before the edge and its
+output changes just after. A value written in one cycle is therefore visible only
+from the next cycle on; reading the register in the cycle it is written returns the
+old value. This one-cycle delay is not a bug; it is what a register is for.
+
+**Where this appears in each track**
+
+- BSV: [Important Primitives](/docs/en/bsv/important-primitives), [Static and Dynamic Semantics](/docs/en/bsv/static-and-dynamic-semantics), [Finite State Machines](/docs/en/bsv/finite-state-machines)
+- Verilog: [Waveform](/docs/en/verilog/waveform), [Testbench](/docs/en/verilog/testbench)
+- Chisel: [Waveform](/docs/en/chisel/waveform), [Printing](/docs/en/chisel/printing)
+
+## The role of a testbench
+
+Design code describes hardware. A *testbench* is simulation-only code that
+exercises the design:
+
+| Testbench job | What it means |
+|---|---|
+| Generate clock and reset | Toggle the clock at a fixed period; hold reset for a few cycles at the start |
+| Drive inputs | Set input values at chosen times or cycles |
+| Observe outputs | Read outputs and print them, or compare them with expected values |
+| Finish | Stop the simulation once the checks are done |
+
+A testbench may use features with no hardware meaning: time delays, printing, file
+output, an explicit "finish". They are never synthesised, and keeping them in the
+testbench keeps the design code free of simulation-only constructs.
+
+A testbench for the counter above, described in plain steps:
+
+```text
+hold reset for 2 cycles
+set en = 1
+wait 2 cycles
+check q == 2
+set en = 0
+wait 1 cycle
+check q == 2
+finish
+```
+
+The tracks build testbenches differently: in Verilog, a module with `initial`
+blocks and system tasks; in BSV, a module whose rules drive the design and print
+results; in Chisel, Scala test code that pokes ports and checks expectations. The
+job is the same in each case.
+
+**Where this appears in each track**
+
+- BSV: [Introduction](/docs/en/bsv/introduction), [Important Primitives](/docs/en/bsv/important-primitives), [Modules and Interfaces](/docs/en/bsv/modules-and-interfaces)
+- Verilog: [Testbench](/docs/en/verilog/testbench), [Waveform](/docs/en/verilog/waveform)
+- Chisel: [Testbench](/docs/en/chisel/testbench), [Printing](/docs/en/chisel/printing)
+
+## Starting a track
+
+Each track opens with its own first program: [BSV — Introduction](/docs/en/bsv/introduction),
+[Verilog — Basic Syntax](/docs/en/verilog/basic-syntax), or
+[Chisel — Introduction](/docs/en/chisel/introduction). Pick any one of them.

@@ -59,4 +59,5 @@ export const LANGUAGE_LABEL: Record<Language, string> = {
 export { topicLabel } from "./topic-labels.mjs";
 export { UI } from "./i18n-ui.ts";
 export type { UiStrings } from "./i18n-ui.ts";
-export { LANGUAGE_BLURB } from "./i18n-pages.ts";
+export { COURSE, LANGUAGE_BLURB } from "./i18n-pages.ts";
+export type { CourseCopy } from "./i18n-pages.ts";

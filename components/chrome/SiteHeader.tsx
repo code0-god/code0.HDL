@@ -79,16 +79,21 @@ export default function SiteHeader({
   const locale = pathLocale ?? stored ?? DEFAULT_LOCALE;
   const t = UI[locale];
   const pathHdl = hdlFromPath(pathname);
-  const hdl = pathHdl ?? storedHdl ?? LANGUAGES[0];
+  // A docs or Practice path names the HDL; elsewhere the reader's remembered
+  // choice does. With neither there is no current HDL: no tab is marked, and
+  // Learn and Practice lead to the pages where the reader chooses one.
+  const hdl = pathHdl ?? storedHdl;
   const learnHrefFor = (language: Language) =>
-    `/docs/${locale}/${language}/${tree.find((branch) => branch.language === language)?.topics[0] ?? ""}`;
+    tree.some((branch) => branch.language === language) ? `/docs/${locale}/${language}` : `/docs/${locale}`;
   const practiceHrefFor = (language: Language) =>
     practiceLanguages.includes(language) ? `/practice/${locale}/${language}` : learnHrefFor(language);
   // A tab keeps the reader in the section they are in: Practice stays Practice.
   const tabHrefFor = (language: Language) =>
     isPracticePath(pathname) ? practiceHrefFor(language) : learnHrefFor(language);
-  const learnCurrent = pathname.startsWith(`/docs/${locale}/`);
-  const practiceCurrent = pathname.startsWith(`/practice/${locale}/`);
+  const learnHref = hdl ? learnHrefFor(hdl) : `/docs/${locale}`;
+  const practiceHref = hdl ? practiceHrefFor(hdl) : `/practice/${locale}`;
+  const learnCurrent = pathname === `/docs/${locale}` || pathname.startsWith(`/docs/${locale}/`);
+  const practiceCurrent = pathname === `/practice/${locale}` || pathname.startsWith(`/practice/${locale}/`);
   const fullWidth = PRACTICE_DETAIL_PATH.test(pathname);
 
   // The icon swap is CSS, so it never disagrees with the class the head script
@@ -210,7 +215,7 @@ export default function SiteHeader({
 
         <nav aria-label={t.siteNavigation} className="ml-1 flex items-center gap-0 sm:ml-2 sm:gap-0.5">
           <Link
-            href={learnHrefFor(hdl)}
+            href={learnHref}
             aria-current={learnCurrent ? "location" : undefined}
             className={`inline-flex min-h-11 items-center rounded-md px-2 py-1.5 sm:min-h-0 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2.5 ${
               learnCurrent
@@ -221,7 +226,7 @@ export default function SiteHeader({
             {t.learn}
           </Link>
           <Link
-            href={practiceHrefFor(hdl)}
+            href={practiceHref}
             aria-current={practiceCurrent ? "location" : undefined}
             className={`inline-flex min-h-11 items-center rounded-md px-2 py-1.5 sm:min-h-0 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2.5 ${
               practiceCurrent
