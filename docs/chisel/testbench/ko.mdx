@@ -509,7 +509,7 @@ dut.io.sum.expect(1.U)
 `expect-failure` 예제와 `timeout` 예제 아래의 실습 문제에서 이 진단을 직접 사용합니다.
 첫 문제의 펄스 확장기는 출력이 1이 되지 않습니다. 카운터를 구현하고, 실패한 `expect`가
 알려 주는 step 번호로 아직 틀린 사이클을 찾아보세요. 두 번째 문제에서는 카운트다운이
-`done`을 내지 않아 대기 반복문이 `idle cycle` timeout에 걸립니다. 출력된 기록에서
+`done`을 내지 않아 대기 반복문에서 `idle cycle` timeout이 발생합니다. 출력된 기록에서
 카운트가 멈추는 지점을 찾아보세요.
 
 텍스트 출력은 한 번에 값 하나만 보여 줍니다. 다음 장 [파형](/docs/ko/chisel/waveform)에서는
