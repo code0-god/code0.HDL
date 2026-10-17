@@ -39,3 +39,4 @@ tsconfig.tsbuildinfo
 practice/**/*.bo
 practice/**/mk*.v
 practice/**/sim.out
+.omx/
