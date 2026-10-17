@@ -4,7 +4,6 @@ import type { Metadata } from 'next'
 import SiteFooter from '@/components/chrome/SiteFooter'
 import CourseCards from '@/components/docs/CourseCards'
 import HomeDemo from '@/components/home/HomeDemo'
-import HomeStage from '@/components/home/HomeStage'
 import { HDL_COOKIE } from '@/lib/hdl-preference'
 import { SITE_URL } from '@/lib/seo'
 import { DEFAULT_LOCALE, LOCALE_COOKIE, UI, asLanguage, asLocale } from '@/lib/i18n'
@@ -43,24 +42,26 @@ export default async function Home() {
 
   return (
     <>
-      <HomeStage
-        copy={
-          <>
-            <h1
-              className={`whitespace-pre-line text-4xl font-bold sm:text-5xl ${
-                // Tight tracking suits Latin display type; Hangul set that tight
-                // runs syllables into each other, so Korean keeps normal spacing.
-                locale === 'ko'
-                  ? 'leading-[1.18] tracking-normal [word-break:keep-all]'
-                  : 'leading-[1.08] tracking-[-0.035em]'
-              }`}
-            >
-              {t.homeTitle}
-            </h1>
-            <p className={`mt-5 text-lg leading-relaxed text-slate-600 dark:text-slate-300 ${keepAll}`}>
-              {t.homeLead}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+      {/* The first viewport: a short full-width title block, then one execution
+          panel that gets the whole content width. Emphasising the title at the
+          panel's expense would shrink the code and the waveform, which are the
+          point of the page. */}
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:pt-12">
+        <header data-home-hero className={keepAll}>
+          <h1
+            className={`whitespace-pre-line text-3xl font-bold sm:text-4xl lg:text-5xl ${
+              // Tight tracking suits Latin display type; Hangul set that tight
+              // runs syllables into each other, so Korean keeps normal spacing.
+              locale === 'ko'
+                ? 'leading-[1.18] tracking-normal [word-break:keep-all]'
+                : 'leading-[1.08] tracking-[-0.035em]'
+            }`}
+          >
+            {t.homeTitle}
+          </h1>
+          <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <p className="max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">{t.homeLead}</p>
+            <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
               <a
                 href="#home-tracks"
                 data-home-start
@@ -76,12 +77,14 @@ export default async function Home() {
                 {t.homeFundamentals}
               </Link>
             </div>
-          </>
-        }
-        demo={<HomeDemo locale={locale} initial={hdl} />}
-      />
+          </div>
+        </header>
+        <div className="mt-8">
+          <HomeDemo locale={locale} initial={hdl} />
+        </div>
+      </div>
 
-      <div className={`mx-auto max-w-6xl px-4 pb-4 pt-20 sm:px-6 ${keepAll}`}>
+      <div className={`mx-auto max-w-6xl px-4 pb-4 pt-16 sm:px-6 ${keepAll}`}>
         <section id="home-tracks" aria-labelledby="home-tracks-heading" className="scroll-mt-20">
           <div className="max-w-2xl">
             <h2

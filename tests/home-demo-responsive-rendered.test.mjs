@@ -6,10 +6,15 @@ import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const EVIDENCE_FRAMES = resolve(ROOT, ".omo/evidence/task-8-frames");
-const SWAP_EVIDENCE = resolve(ROOT, ".omo/evidence/home-stage");
+const HERO_EVIDENCE = resolve(ROOT, ".omo/evidence/home-stage");
 const harness = createRenderedNext("home-demo-responsive");
 const evaluate = (expression) => harness.evaluate(expression);
 const waitFor = (expression) => harness.waitFor(expression);
+
+// The widths the hero is specified at. From SIDE_BY_SIDE the source and the
+// result share one row; below it they are tabs.
+const WIDTHS = [320, 768, 1024, 1440];
+const SIDE_BY_SIDE = 1024;
 
 function contrastRatio(foreground, background) {
   const channels = (color) => color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
@@ -39,66 +44,73 @@ async function navigate(locale, width) {
 function assertResponsiveGeometry(layout, width) {
   const tolerance = 1;
   assert.equal(layout.documentWidth, layout.viewport);
-  assert.ok(layout.shell.left >= 0 && layout.shell.right <= width);
-  assert.ok(layout.grid.left >= layout.shell.left && layout.grid.right <= layout.shell.right);
-  if (width >= 768) assert.ok(Math.abs(layout.grid.width - layout.shellContentWidth) <= tolerance);
-  assert.ok(layout.editor.left >= layout.grid.left - tolerance);
-  assert.ok(layout.editor.right <= layout.grid.right + tolerance);
-  assert.ok(layout.result.left >= layout.grid.left - tolerance);
-  assert.ok(layout.result.right <= layout.grid.right + tolerance);
-  if (width >= 768 && width < 1024) {
-    assert.ok(Math.abs(layout.editor.width - layout.grid.width) <= tolerance);
-    assert.ok(Math.abs(layout.result.width - layout.grid.width) <= tolerance);
+  // The panel takes the whole content width at every size.
+  assert.ok(layout.shell.left >= layout.stage.left && layout.shell.right <= layout.stage.right);
+  assert.ok(Math.abs(layout.shell.width - layout.stageContentWidth) <= tolerance);
+  assert.ok(layout.hero.width > 0 && layout.hero.bottom <= layout.shell.top);
+  // Both actions are real targets and inside the page.
+  for (const action of [layout.start, layout.fundamentals]) {
+    assert.ok(action.height >= 36 && action.width > 0);
+    assert.ok(action.left >= 0 && action.right <= width);
   }
-  if (width >= 1024) assert.ok(Math.abs(layout.editor.width + layout.result.width - layout.grid.width) <= tolerance);
   assert.ok(layout.hint.width > 0 && layout.hint.height > 0);
-  assert.ok(layout.hint.left >= layout.grid.left && layout.hint.right <= layout.grid.right);
   assert.notEqual(layout.hintText, "");
-  assert.equal(layout.hintVisible, true);
-  assert.ok(layout.editor.height > 0 && layout.result.height > 0);
-  if (width < 1024) {
-    assert.ok(layout.copyPlane.bottom <= layout.demoPlane.top);
-    assert.ok(layout.result.top >= layout.editor.bottom - tolerance);
+  if (width >= SIDE_BY_SIDE) {
+    // Source 3/5, result 2/5, one top edge, each wide enough to read.
+    assert.ok(layout.hero.height >= 120 && layout.hero.height <= 240, `hero ${layout.hero.height}px`);
+    assert.equal(layout.codeTabShown, false);
+    assert.ok(layout.source.width > 0 && layout.result.width > 0);
+    assert.ok(layout.source.left >= layout.shell.left && layout.source.right <= layout.result.left + tolerance);
+    assert.ok(layout.result.right <= layout.shell.right + tolerance);
+    assert.equal(layout.source.top, layout.result.top);
+    assert.ok(layout.source.width >= 560, `source ${layout.source.width}px`);
+    assert.ok(layout.result.width >= 320, `result ${layout.result.width}px`);
+    const share = layout.source.width / (layout.source.width + layout.result.width);
+    assert.ok(share >= 0.58 && share <= 0.62, `source share ${share}`);
+    assert.ok(Math.abs(layout.source.width + layout.result.width - layout.shellContentWidth) <= tolerance);
   } else {
-    // Side by side, neither card covering the other, sharing one top edge.
-    assert.ok(layout.copyPlane.right <= layout.demoPlane.left);
-    assert.ok(Math.abs(layout.copyPlane.top - layout.demoPlane.top) <= tolerance);
-    assert.ok(Math.abs(layout.copyPlane.height - layout.demoPlane.height) <= tolerance);
-    assert.equal(layout.editor.top, layout.result.top);
+    // Tabs: one pane at a time, each the full panel width when shown.
+    assert.equal(layout.codeTabShown, true);
+    const shown = [layout.source, layout.result].filter((box) => box.width > 0);
+    assert.equal(shown.length, 1);
+    assert.ok(shown[0].left >= layout.shell.left - tolerance && shown[0].right <= layout.shell.right + tolerance);
+    assert.ok(Math.abs(shown[0].width - layout.shellContentWidth) <= tolerance);
   }
 }
 
 function demoGeometry() {
   return evaluate(`(() => {
-    const result = document.querySelector("#home-demo-result");
-    const resultPane = result.parentElement; const grid = resultPane.parentElement;
-    const editorPane = grid.firstElementChild; const shell = grid.parentElement;
-    const hint = editorPane.firstElementChild.lastElementChild;
-    const demoPlane = shell.parentElement; const stage = demoPlane.parentElement; const copyPlane = stage.firstElementChild;
-    const copyChrome = copyPlane.querySelector("[data-home-copy-chrome]");
-    const copyGrid = copyPlane.querySelector("[data-home-copy-grid]");
-    const title = copyPlane.querySelector("h1");
-    const lead = title?.nextElementSibling;
-    const primaryAction = copyPlane.querySelector("a");
-    const rect = (node) => { const box = node.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height }; };
+    const shell = document.querySelector("[data-home-demo]");
+    const stage = shell.parentElement.parentElement;
+    const hero = document.querySelector("[data-home-hero]");
+    const title = hero.querySelector("h1");
+    const lead = title.nextElementSibling.querySelector("p");
+    const primaryAction = document.querySelector("[data-home-start]");
+    const hint = [...document.querySelectorAll("[data-home-demo-hint]")].find((node) => node.getClientRects().length > 0) ?? null;
+    const codeTab = document.querySelector("#home-demo-code-tab");
+    const rect = (node) => { const box = node ? node.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }; return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height }; };
     const rgb = (color) => {
       const canvas = document.createElement("canvas"); canvas.width = 1; canvas.height = 1;
       const context = canvas.getContext("2d"); context.fillStyle = color; context.fillRect(0, 0, 1, 1);
       return "rgb(" + [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(", ") + ")";
     };
+    const behind = (node) => {
+      for (let current = node; current; current = current.parentElement) {
+        const color = getComputedStyle(current).backgroundColor;
+        if (color && color !== "rgba(0, 0, 0, 0)" && color !== "transparent") return rgb(color);
+      }
+      return rgb("white");
+    };
     return {
-      shell: rect(shell), shellContentWidth: shell.clientWidth, grid: rect(grid), editor: rect(editorPane), result: rect(resultPane), hint: rect(hint),
-      demoPlane: rect(demoPlane), copyPlane: rect(copyPlane), demoZ: getComputedStyle(demoPlane).zIndex, copyZ: getComputedStyle(copyPlane).zIndex,
-      demoOpacity: getComputedStyle(demoPlane).opacity, copyOpacity: getComputedStyle(copyPlane).opacity,
-      demoFilter: getComputedStyle(demoPlane).filter, copyFilter: getComputedStyle(copyPlane).filter,
-      copyChromeVisible: copyChrome ? copyChrome.getClientRects().length > 0 : false,
-      copyGridBackground: copyGrid ? getComputedStyle(copyGrid).backgroundImage : "none",
-      titleFontSize: title ? Number.parseFloat(getComputedStyle(title).fontSize) : 0,
-      copyBackgroundColor: rgb(getComputedStyle(copyPlane).backgroundColor),
-      leadColor: lead ? rgb(getComputedStyle(lead).color) : "",
-      primaryActionColor: primaryAction ? rgb(getComputedStyle(primaryAction).color) : "",
-      primaryActionBackground: primaryAction ? rgb(getComputedStyle(primaryAction).backgroundColor) : "",
-      hintText: hint.textContent.trim(), hintVisible: hint.getClientRects().length > 0 && getComputedStyle(hint).visibility === "visible",
+      stage: rect(stage), stageContentWidth: stage.clientWidth - parseFloat(getComputedStyle(stage).paddingLeft) - parseFloat(getComputedStyle(stage).paddingRight),
+      shell: rect(shell), shellContentWidth: shell.clientWidth, hero: rect(hero),
+      source: rect(document.querySelector("#home-demo-source")), result: rect(document.querySelector("#home-demo-result")),
+      start: rect(primaryAction), fundamentals: rect(document.querySelector("[data-home-fundamentals]")),
+      hint: rect(hint), hintText: hint ? hint.textContent.trim() : "",
+      codeTabShown: codeTab ? codeTab.getClientRects().length > 0 : false,
+      titleFontSize: Number.parseFloat(getComputedStyle(title).fontSize),
+      leadColor: rgb(getComputedStyle(lead).color), leadBackground: behind(lead),
+      primaryActionColor: rgb(getComputedStyle(primaryAction).color), primaryActionBackground: rgb(getComputedStyle(primaryAction).backgroundColor),
       viewport: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth,
     };
   })()`);
@@ -107,25 +119,20 @@ function demoGeometry() {
 before(() => harness.start(), { timeout: 60_000 });
 after(() => harness.close());
 
-test("desktop Home hero shows title, both actions, and the demo at once", async () => {
-  rmSync(SWAP_EVIDENCE, { recursive: true, force: true });
-  mkdirSync(SWAP_EVIDENCE, { recursive: true });
-  await navigate("en", 1280);
+test("desktop Home hero shows title, both actions, source and result at once", async () => {
+  rmSync(HERO_EVIDENCE, { recursive: true, force: true });
+  mkdirSync(HERO_EVIDENCE, { recursive: true });
+  await navigate("en", 1440);
   const initial = await demoGeometry();
-  await harness.screenshot(resolve(SWAP_EVIDENCE, "side-by-side.png"));
-  assert.ok(initial.demoPlane.width > 600);
-  assert.ok(initial.copyPlane.right <= initial.demoPlane.left);
-  assert.equal(initial.copyChromeVisible, true);
-  assert.notEqual(initial.copyGridBackground, "none");
+  await harness.screenshot(resolve(HERO_EVIDENCE, "hero-1440.png"));
+  assertResponsiveGeometry(initial, 1440);
   assert.ok(initial.titleFontSize >= 48);
-  // The title, both actions, and the result pane all sit inside the first viewport.
+  // The title, both actions, the source and the result all sit inside the first viewport.
   const visible = await evaluate(`(() => {
     const rect = (node) => node.getBoundingClientRect();
-    const title = rect(document.querySelector("h1"));
-    const start = rect(document.querySelector("[data-home-start]"));
-    const fundamentals = rect(document.querySelector("[data-home-fundamentals]"));
-    const result = rect(document.querySelector("#home-demo-result"));
-    return [title, start, fundamentals, result].every((box) => box.top >= 0 && box.bottom <= innerHeight && box.width > 0);
+    return ["h1", "[data-home-start]", "[data-home-fundamentals]", "#home-demo-source", "#home-demo-result"]
+      .map((selector) => rect(document.querySelector(selector)))
+      .every((box) => box.top >= 0 && box.bottom <= innerHeight && box.width > 0);
   })()`);
   assert.equal(visible, true);
   await evaluate(`document.documentElement.classList.add("dark")`);
@@ -135,10 +142,9 @@ test("desktop Home hero shows title, both actions, and the demo at once", async 
     JSON.stringify({ color: dark.primaryActionColor, background: dark.primaryActionBackground }),
   );
   assert.ok(
-    contrastRatio(dark.leadColor, dark.copyBackgroundColor) >= 4.5,
-    JSON.stringify({ color: dark.leadColor, background: dark.copyBackgroundColor }),
+    contrastRatio(dark.leadColor, dark.leadBackground) >= 4.5,
+    JSON.stringify({ color: dark.leadColor, background: dark.leadBackground }),
   );
-  assert.equal(initial.editor.top, initial.result.top);
 });
 
 test("Home demo keeps localized responsive content visible and intrinsically bounded", async () => {
@@ -146,21 +152,34 @@ test("Home demo keeps localized responsive content visible and intrinsically bou
   mkdirSync(EVIDENCE_FRAMES, { recursive: true });
   const hints = new Set();
   for (const locale of ["en", "ko"]) {
-    for (const width of [375, 768, 1280]) {
+    for (const width of WIDTHS) {
       await navigate(locale, width);
       const layout = await demoGeometry();
       assertResponsiveGeometry(layout, width);
       hints.add(layout.hintText);
       await harness.screenshot(resolve(EVIDENCE_FRAMES, `${locale}-${width}.png`));
+      if (width < SIDE_BY_SIDE) {
+        // The source opens first; the waveform tab swaps it for a plot that fits.
+        assert.ok(layout.source.width > 0);
+        await evaluate(`document.querySelector("#home-demo-waveform-tab").click()`);
+        await waitFor(`document.querySelector("#home-demo-result svg")?.getClientRects().length > 0`);
+        const swapped = await demoGeometry();
+        assert.equal(swapped.source.width, 0);
+        assert.ok(Math.abs(swapped.result.width - swapped.shellContentWidth) <= 1);
+        assert.equal(swapped.documentWidth, swapped.viewport);
+        const plotFits = await evaluate(`(() => { const plot = document.querySelector("#home-demo-result svg"); return plot.getBoundingClientRect().width <= plot.parentElement.getBoundingClientRect().width + 1; })()`);
+        assert.equal(plotFits, true);
+        await harness.screenshot(resolve(EVIDENCE_FRAMES, `${locale}-${width}-waveform.png`));
+      }
     }
   }
   assert.equal(hints.size, 2);
 });
 
 test("responsive geometry contract rejects a forced non-shrinkable child", async () => {
-  await navigate("ko", 375);
-  assertResponsiveGeometry(await demoGeometry(), 375);
-  await evaluate(`document.querySelector("#home-demo-result").parentElement.parentElement.firstElementChild.style.minWidth = "630px"`);
+  await navigate("ko", 320);
+  assertResponsiveGeometry(await demoGeometry(), 320);
+  await evaluate(`document.querySelector("#home-demo-source").style.minWidth = "630px"`);
   const forced = await demoGeometry();
-  assert.throws(() => assertResponsiveGeometry(forced, 375));
+  assert.throws(() => assertResponsiveGeometry(forced, 320));
 });
