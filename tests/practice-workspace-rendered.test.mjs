@@ -188,7 +188,8 @@ test("result panel owns scrolling and tabs use roving keyboard focus", async () 
 
 test("shared waveform controls expose pressed state, keyboard focus, and responsive trace width", async () => {
   for (const locale of ["en", "ko"]) {
-    // Given
+    // Given a reader who chose an HDL earlier, so the home demo opens on its waveform
+    await harness.send("Network.setCookie", { name: "hdl", value: "bsv", url: `http://127.0.0.1:${harness.state.port}` });
     await harness.navigate("/", {
       locale,
       width: 375,

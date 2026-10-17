@@ -337,8 +337,9 @@ export default function HomeDemoClient({
         </div>
       </div>
 
+      {demo && (
       <div className="flex items-center justify-between gap-3 border-t border-[#2b3138] px-2.5 py-1.5">
-        <p className="min-w-0 font-mono text-[11px] leading-snug text-[#6a7684]">{demo ? t.homeDemoCaveat : t.homeDemoShared}</p>
+        <p className="min-w-0 font-mono text-[11px] leading-snug text-[#6a7684]">{t.homeDemoCaveat}</p>
         {demo && (
           <button
             type="button"
@@ -361,6 +362,7 @@ export default function HomeDemoClient({
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }
