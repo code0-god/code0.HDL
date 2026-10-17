@@ -158,9 +158,18 @@ log "deploying $(git rev-parse --short HEAD) to $NEXT_PUBLIC_SITE_URL"
 # --------------------------------------------------------------- verify, build
 
 progress_run "installing dependencies" "$LOG_DIR/npm-ci.log" npm ci --include=dev
+
+# tsconfig includes the route types Next.js generates under .next/types and
+# .next.staging/types. Those describe whatever was built last, not this commit:
+# after a route rename the live build's validator.ts still imports the old page
+# paths and tsc fails before anything is built. Drop a staging tree a failed
+# deploy left behind and regenerate the live types from the checked-out source.
+# The server never reads types/, so rewriting them under the live .next is safe.
+rm -rf "$STAGING"
+progress_run "generating route types" "$LOG_DIR/typegen.log" \
+    node node_modules/next/dist/bin/next typegen
 progress_run "typecheck" "$LOG_DIR/typecheck.log" npm run typecheck
 
-rm -rf "$STAGING"
 progress_run "building into $(basename "$STAGING")" "$LOG_DIR/build.log" \
     env NEXT_DIST_DIR=".next.staging" npm run build
 

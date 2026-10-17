@@ -397,7 +397,7 @@ which:
    and separate data mounts
 3. rejects any retired local service, legacy `piston_api` container, or API on
    port `2000`, then verifies `/api/v2/runtimes` on both selected executors
-4. `npm ci`, `npm run typecheck`, `npm test` — the full suite, against the
+4. `npm ci`, `next typegen`, `npm run typecheck`, `npm test` — the full suite, against the
    running executors, so a green deploy means the toolchains still execute
    through their intended executor path; test-launched Next.js builds use a
    disposable `.next.test.<pid>` directory and never overwrite live `.next`
