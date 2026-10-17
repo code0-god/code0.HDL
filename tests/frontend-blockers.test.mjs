@@ -198,9 +198,12 @@ test("practice live status distinguishes every execution and grading outcome", (
   const copy = read("components/practice/copy.ts");
 
   // When status selection is inspected
-  // Then successful Run, run failure, request errors, pass, and wrong answer stay distinct
+  // Then successful Run, run failure, an unconfirmed submission, pass, and wrong answer stay distinct
   assert.match(workspace, /type RunOutcome = "idle" \| "succeeded" \| "failed"/);
-  assert.match(workspace, /gradeError \? gradeError/);
+  assert.match(workspace, /gradeError \? strings\.unverified/);
+  assert.match(workspace, /strings\.gradeErrors\[failure\.data\.error\]/);
+  assert.match(copy, /unverified: string/);
+  assert.match(copy, /gradeErrors: Readonly<Record<string, string>>/);
   assert.match(workspace, /strings\.runSucceeded/);
   assert.match(workspace, /strings\.runFailed/);
   assert.match(workspace, /grade\.passed \? strings\.passed : strings\.failed/);
