@@ -39,6 +39,10 @@ TEST_DIST="$ROOT/$TEST_DIST_NAME"
 NEXT_ENV_BACKUP="$ROOT/$TEST_DIST_NAME.next-env.d.ts"
 TSCONFIG_BACKUP="$ROOT/$TEST_DIST_NAME.tsconfig.json"
 CANDIDATE_PID=""
+# Written into every build before it goes live, so a later deploy knows which
+# commit the running build and its content tree belong to.
+DEPLOYED_SHA_FILE="DEPLOYED_SHA"
+SWAPPED=0
 
 mkdir -p "$LOG_DIR"
 cp "$ROOT/next-env.d.ts" "$NEXT_ENV_BACKUP"
@@ -59,9 +63,31 @@ stop_candidate() {
         CANDIDATE_PID=""
     fi
 }
+# The server reads docs/, practice/, and content/ off this checkout at request
+# time, so the checkout is part of what is deployed. deploy.yml resets it to
+# the new commit before this script runs; if the deploy then stops before the
+# swap, the old build keeps serving against the new commit's files. Put the
+# checkout back on the commit the live build came from, so the two agree again.
+restore_live_checkout() {
+    local previous
+    previous=$(cat "$LIVE/$DEPLOYED_SHA_FILE" 2>/dev/null || git rev-parse -q --verify ORIG_HEAD 2>/dev/null || true)
+    [ -n "$previous" ] || return 0
+    [ "$previous" != "$(git rev-parse HEAD)" ] || return 0
+    if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+        printf '\n!! the checkout has local changes, so it was left on %s while %s keeps serving %s. Make them agree before the next request that reads content.\n' \
+            "$(git rev-parse --short HEAD)" "$SERVICE" "$(git rev-parse --short "$previous")" >&2
+        return 0
+    fi
+    git reset -q --hard "$previous"
+    printf '\n== checkout restored to %s, the commit the running build was made from\n' "$(git rev-parse --short HEAD)"
+}
 cleanup_deploy() {
+    local status=$?
     stop_candidate
     cleanup_test_build
+    if [ "$status" -ne 0 ] && [ "$SWAPPED" -eq 0 ]; then
+        restore_live_checkout
+    fi
 }
 trap cleanup_deploy EXIT
 
@@ -219,11 +245,13 @@ stop_candidate
 # ----------------------------------------------------------------------- swap
 
 log "swapping in the new build"
+git rev-parse HEAD > "$STAGING/$DEPLOYED_SHA_FILE"
 rm -rf "$PREVIOUS"
 if [ -d "$LIVE" ]; then
     mv "$LIVE" "$PREVIOUS"
 fi
 mv "$STAGING" "$LIVE"
+SWAPPED=1
 
 restart_service() {
     sudo systemctl restart "$SERVICE"
@@ -280,6 +308,7 @@ fi
 log "rolling back"
 rm -rf "$LIVE"
 mv "$PREVIOUS" "$LIVE"
+restore_live_checkout
 restart_service
 
 if wait_healthy; then

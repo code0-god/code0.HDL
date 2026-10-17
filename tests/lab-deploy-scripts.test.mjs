@@ -63,6 +63,22 @@ test("deploy isolates test builds from the live Next.js artifact", () => {
   assert.match(nextAppTest, /process\.env\.NEXT_DIST_DIR \?\? '\.next'/);
 });
 
+test("deploy keeps the checkout on the commit the live build was made from", () => {
+  // Given: the server reads docs/, practice/, and content/ off the checkout at
+  // request time, and deploy.yml resets that checkout before deploy.sh runs
+  const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
+
+  // When: a deploy stops before the swap, or rolls back after it
+  // Then: the checkout returns to the commit recorded inside the live build
+  assert.match(deploy, /git rev-parse HEAD > "\$STAGING\/\$DEPLOYED_SHA_FILE"/);
+  assert.match(deploy, /if \[ "\$status" -ne 0 \] && \[ "\$SWAPPED" -eq 0 \]; then\n\s+restore_live_checkout/);
+  assert.match(deploy, /mv "\$PREVIOUS" "\$LIVE"\nrestore_live_checkout/);
+  assert.match(deploy, /git status --porcelain --untracked-files=no/);
+  // and the tsconfig/next-env backups are put back before the reset so they
+  // cannot leave the restored tree dirty
+  assert.ok(deploy.indexOf("cleanup_test_build\n    if [") < deploy.indexOf("restore_live_checkout\n    fi"));
+});
+
 test("deploy tests the candidate build instead of the active release", () => {
   const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
   const buildIndex = deploy.indexOf('progress_run "building into $(basename "$STAGING")"');
