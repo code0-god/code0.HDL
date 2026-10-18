@@ -149,7 +149,11 @@ is just a Scala `Int` until Chisel builds the literal. Section 8 runs this failu
 
 ### 3.1 Extension and truncation at a connection
 
-Connecting a value to a sink of a different width adjusts the width silently.
+Connecting a value to a sink of a different width adjusts the width silently,
+provided the sink has a fixed width and the same signedness. A sink whose width
+is still being inferred, such as `Wire(UInt())`, takes the width of what is
+connected instead of truncating, and connecting a `UInt` to an `SInt` is a type
+error rather than an adjustment.
 
 | Case | What happens | Example: a 4-bit value into an 8-bit sink |
 |---|---|---|
@@ -157,7 +161,7 @@ Connecting a value to a sink of a different width adjusts the width silently.
 | Narrow `SInt` into a wider sink | Sign extension: new high bits copy the sign bit | `1101` becomes `1111_1101` |
 | Wide value into a narrower sink | Truncation: the high bits are dropped | an 8-bit `1100_1000` into 4 bits leaves `1000` |
 
-No connection produces a warning. That convenience is also the most common way bits
+None of these fixed-width connections produces a warning. That convenience is also the most common way bits
 go missing, so declare port widths explicitly and check them first when a value
 looks wrong.
 
@@ -265,7 +269,7 @@ Every operator has a fixed rule for its result width, applied during elaboration
 | `x * y` | `w(x) + w(y)` |
 | `x & y`, `x \| y`, `x ^ y` | `max(w(x), w(y))` |
 | `x << n` with a Scala `Int` `n` | `w(x) + n` |
-| `x >> n` with a Scala `Int` `n` | `w(x) - n` |
+| `x >> n` with a Scala `Int` `n` | `max(w(x) - n, 1)` |
 | `x === y`, `x < y`, other comparisons | 1 |
 | `Cat(x, y)` | `w(x) + w(y)` |
 

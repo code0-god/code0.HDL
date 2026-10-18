@@ -82,8 +82,9 @@ second index must currently be `0`.
 
 ### 2.2 Width changes must be explicit
 
-BSV never adjusts a width on its own. Narrowing and widening assignments are both
-compile errors.
+BSV never adjusts the width of a sized value on its own. Narrowing and widening
+assignments are both compile errors; only an unsized integer literal takes the
+width of its target, so `Bit#(8) x = 5;` is fine.
 
 ```bsv
 Bit#(4) nibble = 4'b1100;

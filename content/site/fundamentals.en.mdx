@@ -13,6 +13,10 @@ logic and clocked registers. This page collects the ideas every track relies on,
 language-neutral form. It is not a prerequisite; start with any track and return
 here when a term is unfamiliar.
 
+**Step-by-step units.** This page is an overview of five ideas at once. To work through them one at a
+time, with experiments and checks, follow the eight units of the
+[fundamentals learning path](/learn/en/fundamentals). No language course requires finishing them first.
+
 ## Bits and width
 
 Every value in hardware is a fixed number of bits. That number is the value's
@@ -79,9 +83,11 @@ registers hold it until the next clock edge.
 
 ## Clock and reset
 
-The *clock* is a signal that alternates between 0 and 1 at a fixed period. A
-register updates only at the clock's *rising edge*, the instant the clock goes
-from 0 to 1. Between edges the register's output holds steady. The time from one
+The *clock* is a signal that alternates between 0 and 1 at a fixed period. This
+primer assumes one clock and positive-edge registers: such a register updates only
+at the clock's *rising edge*, the instant the clock goes from 0 to 1. Registers
+that act on the falling edge exist, and an asynchronous reset changes a register
+without any edge; each language's lessons say when they appear. Between edges the register's output holds steady. The time from one
 rising edge to the next is *one cycle*.
 
 At the edge, a register captures the value on its input immediately before the
@@ -134,9 +140,10 @@ Read it edge by edge:
 - At edge 3 (time 25), `en` is still 1, so `q` becomes 2.
 - `en` falls at time 30. At edge 4 (time 35) `en` was 0, so `q` holds at 2.
 
-Two rules follow. A register's input is *sampled* just before the edge and its
-output changes just after. A value written in one cycle is therefore visible only
-from the next cycle on; reading the register in the cycle it is written returns the
+Two rules follow for an edge-triggered register. Its input is *sampled* just
+before the edge and its output changes just after. A value written in one cycle is
+therefore visible only from the next cycle on; reading the register in the cycle
+it is written returns the
 old value. This one-cycle delay is not a bug; it is what a register is for.
 
 **Where this appears in each track**
@@ -158,8 +165,9 @@ exercises the design:
 | Finish | Stop the simulation once the checks are done |
 
 A testbench may use features with no hardware meaning: time delays, printing, file
-output, an explicit "finish". They are never synthesised, and keeping them in the
-testbench keeps the design code free of simulation-only constructs.
+output, an explicit "finish". Synthesis tools ignore or reject such constructs,
+with the exact list depending on the tool, and keeping them in the testbench keeps
+the design code free of simulation-only constructs.
 
 A testbench for the counter above, described in plain steps:
 

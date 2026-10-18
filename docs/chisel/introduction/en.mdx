@@ -26,16 +26,20 @@ circuit itself", so this chapter starts there.
 - The build pipeline every runnable example in this track uses
 
 **Before you start.** This is the first chapter of the Chisel track, so there is
-no earlier chapter to read. You should be able to read basic Scala: a `class`
-with constructor parameters, `val` and `var`, and a `for` loop. From digital logic
+no earlier chapter to read. No Scala is assumed: the Scala this chapter uses (a
+`class` with constructor parameters, `val` and `var`, a `for` loop) is explained
+where it first appears, and the Chisel learning path introduces each piece just
+before the lesson that needs it. From digital logic
 you only need AND, OR, and binary numbers; registers and multiplexers are
 introduced in the chapters that use them.
 
 ## 1. A program that builds a circuit
 
-Verilog and VHDL began as simulation languages, and much of what they can express
-has no direct hardware meaning. Chisel takes a different position: every hardware
-construct it offers describes synthesizable binary logic, and the full power of
+Chisel separates two things that other HDLs mix in one language: the hardware
+types and operators, every one of which describes synthesizable binary logic, and
+the program that assembles them. Simulation-only constructs still exist, as
+`printf`, `assert` and `stop`, but they are visibly apart from the hardware. The
+full power of
 Scala — loops, functions, classes, collections — is available for deciding
 *which* circuit to build. A Chisel program that produces a family of designs from
 parameters is called a *circuit generator*.
@@ -66,7 +70,7 @@ The two phases split types into two families.
 | Family | Examples | When the value exists |
 |---|---|---|
 | Scala types | `Int`, `Boolean`, `Seq`, `String` | During elaboration; the generator can compute with them immediately |
-| Chisel types | `UInt`, `SInt`, `Bool` | Only in the simulated or synthesized circuit |
+| Chisel types | `UInt`, `SInt`, `Bool` | For a hardware node, only in the simulated or synthesized circuit; a literal such as `3.U` also has its value during elaboration |
 
 Elaboration can inspect a Chisel value's *type* and *width*, but it can never read
 the number a wire will carry, because that number does not exist yet. Keep this

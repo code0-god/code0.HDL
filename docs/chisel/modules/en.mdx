@@ -96,7 +96,7 @@ Three things look similar in module code, and it pays to keep them apart.
 |---|---|---|
 | `class Mux2 extends Module` | Scala source | A recipe; nothing is built yet |
 | `Module(new Mux2)` | During elaboration, each time it executes | One *instance* inside the parent, with its own ports |
-| Module definition in CHIRRTL | After elaboration | The emitted circuit text; one per elaborated instance, with a suffix such as `_1` when names repeat |
+| Module definition in CHIRRTL | After elaboration | The emitted circuit text; one per elaborated instance, with a suffix such as `_1` when names repeat (firtool deduplicates identical definitions before emitting Verilog) |
 
 Every call to `Module(...)` creates a new instance. There is no implicit
 sharing: two calls give two copies of the hardware, exactly like two chips on
@@ -339,7 +339,7 @@ module definition, then simulates three input pairs.
 | Edit | What happens |
 |---|---|
 | Delete the `desiredName` line | The list becomes `SatAdd` and `SatAdd_1`; Chisel can only tell them apart by a numeric suffix |
-| Add a third instance `Module(new SatAdd(8))` to `Top` and connect its inputs | The list now contains `SatAdd8` and `SatAdd8_1`: one definition per elaborated instance, with the duplicate name made unique |
+| Add a third instance `Module(new SatAdd(8))` to `Top` and connect its inputs | The list now contains `SatAdd8` and `SatAdd8_1`: one definition per elaborated instance in CHIRRTL, with the duplicate name made unique |
 | Change `new SatAdd(4)` to `new SatAdd(1)` | Nothing is printed; the run fails with `java.lang.IllegalArgumentException: requirement failed: SatAdd width must be at least 2, got 1`, and the stack trace points at the `Module(new SatAdd(1))` line in `Top` |
 
 `require` runs before the ports of that instance exist, so an invalid

@@ -788,7 +788,7 @@ element, check that it updates every piece of state it is responsible for.
 | Interface | A type made of method prototypes; may take type parameters and contain subinterfaces |
 | Method kinds | Value methods observe, Action methods update, ActionValue methods update and return in one step |
 | `<-` | Performs a module computation or action and binds its result; `=` binds an expression without performing it |
-| When reads happen | Every call in a rule reads the state at the start of the cycle; writes appear in the next cycle |
+| When reads happen | Every call in a rule reads `mkReg`-like state at the start of the cycle; writes appear in the next cycle |
 | Implicit condition | The `if` in a method header; when false, any calling rule does not fire |
 | Synthesis boundary | The interface must be concrete and convertible to bits |
 
@@ -832,8 +832,8 @@ element, check that it updates every piece of state it is responsible for.
    <details>
    <summary>Show answer</summary>
 
-   No. Every call in a rule reads the state at the start of the cycle. The value
-   `bump` scheduled appears in the next cycle.
+   No. Every call in a rule reads the register's state at the start of the cycle.
+   The value `bump` scheduled appears in the next cycle.
 
    </details>
 

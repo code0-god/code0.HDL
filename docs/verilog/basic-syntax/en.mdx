@@ -98,7 +98,8 @@ endmodule
 | `$finish;` | Ends the simulation |
 
 Names that start with `$` are **system tasks**. They are services of the
-simulator and never become hardware. The `always` block, which repeats instead
+simulator; most of them have no hardware meaning and synthesis tools ignore or
+reject them, though a few (`$clog2`, `$readmemh`) are accepted by synthesis. The `always` block, which repeats instead
 of running once, is covered in the testbench chapter.
 
 ### 1.2 Lexical rules
@@ -126,7 +127,8 @@ Each bit in Verilog holds one of four values.
 
 `x` does not mean "0 or 1, I don't care". It means "the simulator cannot tell
 what this bit is right now". When `x` or `z` reaches the input of an operator,
-every result bit that depends on it also becomes `x`.
+every result bit that depends on it also becomes `x`; a bit the other operand
+already decides stays known, so `0 & x` is `0` and `1 | x` is `1`.
 
 ### 2.2 Writing a literal
 
@@ -152,11 +154,11 @@ A few more rules let you read any literal precisely.
   easier to read, as in `8'b1100_0101`.
 - `x` and `z` are allowed as digits. `4'b10x1` is a 4-bit value whose bit 1 is
   unknown.
-- An unsized literal such as `'hA5`, or a plain number such as `12`, is treated
-  as a 32-bit value.
+- An unsized literal such as `'hA5`, or a plain number such as `12`, is at least
+  32 bits wide; the exact width is left to the implementation, and Icarus uses 32.
 
-**Note.** An unsized literal is 32 bits wide. When it appears in an expression,
-those 32 bits take part in deciding the width of the result. In circuit code,
+**Note.** Inside an expression an unsized literal is extended to the width the
+context needs, and its own 32 bits take part in deciding the width of the result. In circuit code,
 make a habit of writing the width, as in `8'd7`.
 
 ### 2.3 Format specifiers
@@ -265,14 +267,18 @@ write ends up at the most significant end.**
 ### 3.4 Assigning between different widths
 
 When the value and the target of an assignment have different widths, Verilog
-silently makes them match.
+makes them match. The adjustment is applied to the operands before the
+expression is evaluated, which is why a wide target also widens the arithmetic
+feeding it (the module chapter returns to this).
 
 | Case | Behavior | Example: assign the 8-bit `1100_0101` |
 |---|---|---|
 | Target is narrower | The upper bits are dropped (truncation) | A 4-bit target keeps `0101` |
-| Target is wider | The upper bits are filled with 0 (zero extension) | A 12-bit target holds `0000_1100_0101` |
+| Target is wider, value unsigned | The upper bits are filled with 0 (zero extension) | A 12-bit target holds `0000_1100_0101` |
+| Target is wider, value `signed` | The upper bits copy the sign bit (sign extension) | A 12-bit target holds `1111_1100_0101` |
 
-Neither case is a compile error, and Icarus prints no warning for either. The
+Neither case is a compile error, and Icarus prints no warning for either by
+default; lint tools and synthesis tools usually do warn about a truncation. The
 width you declare for a signal is therefore part of how the circuit behaves.
 
 ### 3.5 Example: extracting bit fields
@@ -331,8 +337,11 @@ they receive a value and in whether they keep it.
 | Net | `wire`. A port is a `wire` unless you say otherwise | `assign`, or the output of another module | No. It always shows whatever drives it |
 | Variable | `reg`, `integer` | Assignment statements inside `initial` or `always` | Yes. It remembers the last value assigned |
 
-A good first picture: a net is a wire in the circuit, and a variable is storage
-that remembers a value.
+A good first picture: a net is a wire in the circuit, and a variable is a value
+that the simulation keeps between the procedural assignments that write it. That
+is not the same as hardware storage: a variable assigned in `always @*` describes
+combinational logic, and only a variable assigned on a clock edge becomes a
+register.
 
 **Note.** The name `reg` suggests a hardware register, but declaring something
 `reg` does not create a flip-flop. The hardware you get is decided by how the
@@ -414,8 +423,9 @@ output y;
 assign y = a & b;
 ```
 
-Anything you assign inside `always` or `initial` must be declared `reg`. The
-error message for this mistake is `... is not a valid l-value`.
+Anything you assign inside `always` or `initial` must be a variable: `reg`,
+`integer`, or, with `-g2012`, `logic`. The error message for this mistake is
+`... is not a valid l-value`.
 
 ### 5.2 Losing upper bits in a narrow target
 
@@ -424,8 +434,8 @@ wire [3:0] low4;
 assign low4 = 8'hC5;   // low4 is 4'h5; the upper four bits vanish silently
 ```
 
-There is no error and no warning, so when a result looks wrong, check the width
-of every signal the data passes through.
+There is no error and, in Icarus, no warning, so when a result looks wrong, check
+the width of every signal the data passes through.
 
 ### 5.3 Reading a variable before assigning it
 
@@ -462,9 +472,9 @@ an 8-bit 7 prints as `  7`. Use `%0d` when you want no padding.
 |---|---|
 | Module | `module ... endmodule` describes one circuit block. Its body is a set of connections, not a program that runs in order |
 | Values | Every bit is `0`, `1`, `x`, or `z`. A variable that was never assigned is `x` |
-| Literals | Written as `<width>'<radix><digits>`. Without a width, a literal is 32 bits |
+| Literals | Written as `<width>'<radix><digits>`. Without a width, a literal is at least 32 bits (32 in Icarus) |
 | Vectors | Declared as `[MSB:LSB]`. Range selects, concatenation `{}`, and replication `{n{}}` build new vectors |
-| Width matching | A narrower target truncates the upper bits; a wider one fills them with 0. No warning either way |
+| Width matching | A narrower target truncates the upper bits; a wider one extends with 0 for an unsigned value and with the sign bit for a signed one. Icarus warns about neither by default; lint and synthesis tools usually do |
 | Nets and variables | A net is driven by `assign` and keeps nothing. A variable is assigned in procedural blocks and keeps its value |
 
 ## 7. Check your understanding
@@ -498,8 +508,9 @@ an 8-bit 7 prints as `  7`. Use `%0d` when you want no padding.
    <details>
    <summary>Show answer</summary>
 
-   The upper four bits, bits 11..8, are filled with 0. Assignments between
-   different widths are resized automatically, so there is no compile error
+   The upper four bits, bits 11..8, are filled with 0 because the value is
+   unsigned. Assignments between different widths are resized automatically, so
+   there is no compile error
    and no warning.
 
    </details>

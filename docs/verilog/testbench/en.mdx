@@ -30,10 +30,15 @@ an input and when to read an output before your testbench can be trusted.
 [Module](/docs/en/verilog/module) chapter. The `initial` block and `$display`
 from the basic syntax chapter come back here too.
 
-Delays such as `#5`, event controls such as `@(posedge clock)`, and system tasks
-such as `$display` exist only in simulation; none of them becomes hardware. Keep
-the DUT synthesizable, and let the testbench use any simulation construct it
-needs.
+Delays such as `#5`, system tasks such as `$display`, and an `initial` block that
+steps through a test sequence exist for simulation; synthesis tools ignore or
+reject them, and which ones they accept depends on the tool. `@(posedge clock)` is
+different: as the sensitivity of an `always` block it is the standard way to
+describe a synthesizable register, which is exactly how `Counter.v` below uses it.
+It is only in a testbench, as a wait in the middle of a sequence, that it is a
+simulation device. Keep the DUT to the register and combinational idioms, and let
+the testbench use any simulation construct it needs. This chapter runs everything
+in simulation with Icarus 11; nothing here is synthesized.
 
 ## 1. The shape of a testbench
 
@@ -569,7 +574,7 @@ In any testbench meant to run automatically, end a failure with `$fatal`.
 | Time | `#n` runs the next statement `n` units later. Every `always` needs a delay or event control |
 | Clock | `reg clock = 0;` with `always #5 clock = ~clock;` gives a period-10 clock |
 | Event controls | Wait with `@(posedge ...)`, `@(negedge ...)`, `repeat (n)`, and `wait (condition)` |
-| When values print | `$display` shows values before the edge's updates; `$strobe` and `$monitor` show them after |
+| When values print | A `$display` in the same `always @(posedge)` block runs before the `<=` updates of that edge; `$strobe`, `$monitor`, or a `$display` after `#1` show the updated values |
 | Assignment | Clocked logic uses `<=`; combinational `always @*` blocks use `=` |
 | Self-checking | Compare against a model with `!==`, guard against hangs with a watchdog, end failures with `$fatal` |
 
