@@ -234,18 +234,28 @@ start_candidate() {
     die "candidate server did not answer at $CANDIDATE_URL after ${HEALTH_TIMEOUT}s"
 }
 
+# Recorded before the candidate starts, so /api/version on the candidate already
+# names the commit the smoke below compares against.
+git rev-parse HEAD > "$STAGING/$DEPLOYED_SHA_FILE"
+
 # Test the candidate bundle against the real remote executors. Test suites that
-# build their own Next.js app use a separate disposable directory.
+# build their own Next.js app use a separate disposable directory. `npm test`
+# mixes mock-Piston contract suites with live ones; the smoke that follows is
+# only live: it sends one real example per HDL and one reference solution plus
+# one wrong answer per HDL through the candidate's own API and keeps the
+# evidence under $LOG_DIR.
 start_candidate
 rm -rf "$TEST_DIST"
 progress_run "tests" "$LOG_DIR/test.log" \
     env LAB_BASE_URL="$CANDIDATE_URL" NEXT_DIST_DIR="$TEST_DIST_NAME" npm test
+progress_run "live smoke against the candidate" "$LOG_DIR/smoke-candidate.log" \
+    node scripts/smoke-live.mjs --origin "$CANDIDATE_URL" --sha "$(git rev-parse HEAD)" --grade \
+    --out "$LOG_DIR/smoke-candidate.json"
 stop_candidate
 
 # ----------------------------------------------------------------------- swap
 
 log "swapping in the new build"
-git rev-parse HEAD > "$STAGING/$DEPLOYED_SHA_FILE"
 rm -rf "$PREVIOUS"
 if [ -d "$LIVE" ]; then
     mv "$LIVE" "$PREVIOUS"
@@ -284,15 +294,17 @@ wait_healthy() {
 restart_service
 
 if wait_healthy; then
-    # Serving is not the same as working. One real execution through the new
-    # build is what says the whole path is intact.
-    log "checking that an example still executes"
-    if env NEXT_DIST_DIR="$TEST_DIST_NAME" node --test tests/lab-execute-api.test.mjs >"$LOG_DIR/post-deploy.log" 2>&1; then
+    # Serving is not the same as working. The smoke sends real executions and
+    # gradings through the live build's own API and checks that /api/version
+    # reports this commit; its evidence file names what was checked.
+    log "live smoke against the new build"
+    if node scripts/smoke-live.mjs --origin "$HEALTH_URL" --sha "$(git rev-parse HEAD)" --grade \
+        --out "$LOG_DIR/smoke-live.json" >"$LOG_DIR/post-deploy.log" 2>&1; then
         log "deployed $(git rev-parse --short HEAD)"
         rm -rf "$PREVIOUS"
         exit 0
     fi
-    printf '\n!! the new build serves but its execution API failed its checks\n' >&2
+    printf '\n!! the new build serves but the live smoke failed\n' >&2
     tail -20 "$LOG_DIR/post-deploy.log" >&2
 else
     printf '\n!! the new build did not answer within %ss\n' "$HEALTH_TIMEOUT" >&2

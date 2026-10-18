@@ -5,7 +5,7 @@ description:
   en: "Make a registered detector raise its output for exactly one clock cycle after each rising input, and confirm the width in the waveform."
   ko: "입력이 0에서 1로 바뀔 때마다 레지스터 출력이 정확히 한 클록 사이클 동안만 1이 되게 하고, 파형에서 펄스 폭을 확인합니다."
 kind: implementation
-order: 7
+order: 9
 relatedDocsPath: "verilog/waveform"
 relatedExampleId: "comb-vs-reg"
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"

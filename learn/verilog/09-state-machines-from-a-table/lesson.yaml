@@ -1,0 +1,15 @@
+title:
+  en: "A state machine from a state table"
+  ko: "상태표에서 상태 기계 만들기"
+summary:
+  en: "Turn a state table into a state register, a next-state case and output logic, predict a two-state rise detector cycle by cycle, and know what its waveform has to show."
+  ko: "상태표를 상태 레지스터, 다음 상태 case, 출력 논리로 옮기고, 두 상태 상승 검출기를 사이클 단위로 예측하고, 그 파형이 보여야 하는 것을 확인합니다."
+order: 9
+provides: [verilog/fsm]
+requires: [register, current-vs-next, truth-table, logic-expression, verilog/combinational-always, verilog/register-nonblocking, verilog/reset-enable, verilog/observation]
+reference:
+  - docs: verilog/testbench
+  - docs: verilog/waveform
+checkpoint: { kind: concept }
+next: 10-design-from-a-requirement
+remediation: [f05-state-and-registers, f02-logic-and-truth-tables]

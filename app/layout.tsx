@@ -34,7 +34,7 @@ const THEME_INIT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&
  * without giving up static rendering; the path names it on every localized
  * route and the cookie names it on the home page.
  */
-const LANG_INIT = `try{var m=location.pathname.match(/^\\/(?:docs\\/|practice\\/)?(en|ko)(?:\\/|$)/),c=document.cookie.match(/(?:^|; )locale=(en|ko)/);document.documentElement.lang=(m&&m[1])||(c&&c[1])||"en"}catch(e){}`
+const LANG_INIT = `try{var m=location.pathname.match(/^\\/(?:docs\\/|practice\\/|learn\\/)?(en|ko)(?:\\/|$)/),c=document.cookie.match(/(?:^|; )locale=(en|ko)/);document.documentElement.lang=(m&&m[1])||(c&&c[1])||"en"}catch(e){}`
 
 export default function RootLayout({
   children,

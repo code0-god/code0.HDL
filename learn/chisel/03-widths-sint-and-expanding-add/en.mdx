@@ -1,0 +1,131 @@
+## 1. A width is a Scala number turned into a Chisel width with .W
+
+`UInt(8.W)` reads as "unsigned, 8 bits wide". The `8` is a Scala `Int`, and `.W` converts it into the
+width object that `UInt(...)` and `SInt(...)` accept. Because the number is Scala, it can come from a
+constructor parameter: a class declared as `class Buffer(width: Int) extends Module` receives `width`
+when it is built, and `UInt(width.W)` inside it makes ports of that width. `new Buffer(8)` and
+`new Buffer(16)` are then two different circuits from one source.
+
+| Type | Bits | Range |
+|---|---|---|
+| `UInt(n.W)` | `n` | 0 to 2ⁿ − 1 |
+| `SInt(n.W)` | `n` | −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1, in two's complement |
+| `Bool()` | 1 | `true.B`, `false.B` |
+
+The bits alone do not say which number they are: `1101` is 13 as a `UInt` and −3 as an `SInt`. The
+type decides the reading. Declare every port width explicitly; a port declared `UInt()` without a
+width stops the testbench with `Width of ... is unknown!`.
+
+## 2. A literal gets the smallest width that holds it
+
+Writing `5.U` makes a hardware constant 5 with the minimum width, 3 bits for `101`. `5.S` needs a
+sign bit on top and is 4 bits. A width you write yourself, as in `8.U(6.W)`, is checked during
+elaboration and must be large enough; `8.U(3.W)` is an error.
+
+`Literals.scala` prints the width of seven literals during elaboration, then drives three outputs
+from a 4-bit `SInt` input `in`: `wide` is an 8-bit `SInt`, `bits` a 4-bit `UInt` through `asUInt`,
+and `widebits` an 8-bit `UInt` through the same cast. `.getWidth` asks a hardware value for its width
+as a Scala number.
+
+<Example id="literal-widths" file="Literals.scala" note="WIDTH lines during elaboration, then a signed value through three paths" />
+
+<Example id="literal-widths" file="Tb.scala" />
+
+<Check
+  id="width-minus-8"
+  question="How many bits does the literal -8.S get?"
+  answer="4"
+  explanation="−8 in two's complement is 1000, four bits with the sign bit set. -1.S would be a single bit 1, and 5.S needs 0101, also four bits, because a positive signed value needs a 0 sign bit on top."
+/>
+
+## 3. A connection extends or truncates; a cast only changes the reading
+
+Connecting a value to a sink of a different width adjusts the width silently, as long as sink and
+source are the same kind: `UInt` to `UInt` or `SInt` to `SInt`. A `UInt` into an `SInt` sink is a type
+error, not an extension.
+
+| Connection | Result |
+|---|---|
+| narrow `UInt` into a wider `UInt` sink | zero extension: new high bits are 0 |
+| narrow `SInt` into a wider `SInt` sink | sign extension: new high bits copy the sign bit |
+| wide value into a narrower sink | truncation: high bits dropped, no warning |
+
+`asUInt` and `asSInt` keep every bit and the width; only the reading changes. Order matters: casting
+a 4-bit −3 to `UInt` and then widening gives 13, while widening to 8 signed bits first and casting
+afterwards gives 253.
+
+<Check
+  id="bits-minus-3"
+  question="For in = -3, what does bits show, and what does widebits show?"
+  options={["bits=-3, widebits=-3", "bits=13, widebits=13", "bits=13, widebits=253", "bits=3, widebits=3"]}
+  answer="bits=13, widebits=13"
+  explanation="−3 is 1101. asUInt reads it as 13 and keeps 4 bits. bits is a 4-bit port, so 13 arrives unchanged. widebits is an 8-bit UInt port, and the value reaching it is already an unsigned 1101, so the connection pads with zeros: 0000_1101, still 13. Only wide sign-extends, and it shows −3."
+/>
+
+Press `Run`. Read the seven `WIDTH` lines against section 2, then the row for −3.
+
+## 4. `+` keeps the operand width; `+&` keeps the carry
+
+Each operator has a fixed result width, decided during elaboration. `x + y` is as wide as the wider
+operand, so the carry out of the top bit is dropped. `x +& y`, the *expanding* add, is one bit wider
+and keeps it. A wider port on the left of `:=` cannot bring the carry back, because the operator
+already produced the narrower result before the connection saw it.
+
+`Adder.scala` computes the same sum twice, with `+` into `plain` and `+&` into `expand`, both 9-bit
+ports. A third output `low` is 4 bits wide and is driven straight from the 8-bit input `a`.
+
+<Example id="expanding-add" file="Adder.scala" note="the same sum with + and +&, and a truncating connection" />
+
+<Example id="expanding-add" file="Tb.scala" />
+
+Predict the row for `a = 200`, `b = 100`. The true sum is 300, which is `1_0010_1100`.
+
+<Check
+  id="plain-300"
+  question="What does plain show for 200 + 100?"
+  answer="44"
+  explanation="+ gives an 8-bit result, the low eight bits 0010_1100 = 44. The 9-bit port then zero-extends 44; the carry was gone before the port saw it. expand shows 300 because +& produced all nine bits."
+/>
+
+<Check
+  id="low-200"
+  question="low is UInt(4.W) driven from a. For a = 200, what does it show?"
+  answer="8"
+  explanation="200 is 1100_1000. Connecting it to a 4-bit sink keeps the low four bits, 1000, which is 8. No warning is printed; the circuit is legal and simply drops bits."
+/>
+
+Run and compare. The row `100 + 27` fits in 8 bits, so both sums agree there.
+
+## 5. Change one operator
+
+In the lab, change `io.a + io.b` to `io.a +& io.b` so that both sums use the expanding add, and run
+again. Before you do, decide which rows change.
+
+<Check
+  id="both-expand"
+  question="With both sums using +&, which rows show a different plain value than before?"
+  options={["Only 200 + 100", "All three rows", "None", "Only 100 + 27"]}
+  answer="Only 200 + 100"
+  explanation="Only that row has a sum of 256 or more. The other two sums fit in 8 bits, so + and +& produced the same bits for them. The WIDTH line changes for every run, though: both widths are now 9."
+/>
+
+## 6. Apply it: keep a carry
+
+The graded Practice problem below has a 4-bit adder whose 5-bit `sum` port comes out exactly 16 too
+small whenever the true sum reaches 16. The port is wide enough; the operator is not. The second
+problem on this page, the signed offset, is the cast-order question of section 3 applied to an
+address; attempt it after the graded one.
+
+## 7. Summary
+
+| Rule | Where it acts |
+|---|---|
+| `n.W` turns a Scala `Int` into a width | port and literal declarations |
+| an unwidthed literal gets its minimum width; a written width is checked | elaboration |
+| narrow to wide extends, wide to narrow truncates, same signedness only | at a connection |
+| `asUInt`, `asSInt` keep bits and width | in an expression |
+| `+` keeps the operand width; `+&` adds one bit | at the operator |
+
+The result widths of every operator, `pad`, and the failures with a literal that does not fit are in
+the <Ref docs="chisel/data-types">Data Types chapter</Ref>. The next lesson chooses between values:
+`Mux`, `when`, and what happens when a path is left undriven.

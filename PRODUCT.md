@@ -8,184 +8,78 @@ Web.
 
 ## Identity
 
-**Learn BSV, run it, solve it.**
+**Build circuits in code. Understand them through waveforms.**
 
-code0.HDL teaches Bluespec SystemVerilog through connected documentation, runnable examples, and focused practice. A learner should be able to read a concept, run real BSV, edit it, inspect the result, solve a related problem, and return to the concept when needed.
+code0.HDL teaches digital hardware through three equal courses, one per language: BSV, Verilog, and Chisel. A learner picks one language, learns the hardware fundamentals the site itself teaches, reads a lesson, runs real code, edits it, inspects output and waveform, solves a graded problem, and returns to the concept when needed.
 
 ## Audience
 
-Primary users are BSV beginners. They may know digital logic or another HDL, but the first experience must not assume Bluespec knowledge. English and Korean receive equal functional coverage and independently authored prose.
+Beginners to digital design, in English or Korean, who may know no HDL at all. Someone who already knows digital logic or another HDL can skip the fundamentals; nothing requires them to. English and Korean receive equal functional coverage and independently authored prose.
 
 ## Language Priority
 
-Product priority is **BSV > Verilog > Chisel**.
+There is none. BSV, Verilog, and Chisel are independent courses of equal standing.
 
-- BSV owns the home experience, learning path, and all new product features.
-- Existing Verilog and Chisel documentation and runnable examples remain available.
-- This launch adds no new Verilog or Chisel learning or Practice features.
-- Verilog and Chisel appear as quiet reference choices, never as equal home-page tracks.
+- No language is the centre, the default, the recommended first choice, or a prerequisite for another.
+- Equality is measured by what each course provides, not by chapter counts: a complete learning path from a first module to a design written from a requirement, fundamentals coverage, runnable examples, graded Practice with explanations, and both locales.
+- The stable order BSV, Verilog, Chisel in menus is a sequence, not a ranking.
+- A first-time visitor is not steered to any language. A chosen language is remembered in this browser and respected afterwards.
 
 ## Core Experience
 
 ### Home
 
-Home is a BSV learning entry point, not a generic multi-HDL showcase.
+Home presents the three courses equally and selects none for a new visitor.
 
-- Lead with the identity "Learn BSV, run it, solve it" and direct supporting copy.
-- Show one BSV Counter demo. Source and result are visible together in the established dark execution surface.
-- Before the learner selects Run, show a pre-rendered Counter waveform so the page explains the source without making a server request.
-- Run executes the Counter and replaces the preview with the real output and waveform.
-- Provide exactly two primary paths: the first BSV documentation chapter and the Practice index.
-- Below the demo, show a short BSV learning path that connects first concepts, types, modules and interfaces, rules, scheduling, and data types to relevant docs and Practice groups.
-- Keep Verilog and Chisel as low-emphasis reference links below the BSV path.
-- Do not market CI, internal quality checks, repository activity, implementation details, or engineering process.
-- Do not expose GitHub, source-code, or repository links in public UI. The repository is private.
+- A full-width title block, one explanation naming all three languages, and two actions that do not depend on a chosen language: choose a language (`#home-tracks`) and the hardware fundamentals.
+- One full-width execution panel showing the same 2-bit counter written in each language, with source and result side by side where the width allows. Before Run it shows a recorded behaviour preview labelled as such; Run executes the source for real.
+- Three course cards in one format, each leading to its course overview and Practice index.
+- No CI claims, repository links, quality badges, statistics, or open-source claims in public UI.
 
 ### Learn
 
-Learn is the documentation area. Existing BSV, Verilog, and Chisel docs remain. BSV docs are the primary curriculum and should move learners toward related Practice problems after relevant runnable examples.
+Learn has three layers per language, all on the site:
 
-Each related BSV example ends with one concise Practice callout containing:
-
-- the related problem title and concept,
-- a direct action labeled `Practice` in English or `실습` in Korean,
-- no progress claim or grading promise.
-
-Related Practice problems may return to any existing BSV chapter: introduction,
-lexical elements, packages, types, modules and interfaces, static and dynamic
-semantics, user-defined types, typeclasses and provisos, variable declarations
-and statements, or expressions. A problem only links to a chapter that helps
-solve or review its concept.
+- **Fundamentals** (`/learn/{locale}/fundamentals`): eight language-neutral units (bits and numbers; logic and truth tables; wiring and combinational circuits; width and sign; state and registers; clock, reset and enable; waveforms and time; design and verification). Each unit has a worked example, browser experiments labelled as concept experiments, judged checks, and a variation. They are optional and never lock a course.
+- **Learning path** (`/learn/{locale}/{hdl}`): the recommended lesson order for one language, from a first module through logic, width, selection, registers, conditional update, timing, modules, and a small state machine, to a design written from a requirement. Lessons reuse chapter examples and Practice problems rather than copying them, state what they teach and what they need first, and end in a checkpoint: concept checks, a run, or a graded problem.
+- **Chapters** (`/docs/{locale}/{hdl}/{topic}`): the full reference for the language, read from disk, with runnable examples and Practice callouts. The course overview links the path and the chapters separately.
 
 ### Practice
 
-Practice contains BSV-only exercises. The index groups problems by concept rather than presenting one flat list. Every problem page provides starter source, Run, Submit, Reset, a concise hint when authored, diagnostics or output, and waveform only when execution produces one. Passing is based on server-owned checks, not waveform grading.
+Each language has its own Practice index grouped by chapter. Every problem provides starter source, Run, Submit, Reset, progressive hints, diagnostics or output, and a waveform when execution produces one. Passing is decided by server-owned hidden checks against a functional contract, never by matching the reference source; a different implementation with the same behaviour passes.
 
-Exercise copy distinguishes the two problem kinds:
+Each language carries two independent-design checkpoints with no finished code in the starter: a selectable combinational operator and a 4-bit counter with a synchronous clear that wins over enable. Problem copy states the contract (ports, widths, select mapping, priority, sampling time, boundary cases), the editable region, and completion conditions a hard-coded sample cannot satisfy. Failed submissions report the first mismatch within the public contract; hidden graders and reference solutions never reach the browser.
 
-- Implementation problems provide an incomplete skeleton and state what behavior the learner must implement.
-- Verification problems explicitly state the intended behavior, the starter's current incorrect behavior, and the defect the learner must fix.
-- A verification problem must not merely list the expected result or ask the learner to find an unspecified mistake.
-
-The problem page keeps the learning loop visible:
-
-- A concept-return link near the problem statement leads to the related BSV documentation.
-- Previous and next links follow the exact launch order below.
-- The first problem has no previous link. The last problem has no next link.
-- Completing a problem records solved state in the current browser only.
-- Draft source also remains in the current browser.
-
-## Initial Practice Curriculum
-
-Launch contains exactly these 32 problems in this order. IDs are stable route and storage keys.
-
-Every chapter carries three or four problems and includes both implementation
-and verification work.
-
-### Introduction
-
-1. `first-steps/intro-counter`
-2. `first-steps/guarded-counter`
-3. `first-steps/rule-order`
-
-### Lexical Elements
-
-4. `lexical-elements/literal-value`
-5. `lexical-elements/literal-width`
-6. `lexical-elements/dont-care-default`
-
-### Packages
-
-7. `packages/package-value`
-8. `packages/package-guard`
-9. `packages/package-limit`
-
-### Types
-
-10. `types/narrowing`
-11. `types/bit-width`
-12. `types/signedness`
-13. `types/polymorphism`
-
-### Modules and Interfaces
-
-14. `modules-and-interfaces/value-method`
-15. `modules-and-interfaces/action-method`
-16. `modules-and-interfaces/actionvalue-method`
-17. `scheduling/implicit-condition`
-
-### Static and Dynamic Semantics
-
-18. `rules/atomic-update`
-19. `static-and-dynamic-semantics/rule-conflict`
-20. `static-and-dynamic-semantics/ordered-rule-transitions`
-
-### User-Defined Types
-
-21. `data-types/enum-stage`
-22. `data-types/struct-request`
-23. `data-types/tagged-union`
-
-### Typeclasses and Provisos
-
-24. `typeclasses-and-provisos/priority-instance`
-25. `types/width-proviso`
-26. `typeclasses-and-provisos/custom-bits`
-
-### Variable Declarations and Statements
-
-27. `variable-declarations-and-statements/overloaded-literals`
-28. `variable-declarations-and-statements/register-selection`
-29. `variable-declarations-and-statements/control-flow-function`
-
-### Expressions
-
-30. `expressions/parity-frame`
-31. `expressions/action-value`
-32. `expressions/rule-expression`
-
-Related documentation can point to any existing BSV chapter: introduction,
-lexical-elements, packages, types, modules-and-interfaces,
-static-and-dynamic-semantics, user-defined-types, typeclasses-and-provisos,
-variable-declarations-and-statements, or expressions. Problem copy must not
-imply that each problem has a unique grader type or waveform-based assessment.
+The problem page keeps the loop visible: a concept-return link to the related chapter, previous and next in launch order, draft source and solved state in this browser only.
 
 ## Language and Voice
 
-- English navigation uses `Learn` and `Practice`.
-- Korean navigation uses `학습` and `실습`.
-- Korean and English prose are authored naturally for each language, not translated word for word.
-- Use direct, active sentences. Name the action and result: "Run the counter" or "카운터를 실행하세요."
-- Status text reports the current fact and useful next action. Avoid machine-translated fragments, passive system prose, slogans, and internal implementation language.
-- Keep HDL identifiers and established technical terms intact when translation would reduce clarity.
-- Controls must fit full Korean labels. Do not shorten Korean to match English widths.
+- English navigation uses `Learn` and `Practice`; Korean uses `학습` and `실습`.
+- Korean and English prose are authored independently for each language, not translated word for word; the same lesson keeps the same id, code, and progress in both.
+- Direct, active sentences. Status text states the fact and the next useful action.
+- HDL identifiers and established technical terms stay intact. Controls fit full Korean labels.
 
 ## Data, Execution, and Privacy
 
-- Reading, running, solving, and submitting require no account.
-- Do not add authentication, OAuth, database-backed profiles, ranking, streaks, achievements, or social mechanics.
-- Draft source and solved state use localStorage. No generic progress service or cross-device sync is needed.
-- Submitted source is processed temporarily by the server and is not retained as learner data.
-- Public execution continues through the existing same-origin API and self-hosted Piston sandbox.
-- Initial grading should reject realistic wrong answers and explain failures. Adversarial anti-cheat protection is outside launch scope.
-- Do not promise waveform grading, accounts, public profiles, or one distinct grader kind per problem.
+- Reading, running, solving, and submitting require no account. No authentication, database, profiles, ranking, streaks, badges, or social mechanics.
+- Drafts, solved state, lesson check results, and the last-opened lesson use localStorage under versioned keys; nothing syncs across devices. Running an example records nothing. Concept checks, example runs, and graded passes are separate records that are never merged into a single "complete".
+- Submitted source is processed temporarily by the server and is not retained.
+- Execution goes through the same-origin API to self-hosted Piston executors; public execution and hidden grading use separate executor roles.
+- Grading rejects realistic wrong answers and explains failures. Adversarial anti-cheat protection is out of scope.
+- No waveform grading, no account, no promise of one grader kind per problem.
 
 ## Visual and Interaction Commitments
 
-- Preserve the incumbent palette, type system, spacing scale, and restrained technical character.
-- Preserve the mixed world: documentation uses site light or dark theme, while editor, terminal, waveform, and Practice execution panes stay dark.
-- Reuse current editor, terminal, waveform, menu, and lab interaction patterns.
-- Practice must work by keyboard, remain readable in English and Korean, and adapt without horizontal page scrolling from 375px upward.
-- Status never relies on color alone. Async results are announced to assistive technology.
+See DESIGN.md. In short: the incumbent palette and type system; documentation in the site theme, execution surfaces dark; keyboard-complete; readable in English and Korean; no horizontal page scroll from 320px; status never by colour alone; interactive experiments labelled as browser models.
 
 ## Launch Success
 
-The launch contract is met when a new learner can:
+A new learner can:
 
-1. Recognize BSV as the product's primary language from the first viewport.
-2. Run the home Counter and inspect its real output or waveform.
-3. Enter the first BSV doc or grouped Practice index from home.
-4. Move from a related doc example to Practice, return to the concept, and continue through previous or next problems.
-5. Revisit a draft or solved problem in the same browser without signing in.
+1. Choose any of the three languages from the first viewport without being steered.
+2. Learn bits, logic, state, and clocks in the fundamentals with experiments they operate themselves.
+3. Follow one language's path from a first module to a small combinational and a small sequential design, running real examples on the way.
+4. Pass the two independent-design checkpoints of that language with their own code and read a specific failure when they do not.
+5. Revisit drafts, check results, and solved problems in the same browser without signing in.
 
-No testimonials, usage statistics, learning benchmarks, open-source claims, or public repository access should be invented to support these goals.
+No testimonials, usage statistics, learning benchmarks, or public repository access should be invented to support these goals.

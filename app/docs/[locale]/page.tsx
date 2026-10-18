@@ -45,7 +45,7 @@ export default async function LearnChooserPage({ params }: LearnChooserProps) {
           <p className="mt-3 text-lg leading-relaxed text-slate-600 dark:text-slate-400">{t.chooseLearnLead}</p>
           <p className="mt-4 text-sm">
             <Link
-              href={`/${known}/fundamentals`}
+              href={`/learn/${known}/fundamentals`}
               className="rounded-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {t.homeFundamentals}

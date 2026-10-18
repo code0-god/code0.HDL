@@ -27,6 +27,7 @@ const expectedIds = [
   "types/polymorphism",
   "modules-and-interfaces/value-method",
   "modules-and-interfaces/action-method",
+  "modules-and-interfaces/clear-enable-counter",
   "modules-and-interfaces/actionvalue-method",
   "scheduling/implicit-condition",
   "rules/atomic-update",
@@ -42,6 +43,7 @@ const expectedIds = [
   "variable-declarations-and-statements/register-selection",
   "variable-declarations-and-statements/control-flow-function",
   "expressions/parity-frame",
+  "expressions/select-op",
   "expressions/action-value",
   "expressions/rule-expression",
   "pattern-matching/nested-request",
@@ -146,6 +148,8 @@ const expectedRelatedExampleIds = {
   "embedding-c-in-bsv/scalar-carrier": "scalar-link",
   "embedding-c-in-bsv/signed-carrier": "packed-signed",
   "embedding-c-in-bsv/vector-width": "width-wrapper",
+  "expressions/select-op": "bit-composition",
+  "modules-and-interfaces/clear-enable-counter": "action-method",
 };
 
 test("Practice groups follow their mapped Learn chapters", () => {
@@ -178,69 +182,71 @@ test("Practice groups follow their mapped Learn chapters", () => {
       },
       {
         topic: "modules-and-interfaces",
-        ids: expectedIds.slice(13, 17),
+        ids: expectedIds.slice(13, 18),
       },
       {
         topic: "static-and-dynamic-semantics",
-        ids: expectedIds.slice(17, 20),
+        ids: expectedIds.slice(18, 21),
       },
       {
         topic: "user-defined-types",
-        ids: expectedIds.slice(20, 23),
+        ids: expectedIds.slice(21, 24),
       },
       {
         topic: "typeclasses-and-provisos",
-        ids: expectedIds.slice(23, 26),
+        ids: expectedIds.slice(24, 27),
       },
       {
         topic: "variable-declarations-and-statements",
-        ids: expectedIds.slice(26, 29),
+        ids: expectedIds.slice(27, 30),
       },
       {
         topic: "expressions",
-        ids: expectedIds.slice(29, 32),
+        ids: expectedIds.slice(30, 34),
       },
       {
         topic: "pattern-matching",
-        ids: expectedIds.slice(32, 35),
+        ids: expectedIds.slice(34, 37),
       },
       {
         topic: "finite-state-machines",
-        ids: expectedIds.slice(35, 38),
+        ids: expectedIds.slice(37, 40),
       },
       {
         topic: "important-primitives",
-        ids: expectedIds.slice(38, 41),
+        ids: expectedIds.slice(40, 43),
       },
       {
         topic: "guiding-the-compiler-with-attributes",
-        ids: expectedIds.slice(41, 44),
+        ids: expectedIds.slice(43, 46),
       },
       {
         topic: "embedding-rtl-in-bsv",
-        ids: expectedIds.slice(44, 47),
+        ids: expectedIds.slice(46, 49),
       },
       {
         topic: "embedding-c-in-bsv",
-        ids: expectedIds.slice(47),
+        ids: expectedIds.slice(49, 52),
       },
     ]
   );
 });
 
-test("every BSV chapter has three or four problems of both kinds", () => {
+test("every BSV chapter has three to five problems of both kinds", () => {
   const problems = listPracticeProblems("en");
   const groups = groupPracticeProblems("en");
 
-  assert.equal(problems.length, 50);
+  assert.equal(problems.length, 52);
   assert.deepEqual(
     groups.map((group) => group.topic),
     expectedTopics
   );
 
   for (const group of groups) {
+    // Four at most from the launch curriculum, plus a design checkpoint on
+    // the chapter whose contract it applies.
     assert.ok(
-      group.problems.length >= 3 && group.problems.length <= 4,
+      group.problems.length >= 3 && group.problems.length <= 5,
       `${group.topic} has ${group.problems.length} problems`
     );
     assert.deepEqual(

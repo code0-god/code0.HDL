@@ -1,9 +1,10 @@
 # code0.HDL
 
-Learn Bluespec SystemVerilog through connected documentation, runnable examples,
-and 32 focused Practice problems. BSV is the primary learning path; existing
-Verilog and Chisel reference chapters remain available. Examples execute in a
-sandbox on the page you read them on, with output and waveform where supported.
+Learn digital hardware in BSV, Verilog, or Chisel: three equal courses, each
+with hardware fundamentals taught on the site, a lesson path from a first
+module to a design written from a requirement, reference chapters with runnable
+examples, and graded Practice problems. Examples execute in a sandbox on the
+page you read them on, with output and waveform where supported.
 
 The editor and terminal live in a panel that stays with you as you move between
 docs, so an example you edited on one page is still edited on the next.
@@ -51,15 +52,25 @@ remain the recommended upgrade. The systemd units, migration steps, topology
 opt-in, and push-to-deploy workflow are documented in
 [infra/deploy/README.md](infra/deploy/README.md).
 
-## What the docs cover
+## What the site covers
 
-**BSV** follows selected sections of the [BSV Language Reference
-Guide](https://github.com/B-Lang-org/bsc): introduction,
-lexical elements, packages, types, modules and interfaces, and user-defined
-types.
+Three layers, the same for each language:
 
-**Verilog** and **Chisel** each cover basic syntax, modules, testbenches and
-waveforms — enough to read a design and see it run.
+- **Fundamentals** (`/learn/<locale>/fundamentals`): eight language-neutral units
+  on bits, logic, combinational circuits, width and sign, registers, clock and
+  reset, waveforms, and verification, with browser experiments and checks.
+- **Learning paths** (`/learn/<locale>/<language>`): the recommended lesson order
+  for one language, reusing the chapter examples and the Practice problems.
+  Lesson metadata (`learn/<track>/<lesson>/lesson.yaml`) names the concepts a
+  lesson teaches and needs; `tests/learn-content.test.mjs` checks that every
+  required concept is taught earlier and that every example and problem exists.
+- **Chapters** (`/docs/<locale>/<language>/<topic>`): the full reference. **BSV**
+  follows selected sections of the [BSV Language Reference
+  Guide](https://github.com/B-Lang-org/bsc). **Verilog** covers basic syntax,
+  modules, testbenches and waveforms. **Chisel** follows the official
+  Explanations through enumerations, memories and parameterisation.
+
+No language is the default or a prerequisite for another.
 
 Topics are read off disk, so a chapter appears in the nav and in CI the moment
 its directory exists. Nothing lists them.
@@ -144,12 +155,25 @@ differently on purpose. The example sources are the part the two share.
 
 ## Tests
 
-```sh
-node --test --test-concurrency=1 tests/lab-*.test.mjs   # needs the app and Piston up
-```
+The suites are split by what they need, so a failure says which boundary broke:
 
-Serially, because two of the suites shell out to `next build` and race over
-`.next` when run at the same time.
+| Command | Checks | Needs |
+|---|---|---|
+| `npm run check` | typecheck, Practice content and storage contracts, lesson graph, doc inventory, comment overlays, deploy-script shape, frontend blockers | nothing running |
+| `npm run test:practice` | Practice content, persistence model, index model, and rendered Practice pages | Chrome (rendered suites) |
+| `npm run test:learn` | circuit models and the lesson paths' metadata and prose contracts | nothing running |
+| `npm run test:ui` | rendered header, docs, home-demo and harness suites in a real Chrome over CDP | Chrome |
+| `npm test` | `lab-*`: execute and grade API contracts against a mock Piston, plus live execution of every example and grader | the app and Piston (`./bootstrap.sh`) |
+| `npm run smoke -- --origin <url> [--sha <commit>] [--grade]` | real executions and gradings through a running site's own API, with evidence JSON | a candidate or production origin |
+
+`npm test` runs serially because two of its suites shell out to `next build`
+and race over `.next` when run at the same time. The rendered suites find Chrome
+through `tests/helpers/rendered-chrome.mjs`: a `chromePath` option, then the
+`CODE0_CHROME` environment variable, then the platform's usual install
+locations (PATH on Linux). A missing browser fails the suite naming the cause;
+nothing is skipped. `tests/lab-execute-api.test.mjs` uses a mock Piston and is
+an API contract check, not evidence that production executes anything; that is
+what the smoke is for.
 
 ## License
 

@@ -160,7 +160,7 @@ confirms that the file was opened, followed by the `DONE` line at time 76 with
 | 0 | `count` is `x`, `reset` is 1, `clock` is 0 | The values when recording started; nothing has assigned the register yet |
 | 5 | `clock` rises; `count` becomes 0 | The first rising edge with `reset` high |
 | 20 | `reset` falls, at the same time as a falling clock edge | The testbench changes inputs on the falling edge |
-| 25, 35, ..., 75 | `count` steps 1, 2, ..., 6, only at rising edges | A register changes only at its clock edge |
+| 25, 35, ..., 75 | `count` steps 1, 2, ..., 6, only at rising edges | A register with a synchronous reset changes only at its clock edge |
 
 The header holds two scopes, `tb` and `tb.dut`. The testbench's net `count` and
 the counter's register `count` always carry the same value, but they are different
@@ -269,9 +269,12 @@ so it never sees the dip and trails the combinational value by up to one clock
 period. In the file every time is written in ps, so the dip appears as the two
 time lines `#28500` and `#29500`.
 
-The moment a signal changes tells you what kind of logic drives it. Changes only
-at edges mean a register; changes between edges mean a combinational path from an
-input that moved between edges.
+The moment a signal changes is a hint about what kind of logic drives it. A
+change between edges means a combinational path from an input that moved between
+edges. Changes only at edges are what a register produces, but combinational logic
+fed only by registers changes only at edges too, and an asynchronous reset or a
+`negedge` register changes a register between rising edges; the hint is not a
+proof.
 
 **Try it yourself.** Delete the `` `timescale `` line from both files, and predict
 before you run. The time unit falls back to Icarus's default and the precision to
@@ -446,7 +449,7 @@ one signal.
 | Change log | Only changed signals are written. The body starts with a snapshot of every value |
 | Starting a recording | `$dumpfile` names the file, `$dumpvars` selects what to record, from the moment it runs |
 | `` `timescale `` | Sets the unit of `#` delays and the rounding precision. The VCD records time in the precision unit |
-| Combinational versus registered | Changes only at edges mean a register; changes between edges mean a combinational path |
+| Combinational versus registered | Changes between edges mean a combinational path from a moving input; changes only at edges suggest a register but do not prove one |
 | Recording scope | Depth 0 covers all levels below, 1 only the scope itself. Several calls add up |
 
 ## 7. Check your understanding

@@ -406,13 +406,13 @@ io.maxw := max2(io.y, io.z)    // a second, separate comparator and Mux
 |---|---|
 | `def max2(a: UInt, b: UInt): UInt` | A Scala function that takes and returns hardware |
 | Body `Mux(a > b, a, b)` | Runs during elaboration and adds a comparator and a `Mux` |
-| Each call | Adds a new copy of that hardware; calls do not share it |
+| Each call | Adds a new copy of that hardware to the elaborated circuit; calls do not share it (firtool and synthesis may later merge identical logic) |
 
 With `x = 197`, `max2(io.x, 50.U)` is 197; with `x = 3`, it is 50. A function
 can also return several nodes at once as a Scala tuple, as the next example does.
 
 **Note.** Unlike a software subroutine, a hardware function is not "jumped to".
-Ten calls produce ten copies of the gates. When you want one named block that
+Ten calls produce ten copies of the gates in the elaborated circuit. When you want one named block that
 appears separately in the generated design, use a `Module`, covered in the modules
 chapter.
 

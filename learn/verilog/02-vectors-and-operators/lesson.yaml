@@ -1,0 +1,19 @@
+title:
+  en: "Vectors, bit selects and operators"
+  ko: "벡터·비트 선택·연산자"
+summary:
+  en: "Bundle bits into a vector, pull ranges out of it, join pieces with braces, and tell the bitwise, logical and reduction operators apart before rearranging a byte in Practice."
+  ko: "비트를 벡터로 묶고, 범위를 꺼내고, 중괄호로 이어 붙이고, 비트·논리·축약 연산자를 구분한 뒤 실습에서 바이트를 재배치합니다."
+order: 2
+provides: [verilog/vectors-operators]
+requires: [bus, binary-place-value, hexadecimal, bit-select, logic-gates, verilog/module-ports]
+examples:
+  - docs: verilog/basic-syntax
+    id: vectors
+problems: [basic-syntax/nibble-swap, basic-syntax/byte-merge]
+reference:
+  - docs: verilog/basic-syntax
+    example: vectors
+checkpoint: { kind: grade, problem: basic-syntax/nibble-swap }
+next: 03-literals-signed-and-width
+remediation: [f01-bits-and-numbers, f03-wiring-and-combinational-circuits]

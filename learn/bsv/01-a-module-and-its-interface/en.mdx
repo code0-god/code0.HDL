@@ -1,0 +1,133 @@
+## 1. A BSV file is a package of modules
+
+A BSV source file is one `package`, named after the file: `ValueMethod.bsv` opens with
+`package ValueMethod;` and closes with `endpackage`. Inside the package, the unit of hardware is
+the `module`. Module names start with `mk`, short for "make", because a module definition is a
+recipe; hardware exists only once something builds an instance from it.
+
+**Form**
+
+```bsv
+package Name;
+
+module mkName(InterfaceType);
+  // state, rules, methods
+endmodule
+
+endpackage
+```
+
+The type in parentheses is the interface the module offers to the outside. `Empty` is the
+interface with no methods at all; a top module that only drives a simulation uses it. The
+attribute `(* synthesize *)` in front of a module asks `bsc` to emit it as its own Verilog
+module. Every example marks its top module this way, and the Run command names that module
+with `-g mkTop`.
+
+## 2. An interface says what a module offers
+
+Verilog describes a module from outside by its ports. BSV describes it by its methods. An
+`interface` is a type that lists method prototypes, each with a name, argument types and a
+result type, and nothing about how the module works inside.
+
+```bsv
+interface Counter;
+  method Bit#(8) value;
+endinterface
+```
+
+`value` takes no arguments and returns eight bits. A method whose result is an ordinary value
+such as `Bit#(8)` is a value method: calling it reads state and returns a result, and changes
+nothing. Methods that change state are a later lesson; one value method is enough for a first
+design.
+
+## 3. The module keeps state and defines the method
+
+`mkCounter` provides `Counter`. Its body has two lines, and they are two different kinds of
+thing.
+
+| Line | What it is |
+|---|---|
+| `Reg#(Bit#(8)) count <- mkReg(42);` | state: a register holding eight bits, built with the initial value 42 |
+| `method Bit#(8) value = count;` | wiring: the method's result is the register's current value |
+
+`<-` instantiates a module and binds the interface it returns to a name. `mkReg(42)` is itself a
+module, the register, and `Reg#(Bit#(8))` is the interface it provides. Using `count` in an
+expression reads the value the register holds at the start of the current cycle. Nothing in
+this design ever writes `count`, so that value is 42 in every cycle.
+
+<Example id="value-method" file="ValueMethod.bsv" note="one value method, read once by the testbench" />
+
+## 4. The testbench instantiates the module and reads the method
+
+A module does nothing on its own. `mkTop` is the testbench. It builds an instance with
+`Counter c <- mkCounter;` and then declares one `rule`. A rule is a block of actions that may
+run in a clock cycle; this one has no condition, so it is ready from the first cycle. Its body
+reads `c.value`, the dot notation for `instance.method`, prints the result with `$display` and
+ends the simulation with `$finish(0)`. System tasks starting with `$` exist only in simulation
+and never become hardware.
+
+Predict before you run.
+
+<Check
+  id="predict-value"
+  question="What number does the value = line print?"
+  answer="42"
+  explanation="The register was built with mkReg(42) and no rule writes it. The value method returns the register's current value, so the testbench reads 42."
+/>
+
+Press `Run`. The lab compiles the package to Verilog with `bsc`, links a simulator with Icarus
+Verilog and runs it. The first lines, naming `mkTop.v` and `sim.out`, are the compiler's;
+the `value = 42` line is the simulation. The register went through zero state transitions: the
+testbench observed the initial value and stopped.
+
+**Caution.** Output means the design compiled and simulated with bsc 2026.01 and Icarus Verilog
+11. Synthesis is not run in this course. `(* synthesize *)` only decides which modules become
+separate Verilog modules; it does not prove the design maps to a chip.
+
+## 5. Change one thing
+
+Make two edits in the lab's editor, one at a time, and run after each.
+
+| Edit | What to expect |
+|---|---|
+| `mkReg(42)` to `mkReg(7)` | the line prints 7; the structure is unchanged |
+| `Counter c <- mkCounter;` to `Counter c = mkCounter;` | compilation stops with `T0020`: the expected type is `Counter`, but `mkCounter` is a module that produces one |
+
+<Check
+  id="arrow-vs-equals"
+  question="After the second edit, when does the mistake show up?"
+  options={["At compile time, before anything runs", "At run time, as a wrong value", "It does not; = and <- mean the same here"]}
+  answer="At compile time, before anything runs"
+  explanation="= binds a name to an expression without running anything. A module must be run to produce its interface, and only <- does that. The types do not match, so bsc reports T0020 and no simulation starts."
+/>
+
+`<-` appears again later with a second meaning, running an action that returns a value. Both
+uses share one idea: run something, then bind its result.
+
+## 6. Apply it: a value method must report the state
+
+In the Practice problem below, `mkCounter` has a second method, `set`, which writes the
+register, and `value` is defined as `count + 1`. The testbench loads `8'h2a` and reads back 43
+instead of 42. A value method is an observation: its expression should denote the stored state
+itself, not a transformed copy. Repair `value` so that every representable count is reported
+unchanged, then run.
+
+The checkpoint for this lesson is running the example and comparing the printed value with
+your prediction; the Practice problem is the first exercise of the path.
+
+## 7. Summary
+
+| Element | Meaning |
+|---|---|
+| `package` … `endpackage` | one file, one package, same name |
+| `interface` … `endinterface` | a type listing method prototypes |
+| `module mkName(Ifc);` … `endmodule` | a definition providing interface `Ifc` |
+| `Reg#(t) r <- mkReg(init);` | a register instance holding a `t`, starting at `init` |
+| `method t name = expr;` | a value method: reads, never writes |
+| `Ifc x <- mkName;` | an instance built with `<-`, used as `x.method` |
+| `(* synthesize *)` | emit this module as its own Verilog module |
+
+The <Ref docs="bsv/modules-and-interfaces">Modules and Interfaces chapter</Ref> has the
+remaining forms: parameters, provisos and subinterfaces are not needed yet. The next lesson
+stays combinational and looks at the two value types every design uses, `Bool` and `Bit#(n)`,
+and at pure functions over them.

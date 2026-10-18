@@ -1,0 +1,11 @@
+title:
+  en: "Bits and numbers"
+  ko: "비트와 수"
+summary:
+  en: "The bit as the only value hardware has, the bus that groups bits into one signal, binary place value, hexadecimal as a name for four bits at a time, and how the width of a bus fixes the range it can hold."
+  ko: "하드웨어의 유일한 값인 비트, 비트를 묶어 한 신호로 다루는 버스, 이진 자리값, 비트 네 개를 한 글자로 적는 16진수, 버스의 폭이 표현 범위를 정하는 규칙을 다룹니다."
+order: 1
+provides: [bit, bus, binary-place-value, hexadecimal, width-range]
+requires: []
+checkpoint: { kind: concept }
+next: f02-logic-and-truth-tables

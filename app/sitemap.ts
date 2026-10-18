@@ -4,9 +4,10 @@ import { SITE_URL } from '@/lib/seo'
 import { LOCALES } from '@/lib/i18n'
 import { SITE_PAGES } from '@/lib/i18n-pages'
 import { listPracticeProblems, practiceLanguages } from '@/lib/practice'
+import { learnTracks, lessonsFor } from '@/lib/learn'
 
 /**
- * Every chapter in every locale, every operational page, and the home page.
+ * Every chapter and lesson in every locale, every operational page, and the home page.
  * Built from the same disk read the nav uses, so a new chapter is listed here
  * the moment its directory exists.
  */
@@ -50,9 +51,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ]))
 
+  const learn = LOCALES.flatMap((locale) => learnTracks().flatMap((track) => [
+    { url: `${SITE_URL}/learn/${locale}/${track}`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    ...lessonsFor(track).map((lesson) => ({
+      url: `${SITE_URL}/learn/${locale}/${track}/${lesson.id}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
+  ]))
+
   return [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
     ...choosers,
+    ...learn,
     ...docs,
     ...practice,
     ...pages,

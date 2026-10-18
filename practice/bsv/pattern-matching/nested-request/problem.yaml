@@ -5,7 +5,7 @@ description:
   en: "Match a tagged packet and bind one field from its struct payload."
   ko: "태그가 있는 패킷을 검사하고 struct 페이로드의 필드 하나를 바인딩합니다."
 kind: implementation
-order: 33
+order: 35
 relatedDocsPath: "bsv/pattern-matching"
 relatedExampleId: "nested-pattern"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

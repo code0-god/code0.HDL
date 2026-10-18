@@ -10,8 +10,23 @@ import { createRenderedLease } from "./helpers/rendered-lease.mjs";
 
 const READY_CHILD = `console.log("READY"); require("node:net").createServer().listen(0, "127.0.0.1")`;
 
-function processAbsent(pid) {
-  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" }, `process ${pid} remains`);
+/**
+ * The process must be gone, allowing the parent a moment to reap it: a child
+ * whose parent was just killed is a zombie until init collects it, and
+ * kill(pid, 0) still succeeds on a zombie.
+ */
+async function processAbsent(pid, timeoutMs = 5_000) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error.code === "ESRCH") return;
+      throw error;
+    }
+    if (Date.now() >= deadline) assert.fail(`process ${pid} remains after ${timeoutMs}ms`);
+    await new Promise((resolveWait) => setTimeout(resolveWait, 25));
+  }
 }
 
 async function createLease(name) {
@@ -29,7 +44,7 @@ async function closeFixture(fixture) {
   const result = await fixture.lease.close();
   assert.equal(result.clean, true);
   assert.deepEqual(result.livePids, []);
-  processAbsent(fixture.watchdogPid);
+  await processAbsent(fixture.watchdogPid);
   rmSync(fixture.directory, { recursive: true, force: true });
   return result;
 }
@@ -240,7 +255,7 @@ test("mixed unique and duplicate spawn IDs clean under repeated outer SIGKILL", 
       assert.deepEqual(result.livePids, []);
       assert.equal(result.ownerDisconnected, true);
       assert.equal(result.clean, true);
-      for (const pid of [...result.processPids, result.ownerPid, result.watchdogPid]) processAbsent(pid);
+      for (const pid of [...result.processPids, result.ownerPid, result.watchdogPid]) await processAbsent(pid);
       for (const path of [state.workspace, state.profile, state.cache, state.completion]) assert.equal(existsSync(path), false);
     } finally {
       if (outer.exitCode === null && outer.signalCode === null) outer.kill("SIGKILL");

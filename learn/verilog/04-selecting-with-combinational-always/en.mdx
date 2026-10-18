@@ -1,0 +1,151 @@
+## 1. A multiplexer picks one of its inputs
+
+A multiplexer has data inputs, a select input and one output. The select decides which data input
+reaches the output; the others are ignored. Nothing is stored: change the select and the output
+switches at once. Operate the two-input version below until the rule is obvious.
+
+<LogicLab circuit="mux2" />
+
+<Check
+  id="mux-sel1"
+  question="In the mux2 circuit, sel is 1, a is 0 and b is 1. What is y?"
+  answer="1"
+  explanation="With sel = 1 the output follows b, and b is 1. The value of a does not matter while sel is 1."
+/>
+
+## 2. The first way: assign with ?:
+
+The conditional operator `?:` is the multiplexer written as an expression. `cond ? x : y` is `x`
+when the condition is true and `y` otherwise, and the whole thing is a wire.
+
+```verilog
+module mux2 (
+  input        sel,
+  input  [3:0] a,
+  input  [3:0] b,
+  output [3:0] y
+);
+  assign y = sel ? b : a;
+endmodule
+```
+
+Both branches are evaluated at the context width from the last lesson, so `a` and `b` should be the
+same width as `y`. For a two-way choice this is the shortest and clearest form.
+
+## 3. The second way: always @* with case
+
+When there are several choices, a `case` inside a procedural block reads better than nested `?:`.
+`always @*` means "run this block again whenever any signal it reads changes", which is exactly the
+behaviour of combinational logic. The output must be declared `reg`, because only a variable can be
+assigned inside `always`.
+
+```verilog
+module mux4 (
+  input      [1:0] sel,
+  input      [3:0] a, b, c, d,
+  output reg [3:0] y
+);
+  always @* begin
+    case (sel)
+      2'd0:    y = a;
+      2'd1:    y = b;
+      2'd2:    y = c;
+      default: y = d;
+    endcase
+  end
+endmodule
+```
+
+The word `reg` here does not create storage. The block recomputes `y` from the current inputs every
+time one of them changes, so `y` is a combinational output exactly like the `assign` version. What
+makes a variable a register is how it is assigned, which is the next lesson.
+
+**Note.** The examples compile with `iverilog -g2012`. `always @*` is Verilog-2001 and is what this
+course uses. SystemVerilog adds `always_comb` for the same purpose; it is not used here.
+
+<Check
+  id="case-sel2"
+  question="In mux4, sel is 2'd2. Which input reaches y?"
+  options={["a", "b", "c", "d"]}
+  answer="c"
+  explanation="The case compares sel with each label in turn and takes the branch 2'd2, which assigns c. The default branch is taken only for a value no label matches, here 2'd3."
+/>
+
+## 4. Every path through the block must assign the output
+
+Suppose the `case` in `mux4` had only the `2'd0` and `2'd1` branches and no `default`. For `sel` equal
+to 2 or 3, nothing in the block assigns `y`. In simulation `y` then keeps whatever it had before,
+which means the description now needs memory of a previous value, and a combinational block was not
+supposed to have any. A synthesis tool reads it the same way and has to build a storage element, a
+latch, to hold the old value; most tools warn about it, and the circuit is not the multiplexer you
+meant. Checked in Icarus: with branches for 0 and 1 only, `y` stays at its last value while `sel`
+is 2 or 3.
+
+The rule is simple to apply. Either give the `case` a `default` branch, or assign the output once
+before the `case` so that every path has a value. The same applies to `if` without `else`.
+
+<Check
+  id="latch"
+  question="Which of these infers a latch in a combinational block?"
+  options={["assign y = sel ? b : a;", "a case on a 2-bit sel with branches for 0 and 1 and a default", "a case on a 2-bit sel with branches for 0 and 1 and no default", "y = a; followed by if (sel) y = b;"]}
+  answer="a case on a 2-bit sel with branches for 0 and 1 and no default"
+  explanation="For sel equal to 2 or 3 no statement assigns y, so y has to keep its previous value, and keeping a value is storage. The other three assign y on every path: the assign always does, the default covers the missing labels, and the first assignment before the if gives every path a value."
+/>
+
+## 5. Blocking = is the assignment for combinational blocks
+
+Inside a combinational block use the blocking assignment `=`. It updates its target at once, so the
+next statement in the block already reads the new value. That is what a chain of combinational steps
+needs: compute an intermediate, then use it.
+
+```verilog
+always @* begin
+  tmp = a & b;      // tmp has its new value from here on
+  y   = tmp | c;    // reads the new tmp
+end
+```
+
+The other assignment, `<=`, delays the update and is for registers in clocked blocks. Mixing the two
+in one block is where most beginners' bugs come from; the next lesson draws the line.
+
+<Check
+  id="blocking-chain"
+  question="In the block above, a = 1, b = 1 and c = 0. After the block runs, what is y?"
+  answer="1"
+  explanation="tmp = a & b makes tmp 1 immediately, and the next line reads that new tmp: 1 | 0 = 1. With a blocking assignment the order of the two statements is the order of the computation."
+/>
+
+## 6. Run a block that fails on purpose
+
+`Majority.v` is a majority circuit written as an `always @*` block, but its output `y` is declared
+only as `output y`, so it is a net. Decide before running: does this fail when `iverilog` compiles
+it, or when `vvp` simulates it?
+
+<Example id="net-procedural" file="Majority.v" note="a net assigned inside always: read the error" />
+
+<Check
+  id="fail-stage"
+  question="At which stage does Majority.v fail?"
+  options={["Compilation in iverilog", "Simulation in vvp", "It does not fail; it prints x"]}
+  answer="Compilation in iverilog"
+  explanation="A procedural assignment to a net is a language error, caught while iverilog compiles. The message says y is not a valid l-value and points at the line where y is declared as a wire. vvp never runs."
+/>
+
+Press `Run` and read the two lines of the message. Then change one thing: make it `output reg y`
+and run again. It compiles now. Nothing is printed, because the file has no testbench; the exit code
+of 0 is all you get. The other repair is to delete the block and write the same expression after
+`assign`. Both describe the same gates.
+
+## 7. Summary
+
+| Element | Meaning |
+|---|---|
+| `assign y = sel ? b : a;` | a two-way multiplexer as a wire |
+| `always @* … case` | combinational logic as procedural code; the target is `reg` |
+| `reg` | a variable, not storage; the assignment style decides |
+| every path assigns | otherwise the old value must be kept, and that is a latch |
+| `=` in `always @*` | blocking: the next statement sees the new value |
+
+The chapter's version of this error, with both repairs, is in the
+<Ref docs="verilog/basic-syntax" example="net-procedural">Basic Syntax chapter</Ref>. The next lesson
+adds the clock: `always @(posedge clock)` and the nonblocking assignment.

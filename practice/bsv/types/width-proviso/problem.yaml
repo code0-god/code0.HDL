@@ -5,7 +5,7 @@ description:
   en: "Complete a concatenation whose result width is constrained by an Add proviso."
   ko: "Add proviso가 결과 폭을 제약하는 연결식을 완성합니다."
 kind: implementation
-order: 25
+order: 26
 relatedDocsPath: "bsv/typeclasses-and-provisos"
 relatedExampleId: "width-proviso"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

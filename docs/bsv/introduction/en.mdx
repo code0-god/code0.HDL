@@ -75,8 +75,8 @@ endpackage
 | `rule greet; ... endrule` | A rule with no condition, so it may fire every cycle |
 | `$display`, `$finish(0)` | System tasks that print and end the simulation |
 
-System tasks (names starting with `$`) exist only in simulation; they never
-become hardware. [Packages](packages) covers the package syntax in full, and
+System tasks (names starting with `$`) exist for simulation; bsc keeps them in
+the generated Verilog between `translate_off` markers so synthesis skips them. [Packages](packages) covers the package syntax in full, and
 [Modules and Interfaces](modules-and-interfaces) covers interfaces.
 
 ### 1.2 Declaring a register
@@ -194,7 +194,7 @@ The scheduler that `bsc` generates follows the same pattern every cycle.
 
 | Moment | What happens |
 |---|---|
-| Start of the cycle | Every condition and expression reads the current register values |
+| Start of the cycle | Every condition and expression reads the current `Reg` values (wires, `mkCReg` ports and bypass FIFOs can see same-cycle writes; later chapters) |
 | During the cycle | The scheduler picks a set of ready rules that can fire together and computes next values |
 | Clock edge | The writes of the selected rules are stored |
 
@@ -307,7 +307,7 @@ they can fire together depends on the state and methods they use. For one ordina
 |---|---|---|
 | read and read | `CF` | No interaction |
 | read and write | `SB` | The read is ordered before the write |
-| write and write | `SBR` | Writes from two different rules cannot fire together |
+| write and write | `SBR` | Two writes inside one rule must be ordered; two rules may each write the register in the same cycle, and the later one in schedule order shadows the earlier (bsc warns) |
 
 These relations belong to the ordinary `Reg`. FIFOs, wires, and other state
 elements publish their own scheduling contracts.
@@ -351,8 +351,9 @@ state the priority with the scheduling attributes introduced in a later chapter.
 
 **Try it yourself.** Change `chooseTwo`'s write to `right <= 3;`. Now the two choice
 rules write different registers and both fire in phase 1; the output becomes
-`compatible=1,3 winner=1`. Overlapping conditions alone never create a conflict.
-A conflict needs two rules that write the same state and are ready together.
+`compatible=1,3 winner=1`. Overlapping conditions alone never create a conflict, and neither do two writes
+to the same register by themselves. A conflict needs a read/write cycle: each
+rule reads what the other writes, as `chooseOne` and `chooseTwo` do with `winner`.
 
 ## 5. Types and elaboration
 
@@ -447,8 +448,10 @@ rule chooseOne (go && preferOne);   winner <= 1;  endrule
 rule chooseTwo (go && !preferOne);  winner <= 2;  endrule
 ```
 
-When two rules writing the same register are ready together, only one fires, and
-the language does not use source order to decide which.
+When two rules that conflict, each reading what the other writes, are ready
+together, only one fires, and the language does not use source order to decide
+which. Two rules that merely write the same register can both fire; the write of
+the rule later in the schedule wins, and bsc warns about the shadowed one.
 
 ## 7. Summary
 
@@ -459,7 +462,7 @@ the language does not use source order to decide which.
 | Rules | Ready when the explicit condition and every called method's implicit condition are true |
 | Atomicity | All of a rule's changes happen or none do; no liveness or fairness promise |
 | Hand-offs | The state where one rule stops must satisfy the next rule's condition |
-| Sharing a cycle | Rules writing different state can fire together; rules writing the same `Reg` cannot |
+| Sharing a cycle | Rules without a read/write cycle between them can fire together, even when both write one `Reg` (the later write wins, with a warning); rules that each read what the other writes cannot |
 
 ## 8. Check your understanding
 

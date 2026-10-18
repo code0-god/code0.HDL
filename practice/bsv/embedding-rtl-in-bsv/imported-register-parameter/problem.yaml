@@ -5,7 +5,7 @@ description:
   en: "Pass the required initial value through a frozen BVI parameter mapping."
   ko: "고정된 BVI 매개변수 연결에 필요한 초깃값을 전달합니다."
 kind: implementation
-order: 47
+order: 49
 relatedDocsPath: "bsv/embedding-rtl-in-bsv"
 relatedExampleId: "parameter-mapping"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

@@ -1,0 +1,120 @@
+## 1. Rules on different state fire together
+
+A module usually has several rules, and nothing stops two guards from being true in the same
+cycle. Each rule reads the start-of-cycle state and schedules its own writes. When two ready
+rules read and write different registers, both fire in that cycle and both sets of writes land
+at the edge. The compiler, `bsc`, works this out once, at compile time, and generates the logic
+that lets them share the cycle.
+
+`OverlapScheduling.bsv` walks through two situations, one per value of `phase`.
+
+| `phase` | Ready rules | What they touch |
+|---|---|---|
+| 0 | `updateLeft`, `updateRight`, `advance` | `left`, `right` and `phase`, three different registers |
+| 1 | `chooseOne`, `chooseTwo`, `advance` | both choice rules read and write `winner` |
+| 2 | `report` | prints and stops |
+
+<Example id="overlap-scheduling" file="OverlapScheduling.bsv" note="phase 0: independent writes; phase 1: a conflict on winner" />
+
+<Check
+  id="phase0-count"
+  question="In the phase 0 cycle, how many rules fire?"
+  answer="3"
+  explanation="updateLeft writes left, updateRight writes right and advance writes phase. No register is written twice and no rule reads a register another one writes in a way that blocks an order, so all three fire and the output shows compatible=1,2."
+/>
+
+## 2. Two writes to one register are not a conflict by themselves
+
+Suppose two ready rules both write `winner` and neither reads it. `bsc` still lets both fire.
+It orders one rule after the other within the cycle, and the later rule's write is the one
+stored; the earlier write is shadowed. This is legal, and the compiler says so with a warning
+(`G0036` and `G0117`, "shadows the effects of") naming the rules and the register. Shadowing is
+usually a mistake in the design, but it is not a conflict, and both rules do fire.
+
+## 3. A conflict needs a read/write cycle
+
+In phase 1 the picture is different. `chooseOne` and `chooseTwo` both have `winner == 0` in
+their guards, so each one reads `winner`, and each one writes it. For both to fire in one
+cycle, one of them would have to come first; but then its write would come before the other's
+read of the same register, and a register read must see the start-of-cycle value, never a
+value written earlier in the same cycle. Neither order works. That is a conflict: the two
+rules cannot share a cycle at all.
+
+`bsc` resolves it at compile time by making one rule more urgent than the other and warns
+(`G0010`); because the two guards are identical, the loser can never fire, and a second warning
+says so (`G0021`). Which rule wins is this build's choice, not source order and not a promise.
+
+<Check
+  id="winner-both"
+  question="Can winner end up holding both 1 and 2 during the run?"
+  options={["Yes, 1 then 2 in consecutive cycles", "No: only one rule fires, so winner takes one value", "No: both fire and the register adds them"]}
+  answer="No: only one rule fires, so winner takes one value"
+  explanation="The two rules conflict, so bsc suppresses one of them in every cycle where both are ready. The chosen rule writes winner once; after that phase is 2, winner is no longer 0, and neither guard is true again. The output shows a single winner= value."
+/>
+
+Press `Run`. Read the two compile warnings before the output. The output's `compatible=1,2`
+is section 1; the single `winner=` value is this section.
+
+**Caution.** Overlapping guards are not an error and not a conflict. The sign of a conflict is a
+cycle in what the rules read and write. When one is reported, the fix is in the design:
+make the guards mutually exclusive, or move the two operations to different cycles with a
+phase register. The <Ref docs="bsv/static-and-dynamic-semantics">Static and Dynamic Semantics
+chapter</Ref> has the exact rules and the scheduling relations behind them.
+
+## 4. Change one thing
+
+In the lab, remove `&& winner == 0` from both choice guards, leaving `phase == 1`, and run
+again. The two rules now write `winner` without reading it.
+
+<Check
+  id="drop-read"
+  question="With the reads of winner gone from the guards, what happens in the phase 1 cycle?"
+  options={["Still a conflict: two rules cannot write one register", "Both fire; the later write shadows the earlier one and bsc warns about shadowing instead of a conflict", "Compile error: a register may be written only once per cycle"]}
+  answer="Both fire; the later write shadows the earlier one and bsc warns about shadowing instead of a conflict"
+  explanation="Without the read there is no read/write cycle, so an order exists and both rules fire. winner takes the value of whichever rule bsc placed later, and the G0010/G0021 pair is replaced by the G0036/G0117 shadowing warnings. The output still shows one winner= value, for a different reason."
+/>
+
+## 5. A firing is one atomic transition
+
+Inside one rule, every read sees the start-of-cycle state and every write lands together at
+the edge. The rule's body is therefore a function from one state to the next, not a sequence
+of steps. `AtomicUpdate.bsv` makes the point with a swap: `left <= right;` followed by
+`right <= left;`. In software the second line would read the already-changed `left`; here both
+right-hand sides read the same entry state.
+
+<Example id="atomic-update" file="AtomicUpdate.bsv" note="two writes from one entry state: a swap, not a copy" />
+
+<Check
+  id="swap-read"
+  question="left starts at 1 and right at 9. Which value does right <= left read for left?"
+  options={["1", "9"]}
+  answer="1"
+  explanation="Every read in the firing sees the start-of-cycle state, in which left is 1. The write left <= right on the line above only schedules 9 for the edge. So right becomes 1 and left becomes 9: a swap in one cycle, with no temporary."
+/>
+
+Run it. The printed pair is swapped, and there was never a cycle in which only one of the two
+registers had changed. Atomicity promises exactly that: no observer sees half a firing. It does
+not promise that a ready rule fires, as section 3 showed, nor that the design makes progress,
+as the previous lesson's guard gap showed.
+
+## 6. Apply it: separate the rules, then swap
+
+Two Practice problems follow. In the first, `fill` and `drain` carry the same guard and both
+write `accumulator`, with `fill` also reading state that `drain` writes; `bsc` reports the
+conflict pair, and `drain` never fires. Give `drain` a guard that is true only after collection
+has stopped and the single transfer has not yet happened, so the two guards are never true
+together. The graded problem is the swap: two self-assignments that must become a swap using the
+entry-state values, with no temporary register and no second rule.
+
+## 7. Summary
+
+| Situation | What happens |
+|---|---|
+| two ready rules, different registers | both fire; writes land together |
+| two ready rules write one register, neither reads it | both fire; the later write shadows; warnings `G0036`, `G0117` |
+| each reads what the other writes | conflict; one is suppressed; warnings `G0010`, `G0021` |
+| inside one firing | reads see the entry state; writes land together; the body is one transition |
+| atomicity | no half-applied firing is observable; not a promise of firing or progress |
+
+The next lesson gives rules something other than registers to call: methods of other modules,
+which bring conditions of their own.

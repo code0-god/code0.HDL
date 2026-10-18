@@ -3,7 +3,9 @@ import { ChildProcess, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
-const CHROME_SINGLETON_BASENAME = /^com\.google\.Chrome\.[A-Za-z0-9]+$/;
+// macOS: /tmp/com.google.Chrome.XXXX; Linux: /tmp/.com.google.Chrome.XXXX or
+// /tmp/.org.chromium.Chromium.XXXX (a leading dot, and Chromium's own name).
+const CHROME_SINGLETON_BASENAME = /^\.?(?:com\.google\.Chrome|org\.chromium\.Chromium)\.[A-Za-z0-9]+$/;
 const PROOF = Symbol("verified Chrome singleton ownership");
 
 export class ChromeSingletonOwnershipError extends Error {
@@ -25,8 +27,13 @@ function identity(path, kind, uid) {
   return { path, uid: metadata.uid, device: metadata.dev, inode: metadata.ino };
 }
 
+/**
+ * A symlink's identity also carries its change time: a link removed and
+ * recreated with the same target gets the freed inode number straight back on
+ * ext4, so (uid, dev, ino) alone would call the replacement the original.
+ */
 function linkIdentity(path, uid) {
-  return { ...identity(path, "isSymbolicLink", uid), target: readlinkSync(path) };
+  return { ...identity(path, "isSymbolicLink", uid), target: readlinkSync(path), changed: String(lstatSync(path, { bigint: true }).ctimeNs) };
 }
 
 function inspectTarget(directory, uid, enforceBoundary = true) {
@@ -57,16 +64,19 @@ function assertSnapshot(expected, current, path, comparePath = true) {
 }
 
 function targetHasOpenHandle(...directories) {
-  const result = spawnSync("/usr/sbin/lsof", ["-Fn"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  // lsof lives in /usr/sbin on macOS and /usr/bin on Linux; PATH decides.
+  const result = spawnSync("lsof", ["-Fn"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  if (result.error?.code === "ENOENT") refuse("LSOF_MISSING", directories[0]);
   if (result.status !== 0) refuse("HANDLE_CHECK_FAILED", directories[0]);
   const targets = new Set(directories.flatMap((directory) => [
     resolve(directory),
     resolve(directory, "SingletonSocket"),
     resolve(directory, "SingletonCookie"),
   ]));
+  // Linux lsof suffixes a unix socket's name with its type, "/tmp/x type=STREAM".
   return result.stdout
     .split("\n")
-    .some((line) => line.startsWith("n/") && targets.has(resolve(line.slice(1))));
+    .some((line) => line.startsWith("n/") && targets.has(resolve(line.slice(1).replace(/ type=\S+$/, ""))));
 }
 
 export function resolveChromeSingleton(profile, expectedTarget, uid = process.getuid?.()) {

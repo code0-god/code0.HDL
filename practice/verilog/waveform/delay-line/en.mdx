@@ -4,9 +4,9 @@
 
 **Intended behavior.** `delay2` is a two-stage delay line. At each rising edge,
 the first stage `stage1` captures `din`, and the output stage `dout` captures
-what `stage1` held before that edge. A value presented on `din` therefore
-appears on `dout` two rising edges after it was sampled, one line later in the
-public trace than it reached `stage1`. Reset is synchronous and active-high and
+what `stage1` held before that edge. A value sampled into `stage1` at one
+rising edge therefore appears on `dout` after the next rising edge, one line later
+in the public trace than it reached `stage1`. Reset is synchronous and active-high and
 clears both stages.
 
 **Current behavior.** The starter compiles and runs, and its reset works. In
@@ -42,7 +42,7 @@ hardware would agree with each other but not with the specification.
 ## Completion check
 
 - For any input pattern, `dout` after each rising edge equals the `din`
-  sampled two rising edges earlier.
+  sampled at the previous rising edge.
 - `dout` changes only at rising edges.
 - A reset in the middle of a run clears both stages, so the value that was in
   `stage1` never reaches `dout`, and the first output after reset is 0.

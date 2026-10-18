@@ -1,0 +1,132 @@
+## 1. Module(new Child) places one instance
+
+A parent module creates a child with `val name = Module(new Child)`. Each call places one new
+instance with its own ports, like one more chip on a board; two calls give two copies. The parent
+sees only the child's ports, as `name.io.field`, and their directions read from the parent's side: a
+child `Input` is a sink the parent must drive, a child `Output` is a source the parent may read. The
+rule from lesson 4 applies to child inputs too: leave one undriven and the check before simulation
+reports it as *not fully initialized*. Writing `new Child` without `Module(...)` stops elaboration
+with an exception.
+
+**Form**
+
+```scala
+val lo = Module(new Mux2)
+lo.io.sel := io.sel(0)
+lo.io.in0 := io.in(0)
+lo.io.in1 := io.in(1)
+io.out := lo.io.out
+```
+
+`io.in` here is `Vec(4, UInt(4.W))`, four 4-bit values in one port; `io.in(0)` with a Scala index is
+wiring to element 0, decided during elaboration.
+
+## 2. A four-way multiplexer from three two-way ones
+
+`Mux4.scala` places three `Mux2` instances. `lo` and `hi` each choose inside a pair with the low
+select bit; `top` chooses between the pair winners with the high bit. The `println` inside the `Mux2`
+constructor runs once per instance.
+
+<Example id="hierarchy" file="Mux4.scala" note="three instances; the print counts them" />
+
+<Example id="hierarchy" file="Tb.scala" />
+
+The testbench pokes four distinct values 3, 5, 9, 12 into `in(0)` to `in(3)`, then checks each `sel`
+with `expect`, which stops the run on a wrong value.
+
+<Check
+  id="elaborate-count"
+  question="How many ELABORATE Mux2 lines appear before the first SIMULATE line?"
+  answer="3"
+  explanation="One per Module(new Mux2) call, all before the first SIMULATE line. Simulation never reruns a constructor; the four selections reuse the same three instances."
+/>
+
+<Check
+  id="sel-two"
+  question="For sel = 2, binary 10, what does out show?"
+  answer="9"
+  explanation="Bit 0 is 0, so lo passes in(0) = 3 and hi passes in(2) = 9. Bit 1 is 1, so top takes hi's output: 9. Four distinct inputs make any wrong route visible as a wrong number."
+/>
+
+Press `Run`. Then, in the lab, change `hi.io.sel := io.sel(0)` to `io.sel(1)` and run again.
+
+<Check
+  id="wrong-sel"
+  question="With hi selecting on sel(1), what happens?"
+  options={["All four checks still pass", "The run stops at sel = 2 with io_out=12 ... expected=9", "The run stops before simulation with 'not fully initialized'", "sel = 0 fails first"]}
+  answer="The run stops at sel = 2 with io_out=12 ... expected=9"
+  explanation="sel = 0 and 1 still pass because top picks lo. At sel = 2, hi now sees a 1 and picks in(3) = 12, and expect reports the mismatch. Every port is connected, just one to the wrong source, so only the testbench can see it; a missing connection would be caught before simulation."
+/>
+
+## 3. A Bundle names the parts of one value
+
+`class Pixel extends Bundle` with three `val` fields declares an aggregate type: a value made of named
+parts, each a Chisel type. `Input(new Pixel)` makes every field an input, and `io.in.g` reaches one
+field with no logic. `asUInt` packs the fields with the first declared field in the most significant
+bits, like `Cat`; `asTypeOf(new Pixel)` reads a flat value back through the same layout. The order of
+the `val`s is the bit layout, and nothing checks it against your intent.
+
+<Example id="bundle" file="Pixel.scala" note="r on top, then g, then b" />
+
+<Example id="bundle" file="Tb.scala" />
+
+<Check
+  id="packed-red"
+  question="For r = 31, g = 0, b = 0, what is packed in hex?"
+  answer={["f800", "0xf800"]}
+  explanation="r is declared first, so its five bits occupy bits 15 to 11: 11111_000000_00000 = 0xf800. Pure green at 63 gives 0x07e0 and pure blue at 31 gives 0x001f."
+/>
+
+Run, and check the `UNPACK` line for `0x1234`: bits 10 to 5 of `0001_0010_0011_0100` are `010001`,
+which is 17.
+
+## 4. Reading a generator: for and def
+
+Lesson 1 met `for (i <- 1 to stages)`. A Scala range `1 to 3` is 1, 2, 3; `0 until 3` is 0, 1, 2. A
+Scala function is declared with `def name(arg: Type, ...): ReturnType = { body }`; its body runs when
+it is called, and when the body uses Chisel operators, each call adds a new copy of that hardware.
+
+**Form**
+
+```scala
+def addTimes(in: UInt, terms: Int): UInt = {
+  var x: UInt = in
+  for (i <- 1 to terms) {
+    x = x + in          // one adder per iteration
+  }
+  x                     // in * (terms + 1)
+}
+```
+
+Nothing in a loop or a function runs during simulation. The way to read a generator is to count what
+it built: the Practice problem `gain-stages` prints one `ELABORATE` line per adder, and its loop bound
+reads the wrong parameter.
+
+<Check
+  id="gain-lines"
+  question="The starter's loop is for (i <- 1 to bias). How many doubling lines does gain(io.in, 2, 3) print?"
+  answer="3"
+  explanation="The loop runs bias = 3 times instead of doublings = 2, so it builds three doubling adders and computes 8 * in + 3. The call gain(io.in, 1, 1) happens to be right because both arguments are 1."
+/>
+
+## 5. Apply it: finish a sorting network
+
+The graded Practice problem below builds a three-value sorter from `Sort2` children. Two instances
+exist; after them the maximum is settled, but the two remaining candidates come from two different
+children and have never been compared. Place one more `Sort2`, drive both of its inputs, and take
+`min` and `mid` from its outputs. Count the `Sort2` instances the finished design contains the way
+section 2 counted `ELABORATE` lines.
+
+## 6. Summary
+
+| Element | Meaning |
+|---|---|
+| `Module(new Child)` | one instance per call; `new` alone is an error |
+| `child.io.field` | child ports from the parent's side; every child input must be driven |
+| `class X extends Bundle { val ... }` | a type with named parts; `new X` where a type is expected |
+| `asUInt` on a bundle | first declared field on top |
+| `for (i <- a to b)`, `def f(...): T = { ... }` | elaboration-time repetition and reuse; count what they build |
+
+`require`, `desiredName`, companion `apply`, `Vec` indexing with a hardware index, and `Flipped` are
+in the <Ref docs="chisel/modules">Modules</Ref> and <Ref docs="chisel/bundles-and-vecs">Bundles and
+Vecs</Ref> chapters. The next lesson gives states names with `ChiselEnum` and builds a state machine.

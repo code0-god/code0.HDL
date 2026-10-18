@@ -11,6 +11,21 @@ elif [ "$#" -ne 0 ]; then
   exit 2
 fi
 
+# bsc comes from PATH where a developer installed it, and otherwise from the
+# package bootstrap.sh staged for the sandbox under infra/piston/data: the same
+# build the graders run against, with the environment file that package ships.
+# A missing compiler is an error here, never a skipped check.
+if ! command -v bsc >/dev/null 2>&1; then
+  staged=$(ls -d "$root"/infra/piston/data/packages/bsv/*/ 2>/dev/null | sort | tail -1)
+  if [ -n "$staged" ] && [ -f "$staged/environment" ] && [ -x "$staged/bin/bsc" ]; then
+    # shellcheck disable=SC1091
+    ( cd "$staged" && . ./environment && cd "$root" && exec bash "$0" "$@" )
+    exit $?
+  fi
+  echo "$0: bsc is not on PATH and no staged bsv package was found under infra/piston/data/packages/bsv; install bsc or run ./bootstrap.sh first" >&2
+  exit 127
+fi
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

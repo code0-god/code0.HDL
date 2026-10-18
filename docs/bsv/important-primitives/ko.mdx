@@ -231,8 +231,8 @@ endrule
 
 ### 3.2 읽기는 사이클 시작 시점의 값을 봅니다
 
-`_read`와 `_write`도 일반 method이므로 레지스터는 다른 인터페이스와 같은 `rule`
-의미론을 따릅니다. `rule` 안의 모든 읽기는 사이클이 시작될 때의 값을 보고, 쓰기는
+`_read`와 `_write`는 `_read`가 `_write`보다 앞서는 스케줄을 가진 일반 method이며, 이
+스케줄이 `mkReg`의 동작을 정합니다. 다른 상태 요소는 다른 스케줄을 선언합니다. `rule` 안의 모든 읽기는 사이클이 시작될 때의 값을 보고, 쓰기는
 다음 클록 에지에 반영됩니다. 위의 `tick`에서 `count + 1`은 쓰기 앞뒤에 어떤 문장이
 있든 항상 이전 `count`를 사용합니다.
 
@@ -278,7 +278,8 @@ endrule
 
 ### 4.2 한 `rule`에서 `first`와 `deq`를 함께 호출할 때
 
-`first`는 사이클 시작 시점의 FIFO를 보고, `deq`는 사이클이 끝날 때 반영됩니다. 따라서
+`mkFIFO`, `mkSizedFIFO`, `mkFIFO1`에서 `first`는 사이클 시작 시점의 FIFO를 보고, `deq`는
+사이클이 끝날 때 반영됩니다(`mkLFIFO`와 `mkBypassFIFO`는 method 순서가 다릅니다). 따라서
 한 `rule`에서 두 method를 함께 호출하면 `first`는 `deq`가 제거할 바로 그 항목을
 반환합니다. `rule`은 원자적이므로 두 문장의 순서를 바꾸어도 결과는 같습니다.
 
@@ -343,8 +344,8 @@ endrule
 
 `FIFOF` 패키지의 `FIFOF#(a)`는 `FIFO`의 method를 모두 제공하고 `value method` 두 개를
 더합니다. 제어 논리는 이 두 method로 FIFO 상태를 확인할 수 있고, 확인하는 것만으로는
-기다리지 않습니다. 다른 `value method`와 마찬가지로 사이클 시작 시점의 상태를
-반환합니다.
+기다리지 않습니다. `mkSizedFIFOF`의 다른 `value method`와 마찬가지로 사이클 시작 시점의
+상태를 반환합니다(우회 FIFO나 `mkCReg` 기반 요소는 같은 사이클의 쓰기를 보일 수 있습니다).
 
 **형식**
 
@@ -407,8 +408,9 @@ endrule
 | `one:` | `(1, 1)` | 항목이 하나이면 생산자와 소비자가 모두 진행할 수 있습니다 |
 | `cleared:` | `(1, 0)` | 이전 사이클의 `clear`가 마지막 항목을 제거했습니다 |
 
-두 플래그는 서로 독립적으로 변합니다. 생산자를 `notEmpty`에 연결하면 가득 찬 FIFO에
-값을 넣으려 하고, 빈 FIFO 앞에서는 멈춥니다.
+두 플래그는 서로 독립적으로 변합니다. 생산자의 `rule`을 `notEmpty`로 가드하면 엉뚱한
+때에 준비됩니다. 빈 FIFO 앞에서는 멈추고, 가득 찬 FIFO 앞에서는 준비되지만 `enq`의
+`implicit condition`이 실행을 막습니다. 준비됨과 실행됨은 다릅니다.
 
 **직접 바꿔 보세요.**
 
@@ -576,7 +578,7 @@ endrule
    <details>
    <summary>정답 보기</summary>
 
-   `first`는 `value method`이므로 사이클 시작 시점의 상태를 반환합니다. `deq`는
+   `first`는 `value method`이며 `mkFIFO`에서는 사이클 시작 시점의 상태를 반환합니다. `deq`는
    사이클이 끝날 때 반영되는 Action입니다. 원자적 `rule` 안에서는 문장 순서가 제거
    시점을 앞당기지 않습니다.
 

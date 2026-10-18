@@ -307,7 +307,7 @@ second, every participant is 8 bits, so bit 8 of the sum is never produced.
 | Expression | Addition width | Why |
 |---|---|---|
 | `{1'b0, a} + b` | 9 bits | One 9-bit operand widens the whole expression |
-| `a + b + 0` | 32 bits | The unsized literal `0` is 32 bits |
+| `a + b + 0` | 32 bits | The unsized literal `0` is at least 32 bits, 32 in Icarus |
 | `{a + b}` | 8 bits | An item inside braces is self-determined |
 
 **Note.** A sum written inside braces is computed at its operands' width, however
@@ -534,7 +534,7 @@ of the connected signal first.
 
 ```verilog
 wire [7:0] a, b, y;
-assign y = (a + b + 1) >> 1;    // 1 is 32 bits, so the whole addition is 32 bits
+assign y = (a + b + 1) >> 1;    // 1 is 32 bits in Icarus, so the whole addition is 32 bits
 assign y = (a + b + 8'd1) >> 1; // an 8-bit addition; the carry is lost
 ```
 

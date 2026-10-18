@@ -1,0 +1,23 @@
+title:
+  en: "Literals, signed values and expression width"
+  ko: "리터럴·signed·식의 폭"
+summary:
+  en: "Write sized literals, know that an unsized one is at least 32 bits, read one bit pattern as signed or unsigned, and give an addition a target wide enough to keep its carry."
+  ko: "폭을 적은 리터럴을 쓰고, 폭을 생략한 리터럴은 최소 32비트라는 규칙을 알고, 같은 패턴을 signed와 unsigned로 읽고, 덧셈이 자리올림을 잃지 않을 폭을 대상에 줍니다."
+order: 3
+provides: [verilog/literal-width]
+requires: [width-range, hexadecimal, twos-complement, signed-vs-unsigned, extension-truncation, carry-overflow, verilog/vectors-operators]
+examples:
+  - docs: verilog/basic-syntax
+    id: literals
+  - docs: verilog/module
+    id: expression-width
+problems: [module/carry-out]
+reference:
+  - docs: verilog/basic-syntax
+    example: literals
+  - docs: verilog/module
+    example: expression-width
+checkpoint: { kind: grade, problem: module/carry-out }
+next: 04-selecting-with-combinational-always
+remediation: [f01-bits-and-numbers, f04-width-and-sign]

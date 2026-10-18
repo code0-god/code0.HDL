@@ -1,0 +1,80 @@
+# Concept registry for the lesson paths. A lesson `provides` and `requires`
+# these ids; HDL-specific concepts are prefixed with the language so the shared
+# fundamentals vocabulary stays language-neutral.
+#
+# Order here is only for reading. Which lesson teaches a concept comes from the
+# lessons themselves, and tests/learn-content.test.mjs checks that every
+# required concept is taught earlier in the same path or in the fundamentals.
+
+# F01
+bit: { en: "Bit", ko: "비트" }
+bus: { en: "Bus and width", ko: "버스와 폭" }
+binary-place-value: { en: "Binary place value", ko: "이진 자리값" }
+hexadecimal: { en: "Hexadecimal", ko: "16진수" }
+width-range: { en: "Width and representable range", ko: "폭과 표현 범위" }
+# F02
+logic-gates: { en: "NOT, AND, OR, XOR", ko: "NOT·AND·OR·XOR" }
+truth-table: { en: "Truth table", ko: "진리표" }
+logic-expression: { en: "Logic expressions from conditions", ko: "조건을 논리식으로 쓰기" }
+# F03
+bit-select: { en: "Bit selection and concatenation", ko: "비트 선택과 연결" }
+mux: { en: "Multiplexer", ko: "멀티플렉서(MUX)" }
+decoder: { en: "Decoder", ko: "디코더" }
+adder: { en: "Half and full adder", ko: "반가산기와 전가산기" }
+wiring-vs-operation: { en: "Wiring versus operation", ko: "배선과 연산의 구분" }
+# F04
+twos-complement: { en: "Two's complement", ko: "2의 보수" }
+signed-vs-unsigned: { en: "Signed and unsigned reading of one pattern", ko: "같은 패턴의 부호 있는·없는 해석" }
+extension-truncation: { en: "Extension and truncation", ko: "확장과 절단" }
+carry-overflow: { en: "Carry and overflow", ko: "자리올림과 오버플로" }
+# F05
+register: { en: "Register (D and Q)", ko: "레지스터(D와 Q)" }
+current-vs-next: { en: "Current value and next value", ko: "현재 값과 다음 값" }
+# F06
+clock-cycle: { en: "Clock period, edge, cycle", ko: "클록 주기·에지·사이클" }
+enable: { en: "Enable: update or hold", ko: "enable: 갱신과 유지" }
+reset: { en: "Reset kinds, polarity, priority", ko: "리셋의 종류·극성·우선순위" }
+# F07
+waveform-reading: { en: "Reading a waveform", ko: "파형 읽기" }
+sampling-observation: { en: "Driving, sampling, observing", ko: "입력 구동·샘플링·관찰" }
+pipeline-delay: { en: "One- and two-stage delay", ko: "한 단계·두 단계 지연" }
+# F08
+dut-testbench: { en: "Requirements, DUT, testbench", ko: "요구사항·DUT·테스트벤치" }
+toolchain-stages: { en: "Compile, elaborate, simulate, synthesize", ko: "컴파일·생성·시뮬레이션·합성" }
+boundary-tests: { en: "Normal, boundary and reset cases", ko: "정상·경계·리셋 사례" }
+
+# Verilog
+verilog/module-ports: { en: "module, ports, assign", ko: "모듈·포트·assign" }
+verilog/vectors-operators: { en: "Vectors, bit select, concatenation, operators", ko: "벡터·비트 선택·연결·연산자" }
+verilog/literal-width: { en: "Literals, signed, expression width", ko: "리터럴·signed·식 폭" }
+verilog/combinational-always: { en: "MUX, always @*, every branch assigned", ko: "MUX·조합 always·모든 분기 대입" }
+verilog/register-nonblocking: { en: "always @(posedge), nonblocking assignment", ko: "에지 기반 always·nonblocking" }
+verilog/reset-enable: { en: "Reset and enable priority", ko: "리셋·enable 우선순위" }
+verilog/observation: { en: "Register stages and observation time", ko: "레지스터 단계·관찰 시점" }
+verilog/instances: { en: "Instances and named port connection", ko: "인스턴스·이름 포트 연결" }
+verilog/fsm: { en: "State table, next state, output logic", ko: "상태표·다음 상태·출력 논리" }
+verilog/independent-design: { en: "RTL from a requirement", ko: "요구사항으로 RTL 설계" }
+
+# BSV
+bsv/module-interface: { en: "A small module and a readable interface", ko: "작은 모듈과 읽을 수 있는 인터페이스" }
+bsv/bool-bit-functions: { en: "Bool, Bit, expressions and pure functions", ko: "Bool·Bit·식과 순수 함수" }
+bsv/width-conversion: { en: "Type width and explicit conversion", ko: "타입 폭·명시적 변환" }
+bsv/conditional-selection: { en: "Selection with conditional expressions and functions", ko: "조건식·함수로 구성하는 선택" }
+bsv/reg-rule: { en: "Reg, rule, current and next state", ko: "Reg·rule·현재/다음 상태" }
+bsv/guards: { en: "Guards: hold and stop conditions", ko: "guard·유지·정지 조건" }
+bsv/rules-shared-state: { en: "Independent rules and shared state", ko: "독립 규칙과 공유 상태" }
+bsv/methods: { en: "value, Action, ActionValue methods", ko: "value·Action·ActionValue method" }
+bsv/fsm: { en: "State enum and per-state rules", ko: "상태 열거·상태별 규칙" }
+bsv/independent-design: { en: "Rule-based design from a requirement", ko: "요구사항으로 규칙 기반 설계" }
+
+# Chisel
+chisel/module-io: { en: "Module, IO, Input, Output, :=", ko: "Module·IO·Input·Output·연결" }
+chisel/bool-uint-ops: { en: "Bool, UInt, bit operators", ko: "Bool·UInt·비트 연산" }
+chisel/width-arithmetic: { en: "UInt, SInt, expanding addition", ko: "UInt·SInt·확장 덧셈" }
+chisel/mux-when: { en: "Mux, when, default connection", ko: "Mux·when·기본 연결" }
+chisel/reg-step: { en: "Reg, RegInit, step", ko: "Reg·RegInit·step" }
+chisel/when-update: { en: "Conditional update and reset with when", ko: "when을 이용한 갱신·리셋" }
+chisel/regnext-delay: { en: "RegNext, one- and two-stage delay", ko: "RegNext·한 단계와 두 단계 지연" }
+chisel/submodules: { en: "Child modules and Bundles", ko: "하위 Module·Bundle" }
+chisel/enum-fsm: { en: "ChiselEnum, state register, branches", ko: "ChiselEnum·상태 레지스터·분기" }
+chisel/independent-design: { en: "A parameterisable design from a requirement", ko: "요구사항으로 매개변수화 가능한 설계" }

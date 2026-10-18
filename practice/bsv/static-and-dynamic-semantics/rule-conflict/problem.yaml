@@ -5,7 +5,7 @@ description:
   en: "Find the two rules that fight over one state and give them exclusive conditions."
   ko: "같은 상태를 두고 다투는 두 rule을 찾아 배타적인 조건을 줍니다."
 kind: verification
-order: 19
+order: 20
 relatedDocsPath: "bsv/static-and-dynamic-semantics"
 relatedExampleId: "rule-conflict"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

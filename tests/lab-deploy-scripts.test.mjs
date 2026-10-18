@@ -59,8 +59,21 @@ test("deploy isolates test builds from the live Next.js artifact", () => {
     deploy,
     /env LAB_BASE_URL="\$CANDIDATE_URL" NEXT_DIST_DIR="\$TEST_DIST_NAME" npm test/
   );
-  assert.match(deploy, /env NEXT_DIST_DIR="\$TEST_DIST_NAME" node --test tests\/lab-execute-api\.test\.mjs/);
   assert.match(nextAppTest, /process\.env\.NEXT_DIST_DIR \?\? '\.next'/);
+});
+
+test("deploy smokes the candidate and the live build through their own APIs, not a mock", () => {
+  // Given: tests/lab-execute-api.test.mjs talks to a mock Piston and a server it starts itself
+  const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
+
+  // Then: the candidate is smoked after npm test, with grading, against its own origin
+  assert.match(deploy, /node scripts\/smoke-live\.mjs --origin "\$CANDIDATE_URL" --sha "\$\(git rev-parse HEAD\)" --grade/);
+  assert.ok(deploy.indexOf('progress_run "tests"') < deploy.indexOf('progress_run "live smoke against the candidate"'));
+  // and the live build is smoked at its own port, never via a second server
+  assert.match(deploy, /node scripts\/smoke-live\.mjs --origin "\$HEALTH_URL" --sha "\$\(git rev-parse HEAD\)" --grade/);
+  assert.doesNotMatch(deploy, /node --test tests\/lab-execute-api\.test\.mjs/);
+  // and the commit is recorded into the staging build before the candidate starts, so /api/version can report it
+  assert.ok(deploy.indexOf('git rev-parse HEAD > "$STAGING/$DEPLOYED_SHA_FILE"') < deploy.indexOf("start_candidate\nrm -rf"));
 });
 
 test("deploy keeps the checkout on the commit the live build was made from", () => {

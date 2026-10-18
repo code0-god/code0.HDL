@@ -1,0 +1,130 @@
+## 1. A register is a module instance that remembers
+
+Everything so far was combinational: a function's result followed its arguments within one
+cycle and nothing was kept. State in BSV comes from instantiating a module that stores a
+value, and the basic one is the register.
+
+**Form**
+
+```bsv
+Reg#(Bit#(4)) count <- mkReg(0);
+```
+
+`Reg#(Bit#(4))` is the interface: a register holding four bits. `mkReg(0)` is the module that
+provides it, with 0 as the value after reset. `<-` builds the instance, once, while the
+hardware structure is being made. This course assumes one clock, a positive-edge design and
+a reset that puts every `mkReg` at its initial value before cycle 0.
+
+Using `count` in an expression reads the register. The value read is the one the register
+holds at the start of the current cycle: the current value from the fundamentals, Q.
+
+## 2. The write operator `<=` sets the next value
+
+`count <= count + 1;` asks the register to store `count + 1` at the clock edge that ends the
+current cycle. It does not change `count` now. Every read of `count` in the same cycle, before
+or after that line, still gives the start-of-cycle value; the new value is readable from the
+next cycle on. The right-hand side is the next value, D in the fundamentals, and `<=` is the
+wire into the register's input.
+
+| Symbol | Meaning | When |
+|---|---|---|
+| `<-` | instantiate a module, bind its interface | once, while building the structure |
+| `<=` | schedule a register's next value | every cycle the enclosing rule fires |
+| `=` | name a value | immediately, for the following lines |
+
+**Caution.** `count = count + 1;` is not a register write. `count` is an interface, not a local
+variable, and `bsc` stops with `P0039`, suggesting `<=` in its message.
+
+## 3. A rule says when the write happens
+
+A rule has a name, an optional condition in parentheses, and a body of actions. In every cycle
+where the condition is true, the rule may fire; when it fires, all the writes in its body are
+stored together at the edge, as one state transition. A register that no firing rule writes in
+a cycle holds its value.
+
+**Form**
+
+```bsv
+rule step (count < 5);
+  count <= count + 1;
+  $display("count = %0d", count);
+endrule
+```
+
+In a design whose only state is `mkReg` registers, the condition alone decides whether the
+rule is ready: a register's read and write are always ready. Later lessons add conditions that
+come from called methods.
+
+## 4. Predict two rules, then run
+
+`Intro.bsv` has two registers and two rules. `step` fires while `count < 5`; it writes
+`count + 1` and displays `count`. `finish` fires when `count == 5 && !done`; it sets `done`,
+displays `count` and ends the simulation. The two conditions are never true in the same cycle,
+so in every cycle at most one of them fires.
+
+<Example id="cycle-boundary" file="Intro.bsv" note="the display inside step prints the start-of-cycle value" />
+
+Trace it on paper before running: a column for `count` at the start of each cycle, a column for
+the rule that fires, a column for the value displayed.
+
+<Check
+  id="first-display"
+  question="step writes count + 1 and then displays count. What is the first number displayed?"
+  options={["0", "1"]}
+  answer="0"
+  explanation="The write is stored at the edge that ends the cycle. The display in the same cycle reads the start-of-cycle value, which is the reset value 0. Source order inside the rule does not change what a read sees."
+/>
+
+<Check
+  id="step-firings"
+  question="How many count = lines are printed?"
+  answer="5"
+  explanation="step fires in the cycles where count is 0, 1, 2, 3 and 4, one line each. Its fifth firing stores 5, and from the next cycle count < 5 is false."
+/>
+
+<Check
+  id="finish-value"
+  question="What number does the done at count = line show?"
+  answer="5"
+  explanation="finish is ready only once count holds 5, which is the cycle after step's fifth write was stored. Its display reads that start-of-cycle value."
+/>
+
+Press `Run` and compare the lines with your trace. The `count =` lines run from 0 to 4; the
+written values 1 to 5 are never printed by `step`, because each is visible only from the
+following cycle, and by then `step` has either fired again or stopped.
+
+## 5. Change one thing
+
+In the lab, swap the two lines inside `step` so that `$display` comes first and the write
+second. Decide what changes before you run.
+
+<Check
+  id="swap-lines"
+  question="With the display above the write, what does the output look like?"
+  options={["Identical to before", "The first line shows 1 instead of 0", "Every line shows one more than before"]}
+  answer="Identical to before"
+  explanation="Both statements belong to one atomic firing. Every read in the firing sees the start-of-cycle value and every write lands at the edge, whatever their textual order. If a rule needs the new value in the same cycle, compute it once into a local with = and use that name in both places."
+/>
+
+## 6. Apply it: make the counter move
+
+The graded problem below is a counter whose rule writes `count <= count;`. The rule is ready
+and fires every cycle, but the next value equals the current value, so the testbench prints 0
+on every line. Change that one assignment so each firing schedules the value after the
+current one. The testbench's own rule prints `value` and `counting` once per cycle, reading the
+start-of-cycle state, so the expected trace is 0, 1, 2, 3, 4, 5 and then 5 held. Predict the
+line on which `counting` turns false before you run.
+
+## 7. Summary
+
+| Element | Meaning |
+|---|---|
+| `Reg#(t) r <- mkReg(init);` | a register holding a `t`; `init` after reset |
+| `r` in an expression | the current value, as held at the start of the cycle |
+| `r <= expr;` | the next value, stored at the edge that ends the cycle |
+| `rule name (cond); … endrule` | fires in cycles where `cond` is true; its writes land together |
+| `$display` inside a rule | prints start-of-cycle values |
+
+The <Ref docs="bsv/introduction">Introduction chapter</Ref> has the full cycle table and the
+common mistakes. The next lesson looks at the condition itself: how a rule holds, how it stops
+itself, and what happens when two conditions leave a gap.

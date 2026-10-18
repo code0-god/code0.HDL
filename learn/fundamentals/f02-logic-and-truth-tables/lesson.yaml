@@ -1,0 +1,11 @@
+title:
+  en: "Logic and truth tables"
+  ko: "논리와 진리표"
+summary:
+  en: "NOT, AND, OR and XOR as rules from input bits to an output bit, the truth table that states each rule completely, and how a requirement in words becomes a logic expression."
+  ko: "입력 비트에서 출력 비트를 정하는 규칙인 NOT·AND·OR·XOR, 그 규칙을 빠짐없이 적는 진리표, 말로 된 조건을 논리식으로 바꾸는 방법을 다룹니다."
+order: 2
+provides: [logic-gates, truth-table, logic-expression]
+requires: [bit]
+checkpoint: { kind: concept }
+next: f03-wiring-and-combinational-circuits

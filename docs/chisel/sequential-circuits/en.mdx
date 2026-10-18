@@ -128,8 +128,10 @@ cnt := cnt + 1.U
 
 `cnt` counts 0 to 15, and because 16 does not fit in 4 bits, it wraps to 0.
 
-**Caution.** The reset value's width becomes the register's width. Write
-`RegInit(0.U)` with no width and width inference settles on 1 bit, so the
+**Caution.** A reset value with a stated width fixes the register's width. Write
+`RegInit(0.U)` with no width and the register's width is left to inference from
+what is connected to it; with `cnt + 1.U` as the only connection it settles on
+1 bit, so the
 counter above would run 0, 1, 0, 1. Always give a register's reset value a
 width.
 
@@ -503,7 +505,7 @@ hold reset high through one `clock.step()`.
 |---|---|
 | Current and next value | Surrounding logic reads the current value; `:=` sets what is captured at the next rising edge |
 | `RegNext` | Delays a signal by one cycle; an optional second argument gives it a reset value |
-| `RegInit` | State with a reset value; the reset value's width is the register's width |
+| `RegInit` | State with a reset value; a reset value with a stated width fixes the register's width, an unsized literal leaves it to inference |
 | `Reg` | State without a reset value; its starting value is undefined |
 | Unconnected cycles | A register keeps its value; it never needs a default |
 | Reset scope | Only registers with a reset value change; the default reset is synchronous and acts at an edge |

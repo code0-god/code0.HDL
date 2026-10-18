@@ -1,0 +1,18 @@
+title:
+  en: "ChiselEnum and a state machine"
+  ko: "ChiselEnum과 상태 기계"
+summary:
+  en: "Name the states of a machine with ChiselEnum, keep the current state in a register, write one is branch per state from a state table, predict the timer's trace cycle by cycle, then add a state to a traffic light."
+  ko: "ChiselEnum으로 상태 기계의 상태에 이름을 붙이고, 현재 상태를 레지스터에 두고, 상태표에서 상태마다 is 분기를 쓰고, 타이머의 출력을 사이클별로 예측한 뒤, 신호등에 상태 하나를 더합니다."
+order: 9
+provides: [chisel/enum-fsm]
+requires: [chisel/reg-step, chisel/when-update, chisel/mux-when, register, current-vs-next, reset, logic-expression]
+examples:
+  - docs: chisel/enumerations
+    id: fsm
+problems: [enumerations/traffic-light]
+reference:
+  - docs: chisel/enumerations
+checkpoint: { kind: grade, problem: enumerations/traffic-light }
+next: 10-design-from-a-requirement
+remediation: [f05-state-and-registers, f06-clock-reset-enable]

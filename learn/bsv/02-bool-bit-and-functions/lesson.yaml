@@ -1,0 +1,19 @@
+title:
+  en: "Bool, Bit and pure functions"
+  ko: "Bool·Bit와 순수 함수"
+summary:
+  en: "Tell a Bool from a Bit#(n), build and take apart bit vectors with concatenation, selection and reduction, and write a pure function that becomes combinational logic where it is called."
+  ko: "Bool과 Bit#(n)을 구분하고, 연결·선택·리덕션으로 비트 벡터를 조립하고 분해하며, 호출한 자리에서 조합 회로가 되는 순수 함수를 작성합니다."
+order: 2
+provides: [bsv/bool-bit-functions]
+requires: [bit, bus, logic-gates, logic-expression, bit-select, wiring-vs-operation, bsv/module-interface]
+examples:
+  - docs: bsv/expressions
+    id: bit-composition
+problems: [expressions/parity-frame]
+reference:
+  - docs: bsv/expressions
+  - docs: bsv/types
+checkpoint: { kind: grade, problem: expressions/parity-frame }
+next: 03-type-width-and-conversion
+remediation: [f02-logic-and-truth-tables, f03-wiring-and-combinational-circuits]

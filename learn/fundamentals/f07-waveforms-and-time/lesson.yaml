@@ -1,0 +1,11 @@
+title:
+  en: "Waveforms and time"
+  ko: "파형과 시간"
+summary:
+  en: "Reading a waveform against the rising edge, telling apart driving an input, sampling it at the edge and observing the output after it, and why one or two register stages delay a value by one or two cycles."
+  ko: "상승 에지를 기준으로 파형을 읽는 법, 입력 구동·에지 샘플링·에지 뒤 관찰의 구분, 레지스터 한 단계와 두 단계가 값을 한 사이클과 두 사이클 늦추는 이유를 다룹니다."
+order: 7
+provides: [waveform-reading, sampling-observation, pipeline-delay]
+requires: [register, current-vs-next, clock-cycle]
+checkpoint: { kind: concept }
+next: f08-design-and-verification

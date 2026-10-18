@@ -1,0 +1,11 @@
+title:
+  en: "State and registers"
+  ko: "상태와 레지스터"
+summary:
+  en: "Why a circuit needs memory, the register with its D input and Q output, and the difference between the value a register holds now and the value it will hold after the next clock edge."
+  ko: "회로에 기억이 필요한 이유, 입력 D와 출력 Q를 가진 레지스터, 레지스터가 지금 가진 값과 다음 클록 에지 뒤에 가질 값의 차이를 다룹니다."
+order: 5
+provides: [register, current-vs-next]
+requires: [bit, logic-gates, wiring-vs-operation]
+checkpoint: { kind: concept }
+next: f06-clock-reset-enable

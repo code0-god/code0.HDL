@@ -5,7 +5,7 @@ description:
   en: "Drive the backward ready signal of a gated Decoupled stage so that producer and consumer agree on every transfer."
   ko: "게이트가 달린 Decoupled 단의 역방향 ready를 구동해 생산자와 소비자가 모든 전송에 합의하게 합니다."
 kind: implementation
-order: 16
+order: 17
 relatedDocsPath: "chisel/interfaces-and-connections"
 relatedExampleId: "decoupled-queue"
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"

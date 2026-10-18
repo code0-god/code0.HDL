@@ -5,7 +5,7 @@ description:
   en: "Convert whole percentages to basis points and enforce their semantic literal range."
   ko: "정수 퍼센트를 베이시스 포인트로 변환하고 의미상 리터럴 범위를 적용합니다."
 kind: implementation
-order: 27
+order: 28
 relatedDocsPath: "bsv/variable-declarations-and-statements"
 relatedExampleId: "overloaded-literals"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

@@ -6,8 +6,23 @@ import { createRenderedLease } from "./helpers/rendered-lease.mjs";
 
 const HELD_CHILD = `require("node:net").createServer().listen(0, "127.0.0.1")`;
 
-function processAbsent(pid) {
-  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" }, `process ${pid} remains`);
+/**
+ * The process must be gone, allowing the parent a moment to reap it: a child
+ * whose parent was just killed is a zombie until init collects it, and
+ * kill(pid, 0) still succeeds on a zombie.
+ */
+async function processAbsent(pid, timeoutMs = 5_000) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error.code === "ESRCH") return;
+      throw error;
+    }
+    if (Date.now() >= deadline) assert.fail(`process ${pid} remains after ${timeoutMs}ms`);
+    await new Promise((resolveWait) => setTimeout(resolveWait, 25));
+  }
 }
 
 test("pending calls drain by correlation when watchdog IPC disconnects", async () => {
@@ -29,6 +44,6 @@ test("pending calls drain by correlation when watchdog IPC disconnects", async (
   assert.deepEqual(outcomes.map((outcome) => outcome.status === "rejected" && outcome.reason.code), ["WATCHDOG_DISCONNECTED", "WATCHDOG_DISCONNECTED"]);
   assert.equal(created.lease.pending.size, 0);
   assert.equal(new Set(created.lease.correlationTokens).size, created.lease.correlationTokens.length);
-  for (const pid of [...created.lease.processPids, created.watchdogPid]) processAbsent(pid);
+  for (const pid of [...created.lease.processPids, created.watchdogPid]) await processAbsent(pid);
   for (const path of [created.paths.workspace, created.paths.profile, created.paths.cache]) assert.equal(existsSync(path), false);
 });

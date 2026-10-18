@@ -1,0 +1,17 @@
+title:
+  en: "Design from a requirement"
+  ko: "요구사항에서 설계하기"
+summary:
+  en: "Read a requirement into ports, widths, a select mapping, a priority order, a sampling time and boundary cases, predict the counter contract cycle by cycle, then write both checkpoint designs on your own."
+  ko: "요구사항을 포트·폭·선택 대응·우선순위·샘플링 시점·경계 사례로 읽고, 카운터 계약을 사이클 단위로 예측한 뒤, 두 점검 과제를 스스로 설계합니다."
+order: 10
+provides: [verilog/independent-design]
+requires: [dut-testbench, toolchain-stages, boundary-tests, mux, reset, enable, verilog/literal-width, verilog/combinational-always, verilog/reset-enable, verilog/observation]
+problems: [basic-syntax/select-op, testbench/clear-enable-counter]
+reference:
+  - docs: verilog/basic-syntax
+  - docs: verilog/module
+  - docs: verilog/testbench
+  - docs: verilog/waveform
+checkpoint: { kind: grade, problem: testbench/clear-enable-counter }
+remediation: [f08-design-and-verification, f06-clock-reset-enable]

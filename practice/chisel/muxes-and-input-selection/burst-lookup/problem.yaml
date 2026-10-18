@@ -5,7 +5,7 @@ description:
   en: "Find why a MuxLookup burst-length table returns the wrong beat count for two codes."
   ko: "MuxLookup으로 만든 버스트 길이 표가 두 코드에서 잘못된 전송 횟수를 반환하는 원인을 찾습니다."
 kind: verification
-order: 19
+order: 20
 relatedDocsPath: "chisel/muxes-and-input-selection"
 relatedExampleId: "mux-family"
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"

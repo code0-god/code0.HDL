@@ -5,7 +5,7 @@ description:
   en: "Find a packed-bit shortcut that reads the wrong part of a request struct."
   ko: "요청 구조체의 잘못된 부분을 읽는 비트 묶음 우회 코드를 찾아 고칩니다."
 kind: verification
-order: 22
+order: 23
 relatedDocsPath: "bsv/user-defined-types"
 relatedExampleId: "struct"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
