@@ -4,6 +4,16 @@ import { test } from "node:test";
 
 import { BASE, headers } from "./lab-helpers.mjs";
 
+/** The editable skeleton of the BSV counter checkpoint, replaced whole by every variant. */
+const CLEAR_ENABLE_TODO =
+  "    // TODO: clear takes priority and returns q to 0; otherwise enable advances\n" +
+  "    // q by one, wrapping from 15 to 0; otherwise q holds.\n" +
+  "  endmethod\n" +
+  "\n" +
+  "  method Bit#(4) value;\n" +
+  "    // TODO: report the current state.\n" +
+  "    return ?;";
+
 const graders = [
   {
     problemId: "first-steps/intro-counter",
@@ -444,6 +454,30 @@ const graders = [
       "  return 0;",
     to: "  return fromInteger(valueOf(n));",
   },
+  {
+    problemId: "expressions/select-op",
+    starterPath: "practice/bsv/expressions/select-op/starter/Main.bsv",
+    from: "  return ?;",
+    to:
+      "  case (sel)\n" +
+      "    2'd0: return a & b;\n" +
+      "    2'd1: return a | b;\n" +
+      "    2'd2: return a ^ b;\n" +
+      "    default: return ~(a | b);\n" +
+      "  endcase",
+  },
+  {
+    problemId: "modules-and-interfaces/clear-enable-counter",
+    starterPath: "practice/bsv/modules-and-interfaces/clear-enable-counter/starter/Main.bsv",
+    from: CLEAR_ENABLE_TODO,
+    to:
+      "    if (clear) q <= 0;\n" +
+      "    else if (enable) q <= q + 1;\n" +
+      "  endmethod\n" +
+      "\n" +
+      "  method Bit#(4) value;\n" +
+      "    return q;",
+  },
 ];
 
 const acceptedAlternatives = [
@@ -454,16 +488,6 @@ const acceptedAlternatives = [
     to: "default: return Decoded { valid: False, payload: 8'h00 };",
   },
 ];
-
-/** The editable skeleton of the BSV counter checkpoint, replaced whole by every variant. */
-const CLEAR_ENABLE_TODO =
-  "    // TODO: clear takes priority and returns q to 0; otherwise enable advances\n" +
-  "    // q by one, wrapping from 15 to 0; otherwise q holds.\n" +
-  "  endmethod\n" +
-  "\n" +
-  "  method Bit#(4) value;\n" +
-  "    // TODO: report the current state.\n" +
-  "    return ?;";
 
 const rejectedSolutions = [
   {
@@ -890,30 +914,6 @@ const rejectedSolutions = [
       "practice/bsv/embedding-c-in-bsv/vector-width/starter/Main.bsv",
     from: "  return 0;",
     to: "  return 8'd17;",
-  },
-  {
-    problemId: "expressions/select-op",
-    starterPath: "practice/bsv/expressions/select-op/starter/Main.bsv",
-    from: "  return ?;",
-    to:
-      "  case (sel)\n" +
-      "    2'd0: return a & b;\n" +
-      "    2'd1: return a | b;\n" +
-      "    2'd2: return a ^ b;\n" +
-      "    default: return ~(a | b);\n" +
-      "  endcase",
-  },
-  {
-    problemId: "modules-and-interfaces/clear-enable-counter",
-    starterPath: "practice/bsv/modules-and-interfaces/clear-enable-counter/starter/Main.bsv",
-    from: CLEAR_ENABLE_TODO,
-    to:
-      "    if (clear) q <= 0;\n" +
-      "    else if (enable) q <= q + 1;\n" +
-      "  endmethod\n" +
-      "\n" +
-      "  method Bit#(4) value;\n" +
-      "    return q;",
   },
 ];
 
