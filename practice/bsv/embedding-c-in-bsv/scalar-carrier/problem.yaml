@@ -5,7 +5,7 @@ description:
   en: "Convert a 32-bit BSV value to the 8-bit carrier required by an imported C function."
   ko: "32비트 BSV 값을 가져온 C 함수에 필요한 8비트 전달 타입으로 변환합니다."
 kind: implementation
-order: 48
+order: 50
 relatedDocsPath: "bsv/embedding-c-in-bsv"
 relatedExampleId: "scalar-link"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

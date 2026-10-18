@@ -455,7 +455,69 @@ const acceptedAlternatives = [
   },
 ];
 
+/** The editable skeleton of the BSV counter checkpoint, replaced whole by every variant. */
+const CLEAR_ENABLE_TODO =
+  "    // TODO: clear takes priority and returns q to 0; otherwise enable advances\n" +
+  "    // q by one, wrapping from 15 to 0; otherwise q holds.\n" +
+  "  endmethod\n" +
+  "\n" +
+  "  method Bit#(4) value;\n" +
+  "    // TODO: report the current state.\n" +
+  "    return ?;";
+
 const rejectedSolutions = [
+  {
+    problemId: "expressions/select-op",
+    starterPath: "practice/bsv/expressions/select-op/starter/Main.bsv",
+    shortcut: "a swapped AND/OR mapping",
+    from: "  return ?;",
+    to:
+      "  case (sel)\n" +
+      "    2'd0: return a | b;\n" +
+      "    2'd1: return a & b;\n" +
+      "    2'd2: return a ^ b;\n" +
+      "    default: return ~(a | b);\n" +
+      "  endcase",
+  },
+  {
+    problemId: "expressions/select-op",
+    starterPath: "practice/bsv/expressions/select-op/starter/Main.bsv",
+    shortcut: "NAND where NOR is required",
+    from: "  return ?;",
+    to:
+      "  case (sel)\n" +
+      "    2'd0: return a & b;\n" +
+      "    2'd1: return a | b;\n" +
+      "    2'd2: return a ^ b;\n" +
+      "    default: return ~(a & b);\n" +
+      "  endcase",
+  },
+  {
+    problemId: "modules-and-interfaces/clear-enable-counter",
+    starterPath: "practice/bsv/modules-and-interfaces/clear-enable-counter/starter/Main.bsv",
+    shortcut: "enable winning over clear",
+    from: CLEAR_ENABLE_TODO,
+    to:
+      "    if (enable) q <= q + 1;\n" +
+      "    else if (clear) q <= 0;\n" +
+      "  endmethod\n" +
+      "\n" +
+      "  method Bit#(4) value;\n" +
+      "    return q;",
+  },
+  {
+    problemId: "modules-and-interfaces/clear-enable-counter",
+    starterPath: "practice/bsv/modules-and-interfaces/clear-enable-counter/starter/Main.bsv",
+    shortcut: "a counter that saturates at 15 instead of wrapping",
+    from: CLEAR_ENABLE_TODO,
+    to:
+      "    if (clear) q <= 0;\n" +
+      "    else if (enable && q != 15) q <= q + 1;\n" +
+      "  endmethod\n" +
+      "\n" +
+      "  method Bit#(4) value;\n" +
+      "    return q;",
+  },
   {
     problemId: "first-steps/intro-counter",
     starterPath: "practice/bsv/first-steps/intro-counter/starter/Main.bsv",
@@ -829,6 +891,30 @@ const rejectedSolutions = [
     from: "  return 0;",
     to: "  return 8'd17;",
   },
+  {
+    problemId: "expressions/select-op",
+    starterPath: "practice/bsv/expressions/select-op/starter/Main.bsv",
+    from: "  return ?;",
+    to:
+      "  case (sel)\n" +
+      "    2'd0: return a & b;\n" +
+      "    2'd1: return a | b;\n" +
+      "    2'd2: return a ^ b;\n" +
+      "    default: return ~(a | b);\n" +
+      "  endcase",
+  },
+  {
+    problemId: "modules-and-interfaces/clear-enable-counter",
+    starterPath: "practice/bsv/modules-and-interfaces/clear-enable-counter/starter/Main.bsv",
+    from: CLEAR_ENABLE_TODO,
+    to:
+      "    if (clear) q <= 0;\n" +
+      "    else if (enable) q <= q + 1;\n" +
+      "  endmethod\n" +
+      "\n" +
+      "  method Bit#(4) value;\n" +
+      "    return q;",
+  },
 ];
 
 for (const grader of graders) {
@@ -1145,7 +1231,93 @@ const hdlGraders = [
       ["stage1 = din;\n      dout   = stage1;", "stage1 <= din;\n      dout   <= stage1;"],
     ],
   },
+  {
+    language: "verilog",
+    problemId: "basic-syntax/select-op",
+    edits: [
+      [
+        "    case (sel)\n      default: y = 4'b0000;\n    endcase",
+        "    case (sel)\n      2'd0: y = a & b;\n      2'd1: y = a | b;\n      2'd2: y = a ^ b;\n      default: y = ~(a | b);\n    endcase",
+      ],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "testbench/clear-enable-counter",
+    edits: [
+      ["    q <= q;", "    if (clear)       q <= 4'd0;\n    else if (enable) q <= q + 4'd1;"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "muxes-and-input-selection/select-op",
+    edits: [
+      ["io.y := 0.U", "io.y := MuxLookup(io.sel, 0.U)(Seq(\n    0.U -> (io.a & io.b),\n    1.U -> (io.a | io.b),\n    2.U -> (io.a ^ io.b),\n    3.U -> ~(io.a | io.b)\n  ))"],
+    ],
+  },
+  {
+    language: "chisel",
+    problemId: "sequential-circuits/clear-enable-counter",
+    edits: [
+      [
+        "  // TODO: at every rising edge, clear makes q 0; otherwise enable adds one and wraps after 15; otherwise q holds.",
+        "  when(io.clear) {\n    q := 0.U\n  }.elsewhen(io.enable) {\n    q := q + 1.U\n  }",
+      ],
+    ],
+  },
 ];
+
+// Realistic wrong answers for the HDL checkpoints, each applied to the starter.
+const hdlRejected = [
+  {
+    language: "verilog",
+    problemId: "basic-syntax/select-op",
+    shortcut: "a case with no branch for sel 3 (a latch)",
+    edits: [["    case (sel)\n      default: y = 4'b0000;\n    endcase", "    case (sel)\n      2'd0: y = a & b;\n      2'd1: y = a | b;\n      2'd2: y = a ^ b;\n    endcase"]],
+  },
+  {
+    language: "verilog",
+    problemId: "testbench/clear-enable-counter",
+    shortcut: "enable winning over clear",
+    edits: [["    q <= q;", "    if (enable)     q <= q + 4'd1;\n    else if (clear) q <= 4'd0;"]],
+  },
+  {
+    language: "chisel",
+    problemId: "muxes-and-input-selection/select-op",
+    shortcut: "a registered output",
+    edits: [["io.y := 0.U", "io.y := RegNext(MuxLookup(io.sel, 0.U)(Seq(\n    0.U -> (io.a & io.b),\n    1.U -> (io.a | io.b),\n    2.U -> (io.a ^ io.b),\n    3.U -> ~(io.a | io.b)\n  )), 0.U)"]],
+  },
+  {
+    language: "chisel",
+    problemId: "sequential-circuits/clear-enable-counter",
+    shortcut: "a wrap one step early",
+    edits: [[
+      "  // TODO: at every rising edge, clear makes q 0; otherwise enable adds one and wraps after 15; otherwise q holds.",
+      "  when(io.clear) {\n    q := 0.U\n  }.elsewhen(io.enable) {\n    q := Mux(q === 14.U, 0.U, q + 1.U)\n  }",
+    ]],
+  },
+];
+
+for (const rejected of hdlRejected) {
+  test(`${rejected.language}/${rejected.problemId} rejects ${rejected.shortcut}`, { timeout: 300_000 }, async () => {
+    const starter = readFileSync(
+      `practice/${rejected.language}/${rejected.problemId}/starter/${STARTER_FILE[rejected.language]}`,
+      "utf-8"
+    );
+    let source = starter;
+    for (const [from, to] of rejected.edits) {
+      assert.equal(source.split(from).length, 2, `${rejected.problemId}: edit anchor must be unique`);
+      source = source.replace(from, to);
+    }
+    const response = await fetch(`${BASE}/api/practice/grade`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ problemId: rejected.problemId, language: rejected.language, source }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).passed, false);
+  });
+}
 
 for (const grader of hdlGraders) {
   test(`${grader.language}/${grader.problemId} starter fails and canonical correction passes`, { timeout: 300_000 }, async () => {

@@ -5,7 +5,7 @@ description:
   en: "Find why both operand ports of a register file return the previous instruction's registers."
   ko: "레지스터 파일의 두 피연산자 포트가 이전 명령어의 레지스터 값을 반환하는 원인을 찾아 고칩니다."
 kind: verification
-order: 14
+order: 15
 relatedDocsPath: "chisel/memories"
 relatedExampleId: "read-latency"
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"

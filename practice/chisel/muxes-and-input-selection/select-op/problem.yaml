@@ -1,0 +1,13 @@
+title:
+  en: "Checkpoint A: select one of four operations"
+  ko: "점검 과제 A: 네 연산 가운데 하나 선택하기"
+description:
+  en: "Write a combinational ALU slice from scratch: a 2-bit sel picks which of four bitwise operations on a and b reaches y."
+  ko: "2비트 sel이 a와 b에 적용할 비트 연산 네 개 가운데 하나를 골라 y에 출력하는 조합 회로를 처음부터 작성합니다."
+kind: implementation
+order: 21
+relatedDocsPath: "chisel/muxes-and-input-selection"
+relatedExampleId: "mux-family"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "SelectOp"

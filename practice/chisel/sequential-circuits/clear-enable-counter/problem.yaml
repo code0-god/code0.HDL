@@ -1,0 +1,13 @@
+title:
+  en: "Checkpoint B: a counter with clear and enable"
+  ko: "점검 과제 B: clear와 enable이 있는 카운터"
+description:
+  en: "Write the update of a 4-bit counter whose synchronous clear beats enable, counts only while enabled, and wraps from 15 to 0."
+  ko: "clear가 enable보다 우선하고, enable일 때만 세며, 15 다음에 0으로 돌아가는 4비트 카운터의 업데이트를 작성합니다."
+kind: implementation
+order: 12
+relatedDocsPath: "chisel/sequential-circuits"
+relatedExampleId: "counter"
+runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+waveform: false
+graderTop: "ClearEnableCounter"

@@ -35,6 +35,7 @@ const CHAPTER_PROBLEMS = {
     "modules-and-interfaces/action-method",
     "modules-and-interfaces/actionvalue-method",
     "scheduling/implicit-condition",
+    "modules-and-interfaces/clear-enable-counter",
   ],
   "static-and-dynamic-semantics": [
     "rules/atomic-update",
@@ -60,6 +61,7 @@ const CHAPTER_PROBLEMS = {
     "expressions/parity-frame",
     "expressions/action-value",
     "expressions/rule-expression",
+    "expressions/select-op",
   ],
 };
 const IDS = Object.values(CHAPTER_PROBLEMS).flat();

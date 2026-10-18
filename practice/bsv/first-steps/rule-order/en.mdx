@@ -92,8 +92,9 @@ Combine the completed-collection state with the false state of `drained`.
 <summary>Concept</summary>
 
 The compiler builds a schedule from each rule's conditions and the state it
-touches. When two rules write the same
-register on the same cycle they conflict, and one is dropped from that cycle.
+touches. Two rules conflict when each reads what the other writes; then only one
+fires in that cycle. Two rules that merely write the same register can both fire,
+with the later write in schedule order winning and bsc warning about the other.
 Making the conditions mutually exclusive removes the conflict. The `drained`
 state also closes the transfer after one firing, so the result is not
 overwritten by a later empty accumulator.

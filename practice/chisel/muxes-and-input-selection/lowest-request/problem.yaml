@@ -5,7 +5,7 @@ description:
   en: "Select the data of the lowest-numbered requester, with an explicit 0 when nobody asks."
   ko: "번호가 가장 낮은 요청자의 데이터를 선택하고 요청이 없으면 0을 출력합니다."
 kind: implementation
-order: 20
+order: 22
 relatedDocsPath: "chisel/muxes-and-input-selection"
 relatedExampleId: "priority"
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"

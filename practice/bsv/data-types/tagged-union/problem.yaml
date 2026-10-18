@@ -5,7 +5,7 @@ description:
   en: "Use pattern matching to return a Maybe payload or zero."
   ko: "패턴 매칭으로 Maybe에 저장된 값 또는 0을 반환합니다."
 kind: implementation
-order: 23
+order: 24
 relatedDocsPath: "bsv/user-defined-types"
 relatedExampleId: "pattern-matching"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

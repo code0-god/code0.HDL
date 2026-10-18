@@ -5,7 +5,7 @@ description:
   en: "Find why an error flag survives reset while the error counter next to it clears."
   ko: "옆의 오류 카운터는 지워지는데 오류 플래그만 리셋 뒤에도 남는 원인을 찾아 고칩니다."
 kind: verification
-order: 12
+order: 13
 relatedDocsPath: "chisel/sequential-circuits"
 relatedExampleId: "reset-behavior"
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"

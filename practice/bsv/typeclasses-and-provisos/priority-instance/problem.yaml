@@ -5,7 +5,7 @@ description:
   en: "Define RequestKind priority behavior used through a polymorphic Priority proviso."
   ko: "다형 Priority proviso가 사용하는 RequestKind 우선순위 동작을 정의합니다."
 kind: implementation
-order: 24
+order: 25
 relatedDocsPath: "bsv/typeclasses-and-provisos"
 relatedExampleId: "priority-instance"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"

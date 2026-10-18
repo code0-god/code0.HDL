@@ -5,7 +5,7 @@ description:
   en: "Make a 4-bit adder produce its full 5-bit sum instead of dropping the carry."
   ko: "4비트 덧셈기가 자리올림을 버리지 않고 5비트 합 전체를 출력하도록 고칩니다."
 kind: implementation
-order: 3
+order: 4
 relatedDocsPath: "verilog/module"
 relatedExampleId: "expression-width"
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"

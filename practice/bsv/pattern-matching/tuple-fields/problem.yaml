@@ -5,7 +5,7 @@ description:
   en: "Use match assignment to bind and recombine two typed tuple fields."
   ko: "매치 대입으로 타입이 있는 튜플 필드 두 개를 바인딩해 다시 결합합니다."
 kind: implementation
-order: 35
+order: 37
 relatedDocsPath: "bsv/pattern-matching"
 relatedExampleId: "match-assignment"
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
