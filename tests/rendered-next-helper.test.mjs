@@ -38,7 +38,7 @@ test("rendered helper isolates concurrent ports, workspaces, profiles, and cache
   assert.equal(renderedArtifactsExist(first.state), false);
   assert.equal(renderedArtifactsExist(second.state), false);
   for (const state of [first.state, second.state]) {
-    for (const pid of [...state.processPids, state.watchdogPid]) processAbsent(pid);
+    for (const pid of [...state.processPids, state.watchdogPid]) await processAbsent(pid);
   }
 });
 
@@ -51,7 +51,7 @@ test("rendered helper tears down its workspace when Chrome startup fails", async
 
   // Then partial server, cache, profile, and workspace state is removed
   assert.equal(renderedArtifactsExist(harness.state), false);
-  for (const pid of [...harness.state.processPids, harness.state.watchdogPid]) processAbsent(pid);
+  for (const pid of [...harness.state.processPids, harness.state.watchdogPid]) await processAbsent(pid);
 });
 
 function waitForOutput(child, marker) {
@@ -107,8 +107,23 @@ function listenerClosed(port) {
   });
 }
 
-function processAbsent(pid) {
-  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" }, `process ${pid} remains`);
+/**
+ * The process must be gone, allowing the parent a moment to reap it: a child
+ * whose parent was just killed is a zombie until init collects it, and
+ * kill(pid, 0) still succeeds on a zombie.
+ */
+async function processAbsent(pid, timeoutMs = 5_000) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error.code === "ESRCH") return;
+      throw error;
+    }
+    if (Date.now() >= deadline) assert.fail(`process ${pid} remains after ${timeoutMs}ms`);
+    await new Promise((resolveWait) => setTimeout(resolveWait, 25));
+  }
 }
 
 test("watchdog cleans resources when the outer test runner is SIGKILLed", async () => {
@@ -147,7 +162,7 @@ test("watchdog cleans resources when the outer test runner is SIGKILLed", async 
     assert.equal(existsSync(join(state.profile, "DevToolsActivePort")), false);
     assert.equal(receiptValue.chromeSingleton, state.chromeSingleton);
     assert.equal(existsSync(state.chromeSingleton), false);
-    for (const pid of [...receiptValue.processPids, receiptValue.ownerPid, receiptValue.watchdogPid]) processAbsent(pid);
+    for (const pid of [...receiptValue.processPids, receiptValue.ownerPid, receiptValue.watchdogPid]) await processAbsent(pid);
     await listenerClosed(state.port);
     if (process.env.RENDERED_STRESS_REPORT === "1") console.log(`OUTER_RECEIPT ${JSON.stringify({ outerPid: outer.pid, state, receipt: receiptValue })}`);
   } finally {
@@ -192,9 +207,9 @@ test("watchdog accounts for concurrent in-flight launches across repeated outer 
       assert.equal(existsSync(state.profile), false);
       assert.equal(existsSync(state.cache), false);
       assert.equal(existsSync(join(state.profile, "DevToolsActivePort")), false);
-      for (const pid of receiptValue.processPids) processAbsent(pid);
-      processAbsent(receiptValue.ownerPid);
-      processAbsent(receiptValue.watchdogPid);
+      for (const pid of receiptValue.processPids) await processAbsent(pid);
+      await processAbsent(receiptValue.ownerPid);
+      await processAbsent(receiptValue.watchdogPid);
       summaries.push({ iteration, registrationBarrier, accepted: receiptValue.acceptedLaunches, rejected: receiptValue.rejectedLaunches, inFlight: receiptValue.inFlightAtCleanup, clean: receiptValue.clean });
     } finally {
       if (outer.exitCode === null && outer.signalCode === null) outer.kill("SIGKILL");
@@ -226,7 +241,7 @@ test("watchdog rejects late launches after cleanup begins", async () => {
     assert.equal(result.acceptedLaunches, 0);
     assert.equal(result.rejectedLaunches, 1);
     assert.deepEqual(result.processPids, []);
-    processAbsent(created.watchdogPid);
+    await processAbsent(created.watchdogPid);
   } finally {
     await created.lease.close().catch(() => {});
     rmSync(directory, { recursive: true, force: true });
@@ -259,5 +274,5 @@ test("rendered helper tears down its process tree and artifacts on SIGTERM", asy
   assert.equal(existsSync(state.workspace), false);
   assert.equal(existsSync(state.profile), false);
   assert.equal(existsSync(state.chromeSingleton), false);
-  for (const pid of [...state.processPids, state.watchdogPid]) processAbsent(pid);
+  for (const pid of [...state.processPids, state.watchdogPid]) await processAbsent(pid);
 });

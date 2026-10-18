@@ -17,8 +17,23 @@ function chromeSingletonDirectories() {
   return new Set(readdirSync(tmpdir()).filter((name) => name.startsWith("com.google.Chrome.")));
 }
 
-function processAbsent(pid) {
-  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" }, `process ${pid} remains`);
+/**
+ * The process must be gone, allowing the parent a moment to reap it: a child
+ * whose parent was just killed is a zombie until init collects it, and
+ * kill(pid, 0) still succeeds on a zombie.
+ */
+async function processAbsent(pid, timeoutMs = 5_000) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error.code === "ESRCH") return;
+      throw error;
+    }
+    if (Date.now() >= deadline) assert.fail(`process ${pid} remains after ${timeoutMs}ms`);
+    await new Promise((resolveWait) => setTimeout(resolveWait, 25));
+  }
 }
 
 async function activeOwner() {
@@ -233,7 +248,7 @@ test("managed Chrome removes its exact external singleton target on every close"
     const target = observedTargets.at(-1);
     assert.equal(existsSync(target), false);
     assert.equal(renderedArtifactsExist(harness.state), false);
-    for (const pid of [...harness.state.processPids, harness.state.watchdogPid]) processAbsent(pid);
+    for (const pid of [...harness.state.processPids, harness.state.watchdogPid]) await processAbsent(pid);
   }
   assert.equal(new Set(observedTargets).size, 3);
   assert.deepEqual(chromeSingletonDirectories(), before);

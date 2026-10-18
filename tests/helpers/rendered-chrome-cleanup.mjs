@@ -27,8 +27,13 @@ function identity(path, kind, uid) {
   return { path, uid: metadata.uid, device: metadata.dev, inode: metadata.ino };
 }
 
+/**
+ * A symlink's identity also carries its change time: a link removed and
+ * recreated with the same target gets the freed inode number straight back on
+ * ext4, so (uid, dev, ino) alone would call the replacement the original.
+ */
 function linkIdentity(path, uid) {
-  return { ...identity(path, "isSymbolicLink", uid), target: readlinkSync(path) };
+  return { ...identity(path, "isSymbolicLink", uid), target: readlinkSync(path), changed: String(lstatSync(path, { bigint: true }).ctimeNs) };
 }
 
 function inspectTarget(directory, uid, enforceBoundary = true) {
@@ -68,9 +73,10 @@ function targetHasOpenHandle(...directories) {
     resolve(directory, "SingletonSocket"),
     resolve(directory, "SingletonCookie"),
   ]));
+  // Linux lsof suffixes a unix socket's name with its type, "/tmp/x type=STREAM".
   return result.stdout
     .split("\n")
-    .some((line) => line.startsWith("n/") && targets.has(resolve(line.slice(1))));
+    .some((line) => line.startsWith("n/") && targets.has(resolve(line.slice(1).replace(/ type=\S+$/, ""))));
 }
 
 export function resolveChromeSingleton(profile, expectedTarget, uid = process.getuid?.()) {
