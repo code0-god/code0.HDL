@@ -37,7 +37,8 @@ export default async function Example({
 
   return (
     <figure
-      className="not-prose my-6 overflow-hidden rounded-lg border border-slate-800/60"
+      id={file === example.files[0]?.name ? `example-${example.id}` : undefined}
+      className="not-prose my-6 scroll-mt-20 overflow-hidden rounded-lg border border-slate-800/60"
       style={{ background: SYNTAX.bg }}
     >
       <figcaption className="flex items-center gap-3 border-b border-slate-800/60 px-4 py-2">

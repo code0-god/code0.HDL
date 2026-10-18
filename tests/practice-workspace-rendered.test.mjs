@@ -188,12 +188,16 @@ test("result panel owns scrolling and tabs use roving keyboard focus", async () 
 
 test("shared waveform controls expose pressed state, keyboard focus, and responsive trace width", async () => {
   for (const locale of ["en", "ko"]) {
-    // Given
+    // Given a reader who chose an HDL earlier, so the home demo opens on its waveform
+    await harness.send("Network.setCookie", { name: "hdl", value: "bsv", url: `http://127.0.0.1:${harness.state.port}` });
     await harness.navigate("/", {
       locale,
       width: 375,
-      ready: `document.querySelector("#home-demo-result svg") !== null && document.querySelector("#home-demo-result [aria-pressed]") !== null`,
+      ready: `document.querySelector("#home-demo-waveform-tab") !== null`,
     });
+    // At this width the panes are tabs and the source opens first.
+    await evaluate(`document.querySelector("#home-demo-waveform-tab").click()`);
+    await waitFor(`document.querySelector("#home-demo-result svg") !== null && document.querySelector("#home-demo-result [aria-pressed]") !== null`);
 
     // When
     await waitFor(`(() => { const plot = document.querySelector('#home-demo-result svg'); return plot.getBoundingClientRect().width <= plot.parentElement.getBoundingClientRect().width + 1; })()`);
@@ -202,16 +206,17 @@ test("shared waveform controls expose pressed state, keyboard focus, and respons
     const after = await evaluate(`document.querySelector('#home-demo-result [aria-pressed]').getAttribute('aria-pressed')`);
     await evaluate(`document.querySelector('#home-demo-result [aria-pressed]').focus()`);
     const waveformFocused = await evaluate(`document.activeElement === document.querySelector('#home-demo-result [aria-pressed]')`);
-    await evaluate(`document.querySelector('#home-demo-result').parentElement.querySelector('[role="tab"][aria-selected="true"]').focus()`);
+    await evaluate(`document.querySelector('#home-demo-views [role="tab"][aria-selected="true"]').focus()`);
     await harness.key("ArrowRight");
-    const tabs = await evaluate(`(() => { const nodes = [...document.querySelector('#home-demo-result').parentElement.querySelectorAll('[role="tab"]')]; return { selected: nodes.findIndex((node) => node.getAttribute('aria-selected') === 'true'), focused: nodes.indexOf(document.activeElement), tabStops: nodes.filter((node) => node.tabIndex === 0).length }; })()`);
+    const tabs = await evaluate(`(() => { const nodes = [...document.querySelectorAll('#home-demo-views [role="tab"]')]; return { selected: nodes.findIndex((node) => node.getAttribute('aria-selected') === 'true'), focused: nodes.indexOf(document.activeElement), tabStops: nodes.filter((node) => node.tabIndex === 0).length }; })()`);
 
     // Then
     assert.ok(before.values.length >= 1);
     assert.equal(before.names.every(Boolean), true);
     assert.equal(after, before.values[0] === "true" ? "false" : "true");
     assert.equal(waveformFocused, true);
-    assert.deepEqual(tabs, { selected: 1, focused: 1, tabStops: 1 });
+    // Tabs run source, waveform, output here; ArrowRight from waveform lands on output.
+    assert.deepEqual(tabs, { selected: 2, focused: 2, tabStops: 1 });
     assert.equal(before.bounded, true);
     assert.equal(before.overflow, false);
   }

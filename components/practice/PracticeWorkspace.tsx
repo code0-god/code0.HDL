@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 import { executeLab } from "@/lib/lab/client";
 import { modeForFile } from "@/lib/lab/presets";
+import { createRunIdentity } from "@/lib/lab/run-identity";
 import type { Language } from "@/lib/i18n";
 import { STARTER_FILE } from "@/lib/practice-shared";
 import {
@@ -25,6 +26,10 @@ const GradeResponseSchema = z.strictObject({
   stdout: z.string(),
   stderr: z.string(),
   compileStderr: z.string(),
+});
+const ErrorPayloadSchema = z.looseObject({
+  error: z.string(),
+  message: z.string().optional(),
 });
 
 type BusyState = "idle" | "running" | "submitting";
@@ -70,6 +75,10 @@ export function PracticeWorkspace({
   const [resultsHeight, setResultsHeight] = useState(280);
   const [activeTab, setActiveTab] = useState<PracticeTab>("tests");
   const externalSource = useRef<string | null>(null);
+  // One counter for runs and submissions: a response that arrives after a newer
+  // request started, or after the workspace moved to another problem, is dropped
+  // instead of being shown as this problem's result.
+  const requestIdentity = useRef(createRunIdentity());
   const dirty = source !== starter;
   const locked = busy !== "idle";
   const resultsMaxHeight = Math.min(
@@ -79,6 +88,7 @@ export function PracticeWorkspace({
   const visibleResultsHeight = Math.min(resultsHeight, resultsMaxHeight);
 
   useEffect(() => {
+    requestIdentity.current.begin();
     const restored = readPracticeDraft(storageId) ?? starter;
     externalSource.current = restored;
     setSource(restored);
@@ -101,11 +111,13 @@ export function PracticeWorkspace({
     setBusy("running");
     setResultsOpen(true);
     setActiveTab("output");
+    const identity = requestIdentity.current.begin();
     const outcome = await executeLab(
       runCommand,
       [{ name: starterFile, content: source }],
       language
     );
+    if (!requestIdentity.current.isCurrent(identity)) return;
     const errorKind = outcome.failed ? "stderr" : "warn";
     const nextLines: TerminalLine[] = [{ kind: "command", text: runCommand }];
     if (outcome.compileStderr) nextLines.push({ kind: errorKind, text: outcome.compileStderr });
@@ -129,11 +141,14 @@ export function PracticeWorkspace({
     setGradeError("");
     setRunOutcome("idle");
     if (source === starter) {
+      // Nothing to grade yet; say so instead of spending an executor slot on
+      // code the learner has not touched.
       recordPracticeAttempt(storageId, false);
-      setGrade({ passed: false, stdout: "", stderr: "", compileStderr: "" });
+      setGrade({ passed: false, stdout: strings.starterUnchanged, stderr: "", compileStderr: "" });
       setBusy("idle");
       return;
     }
+    const identity = requestIdentity.current.begin();
     try {
       const response = await fetch("/api/practice/grade", {
         method: "POST",
@@ -141,13 +156,18 @@ export function PracticeWorkspace({
         body: JSON.stringify({ problemId, language, source }),
       });
       const payload: unknown = await response.json();
+      if (!requestIdentity.current.isCurrent(identity)) return;
       const parsed = GradeResponseSchema.safeParse(payload);
       if (!response.ok) {
-        if (payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string") {
-          setGradeError(payload.message);
-        } else {
-          setGradeError(strings.submitError);
-        }
+        // The API answers with a stable `error` token; the explanation and the
+        // next step are written here, in the reader's language. A token this
+        // copy does not know falls back to the server's own message.
+        const failure = ErrorPayloadSchema.safeParse(payload);
+        setGradeError(
+          (failure.success && strings.gradeErrors[failure.data.error]) ||
+            (failure.success && failure.data.message) ||
+            strings.submitError
+        );
         return;
       }
       if (!parsed.success) {
@@ -158,9 +178,10 @@ export function PracticeWorkspace({
       setGrade(parsed.data);
     } catch (error) {
       if (!(error instanceof Error)) throw error;
+      if (!requestIdentity.current.isCurrent(identity)) return;
       setGradeError(strings.requestError);
     } finally {
-      setBusy("idle");
+      if (requestIdentity.current.isCurrent(identity)) setBusy("idle");
     }
   }
 
@@ -179,7 +200,7 @@ export function PracticeWorkspace({
 
   const status = busy === "running" ? strings.running
     : busy === "submitting" ? strings.submitting
-      : gradeError ? gradeError
+      : gradeError ? strings.unverified
         : runOutcome === "failed" ? strings.runFailed
           : runOutcome === "succeeded" ? strings.runSucceeded
             : grade ? (grade.passed ? strings.passed : strings.failed)

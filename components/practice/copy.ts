@@ -21,6 +21,11 @@ export type PracticeWorkspaceStrings = Readonly<{
   runFailed: string;
   submitError: string;
   requestError: string;
+  /** Toolbar status while a submission produced no readable verdict. */
+  unverified: string;
+  starterUnchanged: string;
+  /** Explanations for the error tokens /api/practice/grade and the lab boundary return. */
+  gradeErrors: Readonly<Record<string, string>>;
   runSucceeded: string;
   runCompleted: string;
   tests: string;
@@ -169,6 +174,18 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
       runFailed: "Run failed",
       submitError: "We could not read the result. Submit your solution again.",
       requestError: "We could not check your solution. Check your connection and try again.",
+      unverified: "Result not confirmed",
+      starterUnchanged: "The starter code is unchanged. Complete the TODO in {file} and submit again.",
+      gradeErrors: {
+        origin_not_allowed: "This page may not send submissions to the checker. Reload the page and try again.",
+        rate_limited: "Too many requests in a short time. Wait a moment, then submit again.",
+        client_busy: "A previous run or check from this connection is still in progress. Wait for it to finish, then submit again.",
+        server_busy: "The checker is busy right now. Wait a moment, then submit again.",
+        execution_backend_error: "The checker could not run your code. Your code is kept; try again in a moment.",
+        "invalid grade request": "This problem's definition does not match the server. Reload the page and submit again.",
+        "unknown practice problem": "This problem's definition does not match the server. Reload the page and submit again.",
+        "invalid practice source": "Only the design part is graded, and the read-only part of {file} no longer matches the starter. Reset, apply your change to the design again, and resubmit.",
+      },
       runSucceeded: "Run complete",
       runCompleted: "The run finished without output.",
       tests: "Tests",
@@ -287,6 +304,18 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
       runFailed: "실행 실패",
       submitError: "결과를 확인하지 못했습니다. 풀이를 다시 제출해 주세요.",
       requestError: "풀이를 확인하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.",
+      unverified: "결과 미확인",
+      starterUnchanged: "초기 코드가 그대로입니다. {file}의 TODO 부분을 완성한 뒤 다시 제출하세요.",
+      gradeErrors: {
+        origin_not_allowed: "이 페이지에서는 채점 요청을 보낼 수 없습니다. 페이지를 새로 고친 뒤 다시 시도하세요.",
+        rate_limited: "짧은 시간에 요청이 많았습니다. 잠시 뒤 다시 제출하세요.",
+        client_busy: "이 연결에서 보낸 이전 실행이나 채점이 아직 진행 중입니다. 끝난 뒤 다시 제출하세요.",
+        server_busy: "채점 서버가 지금 바쁩니다. 잠시 뒤 다시 제출하세요.",
+        execution_backend_error: "채점 서버가 코드를 실행하지 못했습니다. 작성한 코드는 그대로 남아 있으니 잠시 뒤 다시 시도하세요.",
+        "invalid grade request": "문제 정의가 서버와 맞지 않습니다. 페이지를 새로 고친 뒤 다시 제출하세요.",
+        "unknown practice problem": "문제 정의가 서버와 맞지 않습니다. 페이지를 새로 고친 뒤 다시 제출하세요.",
+        "invalid practice source": "채점 대상은 설계 코드만이며, {file}의 읽기 전용 구간이 초기 코드와 달라졌습니다. 초기화한 뒤 설계 부분만 다시 수정해 제출하세요.",
+      },
       runSucceeded: "실행 완료",
       runCompleted: "출력 없이 실행을 마쳤습니다.",
       tests: "테스트",
@@ -332,6 +361,10 @@ export function practiceCopy(locale: Locale, language: Language): PracticeCopy {
     railLabel: fill(source.railLabel, language),
     workspace: {
       ...source.workspace,
+      starterUnchanged: fill(source.workspace.starterUnchanged, language),
+      gradeErrors: Object.fromEntries(
+        Object.entries(source.workspace.gradeErrors).map(([token, text]) => [token, fill(text, language)])
+      ),
       workspaceLabel: fill(source.workspace.workspaceLabel, language),
       editorLabel: fill(source.workspace.editorLabel, language),
       outputEmpty: fill(source.workspace.outputEmpty, language),

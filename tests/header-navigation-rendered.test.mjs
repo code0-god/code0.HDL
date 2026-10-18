@@ -18,7 +18,8 @@ function firstTopic(language) {
     .sort((left, right) => left.order - right.order || left.slug.localeCompare(right.slug))[0].slug;
 }
 
-const learnHref = (locale, language) => `/docs/${locale}/${language}/${firstTopic(language)}`;
+// Learn and the HDL tabs land on a course overview; the first chapter is one click further.
+const learnHref = (locale, language) => `/docs/${locale}/${language}`;
 const evaluate = (expression) => harness.evaluate(expression);
 const waitFor = (expression) => harness.waitFor(expression);
 
@@ -86,7 +87,22 @@ test("HDL tabs keep the reader in Practice and Korean labels stay whole at 375px
   );
 });
 
-test("a chosen HDL carries to the home page demo and actions", async () => {
+test("a first visit selects no HDL anywhere on the home page", async () => {
+  await navigate("/", 1280);
+  assert.deepEqual(
+    await evaluate(`({
+      tabs: document.querySelectorAll('[data-hdl-tab][aria-current="true"]').length,
+      demo: document.querySelectorAll('[data-home-demo-language][aria-selected="true"]').length,
+      neutral: document.querySelector("[data-home-demo-neutral]") !== null,
+      start: document.querySelector("[data-home-start]").getAttribute("href"),
+      learn: [...document.querySelectorAll("header nav")].find((node) => !node.hasAttribute("data-hdl-tabs")).querySelector("a").getAttribute("href"),
+      courses: [...document.querySelectorAll("#home-tracks [data-course-action]")].map((link) => link.getAttribute("href")),
+    })`),
+    { tabs: 0, demo: 0, neutral: true, start: "#home-tracks", learn: "/docs/en", courses: LANGUAGES.map((language) => learnHref("en", language)) }
+  );
+});
+
+test("a chosen HDL carries to the home page demo and header, not to the neutral actions", async () => {
   await navigate(learnHref("en", "bsv"), 1280);
   await evaluate(`document.querySelector('[data-hdl-tab="verilog"]').click()`);
   await waitFor(`location.pathname === ${JSON.stringify(learnHref("en", "verilog"))}`);
@@ -95,15 +111,14 @@ test("a chosen HDL carries to the home page demo and actions", async () => {
   assert.deepEqual(
     await evaluate(`({
       demo: document.querySelector('[data-home-demo-language][aria-selected="true"]').dataset.homeDemoLanguage,
-      start: document.querySelector("[data-home-start]").dataset.homeStart,
+      start: document.querySelector("[data-home-start]").getAttribute("href"),
       tab: document.querySelector('[data-hdl-tab][aria-current="true"]').dataset.hdlTab,
     })`),
-    { demo: "verilog", start: "verilog", tab: "verilog" }
+    { demo: "verilog", start: "#home-tracks", tab: "verilog" }
   );
 
   await evaluate(`document.querySelector('[data-home-demo-language="chisel"]').click()`);
-  await waitFor(`document.querySelector("[data-home-start]").dataset.homeStart === "chisel"`);
-  assert.equal(await evaluate(`document.querySelector('[data-hdl-tab][aria-current="true"]').dataset.hdlTab`), "chisel");
+  await waitFor(`document.querySelector('[data-hdl-tab][aria-current="true"]')?.dataset.hdlTab === "chisel"`);
   assert.equal(await evaluate(`document.cookie.includes("hdl=chisel")`), true);
 });
 

@@ -404,6 +404,13 @@ which:
 5. builds into `.next.staging`, leaving the running `.next` untouched
 6. moves the live build aside to `.next.previous` and the staging build into
    place, then restarts the service
+
+The checkout is part of the deployment: the server reads `docs/`, `practice/`,
+and `content/` off it at request time, and the workflow resets it to the new
+commit before the script runs. A deploy that stops before step 6, or that rolls
+back after it, therefore resets the checkout to the commit the live build was
+made from (recorded in `.next/DEPLOYED_SHA` at swap time). Without that, the old
+build would keep serving against the new commit's content tree.
 7. waits for it to answer, then runs the execution API checks against it
 8. on any failure past the swap: puts `.next.previous` back and restarts
 

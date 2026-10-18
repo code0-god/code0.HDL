@@ -106,12 +106,12 @@ The header contains, in source and focus order:
 
 1. `code0.HDL` wordmark linking home.
 2. An HDL selector: three equal segmented tabs, BSV, Verilog, and Chisel, labelled as the hardware language navigation.
-3. `Learn` or `학습`, linking to the first chapter of the current HDL.
-4. `Practice` or `실습`, linking to the current HDL's grouped Practice index.
+3. `Learn` or `학습`, linking to the current HDL's course overview, or to the Learn chooser when none is current.
+4. `Practice` or `실습`, linking to the current HDL's grouped Practice index, or to the Practice chooser when none is current.
 5. Theme control.
 6. Locale control.
 
-The current HDL is the one named by a docs or Practice path; on any other page it is the reader's last choice, remembered in a cookie so the server renders the same HDL, and BSV only when no choice exists. The current tab uses accent text on the raised segment and `aria-current`. Selecting a tab keeps the reader in the section they are in: from Practice it opens that HDL's Practice index, elsewhere that HDL's first chapter. Chapter lists live in the docs rail and compact chapter disclosure, not in a header menu.
+The current HDL is the one named by a docs or Practice path; on any other page it is the reader's last choice, remembered in a cookie so the server renders the same HDL. When no choice exists there is no current HDL: no tab is marked, and Learn and Practice lead to the language choosers (`/docs/{locale}`, `/practice/{locale}`). The current tab uses accent text on the raised segment and `aria-current`. Selecting a tab keeps the reader in the section they are in: from Practice it opens that HDL's Practice index, elsewhere that HDL's course overview (`/docs/{locale}/{hdl}`). Learn opens the current HDL's course overview. Chapter lists live in the docs rail and compact chapter disclosure, not in a header menu.
 
 There is no GitHub, source, repository, CI, or internal-quality link in the public header or footer.
 
@@ -121,27 +121,26 @@ Current route uses accent text and `aria-current`. Hover uses the selected surfa
 
 ## 5. Home
 
-Home presents the three HDLs equally.
+Home presents the three HDLs equally and selects none of them for a first-time visitor.
 
 ### First viewport
 
-- Copy plane: identity, one short explanation naming all three HDLs, and two actions.
-- The copy card opens in front so the page title and both actions are visible on arrival;
-  the demo card's tabs and Run stay visible above it until the demo is clicked or focused.
-- Primary action leads to the first chapter of the current HDL; the secondary action leads to its Practice index. Both follow the demo tab when the reader switches it.
-- Secondary action leads to the Practice index.
-- Demo plane: the same Counter written in BSV, Verilog, and Chisel, behind three language tabs inside the established dark editor and result shell. The tab opens on the current HDL; choosing a tab records it as the current HDL. Each tab keeps its own edits and last run.
-- Desktop renders the copy and demo as equal-width, equal-height cards sharing one grid area inside the 1152px container. One card occupies the rear top-left position and the selected card occupies the front position 40px down and right, making both card layers visibly legible at the wide desktop scale.
-- The copy card is a technical cover rather than a plain content panel: a restrained 24px blueprint grid, accent edge, editor-like top and bottom chrome, 56px desktop title, and stronger action treatment give it visual density comparable to the dark executor without copying the executor surface.
-- Clicking a card or moving keyboard focus into it physically exchanges both cards' positions with a 300ms transform: the rear card moves down and right to the front while the former front card moves up and left to the rear. Their shared frame, 40px offset, opacity, filter, blur, and scale stay unchanged throughout. Reduced-motion preference makes the same exchange immediate.
-- Selection remains until the other card is clicked or focused. The exposed top-left or bottom-right edge of the rear card remains a direct pointer target.
-- Mobile removes the overlap and stacks copy, actions, editor, and result in source order.
+- Title block, full content width and no card: the two-line title (`코드로 회로를 만들고, / 파형으로 이해하세요.` / `Build circuits in code. / Understand them through waveforms.`) at 30px, 36px from 640px and 48px from 1024px; one explanation naming all three HDLs; and two actions of fixed destination: the primary action scrolls to the course cards (`#home-tracks`), the secondary opens the fundamentals primer (`/{locale}/fundamentals`). Neither action follows a chosen HDL. From 1024px the explanation and the actions share one row under the title, so the block stays about 170–210px tall. No blueprint grid, accent edge, or editor chrome around the copy; the panel below is the only framed surface.
+- Execution panel, full content width, in the established dark editor and result shell: one toolbar with the three equal language tabs, the status word, Reset and Run; then the source and the result. From 1024px they sit side by side, source 3/5 and result 2/5 (at least 560px and 320px at the narrowest), sharing one top edge; the source is headed by its file name and `click to edit`, the result by the `waveform` and `output` tabs. Below 1024px the panes are tabs, one shown at a time: the file name, `waveform`, `output`. The source opens first; a run opens `output`, then `waveform` once one arrives. Nothing repeats the language name outside the toolbar tabs.
+- With no remembered choice no language tab is open: the left cell asks the reader to choose and carries the semantics caveat, the right cell states the shared behaviour (width, reset value, step, wrap, when the new value is observed) with the cycle table, labelled as a behaviour preview. A tab the reader opens, or a choice carried in the `hdl` cookie, shows that language's source and recorded preview; choosing a tab records it as the current HDL. Each tab keeps its own edits and last run.
+- Title emphasis never comes out of the panel: at every width the panel keeps the whole content width, and the title block shrinks before the code or the waveform does.
 
-The Counter starts with source and a pre-rendered waveform. Label the preview as an example result, not as fresh execution. Selecting Run enters a textual running state, executes the source, then replaces preview data with real output and waveform. Run errors appear in the result pane with a useful next action. Do not imply that the preview was executed for this visitor.
+The Counter starts with source and a pre-rendered waveform labelled as a behaviour preview, never as fresh execution. Selecting Run enters a textual running state, executes the source, then replaces preview data with real output and waveform. Run errors appear in the result pane with a useful next action. Title and actions stay visible after a run.
 
-### Lower tracks
+### Course cards
 
-Below the demo, show the three HDL tracks side by side at 768px and wider and stacked below that. Each track names its HDL, one short description, its opening chapters from the shipped inventory with zero-padded reading-order numbers, and links to all chapters and to its Practice index. The tracks share one visual weight. Do not show CI claims, repository links, quality badges, statistics, or open-source claims.
+Below the demo, the section `#home-tracks` shows the three courses in one format (`components/docs/CourseCards.tsx`), side by side at 768px and wider and stacked below that. Each card names its HDL, the course title, one summary, what the course builds, what it assumes, its opening chapters from the shipped inventory with zero-padded reading-order numbers, and one primary action `View the course` / `과정 보기` leading to the course overview, with a secondary action to the Practice index when one exists. The cards share one visual weight, one size, and one action treatment. Do not show CI claims, repository links, quality badges, statistics, or open-source claims.
+
+### Choosers and course overview
+
+- `/docs/{locale}` and `/practice/{locale}` are the Learn and Practice entries when no HDL is current. They show the same course cards; the Practice chooser lists only courses that ship problems and does not show the others as disabled.
+- `/docs/{locale}/{hdl}` is a course overview: course label and HDL, title, summary, `Start the first chapter` and `Open the Practice index`, what the course builds, what it assumes with a link to the fundamentals primer, and every chapter in reading order with the number of Practice problems that follow it. It is where `View the course`, the header's Learn, and the HDL tabs land.
+- `/{locale}/fundamentals` is an optional primer on bits and width, combinational and sequential circuits, clock and reset, reading a waveform, and the role of a testbench. It is not a prerequisite and names no HDL as the first one.
 
 ## 6. Learn and Practice Loop
 

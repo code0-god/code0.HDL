@@ -18,9 +18,12 @@ test('Next.js page.tsx exists', () => {
   const pagePath = join(process.cwd(), 'app', 'page.tsx')
   const content = readFileSync(pagePath, 'utf-8')
   // The home page reads the tree off disk now, so the language names are not
-  // typed into it; what it must still do is link into the docs.
+  // typed into it; what it must still do is link into the docs, through the
+  // course cards that read the chapter inventory.
   assert(content.includes('DEFAULT_LOCALE'))
-  assert(content.includes('topicsFor'))
+  assert(content.includes('CourseCards'))
+  const cards = readFileSync(join(process.cwd(), 'components', 'docs', 'CourseCards.tsx'), 'utf-8')
+  assert(cards.includes('topicsFor'))
 
   // The languages live in lib/i18n.ts, which the nav, the home page and the
   // route all read. Asserting on literals in the page would only prove where

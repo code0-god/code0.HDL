@@ -28,6 +28,14 @@ export const metadata: Metadata = {
  */
 const THEME_INIT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`
 
+/**
+ * Sets the document language before the first paint. The markup is prerendered
+ * once for both locales, so the server cannot know which one a request wants
+ * without giving up static rendering; the path names it on every localized
+ * route and the cookie names it on the home page.
+ */
+const LANG_INIT = `try{var m=location.pathname.match(/^\\/(?:docs\\/|practice\\/)?(en|ko)(?:\\/|$)/),c=document.cookie.match(/(?:^|; )locale=(en|ko)/);document.documentElement.lang=(m&&m[1])||(c&&c[1])||"en"}catch(e){}`
+
 export default function RootLayout({
   children,
 }: {
@@ -49,6 +57,7 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: LANG_INIT }} />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7485527798234170"

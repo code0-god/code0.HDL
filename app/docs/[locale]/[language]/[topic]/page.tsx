@@ -124,6 +124,13 @@ export default async function DocsPage({ params }: DocsPageProps) {
     }
   }
   const relatedCopy = practiceCopy(known, hdl)
+  // The first <Example> the prose places, so the jump lands where a reader
+  // reading from the top would first meet a Run; a tag without an id names the
+  // chapter's single example.
+  const firstTag = /<Example\b([^>]*)>/.exec(doc.source)
+  const firstExample = firstTag
+    ? pickExample(doc.examples, /\bid="([^"]+)"/.exec(firstTag[1])?.[1]).id
+    : undefined
 
   return (
     <>
@@ -139,13 +146,29 @@ export default async function DocsPage({ params }: DocsPageProps) {
           mdxOptions: { remarkPlugins: [remarkGfm] },
         }}
         components={{
+          // A chapter can be long before its first Run. The jump under the
+          // title lets a reader who wants to see the circuit work first do so,
+          // then come back to the prose.
           h1: ({ children }: { children: React.ReactNode }) => (
-            <h1 data-curriculum-number={docNumber} className="flex items-baseline gap-3">
-              <span aria-hidden className="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {docNumber}
-              </span>
-              <span>{children}</span>
-            </h1>
+            <>
+              <h1 data-curriculum-number={docNumber} className="flex items-baseline gap-3">
+                <span aria-hidden className="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {docNumber}
+                </span>
+                <span>{children}</span>
+              </h1>
+              {firstExample && (
+                <p className="not-prose -mt-4 mb-6 text-sm">
+                  <a
+                    href={`#example-${firstExample}`}
+                    data-docs-first-example
+                    className="rounded-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    {UI[known].docsFirstExample} ↓
+                  </a>
+                </p>
+              )}
+            </>
           ),
           // The example files are shared across locales, so the prose only
           // names one and the component pulls it from the single copy on disk.
