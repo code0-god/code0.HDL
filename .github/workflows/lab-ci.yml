@@ -79,6 +79,21 @@ jobs:
       - name: Practice content, persistence, and visual contracts
         run: npm run test:practice
 
+      - name: Lesson paths
+        run: npm run test:learn
+
+      # The rendered suites drive a real Chrome over CDP. The runner image ships
+      # google-chrome; the resolver in tests/helpers/rendered-chrome.mjs finds it
+      # on PATH and fails naming the cause if it is missing, instead of skipping.
+      - name: Browser available for rendered suites
+        run: |
+          node --test tests/rendered-chrome-resolver.test.mjs
+          node -e 'import("./tests/helpers/rendered-chrome.mjs").then(({ resolveChrome }) => { const c = resolveChrome(); console.log(c.source, c.path); })'
+          "$(node -e 'import("./tests/helpers/rendered-chrome.mjs").then(({ resolveChrome }) => console.log(resolveChrome().path))')" --version
+
+      - name: Rendered UI suites in a real browser
+        run: npm run test:ui
+
       - name: Practice home demo
         run: node --test tests/lab-home-demo.test.mjs
 

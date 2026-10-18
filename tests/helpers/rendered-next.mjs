@@ -2,12 +2,12 @@ import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync
 import { dirname, join, resolve } from "node:path";
 import { createRenderedLease } from "./rendered-lease.mjs";
 import { resolveChromeSingleton } from "./rendered-chrome-cleanup.mjs";
+import { resolveChrome } from "./rendered-chrome.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TIMEOUT = 30_000;
 const SOURCE_ENTRIES = [
-  "app", "components", "content", "docs", "lib", "practice", "public", "vendor",
+  "app", "components", "content", "docs", "learn", "lib", "practice", "public", "vendor",
   "next.config.ts", "package.json", "package-lock.json", "postcss.config.js",
   "tailwind.config.ts", "tsconfig.json", "next-env.d.ts",
 ];
@@ -128,6 +128,11 @@ export function createRenderedNext(name, options = {}) {
         const created = await createRenderedLease(name, state.id, { timeoutMs, receipt: options.watchdogReceipt });
         lease = created.lease;
         Object.assign(state, created.paths, { watchdogPid: created.watchdogPid, processPids: lease.processPids });
+        // Decided before any work is done, so a missing or wrong browser fails
+        // here, naming the cause, instead of after a workspace copy and a dev
+        // server start.
+        const chrome = resolveChrome({ option: options.chromePath });
+        state.chrome = chrome;
         copyWorkspace(state.workspace);
         const next = resolve(ROOT, "node_modules/next/dist/bin/next");
         const nextReady = await lease.launch(
@@ -137,7 +142,7 @@ export function createRenderedNext(name, options = {}) {
         );
         state.port = Number(nextReady.match[1]);
         const chromeReady = await lease.launch(
-          "chrome", options.chromePath ?? CHROME,
+          "chrome", chrome.path,
           ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${state.profile}`, "--no-first-run", "--disable-default-apps", "about:blank"],
           { cwd: state.workspace, env: process.env },
           /DevTools listening on (ws:\/\/[^\s]+)/, "Chrome",

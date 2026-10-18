@@ -46,8 +46,8 @@ test("rendered helper tears down its workspace when Chrome startup fails", async
   // Given a lifecycle whose browser boundary cannot start
   const harness = createRenderedNext("helper-failure", { chromePath: "/missing/google-chrome" });
 
-  // When startup reaches that failure
-  await assert.rejects(harness.start(), /ENOENT/);
+  // When startup reaches that failure, before any browser is launched
+  await assert.rejects(harness.start(), { code: "CHROME_NOT_EXECUTABLE" });
 
   // Then partial server, cache, profile, and workspace state is removed
   assert.equal(renderedArtifactsExist(harness.state), false);

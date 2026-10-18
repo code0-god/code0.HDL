@@ -1,6 +1,8 @@
 /**
  * Verifies /api/lab/execute route structure, origin allowlist, and saturation reject.
- * Runs against a live Next.js server and a mock public Piston endpoint.
+ * Runs against a Next.js server it starts itself and a mock public Piston
+ * endpoint: an API contract check, not a check that production executes
+ * anything. The live smoke is scripts/smoke-live.mjs.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
