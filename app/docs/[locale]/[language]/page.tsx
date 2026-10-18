@@ -7,6 +7,8 @@ import { LANGUAGES, topicsFor } from '@/lib/docs'
 import { COURSE, LANGUAGE_LABEL, LOCALES, UI, asLanguage, asLocale, topicLabel } from '@/lib/i18n'
 import { groupPracticeProblems, practiceLanguages } from '@/lib/practice'
 import { localeAlternates } from '@/lib/seo'
+import { LEARN_COPY } from '@/components/learn/copy'
+import { lessonsFor } from '@/lib/learn'
 
 /**
  * One course, mapped: what it builds, what it assumes, every chapter in reading
@@ -59,6 +61,8 @@ export default async function CoursePage({ params }: CoursePageProps) {
     hasPractice ? groupPracticeProblems(known, hdl).map((group) => [group.topic, group.problems.length]) : []
   )
   const keepAll = known === 'ko' ? 'text-pretty [word-break:keep-all]' : ''
+  const learn = LEARN_COPY[known]
+  const lessons = lessonsFor(hdl)
 
   return (
     <>
@@ -70,7 +74,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{course.title}</h1>
           <p className="mt-3 text-lg leading-relaxed text-slate-600 dark:text-slate-400">{course.summary}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={`/docs/${known}/${hdl}/${topics[0]}`} data-course-start={hdl} className={primaryLink}>
+            {lessons.length > 0 && (
+              <Link href={`/learn/${known}/${hdl}/${lessons[0].id}`} data-course-path={hdl} className={primaryLink}>
+                {learn.startPath}
+              </Link>
+            )}
+            <Link href={`/docs/${known}/${hdl}/${topics[0]}`} data-course-start={hdl} className={lessons.length > 0 ? secondaryLink : primaryLink}>
               {t.courseStart}
             </Link>
             {hasPractice && (
@@ -108,10 +117,40 @@ export default async function CoursePage({ params }: CoursePageProps) {
           </section>
         </div>
 
+        {lessons.length > 0 && (
+          <section aria-labelledby="course-path" className="mt-12">
+            <h2 id="course-path" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {learn.pathLabel}
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">{learn.pathLead}</p>
+            <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+              {lessons.map((lesson, position) => (
+                <li key={lesson.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-3 rounded-md border border-slate-200 px-3 py-2 dark:border-slate-800">
+                  <span aria-hidden="true" className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    {formatCurriculumNumber(position + 1)}
+                  </span>
+                  <Link
+                    href={`/learn/${known}/${hdl}/${lesson.id}`}
+                    className="min-w-0 rounded-sm text-sm text-slate-900 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-100 dark:hover:text-accent"
+                  >
+                    {lesson.meta.title[known]}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-3 text-sm">
+              <Link href={`/learn/${known}/${hdl}`} className="rounded-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                {learn.pathTitle(LANGUAGE_LABEL[hdl])} →
+              </Link>
+            </p>
+          </section>
+        )}
+
         <section aria-labelledby="course-chapters" className="mt-12">
           <h2 id="course-chapters" className="text-base font-semibold text-slate-900 dark:text-slate-100">
             {t.courseChapters}
           </h2>
+          {lessons.length > 0 && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">{learn.referenceLead}</p>}
           <ol className="mt-4 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
             {topics.map((topic, position) => {
               const problems = problemsByTopic.get(topic) ?? 0

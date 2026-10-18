@@ -1,0 +1,21 @@
+title:
+  en: "RegNext, delays, and a waveform"
+  ko: "RegNext, 지연, 파형"
+summary:
+  en: "Delay a signal by one edge with RegNext and by two with a second one, build a rising-edge detector from the delayed copy, then read reset, pokes, and register changes off a recorded waveform."
+  ko: "RegNext로 신호를 에지 하나만큼, 둘을 이어 에지 둘만큼 늦추고, 늦춘 복사본으로 상승 에지 검출기를 만든 뒤, 기록된 파형에서 리셋·poke·레지스터 변화를 읽습니다."
+order: 7
+provides: [chisel/regnext-delay]
+requires: [chisel/reg-step, chisel/when-update, current-vs-next, pipeline-delay, waveform-reading, sampling-observation]
+examples:
+  - docs: chisel/sequential-circuits
+    id: regnext
+  - docs: chisel/waveform
+    id: vcd
+problems: [sequential-circuits/edge-counter]
+reference:
+  - docs: chisel/sequential-circuits
+  - docs: chisel/waveform
+checkpoint: { kind: grade, problem: sequential-circuits/edge-counter }
+next: 08-child-modules-and-bundles
+remediation: [f05-state-and-registers, f07-waveforms-and-time]

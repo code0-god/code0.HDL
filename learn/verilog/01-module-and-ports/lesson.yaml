@@ -1,0 +1,18 @@
+title:
+  en: "A module, its ports, and assign"
+  ko: "모듈·포트·assign"
+summary:
+  en: "Read a two-bit adder as a box with inputs and outputs, predict what its testbench prints, run it, then change one wire and see the print change."
+  ko: "두 비트 가산기를 입력과 출력이 있는 상자로 읽고, 테스트벤치가 무엇을 출력할지 예측한 뒤 실행하고, 배선 하나를 바꿔 출력이 달라지는 것을 확인합니다."
+order: 1
+provides: [verilog/module-ports]
+requires: [bit, logic-gates, truth-table, adder, dut-testbench]
+examples:
+  - docs: verilog/module
+    id: half-adder
+reference:
+  - docs: verilog/module
+  - docs: verilog/basic-syntax
+checkpoint: { kind: run }
+next: 02-vectors-and-operators
+remediation: [f02-logic-and-truth-tables, f03-wiring-and-combinational-circuits]

@@ -92,7 +92,8 @@ export default function SiteHeader({
     isPracticePath(pathname) ? practiceHrefFor(language) : learnHrefFor(language);
   const learnHref = hdl ? learnHrefFor(hdl) : `/docs/${locale}`;
   const practiceHref = hdl ? practiceHrefFor(hdl) : `/practice/${locale}`;
-  const learnCurrent = pathname === `/docs/${locale}` || pathname.startsWith(`/docs/${locale}/`);
+  const learnCurrent =
+    pathname === `/docs/${locale}` || pathname.startsWith(`/docs/${locale}/`) || pathname.startsWith(`/learn/${locale}/`);
   const practiceCurrent = pathname === `/practice/${locale}` || pathname.startsWith(`/practice/${locale}/`);
   const fullWidth = PRACTICE_DETAIL_PATH.test(pathname);
 

@@ -1,0 +1,18 @@
+title:
+  en: "Conditional update, hold, and reset"
+  ko: "조건부 갱신, 유지, 리셋"
+summary:
+  en: "Update a register only under a when and let it hold otherwise, decide which registers a reset changes from how each was created, see that the implicit reset acts at a clock edge, and write priority as source order."
+  ko: "when 아래에서만 레지스터를 갱신하고 그 밖에서는 유지하게 하며, 생성 방식으로 리셋이 바꾸는 레지스터를 가려내고, 암묵적 리셋이 클록 에지에서 작용함을 확인하고, 우선순위를 소스 순서로 씁니다."
+order: 6
+provides: [chisel/when-update]
+requires: [chisel/reg-step, chisel/mux-when, register, current-vs-next, enable, reset, boundary-tests]
+examples:
+  - docs: chisel/sequential-circuits
+    id: reset-behavior
+problems: [sequential-circuits/error-monitor]
+reference:
+  - docs: chisel/sequential-circuits
+checkpoint: { kind: grade, problem: sequential-circuits/error-monitor }
+next: 07-regnext-and-delays
+remediation: [f05-state-and-registers, f06-clock-reset-enable]

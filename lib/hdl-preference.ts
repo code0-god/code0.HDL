@@ -10,7 +10,7 @@ export const HDL_CHANGE_EVENT = "code0hdl:hdl";
 export type HdlChangeDetail = Readonly<{ language: Language }>;
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-const HDL_PATH = /^\/(?:docs|practice)\/[^/]+\/([^/]+)(?:\/|$)/;
+const HDL_PATH = /^\/(?:docs|practice|learn)\/[^/]+\/([^/]+)(?:\/|$)/;
 
 export function hdlFromPath(pathname: string): Language | null {
   return asLanguage(HDL_PATH.exec(pathname)?.[1]);

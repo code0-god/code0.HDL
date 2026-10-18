@@ -1,0 +1,130 @@
+## 1. The width is part of the type
+
+`Bit#(4)` and `Bit#(8)` are two different types, not one type with two sizes. BSV never
+changes a sized value's width on its own, in either direction. Assigning a 4-bit value to an
+8-bit name is a compile error, and so is assigning an 8-bit value to a 4-bit name. There is no
+silent zero fill and no silent dropping of high bits; the compiler stops with `T0020`
+(expected one type, inferred another) or `T0060` (bit-size mismatch), and no circuit is built.
+
+This is the opposite of what the Verilog lesson taught about that language, where an
+expression is extended or truncated to fit its context. Keep the two rules apart: in BSV every
+width change is a function call you can see.
+
+The first example fails to compile on purpose. `narrow` is declared as four bits and
+initialised with the five-bit literal `5'b10101`.
+
+<Example id="narrowing" file="Narrowing.bsv" note="an intentional compile error: 5 bits into a Bit#(4)" />
+
+<Check
+  id="narrowing-outcome"
+  question="What happens when you run Narrowing.bsv?"
+  options={["The high bit is dropped and 0101 is printed", "The value wraps and something is printed", "Compilation stops with T0060 and nothing is simulated"]}
+  answer="Compilation stops with T0060 and nothing is simulated"
+  explanation="5'b10101 has type Bit#(5) and the declaration demands Bit#(4). Those types match only if 5 equals 4, so type checking fails before elaboration. Whether the value would fit is irrelevant: 5'b00101 fails the same way."
+/>
+
+Press `Run` and read the message. The failing stage is type checking; the message names
+`T0060` and `bit-size mismatch`. A type error never describes a misbehaving circuit. It says
+no circuit exists.
+
+## 2. An unsized literal takes the width of its target
+
+A literal without a size, such as `12`, has no width of its own. The type of the place it is
+used supplies one: in `Bit#(4) a = 12;` the literal becomes four bits. The value must fit,
+though. `Bit#(4) a = 16;` is rejected with `T0051`, `Literal 16 is not a valid Bit#(4)`, because
+four bits hold 0 to 15.
+
+| Literal | Width | Rule |
+|---|---|---|
+| `5'b10101` | 5, fixed by the literal | must equal the target width exactly |
+| `12` | taken from the target | must be representable in that width |
+
+So the two kinds of literal fail differently: a sized literal of the wrong width is a type
+mismatch, an unsized literal that is too large is a range error. Both are compile-time.
+
+<Check
+  id="unsized-16"
+  question="Bit#(4) x = 16; — what does bsc do?"
+  options={["Stores 0, because 16 wraps modulo 16", "Stops with T0051: 16 is not a valid Bit#(4)", "Widens x to five bits"]}
+  answer="Stops with T0051: 16 is not a valid Bit#(4)"
+  explanation="An unsized literal takes the target width, four bits, and is range-checked against it. 16 needs five bits, so compilation stops. Wrapping happens to arithmetic results at run time, not to literals."
+/>
+
+## 3. Widths add in a concatenation; the declaration only checks
+
+`BitWidth.bsv` joins a 4-bit `nibble` and an 8-bit `octet` with `{ nibble, octet }` and stores
+the result in a `Bit#(12)`. The 12 is not chosen by the declaration; it is `4 + 8`, the width the
+expression already has. The declaration agrees with it, which is why the program compiles.
+
+<Example id="bit-width" file="BitWidth.bsv" note="4 + 8 bits joined; the declaration checks the sum" />
+
+<Check
+  id="joined-width"
+  question="If nibble were declared Bit#(5), how wide would { nibble, octet } be?"
+  answer="13"
+  explanation="Concatenation adds operand widths: 5 + 8 = 13. The Bit#(12) declaration would then disagree with the expression and compilation would stop. The expression's width comes from its operands; the declaration can only confirm or reject it."
+/>
+
+Run it and read the three printed vectors. `joined` is `nibble` on top of `octet`, twelve
+digits long.
+
+## 4. Changing a width is a function call
+
+When a width really must change, call the function that says how.
+
+| Function | Effect | Example |
+|---|---|---|
+| `zeroExtend(x)` | widen; new high bits are 0 | `Bit#(8) w = zeroExtend(4'hC);` gives `8'h0C` |
+| `signExtend(x)` | widen; new high bits copy the top bit | `Int#(8) w = signExtend(Int#(4)'(-3));` gives -3 |
+| `truncate(x)` | narrow; keep the low bits | `Bit#(4) t = truncate(8'hA5);` gives `4'h5` |
+
+None of these takes a bit count. The target type, usually the declaration on the left, tells
+the function how many bits to produce. The same `truncate` call yields three bits when the
+target is `Bit#(3)`.
+
+## 5. The same bits, read two ways
+
+`Bit#(n)`, `UInt#(n)` and `Int#(n)` all occupy `n` bits, and they are three types. `Bit` is a raw
+pattern, `UInt` reads it as an unsigned number, `Int` as two's complement. `pack` turns a value
+into its `Bit#(n)` pattern and `unpack` turns a pattern into the target type. Neither moves a
+wire; they change how the compiler reads the bits.
+
+`Signedness.bsv` unpacks `4'b1101` once as `UInt#(4)` and once as `Int#(4)`.
+
+<Example id="signedness" file="Signedness.bsv" note="one 4-bit pattern unpacked as UInt and as Int" />
+
+<Check
+  id="int4-1101"
+  question="What does 1101 print as an Int#(4)?"
+  answer="-3"
+  explanation="In two's complement the top bit of a 4-bit value weighs -8. The pattern 1101 is -8 + 4 + 1 = -3. As a UInt#(4) the same bits are 8 + 4 + 1 = 13."
+/>
+
+**Caution.** Order matters when a signed value gets wider. `signExtend(unpack(raw))` reads the
+four bits as `Int#(4)` first and then copies the sign bit, giving -3 in eight bits.
+`unpack(zeroExtend(raw))` widens the raw bits first, so the new top bit is 0 and the eight-bit
+reading is 13. Both compile. Only inputs whose top bit is 1 show the difference, so test `1000`
+and `0111` together.
+
+## 6. Apply it: make the narrowing explicit
+
+The graded problem below has `lowNibble`, a function that must return the low four bits of a
+`Bit#(8)` but currently returns the whole input. It does not compile, for the reason section 1
+showed. Replace the return expression with the one conversion whose meaning is "drop the high
+bits"; the return type tells it how many to keep. The second problem is the sign-extension
+order from section 5, with the two operations the wrong way round.
+
+## 7. Summary
+
+| Rule | Consequence |
+|---|---|
+| width is part of the type | `Bit#(4)` and `Bit#(8)` never mix without a conversion |
+| sized literal | its width must equal the target's, else `T0060` or `T0020` |
+| unsized literal | takes the target width; out of range is `T0051` |
+| concatenation | width is the sum of the operands; the declaration only checks |
+| `zeroExtend`, `signExtend`, `truncate` | the only ways to change a width; target width from context |
+| `pack`, `unpack` | change interpretation, not bits |
+
+Provisos and polymorphic widths are in the <Ref docs="bsv/types">Types chapter</Ref> and are
+not needed yet. The next lesson selects between values with `?:` and `case`, where every branch
+must have the same type and width you have just learned to read.

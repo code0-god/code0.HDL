@@ -1,0 +1,121 @@
+## 1. A gate is a rule from input bits to an output bit
+
+A logic gate is the smallest circuit there is: one or two input bits in, one output bit out. A gate
+remembers nothing. Its output is decided by the inputs it has right now, and when an input changes
+the output changes with it.
+
+There are four basic gates.
+
+| Gate | Output is 1 when | Read it as |
+|---|---|---|
+| NOT | the input is 0 | the opposite |
+| AND | both inputs are 1 | both |
+| OR | at least one input is 1 | either |
+| XOR | the inputs differ | different |
+
+In the experiment below, press `a` and `b` to flip them between 0 and 1 and find the combination that
+makes `y` 1. The row of the table that matches the current inputs is marked as you go.
+
+<LogicLab circuit="and" />
+
+## 2. A truth table states the whole rule
+
+A truth table lists every possible combination of the inputs, one per row, and the output for each.
+With n inputs there are 2^n rows: four for two inputs, eight for three.
+
+One truth table describes a combinational circuit completely. Two circuits with the same truth table
+cannot be told apart from outside, whatever gates they are built from.
+
+Build the XOR table yourself: press through all four combinations, read `y`, and confirm in the table
+that exactly two rows give 1.
+
+<LogicLab circuit="xor" />
+
+<Check
+  id="xor-10"
+  question="With a = 1 and b = 0, what is a XOR b?"
+  answer="1"
+  explanation="XOR is 1 when the inputs differ. 1 and 0 differ, so the output is 1. Only the two rows where the inputs agree (0,0 and 1,1) give 0."
+/>
+
+<Check
+  id="rows-3"
+  question="How many rows does the truth table of a three-input circuit have?"
+  answer="8"
+  explanation="Each input is 0 or 1, so three inputs have 2 × 2 × 2 = 8 combinations, and a truth table has one row per combination."
+/>
+
+## 3. From a condition in words to a logic expression
+
+Requirements arrive in words. The word that joins the conditions tells you the gate.
+
+| The requirement says | Gate |
+|---|---|
+| … and … | AND |
+| … or … | OR |
+| not … | NOT |
+| the two differ | XOR |
+| the two are equal | XNOR (XOR inverted) |
+| both are 0 | NOR (OR inverted) |
+
+If an alarm must sound "when the door is open (`door` = 1) and the system is armed (`armed` = 1)",
+the expression is `alarm = door AND armed`: both conditions have to hold, so the gate is AND. "When
+the door or the window is open" is OR.
+
+**Caution.** After writing the expression, check all four rows of its truth table. The requirement
+may be silent about a combination, such as "door closed, system armed", and the expression still has
+to give the value you intend there.
+
+<Check
+  id="choose-xnor"
+  question="The output must be 1 only when the two inputs are equal. Which operation do you choose?"
+  options={["AND", "OR", "XOR", "XNOR"]}
+  answer="XNOR"
+  explanation="XOR is 1 when the inputs differ, so its inverse, XNOR, is 1 when they are equal. AND is 1 in only the row where both are 1 and misses the 0,0 row."
+/>
+
+<Check
+  id="nand-11"
+  question="NAND is AND with its output inverted. With a = 1 and b = 1, what is a NAND b?"
+  answer="0"
+  explanation="AND(1, 1) = 1, and inverting it gives 0. NAND is 0 in exactly the row where both inputs are 1 and 1 in the other three."
+/>
+
+## 4. Variation: a three-input majority
+
+A three-input circuit reads the same way. Below is a full adder; its `cout` is a majority output,
+1 when two or more of `a`, `b` and `cin` are 1. Press through all eight rows and count the ones where
+`cout` is 1. `sum` is the subject of the next unit.
+
+<LogicLab circuit="full-adder" />
+
+<Check
+  id="majority-count"
+  question="How many of the eight input combinations have two or more inputs equal to 1?"
+  answer="4"
+  explanation="Three combinations have exactly two ones (011, 101, 110) and one has three (111). cout is 1 in those four rows."
+/>
+
+## 5. The same gates in each language
+
+The three languages spell the same gates differently. Nothing here needs memorising; each language's
+lessons introduce the operators when they are used.
+
+| Gate | Verilog | BSV | Chisel |
+|---|---|---|---|
+| NOT | `~a` (bits), `!a` (logical) | `~a` (Bit), `!a` (Bool) | `~a` (UInt), `!a` (Bool) |
+| AND | `a & b`, `a && b` | `a & b`, `a && b` | `a & b`, `a && b` |
+| OR | `a \| b`, `a \|\| b` | `a \| b`, `a \|\| b` | `a \| b`, `a \|\| b` |
+| XOR | `a ^ b` | `a ^ b` | `a ^ b` |
+
+**Note.** Why there are separate bitwise and logical operators is a question about width, which the
+next units answer. On a single bit the two give the same result.
+
+## 6. Summary
+
+- A gate does not remember. Its output is a function of the present inputs.
+- A truth table has one row per input combination and describes a combinational circuit completely.
+- "and" becomes AND, "or" becomes OR, "not" becomes NOT, "differ" becomes XOR.
+- After writing an expression, check every row of its table.
+
+The next unit joins gates into circuits that select and add bits.

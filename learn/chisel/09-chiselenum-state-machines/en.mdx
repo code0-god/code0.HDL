@@ -1,0 +1,125 @@
+## 1. ChiselEnum gives each state a name, a number, and a type
+
+A state machine keeps "where am I" in a register. Written as `RegInit(0.U(2.W))` and compared with
+`2.U`, the numbers carry no meaning and nothing catches a mix-up. `ChiselEnum` fixes that: a Scala
+`object` that extends it declares named values, Chisel numbers them 0, 1, 2, … in the order written,
+and picks the smallest width that holds the largest number. A Scala `object` is a single named thing
+created once; here it is the enumeration itself.
+
+**Form**
+
+```scala
+object State extends ChiselEnum {
+  val sIdle, sCount, sDone = Value
+}
+```
+
+| Written | What it is | Compare with |
+|---|---|---|
+| `State()` | a Chisel type, 2 bits here | `UInt(2.W)` |
+| `State.sIdle` | a hardware literal with number 0 | `0.U(2.W)` |
+| `State.all`, `State.getWidth` | Scala values: every member, and the width | known during elaboration |
+
+Three values need 2 bits; a fifth value would make every port and register of that type 3 bits wide,
+with no edit to any declaration. Comparing an enum with a `UInt`, as in `state === 2.U`, is a Scala
+compile error; that refusal is the point.
+
+## 2. The state register and switch/is
+
+The current state lives in a register reset to a named value: `val state = RegInit(State.sIdle)`. The
+next state is written with `switch`/`is` from `chisel3.util`, a compact form of a `when` chain where
+every condition is `state === constant`. The `switch` runs on the current value and connects the next
+one; the register changes at the edge, like every register in lesson 5.
+
+**Form**
+
+```scala
+switch (state) {
+  is (State.sIdle)  { when (io.start) { state := State.sCount } }
+  is (State.sCount) { state := State.sDone }
+  is (State.sDone)  { state := State.sIdle }
+}
+```
+
+When no `is` matches, or a matching branch connects nothing, the register holds. That is legal, and
+it is also the most common state-machine bug: a missing branch means "stay here forever".
+
+## 3. A timer from its state table
+
+`Timer.scala` has three states and a 2-bit down-counter `left`. Read the table first, then the code.
+
+| State during the cycle | What the edge does |
+|---|---|
+| `sIdle` | if `start`: go to `sCount` and load `left` with 2; else stay |
+| `sCount` | if `left` is 0: go to `sDone`; else `left` goes down by one |
+| `sDone` | go to `sIdle` |
+
+`done` is the comparison `state === State.sDone`, combinational. The testbench prints the enum's
+members and width during elaboration, then pokes `start` high in cycle 0 only and prints `state` and
+`done` before each edge for seven cycles.
+
+<Example id="fsm" file="Timer.scala" note="one is branch per state; done is a comparison" />
+
+<Example id="fsm" file="Tb.scala" />
+
+<Check
+  id="cycle-zero"
+  question="start is high in cycle 0. What state does the cycle=0 line show?"
+  options={["sIdle", "sCount", "sDone"]}
+  answer="sIdle"
+  explanation="The register changes only at the edge that ends cycle 0. During cycle 0 it still holds its reset value sIdle; the switch computes sCount as the next value, and the cycle=1 line shows it."
+/>
+
+<Check
+  id="done-cycle"
+  question="In which cycle is done first 1?"
+  answer="4"
+  explanation="Cycles 1, 2, 3 are sCount with left reading 2, 1, 0. The edge ending cycle 3 sees left = 0 and moves to sDone, so cycle 4 shows sDone and done = 1. The edge ending cycle 4 returns to sIdle, so done is 1 for exactly one cycle."
+/>
+
+Press `Run`. The `ENCODING` line shows the three members with their numbers and the width 2; a peeked
+enum port prints as the member's number and name together.
+
+## 4. Remove one branch, then add two states
+
+In the lab, delete the whole `is(State.sDone) { ... }` branch and run again.
+
+<Check
+  id="no-done-branch"
+  question="Without the sDone branch, what happens from cycle 4 on?"
+  options={["The run fails before simulation", "The machine returns to sIdle anyway", "The machine stays in sDone and done stays 1", "The machine goes back to sCount"]}
+  answer="The machine stays in sDone and done stays 1"
+  explanation="In sDone no branch connects state, so the register keeps its value. Nothing is reported: a missing branch on a register is a hold, not an error. The design is legal and wrong."
+/>
+
+Restore the branch, then add two members after `sDone` in the declaration, for example
+`val sIdle, sCount, sDone, sWait, sError = Value`.
+
+<Check
+  id="five-width"
+  question="With five members, what width does the ENCODING line report?"
+  answer="3"
+  explanation="Five members are numbered 0 to 4, and 4 needs three bits. The trace is unchanged, because the existing members keep their numbers and the switch never reaches the new ones."
+/>
+
+## 5. Apply it: a yellow phase
+
+The graded Practice problem below is a traffic light with two states, red and green, that advances on
+each cycle where `tick` is high. Add yellow between green and red: one new member in the declaration,
+one changed transition, one new `is` branch, and a `stop` output that is 1 in red and in yellow.
+Compare states only with `Light` members; `isOneOf` tests several at once. Write the eight-cycle trace
+before running, remembering that a tick seen in one cycle shows as the new state in the next.
+
+## 6. Summary
+
+| Element | Meaning |
+|---|---|
+| `object E extends ChiselEnum { val a, b = Value }` | named values numbered from 0; width chosen by Chisel |
+| `E()`, `E.a` | the type; a literal |
+| `RegInit(E.a)` | the state register |
+| `switch (x) { is (E.a) { ... } }` | one branch per value, from `chisel3.util` |
+| no matching branch | the register holds |
+
+Explicit encodings with `Value(n.U)`, casting raw bits with `safe`, and the older `Enum` helper are in
+the <Ref docs="chisel/enumerations">Enumerations chapter</Ref>. The last lesson starts from a
+requirement and a blank module.

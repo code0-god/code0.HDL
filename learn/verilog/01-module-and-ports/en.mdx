@@ -1,0 +1,85 @@
+## 1. A module is a box with ports
+
+The unit of a Verilog design is a `module`: a name, the ports that connect it to the outside, and the
+behaviour inside. Ports have a direction. `input` brings a signal in; `output` sends one out. The
+behaviour inside the module sees the outside only through the port names.
+
+**Form**
+
+```verilog
+module name (
+  input  a,
+  output y
+);
+  // behaviour
+endmodule
+```
+
+A port is one bit unless it says otherwise. Ports that bundle several bits are the next lesson.
+
+## 2. assign is a wire
+
+`assign left = right;` connects the value of the right-hand expression to the left-hand signal, all the
+time. When an input on the right changes, the left follows at once. It is not a statement that runs
+once, like an assignment in software; it is a wire laid down in the circuit for good. In the
+expression, `^` is XOR and `&` is AND.
+
+The half adder below is the circuit from the fundamentals, written in Verilog. Four ports and two
+`assign` lines are the whole design.
+
+<Example id="half-adder" file="HalfAdder.v" note="sum and carry for all four input pairs" />
+
+## 3. The testbench drives the inputs and reads the outputs
+
+A design does nothing on its own. The second file, `Tb.v`, is the testbench. It makes an instance of
+the half adder named `dut`, connects its own signals by port name (`.a(a)`), then applies the four
+combinations to `a` and `b` and prints `sum` and `carry` once for each.
+
+<Example id="half-adder" file="Tb.v" />
+
+Predict before you run. There will be four lines. For `a`, `b` equal to `0 0`, `0 1`, `1 0` and `1 1`,
+write down `carry` and `sum` from the half-adder truth table in the fundamentals.
+
+<Check
+  id="predict-11"
+  question="On the line where a = 1 and b = 1, what are carry and sum?"
+  options={["carry=0 sum=0", "carry=0 sum=1", "carry=1 sum=0", "carry=1 sum=1"]}
+  answer="carry=1 sum=0"
+  explanation="1 + 1 = 2, which is 10 in binary: carry 1, sum 0. assign sum = a ^ b gives 1 ^ 1 = 0 and assign carry = a & b gives 1 & 1 = 1."
+/>
+
+Press `Run`: the lab opens, compiles the two files and simulates them. Compare the four printed lines
+with your prediction one by one. They come in the same order as the rows of the truth table.
+
+**Caution.** Output appearing means the code works in simulation. Whether the circuit can be
+synthesised into a chip is a separate question; a combinational circuit written with `assign` alone is
+the typical shape synthesis tools accept. The testbench's `$display` and `#1` exist only in simulation.
+
+## 4. Change one wire
+
+In the lab's editor, change `assign sum = a ^ b;` in `HalfAdder.v` to `assign sum = a | b;` and run
+again. Before you do, write down which line will change.
+
+<Check
+  id="or-instead"
+  question="If sum becomes a | b, on which of the four lines does sum change?"
+  options={["a=0 b=0", "a=0 b=1", "a=1 b=0", "a=1 b=1"]}
+  answer="a=1 b=1"
+  explanation="XOR and OR differ only in the row where both inputs are 1: 1 ^ 1 = 0 but 1 | 1 = 1. So only the last line's sum becomes 1; the other three stay the same."
+/>
+
+The edited code stays in the lab. To return to the original, change `|` back to `^`, or press the
+page's `Run` to load the example afresh.
+
+## 5. Summary
+
+| Element | Meaning |
+|---|---|
+| `module` … `endmodule` | the design unit: name, ports, behaviour |
+| `input`, `output` | port direction |
+| `assign y = expr;` | a wire that keeps `y` equal to the expression |
+| instance `name dut (.port(signal));` | a module placed inside another, connected by port name |
+
+The full rules are in the <Ref docs="verilog/module">Module chapter</Ref>; the other port declaration
+styles and positional connection are not needed yet. The next lesson bundles several bits into one port
+as a vector and introduces the operators on it.

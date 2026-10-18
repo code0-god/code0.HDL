@@ -1,0 +1,156 @@
+## 1. A state machine is one register and two combinational blocks
+
+Every sequential circuit in this course so far was a state machine with a number for a state: a
+counter whose state is its count. A state machine in the narrow sense has a small set of named
+states, and it is built from three parts you already know.
+
+| Part | Kind | Computes |
+|---|---|---|
+| state register | register, `always @(posedge clock)` with `<=` | holds the current state; takes the next state at the edge |
+| next-state logic | combinational, `always @*` with `case` | next state from the current state and the inputs |
+| output logic | combinational, `assign` or `always @*` | outputs from the current state, and in a Mealy machine also from the inputs |
+
+A machine whose outputs depend on the state alone is a Moore machine; one whose outputs also read
+the inputs directly is a Mealy machine. The assumptions are the same as everywhere in this course:
+one clock, rising edge, synchronous reset.
+
+## 2. The state table says everything before any code exists
+
+Take the rise detector from lesson 7 and give its memory a name. The one register `prev` has two
+values, so there are two states: `LOW`, meaning the last sampled level was 0, and `HIGH`, meaning it
+was 1. The input is `level`; the output `rise` is 1 when a rise is being seen right now.
+
+| Current state | `level` | Next state | `rise` |
+|---|---|---|---|
+| `LOW` | 0 | `LOW` | 0 |
+| `LOW` | 1 | `HIGH` | 1 |
+| `HIGH` | 0 | `LOW` | 0 |
+| `HIGH` | 1 | `HIGH` | 0 |
+
+Every row is one edge: the state and input before it, the state after it. `rise` reads the input,
+so this is a Mealy output. The table has 2 states × 2 input values = 4 rows, and like a truth table
+it must have a row for every combination before you write code.
+
+<Check
+  id="next-high-1"
+  question="The machine is in HIGH and level is 1. What are the next state and rise?"
+  options={["LOW and 1", "HIGH and 1", "HIGH and 0", "LOW and 0"]}
+  answer="HIGH and 0"
+  explanation="The last sample was already 1 and the new one is 1, so nothing rose: rise is 0 and the machine stays in HIGH. A rise is only the row LOW with level 1."
+/>
+
+## 3. The code follows the table part by part
+
+This listing is lesson prose, not a chapter example, so it has no Run button. It simulates in Icarus
+as written; the structure is what to study.
+
+```verilog
+module rise_fsm (
+  input      clock,
+  input      reset,
+  input      level,
+  output     rise,
+  output reg pulse
+);
+  localparam LOW = 1'b0, HIGH = 1'b1;   // state encoding
+  reg state, next;
+
+  // next-state logic: one case branch per current state
+  always @* begin
+    case (state)
+      LOW:     next = level ? HIGH : LOW;
+      HIGH:    next = level ? HIGH : LOW;
+      default: next = LOW;
+    endcase
+  end
+
+  // state register: the only place the state changes
+  always @(posedge clock) begin
+    if (reset) state <= LOW;
+    else       state <= next;
+  end
+
+  // output logic: Mealy, reads the input
+  assign rise = (state == LOW) & level;
+
+  // the same output registered: one edge later, one period wide
+  always @(posedge clock) begin
+    if (reset) pulse <= 1'b0;
+    else       pulse <= rise;
+  end
+endmodule
+```
+
+`localparam` gives the states names; two states fit in one bit, three or four states need two bits,
+and so on. The `case` has one branch per state and a `default`, so `next` is assigned on every path,
+as lesson 4 required. The state register is the only clocked block that touches `state`, and reset
+puts the machine into a known state; without it `state` is `x`, every `case` falls to `default`
+only after the first edge, and until then everything downstream is `x`. The output `rise` is wired
+from state and input; `pulse` registers it, which is the version the Practice problem in lesson 7
+asked for.
+
+<Check
+  id="bits-5-states"
+  question="A machine has five named states. How many bits does its state register need at least?"
+  answer="3"
+  explanation="Two bits name at most four states. Five states need a third bit, which names up to eight; three of the eight codes stay unused, and the default branch covers them."
+/>
+
+## 4. Predict the machine cycle by cycle
+
+The browser model `rise-detect` is this machine with `prev` as the state: `prev` 0 is `LOW`, `prev`
+1 is `HIGH`. Its `rise` is the combinational output during a cycle, computed from the state at the
+start of the cycle and the input applied in it. Drive it a few cycles first.
+
+<StepLab model="rise-detect" maxCycles={8} />
+
+Now fill in the table: `prev` after the edge that ends each cycle, and `rise` during the cycle.
+
+<PredictTable id="rise-table" model="rise-detect" cycles="1; 1; 0; 1; 0; 0" columns={["prev", "rise"]} />
+
+## 5. The waveform must show three different kinds of signal
+
+Checking a state machine in a waveform means knowing in advance how each signal is allowed to
+move.
+
+| Signal | Kind | Allowed to change |
+|---|---|---|
+| `state` | register | only at rising edges |
+| `rise` | Mealy output, combinational | whenever `level` or `state` changes, also between edges |
+| `pulse` | registered output | only at rising edges, one edge after `rise` |
+
+If `state` moves between edges, a blocking assignment or a wrong sensitivity list crept in. If `rise`
+flickers between edges while `level` is noisy, that is correct for a Mealy output, and the reason to
+register it when the output must be stable for a whole cycle.
+
+<Check
+  id="between-edges"
+  question="Which signal of rise_fsm may legitimately change between two clock edges?"
+  options={["state", "rise", "pulse"]}
+  answer="rise"
+  explanation="rise is an assign from state and level. When level moves between edges, rise moves with it. state and pulse are registers and change only at rising edges."
+/>
+
+## 6. Variation: a toggle as a two-state Moore machine
+
+Change the table and the same three parts build a different machine. A toggle has states `OFF` and
+`ON` and input `t`: with `t` 1 the next state is the other one, with `t` 0 it is the same one. The
+output `q` is 1 in `ON`, read from the state alone, so this one is a Moore machine. In the code only
+the `case` branches and the `assign` change. Predict `q` after each edge.
+
+<PredictTable id="toggle-table" model="toggle" cycles="1; 1; 0; 1; 0" />
+
+## 7. Summary
+
+| Element | Meaning |
+|---|---|
+| state table | one row per state and input: next state and outputs |
+| `localparam LOW = …` | named state encoding; n bits name up to 2ⁿ states |
+| `always @* case (state)` with `default` | next-state logic, every path assigned |
+| `always @(posedge clock)` with reset | the state register, the only writer of `state` |
+| Moore / Mealy | outputs from state only / from state and inputs |
+
+The testbench techniques for driving such a machine are in the
+<Ref docs="verilog/testbench">Testbench chapter</Ref>, and reading its signals in a VCD is in the
+<Ref docs="verilog/waveform">Waveform chapter</Ref>. The last lesson hands you two requirements and
+no code.
