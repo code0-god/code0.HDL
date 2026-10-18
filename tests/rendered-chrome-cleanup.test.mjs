@@ -13,8 +13,14 @@ import {
 } from "./helpers/rendered-chrome-cleanup.mjs";
 import { createRenderedNext, renderedArtifactsExist } from "./helpers/rendered-next.mjs";
 
+// Singleton targets only: macOS names them com.google.Chrome.XXXX, Linux
+// .com.google.Chrome.XXXX or .org.chromium.Chromium.XXXX. Chrome's other temp
+// directories (com.google.Chrome.chrome_chrome_url_fetcher_.XXXX on Linux) are
+// not what the harness owns and are left out of the comparison.
+const SINGLETON_NAME = /^\.?(?:com\.google\.Chrome|org\.chromium\.Chromium)\.[A-Za-z0-9]+$/;
+
 function chromeSingletonDirectories() {
-  return new Set(readdirSync(tmpdir()).filter((name) => name.startsWith("com.google.Chrome.")));
+  return new Set(readdirSync(tmpdir()).filter((name) => SINGLETON_NAME.test(name)));
 }
 
 /**
