@@ -4,6 +4,15 @@ title:
 summary:
   en: Selecting and joining bits as wiring that costs no gate, then three circuits built from gates, the multiplexer that chooses, the decoder that points and the adder that carries, and how to tell wiring from an operation.
   ko: 게이트 없이 선만으로 비트를 고르고 이어 붙이는 배선, 게이트로 만든 세 회로인 멀티플렉서·디코더·가산기, 그리고 배선과 연산을 구분하는 기준을 다룹니다.
+objectives:
+  en:
+    - "Tell selecting and joining bits, which is wiring, from an operation that costs gates"
+    - "Predict the output of a multiplexer, a decoder and an adder for given inputs"
+    - "Chain full adders into a ripple adder and follow the carry"
+  ko:
+    - "비트 선택·연결(배선)과 게이트가 필요한 연산을 구분할 수 있습니다"
+    - "주어진 입력에 대해 멀티플렉서·디코더·가산기의 출력을 예측할 수 있습니다"
+    - "전가산기를 이어 리플 가산기를 만들고 자리올림을 추적할 수 있습니다"
 provides:
   - bit-select
   - mux

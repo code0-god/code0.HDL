@@ -4,6 +4,17 @@ title:
 summary:
   en: Declare a register with mkReg, write it from one rule with <=, and see that a read inside the rule gives the start-of-cycle value while the written value appears in the next cycle.
   ko: mkReg로 레지스터를 선언하고 rule 하나에서 <=로 쓰며, rule 안의 읽기는 사이클 시작 값을 보고 쓴 값은 다음 사이클에 나타난다는 사실을 확인합니다.
+objectives:
+  en:
+    - "Declare a register with mkReg or mkRegU and tell instantiation (<-), binding (=) and a register write (<=) apart"
+    - "Predict that every read inside a rule sees the start-of-cycle value and that writes land together at the edge"
+    - "Trace two rules cycle by cycle from their explicit conditions"
+    - "Replace part of a register with a selected write and explain why it still writes the whole register"
+  ko:
+    - "mkReg나 mkRegU로 레지스터를 선언하고 인스턴스화(<-), 결합(=), 레지스터 쓰기(<=)를 구분할 수 있습니다"
+    - "rule 안의 모든 읽기가 사이클 시작 값을 보고 쓰기는 에지에서 함께 반영된다는 사실로 결과를 예측할 수 있습니다"
+    - "명시 조건으로 rule 두 개를 사이클 단위로 추적할 수 있습니다"
+    - "비트 선택 쓰기로 레지스터 일부를 바꾸고, 여전히 레지스터 전체를 쓴다는 점을 설명할 수 있습니다"
 provides:
   - bsv/reg-rule
 requires:
@@ -24,3 +35,8 @@ checkpoint:
 remediation:
   - state-and-registers
   - clock-reset-enable
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§1 Introduction; §9 Variable declarations and statements; §13 Important primitives"
+    mode: reference
