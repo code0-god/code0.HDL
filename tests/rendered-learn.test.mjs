@@ -37,7 +37,8 @@ test("every chapter renders in both locales without horizontal overflow at 320px
     const ids = chapters(course);
     for (const locale of ["ko", "en"]) {
       if (ids.length === 0) continue;
-      await harness.navigate(`/learn/${locale}/${course}`, { width: 320, locale, ready: `document.querySelector("[data-learn-start]") !== null` });
+      // The course offers Start or, once a chapter of it was opened (this loop opens them all), Continue.
+      await harness.navigate(`/learn/${locale}/${course}`, { width: 320, locale, ready: `document.querySelector("[data-learn-start], [data-learn-continue]") !== null` });
       assert.equal(await overflow(), false, `${locale}/${course} index overflows at 320`);
       assert.equal(await harness.evaluate(`document.querySelectorAll("[data-learn-chapter]").length`), ids.length);
       for (const id of ids) {
@@ -79,7 +80,9 @@ test("concept labs react to operation and keyboard, at every width and in both t
 });
 
 test("a check judges the answer, explains after a correct one, and remembers it", { timeout: 300_000 }, async () => {
-  await harness.navigate("/learn/en/fundamentals/logic-and-truth-tables", { width: 768, locale: "en", ready: `document.querySelector("[data-learn-check='xor-10']") !== null` });
+  // The check's input is in the server HTML before React hydrates it; wait for the progress line, which
+  // only client code fills in, so typing and Enter reach a live component.
+  await harness.navigate("/learn/en/fundamentals/logic-and-truth-tables", { width: 768, locale: "en", ready: `document.querySelector("[data-learn-check='xor-10']") !== null && (document.querySelector("[data-chapter-checkpoint] [data-learn-progress]")?.textContent ?? "").length > 0` });
   await harness.evaluate(`localStorage.removeItem("code0hdl:learn-checks:v2")`);
   const check = "[data-learn-check='xor-10']";
   const status = () => harness.evaluate(`document.querySelector("${check} [role=status]").textContent`);
