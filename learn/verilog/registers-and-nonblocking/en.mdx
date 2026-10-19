@@ -28,7 +28,7 @@ simulation device. Keep the DUT to the register and combinational idioms, and le
 any simulation construct it needs. This chapter runs everything in simulation with Icarus 11;
 nothing here is synthesized.
 
-## 2. Nonblocking <= reads now and updates after everything else at the edge {#nonblocking-assignment}
+## 2. Nonblocking `<=` reads now and updates after everything else at the edge {#nonblocking-assignment}
 
 The nonblocking assignment `<=` evaluates its right-hand side immediately and postpones the update
 of its target to a later step of the same simulation time, the nonblocking-update region. Every
