@@ -66,6 +66,12 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       "Helvetica Neue", Arial, sans-serif;
+    /* Korean prose keeps words whole (keep-all), so a run with no space, such
+       as "descending_urgency·execution_order·preempts와" in a chapter summary,
+       has no break point and pushed a 320px page sideways. break-word splits
+       only a run that would overflow its box; it never changes where ordinary
+       text wraps, and unlike anywhere it does not shrink min-content widths. */
+    overflow-wrap: break-word;
   }
 
   /* Kept in step with MONO in lib/syntax.ts, which the doc blocks and the
