@@ -9,41 +9,40 @@ export const LOCALES = ["en", "ko"];
 export const DEFAULT_LOCALE = "en";
 
 /**
- * Topics are discovered rather than declared. BSV follows the BSV Language
- * Reference Guide and will outgrow the other two, so a fixed list here would
- * quietly stop covering the docs it is meant to guard.
- *
- * A directory is a chapter when it has prose in the default locale, and its
- * place in the reading order comes from that file's frontmatter. Mirrors
- * topicsFor in lib/docs.ts.
+ * The textbook's inventory, read the way lib/learn.ts reads it: course.yaml is
+ * the one source of chapter order, and a chapter is a directory with
+ * chapter.yaml. Parsed here with the yaml package because the lab suites run
+ * under plain node, without the TypeScript loader.
  */
-function frontmatter(source) {
-  const match = /^---\n([\s\S]*?)\n---/.exec(source);
-  if (!match) return {};
-  try {
-    return parse(match[1]) ?? {};
-  } catch {
-    return {};
-  }
+export const COURSES = ["fundamentals", "bsv", "verilog", "chisel"];
+
+export function coursesFor() {
+  return COURSES.filter((course) => existsSync(join(process.cwd(), "learn", course, "course.yaml")));
 }
 
-export function topicsFor(language) {
-  const dir = join(process.cwd(), "docs", language);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`)))
-    .map((e) => {
-      const meta = frontmatter(
-        readFileSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`), "utf-8")
-      );
-      return { name: e.name, order: meta.order ?? Number.MAX_SAFE_INTEGER };
-    })
-    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
-    .map((topic) => topic.name);
+/** Every chapter of a course in official order: `{ id, part, meta }`. */
+export function chaptersFor(course) {
+  const dir = join(process.cwd(), "learn", course);
+  if (!existsSync(join(dir, "course.yaml"))) return [];
+  const courseMeta = parse(readFileSync(join(dir, "course.yaml"), "utf-8"));
+  return courseMeta.parts.flatMap((part) =>
+    part.chapters.map((id) => ({ id, part: part.id, meta: parse(readFileSync(join(dir, id, "chapter.yaml"), "utf-8")) }))
+  );
 }
 
-export function allDocs() {
-  return LANGUAGES.flatMap((language) => topicsFor(language).map((topic) => ({ language, topic })));
+export function allChapters() {
+  return coursesFor().flatMap((course) => chaptersFor(course).map((chapter) => ({ course, ...chapter })));
+}
+
+/** Old lesson ids and old docs topics with the chapters they lead to, from learn/<course>/legacy.yaml. */
+export function legacyFor(course) {
+  const path = join(process.cwd(), "learn", course, "legacy.yaml");
+  return existsSync(path) ? { lessons: {}, docs: {}, ...parse(readFileSync(path, "utf-8")) } : { lessons: {}, docs: {} };
+}
+
+/** The first chapter of an HDL course that lists a Practice problem. */
+export function problemHome(language, problemId) {
+  return chaptersFor(language).find((chapter) => (chapter.meta.problems ?? []).includes(problemId)) ?? null;
 }
 
 // The execute route refuses a request with no Origin, so every call declares
@@ -90,19 +89,20 @@ export function extractWaveform(stdout) {
 }
 
 /**
- * One copy of the runnable code, shared by every translation — the same file
- * lib/docs.ts reads, in the two shapes it accepts: `examples/<id>/` for a
- * chapter with several, or a flat `example.yaml` beside `example/` for one.
+ * One copy of the runnable code, shared by every translation — the same files
+ * lib/docs.ts reads: `examples/<hdl>/<set>/<id>/example.yaml` beside the files
+ * it names. The set is the former chapter directory, so the `hdl/set#id` key a
+ * chapter, a lesson, or a Practice problem names has not moved.
  *
  * Parsed with the yaml package now. The regex reader this replaced was
  * justified by example.yaml being three keys, which stopped being true.
  */
-export function readDocExamples(language, topic) {
-  const dir = join(process.cwd(), "docs", language, topic);
-  const multiDir = join(dir, "examples");
+export function readDocExamples(language, set) {
+  const dir = join(process.cwd(), "examples", language, set);
+  if (!existsSync(dir)) return [];
 
-  const load = (id, metaDir, filesDir) => {
-    const meta = parse(readFileSync(join(metaDir, "example.yaml"), "utf-8"));
+  const load = (id, exampleDir) => {
+    const meta = parse(readFileSync(join(exampleDir, "example.yaml"), "utf-8"));
     return {
       id,
       order: meta.order ?? Number.MAX_SAFE_INTEGER,
@@ -113,25 +113,28 @@ export function readDocExamples(language, topic) {
       provenance: meta.provenance,
       files: (meta.files ?? []).map((name) => ({
         name,
-        content: readFileSync(join(filesDir, name), "utf-8"),
+        content: readFileSync(join(exampleDir, name), "utf-8"),
       })),
     };
   };
 
-  if (!existsSync(multiDir)) {
-    return [load("default", dir, join(dir, "example"))];
-  }
-
-  return readdirSync(multiDir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(multiDir, e.name, "example.yaml")))
-    .map((e) => load(e.name, join(multiDir, e.name), join(multiDir, e.name)))
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
+    .map((e) => load(e.name, join(dir, e.name)))
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
+/** Every example set an HDL ships, in name order. */
+export function exampleSetsFor(language) {
+  const dir = join(process.cwd(), "examples", language);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 }
 
 /** Every example in the tree, flattened, for the suites that run each one. */
 export function allExamples() {
-  return allDocs().flatMap(({ language, topic }) =>
-    readDocExamples(language, topic).map((example) => ({ language, topic, example }))
+  return LANGUAGES.flatMap((language) =>
+    exampleSetsFor(language).flatMap((topic) => readDocExamples(language, topic).map((example) => ({ language, topic, example })))
   );
 }
 

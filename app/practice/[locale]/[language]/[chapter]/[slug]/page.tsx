@@ -4,14 +4,18 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import SiteFooter from "@/components/chrome/SiteFooter";
+import { LEARN_COPY } from "@/components/learn/copy";
 import { practiceCopy } from "@/components/practice/copy";
+import PracticeChapterContext from "@/components/practice/PracticeChapterContext";
 import { ProblemRail } from "@/components/practice/ProblemRail";
 import { PracticeSequenceNav } from "@/components/practice/PracticeSequenceNav";
 import { PracticeSplitPane } from "@/components/practice/PracticeSplitPane";
 import { PracticeWorkspace } from "@/components/practice/PracticeWorkspace";
 import { formatCurriculumNumber } from "@/lib/curriculum";
-import { asLanguage, asLocale, LOCALES, topicLabel } from "@/lib/i18n";
-import { groupPracticeProblems, listPracticeProblems, loadPracticeProblem, practiceLanguages } from "@/lib/practice";
+import { asLanguage, asLocale, LOCALES } from "@/lib/i18n";
+import { problemHome } from "@/lib/learn";
+import { listPracticeProblems, loadPracticeProblem, practiceLanguages } from "@/lib/practice";
+import { groupPracticeProblemsByChapter, practiceReturnHref } from "@/lib/practice-textbook";
 import { localeAlternates } from "@/lib/seo";
 
 type PracticeDetailProps = Readonly<{
@@ -61,11 +65,11 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
   const currentIndex = problems.findIndex((item) => item.id === id);
   const previous = problems[currentIndex - 1];
   const next = problems[currentIndex + 1];
-  // The rail divides problems by chapter, like Learn, so a group holds every
-  // problem pointing at that chapter whatever directory it sits in.
-  const groups = groupPracticeProblems(known, hdl).map((group) => ({
-    id: group.topic,
-    label: topicLabel(group.topic, known),
+  // The rail divides problems by textbook chapter, so a group holds every
+  // problem that chapter lists whatever directory it sits in.
+  const groups = groupPracticeProblemsByChapter(known, hdl).map((group) => ({
+    id: group.chapter.id,
+    label: group.chapter.meta.title[known],
     problems: group.problems.map((item) => ({
       id: item.id,
       storageId: item.storageId,
@@ -79,6 +83,10 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
   const previousGroup = previous ? groupOf(previous.id) : undefined;
   const nextGroup = next ? groupOf(next.id) : undefined;
   if (!currentGroup || (previous && !previousGroup) || (next && !nextGroup)) notFound();
+  const home = problemHome(hdl, id);
+  const returnHref = practiceReturnHref(known, hdl, id);
+  if (!home || !returnHref) notFound();
+  const learn = LEARN_COPY[known];
   const sequenceLabels = {
     navigation: copy.railLabel,
     previous: copy.previousProblem,
@@ -134,7 +142,8 @@ export default async function PracticeDetailPage({ params }: PracticeDetailProps
             )}
             workspace={(
               <div className="min-w-0 xl:flex xl:h-full xl:flex-col">
-                <Link href={`/docs/${known}/${problem.metadata.relatedDocsPath}#practice-${problem.id.replace("/", "-")}`} className="mb-4 inline-flex rounded-sm text-sm font-medium text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <PracticeChapterContext href={returnHref} chapterTitle={home.meta.title[known]} openedFrom={learn.openedFromChapter(home.meta.title[known])} back={learn.backToChapter} />
+                <Link href={returnHref} data-practice-review className="mb-4 inline-flex rounded-sm text-sm font-medium text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                   {copy.reviewConcept}
                 </Link>
                 <PracticeWorkspace

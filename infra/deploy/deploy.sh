@@ -63,7 +63,7 @@ stop_candidate() {
         CANDIDATE_PID=""
     fi
 }
-# The server reads docs/, practice/, and content/ off this checkout at request
+# The server reads learn/, examples/, practice/, and content/ off this checkout at request
 # time, so the checkout is part of what is deployed. deploy.yml resets it to
 # the new commit before this script runs; if the deploy then stops before the
 # swap, the old build keeps serving against the new commit's files. Put the

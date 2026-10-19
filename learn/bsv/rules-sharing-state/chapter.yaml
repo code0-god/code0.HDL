@@ -1,0 +1,46 @@
+title:
+  en: "Rules that share state: atomicity, shadowing and conflicts"
+  ko: "상태를 공유하는 rule: 원자성·덮어쓰기·충돌"
+summary:
+  en: "Put two rules in the same cycle: both fire when they touch different state, a second write to one register shadows the first with a warning, and a genuine conflict needs a read/write cycle; every firing is one atomic transition."
+  ko: 같은 사이클에 rule 두 개를 놓습니다. 서로 다른 상태를 다루면 둘 다 실행되고, 한 레지스터에 쓴 두 번째 쓰기는 경고와 함께 첫 쓰기를 덮으며, 진짜 충돌에는 읽기/쓰기 순환이 필요합니다. 모든 실행은 하나의 원자적 전이입니다.
+objectives:
+  en:
+    - Predict which of several ready rules fire in one cycle from the registers they read and write
+    - Tell a shadowed write (both rules fire, warnings G0036 and G0117) from a conflict (one rule is suppressed, warnings G0010 and G0021)
+    - Trace a rule body as one atomic transition in which every read sees the entry state
+    - "Read the conflict warnings and choose the fix: exclusive conditions, a stated priority, or phase state"
+  ko:
+    - 준비된 여러 rule 가운데 어느 것이 한 사이클에 실행되는지를 읽고 쓰는 레지스터로 예측할 수 있습니다
+    - 덮인 쓰기(둘 다 실행, 경고 G0036·G0117)와 충돌(하나가 억제, 경고 G0010·G0021)을 구분할 수 있습니다
+    - rule 본문을 모든 읽기가 진입 상태를 보는 하나의 원자적 전이로 추적할 수 있습니다
+    - 충돌 경고를 읽고 배타적 조건, 명시한 우선순위, phase 상태 가운데 맞는 해결책을 고를 수 있습니다
+provides:
+  - bsv/rules-shared-state
+requires:
+  - current-vs-next
+  - clock-cycle
+  - bsv/reg-rule
+  - bsv/guards
+examples:
+  - bsv/introduction#overlap-scheduling
+  - bsv/static-and-dynamic-semantics#atomic-update
+  - bsv/static-and-dynamic-semantics#rule-conflict
+problems:
+  - first-steps/rule-order
+  - rules/atomic-update
+  - static-and-dynamic-semantics/rule-conflict
+checkpoint:
+  kind: grade
+  problem: rules/atomic-update
+remediation:
+  - state-and-registers
+related:
+  - bsv/static-and-dynamic-semantics
+  - bsv/state-machines
+  - bsv/guiding-the-compiler-with-attributes
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§1 Introduction, §6 Static and dynamic semantics"
+    mode: reference

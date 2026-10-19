@@ -6,8 +6,7 @@ description:
   ko: "2비트 sel이 a와 b에 적용할 비트 연산 네 개 가운데 하나를 골라 y에 출력하는 조합 회로를 처음부터 작성합니다."
 kind: implementation
 order: 21
-relatedDocsPath: "chisel/muxes-and-input-selection"
-relatedExampleId: "mux-family"
+relatedExample: chisel/muxes-and-input-selection#mux-family
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "SelectOp"

@@ -1,0 +1,284 @@
+## 1. A module is a box with ports {#module-is-a-box-with-ports}
+
+Verilog is a hardware description language: you write text, and the text describes a digital
+circuit. It looks a lot like C, but a line of Verilog is not a command to execute. Most lines declare
+how wires and gates are connected.
+
+The unit of a Verilog design is the `module`: a name, the ports that connect it to the outside, and
+the behavior inside. One module describes one block of circuitry, and its ports are the terminals
+through which it connects to other blocks. Ports have a direction. `input` brings a signal in;
+`output` sends one out. The behavior inside the module sees the outside only through the port names.
+
+**Form**
+
+```verilog
+module module_name (port list);
+  // signal declarations
+  // circuit description
+endmodule
+```
+
+Here is about the smallest useful module: it outputs the AND of two inputs.
+
+```verilog
+module and_gate (input a, input b, output y);
+  assign y = a & b;
+endmodule
+```
+
+| Code | Meaning |
+|---|---|
+| `module and_gate (...)` | Starts a module named `and_gate` and declares its ports |
+| `input a, input b` | Two 1-bit input ports |
+| `output y` | One 1-bit output port |
+| `assign y = a & b;` | Declares that `y` is always the AND of `a` and `b` |
+| `endmodule` | Closes the module |
+
+**Note.** A module body is not a program that runs once from top to bottom. `assign y = a & b;`
+does not mean "put a value in `y` now"; it means "`y` equals `a & b`, always". The simulator
+recomputes `y` every time `a` or `b` changes.
+
+A port is one bit unless it says otherwise. Ports that bundle several bits are vectors, the subject
+of <Ref docs="verilog/vectors-and-operators">Vectors, bit selects and operators</Ref>.
+
+### 1.1 Lexical rules {#lexical-rules}
+
+| Item | Rule | Example |
+|---|---|---|
+| Case | Significant | `Data` and `data` are different names |
+| Line comment | From `//` to the end of the line | `// output port` |
+| Block comment | From `/*` to `*/` | `/* description */` |
+| End of statement | Every statement ends with `;` | `assign y = a;` |
+| Grouping | Where the syntax expects one statement, `begin` and `end` group several | `initial begin ... end` |
+
+## 2. Ports: direction, kind and width {#port-declarations}
+
+### 2.1 Declaring ports in the port list {#ansi-port-declarations}
+
+In the ANSI style, each port's direction, kind, and width are declared right in the port list.
+Every example in this course uses this style.
+
+**Form**
+
+```verilog
+module module_name (
+  direction [kind] [width] port_name,
+  direction [kind] [width] port_name
+);
+  // module body
+endmodule
+```
+
+```verilog
+module counter (
+  input            clock,
+  input      [7:0] limit,
+  output reg [7:0] count
+);
+```
+
+| Part | Meaning |
+|---|---|
+| `input`, `output` | The port's direction |
+| `reg` | The port's kind. Without it, the port is a `wire` |
+| `[7:0]` | The port's width. Without it, the port is one bit wide |
+| `clock`, `limit`, `count` | Port names. The module body reads and writes the signals by these names |
+
+There is no comma after the last port. The body follows the `);` that closes the port list.
+
+### 2.2 Port directions and kinds {#port-directions-and-kinds}
+
+| Direction | Inside the module | What the parent may connect |
+|---|---|---|
+| `input` | A net the module only reads | Any expression |
+| `output` | A net by default; a variable if declared `output reg` | A net |
+| `inout` | A bidirectional net | A net |
+
+If an `output` is driven by `assign`, leave it a `wire`. If it is assigned inside `always` or
+`initial`, declare it `output reg`. This is the net-versus-variable rule that
+<Ref docs="verilog/nets-variables-and-combinational-always">Nets, variables and the combinational
+always</Ref> spells out; until then, every output in this chapter is driven by `assign` and stays a
+`wire`.
+
+**Tip.** Older code often lists only the port names in the header and declares direction and width
+again in the body. Both styles describe the same module.
+
+```verilog
+module and_old (a, b, y);
+  input  a, b;
+  output y;
+  assign y = a & b;
+endmodule
+```
+
+### 2.3 The top module {#top-module}
+
+The module that no other module instantiates is the top of the hierarchy. In this course the top is
+always a testbench called `tb`, which has no ports. Icarus finds the module nobody uses and makes it
+the top automatically.
+
+## 3. assign is a wire {#assign-is-a-wire}
+
+`assign left = right;` connects the value of the right-hand expression to the left-hand signal, all
+the time. When an input on the right changes, the left follows at once. It is not a statement that
+runs once, like an assignment in software; it is a wire laid down in the circuit for good. In the
+expression, `^` is XOR and `&` is AND.
+
+`HalfAdder.v` is the half adder from the fundamentals, written in Verilog: two 1-bit inputs and two
+1-bit outputs. `sum` is the XOR of the inputs and `carry` is their AND. Four ports and two `assign`
+lines are the whole design. Keep the declaration order in mind: `a`, `b`, `sum`, `carry`.
+
+<Example id="half-adder" file="HalfAdder.v" note="sum and carry for all four input pairs" />
+
+## 4. The testbench drives the inputs and reads the outputs {#testbench-drives-and-reads}
+
+A design does nothing on its own. The second file, `Tb.v`, is the testbench: a module without ports
+that feeds inputs into a design and looks at its outputs. It makes an instance of the half adder
+named `dut`, connects its own signals by port name (`.a(a)`), then applies the four combinations to
+`a` and `b` and prints `sum` and `carry` once for each. To print values, or to make things happen in
+a particular order during simulation, a testbench uses a procedural block.
+
+### 4.1 The initial block and $display {#initial-block-and-display}
+
+An `initial` block starts at the beginning of simulation, time 0, and executes the statements inside
+it once, in order.
+
+**Form**
+
+```verilog
+initial begin
+  statement;
+  statement;
+end
+```
+
+```verilog
+module hello;
+  initial begin
+    $display("Hello, Verilog");
+    $finish;
+  end
+endmodule
+```
+
+| Construct | Role |
+|---|---|
+| `initial begin ... end` | Starts at time 0 and runs the enclosed statements once, in order |
+| `$display(...)` | Prints text and values as one line, much like C's `printf` |
+| `$finish;` | Ends the simulation |
+
+Names that start with `$` are system tasks. They are services of the simulator; most of them have no
+hardware meaning and synthesis tools ignore or reject them, though a few (`$clog2`, `$readmemh`) are
+accepted by synthesis. The `always` block, which repeats instead of running once, is covered in
+<Ref docs="verilog/testbench-techniques">Testbench techniques</Ref>; its clocked form is the subject
+of <Ref docs="verilog/registers-and-nonblocking">Registers and nonblocking assignment</Ref>.
+
+Every example runs on Icarus Verilog. `iverilog` compiles the source files into a file called
+`sim.vvp`, and `vvp` simulates that file. Pressing `Run` performs both steps in order.
+
+### 4.2 Reading Tb.v {#reading-the-testbench}
+
+`Tb.v` declares variables `a` and `b` for the inputs, nets `sum` and `carry` for the outputs, places
+one instance called `dut`, and loops an integer `i` from 0 to 3. Two details are worth noticing:
+
+- In `{a, b} = i;` a concatenation is the *target* of an assignment. The low two bits of `i` land in
+  `a` and `b`, from left to right.
+- The connection list names `.carry` before `.sum`, the opposite of the declaration order.
+
+<Example id="half-adder" file="Tb.v" />
+
+**Predict before you run.** There will be four lines. For `a`, `b` equal to `0 0`, `0 1`, `1 0` and
+`1 1`, write down `carry` and `sum` from the half-adder truth table in the fundamentals.
+
+1. How many of the four lines show `carry=1`, and what is `sum` on that line?
+2. Does listing `.carry` first change any printed column?
+
+<Check
+  id="predict-11"
+  question="On the line where a = 1 and b = 1, what are carry and sum?"
+  options={["carry=0 sum=0", "carry=0 sum=1", "carry=1 sum=0", "carry=1 sum=1"]}
+  answer="carry=1 sum=0"
+  explanation="1 + 1 = 2, which is 10 in binary: carry 1, sum 0. assign sum = a ^ b gives 1 ^ 1 = 0 and assign carry = a & b gives 1 & 1 = 1."
+/>
+
+Press `Run`: the lab opens, compiles the two files and simulates them. Compare the four printed lines
+with your prediction one by one. They come in the same order as the rows of the truth table.
+
+**Check the result.**
+
+| Output line | What it shows |
+|---|---|
+| `a=0 b=0` | Both outputs are 0 |
+| `a=0 b=1`, `a=1 b=0` | Only `sum` is 1: with exactly one input high, the XOR is 1 |
+| `a=1 b=1` | `carry=1`, `sum=0`, which is 1 + 1 = 2 written as the two bits `10` |
+
+The four lines are the half-adder truth table, and the order of `.carry` and `.sum` made no
+difference, because named connections match by name.
+
+**Caution.** Output appearing means the code works in simulation. Whether the circuit can be
+synthesized into a chip is a separate question; a combinational circuit written with `assign` alone
+is the typical shape synthesis tools accept. The testbench's `$display` and `#1` exist only in
+simulation.
+
+## 5. Change one wire {#change-one-wire}
+
+In the lab's editor, change `assign sum = a ^ b;` in `HalfAdder.v` to `assign sum = a | b;` and run
+again. Before you do, write down which line will change.
+
+<Check
+  id="or-instead"
+  question="If sum becomes a | b, on which of the four lines does sum change?"
+  options={["a=0 b=0", "a=0 b=1", "a=1 b=0", "a=1 b=1"]}
+  answer="a=1 b=1"
+  explanation="XOR and OR differ only in the row where both inputs are 1: 1 ^ 1 = 0 but 1 | 1 = 1. So only the last line's sum becomes 1; the other three stay the same."
+/>
+
+The edited code stays in the lab. To return to the original, change `|` back to `^`, or press the
+page's `Run` to load the example afresh.
+
+A second change touches the testbench instead of the design. Replace the connection list with the
+positional form `half_adder dut (a, b, carry, sum);`. Positional connections follow the definition's
+order `a, b, sum, carry`, so the testbench's `carry` net is tied to the child's `sum` and its `sum`
+net to the child's `carry`. It still compiles, but the two columns trade places: the middle two lines
+now show `carry=1`, and the last line shows `sum=1`. The rules for positional connections, and why
+this course connects by name, are in <Ref docs="verilog/instances-hierarchy-and-parameters">Instances,
+hierarchy and parameters</Ref>.
+
+## 6. Summary {#summary}
+
+| Element | Meaning |
+|---|---|
+| `module` … `endmodule` | the design unit: name, ports, behavior. Its body is a set of connections, not a program that runs in order |
+| `direction [kind] [width] name` | a port declaration. Without a kind the port is a `wire`; without a width it is one bit |
+| `input`, `output`, `inout` | port direction |
+| `assign y = expr;` | a wire that keeps `y` equal to the expression |
+| `initial begin … end`, `$display`, `$finish` | a procedural block that runs once at time 0; system tasks for simulation |
+| instance `name dut (.port(signal));` | a module placed inside another, connected by port name |
+
+## 7. Check your understanding {#check-your-understanding}
+
+1. The half-adder instance was switched to the positional list `(a, b, carry, sum)`. Why did it
+   still compile?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A positional list just connects signals in the definition's order `a, b, sum, carry`; it never
+   compares names. `carry` and `sum` are both 1-bit nets, so swapping them still fits, and nothing
+   gives the compiler a reason to complain.
+
+   </details>
+
+2. `assign y = a & b;` appears once in a module. How many times does the simulator evaluate it?
+
+   <details>
+   <summary>Show answer</summary>
+
+   As often as `a` or `b` changes. A continuous assignment is a connection, not a statement that
+   runs once: `y` is recomputed whenever an input of the expression changes, for as long as the
+   simulation runs.
+
+   </details>
+
+This chapter has no Practice problem; its checkpoint is the run above. The other port declaration
+style and positional connection are not needed until you place one module inside another.

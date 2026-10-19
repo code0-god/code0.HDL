@@ -1,0 +1,38 @@
+title:
+  en: Embedding C in a BSV design
+  ko: BSV 설계에 C 포함하기
+summary:
+  en: "Call a C function from BSV with import BDPI: the declaration, the carrier types each side sees, packed and wide values, polymorphic imports, return shapes, and how boundary failures look."
+  ko: "import BDPI로 BSV에서 C 함수를 호출합니다. 선언, 양쪽이 보는 전달 타입, packed 값과 넓은 값, 다형적 import, 반환 형태, 경계에서 생기는 오류의 모습을 다룹니다."
+objectives:
+  en:
+    - "Declare an imported C function and match its BSV type to the C prototype"
+    - "Predict how a packed BSV value appears on the C side, including wide values"
+    - "Diagnose a boundary failure from the link or run-time symptom it produces"
+  ko:
+    - "import한 C 함수를 선언하고 BSV 타입을 C 원형과 맞출 수 있습니다"
+    - "packed BSV 값이 C 쪽에서 어떻게 보이는지 넓은 값까지 포함해 예측할 수 있습니다"
+    - "링크나 실행 시점의 증상으로 경계 오류를 진단할 수 있습니다"
+provides:
+  - bsv/embedding-c-in-bsv
+requires:
+  - bsv/width-conversion
+  - bsv/user-defined-types
+  - bsv/methods
+  - bsv/typeclasses-and-provisos
+examples:
+  - bsv/embedding-c-in-bsv#scalar-link
+  - bsv/embedding-c-in-bsv#packed-signed
+  - bsv/embedding-c-in-bsv#width-wrapper
+problems:
+  - embedding-c-in-bsv/scalar-carrier
+  - embedding-c-in-bsv/signed-carrier
+  - embedding-c-in-bsv/vector-width
+checkpoint:
+  kind: run
+remediation: []
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§16 Embedding C in a BSV design"
+    mode: reference

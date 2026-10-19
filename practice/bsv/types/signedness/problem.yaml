@@ -6,8 +6,7 @@ description:
   ko: "음수 입력의 부호가 사라지는 원인을 찾아 변환을 고칩니다."
 kind: verification
 order: 12
-relatedDocsPath: "bsv/types"
-relatedExampleId: "signedness"
+relatedExample: bsv/types#signedness
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

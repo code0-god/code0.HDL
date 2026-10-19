@@ -6,8 +6,7 @@ description:
   ko: "12비트 프레임을 4비트 종류와 8비트 페이로드로 나누는 method를 구현합니다."
 kind: implementation
 order: 41
-relatedDocsPath: "bsv/important-primitives"
-relatedExampleId: "split-vector"
+relatedExample: bsv/important-primitives#split-vector
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkFrameSplitter"

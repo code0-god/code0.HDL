@@ -1,0 +1,30 @@
+# Other ways readers spell a term the textbook uses. A query word that is a key
+# here also matches any of its alternatives, so "non-blocking" finds the
+# nonblocking section and "논블로킹" finds it from the Korean page. Keys are
+# single lower-case words, as a query is split on spaces; an alternative may be
+# a phrase. Search reads the chapters themselves; this file adds no text.
+non-blocking: [nonblocking]
+논블로킹: [nonblocking]
+블로킹: [blocking]
+fsm: [state machine, 상태 기계, finite-state]
+상태머신: [state machine, 상태 기계]
+mux: [multiplexer, 멀티플렉서, mux]
+먹스: [multiplexer, 멀티플렉서, mux]
+reg: [register, 레지스터, reg]
+flipflop: [flip-flop, register, 레지스터]
+flip-flop: [flip-flop, register, 레지스터]
+플립플롭: [flip-flop, register, 레지스터]
+guard: [guard, explicit condition, 명시 조건]
+가드: [guard, 명시 조건]
+tb: [testbench, 테스트벤치]
+testbench: [testbench, 테스트벤치]
+vcd: [vcd, waveform, 파형]
+waveform: [waveform, 파형, vcd]
+2의보수: [two's complement, 2의 보수]
+twos: [two's complement, 2의 보수]
+dont-care: [don't-care, don't care]
+high-z: [high impedance, high-impedance, 고임피던스]
+bdpi: [bdpi, import "bdpi"]
+cf: [cf, conflict-free]
+sb: [sb, sequenced before]
+sbr: [sbr, sequenced before restricted]

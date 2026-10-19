@@ -15,9 +15,9 @@ import {
   extractWaveform,
 } from "./lab-helpers.mjs";
 
-test("docs send their logical language as the lab memory profile", () => {
+test("textbook chapters send their logical language as the lab memory profile", () => {
   const route = readFileSync(
-    new URL("../app/docs/[locale]/[language]/[topic]/page.tsx", import.meta.url),
+    new URL("../components/learn/ChapterMdx.tsx", import.meta.url),
     "utf8"
   );
 

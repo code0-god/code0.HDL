@@ -6,8 +6,7 @@ description:
   ko: "rule이 사이클마다 한 번씩 세도록 레지스터 갱신을 작성합니다."
 kind: implementation
 order: 1
-relatedDocsPath: "bsv/introduction"
-relatedExampleId: "cycle-boundary"
+relatedExample: bsv/introduction#cycle-boundary
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkIntroCounter"

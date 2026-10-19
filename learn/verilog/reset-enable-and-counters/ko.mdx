@@ -1,0 +1,144 @@
+## 1. 동기 리셋은 다른 입력처럼 에지에서 샘플링됩니다 {#synchronous-reset}
+
+레지스터는 시뮬레이션을 `x`로 시작하고, 무언가가 대입하기 전까지 `x`를 유지합니다. 리셋은
+레지스터에 알려진 값을 주는 입력입니다. 이 과정의 리셋은 동기 리셋입니다. `always @(posedge
+clock)` 블록 안에서 검사하므로 리셋이 1인 상승 에지에서만 효과가 있고, 에지 사이에 리셋을
+올려도 다음 에지까지는 아무 일도 일어나지 않습니다.
+
+**형식**
+
+```verilog
+always @(posedge clock) begin
+  if (reset) count <= 4'd0;
+  else       count <= count + 4'd1;
+end
+```
+
+`Counter.v`가 바로 이 블록이며, <Ref docs="verilog/registers-and-nonblocking" section="counter-trace">레지스터와
+nonblocking 대입</Ref> 장에서 추적을 한 줄씩 읽은 카운터입니다. 테스트벤치에서 `reset`은 처음
+두 상승 에지 동안 1이고 시간 20의 하강 에지에서 내려갑니다.
+
+<Example id="counter-trace" file="Counter.v" note="클록 블록 안에서 리셋을 먼저 검사" />
+
+<Check
+  id="first-count-edge"
+  question="reset은 시간 20의 하강 에지에서 내려갑니다. 어느 상승 에지 뒤에 count가 처음으로 1이 됩니까?"
+  answer="25"
+  explanation="동기 리셋이므로 시간 20에 내린 것만으로는 아무것도 바뀌지 않습니다. 다음 상승 에지인 25가 reset = 0을 샘플링하고 0 + 1을 저장합니다. 시간 25의 AFTER 줄이 그 1을 보입니다."
+/>
+
+감지 목록에 적는 비동기 리셋은 에지를 기다리지 않고 동작합니다. 이 과정의 예제도 여기의 실습
+문제도 비동기 리셋을 쓰지 않습니다.
+
+## 2. enable은 갱신과 유지를 가릅니다 {#enable-update-or-hold}
+
+enable 입력은 이 에지에서 레지스터가 새 값을 받을지 현재 값을 유지할지 정합니다. 클록
+블록에서 유지는 어떤 문장도 레지스터에 대입하지 않을 때 일어나는 일이므로, 마지막 `else`가
+없는 `else if (enable)`이 곧 enable입니다.
+
+```verilog
+always @(posedge clock) begin
+  if (reset)       count <= 4'd0;
+  else if (enable) count <= count + 4'd1;
+  // else 없음: count는 값을 유지
+end
+```
+
+<Ref docs="verilog/nets-variables-and-combinational-always" section="every-path-assigns">net·변수·조합
+always</Ref> 장에서는 조합 블록의 빠진 분기가 결함이었습니다. 저장이 없어야 할 회로에 저장을
+강요했기 때문입니다. 클록 블록에서는 레지스터 자체가 저장이므로, 아무것도 대입하지 않는
+경로는 "유지"를 뜻합니다. 아래 모델을 조작해 보세요. `clear`와 `enable`은 에지마다 샘플링되고
+`q`는 16을 주기로 셉니다.
+
+<StepLab model="counter4" maxCycles={10} />
+
+## 3. 우선순위는 if/else 연쇄의 순서입니다 {#priority-if-else-order}
+
+같은 에지에 두 입력이 모두 1이면 연쇄가 어느 쪽이 이기는지 정합니다. 참인 첫 조건이 그
+에지를 차지하고, 뒤의 조건은 검사되지도 않습니다. 리셋을 맨 앞에 두면 enable이 무엇이든
+리셋이 이깁니다.
+
+| `reset` | `enable` | 실행되는 분기 | 에지 뒤의 `count` |
+|---|---|---|---|
+| 1 | 무관 | `if (reset)` | 0 |
+| 0 | 1 | `else if (enable)` | 현재 값 + 1 |
+| 0 | 0 | 없음 | 현재 값 유지 |
+
+<Check
+  id="reset-wins"
+  question="count가 4입니다. 다음 상승 에지에서 reset이 1, enable이 0입니다. 에지 뒤에 count는 무엇입니까?"
+  options={["enable이 0이므로 4", "5", "0", "x"]}
+  answer="0"
+  explanation="연쇄는 reset을 먼저 검사하고 reset이 1이므로 첫 분기가 실행되어 0을 저장합니다. reset이 1인 에지에서는 enable을 보지도 않습니다."
+/>
+
+중첩한 판은 이 규칙을 깨면서도 깨끗하게 컴파일됩니다.
+
+```verilog
+if (enable) begin
+  if (reset) count <= 4'd0;
+  else       count <= count + 4'd1;
+end
+```
+
+<Check
+  id="nested"
+  question="중첩한 판에서 어느 에지에 reset이 1, enable이 0입니다. 무슨 일이 일어납니까?"
+  options={["count가 0이 됩니다", "count가 증가합니다", "count가 값을 유지하고 리셋은 무시됩니다", "컴파일 오류"]}
+  answer="count가 값을 유지하고 리셋은 무시됩니다"
+  explanation="reset은 enable이 지키는 분기 안에서만 검사됩니다. enable이 0이면 안쪽 블록 전체가 건너뛰어져 아무것도 count에 대입하지 않고 레지스터는 유지됩니다. 다른 입력에 의존하는 리셋은 초기화를 보장하지 못합니다."
+/>
+
+올바른 우선순위를 가진 카운터의 표를 채워 보세요. 두 입력은 각 사이클을 끝내는 에지에서
+샘플링된 값이고, `q`는 그 에지 뒤의 값을 적습니다.
+
+<PredictTable id="counter4-table" model="counter4" cycles="1 0; 0 1; 0 1; 0 0; 1 1; 0 1" />
+
+## 4. 폭이 다하는 곳이 아니라 요구사항이 정한 곳에서 되돌아갑니다 {#wrap-at-requirement}
+
+4비트 레지스터는 15에서 0으로 저절로 되돌아갑니다. 15 + 1은 16이고 16의 하위 네 비트는
+0000입니다. 10진 카운터는 9 다음에 되돌아가야 하고, 설계는 현재 값이 9인 에지에서 그 결정을
+내려야 합니다. 결정은 분기 하나이며, 리셋 뒤 증가 앞에 놓습니다.
+
+```verilog
+if (reset)              count <= 4'd0;
+else if (count == 4'd9) count <= 4'd0;
+else                    count <= count + 4'd1;
+```
+
+피하려는 첫 값이 아니라 보려는 마지막 값과 비교하세요.
+
+<Check
+  id="wrap-compare"
+  question="되돌림 분기를 else if (count == 4'd10) count <= 0;으로 썼습니다. 추적에는 무엇이 보입니까?"
+  options={["0부터 9까지 반복", "되돌아가기 전에 10이 한 사이클 나타남", "되돌아가지 않음", "컴파일 오류"]}
+  answer="되돌아가기 전에 10이 한 사이클 나타남"
+  explanation="count가 9인 에지에서 비교는 거짓이므로 증가 분기가 10을 저장합니다. 다음 에지에서야 count가 10이고, 그때 분기가 0을 저장합니다. 레지스터는 10을 한 사이클 동안 보입니다."
+/>
+
+## 5. 실행한 뒤 카운터를 고치세요 {#run-then-fix-the-counter}
+
+위의 `Counter.v`에서 `실행`을 누르고 앞 장의 규칙으로 추적을 읽으세요. `EDGE` 줄은 에지 이전
+값, `AFTER` 줄은 에지 뒤의 값입니다. `reset`이 1인 에지가 몇 번인지, 세기가 어디서 시작되는지
+헤아려 보세요.
+
+점검 과제는 실습 문제 `decade-counter`입니다. 위의 평범한 카운터는 리셋은 올바르지만 9 다음에
+10, 11, 12로 계속 셉니다. 동기 리셋을 유지하면서 리셋과 증가 사이에 되돌림 분기를 넣으세요.
+테스트벤치는 상승 에지에서 출력하므로, 줄을 예측과 비교할 때 각 줄이 그 에지 이전 값을
+보인다는 점을 기억하세요.
+
+3절의 중첩한 `if`는 <Ref docs="verilog/testbench-techniques">테스트벤치 기법</Ref> 장의 실습 문제
+`reset-priority`로 다시 나옵니다. 그 카운터는 enable이 1인 동안은 올바르게 세지만, `enable`이
+0인 동안 올린 리셋이 값을 바꾸지 못합니다. 그 문제에 이르면 중첩한 `if`를
+`reset=1 enable=0`으로 추적하고, 리셋이 맨 앞에 오는 하나의 연쇄로 다시 쓰세요. 같은 장의
+누산기는 `clear` 입력으로 같은 종류의 우선순위를 정하고 모델과 비교해 검사합니다.
+
+## 6. 정리 {#summary}
+
+| 요소 | 뜻 |
+|---|---|
+| `always @(posedge clock)` 안의 `if (reset)` | 동기 리셋. 다음 상승 에지에서 동작 |
+| 마지막 `else`가 없는 `else if (enable) …` | enable이면 갱신, 아니면 유지 |
+| 연쇄의 순서 | 참인 첫 조건이 에지를 차지 |
+| 중첩한 `if (enable) if (reset)` | enable이 0인 동안 리셋 무시 |
+| `else if (count == 4'd9)` | 요구사항이 정한 값에서 되돌림 |

@@ -6,8 +6,7 @@ description:
   ko: "ActionValue 식이 갱신하는 현재 상태 대신 다음 티켓을 반환하는 원인을 찾아 고칩니다."
 kind: verification
 order: 33
-relatedDocsPath: "bsv/expressions"
-relatedExampleId: "action-value"
+relatedExample: bsv/expressions#action-value
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

@@ -1,0 +1,56 @@
+title:
+  en: From circuits to hardware generators
+  ko: 하나의 회로에서 하드웨어 생성기까지
+summary:
+  en: Design parameterised circuits with Scala-based generators.
+  ko: Scala 기반 생성기로 매개변수화한 회로를 설계합니다.
+outcomes:
+  en:
+    - Modules whose ports and logic are built from Chisel hardware types
+    - Registers, bundles, and vectors wired into sequential designs
+    - Generators that produce a family of circuits from one parameterised class
+  ko:
+    - Chisel 하드웨어 타입으로 포트와 논리를 구성한 모듈
+    - 레지스터, Bundle, Vec을 연결한 순차 설계
+    - 매개변수화한 클래스 하나로 여러 회로를 만드는 생성기
+prerequisites:
+  en: Registers and clock edges. Scala is introduced where each chapter needs it. No other HDL is required.
+  ko: 레지스터와 클록 에지를 알면 충분합니다. Scala 문법은 각 장에서 필요한 지점에 설명합니다. 다른 HDL 경험은 필요하지 않습니다.
+parts:
+  - id: basics
+    title:
+      en: Basics
+      ko: 기초
+    chapters:
+      - module-io-and-connect
+      - bool-uint-and-operators
+      - widths-sint-and-arithmetic
+      - mux-when-and-wires
+      - selection-utilities
+      - registers-and-step
+      - conditional-update-and-reset
+      - regnext-delays-and-waveforms
+  - id: applied
+    title:
+      en: Applied design
+      ko: 응용
+    chapters:
+      - bundles-and-vecs
+      - child-modules-and-generators
+      - enums-and-state-machines
+  - id: capstone
+    title:
+      en: Capstone
+      ko: 종합
+    chapters:
+      - design-from-a-requirement
+  - id: advanced
+    title:
+      en: Advanced
+      ko: 심화
+    chapters:
+      - memories
+      - interfaces-and-connections
+      - polymorphism-and-parameterization
+      - printing
+      - testbench-techniques

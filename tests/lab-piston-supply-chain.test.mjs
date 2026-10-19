@@ -62,9 +62,9 @@ test("lab runtime keeps BSV VPI simulation inside its packaged toolchain", () =>
   assert.match(installer, /base64 env printf date diff file which uname;/);
 
   for (const path of [
-    "docs/bsv/embedding-c-in-bsv/examples/scalar-link/example.yaml",
-    "docs/bsv/embedding-c-in-bsv/examples/packed-signed/example.yaml",
-    "docs/bsv/embedding-c-in-bsv/examples/width-wrapper/example.yaml",
+    "examples/bsv/embedding-c-in-bsv/scalar-link/example.yaml",
+    "examples/bsv/embedding-c-in-bsv/packed-signed/example.yaml",
+    "examples/bsv/embedding-c-in-bsv/width-wrapper/example.yaml",
   ]) {
     const metadata = read(path);
     assert.match(metadata, /&& vvp sim\.out"/);

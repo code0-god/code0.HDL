@@ -6,8 +6,7 @@ description:
   ko: "게이트가 패키지 비공개 용량을 무시하는 원인을 찾아 guard에 상수를 되돌립니다."
 kind: verification
 order: 8
-relatedDocsPath: "bsv/packages"
-relatedExampleId: "default"
+relatedExample: bsv/packages#default
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkGate"

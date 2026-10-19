@@ -10,6 +10,12 @@ type RelatedProblem = Readonly<{
   order: number;
 }>;
 
+/**
+ * The Practice callout under the example that teaches a concept: the problems
+ * that apply it, each a link carrying `?from=chapter` so the problem page can
+ * offer the way back. The list item ids are the `#practice-<id>` anchors the
+ * old reference chapters carried, so those links still land.
+ */
 export function RelatedPracticeProblems({
   locale,
   language,
@@ -39,7 +45,7 @@ export function RelatedPracticeProblems({
         {problems.map((problem) => (
           <li key={problem.id} id={problem.anchorId} className="scroll-mt-24">
             <Link
-              href={`/practice/${locale}/${language}/${problem.id}`}
+              href={`/practice/${locale}/${language}/${problem.id}?from=chapter`}
               data-curriculum-number={formatCurriculumNumber(problem.order)}
               className="group relative block overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-4 transition-[background-color,border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-accent/[0.04] hover:shadow-[0_10px_28px_-18px_rgba(15,23,42,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-800 dark:bg-slate-900/40 dark:hover:border-accent/50 dark:hover:bg-accent/[0.08] dark:hover:shadow-[0_10px_28px_-18px_rgba(0,0,0,0.9)]"
             >

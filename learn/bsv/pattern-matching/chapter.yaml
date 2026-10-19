@@ -1,0 +1,37 @@
+title:
+  en: Pattern matching
+  ko: 패턴 매칭
+summary:
+  en: "Take structured values apart with patterns: constants, variables, wildcards, struct and tagged-union patterns, pattern-matching case, pattern tests in conditions, and match declarations."
+  ko: "패턴으로 구조화된 값을 분해합니다. 상수·변수·와일드카드 패턴, struct와 tagged union 패턴, 패턴 매칭 case, 조건 안의 패턴 검사, match 선언을 다룹니다."
+objectives:
+  en:
+    - "Read a pattern as a test and a set of bindings at once"
+    - "Take a tagged union apart with a pattern-matching case whose arms bind the payload"
+    - "Use a pattern test inside a rule condition and a match declaration in a statement"
+  ko:
+    - "패턴을 검사와 결합을 동시에 하는 식으로 읽을 수 있습니다"
+    - "tagged union을 arm마다 payload를 결합하는 패턴 매칭 case로 분해할 수 있습니다"
+    - "rule 조건 안의 패턴 검사와 문장 안의 match 선언을 사용할 수 있습니다"
+provides:
+  - bsv/pattern-matching
+requires:
+  - bsv/user-defined-types
+  - bsv/conditional-selection
+  - bsv/reg-rule
+examples:
+  - bsv/pattern-matching#nested-pattern
+  - bsv/pattern-matching#filtered-case
+  - bsv/pattern-matching#match-assignment
+problems:
+  - pattern-matching/nested-request
+  - pattern-matching/opcode-filter
+  - pattern-matching/tuple-fields
+checkpoint:
+  kind: run
+remediation: []
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§11 Pattern matching"
+    mode: reference

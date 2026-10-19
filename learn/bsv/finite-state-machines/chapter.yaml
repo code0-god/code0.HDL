@@ -1,0 +1,49 @@
+title:
+  en: Finite state machines with StmtFSM
+  ko: StmtFSM으로 만드는 유한 상태 기계
+summary:
+  en: Writing a multi-cycle process as a Stmt, running it with mkFSM, and reading its behaviour, one committed step per action in seq, loops with repeat, while and for, waiting with await, overlapping branches with par, and finishing only after a run that was started.
+  ko: 여러 사이클에 걸친 과정을 Stmt로 적고 mkFSM으로 실행하는 방법과 그 동작, 곧 seq에서 Action 하나가 반영되는 단계 하나라는 규칙, repeat·while·for 반복, await 대기, par 분기, 시작한 실행이 끝난 뒤에만 종료하는 방법을 다룹니다.
+objectives:
+  en:
+    - Trace a seq process step by step and say which committed value each step reads
+    - Choose repeat, while or for from whether the contract fixes an amount of work or a target state
+    - Explain what await holds and what keeps running, and why done alone cannot end a testbench
+    - Predict the G0004 error of two writes in one action and the shadowing warnings of two par branches writing one register
+  ko:
+    - seq 과정을 단계별로 추적하며 각 단계가 반영된 어떤 값을 읽는지 말할 수 있다
+    - 계약이 작업량을 정하는지 목표 상태를 정하는지에 따라 repeat·while·for를 고를 수 있다
+    - await가 붙잡는 것과 계속 실행되는 것을 설명하고, done만으로 테스트벤치를 끝낼 수 없는 까닭을 말할 수 있다
+    - 한 Action 안의 이중 쓰기가 내는 오류 G0004와 같은 레지스터를 쓰는 두 par 분기의 가림 경고를 예측할 수 있다
+provides:
+  - bsv/finite-state-machines
+requires:
+  - register
+  - current-vs-next
+  - clock-cycle
+  - bsv/reg-rule
+  - bsv/guards
+  - bsv/rules-shared-state
+  - bsv/methods
+  - bsv/fsm
+examples:
+  - bsv/finite-state-machines#sequential-actions
+  - bsv/finite-state-machines#repeat-loop
+  - bsv/finite-state-machines#await-completion
+problems:
+  - finite-state-machines/ordered-steps
+  - finite-state-machines/repeat-action
+  - finite-state-machines/finish-after-await
+checkpoint:
+  kind: run
+remediation:
+  - state-and-registers
+  - clock-reset-enable
+related:
+  - bsv/state-machines
+  - bsv/rules-sharing-state
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§12 Finite state machines"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

@@ -405,7 +405,7 @@ which:
 6. moves the live build aside to `.next.previous` and the staging build into
    place, then restarts the service
 
-The checkout is part of the deployment: the server reads `docs/`, `practice/`,
+The checkout is part of the deployment: the server reads `learn/`, `examples/`, `practice/`,
 and `content/` off it at request time, and the workflow resets it to the new
 commit before the script runs. A deploy that stops before step 6, or that rolls
 back after it, therefore resets the checkout to the commit the live build was

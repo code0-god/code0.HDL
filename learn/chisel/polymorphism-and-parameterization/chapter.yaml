@@ -1,0 +1,36 @@
+title:
+  en: Polymorphism and parameterization
+  ko: 다형성과 매개변수화
+summary:
+  en: "Separate the two kinds of parameter a generator takes: type parameters with their type-class evidence, and value parameters, including a module passed as a parameter."
+  ko: "생성기가 받는 두 종류의 매개변수를 구분합니다. 타입 클래스 증거가 따라붙는 타입 매개변수와 값 매개변수, 그리고 매개변수로 넘기는 모듈까지 다룹니다."
+objectives:
+  en:
+    - "Write a module with a type parameter and supply the evidence its operations need"
+    - "Use value parameters to build a family of definitions from one class"
+    - "Pass a module as a parameter and read what elaboration built"
+  ko:
+    - "타입 매개변수를 가진 모듈을 쓰고 연산에 필요한 증거를 제공할 수 있습니다"
+    - "값 매개변수로 클래스 하나에서 여러 정의를 만들 수 있습니다"
+    - "모듈을 매개변수로 넘기고 elaboration이 만든 결과를 읽을 수 있습니다"
+provides:
+  - chisel/polymorphism-and-parameterization
+requires:
+  - chisel/submodules
+  - chisel/bundles-vecs
+  - chisel/width-arithmetic
+examples:
+  - chisel/polymorphism-and-parameterization#type-parameter
+  - chisel/polymorphism-and-parameterization#scala-parameters
+problems:
+  - polymorphism-and-parameterization/generic-hold
+  - polymorphism-and-parameterization/limit-width
+checkpoint:
+  kind: run
+remediation: []
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    section: "Explanations: Polymorphism and Parameterization"
+    license: Apache-2.0
+    mode: reference

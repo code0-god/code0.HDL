@@ -7,7 +7,7 @@ import { resolveChrome } from "./rendered-chrome.mjs";
 const ROOT = resolve(import.meta.dirname, "../..");
 const TIMEOUT = 30_000;
 const SOURCE_ENTRIES = [
-  "app", "components", "content", "docs", "learn", "lib", "practice", "public", "vendor",
+  "app", "components", "content", "examples", "learn", "lib", "practice", "public", "vendor",
   "next.config.ts", "package.json", "package-lock.json", "postcss.config.js",
   "tailwind.config.ts", "tsconfig.json", "next-env.d.ts",
 ];

@@ -28,11 +28,6 @@ import {
   type HdlChangeDetail,
 } from "@/lib/hdl-preference";
 
-export interface NavTree {
-  readonly language: Language;
-  readonly topics: readonly string[];
-}
-
 const THEME_KEY = "theme";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
@@ -48,19 +43,21 @@ function readCookie(name: string): string | null {
 }
 
 /**
- * The bar every page wears: the site name, the three HDLs as equal tabs, Learn
- * and Practice for the current HDL, and the two global switches on the right.
+ * The bar every page wears: the site name, the three HDLs as equal tabs, Learn,
+ * Practice and Search for the current HDL, and the two global switches on the
+ * right.
  *
  * Both switches are client work by necessity — the theme lives on the html
  * element and the locale is a segment of the current path — which is why this
- * whole bar is a client component and takes the chapter tree as a prop rather
- * than reading it off disk itself.
+ * whole bar is a client component and takes the shipped courses as a prop
+ * rather than reading them off disk itself.
  */
 export default function SiteHeader({
-  tree,
+  courses,
   practiceLanguages,
 }: {
-  tree: NavTree[];
+  /** The HDLs that ship a textbook. */
+  courses: readonly Language[];
   practiceLanguages: readonly Language[];
 }) {
   const pathname = usePathname();
@@ -73,27 +70,30 @@ export default function SiteHeader({
   const localeTriggerRef = useRef<HTMLButtonElement>(null);
 
   const pathLocale = localeFromPath(pathname);
-  // A doc says which language it is written in; everywhere else the stored
+  // A chapter says which language it is written in; everywhere else the stored
   // choice does. Read after mount, so nothing here disagrees with the markup
   // the server sent.
   const locale = pathLocale ?? stored ?? DEFAULT_LOCALE;
   const t = UI[locale];
   const pathHdl = hdlFromPath(pathname);
-  // A docs or Practice path names the HDL; elsewhere the reader's remembered
+  // A textbook or Practice path names the HDL; elsewhere the reader's remembered
   // choice does. With neither there is no current HDL: no tab is marked, and
   // Learn and Practice lead to the pages where the reader chooses one.
   const hdl = pathHdl ?? storedHdl;
   const learnHrefFor = (language: Language) =>
-    tree.some((branch) => branch.language === language) ? `/docs/${locale}/${language}` : `/docs/${locale}`;
+    courses.includes(language) ? `/learn/${locale}/${language}` : `/learn/${locale}`;
   const practiceHrefFor = (language: Language) =>
     practiceLanguages.includes(language) ? `/practice/${locale}/${language}` : learnHrefFor(language);
   // A tab keeps the reader in the section they are in: Practice stays Practice.
   const tabHrefFor = (language: Language) =>
     isPracticePath(pathname) ? practiceHrefFor(language) : learnHrefFor(language);
-  const learnHref = hdl ? learnHrefFor(hdl) : `/docs/${locale}`;
+  const learnHref = hdl ? learnHrefFor(hdl) : `/learn/${locale}`;
   const practiceHref = hdl ? practiceHrefFor(hdl) : `/practice/${locale}`;
+  const searchHref = `/learn/${locale}/search`;
+  const searchCurrent = pathname === searchHref;
   const learnCurrent =
-    pathname === `/docs/${locale}` || pathname.startsWith(`/docs/${locale}/`) || pathname.startsWith(`/learn/${locale}/`);
+    !searchCurrent &&
+    (pathname === `/learn/${locale}` || pathname.startsWith(`/learn/${locale}/`) || pathname === `/docs/${locale}` || pathname.startsWith(`/docs/${locale}/`));
   const practiceCurrent = pathname === `/practice/${locale}` || pathname.startsWith(`/practice/${locale}/`);
   const fullWidth = PRACTICE_DETAIL_PATH.test(pathname);
 
@@ -159,7 +159,7 @@ export default function SiteHeader({
     );
 
     // A push rather than a link so the terminal in the root layout stays mounted
-    // with its edits. On a doc that moves to the same chapter in the other
+    // with its edits. On a chapter that moves to the same chapter in the other
     // language; elsewhere it re-renders the page the server now answers in the
     // chosen one — the home page reads the cookie above.
     if (pathLocale) router.push(replacePathLocale(pathname, code));
@@ -236,6 +236,17 @@ export default function SiteHeader({
             }`}
           >
             {t.practice}
+          </Link>
+          <Link
+            href={searchHref}
+            aria-current={searchCurrent ? "location" : undefined}
+            className={`inline-flex min-h-11 items-center rounded-md px-2 py-1.5 sm:min-h-0 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-2.5 ${
+              searchCurrent
+                ? "text-accent"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
+            }`}
+          >
+            {t.search}
           </Link>
         </nav>
 

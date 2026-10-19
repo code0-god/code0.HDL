@@ -6,8 +6,7 @@ description:
   ko: "2단 지연선이 입력을 한 사이클 일찍 출력하는 원인을 파형에서 찾아 레지스터 갱신 방식을 고칩니다."
 kind: verification
 order: 10
-relatedDocsPath: "verilog/waveform"
-relatedExampleId: "dump-scope"
+relatedExample: verilog/waveform#dump-scope
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: true
 graderTop: "delay2"

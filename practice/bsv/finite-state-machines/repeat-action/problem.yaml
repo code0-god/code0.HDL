@@ -6,8 +6,7 @@ description:
   ko: "반복되는 FSM 본문이 필요한 횟수보다 한 번 일찍 끝나는 원인을 찾아 고칩니다."
 kind: verification
 order: 39
-relatedDocsPath: "bsv/finite-state-machines"
-relatedExampleId: "repeat-loop"
+relatedExample: bsv/finite-state-machines#repeat-loop
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

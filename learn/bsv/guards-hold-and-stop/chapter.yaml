@@ -1,0 +1,44 @@
+title:
+  en: "Guards: hold and stop"
+  ko: "guard: 유지와 정지"
+summary:
+  en: Use a rule's explicit condition to hold a register, to stop a counter exactly at its limit, and to find the silent gap when the state one rule leaves never satisfies the condition of the next.
+  ko: rule의 명시 조건으로 레지스터를 유지하고, 카운터를 한계값에서 정확히 멈추며, 한 rule이 남긴 상태가 다음 rule의 조건을 만족하지 못할 때 생기는 조용한 빈 구간을 찾습니다.
+objectives:
+  en:
+    - Read a guard as the set of start-of-cycle values on which a rule may fire, and predict where a self-limiting counter stops
+    - Explain holding as the absence of a write, the BSV form of an enable of 0
+    - Combine an explicit condition with the implicit conditions of called methods into a rule's composite condition
+    - Find a gap between the value one rule stops at and the condition the next rule waits for
+  ko:
+    - guard를 rule이 실행될 수 있는 사이클 시작 값의 집합으로 읽고, 스스로 멈추는 카운터가 어디서 멈추는지 예측합니다
+    - 유지를 쓰기가 없는 상태, 즉 BSV에서 enable이 0인 경우로 설명합니다
+    - 명시 조건과 호출한 method의 implicit condition을 rule의 결합 조건으로 묶습니다
+    - 한 rule이 멈추는 값과 다음 rule이 기다리는 조건 사이의 빈 구간을 찾습니다
+provides:
+  - bsv/guards
+requires:
+  - enable
+  - reset
+  - current-vs-next
+  - boundary-tests
+  - bsv/reg-rule
+examples:
+  - bsv/introduction#guard-gap
+problems:
+  - first-steps/guarded-counter
+checkpoint:
+  kind: grade
+  problem: first-steps/guarded-counter
+remediation:
+  - clock-reset-enable
+  - design-and-verification
+related:
+  - bsv/rules-sharing-state#enabled-is-not-fired
+  - bsv/readiness-and-module-boundaries#implicit-conditions
+  - bsv/static-and-dynamic-semantics
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§1 Introduction, §6 Static and dynamic semantics"
+    mode: reference

@@ -1,0 +1,37 @@
+title:
+  en: Interfaces and connections
+  ko: 인터페이스와 연결
+summary:
+  en: "Describe an interface as a Bundle, connect two of them in bulk with <>, see what happens to a field with no partner, and run a ready-valid link with Decoupled."
+  ko: "인터페이스를 Bundle로 기술하고 <>로 한꺼번에 연결하며, 짝이 없는 필드에서 무슨 일이 생기는지 확인하고, Decoupled로 ready-valid 연결을 동작시킵니다."
+objectives:
+  en:
+    - "Write an interface as a Bundle and connect two instances in bulk"
+    - "Predict the elaboration error a field with no partner produces"
+    - "Drive and read a Decoupled link so both ends agree on every transfer"
+  ko:
+    - "인터페이스를 Bundle로 쓰고 두 인스턴스를 한꺼번에 연결할 수 있습니다"
+    - "짝이 없는 필드가 만드는 elaboration 오류를 예측할 수 있습니다"
+    - "Decoupled 연결을 양쪽이 모든 전송에 합의하도록 구동하고 읽을 수 있습니다"
+provides:
+  - chisel/interfaces-and-connections
+requires:
+  - chisel/bundles-vecs
+  - chisel/submodules
+  - chisel/module-io
+examples:
+  - chisel/interfaces-and-connections#bundle-inheritance
+  - chisel/interfaces-and-connections#bulk-mismatch
+  - chisel/interfaces-and-connections#decoupled-queue
+problems:
+  - interfaces-and-connections/tag-retime
+  - interfaces-and-connections/gated-handshake
+checkpoint:
+  kind: run
+remediation: []
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    section: "Explanations: Interfaces and Connections, Connectable Operators"
+    license: Apache-2.0
+    mode: reference

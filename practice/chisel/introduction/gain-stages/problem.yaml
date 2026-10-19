@@ -6,8 +6,7 @@ description:
   ko: "ELABORATE 줄 수를 세어 두 이득 출력 가운데 하나만 틀리는 원인을 찾습니다."
 kind: verification
 order: 2
-relatedDocsPath: "chisel/introduction"
-relatedExampleId: "generator"
+relatedExample: chisel/introduction#generator
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "Gains"

@@ -6,8 +6,7 @@ description:
   ko: "전가산기가 입력 하나를 무시하게 만드는 잘못된 포트 연결을 찾아 고칩니다."
 kind: verification
 order: 5
-relatedDocsPath: "verilog/module"
-relatedExampleId: "ripple-adder"
+relatedExample: verilog/module#ripple-adder
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: false
 graderTop: "full_adder"

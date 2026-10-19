@@ -1,0 +1,50 @@
+title:
+  en: Literals, signed values and expression width
+  ko: 리터럴·signed·식의 폭
+summary:
+  en: Write sized literals, know that an unsized one is at least 32 bits, read one bit pattern as signed or unsigned, and give an addition a target wide enough to keep its carry.
+  ko: 폭을 적은 리터럴을 쓰고, 폭을 생략한 리터럴은 최소 32비트라는 규칙을 알고, 같은 패턴을 signed와 unsigned로 읽고, 덧셈이 자리올림을 잃지 않을 폭을 대상에 줍니다.
+objectives:
+  en:
+    - Read and write sized literals in any radix, and state the width of an unsized one in Icarus
+    - Explain what x and z mean, how x spreads through an operator, and how %d, %0d, %b and %h show the same bits
+    - Predict what a narrower or wider target does to an unsigned and to a signed value
+    - Decide at what width an expression is evaluated and rewrite one so that its carry survives
+  ko:
+    - 어떤 진법으로든 크기 지정 리터럴을 읽고 쓰고, 크기 미지정 리터럴이 Icarus에서 갖는 폭을 말할 수 있습니다
+    - x와 z의 뜻, x가 연산자를 거쳐 퍼지는 방식, %d·%0d·%b·%h가 같은 비트를 보여 주는 방식을 설명할 수 있습니다
+    - 더 좁거나 넓은 대상이 unsigned 값과 signed 값을 각각 어떻게 바꾸는지 예측할 수 있습니다
+    - 식이 계산되는 폭을 판단하고, 자리올림이 남도록 식을 다시 쓸 수 있습니다
+provides:
+  - verilog/literal-width
+requires:
+  - width-range
+  - hexadecimal
+  - twos-complement
+  - signed-vs-unsigned
+  - extension-truncation
+  - carry-overflow
+  - verilog/vectors-operators
+examples:
+  - verilog/basic-syntax#literals
+  - verilog/module#expression-width
+problems:
+  - module/carry-out
+checkpoint:
+  kind: grade
+  problem: module/carry-out
+remediation:
+  - bits-and-numbers
+  - width-and-sign
+related:
+  - verilog/vectors-and-operators#width-mismatch-silent
+  - verilog/instances-hierarchy-and-parameters
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Lexical conventions, data types, expressions, continuous assignments"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Modules and ports, module instances, parameters, expression bit lengths"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

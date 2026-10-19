@@ -1,0 +1,51 @@
+title:
+  en: User-defined types
+  ko: 사용자 정의 타입
+summary:
+  en: "Define the types a design talks about with typedef: a synonym that only renames, an enum of named labels, a struct of named fields, and a tagged union that holds one alternative with its tag; compute their packed widths and read a union with pattern matching."
+  ko: typedef로 설계가 다루는 타입을 정의합니다. 이름만 바꾸는 동의어, 이름 붙은 레이블의 enum, 이름 붙은 필드의 구조체, 태그와 함께 대안 하나를 담는 tagged union을 선언하고, packed 폭을 계산하며, union을 패턴 매칭으로 읽습니다.
+objectives:
+  en:
+    - Declare a type synonym, an enum, a struct and a tagged union at the top level of a package, with the deriving instances each use needs
+    - Predict an enum's encoding and the packed width of an enum, a struct and a tagged union
+    - Build struct and tagged-union values and read them by field name or by matching the tag
+    - Recognize the type errors that distinct typedefs and missing instances produce
+  ko:
+    - 패키지 최상위에서 타입 동의어·enum·구조체·tagged union을 필요한 deriving 인스턴스와 함께 선언할 수 있습니다
+    - enum의 인코딩과 enum·구조체·tagged union의 packed 폭을 예측할 수 있습니다
+    - 구조체와 tagged union 값을 만들고 필드 이름이나 태그 매칭으로 읽을 수 있습니다
+    - 서로 다른 typedef와 빠진 인스턴스가 만드는 타입 오류를 알아볼 수 있습니다
+provides:
+  - bsv/user-defined-types
+requires:
+  - bus
+  - width-range
+  - bsv/width-conversion
+  - bsv/conditional-selection
+  - bsv/reg-rule
+examples:
+  - bsv/user-defined-types#type-synonym
+  - bsv/user-defined-types#enum
+  - bsv/user-defined-types#struct
+  - bsv/user-defined-types#tagged-union
+  - bsv/user-defined-types#widths
+  - bsv/user-defined-types#pattern-matching
+  - bsv/user-defined-types#summary
+problems:
+  - data-types/enum-stage
+  - data-types/struct-request
+  - data-types/tagged-union
+checkpoint:
+  kind: run
+remediation:
+  - bits-and-numbers
+  - width-and-sign
+related:
+  - bsv/state-machines
+  - bsv/pattern-matching
+  - bsv/typeclasses-and-provisos
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§7 User-defined types (type definitions)"
+    mode: reference

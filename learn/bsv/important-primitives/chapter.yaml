@@ -1,0 +1,51 @@
+title:
+  en: FIFOs, split, and the library primitives
+  ko: FIFO·split·라이브러리 primitive
+summary:
+  en: The library pieces most designs are built from, read as contracts, split and tuples whose boundary comes from the result type, FIFO methods whose implicit conditions make callers wait, FIFOF flags that report readiness as values, and system tasks that exist only in simulation.
+  ko: 대부분의 설계가 쓰는 라이브러리 요소를 계약으로 읽습니다. 결과 타입이 분할 위치를 정하는 split과 튜플, implicit condition으로 호출자를 기다리게 하는 FIFO method, 준비 상태를 값으로 알리는 FIFOF 플래그, 시뮬레이션에만 있는 시스템 태스크를 다룹니다.
+objectives:
+  en:
+    - Read a split call's boundary from its result type and predict the T0031 error when the widths do not add up
+    - Trace enq, first and deq through a FIFO cycle by cycle, including why first returns the entry deq removes in the same rule
+    - Recognise a stalled implicit condition from its symptom, silence without an error
+    - Choose between FIFO implicit conditions and FIFOF notFull and notEmpty, and pair each flag with the producer or the consumer
+  ko:
+    - split 호출의 분할 위치를 결과 타입에서 읽고, 폭의 합이 맞지 않을 때 나는 오류 T0031을 예측할 수 있다
+    - enq·first·deq를 사이클별로 추적하고, 같은 rule에서 first가 deq로 제거될 항목을 반환하는 까닭을 설명할 수 있다
+    - 오류 없이 출력만 사라지는 증상에서 멈춘 implicit condition을 알아볼 수 있다
+    - FIFO의 implicit condition과 FIFOF의 notFull·notEmpty 가운데 고르고, 각 플래그를 생산자와 소비자에 맞게 짝지을 수 있다
+provides:
+  - bsv/important-primitives
+requires:
+  - bit-select
+  - width-range
+  - bsv/width-conversion
+  - bsv/typeclasses-and-provisos
+  - bsv/pattern-matching
+  - bsv/guards
+  - bsv/methods
+  - bsv/rules-shared-state
+  - bsv/readiness-and-module-boundaries
+examples:
+  - bsv/important-primitives#split-vector
+  - bsv/important-primitives#fifo-order
+  - bsv/important-primitives#fifof-status
+problems:
+  - important-primitives/split-fields
+  - important-primitives/fifo-order
+  - important-primitives/fifof-backpressure
+checkpoint:
+  kind: run
+remediation:
+  - bits-and-numbers
+  - wiring-and-combinational-circuits
+related:
+  - bsv/types-widths-and-conversion
+  - bsv/registers-and-one-rule
+  - bsv/guards-hold-and-stop
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§13 Important primitives"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

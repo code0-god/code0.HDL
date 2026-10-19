@@ -1,0 +1,44 @@
+title:
+  en: A Module, its IO, and the := connection
+  ko: Module과 IO, 그리고 := 연결
+summary:
+  en: Read a Chisel module as a Scala class that builds a circuit, tell the connection := apart from a Scala name, predict what the testbench prints, run it, then change one parameter and see a different circuit.
+  ko: Chisel 모듈을 회로를 만드는 Scala 클래스로 읽고, 연결 :=와 Scala 이름을 구분하고, 테스트벤치 출력을 예측한 뒤 실행하고, 매개변수 하나를 바꿔 다른 회로가 만들어지는 것을 확인합니다.
+objectives:
+  en:
+    - Tell the two phases of a Chisel run apart and say in which phase a given line of Scala runs
+    - Read a module as class, IO bundle, Input/Output ports, and := connections, and tell := from Scala =
+    - Predict the ELABORATE and SIMULATE output of a generator and its testbench before running it
+    - Name the stage (Scala compilation, elaboration, simulation) that reports a given error
+  ko:
+    - Chisel 실행의 두 단계를 구분하고 주어진 Scala 한 줄이 어느 단계에서 실행되는지 말할 수 있다
+    - 모듈을 class, IO Bundle, Input/Output 포트, := 연결로 읽고 :=와 Scala =를 구분할 수 있다
+    - 생성기와 테스트벤치의 ELABORATE·SIMULATE 출력을 실행 전에 예측할 수 있다
+    - 주어진 오류를 보고하는 단계(Scala 컴파일, elaboration, 시뮬레이션)를 가려낼 수 있다
+provides:
+  - chisel/module-io
+requires:
+  - bit
+  - bus
+  - logic-gates
+  - wiring-vs-operation
+  - dut-testbench
+  - toolchain-stages
+examples:
+  - chisel/introduction#generator
+  - chisel/introduction#scala-if
+  - chisel/introduction#connect-not-assign
+problems:
+  - introduction/constant-scaler
+checkpoint:
+  kind: run
+remediation:
+  - bits-and-numbers
+  - wiring-and-combinational-circuits
+  - design-and-verification
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    section: "Explanations: Motivation, Supported Hardware"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    license: "Apache-2.0"
+    mode: reference

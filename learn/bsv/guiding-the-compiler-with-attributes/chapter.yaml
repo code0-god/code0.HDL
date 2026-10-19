@@ -1,0 +1,53 @@
+title:
+  en: Guiding the compiler with attributes
+  ko: 어트리뷰트로 컴파일러 제어하기
+summary:
+  en: Attributes as requests, proved claims and trusted claims, synthesize and noinline boundaries, port naming with always_ready and always_enabled, the scheduling attributes descending_urgency, execution_order, preempts and the rule assertions, and split, clock, reset and doc attributes.
+  ko: 요청·증명되는 단언·신뢰되는 단언으로 나뉘는 어트리뷰트, synthesize와 noinline 경계, always_ready·always_enabled를 포함한 포트 이름 어트리뷰트, descending_urgency·execution_order·preempts와 rule 단언 같은 스케줄링 어트리뷰트, split과 클록·리셋·doc 어트리뷰트를 다룹니다.
+objectives:
+  en:
+    - Sort an attribute into a generation request, a scheduling choice, a proved assertion or a trusted assertion, and say what happens when its claim is false
+    - Predict which generated files and ports synthesize, result, enable and always_ready produce, and the G0006 error of a dishonest always_ready
+    - Walk one cycle through conditions, conflicts and urgency to predict which of two conflicting rules fires under descending_urgency or preempts
+    - Explain why mutually_exclusive and conflict_free must be argued from an invariant rather than from a passing simulation
+  ko:
+    - 어트리뷰트를 생성 요청, 스케줄 선택, 증명되는 단언, 신뢰되는 단언으로 분류하고 단언이 거짓일 때 일어나는 일을 말할 수 있다
+    - synthesize·result·enable·always_ready가 만드는 생성 파일과 포트, 그리고 사실과 다른 always_ready가 내는 오류 G0006을 예측할 수 있다
+    - 조건, 충돌, 긴급도 순서로 한 사이클을 따라가며 descending_urgency나 preempts 아래에서 충돌하는 두 rule 가운데 무엇이 실행되는지 예측할 수 있다
+    - mutually_exclusive와 conflict_free를 통과한 시뮬레이션이 아니라 불변식으로 논증해야 하는 까닭을 설명할 수 있다
+provides:
+  - bsv/guiding-the-compiler-with-attributes
+requires:
+  - enable
+  - clock-cycle
+  - reset
+  - toolchain-stages
+  - bsv/module-interface
+  - bsv/methods
+  - bsv/guards
+  - bsv/rules-shared-state
+  - bsv/readiness-and-module-boundaries
+  - bsv/static-and-dynamic-semantics
+  - bsv/important-primitives
+examples:
+  - bsv/guiding-the-compiler-with-attributes#module-boundary
+  - bsv/guiding-the-compiler-with-attributes#port-protocol
+  - bsv/guiding-the-compiler-with-attributes#rule-priority
+problems:
+  - guiding-the-compiler-with-attributes/always-ready-buffer
+  - guiding-the-compiler-with-attributes/always-enabled-counter
+  - guiding-the-compiler-with-attributes/implicit-condition-contract
+checkpoint:
+  kind: run
+remediation:
+  - clock-reset-enable
+  - design-and-verification
+related:
+  - bsv/readiness-and-module-boundaries
+  - bsv/rules-sharing-state
+  - bsv/static-and-dynamic-semantics
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§14 Guiding the compiler with attributes"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

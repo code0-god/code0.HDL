@@ -6,8 +6,7 @@ description:
   ko: "네 개의 유효한 페이로드는 유지하고 나머지 명령은 모두 무효로 표시합니다."
 kind: implementation
 order: 6
-relatedDocsPath: "bsv/lexical-elements"
-relatedExampleId: "dont-care"
+relatedExample: bsv/lexical-elements#dont-care
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

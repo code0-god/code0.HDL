@@ -6,8 +6,7 @@ description:
   ko: "가장 오래된 바이트를 반환하고 제거하는 큐 method를 완성합니다."
 kind: implementation
 order: 42
-relatedDocsPath: "bsv/important-primitives"
-relatedExampleId: "fifo-order"
+relatedExample: bsv/important-primitives#fifo-order
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkByteQueue"

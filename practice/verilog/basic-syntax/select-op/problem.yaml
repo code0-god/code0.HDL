@@ -6,8 +6,7 @@ description:
   ko: "2비트 선택 신호에 따라 두 4비트 입력에 AND·OR·XOR·NOR 가운데 하나를 적용하는 조합 블록을 설계합니다."
 kind: implementation
 order: 3
-relatedDocsPath: "verilog/basic-syntax"
-relatedExampleId: "net-procedural"
+relatedExample: verilog/basic-syntax#net-procedural
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: false
 graderTop: "select_op"

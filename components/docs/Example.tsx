@@ -6,9 +6,10 @@ import { grammarFor, highlight } from "@/lib/highlight";
 
 
 /**
- * Renders one file of the doc's runnable example. The file lives on disk once
+ * Renders one file of a chapter's runnable example. The file lives on disk once
  * and every translation of the prose points at that same copy, so a reader in
- * either language runs the code CI runs.
+ * either language runs the code CI runs. `data-wide` lets the chapter layout
+ * give the code the whole column while the prose keeps its reading measure.
  */
 export default async function Example({
   file,
@@ -38,6 +39,7 @@ export default async function Example({
   return (
     <figure
       id={file === example.files[0]?.name ? `example-${example.id}` : undefined}
+      data-wide
       className="not-prose my-6 scroll-mt-20 overflow-hidden rounded-lg border border-slate-800/60"
       style={{ background: SYNTAX.bg }}
     >

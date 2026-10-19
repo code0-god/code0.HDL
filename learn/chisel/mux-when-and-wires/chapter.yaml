@@ -1,0 +1,43 @@
+title:
+  en: Mux, when, Wire, and a default for every path
+  ko: Mux·when·Wire와 모든 경로의 기본값
+summary:
+  en: Choose between values with Mux and when, give a Wire a default, read the last-connection-wins rule off a trace, and see what happens to a path nothing drives.
+  ko: Mux와 when으로 값을 선택하고, Wire에 기본값을 주고, 마지막 연결 우선 규칙을 출력에서 읽어 내고, 아무것도 구동하지 않는 경로가 남으면 무슨 일이 생기는지 확인합니다.
+objectives:
+  en:
+    - Write a two-way choice as Mux or as a when chain and say which hardware each leaves in the circuit
+    - Predict the value of a sink driven by a chain and a later override, using first-true-condition and last-connection-wins
+    - Give every output and wire a driver on every path with a default, .otherwise, WireDefault or DontCare
+    - Read a RefNotInitializedException and name the stage that reports it
+  ko:
+    - 두 값 사이의 선택을 Mux나 when 체인으로 쓰고 각각이 회로에 남기는 하드웨어를 말할 수 있다
+    - 체인과 그 뒤의 덮어쓰기가 함께 구동하는 대상의 값을 첫 참 조건 규칙과 마지막 연결 우선 규칙으로 예측할 수 있다
+    - 기본 연결, .otherwise, WireDefault, DontCare로 모든 출력과 wire를 모든 경로에서 구동할 수 있다
+    - RefNotInitializedException을 읽고 그 오류를 보고하는 단계를 말할 수 있다
+provides:
+  - chisel/mux-when
+requires:
+  - chisel/module-io
+  - chisel/bool-uint-ops
+  - chisel/width-arithmetic
+  - mux
+  - logic-expression
+  - wiring-vs-operation
+examples:
+  - chisel/combinational-circuits#wire-when
+  - chisel/combinational-circuits#unconnected-output
+problems:
+  - combinational-circuits/fan-override
+checkpoint:
+  kind: grade
+  problem: combinational-circuits/fan-override
+remediation:
+  - logic-and-truth-tables
+  - wiring-and-combinational-circuits
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    section: "Explanations: Combinational Circuits, Unconnected Wires"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    license: "Apache-2.0"
+    mode: reference

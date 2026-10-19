@@ -1,0 +1,46 @@
+title:
+  en: "Static and dynamic semantics: phases and scheduling relations"
+  ko: "정적·동적 의미론: 단계와 스케줄링 관계"
+summary:
+  en: The three phases that give a BSV design its meaning, elaboration, scheduling analysis and runtime, and the C, CF, SB and SBR relations primitive modules declare between their methods, which decide which calls may share a cycle.
+  ko: BSV 설계의 의미를 정하는 세 단계인 elaboration, scheduling 분석, 실행과, 기본 모듈이 method 사이에 선언하는 C·CF·SB·SBR 관계가 어떤 호출을 같은 사이클에 둘 수 있는지 정하는 방식을 다룹니다.
+objectives:
+  en:
+    - Place a compile error, a scheduling warning and a stalled design in the phase that produces it
+    - Explain what elaboration fixes once and what is re-evaluated every cycle
+    - Read a C, CF, SB or SBR relation and say whether two method calls may share a cycle or a rule
+    - Derive the register rules, reads see the old value and a double write in one rule is an error, from the register's relations
+  ko:
+    - 컴파일 오류, scheduling 경고, 멈춘 설계를 각각 그것을 만든 단계에 배치할 수 있다
+    - elaboration이 한 번 고정하는 것과 매 사이클 다시 평가되는 것을 설명할 수 있다
+    - C·CF·SB·SBR 관계를 읽고 두 method 호출이 같은 사이클이나 같은 rule에 있을 수 있는지 판단할 수 있다
+    - 읽기가 이전 값을 보고 한 rule 안의 이중 쓰기가 오류인 까닭을 레지스터의 관계에서 끌어낼 수 있다
+provides:
+  - bsv/static-and-dynamic-semantics
+requires:
+  - toolchain-stages
+  - register
+  - current-vs-next
+  - clock-cycle
+  - bsv/reg-rule
+  - bsv/guards
+  - bsv/rules-shared-state
+  - bsv/methods
+  - bsv/readiness-and-module-boundaries
+  - bsv/variables-loops-and-literal-context
+examples: []
+problems: []
+checkpoint:
+  kind: concept
+remediation:
+  - design-and-verification
+  - state-and-registers
+related:
+  - bsv/guards-hold-and-stop
+  - bsv/rules-sharing-state
+  - bsv/state-machines
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§6 Static and dynamic semantics"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

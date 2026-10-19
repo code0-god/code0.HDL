@@ -1,0 +1,46 @@
+title:
+  en: Bool, Bit and pure functions
+  ko: Bool·Bit와 순수 함수
+summary:
+  en: Tell a Bool from a Bit#(n), build and take apart bit vectors with concatenation, selection and reduction, and write a pure function that becomes combinational logic where it is called.
+  ko: Bool과 Bit#(n)을 구분하고, 연결·선택·리덕션으로 비트 벡터를 조립하고 분해하며, 호출한 자리에서 조합 회로가 되는 순수 함수를 작성합니다.
+objectives:
+  en:
+    - Classify an expression by its type and tell a Bool from a Bit#(n)
+    - Compute the width of a concatenation, a bit selection and a reduction, and predict their values
+    - Write a pure function and explain why calling it builds logic rather than state
+    - Use the operator table to choose the right bitwise or logical operator for a contract
+  ko:
+    - 식을 타입으로 분류하고 Bool과 Bit#(n)을 구분합니다
+    - 연결·비트 선택·축약 연산의 폭을 계산하고 값을 예측합니다
+    - 순수 함수를 작성하고, 호출이 상태가 아니라 논리를 만드는 이유를 설명합니다
+    - 연산자 표에서 계약에 맞는 비트 연산자와 논리 연산자를 고릅니다
+provides:
+  - bsv/bool-bit-functions
+requires:
+  - bit
+  - bus
+  - logic-gates
+  - logic-expression
+  - bit-select
+  - wiring-vs-operation
+  - bsv/module-interface
+examples:
+  - bsv/expressions#bit-composition
+problems:
+  - expressions/parity-frame
+  - expressions/select-op
+checkpoint:
+  kind: grade
+  problem: expressions/parity-frame
+remediation:
+  - logic-and-truth-tables
+  - wiring-and-combinational-circuits
+related:
+  - bsv/types-widths-and-conversion
+  - bsv/selection-and-dont-care
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§10 Expressions; §9 Variable declarations and statements"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

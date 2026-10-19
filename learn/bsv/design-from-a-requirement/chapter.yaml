@@ -1,0 +1,49 @@
+title:
+  en: Design from a requirement
+  ko: 요구사항으로 설계하기
+summary:
+  en: Turn a written requirement into an interface, one register and the action that updates it with the right priority, predict the behaviour with a model, then build and grade a clearable, enableable counter on your own.
+  ko: 글로 된 요구사항을 인터페이스, 레지스터 하나, 올바른 우선순위로 갱신하는 동작으로 옮기고, 모델로 동작을 예측한 뒤, clear와 enable이 있는 카운터를 직접 만들어 채점받습니다.
+objectives:
+  en:
+    - "Read a written requirement into an interface: ports, widths and methods"
+    - "Keep the whole state in one register and express priority as exclusive branches of one action"
+    - "Predict the counter cycle by cycle before writing it, and pick normal, boundary and reset test cases from the requirement"
+    - "Build a selectable operator and a clearable, enableable counter on your own and pass the grader"
+  ko:
+    - "말로 된 요구사항을 포트·폭·method로 이루어진 인터페이스로 옮길 수 있습니다"
+    - "상태 전체를 레지스터 하나에 두고, 우선순위를 한 action 안의 배타적 분기로 표현할 수 있습니다"
+    - "카운터를 작성하기 전에 사이클 단위로 예측하고, 요구사항에서 정상·경계·리셋 테스트 사례를 고를 수 있습니다"
+    - "선택형 연산기와 clear·enable이 있는 카운터를 직접 작성해 채점을 통과할 수 있습니다"
+provides:
+  - bsv/independent-design
+requires:
+  - dut-testbench
+  - boundary-tests
+  - enable
+  - reset
+  - mux
+  - bsv/width-conversion
+  - bsv/conditional-selection
+  - bsv/reg-rule
+  - bsv/guards
+  - bsv/rules-shared-state
+  - bsv/methods
+examples: []
+problems:
+  - modules-and-interfaces/clear-enable-counter
+  - expressions/select-op
+checkpoint:
+  kind: grade
+  problem: modules-and-interfaces/clear-enable-counter
+remediation:
+  - design-and-verification
+  - clock-reset-enable
+related:
+  - bsv/a-module-and-its-interface
+  - bsv/rules-sharing-state
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§5 Modules and interfaces, §10 Expressions"
+    mode: reference

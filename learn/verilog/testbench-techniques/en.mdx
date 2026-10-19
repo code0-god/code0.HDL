@@ -1,0 +1,417 @@
+## 1. The shape of a testbench {#shape-of-a-testbench}
+
+A testbench is a module without ports that you write to exercise a design. It instantiates the
+design under test (DUT), changes its inputs over time, and watches its outputs or compares them
+with expected values. In a clocked design many values change on the same edge, so you have to know
+exactly when to change an input and when to read an output before your testbench can be trusted.
+
+Delays such as `#5`, system tasks such as `$display`, and an `initial` block that steps through a
+test sequence exist for simulation; synthesis tools ignore or reject them, and which ones they
+accept depends on the tool. `@(posedge clock)` is different: as the sensitivity of an `always` block
+it is the standard way to describe a synthesizable register, which is exactly how the DUTs of this
+course use it. It is only in a testbench, as a wait in the middle of a sequence, that it is a
+simulation device. Keep the DUT to the register and combinational idioms, and let the testbench use
+any simulation construct it needs. This chapter runs everything in simulation with Icarus 11;
+nothing here is synthesized.
+
+A testbench is a top-level module with no ports. The signals connected to the DUT's inputs are
+assigned by the testbench, so they are declared `reg`. The signals connected to its outputs are
+driven by the DUT, so they are `wire`s.
+
+**Syntax**
+
+```verilog
+module tb;
+  reg  input_signal;    // assigned by the testbench
+  wire output_signal;   // driven by the DUT
+  dut_module dut (.in(input_signal), .out(output_signal));
+  initial begin
+    // change inputs, wait, check outputs
+    $finish;
+  end
+endmodule
+```
+
+```verilog
+module tb;
+  reg  a, b;
+  wire y;
+  and_gate dut (.a(a), .b(b), .y(y));
+  initial begin
+    a = 1; b = 0;
+    #1 $display("y=%b", y);
+    b = 1;
+    #1 $display("y=%b", y);
+    $finish;
+  end
+endmodule
+```
+
+| Part | Role |
+|---|---|
+| `module tb;` | No port list. Nothing instantiates it, so it becomes the top |
+| `reg a, b;` | Variables that drive the DUT's inputs |
+| `wire y;` | A net driven by the DUT's output |
+| `and_gate dut (...)` | The instance under test, conventionally named `dut` |
+| `initial` | Describes the sequence of input changes and checks |
+| `$finish` | Ends the simulation |
+
+## 2. Time and procedural blocks {#time-and-procedural-blocks}
+
+### 2.1 The `#` delay {#hash-delay}
+
+`#` followed by a number lets that much simulation time pass before the next statement runs. Delays
+are allowed only inside procedural blocks.
+
+**Syntax**
+
+```verilog
+#delay statement;
+#delay;
+```
+
+```verilog
+initial begin
+  a = 0;          // time 0
+  #10 a = 1;      // time 10
+  #5  a = 0;      // time 15
+end
+```
+
+A delay counts from the moment the previous statement ran. The second assignment above runs at time
+10, and the third 5 units later, at time 15. What a unit means physically is set with
+`` `timescale ``, in
+<Ref docs="verilog/register-stages-and-waveforms" section="timescale">Register stages, observation and waveforms</Ref>.
+
+### 2.2 `initial` and `always` {#initial-and-always}
+
+| Block | Starts at | How it runs |
+|---|---|---|
+| `initial` | Time 0 | Runs its statements once, in order, then ends |
+| `always` | Time 0 | When it reaches the end, it starts over. It repeats forever |
+
+**Syntax**
+
+```verilog
+initial statement;
+always  statement;
+```
+
+An `always` block must contain a point where time passes or where it waits for an event. Without
+one it would loop forever at time 0, so Icarus stops compilation with
+`always process does not have any delay.`
+
+### 2.3 Generating a clock {#generating-a-clock}
+
+A clock is an `always` block that inverts a signal at a fixed interval.
+
+**Syntax**
+
+```verilog
+reg clock = 0;
+always #half_period clock = ~clock;
+```
+
+```verilog
+reg clock = 0;
+always #5 clock = ~clock;   // period 10; rising edges at 5, 15, 25, ...
+```
+
+| Part | Meaning |
+|---|---|
+| `reg clock = 0;` | Declares the clock with an initial value of 0. Without it, `~x` is still `x` and the clock never starts |
+| `#5` | Half a period. Inverting every 5 units gives a period of 10 |
+| `clock = ~clock` | Inverts the current value |
+
+**Tip.** The same clock can be written as
+`initial begin clock = 0; forever #5 clock = ~clock; end`. `forever` repeats its statement
+endlessly. Either way, the first rising edge is at 5 and the first falling edge at 10.
+
+### 2.4 Event controls and waiting {#event-controls-and-waiting}
+
+`@(...)` suspends a block until the event in the parentheses happens.
+
+**Syntax**
+
+```verilog
+@(posedge signal) statement;
+@(negedge signal) statement;
+repeat (count) @(posedge signal);
+wait (condition) statement;
+```
+
+```verilog
+initial begin
+  @(posedge clock);              // next rising edge: time 5
+  @(negedge clock);              // next falling edge: time 10
+  repeat (3) @(posedge clock);   // three more rising edges: time 35
+  $display("t=%0t", $time);
+end
+```
+
+| Construct | Behavior |
+|---|---|
+| `@(posedge clock)` | Waits until `clock` goes from 0 to 1 |
+| `@(negedge clock)` | Waits until `clock` goes from 1 to 0 |
+| `repeat (n) statement` | Runs the statement `n` times; with an event control, it waits for `n` edges |
+| `wait (condition)` | Waits until the condition is true, or continues at once if it already is |
+| `$time` | The current simulation time. `%0t` prints it without leading spaces |
+
+What a testbench sees when it reads a register at the edge, after `#1`, or with `$strobe` is the
+observation table in
+<Ref docs="verilog/register-stages-and-waveforms" section="observation-time-table">Register stages, observation and waveforms</Ref>;
+the scheduling regions behind it, and why inputs are changed on the falling edge, are in
+<Ref docs="verilog/registers-and-nonblocking">Registers and nonblocking assignment</Ref>.
+
+## 3. Tasks and self-checking {#tasks-and-self-checking}
+
+### 3.1 Tasks {#tasks}
+
+A task groups several statements under a name so you can call them repeatedly. Unlike a function, a
+task may contain delays and event controls, which makes it the natural way to package one cycle of
+stimulus.
+
+**Syntax**
+
+```verilog
+task task_name(input [width] arg, input [width] arg);
+  begin
+    // statements; delays and event controls are allowed
+  end
+endtask
+```
+
+```verilog
+reg [7:0] a, b;
+task show(input [7:0] x, input [7:0] y);
+  begin
+    a = x; b = y;
+    #1 $display("sum=%0d", a + b);
+  end
+endtask
+
+initial begin
+  show(8'd3, 8'd4);     // sum=7
+  show(8'd10, 8'd20);   // sum=30; time is now 2
+end
+```
+
+The `#1` inside the task lets time pass on every call, so after two calls the time is 2.
+
+### 3.2 Comparing with `!==` {#comparing-with-case-inequality}
+
+| Operator | When `x` or `z` is involved | Result inside `if` |
+|---|---|---|
+| `!=` | The result is `x` | `x` counts as false, so the mismatch is missed |
+| `!==` | Compares all four states bit by bit and returns 0 or 1 | An `x` output is reported as a mismatch |
+
+```verilog
+reg [7:0] acc, model;   // acc has never been assigned, so it is x
+initial begin
+  model = 8'd5;
+  if (acc != model)  $display("mismatch");   // does not run
+  if (acc !== model) $display("mismatch");   // runs
+end
+```
+
+Always use `!==` for the comparisons in a self-checking testbench.
+
+### 3.3 `$fatal` and the watchdog {#fatal-and-watchdog}
+
+`$fatal` prints a message, ends the simulation immediately, and makes `vvp` exit with a nonzero
+code. The first argument is a number that selects how much diagnostic information is printed at
+exit; this course uses 1.
+
+**Syntax**
+
+```verilog
+$fatal(1, "format", value, ...);
+```
+
+A watchdog is a separate `initial` block that guards against a run that never ends.
+
+```verilog
+initial begin
+  #1000 $fatal(1, "TIMEOUT");
+end
+```
+
+If the main `initial` block reaches `$finish` normally, the watchdog never fires. If the main block
+hangs waiting for something that never happens, the watchdog ends the run at time 1000.
+
+### 3.4 Example: a self-checking accumulator test {#example-self-checking-accumulator}
+
+A self-checking testbench computes the expected result itself and compares it with the DUT every
+cycle. Its parts are nearly always the same.
+
+| Part | Role |
+|---|---|
+| Reference model | A simple description of the intended behavior, written in the testbench |
+| Stimulus task | Applies one cycle of inputs at a safe moment and waits for the edge |
+| Comparison | Compares DUT output and model with `!==` and counts mismatches |
+| Summary | One final line that says pass or fail |
+| Watchdog | A separate `initial` block that ends a run that hangs |
+
+`Accumulator.v` adds `in` to `acc` at each edge where `add` is 1. `clear` sets `acc` to 0, and
+because the `if`/`else if` chain tests `clear` first, `clear` wins when both inputs are 1, the
+priority rule from <Ref docs="verilog/reset-enable-and-counters">Reset, enable and priority</Ref>.
+
+<Example id="self-check" file="Accumulator.v" note="a model, a stimulus task, !== comparisons and a watchdog" />
+
+`Tb.v` keeps a model register called `model`. The task `step` works in four steps:
+
+1. Set the inputs on a falling edge, half a period away from the sampling edge.
+2. Wait for the rising edge.
+3. Update `model` with the same priority rule as the DUT.
+4. Wait one unit for the DUT's update to settle, then compare.
+
+The seven `step` calls cover clearing, adding, holding with `add` low, `clear` and `add` together,
+and an addition that wraps past 255. The second `initial` block is a watchdog that ends the run at
+time 1000.
+
+<Example id="self-check" file="Tb.v" />
+
+**Predict before you run.**
+
+1. What is `acc` after all seven `step` calls?
+2. How many lines does a correct DUT produce?
+
+<Check
+  id="final-acc"
+  question="What is acc after the seventh step call, 200 + 100 added into an 8-bit register?"
+  options={["300", "44", "0", "100"]}
+  answer="44"
+  explanation="The first steps leave 30, the clear-with-add step resets to 0, the next adds 200, and 200 + 100 = 300 does not fit in eight bits: 300 - 256 = 44. The model wraps the same way because it is 8 bits too, so the check passes."
+/>
+
+**Check the result.**
+
+| Item | Content |
+|---|---|
+| Final `acc` | 10 + 20 = 30, held at 30, `clear` with `add` gives 0, then 200, then 200 + 100 = 300, which is 44 in eight bits |
+| `SELF-CHECK` line | Seven checks, zero errors, final value 44 |
+| `RESULT` line | `RESULT PASS` |
+
+A correct DUT prints nothing except these two lines. A passing self-checking testbench is quiet, and
+a failing one tells you which check broke.
+
+**Try it yourself.**
+
+| Change | What happens |
+|---|---|
+| Reorder the conditions in `Accumulator.v` so `add` is tested before `clear` | Only check 5 drives both inputs high, so `MISMATCH check 5: acc=35 model=0` appears first. The error carries into later values, two more mismatches follow, and the run ends with `errors=3` and `RESULT FAIL`. The exit code is still 0 |
+| Keep the bug and replace the `$display` in the mismatch branch with `$fatal(1, ...)` and the same message | The run stops at the first mismatch and prints a `FATAL:` line with the file, line, time, and scope. `vvp` exits with code 1 |
+| Restore the DUT and add `wait (acc == 8'd255);` after the last `step` | `acc` never reaches 255, so the main block waits forever. At time 1000 the watchdog prints `TIMEOUT: no result after 1000 time units` and exits with code 1 |
+
+**Tip.** Icarus writes the `FATAL:` report to standard output, not standard error.
+
+## 4. Common mistakes {#common-mistakes}
+
+### 4.1 An `always` block with no delay {#mistake-always-no-delay}
+
+```verilog
+// Wrong: time never advances, so this loops forever
+always clock = ~clock;
+
+// Right
+always #5 clock = ~clock;
+```
+
+An `always` block without a delay or event control would repeat forever at time 0. Icarus prints
+`always process does not have any delay.` and `A runtime infinite loop will occur.`, and stops
+compiling.
+
+### 4.2 Forgetting `$finish` {#mistake-missing-finish}
+
+```verilog
+always #5 clock = ~clock;
+
+// Wrong: the clock keeps running, so the simulation never ends
+initial begin
+  repeat (10) @(posedge clock);
+  $display("done");
+end
+
+// Right
+initial begin
+  repeat (10) @(posedge clock);
+  $display("done");
+  $finish;
+end
+```
+
+The `always` block that makes the clock never ends, so the simulation keeps going after the
+`initial` block is done. In this lab it runs until it hits the execution time limit. Put `$finish`
+where your checks are complete.
+
+### 4.3 Missing `x` with `!=` {#mistake-inequality-misses-x}
+
+```verilog
+// Wrong: if acc is x, the condition is x and counts as false
+if (acc != model) errors = errors + 1;
+
+// Right
+if (acc !== model) errors = errors + 1;
+```
+
+A defect that leaves the output at `x`, such as a missing reset, passes a `!=` check. `!==` reports
+`x` as a mismatch.
+
+### 4.4 Printing a failure but exiting with 0 {#mistake-exit-code-zero}
+
+```verilog
+// Wrong: a person reads FAIL, but a script sees success
+if (errors != 0) $display("RESULT FAIL");
+$finish;
+
+// Right: a failure ends the run with a nonzero exit code
+if (errors != 0) $fatal(1, "RESULT FAIL errors=%0d", errors);
+$finish;
+```
+
+A script that runs your test looks at the exit code, not at the words you printed. In any testbench
+meant to run automatically, end a failure with `$fatal`.
+
+Changing an input on the sampling edge, the race that `step` avoids by driving on the falling edge,
+is the mistake covered in
+<Ref docs="verilog/registers-and-nonblocking">Registers and nonblocking assignment</Ref>.
+
+## 5. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| Testbench shape | A module without ports. DUT inputs connect to `reg`s, outputs to `wire`s |
+| Time | `#n` runs the next statement `n` units later. Every `always` needs a delay or event control |
+| Clock | `reg clock = 0;` with `always #5 clock = ~clock;` gives a period-10 clock |
+| Event controls | Wait with `@(posedge ...)`, `@(negedge ...)`, `repeat (n)`, and `wait (condition)` |
+| Self-checking | Compare against a model with `!==`, guard against hangs with a watchdog, end failures with `$fatal` |
+
+The Practice problem `reset-priority` below this chapter is a counter that ignores `reset` while
+`enable` is low: trace which branch runs at each edge and make reset win every time. Its testbench
+prints at the rising edge, so read each line as the value from before that edge, the first row of
+the observation table in
+<Ref docs="verilog/register-stages-and-waveforms" section="observation-time-table">Register stages, observation and waveforms</Ref>.
+
+## 6. Check your understanding {#check-your-understanding}
+
+1. Why does the self-checking testbench compare with `!==` rather than `!=`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `!=` returns `x` when either side contains `x`, and `if` treats `x` as false, so an `x` output
+   would not be counted as a mismatch. `!==` compares `x` exactly and reports it as a mismatch.
+
+   </details>
+
+2. Which change turned a mismatch into a nonzero exit code, and why does automated grading need an
+   exit code?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Replacing the `$display` in the mismatch branch with `$fatal(1, ...)`. The watchdog uses the
+   same `$fatal` to end a hung run with exit code 1. An automated grader does not read the meaning
+   of printed lines; it decides pass or fail from the exit code, so a failure has to show up there.
+
+   </details>

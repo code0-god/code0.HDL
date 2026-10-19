@@ -66,6 +66,12 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       "Helvetica Neue", Arial, sans-serif;
+    /* Korean prose keeps words whole (keep-all), so a run with no space, such
+       as "descending_urgency·execution_order·preempts와" in a chapter summary,
+       has no break point and pushed a 320px page sideways. break-word splits
+       only a run that would overflow its box; it never changes where ordinary
+       text wraps, and unlike anywhere it does not shrink min-content widths. */
+    overflow-wrap: break-word;
   }
 
   /* Kept in step with MONO in lib/syntax.ts, which the doc blocks and the
@@ -83,6 +89,13 @@
      run — which is how a table cell here came to look like it was shouting. */
   .prose :where(code):not(:where([class~="not-prose"] *)) {
     font-weight: 400;
+  }
+
+  /* A textbook chapter: the running text keeps the reading measure (DESIGN.md
+     §3, 768px), while code, tables and the example figures — anything marked
+     data-wide — take the whole column beside the table of contents. */
+  .chapter-prose > :not([data-wide]) {
+    max-width: 48rem;
   }
 
 }

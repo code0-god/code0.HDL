@@ -1,210 +1,96 @@
-import { MDXRemote } from 'next-mdx-remote/rsc'
-import remarkGfm from 'remark-gfm'
-import { notFound } from 'next/navigation'
-import { LOCALES, LANGUAGES, allDocs, readDoc, pickExample, topicsFor, type DocExample, type Locale } from '@/lib/docs'
-import Example from '@/components/docs/Example'
-import CodeBlock from '@/components/docs/CodeBlock'
-import SourceNote from '@/components/docs/SourceNote'
-import { DocSequenceNav } from '@/components/docs/DocSequenceNav'
-import { RelatedPracticeProblems } from '@/components/docs/RelatedPracticeProblems'
-import AdSlot from '@/components/ads/AdSlot'
-import { formatCurriculumNumber } from '@/lib/curriculum'
-import { chapterNavigation } from '@/lib/docs-navigation'
-import { localeAlternates } from '@/lib/seo'
-import { LANGUAGE_LABEL, UI, asLocale, topicLabel } from '@/lib/i18n'
+import Link from 'next/link'
 import type { Metadata } from 'next'
-import type { LabLoad } from '@/components/lab/LabPanel'
-import { practiceCopy } from '@/components/practice/copy'
-import { listPracticeProblems } from '@/lib/practice'
-import { asLanguage } from '@/lib/i18n'
+import { notFound, permanentRedirect } from 'next/navigation'
+import SiteFooter from '@/components/chrome/SiteFooter'
+import { LEARN_COPY } from '@/components/learn/copy'
+import { formatCurriculumNumber } from '@/lib/curriculum'
+import { exampleSetsFor } from '@/lib/docs'
+import { LANGUAGE_LABEL, LOCALES, asLanguage, asLocale } from '@/lib/i18n'
+import { courses, legacyDocsAnchors, legacyDocsTargets } from '@/lib/learn'
+import { SITE_URL } from '@/lib/seo'
 
-interface DocsPageProps {
+/**
+ * Where an old reference chapter went. A topic that became one textbook
+ * chapter redirects there; the browser keeps the fragment, and the example and
+ * Practice anchors kept their ids, so `#example-x` still lands. A topic whose
+ * sections were spread over several chapters cannot be redirected by the
+ * server, which never sees the fragment: this page lists the chapters, and a
+ * small script sends a known anchor to the chapter that now carries it. The
+ * map holds site paths only, so nothing here can lead off the site. Not
+ * indexed; the canonical address is the primary chapter.
+ */
+interface DocsTopicProps {
   params: Promise<{ locale: string; language: string; topic: string }>
 }
 
-export async function generateStaticParams() {
+export function generateStaticParams() {
   return LOCALES.flatMap((locale) =>
-    allDocs().map(({ language, topic }) => ({ locale, language, topic }))
+    LANGUAGES_WITH_SETS().flatMap(({ language, sets }) => sets.map((topic) => ({ locale, language, topic })))
   )
 }
 
-/**
- * The search-result line for a chapter that declared no description of its own.
- * Per locale, because a Korean page whose snippet ends in English reads as a
- * machine translation of an English site, which is the opposite of what these
- * pages are.
- */
-function docDescription(locale: Locale, language: string, topic: string): string {
-  const chapter = topicLabel(topic, locale)
-  const knownLanguage = LANGUAGES.find((candidate) => candidate === language)
-  const label = knownLanguage ? LANGUAGE_LABEL[knownLanguage] : language
-
-  return locale === 'ko'
-    ? `${chapter} — 실행 예제가 포함된 ${label} 문서.`
-    : `${chapter} — ${label} documentation with runnable examples.`
+function LANGUAGES_WITH_SETS() {
+  return courses()
+    .flatMap((course) => (asLanguage(course) ? [asLanguage(course)!] : []))
+    .map((language) => ({ language, sets: exampleSetsFor(language) }))
 }
 
-export async function generateMetadata({ params }: DocsPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: DocsTopicProps): Promise<Metadata> {
   const { locale, language, topic } = await params
   const known = asLocale(locale)
-  if (!known || !LANGUAGES.some((candidate) => candidate === language)) {
-    return {}
-  }
-
-  let doc
-  try {
-    doc = readDoc(known, language, topic)
-  } catch (error) {
-    if (!(error instanceof Error)) throw error
-    return {}
-  }
-
-  return {
-    title: doc.title,
-    description: doc.meta.description ?? docDescription(known, language, topic),
-    alternates: localeAlternates((l) => `/docs/${l}/${language}/${topic}`, known),
-    openGraph: { title: doc.title, locale, type: 'article' },
-  }
-}
-
-export default async function DocsPage({ params }: DocsPageProps) {
-  const { locale, language, topic } = await params
-  const known = asLocale(locale)
-
-  if (!known || !LANGUAGES.some((candidate) => candidate === language)) {
-    notFound()
-  }
-
-  const navigation = chapterNavigation({
-    locale: known,
-    language,
-    currentTopic: topic,
-    topics: topicsFor(language),
-  })
-  if (!navigation) notFound()
-
-  let doc
-  try {
-    doc = readDoc(known, language, topic)
-  } catch (error) {
-    if (!(error instanceof Error)) throw error
-    notFound()
-  }
-
-  // A chapter may carry several examples, each answering one question. The id
-  // is what the panel compares to decide whether an arriving example is the one
-  // already on screen, so it has to name the example, not just the chapter.
-  const loadFor = (example: DocExample): LabLoad => ({
-    id: `${language}/${topic}#${example.id}`,
-    label: doc.title,
-    runtime: language,
-    command: example.command,
-    files: example.files,
-  })
   const hdl = asLanguage(language)
-  if (!hdl) notFound()
-  const relatedProblems = listPracticeProblems(known, hdl)
-      .filter((problem) => problem.metadata.relatedDocsPath === `${language}/${topic}`)
-      .map((problem) => ({
-        id: problem.id,
-        anchorId: `practice-${problem.id.replace("/", "-")}`,
-        title: problem.metadata.title,
-        description: problem.metadata.description,
-        order: problem.metadata.order,
-        relatedExampleId: problem.metadata.relatedExampleId,
-      }))
-  const docNumber = formatCurriculumNumber(navigation.position + 1)
-  const relatedByExampleId = new Map<string, (typeof relatedProblems)[number][]>()
-  for (const problem of relatedProblems) {
-    const problems = relatedByExampleId.get(problem.relatedExampleId)
-    if (problems) {
-      problems.push(problem)
-    } else {
-      relatedByExampleId.set(problem.relatedExampleId, [problem])
-    }
+  if (!known || !hdl) return {}
+  const targets = legacyDocsTargets(hdl, topic)
+  if (targets.length === 0) return {}
+  const copy = LEARN_COPY[known]
+  return {
+    title: `${copy.movedTitle} — ${targets[0].meta.title[known]}`,
+    robots: { index: false, follow: true },
+    alternates: { canonical: `${SITE_URL}/learn/${known}/${hdl}/${targets[0].id}` },
   }
-  const relatedCopy = practiceCopy(known, hdl)
-  // The first <Example> the prose places, so the jump lands where a reader
-  // reading from the top would first meet a Run; a tag without an id names the
-  // chapter's single example.
-  const firstTag = /<Example\b([^>]*)>/.exec(doc.source)
-  const firstExample = firstTag
-    ? pickExample(doc.examples, /\bid="([^"]+)"/.exec(firstTag[1])?.[1]).id
-    : undefined
+}
+
+export default async function DocsTopicPage({ params }: DocsTopicProps) {
+  const { locale, language, topic } = await params
+  const known = asLocale(locale)
+  const hdl = asLanguage(language)
+  if (!known || !hdl) notFound()
+  const targets = legacyDocsTargets(hdl, topic)
+  if (targets.length === 0) notFound()
+  if (targets.length === 1) permanentRedirect(`/learn/${known}/${hdl}/${targets[0].id}`)
+
+  const copy = LEARN_COPY[known]
+  const anchors = legacyDocsAnchors(hdl, topic, known)
+  const keepAll = known === 'ko' ? 'text-pretty [word-break:keep-all]' : ''
+  // Runs before paint: a fragment this page knows goes straight to its chapter.
+  const jump = `(function(){try{var m=${JSON.stringify(anchors)};var h=location.hash.slice(1);if(h&&Object.prototype.hasOwnProperty.call(m,h)){location.replace(m[h])}}catch(e){}})()`
 
   return (
     <>
-      {doc.fellBack && (
-        <p className="not-prose mb-8 rounded-lg border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200/90">
-          이 문서는 아직 한국어판이 없어 영어 문서를 표시한다.
+      <script dangerouslySetInnerHTML={{ __html: jump }} />
+      <div className={`mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:py-14 ${keepAll}`}>
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+          {LANGUAGE_LABEL[hdl]} · {topic}
         </p>
-      )}
-      <MDXRemote
-        source={doc.source}
-        options={{
-          parseFrontmatter: true,
-          mdxOptions: { remarkPlugins: [remarkGfm] },
-        }}
-        components={{
-          // A chapter can be long before its first Run. The jump under the
-          // title lets a reader who wants to see the circuit work first do so,
-          // then come back to the prose.
-          h1: ({ children }: { children: React.ReactNode }) => (
-            <>
-              <h1 data-curriculum-number={docNumber} className="flex items-baseline gap-3">
-                <span aria-hidden className="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  {docNumber}
-                </span>
-                <span>{children}</span>
-              </h1>
-              {firstExample && (
-                <p className="not-prose -mt-4 mb-6 text-sm">
-                  <a
-                    href={`#example-${firstExample}`}
-                    data-docs-first-example
-                    className="rounded-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    {UI[known].docsFirstExample} ↓
-                  </a>
-                </p>
-              )}
-            </>
-          ),
-          // The example files are shared across locales, so the prose only
-          // names one and the component pulls it from the single copy on disk.
-          // `id` picks which of the chapter's examples; a chapter with one may
-          // leave it off.
-          Example: ({ id, file }: { id?: string; file: string }) => {
-            const example = pickExample(doc.examples, id)
-            const problems = relatedByExampleId.get(example.id)
-            return (
-              <>
-                <Example file={file} example={example} load={loadFor(example)} label={UI[known].demoRun} />
-                {problems && file === example.files.at(-1)?.name && (
-                  <RelatedPracticeProblems
-                    locale={known}
-                    language={hdl}
-                    heading={relatedCopy.relatedHeading}
-                    intro={relatedCopy.relatedIntro}
-                    actionLabel={relatedCopy.openProblem}
-                    problems={problems}
-                  />
-                )}
-              </>
-            )
-          },
-          // Fenced blocks in the prose: same surface as the runnable ones,
-          // without the filename or the Run they would imply.
-          pre: CodeBlock,
-          // Available to a chapter that wants a slot mid-prose. Renders nothing
-          // today; suppressed outright while the page is falling back.
-          AdSlot: (props: { placement: 'after-explanation' | 'after-example' }) => (
-            <AdSlot {...props} suppressed={doc.fellBack || doc.meta.noAds === true} />
-          ),
-        }}
-      />
-      {doc.reference && <SourceNote locale={doc.locale} reference={doc.reference} />}
-      <DocSequenceNav locale={known} navigation={navigation} />
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{copy.movedTitle}</h1>
+        <p className="mt-3 text-lg leading-relaxed text-slate-600 dark:text-slate-400">{copy.movedLead}</p>
+        <h2 className="mt-8 text-sm font-semibold text-slate-900 dark:text-slate-100">{copy.movedChoose}</h2>
+        <ol data-moved-chapters className="mt-3 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+          {targets.map((chapter, index) => (
+            <li key={chapter.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 py-4">
+              <span aria-hidden="true" className="pt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">{formatCurriculumNumber(chapter.position + 1)}</span>
+              <div className="min-w-0">
+                <Link href={`/learn/${known}/${hdl}/${chapter.id}`} className="rounded-sm font-semibold text-slate-900 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-100 dark:hover:text-accent">
+                  {chapter.meta.title[known]}
+                </Link>
+                {index === 0 && <span className="ml-2 font-mono text-[11px] text-accent">{copy.movedPrimary}</span>}
+                <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{chapter.meta.summary[known]}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <SiteFooter locale={known} />
     </>
   )
 }

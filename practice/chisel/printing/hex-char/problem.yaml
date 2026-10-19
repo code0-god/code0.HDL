@@ -6,8 +6,7 @@ description:
   ko: "10부터 15까지의 숫자를 a부터 f로 바꾸고, %x와 %c를 나란히 출력하는 printf로 사이클마다 확인합니다."
 kind: implementation
 order: 25
-relatedDocsPath: "chisel/printing"
-relatedExampleId: "printf"
+relatedExample: chisel/printing#printf
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "HexChar"

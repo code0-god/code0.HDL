@@ -1,0 +1,201 @@
+<Ref docs="chisel/registers-and-step">Registers, RegInit, and stepping the clock</Ref> wrote testbenches with `test`, `poke`, `peek`, `expect` and `clock.step`. This chapter adds the techniques that sit on top of them: what happens before your code runs, how to read a failed expectation, and how a wait loop ends.
+
+## 1. What happens before your code runs {#what-happens-before-your-code-runs}
+
+`test(...)` does four things before calling your code:
+
+| Step | Action |
+|---|---|
+| 1 | Elaborates the module and lowers the circuit for the simulator |
+| 2 | Creates a working directory: `test_run_dir/<name>/` when you pass a name, otherwise `test_run_dir/chisel_test_<milliseconds>/` |
+| 3 | Holds `reset` high for one clock cycle, then releases it, so every `RegInit` starts at its initial value |
+| 4 | Calls your code with `dut` |
+
+Because of step 3, you do not need to reset the design yourself at the start
+of a test. The cycle that chiseltest spends in reset is not counted in the
+step numbers that failure messages report.
+
+## 2. Reading a failed expectation {#reading-a-failed-expectation}
+
+An `expect` that does not hold is the most useful thing a testbench can
+produce: it says which step, which port, and which two values disagreed. The
+message is worth reading once on purpose.
+
+This example fails on purpose. It uses the same `Acc`. The testbench adds 3
+and then 4 with `en` high, and then expects the running total to be 8.
+
+<Example id="expect-failure" file="Acc.scala" />
+
+<Example id="expect-failure" file="Tb.scala" />
+
+**Predict before you run.** What step number will the message report, and
+which value will appear as the actual one? Will `not reached` be printed?
+
+**Check the result.**
+
+| Item | Detail |
+|---|---|
+| Wrong code | `dut.io.sum.expect(8.U, ...)`, while 3 + 4 is 7 |
+| Failing stage | Simulation, at the `expect` after the second step; compilation and elaboration succeed |
+| Error message | `chiseltest.FailedExpectException: In step 2: io_sum=7 (0x7) did not equal expected=8 (0x8): running total after 3 + 4` |
+| Fix | The design is right and the expectation is wrong here: `expect(7.U, ...)` passes |
+
+`In step 2` counts the two `clock.step()` calls in the body; the reset cycle
+before the body is not included. The `println` after the `expect` never runs,
+so the run prints nothing on standard output. The stack trace's `Tb.scala`
+line points at the failing `expect`.
+
+In real work a failure is just as often a design bug. Decide which side is
+wrong first. The step number tells you which cycle to inspect, for example
+with a `printf` or a waveform.
+
+## 3. Waiting for an event {#waiting-for-an-event}
+
+### 3.1 Wait loops {#wait-loops}
+
+Many designs take a variable number of cycles and signal completion on an
+output. A testbench waits for that signal with a loop that peeks and steps.
+
+**Syntax**
+
+```scala
+while (!dut.io.done.peek().litToBoolean) {
+  dut.clock.step()
+}
+```
+
+```scala
+var cycles = 0
+while (!dut.io.ready.peek().litToBoolean) {
+  dut.clock.step()
+  cycles += 1
+}
+println(s"ready after $cycles cycles")
+```
+
+If the design never raises the signal, the loop never ends on its own.
+
+### 3.2 The idle-cycle timeout {#the-idle-cycle-timeout}
+
+chiseltest guards each clock with an **idle-cycle timeout**. Every `step`
+counts one idle cycle. Every poke of any input sets the count back to 0.
+`peek` and `expect` do not change it. When the count reaches the limit, the
+test fails with a `TimeoutException`.
+
+**Syntax**
+
+```scala
+dut.clock.setTimeout(cycles)   // default limit: 1000
+dut.clock.setTimeout(0)        // disables the check
+```
+
+| Call between steps | Effect on the idle count |
+|---|---|
+| `step()` | Adds one |
+| `poke` of any input | Resets to 0 |
+| `peek`, `expect` | None |
+
+A wait loop only peeks, so its steps keep adding up until the limit stops it.
+That is the behavior you want: polling a signal is not progress.
+
+### 3.3 Example: a wait loop that never ends {#example-a-wait-loop-that-never-ends}
+
+`Waiter` counts while `start` is high and raises `done` when the count
+reaches 10. The testbench sets a timeout of 20, pokes `start` high for one
+cycle, pokes it low, and then waits for `done`.
+
+This example fails on purpose. Because `start` drops after one cycle, the
+count stops at 1 and `done` never rises. Before running, decide how many steps
+the loop takes before the timeout stops it.
+
+<Example id="timeout" file="Waiter.scala" />
+
+<Example id="timeout" file="Tb.scala" />
+
+**Check the result.**
+
+| Item | Detail |
+|---|---|
+| Wrong code | `dut.io.start.poke(false.B)` after one step, while `Waiter` counts only while `start` is high |
+| Failing stage | Simulation, inside the wait loop |
+| Error message | `chiseltest.TimeoutException: timeout on Waiter.clock ... at 20 idle cycles` |
+| Fix | Keep `start` high until the count reaches 10, or change the design so that one pulse starts the count |
+
+The message says that 20 steps passed after the last poke, which was `start`
+going low. The timeout does not know why `done` stayed low; it only bounds how
+long the testbench waits. The `DONE` line never prints.
+
+**Try it yourself.**
+
+1. Delete `dut.io.start.poke(false.B)`. Now `start` stays high, the count
+   reaches 10 after ten steps, and the test prints `DONE after 10 cycles`. Ten
+   steps since the last poke are below the limit of 20.
+2. Keep that fix and change `setTimeout(20)` to `setTimeout(5)`. The design is
+   now correct, but the test fails again, this time `at 5 idle cycles`. A
+   timeout shorter than the design's legitimate latency is a testbench bug.
+3. Restore the original code and use `setTimeout(0)`. The check is off, and
+   the original bug turns back into a test that never finishes on its own.
+
+Set the limit above the longest wait you expect and well below the point
+where a hang would waste time.
+
+## 4. Common mistakes {#common-mistakes}
+
+### 4.1 A wait loop without `step` {#a-wait-loop-without-step}
+
+```scala
+// Wrong: time never advances, and no timeout can stop it
+while (!dut.io.done.peek().litToBoolean) { }
+
+// Right
+while (!dut.io.done.peek().litToBoolean) { dut.clock.step() }
+```
+
+The idle-cycle timeout counts steps. A loop that only peeks never advances the
+clock, so `done` cannot change and the timeout never triggers.
+
+## 5. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| Before your code | `test(...)` elaborates the module, starts treadle, pulses reset once, and releases it |
+| `expect` failure | Reports the step number, the port, the actual and expected values, and your message |
+| Step numbering | Counts the steps your code took; the reset cycle belongs to the setup |
+| Wait loop | `while (peek(...)) clock.step(1)` — the `step` is what lets the design move |
+| `setTimeout(n)` | Fails after `n` steps without a poke; default 1000; `0` disables it |
+
+## 6. Check your understanding {#check-your-understanding}
+
+1. In `In step 2: io_sum=7 ...`, what does "step 2" count, and why is the reset cycle not
+   included?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It counts the clock steps taken by your code. The reset cycle belongs to chiseltest's setup
+   before your code runs, so it is not part of the count.
+
+   </details>
+
+2. Why does polling `done` with `peek` not reset the idle-cycle count, and why is that
+   useful?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Only pokes reset the count; reading a signal does not change the design's inputs. If polling
+   reset the count, a wait loop for a signal that never arrives would never time out.
+
+   </details>
+
+3. A test needs about 40 cycles for a legitimate result and has `setTimeout(30)`. What happens,
+   and what should you change?
+
+   <details>
+   <summary>Show answer</summary>
+
+   If no input is poked during the wait, the test fails with a `TimeoutException` at 30 idle
+   cycles even though the design is correct. Raise the limit above 40, for example to 60, so that
+   it still catches a real hang.
+
+   </details>

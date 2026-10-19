@@ -6,8 +6,7 @@ description:
   ko: "동기 리셋을 유지하면서 클록 카운터가 9 다음에 0으로 돌아가도록 만듭니다."
 kind: implementation
 order: 6
-relatedDocsPath: "verilog/testbench"
-relatedExampleId: "counter-trace"
+relatedExample: verilog/testbench#counter-trace
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: false
 graderTop: "decade_counter"

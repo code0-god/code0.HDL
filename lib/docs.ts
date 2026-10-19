@@ -3,77 +3,17 @@ import { join } from "path";
 import { parse } from "yaml";
 import { localiseComments } from "@/lib/comments";
 import { z } from "zod";
-import {
-  PageReferenceSchema,
-  parseFrontmatter,
-  type PageMetadata,
-  type PageReference,
-} from "@/lib/content";
+import { PageReferenceSchema } from "@/lib/content";
 import type { LabFile } from "@/lib/lab/runtimes";
-
-export {
-  LOCALES,
-  DEFAULT_LOCALE,
-  LOCALE_LABEL,
-  LANGUAGES,
-  LANGUAGE_LABEL,
-  topicLabel,
-} from "@/lib/i18n";
-export type { Locale, Language } from "@/lib/i18n";
-
-import { LANGUAGES, DEFAULT_LOCALE, type Locale, type Language } from "@/lib/i18n";
-
-const DOCS_DIR = join(process.cwd(), "docs");
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 
 /**
- * Topics are read off disk rather than declared, because BSV follows the BSV
- * Language Reference Guide and will not stay in step with the other two. A
- * fixed list here would have to be edited every time a chapter lands.
- *
- * A directory is a chapter when it has prose in the default locale. What it
- * carries beside that — one `example.yaml` or an `examples/` directory of them —
- * is the example loader's business, not this one's.
+ * Runnable examples live apart from any prose: one set per former chapter,
+ * one directory per example, so the textbook chapters and the Practice
+ * problems that reuse an example all read the same copy. The prose itself is
+ * the textbook under learn/, read by lib/learn.ts.
  */
-export function topicsFor(language: string): string[] {
-  const dir = join(DOCS_DIR, language);
-  if (!existsSync(dir)) return [];
-
-  return readdirSync(dir, { withFileTypes: true })
-    .filter(
-      (e) => e.isDirectory() && existsSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`))
-    )
-    .map((e) => {
-      const mdx = join(dir, e.name, `${DEFAULT_LOCALE}.mdx`);
-      const meta = parseFrontmatter(readFileSync(mdx, "utf-8"), mdx);
-      return { name: e.name, order: meta.order ?? Number.MAX_SAFE_INTEGER };
-    })
-    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
-    .map((t) => t.name);
-}
-
-export function allDocs(): { language: Language; topic: string }[] {
-  return LANGUAGES.flatMap((language) =>
-    topicsFor(language).map((topic) => ({ language, topic }))
-  );
-}
-
-/**
- * Every BSV chapter follows the reference guide's subject order — that is the
- * whole reason the BSV side is not four topics like the other two. Saying so on
- * each page is the honest disclosure, and defaulting it here beats asking every
- * chapter's frontmatter to repeat the same four lines. A chapter that took
- * something further from the guide overrides this with its own `reference:`.
- */
-export const BSV_REFERENCE: PageReference = {
-  title: "BSV Language Reference Guide",
-  url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide",
-  mode: "reference",
-};
-
-function referenceFor(language: string, meta: Partial<PageMetadata>): PageReference | null {
-  if (meta.reference) return meta.reference;
-  return language === "bsv" ? BSV_REFERENCE : null;
-}
+const EXAMPLES_DIR = join(process.cwd(), "examples");
 
 /**
  * What a run has to produce to count. Absent means the ordinary case: the
@@ -117,22 +57,6 @@ export interface DocExample extends Omit<ExampleMeta, "order" | "files"> {
   files: LabFile[];
 }
 
-export interface Doc {
-  title: string;
-  /** The chapter's own frontmatter, for whatever the page needs beyond the title. */
-  meta: Partial<PageMetadata>;
-  /** Where the subject matter came from, and what was done with it. */
-  reference: PageReference | null;
-  /** MDX body with the prose only; examples are spliced in by <Example/>. */
-  source: string;
-  /** The locale actually rendered, which is not always the one requested. */
-  locale: Locale;
-  /** True when the requested locale had no file and English was served. */
-  fellBack: boolean;
-  /** In reading order. Never empty for a chapter the router will serve. */
-  examples: DocExample[];
-}
-
 /**
  * Only the comment text is per-locale; the code itself is the one copy CI runs.
  * See lib/comments.ts for why that line is drawn where it is.
@@ -142,8 +66,8 @@ export interface Doc {
  * whole chapter to a 404 before this was here — the suite catches the file, but
  * a reader should never lose the page over it.
  *
- * One overlay covers the whole chapter, so a comment repeated across two of its
- * examples is translated once.
+ * One overlay covers a whole example set, so a comment repeated across two of
+ * its examples is translated once.
  */
 function readOverlay(dir: string, locale: Locale): Record<string, string> | null {
   const path = join(dir, `comments.${locale}.yaml`);
@@ -156,19 +80,14 @@ function readOverlay(dir: string, locale: Locale): Record<string, string> | null
   }
 }
 
-function loadExample(
-  id: string,
-  dir: string,
-  filesDir: string,
-  overlay: Record<string, string> | null
-): DocExample & { order: number } {
+function loadExample(id: string, dir: string, overlay: Record<string, string> | null): DocExample & { order: number } {
   // A build input, so a malformed one fails the build naming its path rather
   // than yielding an example with no command that only breaks in the suite.
   const path = join(dir, "example.yaml");
 
   // Two failures, both naming the file: YAML that does not parse, and YAML that
   // parses into the wrong shape. Letting parse() throw on its own would report
-  // the first without saying which of thirty example.yaml files it came from.
+  // the first without saying which of a hundred example.yaml files it came from.
   let raw: unknown;
   try {
     raw = parse(readFileSync(path, "utf-8"));
@@ -191,51 +110,39 @@ function loadExample(
     provenance: meta.provenance,
     files: meta.files.map((name) => ({
       name,
-      content: localiseComments(readFileSync(join(filesDir, name), "utf-8"), overlay),
+      content: localiseComments(readFileSync(join(dir, name), "utf-8"), overlay),
     })),
   };
 }
 
+/** The example sets an HDL ships, in name order. */
+export function exampleSetsFor(language: string): string[] {
+  const dir = join(EXAMPLES_DIR, language);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+}
+
 /**
- * A chapter's runnable examples, in reading order.
- *
- * Two shapes are accepted. `examples/<id>/` gives a chapter several examples,
- * each in its own directory so two of them may hold a file of the same name — a
- * `Top.bsv` per example is the normal case, not an edge one. A chapter with a
- * single example keeps the flat `example.yaml` beside `example/`, and its id is
- * `default`.
- *
- * Carrying both is an error rather than a merge: which one a bare
- * `<Example file="…" />` means would be a coin toss, and a chapter that wants a
- * combined example can put it in `examples/summary/`.
+ * One set's runnable examples, in reading order: `examples/<hdl>/<set>/<id>/`,
+ * each example in its own directory so two of them may hold a file of the same
+ * name — a `Top.bsv` per example is the normal case, not an edge one. The set is
+ * the former chapter directory, which keeps every `hdl/set#id` key stable.
  */
 export function readExamples(
   language: string,
-  topic: string,
+  set: string,
   locale: Locale = DEFAULT_LOCALE
 ): DocExample[] {
-  const dir = join(DOCS_DIR, language, topic);
-  const multiDir = join(dir, "examples");
-  const hasMulti = existsSync(multiDir);
-  const hasSingle = existsSync(join(dir, "example.yaml"));
-
-  if (hasMulti && hasSingle) {
-    throw new Error(
-      `${language}/${topic} has both example.yaml and examples/. Move the single ` +
-        `example into examples/ (summary/ if it is the combined one).`
-    );
-  }
-
+  const dir = join(EXAMPLES_DIR, language, set);
+  if (!existsSync(dir)) throw new Error(`${language}/${set} has no example set under examples/`);
   const overlay = readOverlay(dir, locale);
 
-  if (!hasMulti) {
-    const [example] = [loadExample("default", dir, join(dir, "example"), overlay)];
-    return [example];
-  }
-
-  return readdirSync(multiDir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(multiDir, e.name, "example.yaml")))
-    .map((e) => loadExample(e.name, join(multiDir, e.name), join(multiDir, e.name), overlay))
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
+    .map((e) => loadExample(e.name, join(dir, e.name), overlay))
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }
 
@@ -262,23 +169,4 @@ export function pickExample(examples: DocExample[], id?: string): DocExample {
     );
   }
   return examples[0];
-}
-
-export function readDoc(locale: Locale, language: string, topic: string): Doc {
-  const dir = join(DOCS_DIR, language, topic);
-  const wanted = join(dir, `${locale}.mdx`);
-  const fellBack = !existsSync(wanted);
-  const path = fellBack ? join(dir, `${DEFAULT_LOCALE}.mdx`) : wanted;
-
-  const source = readFileSync(path, "utf-8");
-  const meta = parseFrontmatter(source, path);
-  return {
-    title: meta.title ?? `${language} — ${topic}`,
-    meta,
-    reference: referenceFor(language, meta),
-    source,
-    locale: fellBack ? DEFAULT_LOCALE : locale,
-    fellBack,
-    examples: readExamples(language, topic, fellBack ? DEFAULT_LOCALE : locale),
-  };
 }

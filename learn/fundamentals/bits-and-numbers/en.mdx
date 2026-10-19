@@ -1,0 +1,134 @@
+## 1. A bit is the only value hardware has {#bit-value-hardware-has}
+
+Everything a digital circuit carries, stores or computes is made of bits. A bit is 0 or 1 and nothing
+else; in the circuit it is one wire held at one of two voltages. A wire cannot carry a 2, a letter or
+a fraction. Those are built from several bits.
+
+A group of wires named and handled as one signal is a bus, and the number of wires in it is its width.
+Width is fixed when the signal is declared and does not change while the circuit runs: an 8-bit bus is
+eight wires whether the value on it is 0 or 255.
+
+The bits of a bus are numbered from the right. Bit 0 is the rightmost and bit n−1 the leftmost of an
+n-bit bus. Bit 0 is the least significant bit and bit n−1 the most significant; the next section says
+why.
+
+## 2. Each bit position is worth a power of two {#each-bit-position-worth-power}
+
+A bus holds a number the way a decimal numeral does, except that each position is worth a power of
+two: bit 0 is worth 1, bit 1 is worth 2, bit 2 is worth 4, and bit i is worth 2^i. The value of the
+bus is the sum of the place values under the bits that are 1.
+
+Take 1011. Bit 3 is 1 and worth 8, bit 2 is 0, bit 1 is 1 and worth 2, bit 0 is 1 and worth 1.
+8 + 2 + 1 = 11, so 1011 is eleven.
+
+Going the other way, subtract the largest place value that still fits. For 13 in four bits: 8 fits and
+leaves 5; 4 fits and leaves 1; 2 does not fit; 1 fits and leaves 0. The bits taken are 8, 4 and 1, so
+13 is 1101.
+
+In the experiment, press a bit to flip it. The place values stand above the bits, and the unsigned
+readout is the sum under the 1s. Set 1011 and confirm the sum, then find the pattern that reads 13.
+
+<BitLab width={4} />
+
+<Check
+  id="read-0110"
+  question="What unsigned value does the 4-bit pattern 0110 hold?"
+  answer="6"
+  explanation="Bits 2 and 1 are set, worth 4 and 2. 4 + 2 = 6. The outer bits are 0 and add nothing."
+/>
+
+<Check
+  id="write-13"
+  question="Write 13 as a 4-bit pattern."
+  answer={["1101", "0b1101"]}
+  explanation="13 = 8 + 4 + 1, so bits 3, 2 and 0 are 1 and bit 1 is 0: 1101."
+/>
+
+## 3. One hexadecimal digit names four bits {#hexadecimal-digit-names-four-bits}
+
+Long patterns are hard to read and easy to miscopy. Hexadecimal groups the bits in fours from the
+right and writes each group as one digit from 0 to F. Four bits take 16 values and hexadecimal has 16
+digits, so the match is exact and needs no arithmetic. Hex is a notation for bits, not a different
+kind of number inside the circuit.
+
+| Bits | Hex | Bits | Hex | Bits | Hex | Bits | Hex |
+|---|---|---|---|---|---|---|---|
+| 0000 | 0 | 0100 | 4 | 1000 | 8 | 1100 | C |
+| 0001 | 1 | 0101 | 5 | 1001 | 9 | 1101 | D |
+| 0010 | 2 | 0110 | 6 | 1010 | A | 1110 | E |
+| 0011 | 3 | 0111 | 7 | 1011 | B | 1111 | F |
+
+The 8-bit pattern 10110110 splits into 1011 and 0110, which are B and 6: 0xB6. The prefix 0x marks
+the digits as hexadecimal; without it B6 could be a name. Reading back uses the same table the other
+way: 0x3A is 0011 1010.
+
+<Check
+  id="hex-1110"
+  question="Write the 4-bit pattern 1110 as one hexadecimal digit."
+  answer={["E", "0xE"]}
+  explanation="1110 is 8 + 4 + 2 = 14, and the digit for 14 is E."
+/>
+
+## 4. Width fixes the range {#width-fixes-range}
+
+An n-bit bus has 2^n patterns and no more. Read unsigned, all zeros is 0 and all ones is 2^n − 1. A
+value outside that range has no pattern on that bus and cannot be stored on it.
+
+| Width | Patterns | Unsigned range |
+|---|---|---|
+| 1 | 2 | 0 to 1 |
+| 4 | 16 | 0 to 15 |
+| 8 | 256 | 0 to 255 |
+| 16 | 65 536 | 0 to 65 535 |
+| n | 2^n | 0 to 2^n − 1 |
+
+Choosing a width starts from the range the signal has to hold. A counter that counts from 0 to 200
+needs 201 patterns. Seven bits give 128, not enough; eight give 256, enough. The width is 8, and the
+patterns for 201 to 255 go unused, which is normal.
+
+**Caution.** The width is chosen for the largest value, not the typical one. A 7-bit bus chosen because
+the count is usually under 100 has no pattern for 200 and shows something else when the count gets
+there. What it shows is a later unit's subject.
+
+<Check
+  id="width-200"
+  question="A signal must hold every value from 0 to 200. What is the smallest width that works?"
+  answer="8"
+  explanation="201 values are needed. 2^7 = 128 is too few and 2^8 = 256 is enough, so 8 bits."
+/>
+
+<Check
+  id="max-10-bit"
+  question="What is the largest unsigned value a 10-bit bus can hold?"
+  options={["1000", "1023", "1024", "2047"]}
+  answer="1023"
+  explanation="Ten bits have 2^10 = 1024 patterns, numbered 0 to 1023. 1024 would need an eleventh bit."
+/>
+
+## 5. Variation: eight bits, read three ways {#variation-eight-bits-read-three}
+
+The experiment below is 8 bits wide and starts at 190. As place values, 128 + 32 + 16 + 8 + 4 + 2 =
+190, so the pattern is 10111110. As hex, 1011 is B and 1110 is E: 0xBE. One pattern, three ways of
+writing it down.
+
+<BitLab width={8} initial={190} />
+
+Now flip bit 6 and bit 0 on and bits 5, 4, 3 and 2 off, and watch the three readouts move together.
+The pattern you reach is 0xC3.
+
+<Check
+  id="value-c3"
+  question="What unsigned value is 0xC3?"
+  answer="195"
+  explanation="C is 1100 and 3 is 0011, so the pattern is 11000011: 128 + 64 + 2 + 1 = 195."
+/>
+
+## 6. Summary {#summary}
+
+- A bit is 0 or 1. A bus is several bits named as one signal, numbered from 0 at the right.
+- Bit i is worth 2^i. The value of a bus is the sum of the place values under its 1s.
+- One hex digit names exactly four bits; 0x marks the notation.
+- n bits hold 2^n patterns, 0 to 2^n − 1 unsigned. The width is chosen for the largest value.
+
+The next unit takes single bits and asks what a gate does with them: NOT, AND, OR and XOR, and the
+truth table that describes each one completely.

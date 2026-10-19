@@ -1,0 +1,38 @@
+title:
+  en: Registers, RegInit, and stepping the clock
+  ko: 레지스터·RegInit·클록 진행
+summary:
+  en: Create a register with a reset value, read its current value on the right of := and its next value on the left, then drive it from a testbench with poke, peek, and step and watch which outputs move before an edge and which only after.
+  ko: 리셋 값이 있는 레지스터를 만들고, :=의 오른쪽에서 현재 값을, 왼쪽에서 다음 값을 읽은 뒤, 테스트벤치에서 poke·peek·step으로 구동하며 에지 전에 움직이는 출력과 에지 뒤에만 움직이는 출력을 구분합니다.
+objectives:
+  en:
+    - "Create registers with Reg, RegInit and RegNext and read the current value on the right of := and the next value on the left"
+    - "Drive a design from chiseltest with poke, peek and step and predict which outputs change before an edge and which only after it"
+    - "Write a counter as a register and one connection"
+    - "Diagnose a countdown that never finishes from a missing poke or step"
+  ko:
+    - "Reg·RegInit·RegNext로 레지스터를 만들고 := 오른쪽의 현재 값과 왼쪽의 다음 값을 구분할 수 있습니다"
+    - "chiseltest의 poke·peek·step으로 설계를 구동하고, 에지 전에 바뀌는 출력과 에지 뒤에야 바뀌는 출력을 예측할 수 있습니다"
+    - "카운터를 레지스터 하나와 연결 하나로 작성할 수 있습니다"
+    - "빠진 poke나 step 때문에 끝나지 않는 카운트다운을 진단할 수 있습니다"
+provides:
+  - chisel/reg-step
+requires:
+  - chisel/module-io
+  - chisel/mux-when
+  - register
+  - current-vs-next
+  - clock-cycle
+  - reset
+  - enable
+  - sampling-observation
+  - dut-testbench
+examples:
+  - chisel/sequential-circuits#counter
+  - chisel/testbench#poke-peek-expect
+problems: []
+checkpoint:
+  kind: run
+remediation:
+  - state-and-registers
+  - clock-reset-enable

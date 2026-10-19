@@ -54,10 +54,10 @@ test("split percent persists bounded tab state across routes", () => {
   assert.equal(readPracticeSplitPercent(), 40);
 });
 
-test("locale helpers preserve Docs and Practice route tails", () => {
+test("locale helpers preserve textbook and Practice route tails", () => {
   // Given
   const cases = [
-    ["/docs/en/bsv/types", "ko", "/docs/ko/bsv/types"],
+    ["/learn/en/bsv/types-widths-and-conversion", "ko", "/learn/ko/bsv/types-widths-and-conversion"],
     ["/practice/en/bsv", "ko", "/practice/ko/bsv"],
     ["/practice/ko/bsv/types/bit-width", "en", "/practice/en/bsv/types/bit-width"],
     ["/en/about", "ko", "/ko/about"],
@@ -69,7 +69,7 @@ test("locale helpers preserve Docs and Practice route tails", () => {
   // When / Then
   for (const [path, locale, expected] of cases) assert.equal(replacePathLocale(path, locale), expected);
   assert.equal(localeFromPath("/practice/ko/bsv/types/bit-width"), "ko");
-  assert.equal(localeFromPath("/docs/en/bsv/types"), "en");
+  assert.equal(localeFromPath("/learn/en/bsv/types-widths-and-conversion"), "en");
   assert.equal(localeFromPath("/en/about"), "en");
   assert.equal(localeFromPath("/ko/privacy"), "ko");
   assert.equal(localeFromPath("/"), null);

@@ -1,0 +1,567 @@
+## 1. 레지스터에는 현재 값과 다음 값이 있습니다 {#a-register-has-a-current-value}
+
+지금까지의 회로는 모두 조합 회로였습니다. 레지스터는 기억합니다. 클록의 다음 상승 에지까지 값을
+유지하고, 에지에서만 새 값을 받습니다. Chisel에서 `RegInit(0.U(8.W))`는 리셋 뒤 값이 0인 8비트
+레지스터를 만듭니다. 모든 `Module`에는 포트 목록에 쓰지 않는 암묵적 클록과 리셋이 있고,
+레지스터는 둘을 자동으로 사용합니다. 이 과정은 전체에서 클록 하나와 상승 에지 레지스터만
+가정합니다.
+
+**형식**
+
+```scala
+val acc = RegInit(0.U(8.W))
+acc := acc + io.in
+```
+
+| 위치 | 어느 값 | 뜻 |
+|---|---|---|
+| `:=`의 오른쪽이나 식 안의 `acc` | 현재 값 | 이번 사이클 동안 레지스터가 저장하고 있는 값 |
+| `acc := ...`의 왼쪽 `acc` | 다음 값 | 다음 상승 에지 뒤에 저장될 값 |
+
+레지스터 주변의 논리는 언제나 현재 값만 봅니다. 레지스터에 연결해도 같은 사이클에 읽히는 값은
+바뀌지 않습니다. 다음 에지에서 레지스터가 무엇을 저장할지만 정해집니다. `val acc`는 레지스터
+노드의 Scala 이름이고, **상태**는 시뮬레이션에서 레지스터가 저장한 값입니다. 상태는 에지에서만
+바뀝니다.
+
+**주의.** 폭을 적은 리셋 값은 레지스터의 폭을 고정합니다. `RegInit(0.U)`처럼 폭을 적지 않으면
+레지스터에 연결된 것에서 폭을 추론합니다. 연결이 자기 자신 더하기 1비트 리터럴만 있는 카운터라면 추론은
+1비트로 정해지고 카운터는 0, 1, 0, 1을 반복합니다. 리셋 값에는 폭을 적으세요.
+
+## 2. chiseltest에서 사이클 진행하기 {#stepping-cycles-in-chiseltest}
+
+테스트벤치에서는 다음 세 호출이 한 사이클을 이룹니다.
+
+| 호출 | 효과 |
+|---|---|
+| `poke` | 입력을 즉시 바꿉니다 |
+| `peek` | 현재 레지스터 값과 방금 넣은 입력으로 계산된 출력을 읽습니다 |
+| `clock.step()` | 상승 에지 하나를 실행합니다. 이후 모든 레지스터가 다음 값을 저장합니다 |
+
+**참고.** chiseltest의 `test(...)`는 테스트 본문을 실행하기 전에 리셋을 한 번 인가합니다.
+그래서 본문의 첫 `peek`에서는 리셋 값이 있는 레지스터가 이미 리셋 값을 저장하고 있습니다.
+
+## 3. 레지스터 생성자 {#the-register-constructors}
+
+| 생성자 | 리셋 값 | 용도 |
+|---|---|---|
+| `RegNext(x)` | 없음 | `x`를 한 사이클 지연합니다. 타입과 폭은 `x`에서 추론됩니다 |
+| `RegNext(x, init)` | `init` | 같은 지연이며, 리셋 후 값이 정해집니다 |
+| `RegInit(init)` | `init` | `:=`로 갱신하는 상태입니다. `init`에서 시작합니다 |
+| `Reg(t)` | 없음 | 리셋 없는 타입 `t`의 상태입니다. `:=`로 갱신합니다 |
+
+### 3.1 `RegNext`: 한 사이클 지연 {#regnext-a-one-cycle-delay}
+
+`RegNext`는 인자로 받은 신호를 다음 값으로 연결한 레지스터를 만들고, 그 레지스터의 현재 값을
+반환합니다.
+
+**형식**
+
+```scala
+val 이름 = RegNext(다음_값)
+val 이름 = RegNext(다음_값, 리셋_값)
+```
+
+```scala
+val d1 = RegNext(io.in, 0.U)   // 한 사이클 전의 in
+val d2 = RegNext(d1, 0.U)      // 두 사이클 전의 in
+```
+
+`io.in`에 5, 6, 7, 8을 한 사이클씩 넣으면 `d1`은 0, 5, 6, 7이 되고 `d2`는 0, 0, 5, 6이
+됩니다. `RegNext`를 하나 거칠 때마다 지연이 한 사이클씩 늘어납니다.
+
+### 3.2 `RegInit`: 리셋 값이 있는 상태 {#reginit-state-with-a-reset-value}
+
+`RegInit`은 리셋 값만 정하고 다음 값은 정하지 않은 레지스터를 만듭니다. 다음 값은 이후
+`:=`로 연결합니다.
+
+**형식**
+
+```scala
+val 이름 = RegInit(리셋_값)
+이름 := 다음_값
+```
+
+```scala
+val cnt = RegInit(0.U(4.W))
+cnt := cnt + 1.U
+```
+
+| 코드 | 의미 |
+|---|---|
+| `RegInit(0.U(4.W))` | 4비트 레지스터를 만들고 리셋 값을 0으로 정합니다 |
+| `cnt := cnt + 1.U` | 다음 값을 현재 값 + 1로 정합니다 |
+
+`cnt`는 0부터 15까지 센 뒤, 16이 4비트에 들어가지 않으므로 다시 0부터 셉니다.
+
+**주의.** 폭을 적은 리셋 값은 레지스터의 폭을 고정합니다. `RegInit(0.U)`처럼 폭을 적지
+않으면 레지스터 폭은 연결된 값에서 추론되며, `cnt + 1.U`만 연결된 위 카운터에서는 폭
+추론이 1비트를 정하고, 위 카운터는 0, 1, 0, 1을 반복합니다. 레지스터 리셋 값에는 폭을
+적으세요.
+
+### 3.3 `Reg`: 리셋 값이 없는 상태 {#reg-state-with-no-reset-value}
+
+`Reg`는 타입만 받아 리셋 값이 없는 레지스터를 만듭니다.
+
+**형식**
+
+```scala
+val 이름 = Reg(타입)
+```
+
+```scala
+val r = Reg(UInt(8.W))
+when(io.en) {
+  r := io.in
+}
+```
+
+`en`이 1인 사이클에는 `in`을 저장하고, 0인 사이클에는 연결이 없으므로 현재 값을 유지합니다.
+
+**참고.** 어떤 사이클에 연결을 받지 못한 레지스터는 현재 값을 유지합니다. wire와 달리
+레지스터에는 기본값 연결이 필요 없습니다. 이 규칙 덕분에 `when` 안에서만 연결해도 미연결
+오류가 발생하지 않습니다.
+
+## 4. poke는 넣고, peek는 지금 읽고, step은 에지 하나를 진행합니다 {#poke-sets-peek-reads-now-step}
+
+chiseltest 테스트벤치는 호출 넷으로 이루어집니다.
+
+| 호출 | 효과 |
+|---|---|
+| `dut.io.x.poke(v)` | 입력을 즉시 `v`로 구동합니다. 같은 포트를 다시 poke하기 전까지 값이 유지됩니다 |
+| `dut.io.y.peek()` | 현재 레지스터 값과 방금 넣은 입력으로 포트를 지금 읽습니다 |
+| `dut.clock.step()` | 상승 에지 하나를 실행합니다. 이후 모든 레지스터가 다음 값을 저장합니다 |
+| `dut.io.y.expect(v)` | 지금 읽어 `v`와 다르면 실행을 실패시킵니다 |
+
+조합 출력은 poke를 즉시 따라갑니다. 레지스터 출력은 `step` 중에만 바뀝니다. 본문이 시작되기 전에
+`test(...)`가 리셋을 한 사이클 동안 1로 유지한 뒤 풀어 주므로, 첫 `peek`에서 모든 `RegInit`은 이미
+리셋 값을 저장하고 있습니다.
+
+`Acc.scala`는 누적 합을 유지합니다. `acc`가 레지스터이고, `io.next`는 레지스터 더하기 현재 입력인
+조합 출력이며, `io.sum`은 레지스터를 보여 줍니다. `acc`는 `en`이 1인 에지에서만 `io.next`를
+받습니다.
+
+<Example id="poke-peek-expect" file="Acc.scala" note="next는 조합 출력, sum은 레지스터" />
+
+<Example id="poke-peek-expect" file="Tb.scala" />
+
+`POKE` 줄과 `STEP` 줄을 예측하세요. `POKE` 줄에서는 `en`과 `in = 3`을 넣었고 에지는 아직 없습니다.
+
+<Check
+  id="poke-line"
+  question="POKE 줄에서 next와 sum은 무엇입니까?"
+  options={["next=3 sum=0", "next=3 sum=3", "next=0 sum=0", "next=0 sum=3"]}
+  answer="next=3 sum=0"
+  explanation="next는 acc + in = 0 + 3이고 조합 출력은 poke를 즉시 따라갑니다. sum은 레지스터를 보여 주며 에지를 기다리므로 아직 0입니다."
+/>
+
+<Check
+  id="step-line"
+  question="step()을 한 번 한 뒤 next와 sum은 무엇입니까?"
+  options={["next=3 sum=3", "next=6 sum=3", "next=6 sum=6", "next=3 sum=0"]}
+  answer="next=6 sum=3"
+  explanation="에지에서 레지스터가 다음 값 3을 저장했으므로 sum은 3입니다. in은 여전히 3으로 넣어져 있으므로 next는 3 + 3 = 6입니다. poke가 유지되었고 in을 다시 넣은 곳은 없습니다."
+/>
+
+`실행`을 누르세요. `HOLD` 줄은 `en`이 0인 에지 두 번 뒤에 나오고, 마지막 줄들은 `reset`을 보통
+입력처럼 구동합니다. 에지 하나 동안 1로, 그 뒤 다시 0으로 둡니다.
+
+## 5. 테스트벤치 API 자세히 보기 {#the-testbench-api-in-detail}
+
+### 5.1 `test`와 `dut` handle {#test-and-the-dut-handle}
+
+테스트벤치는 모듈을 `test`에 전달하는 것으로 시작합니다. chiseltest는 모듈을
+`elaboration`하고 시뮬레이터를 시작한 뒤, 실행 중인 회로를 가리키는 handle을 인자로
+본문을 호출합니다. 이 handle은 관례상 "시험 대상 장치"(device under test)를 줄여 `dut`라고
+부릅니다.
+
+**형식**
+
+```scala
+test(new 모듈_이름) { dut =>
+  // dut의 포트를 구동하고 검사
+}
+test(new 모듈_이름, annotation_목록, "이름") { dut => ... }
+```
+
+```scala
+import chisel3._
+import chiseltest._
+import chiseltest.RawTester.test
+
+object Main extends App {
+  test(new Inverter) { dut =>
+    dut.io.in.poke(true.B)
+    dut.io.out.expect(false.B)
+  }
+}
+```
+
+| 코드 | 의미 |
+|---|---|
+| `import chiseltest._` | `poke`, `peek`, `expect`, `step`을 사용할 수 있게 합니다 |
+| `chiseltest.RawTester.test` | ScalaTest 밖에서 쓰는 `test`입니다. 일반 `object Main extends App`에서 호출할 수 있습니다 |
+| `new Inverter` | `elaboration`하고 시뮬레이션할 모듈입니다 |
+| `dut =>` | 본문은 실행 중인 회로를 `dut`로 받습니다. `dut.io.in`은 모듈의 `io.in` 포트입니다 |
+| `annotation_목록` | 선택 인자입니다. 다음 장의 파형 출력 같은 옵션을 전달합니다 |
+| `"이름"` | 선택 인자입니다. 작업 디렉터리 이름을 정합니다 |
+
+chiseltest는 테스트 라이브러리이며 시뮬레이터가 아닙니다. 회로를 시뮬레이터
+`backend`에 전달합니다. 이 실습 환경은 기본 `backend`인 **treadle**을 사용합니다.
+treadle은 테스트와 같은 JVM 안에서 실행되는 FIRRTL interpreter이므로 Verilog를 생성하지
+않고 외부 시뮬레이터도 실행하지 않습니다.
+
+### 5.2 `poke`: 입력 구동 {#poke-driving-an-input}
+
+`poke`는 입력 포트에 값을 넣습니다. 값은 포트 타입에 맞는 Chisel 리터럴입니다. 값은
+즉시 적용되고, 같은 포트를 다시 `poke`할 때까지 **유지됩니다**.
+
+**형식**
+
+```scala
+dut.io.포트.poke(값)
+```
+
+```scala
+dut.io.en.poke(true.B)      // Bool
+dut.io.in.poke(3.U)         // UInt
+dut.io.offset.poke(-3.S)    // SInt
+dut.reset.poke(true.B)      // reset도 입력입니다
+```
+
+| 규칙 | 지키지 않으면 |
+|---|---|
+| 입력만 `poke`할 수 있습니다 | 출력을 `poke`하면 `chiseltest.UnpokeableException: Can only poke inputs`가 발생합니다 |
+| 값이 포트 폭에 맞아야 합니다 | 8비트 포트에 `300.U`를 `poke`하면 값이 0 ... 255 범위에 맞지 않는다는 `ChiselException`이 발생합니다 |
+
+### 5.3 `peek`: 포트 읽기 {#peek-reading-a-port}
+
+`peek`은 포트의 현재 값을 Chisel 리터럴로 반환합니다. Scala 코드에서 그 값을 쓰려면
+변환해야 합니다.
+
+**형식**
+
+```scala
+dut.io.포트.peek()                 // UInt<8>(3) 같은 Chisel 리터럴
+dut.io.포트.peek().litValue        // BigInt
+dut.io.플래그.peek().litToBoolean   // Bool 포트의 Boolean 값
+```
+
+```scala
+val sum = dut.io.sum.peek().litValue
+println(s"sum is $sum")
+if (dut.io.busy.peek().litToBoolean) dut.clock.step()
+```
+
+| 호출 | 반환 타입 | 주된 용도 |
+|---|---|---|
+| `peek()` | Chisel 리터럴 | 다른 chiseltest 호출에 전달 |
+| `.litValue` | `BigInt` | 출력, 산술, Scala 숫자와 비교 |
+| `.litToBoolean` | `Boolean` | `if`, `while` 조건 |
+
+**주의.** `peek`한 값은 `.litValue`로 변환한 뒤에 Scala 숫자와 비교하세요.
+`dut.io.sum.peek() == 3`은 컴파일되지만 Chisel 리터럴과 `Int`를 비교하므로 언제나
+`false`입니다.
+
+### 5.4 `expect`: 포트 검사 {#expect-checking-a-port}
+
+`expect`는 포트 값과 기댓값을 비교하고, 다르면 테스트를 실패시킵니다. 두 번째 인자로
+실패 메시지에 덧붙일 설명을 줄 수 있습니다.
+
+**형식**
+
+```scala
+dut.io.포트.expect(값)
+dut.io.포트.expect(값, "설명")
+```
+
+```scala
+dut.io.sum.expect(7.U, "sum after 3 + 4")
+```
+
+검사가 실패하면 chiseltest는 정해진 모양의 메시지를 담은 `FailedExpectException`을
+발생시킵니다.
+
+| 메시지 부분 | 의미 |
+|---|---|
+| `In step N` | 본문이 실행한 클록 step 수입니다. 리셋 사이클은 세지 않습니다 |
+| `io_sum` | 변환된 회로의 포트 이름입니다. 점이 밑줄로 바뀝니다 |
+| `=7 (0x7)` | 포트의 실제 값입니다 |
+| `expected=8 (0x8)` | `expect`에 전달한 기댓값입니다 |
+| `: 설명` | 두 번째 인자로 준 설명입니다 |
+
+예외를 잡지 않으면 테스트가 그 자리에서 끝나므로, 실패한 `expect` 뒤의 줄은 실행되지
+않습니다.
+
+### 5.5 `clock.step`: 시간 진행 {#clock-step-advancing-time}
+
+`clock.step`은 클록을 상승 에지 하나 이상만큼 진행합니다. 상승 에지마다 모든 레지스터가
+동시에 다음 값으로 바뀝니다.
+
+**형식**
+
+```scala
+dut.clock.step()     // 상승 에지 하나
+dut.clock.step(n)    // 상승 에지 n개
+```
+
+`poke`, `peek`, `expect`는 모두 클록 에지 **사이**에서 실행됩니다. 조합 논리는 입력이
+바뀌는 즉시 다시 계산되므로 `poke` 바로 뒤의 `peek`은 새 조합 결과를 읽습니다. 레지스터
+출력은 `step` 중에만 바뀝니다.
+
+| 출력 종류 | `poke`에 반응 | `step`에 반응 |
+|---|---|---|
+| `a + b` 같은 조합 출력 | step 없이 즉시 바뀝니다 | 읽는 레지스터가 바뀌면 함께 바뀝니다 |
+| `RegInit(...)` 같은 레지스터 출력 | 바뀌지 않습니다 | 상승 에지마다 바뀝니다 |
+
+## 6. 카운터는 두 줄입니다 {#a-counter-is-two-lines}
+
+`Blinker.scala`에는 Scala 함수가 둘 있습니다. `def wrapCounter(max: Int): UInt = { ... }`는 Scala
+`Int`를 받아 하드웨어 `UInt`를 반환하는 함수를 선언합니다. 본문이 레지스터를 만들어 반환하므로
+호출마다 새 레지스터 하나가 생깁니다. `log2Ceil(max + 1)`은 0부터 `max`까지 담는 데 필요한 비트
+수를 Scala 숫자로 계산합니다. `Mux`가 `max`에서 카운터를 0으로 되돌립니다. `Mux`가 없으면
+레지스터는 2의 거듭제곱에서 되돌아갑니다. `toggle(p)`는 `p`가 참인 사이클마다 `Bool` 레지스터를
+뒤집습니다.
+
+<Example id="counter" file="Blinker.scala" note="0부터 2까지 세고, 0에서 pulse, pulse에서 토글하는 wave" />
+
+<Example id="counter" file="Tb.scala" />
+
+테스트벤치는 에지 아홉 번마다 그 직전에 `count`, `pulse`, `wave`를 출력합니다. `pulse`는
+`count === 0.U`인 조합 출력입니다. `wave`는 pulse 사이클을 끝내는 에지에서 뒤집힌 값을 저장하는
+레지스터입니다.
+
+<Check
+  id="wave-cycle-1"
+  question="사이클 0에서 pulse가 1입니다. 사이클 0과 사이클 1의 wave는 각각 무엇입니까?"
+  options={["0, 그다음 1", "1, 그다음 1", "1, 그다음 0", "0, 그다음 0"]}
+  answer="0, 그다음 1"
+  explanation="사이클 0에서 토글 레지스터는 아직 리셋 값 0을 저장하고 있습니다. pulse는 다음 값만 정합니다. 사이클 0을 끝내는 에지가 뒤집힌 값을 저장하므로 wave는 사이클 1부터 1입니다. 다음 pulse 사이클인 사이클 3을 끝내는 에지까지 1이 유지됩니다."
+/>
+
+실행하고 세 열을 함께 읽으세요. `pulse`는 세 사이클마다 나오고, `wave`는 pulse마다 한 사이클 뒤에
+바뀌므로 주기가 여섯입니다.
+
+### 6.1 레지스터를 반환하는 Scala 함수 {#scala-functions-that-return-registers}
+
+레지스터를 만들고 그 레지스터를 반환하는 Scala 함수를 정의하면 상태가 있는 작은 블록을
+재사용할 수 있습니다. 함수를 호출할 때마다 새 레지스터가 하나씩 만들어지고, 호출한 쪽은
+레지스터의 현재 값을 받습니다.
+
+**형식**
+
+```scala
+def 함수_이름(인자: 타입): 반환_타입 = {
+  val r = RegInit(리셋_값)
+  r := 다음_값
+  r
+}
+```
+
+### 6.2 `log2Ceil`로 폭 계산하기 {#sizing-a-counter-with-log2ceil}
+
+`chisel3.util.log2Ceil(n)`은 `n`가지 값을 구분하는 데 필요한 비트 수를 Scala 정수로
+계산합니다. 0부터 `max`까지 세는 카운터에는 `log2Ceil(max + 1)`비트가 필요합니다.
+
+| `max` | `log2Ceil(max + 1)` | 표현 범위 |
+|---|---|---|
+| 2 | 2 | 0–3 |
+| 4 | 3 | 0–7 |
+| 7 | 3 | 0–7 |
+
+## 7. poke 하나를 지워 보세요 {#delete-one-poke}
+
+`Acc` 테스트벤치에서 `dut.io.en.poke(false.B)` 줄을 지우고 다시 실행하세요.
+
+<Check
+  id="delete-en"
+  question="en을 0으로 넣지 않으면 HOLD 줄 앞의 expect에서 무슨 일이 생깁니까?"
+  options={["HOLD가 전과 같이 sum=3을 출력합니다", "HOLD가 sum=9를 출력합니다", "FailedExpectException: In step 3: io_sum=9 ... expected=3으로 실행이 멈춥니다", "elaboration 중에 실행이 멈춥니다"]}
+  answer="FailedExpectException: In step 3: io_sum=9 ... expected=3으로 실행이 멈춥니다"
+  explanation="poke는 유지되므로 en이 계속 1이고 추가 에지 둘이 3을 두 번 더 더해 9가 됩니다. expect(3.U)가 실패하며 본문 시작 이후의 step 수(리셋 사이클은 세지 않음), 포트, 실제 값, 기대 값을 메시지에 적습니다. 실패한 expect 뒤의 줄은 실행되지 않습니다."
+/>
+
+## 8. 적용: 끝나지 않는 카운트다운 {#apply-it-a-countdown-that-never}
+
+아래 채점 실습 문제는 `done`이 올라오지 않는 카운트다운입니다. 테스트벤치의 대기 루프가 chiseltest의
+유휴 사이클 타임아웃에 걸릴 때까지 step을 반복합니다. 출력되는 `WAIT` 줄을 읽어 `left`가 더 이상
+바뀌지 않는 값을 찾고, 감소를 지키는 조건을 "0이 될 때까지 센다"는 규칙과 비교하세요.
+
+## 9. 자주 하는 실수 {#common-mistakes}
+
+### 9.1 레지스터에 연결한 값을 같은 사이클에 읽으려 하기 {#expecting-a-register-to-show-its}
+
+```scala
+// 잘못된 생각: out이 이번 사이클에 in과 같아진다
+val r = RegInit(0.U(8.W))
+r := io.in
+io.out := r          // 이번 사이클에는 이전 값이 출력됩니다
+
+// 바른 코드: 같은 사이클이 필요하면 레지스터를 거치지 않음
+io.out := io.in
+```
+
+`r := io.in`은 다음 에지에서 저장할 값을 정할 뿐입니다. `in`에 9를 넣은 사이클에 `out`을
+읽으면 이전 값이 보이고, 에지를 하나 지난 뒤에야 9가 보입니다. 출력이 예상보다 한 사이클 늦게
+반응하면 신호가 거친 레지스터를 세어 보세요.
+
+### 9.2 리셋 값에 폭을 적지 않기 {#giving-a-reset-value-no-width}
+
+```scala
+// 잘못된 코드: 폭 추론이 1비트를 정함
+val cnt = RegInit(0.U)
+cnt := cnt + 1.U     // 0, 1, 0, 1, ...
+
+// 바른 코드
+val cnt = RegInit(0.U(8.W))
+cnt := cnt + 1.U     // 0, 1, 2, 3, ...
+```
+
+`0.U`는 1비트 리터럴이고 `cnt + 1.U`도 `cnt`보다 넓어지지 않으므로, 폭 추론은 레지스터를
+1비트로 정합니다. 출력 포트가 8비트여도 카운터는 0과 1만 반복합니다.
+
+### 9.3 wrap 조건 없이 `max`까지만 세기를 기대하기 {#expecting-a-counter-to-stop-at}
+
+```scala
+// 잘못된 코드: 2비트 레지스터이므로 0–3을 셈
+val x = RegInit(0.U(log2Ceil(3).W))
+x := x + 1.U
+
+// 바른 코드: max에서 0으로 되돌림
+val x = RegInit(0.U(log2Ceil(3).W))
+x := Mux(x === 2.U, 0.U, x + 1.U)
+```
+
+레지스터 폭은 저장할 수 있는 범위만 정합니다. 카운터를 `max`에서 0으로 되돌리는 것은 `Mux`
+하나뿐이므로, 그 `Mux`가 없으면 카운터는 2의 거듭제곱에서 순환합니다.
+
+### 9.4 `peek`한 리터럴을 Scala 숫자와 바로 비교하기 {#comparing-a-peeked-literal-with-a}
+
+```scala
+// 잘못된 코드: 언제나 false
+if (dut.io.sum.peek() == 3) println("three")
+
+// 바른 코드
+if (dut.io.sum.peek().litValue == 3) println("three")
+```
+
+`peek()`은 `UInt<8>(3)` 같은 Chisel 리터럴을 반환하며, 이 리터럴은 `Int` 3과 같지
+않습니다. `.litValue`나 `.litToBoolean`으로 먼저 변환하거나, 기댓값을 안다면 `expect`를
+쓰세요.
+
+### 9.5 step 없이 레지스터 검사하기 {#checking-a-register-before-stepping}
+
+```scala
+dut.io.in.poke(3.U)
+// 잘못된 코드: 레지스터는 아직 에지를 지나지 않았습니다
+dut.io.sum.expect(3.U)
+
+// 바른 코드
+dut.io.in.poke(3.U)
+dut.clock.step()
+dut.io.sum.expect(3.U)
+```
+
+레지스터는 `step` 중에만 바뀝니다. 조합 출력은 `poke` 직후에 검사할 수 있지만 레지스터
+출력은 step이 한 번 이상 필요합니다.
+
+### 9.6 `poke`가 유지된다는 사실을 잊기 {#forgetting-that-pokes-persist}
+
+```scala
+dut.io.en.poke(true.B)
+dut.clock.step()
+// 잘못된 코드: en이 여전히 1이므로 계속 누적됩니다
+dut.clock.step(2)
+
+// 바른 코드: en을 명시적으로 끕니다
+dut.io.en.poke(false.B)
+dut.clock.step(2)
+```
+
+입력은 다시 `poke`할 때까지 마지막 값을 유지합니다. 건드리지 않은 값이 나중 step에서
+저절로 바뀐 것처럼 보이면 아직 유효한 이전 `poke`를 의심하세요.
+
+### 9.7 출력 포트에 `poke`하기 {#poking-an-output}
+
+```scala
+// 잘못된 코드: UnpokeableException 발생
+dut.io.sum.poke(1.U)
+
+// 바른 코드: sum을 결정하는 입력을 구동한 뒤 검사합니다
+dut.io.in.poke(1.U)
+dut.clock.step()
+dut.io.sum.expect(1.U)
+```
+
+출력은 회로가 구동합니다. 원하는 출력 값을 얻으려면 입력을 구동하고 설계가 그 값을
+만들게 하세요.
+
+## 10. 정리 {#summary}
+
+| 요소 | 뜻 |
+|---|---|
+| `RegInit(v)` | 리셋 값이 `v`인 레지스터. `v`에 적은 폭이 레지스터 폭을 고정 |
+| `:=`의 오른쪽 | 현재 값. 이번 사이클에 읽힘 |
+| `:=`의 왼쪽 | 다음 값. 다음 상승 에지에서 저장 |
+| `poke`, `peek`, `expect` | 에지 사이에서 넣기, 지금 읽기, 지금 검사하기 |
+| `clock.step()` | 상승 에지 하나. 레지스터는 여기서만 움직임 |
+| `def f(x: Int): UInt = { ... }` | Scala 함수. 호출마다 하드웨어를 다시 만듦 |
+
+리셋 값 없는 `Reg`, `RegNext`, 리셋 타입은 <Ref docs="chisel/registers-and-step">순차 회로 장</Ref>에,
+테스트벤치 API와 유휴 사이클 타임아웃은 <Ref docs="chisel/testbench-techniques">테스트벤치 장</Ref>에 있습니다.
+다음 수업에서는 조건에 따라 레지스터를 갱신하고, 리셋이 건드리는 것과 건드리지 않는 것을 봅니다.
+
+## 11. 확인 문제 {#check-your-understanding}
+
+1. `x := x + 1.U`에서 이번 사이클에 읽히는 `x`와 에지 후에 바뀌는 `x`는 각각 어느 쪽일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   오른쪽 `x`가 이번 사이클에 읽히는 현재 값이고, 왼쪽 `x`가 다음 상승 에지에서 저장되는
+   다음 값입니다.
+
+   </details>
+
+2. 에지 예제의 사이클 2에서 `in`이 여전히 1인데 `rise`가 0인 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   사이클 1의 끝 에지에서 `last`가 1을 저장했습니다. 사이클 2에서는 `in`과 `last`가 모두
+   1이므로 `io.in && !last`가 거짓입니다.
+
+   </details>
+
+3. 구형파 주기가 카운터 주기의 두 배이고, `wave`가 각 펄스 한 사이클 뒤에 바뀌는 이유는
+   무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   토글은 펄스 하나마다 한 번 반전하므로 같은 레벨로 돌아오려면 펄스가 두 번 필요합니다.
+   또 토글 레지스터는 펄스 사이클의 끝 에지에서 반전된 값을 저장하므로 변화는 다음 사이클에
+   보입니다.
+
+   </details>
+
+4. `RegInit(0.U)`로 만든 카운터가 0과 1만 반복하는 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   리셋 값 `0.U`가 1비트이고, `x + 1.U`의 폭도 `x`의 폭보다 넓어지지 않습니다. 폭 추론이
+   레지스터를 1비트로 정하므로 1 다음 값이 0으로 잘립니다.
+
+   </details>
+
+5. 리셋이 비동기라면 `reset-before-edge` 줄에서 어떤 레지스터가 바뀌어야 하며, 지금의
+   테스트벤치로 그 동작을 직접 보일 수 없는 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   비동기 리셋은 에지를 기다리지 않으므로 리셋 값이 있는 `withInit`과 `nextInit`이 각각 5와
+   0으로 바로 바뀌어야 합니다. 하지만 `RequireAsyncReset`으로 리셋 타입을 바꾸면 테스트벤치의
+   `dut.reset.poke(true.B)`가 `LiteralTypeException`으로 멈추므로 그 줄까지 실행되지 않습니다.
+
+   </details>

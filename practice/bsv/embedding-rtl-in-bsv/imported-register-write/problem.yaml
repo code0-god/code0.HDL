@@ -6,8 +6,7 @@ description:
   ko: "고정된 가져온 레지스터 래퍼가 사용하는 수정할 수 있는 값 연결을 완성합니다."
 kind: implementation
 order: 47
-relatedDocsPath: "bsv/embedding-rtl-in-bsv"
-relatedExampleId: "clocked-method"
+relatedExample: bsv/embedding-rtl-in-bsv#clocked-method
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkRegisterWriter"

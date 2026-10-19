@@ -1,0 +1,364 @@
+## 1. A literal carries its own width {#literal-width}
+
+A number in Verilog is written as a width, an apostrophe, a radix letter and the digits. The width
+is part of the value: `8'hA5` is eight bits, `4'b1010` is four.
+
+**Form**
+
+```verilog
+<width>'<radix><digits>     // 8'hA5, 4'b1010, 8'd7
+```
+
+| Radix letter | Base | Example | Value |
+|---|---|---|---|
+| `b` | Binary | `4'b1010` | 10 |
+| `o` | Octal | `6'o17` | 15 |
+| `d` | Decimal | `8'd7` | 7 |
+| `h` | Hexadecimal | `8'hA5` | 165 |
+
+A few more rules let you read any literal precisely.
+
+- An underscore `_` between digits is ignored. It only makes long numbers easier to read, as in
+  `8'b1100_0101`.
+- `x` and `z` are allowed as digits. `4'b10x1` is a 4-bit value whose bit 1 is unknown.
+- A literal without a width, such as `12` or `'hA5`, is an unsized literal. The standard says it is
+  at least 32 bits wide; the exact width is the implementation's choice, and Icarus uses 32.
+
+**Note.** Inside an expression an unsized literal is extended to the width the context needs, and its
+own 32 bits take part in deciding the width of the result. That is why one careless `+ 1` can widen
+a whole calculation (section 6). In circuit code, make a habit of writing the width, as in `8'd7`.
+
+## 2. Every bit is 0, 1, x or z {#four-state-values}
+
+Each bit in Verilog holds one of four values.
+
+| Value | Meaning | Where you see it |
+|---|---|---|
+| `0` | Logic 0 | |
+| `1` | Logic 1 | |
+| `x` | Unknown | A variable that has never been assigned, or a signal with conflicting drivers |
+| `z` | High impedance: nothing drives the signal | An unconnected wire |
+
+`x` does not mean "0 or 1, I don't care". It means "the simulator cannot tell what this bit is right
+now". When `x` or `z` reaches the input of an operator, every result bit that depends on it also
+becomes `x`; a bit the other operand already decides stays known, so `0 & x` is `0` and `1 | x` is
+`1`.
+
+## 3. Format specifiers choose how the bits are shown {#format-specifiers}
+
+The format string of `$display` uses specifiers similar to C's.
+
+| Specifier | Prints as | `8'hA5` prints |
+|---|---|---|
+| `%b` | Binary | `10100101` |
+| `%h` | Hexadecimal | `a5` |
+| `%d` | Decimal, padded to the largest number of digits the width can need | `165` |
+| `%0d` | Decimal, with no leading padding | `165` |
+
+A format specifier only chooses how the same bits are shown. The stored value does not change.
+
+## 4. Run: one byte in three radixes, padding, and x {#literals-example}
+
+`Literals.v` exercises literals, format specifiers, and the behavior of `x` in one go. Each output
+line starts with a marker such as `RADIX` or `PAD`, so you can tell at once which `$display` produced
+it. As you read the code, look for three things:
+
+- `value` is assigned `8'hA5`.
+- `nibble` is assigned `4'b10x1`, whose bit 1 is `x`.
+- `never_set` is declared but never assigned.
+
+<Example id="literals" file="Literals.v" note="one byte in three radixes, padding, and x" />
+
+**Predict before you run.**
+
+1. On the `RADIX` line, what are the hexadecimal, binary, and decimal forms of `8'hA5`?
+2. On the `PAD` line, how many spaces appear in front of the 7 printed with `%d`?
+3. Does the never-assigned `never_set` print as 0?
+4. Only bit 1 of `nibble` is `x`. Is only one bit of `nibble + 4'd1` unknown as well?
+
+<Check
+  id="pad-spaces"
+  question="On the PAD line, 8'd7 is printed with %d. How many spaces come before the 7?"
+  answer="2"
+  explanation="%d reserves as many columns as the widest decimal an 8-bit value can need. 255 has three digits, so 7 is printed in three columns with two leading spaces. %0d prints just 7."
+/>
+
+<Check
+  id="bits-unsized"
+  question="The SIZES line prints $bits(8'hA5) and then $bits('hA5). What is the second number in Icarus?"
+  answer="32"
+  explanation="An unsized literal is at least 32 bits wide, and the implementation chooses the exact width. Icarus chooses 32, so $bits('hA5) reports 32 while $bits(8'hA5) reports 8."
+/>
+
+**Check the result.** Press `Run` and check each line against this table.
+
+| Output line | What it shows |
+|---|---|
+| `RADIX` | The same eight bits print as `a5`, `10100101`, and `165` |
+| `PAD` | The largest 8-bit value, 255, has three digits, so `%d` reserves three columns and prints `  7`. `%0d` prints just `7` |
+| `FOUR-STATE` | The `x` is printed in bit 1, exactly where it was written |
+| `UNSET` | A variable nobody assigned is not 0; it is eight `x` characters |
+| `X-ADD` | Addition passes carries upward, so all four result bits become `x` |
+| `SIZES` | `$bits` returns a width: 8 for `8'hA5`, 32 for the unsized `'hA5` |
+
+Besides the two lines you predicted, read `UNSET`: a variable nobody has assigned is `x` in every
+bit, not 0. And read `X-ADD`: one unknown bit in a 4-bit operand makes the whole sum unknown, because
+the carry out of that bit is unknown too.
+
+**Try it yourself.**
+
+| Change | What happens |
+|---|---|
+| `4'b10x1` to `4'b1001` | No bit is unknown any more, so `X-ADD` prints `1010` |
+| `4'b10x1` to `4'b10z1` | A floating bit is just as unusable in arithmetic, so the sum is `xxxx` again |
+
+## 5. The same bits read as signed or unsigned {#signed-and-unsigned}
+
+### 5.1 A signed declaration {#signed-declaration}
+
+A pattern has no sign of its own. The declaration says how to read it. `reg [3:0] u` reads `1111`
+as 15; `reg signed [3:0] s` reads the same `1111` as two's complement, which is −1, and `%d` prints
+whichever reading the declaration gives.
+
+```verilog
+reg        [3:0] u;   // 1111 prints as 15
+reg signed [3:0] s;   // 1111 prints as -1
+```
+
+Two rules follow the declaration into every expression.
+
+| Rule | Effect |
+|---|---|
+| An expression is signed only if every operand is signed | one unsigned operand makes the whole expression unsigned |
+| A wider target extends the right-hand side | an unsigned value is zero-extended; a signed value is sign-extended |
+
+So `s` assigned to an 8-bit target becomes `1111_1111`, keeping the value −1, while `u` assigned to
+the same target becomes `0000_1111`, keeping 15. Mixing `s + u` drops the sign reading entirely.
+Every runnable example in this course is unsigned; these two rules are all the signed arithmetic you
+need to read them.
+
+<Check
+  id="signed-read"
+  question="s is declared reg signed [3:0] and holds 1111. What does %0d print for s?"
+  answer="-1"
+  explanation="A signed declaration reads the bits as two's complement. 1111 with the top bit set is 15 - 16 = -1. The same bits in an unsigned variable would print 15."
+/>
+
+### 5.2 Assigning between different widths {#assigning-between-widths}
+
+When the value and the target of an assignment have different widths, Verilog makes them match. The
+adjustment is applied to the operands before the expression is evaluated, which is why a wide target
+also widens the arithmetic feeding it (section 6).
+
+| Case | Behavior | Example: assign the 8-bit `1100_0101` |
+|---|---|---|
+| Target is narrower | The upper bits are dropped (truncation) | A 4-bit target keeps `0101` |
+| Target is wider, value unsigned | The upper bits are filled with 0 (zero extension) | A 12-bit target holds `0000_1100_0101` |
+| Target is wider, value `signed` | The upper bits copy the sign bit (sign extension) | A 12-bit target holds `1111_1100_0101` |
+
+Neither case is a compile error, and Icarus prints no warning for either by default; lint tools and
+synthesis tools usually do warn about a truncation. The width you declare for a signal is therefore
+part of how the circuit behaves. The `narrow` and `wide` outputs of
+<Ref docs="verilog/vectors-and-operators" section="width-mismatch-silent">Vectors, bit selects and
+operators</Ref> were the first two rows of this table.
+
+## 6. An expression is computed at the width of its widest participant {#expression-width}
+
+The width of an addition is not decided by the `+`. Verilog looks at the whole assignment: the
+operands and the target. The widest of them sets the width at which the expression is evaluated,
+and a carry survives only if that width has room for it.
+
+### 6.1 Context-determined and self-determined widths {#context-and-self-determined}
+
+Most expressions are evaluated at a width chosen from the whole assignment, not from each operator
+alone. Which rule applies depends on where an operand sits.
+
+| Kind | Operand positions | Evaluated at |
+|---|---|---|
+| Context-determined | Operands of arithmetic and bitwise operators, both branches of `?:`, the right-hand side of an assignment | The widest of those operands **and** the assignment target |
+| Self-determined | Each item inside `{ }`, a shift amount, a comparison result, a condition | Its own width only |
+
+```verilog
+wire [7:0] a, b;
+wire [8:0] total;
+wire [7:0] y;
+assign total = a + b;          // evaluated at 9 bits; the carry lands in bit 8
+assign y     = (a + b) >> 1;   // evaluated at 8 bits; the carry is gone before the shift
+```
+
+In the first assignment the 9-bit target makes the addition 9 bits wide. In the second, every
+participant is 8 bits, so bit 8 of the sum is never produced. `{a + b}` with 8-bit operands is 8
+bits for the same reason: an item inside braces is self-determined.
+
+### 6.2 Widening on purpose, narrowing by accident {#widening-and-narrowing}
+
+| Expression | Addition width | Why |
+|---|---|---|
+| `{1'b0, a} + b` | 9 bits | One 9-bit operand widens the whole expression |
+| `a + b + 0` | 32 bits | The unsized literal `0` is at least 32 bits, 32 in Icarus |
+| `{a + b}` | 8 bits | An item inside braces is self-determined |
+
+**Note.** A sum written inside braces is computed at its operands' width, however wide the
+assignment target is. The concatenation may look as if it widens the result, but the carry was
+already dropped before the braces were applied.
+
+### 6.3 Run: averaging at two widths {#average-example}
+
+`Average.v` takes its width from `#(parameter W = 8)` and writes every port width in terms of `W`;
+how a `parameter` is declared and overridden is the subject of
+<Ref docs="verilog/instances-hierarchy-and-parameters">Instances, hierarchy and parameters</Ref>, and
+here it only means "the same module at two widths". It averages the same two inputs in two ways and
+also outputs their sum.
+
+| Output | Computation | Addition width |
+|---|---|---|
+| `avg_short` | `(a + b) >> 1` | `W` |
+| `avg_full` | `({1'b0, a} + b) >> 1` | `W+1` |
+| `total` | `a + b` assigned to a `W+1`-bit output | `W+1` |
+
+`avg_short` adds at `W` bits and shifts; `avg_full` puts a `1'b0` in front of one operand, which
+widens the whole addition to `W+1` bits; `total` is assigned to a `W+1`-bit output, so the target
+widens the addition.
+
+<Example id="expression-width" file="Average.v" note="the same sum at two widths" />
+
+`Tb.v` places two instances. `average #(.W(8)) wide` keeps the default, and `average #(.W(4)) narrow`
+overrides `W` to 4, which gives that instance 4-bit inputs and a 5-bit `total`. Both instances first
+get a pair whose sum fits, then a pair whose sum overflows.
+
+<Example id="expression-width" file="Tb.v" />
+
+**Predict before you run.** The second 8-bit pair is 200 + 100 = 300, and 300 needs nine bits.
+
+1. Is `avg_short` 22 or 150?
+2. What are `avg_full` and `total`?
+3. For the 4-bit pair 12 + 10, what are `short` and `full`?
+
+<Check
+  id="short-200"
+  question="For the 8-bit instance with 200 and 100, what does short print?"
+  options={["150", "22", "44", "300"]}
+  answer="22"
+  explanation="Every participant in (a + b) >> 1 is 8 bits, so the sum is computed in 8 bits: 300 - 256 = 44. Shifting once gives 22. full keeps the ninth bit and prints 150."
+/>
+
+<Check
+  id="full-12-10"
+  question="For the 4-bit instance with 12 and 10, what does full print?"
+  answer="11"
+  explanation="{1'b0, a} is five bits, so the addition is computed in five bits and 22 survives. Shifting once gives 11. short loses 16 first, computes 6, and prints 3."
+/>
+
+**Check the result.** Press `Run` and compare the two `W8` and two `W4` lines with your answers.
+
+| Output line | What it shows |
+|---|---|
+| The first `W8` and `W4` lines | The sums fit, so `short` and `full` agree |
+| `W8 200,100` | `short` is 22: 300 truncated to 8 bits is 44, shifted once. `full` keeps 300 in 9 bits and prints 150. `total` is 300 |
+| `W4 12,10` | 22 loses 16 in four bits and becomes 6, so `short` is 3, while `full` is 11 |
+
+The `+` operator did not lose the carry. The operands and the target were all too narrow, so nothing
+gave the addition a wider context. One definition produced two differently sized circuits, and each
+instance followed the same rule at its own `W`.
+
+## 7. Change one thing {#change-one-thing}
+
+In `Average.v`, change `avg_short` to `(a + b + 0) >> 1` and run again. Decide first what the
+unsized `0` does to the width of the addition.
+
+<Check
+  id="plus-zero"
+  question="At what width is a + b + 0 computed when a and b are 8 bits?"
+  options={["8 bits", "9 bits", "at least 32 bits"]}
+  answer="at least 32 bits"
+  explanation="The unsized literal 0 is at least 32 bits wide, 32 in Icarus, and the widest operand sets the width of the whole addition. The carry now survives, so short prints the same values as full."
+/>
+
+| Change | What happens |
+|---|---|
+| `avg_short` to `(a + b + 0) >> 1` | The unsized `0` widens the addition to 32 bits, and the second-pair `short` values become 150 and 11 |
+| `avg_full` to `{a + b} >> 1` | The braced sum is evaluated at `W` bits, so `full` drops to 22 and 3, the same as `short` |
+
+## 8. Common mistakes {#common-mistakes}
+
+### 8.1 Losing upper bits in a narrow target {#losing-upper-bits}
+
+```verilog
+wire [3:0] low4;
+assign low4 = 8'hC5;   // low4 is 4'h5; the upper four bits vanish silently
+```
+
+There is no error and, in Icarus, no warning, so when a result looks wrong, check the width of every
+signal the data passes through.
+
+### 8.2 Leading spaces from %d {#leading-spaces-from-d}
+
+`%d` reserves as many columns as the largest value of that width could need, so an 8-bit 7 prints as
+`  7`. Use `%0d` when you want no padding.
+
+### 8.3 An unsized literal widening an expression {#unsized-literal-widening}
+
+```verilog
+wire [7:0] a, b, y;
+assign y = (a + b + 1) >> 1;    // 1 is 32 bits in Icarus, so the whole addition is 32 bits
+assign y = (a + b + 8'd1) >> 1; // an 8-bit addition; the carry is lost
+```
+
+Which line is right depends on what you want, but you should know that one literal changes the
+result. Write sized literals in width-sensitive expressions, and when you need a wider result, widen
+an operand or the target explicitly.
+
+## 9. Practice: keep the carry {#practice-keep-the-carry}
+
+The checkpoint is the Practice problem `carry-out`. A 4-bit adder drives a 5-bit `sum`, yet every
+result above 15 prints exactly 16 too small. Its `assign` writes `{1'b0, a + b}`: the addition sits
+inside braces, so it is self-determined at four bits, and the carry is gone before the leading zero
+is attached. The 5-bit target cannot help from outside the braces. Find where the width of the result
+is decided, rewrite the line so that all five bits of the sum appear, and check that 9 + 8 prints 17
+and 15 + 15 prints 30.
+
+## 10. Summary {#summary}
+
+| Element | Meaning |
+|---|---|
+| `8'hA5` | a sized literal: width, radix (`b`, `o`, `d`, `h`), digits; `_` is ignored, `x` and `z` are digits |
+| `12`, `'hA5` | unsized: at least 32 bits, 32 in Icarus, extended to the context and taking part in its width |
+| `0`, `1`, `x`, `z` | the four values of a bit; a variable that was never assigned is `x`, and an `x` input spreads to every result bit it can reach |
+| `%b`, `%h`, `%d`, `%0d` | how the same bits are printed; `%d` pads to the widest decimal the width can need |
+| `reg signed [3:0]` | the same bits read as two's complement; signed only if every operand is signed |
+| narrower or wider target | truncates the upper bits, or extends with 0 for an unsigned value and with the sign bit for a signed one; Icarus warns about neither by default, lint and synthesis tools usually do |
+| `total = a + b` into a wider `total` | the widest of the operands and the target sets the width: the target widens the addition and keeps the carry |
+| `{a + b}`, a shift amount, a comparison | self-determined: items inside braces keep their own width, so the carry is lost |
+
+## 11. Check your understanding {#check-your-understanding}
+
+1. Only one bit of `nibble` is `x`. Why are all four bits of `nibble + 4'd1` `x`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   In addition, the carry from each bit moves into the bit above. If bit 1 is unknown, both the sum
+   at bit 1 and the carry going upward are unknown, so no result bit can be decided.
+
+   </details>
+
+2. In `average #(.W(4)) narrow`, how wide is `total`, and how wide is the addition that drives
+   `avg_short`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `total` is declared `[W:0]`, so it is 5 bits. The addition for `avg_short` has 4-bit operands and
+   a 4-bit target, so it is evaluated at 4 bits.
+
+   </details>
+
+3. Why does `{1'b0, a} + b` keep the carry while `{a + b}` does not?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `{1'b0, a}` is a `W+1`-bit operand, so the whole addition runs at `W+1` bits. `{a + b}` is an item
+   inside braces, so it is self-determined at `W` bits and the carry bit is never produced.
+
+   </details>

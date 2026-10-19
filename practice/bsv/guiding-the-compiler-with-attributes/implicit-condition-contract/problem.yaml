@@ -6,8 +6,7 @@ description:
   ko: "큐 상태에 의존하는 rule과 모순되는 스케줄링 단언을 제거합니다."
 kind: verification
 order: 46
-relatedDocsPath: "bsv/guiding-the-compiler-with-attributes"
-relatedExampleId: "rule-priority"
+relatedExample: bsv/guiding-the-compiler-with-attributes#rule-priority
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkQueuedConsumer"

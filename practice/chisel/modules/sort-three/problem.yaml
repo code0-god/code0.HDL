@@ -6,8 +6,7 @@ description:
   ko: "두 입력 정렬기를 하나 더 인스턴스화하고 연결해 세 입력 정렬기를 완성합니다."
 kind: implementation
 order: 9
-relatedDocsPath: "chisel/modules"
-relatedExampleId: "hierarchy"
+relatedExample: chisel/modules#hierarchy
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "Sort3"

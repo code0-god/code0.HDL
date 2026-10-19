@@ -1,0 +1,455 @@
+## 1. `RegNext`는 인자를 다음 값으로 받는 레지스터입니다 {#regnext-one-edge-delay}
+
+`RegNext(x, init)`은 레지스터를 만들고 `x`를 그 다음 값으로 연결한 뒤, 레지스터의 현재 값을
+반환합니다. 그 값은 에지 하나 전의 `x`입니다. 둘째 인자는 리셋 값이며, 없으면 리셋도 정해진
+시작 값도 없습니다. 둘을 이어 붙이면 에지 둘만큼 늦어집니다. 둘째 레지스터의 다음 값은 `x`가
+아니라 첫 레지스터의 현재 값입니다. `RegNext`를 하나 거칠 때마다 지연이 한 사이클씩 늘어납니다.
+
+**형식**
+
+```scala
+val d1 = RegNext(io.in, 0.U)   // 에지 하나 전의 in
+val d2 = RegNext(d1, 0.U)      // 에지 둘 전의 in
+```
+
+Chisel을 만지기 전에 두 단계 지연을 채워 보세요. `in` 열은 각 사이클 동안의 입력입니다. 그
+사이클을 끝내는 에지 뒤에 `s1`과 `s2`가 가질 값을 적으세요.
+
+<PredictTable id="delay2-table" model="delay2" cycles="1; 0; 1; 1; 0; 0" />
+
+## 2. 상승 에지는 "지금 1, 에지 하나 전에는 0"입니다 {#rising-edge-detection}
+
+조합 식은 현재 사이클만 봅니다. 시간에 따른 변화를 검출하려면 이전 입력을 레지스터에 두고
+비교해야 합니다. 상승 에지 검출기는 현재 입력과 한 사이클 전 입력을 비교하고, 한 사이클 전 입력은
+`RegNext`로 얻습니다. 이전 값이 0이고 현재 값이 1인 사이클이 상승 에지입니다.
+
+**형식**
+
+```scala
+val 이전_값 = RegNext(신호, 리셋_값)
+val 상승 = 신호 && !이전_값
+```
+
+리셋 값은 리셋이 끝나기 전 사이클의 입력을 회로가 무엇으로 가정하는지 정합니다.
+
+## 3. 예제: 지연 출력과 상승 에지 {#example-edge-detector}
+
+`Edge`의 세 신호는 다음과 같습니다.
+
+| 신호 | 정의 | 의미 |
+|---|---|---|
+| `last` | `RegNext(io.in, false.B)` | 이전 사이클의 입력입니다. 리셋 중에는 false입니다 |
+| `delayed` | `last` | 한 사이클 지연된 입력입니다 |
+| `rise` | `io.in && !last` | 이전 사이클 0, 현재 사이클 1일 때만 참입니다 |
+
+<Example id="regnext" file="Edge.scala" note="last는 이전 입력, rise는 0에서 1로 바뀔 때마다 한 번" />
+
+테스트벤치는 패턴 `0 1 1 1 0 1 0 0`을 사이클마다 하나씩 넣고, step **전에** `delayed`와 `rise`를
+출력한 뒤 step합니다. 따라서 사이클 `n`에 보이는 레지스터 값은 사이클 `n − 1`을 끝낸 에지에서
+저장된 값입니다.
+
+<Example id="regnext" file="Tb.scala" />
+
+**실행하기 전에 예측해 보세요.** 다음 표를 사이클 7까지 채워 보세요. 처음 세 사이클은 채워
+두었습니다.
+
+| 사이클 | `in` | `last` | `delayed` | `rise` |
+|---|---|---|---|---|
+| 0 | 0 | 0 (리셋 값) | 0 | 0 |
+| 1 | 1 | 0 | 0 | 1 |
+| 2 | 1 | 1 (사이클 1의 입력) | 1 | 0 |
+
+`in`은 사이클 1–3 동안 계속 1입니다. 패턴 전체에서 `rise`는 몇 번 1이 되고, 다시 1이 되는
+사이클은 어디일까요?
+
+<Check
+  id="rise-count"
+  question="여덟 사이클 동안 rise가 1인 사이클은 몇 개입니까?"
+  answer="2"
+  explanation="rise는 in이 1이고 last가 0인 사이클에서만 1입니다. 사이클 1(in이 0에서 1로)과 사이클 5(다시 0에서 1로)입니다. 사이클 2와 3에서는 in이 여전히 1이지만 last도 1이어서, 길게 1이 유지되는 구간은 펄스 하나만 냅니다."
+/>
+
+**결과 확인.** `실행`을 누르세요. `delayed`를 `in` 열이 한 줄 내려간 것으로 읽고, 0인 줄 다음에
+1인 줄이 오는 자리에서만 `rise`가 1인지 확인하세요.
+
+| 출력 열 | 확인할 내용 |
+|---|---|
+| `delayed` | `in` 열을 한 줄 아래로 옮긴 것과 같습니다. 레지스터 하나가 정확히 한 사이클을 지연합니다 |
+| `rise` | 0 다음에 1이 오는 사이클 1과 5에서만 1입니다 |
+| 사이클 2–3 | `in`은 1이지만 `last`도 1이므로 `rise`는 0입니다. 1이 길게 이어져도 펄스는 한 번만 나옵니다 |
+
+에지 검출기는 0에서 1로 바뀌는 전이 하나마다 정확히 한 사이클 동안 1을 출력합니다.
+
+## 4. 비교를 바꿔 보세요 {#change-the-comparison}
+
+실행 패널에서 `rise`를 `!io.in && last`로 바꾸고 다시 실행하세요.
+
+<Check
+  id="falling-cycles"
+  question="rise = !io.in && last일 때 출력이 1인 사이클은 어디입니까?"
+  options={["1과 5", "4와 6", "2와 3", "0과 7"]}
+  answer="4와 6"
+  explanation="이제 식은 in이 0이고 이전 in이 1인 자리, 즉 하강 에지에서 참입니다. 패턴은 사이클 4(1 1 1 뒤)와 사이클 6(사이클 5의 1 하나 뒤)에서 떨어집니다. 레지스터는 같고 주변 논리만 다릅니다."
+/>
+
+| 바꿀 곳 | 예상 결과 |
+|---|---|
+| `rise`를 `!io.in && last`로 | 하강 에지 검출기가 되어 1 다음에 0이 오는 사이클 4와 6에서 1이 됩니다. 레지스터는 같고 주변 조합 논리만 다릅니다 |
+| `io.rise := RegNext(io.in && !last, false.B)`로 | 출력에 레지스터가 하나 더 붙어 펄스가 사이클 2와 6으로 한 사이클씩 늦어집니다 |
+
+**참고.** 두 번째 변형처럼 출력을 레지스터로 내보내면 모듈 경계의 타이밍이 뒤의 논리와 분리되지만
+지연이 한 사이클 늘어납니다. 출력을 레지스터로 낼지는 인터페이스마다 정하고, 그 지연을 사용하는
+쪽이 알 수 있게 기록해 두세요.
+
+## 5. VCD 파일에 기록되는 것 {#what-a-vcd-records}
+
+`println`이나 `printf`는 출력하기로 정한 값만 보여 주고, `expect`는 검사하기로 정한 값만
+확인합니다. **파형**은 이름 있는 모든 신호를 모든 사이클에 걸쳐 기록하므로 예상하지 못한 문제도
+찾을 수 있습니다. chiseltest는 파형을 VCD(Value Change Dump) 파일로 기록하고, 테스트벤치가 그
+파일을 실습 환경의 파형 뷰어에 전달합니다.
+
+### 5.1 신호 선언과 변화 기록 {#declarations-and-change-log}
+
+VCD 파일은 두 부분으로 된 텍스트 파일입니다. **header**는 신호마다 한 번씩 폭, 이름, 그리고
+`!`나 `#` 같은 짧은 식별자를 선언합니다. **본문**은 시간 순서의 기록입니다. `#시간` 줄이 현재
+시간을 정하고, 그 뒤의 줄은 그 시간에 값이 바뀐 신호만 기록합니다. 뷰어는 신호의 마지막 값을 다음
+변화까지 유지해 파형을 복원합니다.
+
+**형식**
+
+```text
+$timescale <단위> $end
+$var wire <폭> <식별자> <이름> $end
+#<시간>
+<0 또는 1><식별자>        1비트 신호의 변화
+b<2진수 값> <식별자>      여러 비트 신호의 변화
+```
+
+다음은 1비트 `clk`와 2비트 `q`를 담은 짧은 VCD를 직접 작성한 예입니다.
+
+```text
+$timescale 1ns $end
+$var wire 1 ! clk $end
+$var wire 2 " q $end
+#0
+0!
+b0 "
+#5
+1!
+b1 "
+#10
+0!
+```
+
+| 줄 | 의미 |
+|---|---|
+| `$timescale 1ns $end` | 시간 단위 하나가 1나노초입니다 |
+| `$var wire 1 ! clk $end` | 폭 1비트의 `clk`를 선언하고 식별자 `!`를 붙입니다 |
+| `#0` 뒤의 `0!`, `b0 "` | 시간 0에 `clk`는 0, `q`는 0입니다 |
+| `#5` 뒤의 `1!`, `b1 "` | 시간 5에 `clk`가 상승하고 `q`가 1이 됩니다 |
+| `#10` 뒤의 `0!` | 시간 10에는 `clk`만 바뀝니다. `q`는 1을 유지합니다 |
+
+### 5.2 기록되는 신호 {#which-signals-are-recorded}
+
+chiseltest의 VCD에는 시뮬레이션 회로에서 이름을 가진 신호가 기록됩니다.
+
+| 기록 대상 | 이 장 `Blinker`의 예 |
+|---|---|
+| 최상위 포트. 경로의 `.`를 `_`로 바꿉니다 | `io_en`, `io_led`, `io_count` |
+| 암묵적 클록과 리셋 | `clock`, `reset` |
+| `val`에 담은 레지스터 | `count`, `led` |
+| `val`에 담은 조합 값 | `wrap` |
+
+`val`에 담은 값은 이름을 유지하고, 이름 없는 식은 생성 이름을 받습니다.
+<Ref docs="chisel/printing">하드웨어에서 출력하기</Ref> 장에서 보는 `_count_T` 같은 이름 없는
+임시 노드는 시뮬레이션 회로에는 있지만 VCD에는 기록되지 않습니다.
+
+**참고.** 파형에서 확인할 값은 `val`에 담으세요. 이름을 붙여도 생성되는 하드웨어는 늘어나지
+않습니다.
+
+## 6. chiseltest로 VCD 기록하기 {#recording-a-vcd}
+
+### 6.1 `WriteVcdAnnotation` {#writevcdannotation}
+
+`test`에 전달한 `annotation` 목록에 `WriteVcdAnnotation`이 있으면 chiseltest가 VCD를 기록합니다.
+이 `annotation`은 `chiseltest.simulator`에 있습니다.
+
+**형식**
+
+```scala
+import chiseltest.simulator.WriteVcdAnnotation
+
+test(new 최상위_모듈, Seq(WriteVcdAnnotation), "이름") { dut => ... }
+```
+
+```scala
+test(new Counter, Seq(WriteVcdAnnotation), "run1") { dut =>
+  dut.io.en.poke(true.B)
+  dut.clock.step(5)
+}
+// test_run_dir/run1/Counter.vcd가 생성됩니다
+```
+
+| 코드 | 효과 |
+|---|---|
+| `Seq(WriteVcdAnnotation)` | 이 테스트의 VCD 출력을 켭니다 |
+| `"run1"` | 작업 디렉터리를 `test_run_dir/run1/`로 고정합니다 |
+| `Counter` | 최상위 모듈 이름이 파일 이름이 됩니다. `Counter.vcd`입니다 |
+
+이름 인자가 없으면 디렉터리는 실행할 때마다 바뀌는 `test_run_dir/chisel_test_<밀리초>/`입니다.
+고정된 이름을 전달해야 경로를 미리 알 수 있습니다.
+
+### 6.2 실습 환경에 파일 전달하기 {#handing-the-file-to-the-lab}
+
+실습 환경은 실행 작업 디렉터리의 `dump.vcd` 파일만 파형으로 표시합니다. 명령이 끝나면 런타임이 이
+파일을 브라우저로 보냅니다. chiseltest는 이 규칙을 모르므로 테스트벤치가 파일을 직접 복사합니다.
+
+**형식**
+
+```scala
+import java.nio.file.{Files, Paths, StandardCopyOption}
+
+Files.copy(원본_경로, Paths.get("dump.vcd"), StandardCopyOption.REPLACE_EXISTING)
+```
+
+복사는 `test`가 반환된 **뒤에** 해야 합니다. 테스트 본문이 실행되는 동안에는 VCD 파일이 아직
+없습니다. 시뮬레이터는 테스트가 끝날 때 파일을 기록하므로 본문 안에서 복사하면 복사할 파일을 찾지
+못합니다.
+
+**주의.** 복사하기 전에 파일이 있는지 확인하고, 없으면 예외를 발생시키세요. 이 검사가 없으면
+`annotation`이 빠지거나 경로가 틀려도 실행은 성공하고 파형만 표시되지 않습니다.
+
+## 7. 예제: 같은 이야기를 파형으로 {#example-blinker-waveform}
+
+`Blinker`의 3비트 레지스터 `count`는 `io.en`이 1인 동안 0부터 5까지 센 뒤 0으로 돌아갑니다.
+`wrap`은 `count`가 5일 때 참인 이름 있는 조합 신호이므로 파형에도 나타납니다. `led`는 `count`가
+0으로 돌아갈 때마다 반전됩니다. 두 레지스터는 출력 포트도 구동합니다.
+
+<Example id="vcd" file="Blinker.scala" note="카운터와 토글, 이름 있는 모든 신호가 기록됨" />
+
+`Tb.scala`는 `Seq(WriteVcdAnnotation)`과 이름 `"tb"`를 전달합니다. `en`을 1로 `poke`하고 step
+여덟 번 동안 `count`와 `led`를 출력한 뒤, `en`을 0으로 `poke`하고 step 두 번을 더 실행합니다.
+`test`가 반환되면 `test_run_dir/tb/Blinker.vcd`가 있는지 확인하고, 없으면 예외를 발생시키며, 있으면
+`dump.vcd`로 복사합니다.
+
+<Example id="vcd" file="Tb.scala" />
+
+처음 여덟 사이클의 값을 따라가 보세요. `count`는 1, 2, 3, 4, 5로 증가합니다. `count`가 5인 동안
+`wrap`이 참이므로 다음 에지에서 `count`는 0이 되고 `led`는 1로 바뀝니다. 그 뒤 `count`는 1, 2로
+이어집니다. `en`이 0인 마지막 step 두 번은 아무것도 바꾸지 않습니다.
+
+**실행하기 전에 예측해 보세요.**
+
+<Check
+  id="led-first-one"
+  question="led가 처음 1로 읽히는 CYCLE 줄은 몇 번입니까?"
+  answer="6"
+  explanation="count는 1번부터 5번 줄에서 1부터 5로 읽힙니다. 5인 동안 wrap이 참이므로 6번 줄을 만드는 에지가 count를 0으로 되돌리고 led를 뒤집습니다. 파형에서는 두 변화가 같은 상승 에지에 놓여 있습니다."
+/>
+
+<Check
+  id="reset-edges"
+  question="파형에서 reset이 1인 동안 clock의 상승 에지는 몇 번 있습니까?"
+  answer="1"
+  explanation="chiseltest는 본문 전에 리셋을 클록 한 사이클 동안 1로 유지하므로 그 안에 상승 에지가 정확히 하나 들어갑니다. 이 사이클은 테스트벤치가 출력하는 CYCLE 번호에 포함되지 않습니다."
+/>
+
+시간축에서 두 가지를 더 정하세요. `io_en`은 상승 에지에서 바뀔까요, 에지 사이에서 바뀔까요?
+`count`, `wrap`, `led`, `io_led`가 한꺼번에 바뀌는 에지는 언제일까요?
+
+**결과 확인.** 텍스트 출력은 위 추적과 같습니다. `CYCLE 6`부터 `count`가 0으로 돌아가며 `led`가
+1이 되고, 마지막에 `COPIED` 줄이 출력됩니다. 파형은 출력 아래에 표시됩니다. 클록 주기는 `1ns`
+timescale 기준 10 시간 단위이며, 상승 에지는 11, 21, 31, …, 하강 에지는 16, 26, …에 있습니다.
+
+| 시간 | 변화 | 확인할 내용 |
+|---|---|---|
+| 0 | `reset` = 1 | chiseltest의 리셋 사이클이 시작됩니다 |
+| 1 | `clock` 상승 | 리셋 중의 유일한 상승 에지입니다 |
+| 6 | `clock` 하강, `reset` = 0, `io_en` = 1 | 리셋이 끝나고 첫 `poke`가 에지 사이에 기록됩니다 |
+| 11, 21, 31, 41 | `clock` 상승, `count`가 1부터 4까지 | 레지스터는 상승 에지에서만 바뀝니다 |
+| 51 | `count` = 5, `wrap` = 1 | 조합 `val`은 자신이 읽는 레지스터와 같은 시간에 바뀝니다 |
+| 61 | `count` = 0, `wrap` = 0, `led` = 1, `io_led` = 1 | 에지 하나에서 여러 신호가 동시에 바뀝니다 |
+| 86 | `io_en` = 0 | step 여덟 번 뒤의 `poke`입니다. 이번에도 하강 에지 시간입니다 |
+
+`poke`는 step 사이에 실행되고, treadle은 이를 실행 시점의 시간에 기록합니다. 그 시간은 상승
+에지와 상승 에지의 한가운데입니다. 뷰어는 header 필드가 아니라 변화 기록에서 시작 시간을 계산하며,
+이 VCD의 첫 변화가 시간 0이므로 시간 0이 왼쪽 끝에 놓입니다.
+
+파형은 테스트벤치가 텍스트로 출력한 것과 같은 시뮬레이션을 이름 있는 모든 신호에 걸쳐 보여
+줍니다. 텍스트에는 없던 리셋 사이클과, `poke`와 에지 사이의 반 주기 간격도 파형에서 확인할 수
+있습니다. 입력 변화는 그려진 시점에서 읽고 레지스터 변화는 상승 에지에서 읽으세요. 첫 `poke` 전의
+활동은 리셋 사이클입니다.
+
+**직접 바꿔 보세요.**
+
+1. `val wrap`을 지우고, `wrap`을 쓰던 두 곳에 `count === 5.U`를 직접 써 보세요. 회로 동작은
+   같지만 VCD 신호 목록에서 `wrap`이 사라집니다. 비교 노드는 여전히 있지만 VCD가 생략하는 생성
+   이름을 받습니다.
+2. `Seq(WriteVcdAnnotation)` 대신 `Seq()`를 전달해 보세요. 테스트는 같은 여덟 줄을 출력하지만
+   VCD가 생성되지 않으므로, 존재 검사가
+   `java.lang.RuntimeException: VCD not found: test_run_dir/tb/Blinker.vcd`로 실행을 실패시킵니다.
+3. `annotation`은 되살리고 `"tb"` 인자를 지워 보세요. VCD가
+   `test_run_dir/chisel_test_1792139124602/` 같은 디렉터리에 생성되어 고정 경로와 맞지 않으므로
+   같은 `VCD not found` 오류가 발생합니다.
+
+## 8. 자주 하는 실수 {#common-mistakes}
+
+### 8.1 테스트 본문 안에서 VCD 복사하기 {#copying-inside-the-test-body}
+
+```scala
+// 잘못된 코드: 본문 실행 중에는 파일이 아직 없습니다
+test(new Blinker, Seq(WriteVcdAnnotation), "tb") { dut =>
+  dut.clock.step(8)
+  Files.copy(vcd, Paths.get("dump.vcd"))
+}
+
+// 바른 코드: test가 반환된 뒤 복사합니다
+test(new Blinker, Seq(WriteVcdAnnotation), "tb") { dut =>
+  dut.clock.step(8)
+}
+Files.copy(vcd, Paths.get("dump.vcd"), StandardCopyOption.REPLACE_EXISTING)
+```
+
+시뮬레이터는 테스트가 끝날 때 VCD를 기록합니다. 본문이 실행되는 동안 `test_run_dir/tb/Blinker.vcd`
+경로에는 파일이 없습니다.
+
+### 8.2 테스트 이름 빠뜨리기 {#leaving-out-the-test-name}
+
+```scala
+// 잘못된 코드: 실행할 때마다 디렉터리 이름이 바뀝니다
+test(new Blinker, Seq(WriteVcdAnnotation)) { dut => ... }
+
+// 바른 코드: 고정된 디렉터리
+test(new Blinker, Seq(WriteVcdAnnotation), "tb") { dut => ... }
+```
+
+이름이 없으면 VCD는 `test_run_dir/chisel_test_<밀리초>/`에 생성되므로 고정된 복사 경로로 찾을 수
+없습니다.
+
+### 8.3 이름 없는 식이 파형에 나오기를 기대하기 {#unnamed-expression-in-waveform}
+
+```scala
+// 잘못된 코드: 비교 결과에 이름이 없어 VCD에 기록되지 않습니다
+when (io.en && count === 5.U) { led := !led }
+
+// 바른 코드: val에 담습니다
+val toggle = io.en && count === 5.U
+when (toggle) { led := !led }
+```
+
+VCD에는 이름 있는 값만 기록됩니다. `val`에 담으면 `toggle`이 `count`, `led`와 함께 VCD에
+나타납니다.
+
+### 8.4 `poke`를 레지스터 변화로 읽기 {#reading-a-poke-as-a-register-change}
+
+```scala
+dut.io.en.poke(true.B)   // io_en은 지금, 에지 사이에서 바뀝니다
+dut.clock.step()         // count는 이 상승 에지에서 바뀝니다
+```
+
+`poke`는 실행된 순간에 기록되므로 상승 에지와 반 사이클 떨어져 있습니다. 입력은 바뀐 시점에서,
+레지스터 변화는 상승 에지에서 읽으세요. 첫 `poke` 전의 변화는 chiseltest의 리셋 사이클입니다.
+
+### 8.5 확인 없이 복사하기 {#copying-without-checking}
+
+```scala
+// 잘못된 코드: 파일이 없으면 이유를 알려 주지 않는 NoSuchFileException이 발생합니다
+Files.copy(vcd, Paths.get("dump.vcd"))
+
+// 바른 코드: 무엇이 없는지 알립니다
+if (!Files.exists(vcd)) throw new RuntimeException(s"VCD not found: $vcd")
+Files.copy(vcd, Paths.get("dump.vcd"), StandardCopyOption.REPLACE_EXISTING)
+```
+
+명시적인 검사는 기대한 경로를 메시지에 담으므로 빠진 `annotation`이나 틀린 테스트 이름을 바로 찾을
+수 있습니다.
+
+## 9. 적용: 에지를 세고, 파형 둘을 읽기 {#apply-edges-and-waveforms}
+
+아래 채점 실습 문제의 카운터는 `in`이 1인 사이클마다 1을 더합니다. 0에서 1로 바뀔 때마다 한 번만
+더하게 바꾸세요. `rise`에는 이전 입력이 필요하고, 그것은 3절과 같이 리셋 값이 `false.B`인
+`RegNext`입니다. 리셋이 끝날 때 입력이 이미 1이면 에지 하나로 셉니다. 레지스터가 이전 입력을
+0이라고 말하기 때문입니다. **실행**을 누르기 전에 사이클별 표를 먼저 써 보세요.
+
+`vcd` 예제 아래의 실습 문제 둘은 파형을 읽어 해결합니다. 첫 문제의 PWM 생성기는 출력이 1이 되지
+않습니다. duty 레지스터를 주기가 끝나는 에지에서만 갱신하고, 파형의 `count`와 `level`로 그 시점을
+확인해 보세요. 두 번째 문제의 tick 분주기는 일시 정지 뒤 tick이 늦게 나옵니다. `en`이 0인 동안
+`phase`가 어떻게 바뀌는지 파형에서 찾아보세요.
+
+## 10. 정리 {#summary}
+
+| 요소 | 뜻 |
+|---|---|
+| `RegNext(x, init)` | 에지 하나 뒤의 `x`. 리셋 뒤에는 `init`. `init`이 없으면 리셋도 정해진 시작 값도 없음 |
+| `RegNext` 둘을 연결 | 에지 둘의 지연 |
+| `x && !RegNext(x, false.B)` | 상승 에지 펄스. 0에서 1로 바뀔 때마다 한 사이클. `!x && 이전_값`은 하강 에지 |
+| 레지스터로 낸 출력 | 지연이 한 사이클 늘어남. 인터페이스마다 정하고 기록 |
+| VCD | 신호 선언 header 뒤에 시간별 값 변화 기록이 이어지는 텍스트 파일 |
+| `WriteVcdAnnotation` | `test`의 `annotation` 목록에 전달하면 `<최상위 모듈>.vcd`를 기록 |
+| 위치 | 테스트 이름이 있으면 `test_run_dir/<이름>/`, 없으면 시간값이 붙은 디렉터리 |
+| 실습 환경 뷰어 | 작업 디렉터리의 `dump.vcd`를 표시. `test` 반환 뒤에 복사 |
+| 기록되는 신호 | 포트, `clock`, `reset`, `val`로 이름 붙인 레지스터와 wire. 이름 없는 임시 노드는 생략 |
+| 시간축 | 리셋 중 상승 에지 하나, 10 시간 단위마다 상승 에지, 에지 사이의 `poke` |
+
+## 11. 확인 문제 {#check-your-understanding}
+
+1. 에지 예제의 사이클 2에서 `in`이 여전히 1인데 `rise`가 0인 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   사이클 1의 끝 에지에서 `last`가 1을 저장했습니다. 사이클 2에서는 `in`과 `last`가 모두 1이므로
+   `io.in && !last`가 거짓입니다.
+
+   </details>
+
+2. 테스트벤치가 테스트 본문 안이 아니라 `test` 반환 뒤에 VCD를 복사하는 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   시뮬레이터는 테스트가 끝날 때 VCD 파일을 기록합니다. 본문이 실행되는 동안에는 파일이 아직
+   없습니다.
+
+   </details>
+
+3. 파형에서 리셋 사이클에 속하는 상승 에지는 어느 것이며, 그 에지를 `CYCLE 1`로 세지 않는 이유는
+   무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `reset`이 1인 시간 1의 에지입니다. chiseltest가 테스트 본문 실행 전에 그 사이클을 수행하며,
+   `CYCLE` 번호는 본문의 step만 셉니다.
+
+   </details>
+
+4. `io_en`이 상승 에지가 아니라 시간 6에 바뀌는 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `poke`는 step 사이에 실행되고 treadle은 실행 시점의 시간에 기록합니다. 리셋 사이클이 끝난
+   시점의 시간은 6이며, 시간 1과 11의 상승 에지 한가운데입니다.
+
+   </details>
+
+5. 조건 `io.en && wrap`을 파형에 `toggle`이라는 이름으로 나타내려면 무엇을 바꿔야 할까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `val toggle = io.en && wrap`처럼 `val`에 담고 `when`에서 `toggle`을 사용합니다. 값이
+   `toggle`이라는 이름을 얻으므로 VCD에 기록됩니다.
+
+   </details>
+
+6. 실행이 성공하고 모든 줄이 출력되었는데 파형이 표시되지 않습니다. 무엇을 먼저 확인해야 할까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   작업 디렉터리에 `dump.vcd`가 만들어졌는지 확인합니다. 테스트벤치는 `test`가 반환된 뒤 VCD를 그
+   위치로 복사해야 합니다. 복사 전에 존재 검사를 두면 파일이 없을 때 명확한 실패로 알 수 있습니다.
+
+   </details>

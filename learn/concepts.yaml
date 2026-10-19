@@ -78,3 +78,28 @@ chisel/regnext-delay: { en: "RegNext, one- and two-stage delay", ko: "RegNext·�
 chisel/submodules: { en: "Child modules and Bundles", ko: "하위 Module·Bundle" }
 chisel/enum-fsm: { en: "ChiselEnum, state register, branches", ko: "ChiselEnum·상태 레지스터·분기" }
 chisel/independent-design: { en: "A parameterisable design from a requirement", ko: "요구사항으로 매개변수화 가능한 설계" }
+
+# Chapters merged from the former reference chapters (one concept each)
+verilog/testbench-techniques: { en: "Testbench techniques", ko: "테스트벤치 기법" }
+verilog/waveform-recording: { en: "Recording waveforms", ko: "파형 기록" }
+bsv/readiness-and-module-boundaries: { en: "Readiness, module arguments, and synthesis boundaries", ko: "준비 조건·모듈 인자·합성 경계" }
+bsv/user-defined-types: { en: "User-defined types", ko: "사용자 정의 타입" }
+bsv/lexical-elements: { en: "Lexical elements", ko: "어휘 요소" }
+bsv/packages: { en: "Packages", ko: "패키지" }
+bsv/variables-loops-and-literal-context: { en: "Variables, loops, and the context of a literal", ko: "변수·반복문·리터럴의 문맥" }
+bsv/typeclasses-and-provisos: { en: "Typeclasses and provisos", ko: "타입클래스와 proviso" }
+bsv/pattern-matching: { en: "Pattern matching", ko: "패턴 매칭" }
+bsv/rules-as-values: { en: "Rules as values", ko: "값으로 다루는 rule" }
+bsv/static-and-dynamic-semantics: { en: "Static and dynamic semantics: phases and scheduling relations", ko: "정적·동적 의미론: 단계와 스케줄링 관계" }
+bsv/finite-state-machines: { en: "Finite state machines with StmtFSM", ko: "StmtFSM으로 만드는 유한 상태 기계" }
+bsv/important-primitives: { en: "FIFOs, split, and the library primitives", ko: "FIFO·split·라이브러리 primitive" }
+bsv/guiding-the-compiler-with-attributes: { en: "Guiding the compiler with attributes", ko: "어트리뷰트로 컴파일러 제어하기" }
+bsv/embedding-rtl-in-bsv: { en: "Embedding RTL in a BSV design", ko: "BSV 설계에 RTL 포함하기" }
+bsv/embedding-c-in-bsv: { en: "Embedding C in a BSV design", ko: "BSV 설계에 C 포함하기" }
+chisel/selection-utilities: { en: "Selecting with MuxCase, MuxLookup, PriorityMux and Mux1H", ko: "MuxCase·MuxLookup·PriorityMux·Mux1H로 선택하기" }
+chisel/bundles-vecs: { en: "Bundles and Vecs", ko: "Bundle과 Vec" }
+chisel/memories: { en: "Memories", ko: "메모리" }
+chisel/interfaces-and-connections: { en: "Interfaces and connections", ko: "인터페이스와 연결" }
+chisel/polymorphism-and-parameterization: { en: "Polymorphism and parameterization", ko: "다형성과 매개변수화" }
+chisel/printing: { en: "Printing from hardware", ko: "하드웨어에서 출력하기" }
+chisel/testbench-techniques: { en: "Testbench techniques", ko: "테스트벤치 기법" }

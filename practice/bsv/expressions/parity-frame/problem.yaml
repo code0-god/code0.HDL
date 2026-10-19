@@ -6,8 +6,7 @@ description:
   ko: "타입이 있는 비트 필드를 연결하고 리덕션 식으로 프레임 패리티를 계산합니다."
 kind: verification
 order: 31
-relatedDocsPath: "bsv/expressions"
-relatedExampleId: "bit-composition"
+relatedExample: bsv/expressions#bit-composition
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

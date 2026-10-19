@@ -1,0 +1,37 @@
+title:
+  en: Reset, enable and priority
+  ko: 리셋·enable·우선순위
+summary:
+  en: Give a register a synchronous reset and an enable, order the if/else chain so reset wins, and make a counter wrap where the requirement says rather than where the width runs out.
+  ko: 레지스터에 동기 리셋과 enable을 주고, 리셋이 이기도록 if/else 연쇄의 순서를 정하고, 폭이 다하는 지점이 아니라 요구사항이 정한 값에서 카운터가 되돌아가게 합니다.
+objectives:
+  en:
+    - Write a synchronous reset inside the clocked block and say at which edge it takes effect
+    - Add an enable as a branch that assigns nothing when it is low, and explain why a missing branch means hold here but a latch in a combinational block
+    - Order an if/else chain so that reset wins over enable, and trace the nested version that silently ignores reset
+    - Make a counter wrap at a value the requirement sets and predict the trace when the comparison is off by one
+  ko:
+    - 클록 블록 안에 동기 리셋을 쓰고 어느 에지에서 효과가 나는지 말할 수 있습니다
+    - enable이 0일 때 아무것도 대입하지 않는 분기로 enable을 추가하고, 빠진 분기가 여기서는 유지를, 조합 블록에서는 래치를 뜻하는 이유를 설명할 수 있습니다
+    - 리셋이 enable을 이기도록 if/else 연쇄의 순서를 정하고, 리셋을 조용히 무시하는 중첩한 판을 추적할 수 있습니다
+    - 요구사항이 정한 값에서 카운터가 되돌아가게 하고, 비교값이 하나 어긋났을 때의 추적을 예측할 수 있습니다
+provides:
+  - verilog/reset-enable
+requires:
+  - reset
+  - enable
+  - clock-cycle
+  - width-range
+  - verilog/register-nonblocking
+examples:
+  - verilog/testbench#counter-trace
+problems:
+  - testbench/decade-counter
+checkpoint:
+  kind: grade
+  problem: testbench/decade-counter
+remediation:
+  - clock-reset-enable
+related:
+  - verilog/registers-and-nonblocking#counter-trace
+  - verilog/testbench-techniques

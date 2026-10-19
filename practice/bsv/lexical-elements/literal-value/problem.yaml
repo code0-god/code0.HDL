@@ -6,8 +6,7 @@ description:
   ko: "컴파일되는 리터럴 오류 네 개를 진단하고 요구된 값을 복구합니다."
 kind: implementation
 order: 4
-relatedDocsPath: "bsv/lexical-elements"
-relatedExampleId: "integer-literals"
+relatedExample: bsv/lexical-elements#integer-literals
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

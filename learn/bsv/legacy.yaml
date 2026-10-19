@@ -1,0 +1,65 @@
+lessons:
+  01-a-module-and-its-interface: a-module-and-its-interface
+  02-bool-bit-and-functions: bool-bit-and-functions
+  03-type-width-and-conversion: types-widths-and-conversion
+  04-selection-with-conditionals: selection-and-dont-care
+  05-registers-and-one-rule: registers-and-one-rule
+  06-guards-hold-and-stop: guards-hold-and-stop
+  07-two-rules-and-shared-state: rules-sharing-state
+  08-methods-value-action-actionvalue: methods-value-action-actionvalue
+  09-a-small-state-machine: state-machines
+  10-design-from-a-requirement: design-from-a-requirement
+docs:
+  introduction:
+    - a-module-and-its-interface
+    - registers-and-one-rule
+    - guards-hold-and-stop
+    - rules-sharing-state
+    - readiness-and-module-boundaries
+  modules-and-interfaces:
+    - a-module-and-its-interface
+    - methods-value-action-actionvalue
+    - readiness-and-module-boundaries
+  expressions:
+    - bool-bit-and-functions
+    - types-widths-and-conversion
+    - selection-and-dont-care
+    - methods-value-action-actionvalue
+    - rules-as-values
+  variable-declarations-and-statements:
+    - bool-bit-and-functions
+    - selection-and-dont-care
+    - registers-and-one-rule
+    - variables-loops-and-literal-context
+  types:
+    - types-widths-and-conversion
+    - typeclasses-and-provisos
+  important-primitives:
+    - types-widths-and-conversion
+    - registers-and-one-rule
+    - important-primitives
+  lexical-elements:
+    - selection-and-dont-care
+    - lexical-elements
+  static-and-dynamic-semantics:
+    - guards-hold-and-stop
+    - rules-sharing-state
+    - readiness-and-module-boundaries
+    - state-machines
+    - static-and-dynamic-semantics
+  user-defined-types:
+    - user-defined-types
+  packages:
+    - packages
+  typeclasses-and-provisos:
+    - typeclasses-and-provisos
+  pattern-matching:
+    - pattern-matching
+  finite-state-machines:
+    - finite-state-machines
+  guiding-the-compiler-with-attributes:
+    - guiding-the-compiler-with-attributes
+  embedding-rtl-in-bsv:
+    - embedding-rtl-in-bsv
+  embedding-c-in-bsv:
+    - embedding-c-in-bsv

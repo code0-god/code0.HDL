@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { allDocs, DEFAULT_LOCALE } from './lab-helpers.mjs'
+import { allChapters, DEFAULT_LOCALE } from './lab-helpers.mjs'
 
 // Test that Next.js app structure is properly scaffolded
 test('Next.js layout.tsx exists', () => {
@@ -18,12 +18,12 @@ test('Next.js page.tsx exists', () => {
   const pagePath = join(process.cwd(), 'app', 'page.tsx')
   const content = readFileSync(pagePath, 'utf-8')
   // The home page reads the tree off disk now, so the language names are not
-  // typed into it; what it must still do is link into the docs, through the
+  // typed into it; what it must still do is link into the textbook, through the
   // course cards that read the chapter inventory.
   assert(content.includes('DEFAULT_LOCALE'))
   assert(content.includes('CourseCards'))
   const cards = readFileSync(join(process.cwd(), 'components', 'docs', 'CourseCards.tsx'), 'utf-8')
-  assert(cards.includes('topicsFor'))
+  assert(cards.includes('chaptersFor'))
 
   // The languages live in lib/i18n.ts, which the nav, the home page and the
   // route all read. Asserting on literals in the page would only prove where
@@ -69,20 +69,21 @@ test('API has size limits', () => {
   assert(content.includes('validateFiles'))
 })
 
-test('every doc has prose the router can serve', () => {
-  for (const { language, topic } of allDocs()) {
-    const path = join(process.cwd(), 'docs', language, topic, `${DEFAULT_LOCALE}.mdx`)
+test('every chapter has prose the router can serve', () => {
+  for (const { course, id } of allChapters()) {
+    const path = join(process.cwd(), 'learn', course, id, `${DEFAULT_LOCALE}.mdx`)
     assert(readFileSync(path, 'utf-8').length > 0, `empty or missing ${path}`)
   }
 })
 
-test('the locale route generates its own params', () => {
-  const routePath = join(process.cwd(), 'app', 'docs', '[locale]', '[language]', '[topic]', 'page.tsx')
+test('the chapter route generates its own params', () => {
+  const routePath = join(process.cwd(), 'app', 'learn', '[locale]', '[course]', '[chapter]', 'page.tsx')
   const content = readFileSync(routePath, 'utf-8')
   assert(content.includes('generateStaticParams'))
   // Params come from the discovered tree rather than a list typed here, which
   // is what lets a BSV chapter appear without touching the route.
-  assert(content.includes('allDocs'))
+  assert(content.includes('chaptersFor'))
+  assert(content.includes('courses()'))
   assert(content.includes('LOCALES'))
 })
 

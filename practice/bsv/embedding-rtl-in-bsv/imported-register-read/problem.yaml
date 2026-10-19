@@ -6,8 +6,7 @@ description:
   ko: "수정할 수 있는 결과 연결이 고정된 가져온 RTL 값을 숨기는 원인을 찾아 수정합니다."
 kind: verification
 order: 48
-relatedDocsPath: "bsv/embedding-rtl-in-bsv"
-relatedExampleId: "clocked-method"
+relatedExample: bsv/embedding-rtl-in-bsv#clocked-method
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkRegisterReader"

@@ -1,0 +1,39 @@
+title:
+  en: Hardware fundamentals
+  ko: 하드웨어 기초
+summary:
+  en: Bits, logic, state and time, with experiments you can operate in the page. No HDL is needed yet; each language course says which chapter it builds on.
+  ko: 비트·논리·상태·시간을 페이지 안에서 직접 조작하는 실험과 함께 익힙니다. 아직 HDL은 필요하지 않으며, 각 언어 과정이 어느 장을 전제로 하는지 밝힙니다.
+outcomes:
+  en:
+    - Read and write binary and hexadecimal values of a given width
+    - Turn a condition in words into a logic expression and a truth table
+    - Predict a register, a counter and a two-stage delay cycle by cycle
+    - Turn a requirement into normal, boundary and reset test cases
+  ko:
+    - 정해진 폭의 이진수·16진수 값을 읽고 씁니다
+    - 말로 된 조건을 논리식과 진리표로 옮깁니다
+    - 레지스터·카운터·2단 지연의 동작을 사이클 단위로 예측합니다
+    - 요구사항에서 정상·경계·리셋 테스트 사례를 뽑습니다
+prerequisites:
+  en: Nothing. Each chapter says what it builds on.
+  ko: 없습니다. 각 장이 무엇을 전제로 하는지 밝힙니다.
+parts:
+  - id: numbers-and-logic
+    title:
+      en: Numbers and logic
+      ko: 수와 논리
+    chapters:
+      - bits-and-numbers
+      - logic-and-truth-tables
+      - wiring-and-combinational-circuits
+      - width-and-sign
+  - id: state-and-time
+    title:
+      en: State, time and verification
+      ko: 상태·시간·검증
+    chapters:
+      - state-and-registers
+      - clock-reset-enable
+      - waveforms-and-time
+      - design-and-verification

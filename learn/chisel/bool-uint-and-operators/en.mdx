@@ -1,0 +1,365 @@
+## 1. Bool is one bit; UInt is a row of bits {#bool-and-uint}
+
+Every port and wire in Chisel carries a value of a Chisel type. The two types this chapter needs are
+`Bool()`, a single bit whose literals are `true.B` and `false.B`, and `UInt(n.W)`, an unsigned number
+`n` bits wide whose literals are written `5.U` or `"hc5".U`. A `Bool` is also a 1-bit `UInt`, so it can
+drive a `UInt` sink. Both types describe hardware that carries a value only during simulation; the
+Scala `Boolean` and `Int` that steer elaboration are different things, as
+<Ref docs="chisel/module-io-and-connect" section="scala-values-and-chisel-values">the first chapter</Ref>
+showed.
+
+| Type | Width | Literals | Typical use |
+|---|---|---|---|
+| `Bool()` | 1 | `true.B`, `false.B` | a condition, a flag, a single wire |
+| `UInt(8.W)` | 8 | `197.U`, `"hc5".U`, `"b1100_0101".U` | data, counts, addresses |
+
+Widths, the signed type `SInt`, and the width every literal gets are the subject of
+<Ref docs="chisel/widths-sint-and-arithmetic">Widths, SInt, and arithmetic</Ref>. This chapter needs
+only the fact that an 8-bit `UInt` is eight wires, numbered 7 down to 0.
+
+## 2. Expressions build circuits {#expressions-build-circuits}
+
+A combinational circuit computes its outputs from its current inputs alone, with no memory of earlier
+cycles. In Chisel you describe it with expressions and connections, and elaboration turns each
+operator into a node of the circuit graph. `(a & b) | (~c & d)` is a tree: input wires at the leaves,
+operators inside, and the final `|` at the root. During elaboration, each operator call adds one node
+to the circuit graph and returns that node's output.
+
+```scala
+val t = io.a & io.b        // one AND node
+io.x := t | io.c           // t feeds an OR node
+io.y := t ^ io.d           // t also feeds an XOR node
+```
+
+| Code | What it builds |
+|---|---|
+| `io.a & io.b` | One AND node |
+| `val t = ...` | No hardware; a Scala name for the AND node's output |
+| `t \| io.c` and `t ^ io.d` | Two more nodes that share `t` as an input |
+
+A `val` lets one node feed several later expressions. That sharing, called fan-out, turns a tree into
+a general directed acyclic graph. During simulation the whole graph is recomputed whenever an input
+changes.
+
+## 3. Operators {#operators}
+
+### 3.1 Bitwise and logical operators {#bitwise-and-logical-operators}
+
+Bitwise operators work on every bit of a `UInt`, `SInt`, or `Bool`. Logical operators work on `Bool`
+only.
+
+**Syntax**
+
+```scala
+~x       x & y     x | y     x ^ y      // bitwise
+!b       b && c    b || c               // logical, Bool only
+```
+
+```scala
+val enable = io.valid && !io.stall   // Bool
+val masked = io.data & "h0f".U       // keeps the low 4 bits of an 8-bit value
+val flipped = ~io.data               // inverts all 8 bits
+```
+
+| Operator | Meaning | Result width |
+|---|---|---|
+| `~x` | NOT of every bit | `w(x)` |
+| `x & y`, `x \| y`, `x ^ y` | AND, OR, XOR bit by bit | `max(w(x), w(y))` |
+| `!b`, `b && c`, `b \|\| c` | Logical NOT, AND, OR | 1 |
+
+### 3.2 Arithmetic and comparison {#arithmetic-and-comparison}
+
+Arithmetic follows the width rules in
+<Ref docs="chisel/widths-sint-and-arithmetic" section="operator-result-widths">Widths, SInt, and arithmetic</Ref>.
+Comparisons always produce a `Bool`.
+
+**Syntax**
+
+```scala
+x + y   x - y   x * y   x / y   x % y   x +& y   x -& y
+x === y   x =/= y   x < y   x <= y   x > y   x >= y
+```
+
+```scala
+val isZero   = io.count === 0.U
+val notThree = io.x =/= 3.U
+val inRange  = io.temp >= 20.U && io.temp < 30.U
+```
+
+Equality is written `===` and inequality `=/=`, with three characters. Scala reserves `==` for
+comparing Scala objects: `io.x == io.y` asks whether the two port objects are the same object during
+elaboration, and returns a Scala `Boolean` that cannot drive hardware.
+
+### 3.3 Operator precedence {#operator-precedence}
+
+Chisel operators are Scala methods, so they follow Scala's precedence, not Verilog's. Scala ranks an
+operator by its first character, and `=` ranks above `&`, `^`, and `|`.
+
+```scala
+io.x & io.y === io.y      // parsed as io.x & (io.y === io.y)
+(io.x & io.y) === io.y    // what was meant
+```
+
+**Caution.** Any comparison mixed with `&`, `^`, or `|` needs parentheses. The wrong grouping compiles
+and quietly computes something else; section 4 shows the result.
+
+### 3.4 Bit fields {#bit-fields}
+
+A bit field selects some bits of a value. Bits are numbered from the least significant bit, starting
+at 0.
+
+**Syntax**
+
+```scala
+x(i)         // bit i, a Bool
+x(hi, lo)    // bits hi down to lo, width hi - lo + 1
+```
+
+```scala
+val data = io.data      // 8 bits
+data(0)                 // the LSB
+data(7)                 // the MSB
+data(7, 4)              // the high nibble, 4 bits
+```
+
+The high index comes first. With Scala `Int` indices, the selection is decided during elaboration and
+costs no logic, only wiring.
+
+### 3.5 Cat and Fill {#cat-and-fill}
+
+`Cat` joins values into a wider one; `Fill` repeats a value. Both live in `chisel3.util`, so a file
+that uses them imports that package.
+
+**Syntax**
+
+```scala
+import chisel3.util._
+Cat(a, b, ...)   // a ends up in the most significant bits
+Fill(n, x)       // x repeated n times
+```
+
+```scala
+Cat("b11".U, "b0001".U(4.W))   // 11_0001, 6 bits
+Fill(3, "b10".U)               // 10_10_10, 6 bits
+```
+
+| Expression | Result width |
+|---|---|
+| `Cat(a, b)` | `w(a) + w(b)` |
+| `Fill(n, x)` | `n * w(x)` |
+
+`Cat` follows the reading order of the source: the first argument becomes the leftmost, most
+significant part, the way you read a binary number from left to right.
+
+### 3.6 Reduction operators {#reduction-operators}
+
+A reduction folds every bit of a value into a single `Bool`.
+
+**Syntax**
+
+```scala
+x.andR   // true when all bits are 1
+x.orR    // true when any bit is 1
+x.xorR   // true when the number of 1s is odd
+```
+
+```scala
+val allOnes  = io.data.andR
+val nonZero  = io.data.orR
+val oddCount = io.data.xorR   // the even-parity bit for io.data
+```
+
+## 4. Example: the operator set {#example-operator-set}
+
+`Ops.scala` applies one operator per output to two 8-bit inputs, `x` and `y`. Read the three commented
+groups: bit fields, `Cat`, and reductions. The testbench pokes three input pairs and prints every
+output in hexadecimal, two hex digits for the 8-bit values.
+
+<Example id="operators" file="Ops.scala" note="one operator per output, printed in hex" />
+
+<Example id="operators" file="Tb.scala" />
+
+**Predict before you run.** Work out the first row by hand for `x = 0xc5` and `y = 0x0f`. In binary,
+`x` is `1100_0101` and `y` is `0000_1111`. What are `and`, `or`, `xor`, and `not`? What does `swap`
+become, given that `Cat` puts its first argument on top? `x` contains four 1s: what are `all`, `any`,
+and `par`?
+
+<Check
+  id="xor-row-one"
+  question="What is x ^ y for x = 0xc5 and y = 0x0f, in hex?"
+  answer={["ca", "0xca"]}
+  explanation="XOR flips the bits of x where y has a 1. 1100_0101 ^ 0000_1111 = 1100_1010, which is 0xca. The high nibble is untouched because y's high nibble is 0."
+/>
+
+<Check
+  id="swap-row-one"
+  question="swap is Cat(io.x(3, 0), io.x(7, 4)). For x = 0xc5, what does it show?"
+  options={["c5", "5c", "0c", "50"]}
+  answer="5c"
+  explanation="x(3, 0) is 0101 = 5 and x(7, 4) is 1100 = c. Cat puts its first argument on top, so the low nibble moves to the high position: 5c."
+/>
+
+<Check
+  id="parity-row-one"
+  question="x = 0xc5 has four 1 bits. What is par, that is x.xorR?"
+  answer="0"
+  explanation="xorR is 1 when the number of 1 bits is odd. Four is even, so par is 0. all is also 0 because not every bit is 1, and any is 1 because at least one bit is 1."
+/>
+
+**Check the result.** Press **Run** and compare the first output row with this table.
+
+| Output | Computation | Value |
+|---|---|---|
+| `and` | `1100_0101 & 0000_1111` | `05` |
+| `or` | `1100_0101 \| 0000_1111` | `cf` |
+| `xor` | `1100_0101 ^ 0000_1111` | `ca` |
+| `not` | `~1100_0101` | `3a` |
+| `hi` | `x(7, 4)` | `c` |
+| `msb` | `x(7)` | `1` |
+| `swap` | `Cat(x(3, 0), x(7, 4))`: `0101` then `1100` | `5c` |
+| `all`, `any`, `par` | Four 1s: not all, at least one, an even count | `0`, `1`, `0` |
+| `same` | `x === y` | `0` |
+
+The other two rows test the edges. With `0xff`, `andR` is true and `xor` is zero. With `0x00`, `orR`
+is false and `not` is all ones. `swap` shows `Cat` order directly: the low nibble came first in the
+argument list and now occupies the high nibble.
+
+**Try it yourself.**
+
+1. Replace `===` with `==`. The Scala compiler stops with a type mismatch that reports
+   `found: Boolean` and `required: chisel3.Data`. Scala compared the two port objects, got a plain
+   `Boolean`, and `:=` cannot connect that to hardware.
+2. Change the last line to `io.same := io.x & io.y === io.y`, meaning "every bit of `y` is also set in
+   `x`". The first row now reports `same=1`, although `0x05` is not `0x0f`. Precedence made it
+   `io.x & (io.y === io.y)`: the comparison is always true, so the result is `x & 1`, and connecting
+   that to a `Bool` keeps bit 0 of `x`, which is 1 for `0xc5`. Writing `(io.x & io.y) === io.y`
+   restores the expected 0.
+
+## 5. Change the order of Cat {#change-the-order-of-cat}
+
+In the lab, change the `swap` line to `Cat(io.x(7, 4), io.x(3, 0))` and run again.
+
+<Check
+  id="cat-order"
+  question="With Cat(io.x(7, 4), io.x(3, 0)), what does swap show for x = 0xc5?"
+  options={["c5", "5c", "00", "ff"]}
+  answer="c5"
+  explanation="Now the high nibble is the first argument and stays on top, and the low nibble stays below. The value is reassembled in its original order, so swap equals x."
+/>
+
+Nothing checks the argument order of `Cat`; a reversed order shows up only as wrong values. Read `Cat`
+the way you read a binary number: left to right, most significant first.
+
+## 6. Apply it: a frame with a parity bit {#apply-parity-frame}
+
+The Practice problem below asks for an 8-bit `frame` from 7 data bits: `data` unchanged in bits 6 to
+0 and an even-parity bit in bit 7, chosen so that the whole frame has an even number of ones. Two
+operators from this chapter are enough: one reduction decides the parity bit, and `Cat` places it
+above the data.
+
+<Check
+  id="parity-55"
+  question="For data = 0x55, which is 101_0101, what is the parity bit the frame needs?"
+  answer="0"
+  explanation="0x55 already holds four ones, an even count, so the frame stays even with a 0 on top and frame = 0x55. data = 0x01 has one 1, an odd count, so its parity bit is 1 and the frame is 0x81."
+/>
+
+## 7. Common mistakes {#common-mistakes}
+
+### 7.1 == instead of === {#mistake-double-equals}
+
+```scala
+// Wrong: compares Scala objects and returns a Scala Boolean
+io.same := io.x == io.y
+
+// Right: builds a comparator
+io.same := io.x === io.y
+```
+
+The compiler reports `type mismatch; found: Boolean, required: chisel3.Data`.
+
+### 7.2 Leaving out parentheses around a comparison {#mistake-missing-parentheses}
+
+```scala
+// Wrong: parsed as io.x & (io.y === io.y)
+io.covers := io.x & io.y === io.y
+
+// Right
+io.covers := (io.x & io.y) === io.y
+```
+
+Scala's `===` binds tighter than `&`, `^`, and `|`. The wrong version compiles and returns bit 0 of
+`x`.
+
+### 7.3 Reading Cat backwards {#mistake-cat-backwards}
+
+```scala
+// Wrong if you wanted lo in the low bits: lo ends up on top
+val word = Cat(lo, hi)
+
+// Right: the first argument is the most significant part
+val word = Cat(hi, lo)
+```
+
+`Cat` reads like a binary number written left to right. Nothing checks the order, so the mistake
+shows up only as wrong values.
+
+## 8. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| `Bool()`, `UInt(n.W)` | One bit; `n` unsigned bits. A `Bool` is also a 1-bit `UInt` |
+| Expressions | Each operator adds a node; a `val` names a node so several expressions can share it |
+| `&`, `\|`, `^`, `~` | Gates per bit position; the result is as wide as the wider operand |
+| `&&`, `\|\|`, `!` | Gates on `Bool` |
+| Equality | `===` and `=/=`; Scala `==` compares objects |
+| Precedence | Scala rules: `===` binds tighter than `&`, `^`, `\|`, so use parentheses |
+| Bit fields | `x(i)`, `x(hi, lo)`; bit 0 is the LSB, high index first; wiring, not logic |
+| `Cat`, `Fill` | `Cat` puts its first argument on top; `Fill(n, x)` repeats `x` |
+| Reductions | `andR`, `orR`, `xorR` fold all bits into one `Bool`: all, any, odd count |
+
+## 9. Check your understanding {#check-your-understanding}
+
+1. In `Cat(x(3, 0), x(7, 4))`, which argument ends up in bits 7 to 4, and why?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `x(3, 0)`, the first argument. `Cat` places its first argument in the most significant bits.
+
+   </details>
+
+2. What is the width and value of `Fill(2, "b101".U)`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   6 bits, `101101`. `Fill` repeats the 3-bit value twice.
+
+   </details>
+
+3. How does Scala parse `io.x & io.y === io.y`, and what does the expression compute for an 8-bit `x`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   As `io.x & (io.y === io.y)`, because `===` binds tighter than `&`. The comparison is always true, so
+   the result is `x & 1`: bit 0 of `x`, zero-extended. Parentheses around `io.x & io.y` give the
+   intended comparison.
+
+   </details>
+
+4. What does `io.x == io.y` return, and why can it not drive `io.same`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A Scala `Boolean`: `==` asks during elaboration whether the two port objects are the same object.
+   `:=` needs hardware on its right, so the compiler reports `found: Boolean, required: chisel3.Data`.
+   `===` builds the comparator.
+
+   </details>
+
+The Practice problem below builds an 8-bit frame from seven data bits plus an even-parity bit in bit
+7. The starter connects the data straight through, so bit 7 is always 0 and frames with an odd number
+of 1s break the parity rule.

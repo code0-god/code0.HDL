@@ -6,8 +6,7 @@ description:
   ko: "8비트 벡터의 상위 4비트와 하위 4비트를 출력의 반대쪽 절반으로 연결합니다."
 kind: implementation
 order: 1
-relatedDocsPath: "verilog/basic-syntax"
-relatedExampleId: "vectors"
+relatedExample: verilog/basic-syntax#vectors
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: false
 graderTop: "nibble_swap"

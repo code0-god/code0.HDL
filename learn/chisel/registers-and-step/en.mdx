@@ -1,0 +1,586 @@
+## 1. A register has a current value and a next value {#a-register-has-a-current-value}
+
+Everything so far was combinational. A register remembers: it holds a value until the next rising
+edge of the clock, and only then takes a new one. In Chisel, `RegInit(0.U(8.W))` creates an 8-bit
+register whose value after reset is 0. Every `Module` has an implicit clock and reset that you never
+write in the port list; registers use both automatically. This course assumes one clock and
+positive-edge registers throughout.
+
+**Form**
+
+```scala
+val acc = RegInit(0.U(8.W))
+acc := acc + io.in
+```
+
+| Position | Which value | Meaning |
+|---|---|---|
+| `acc` on the right of `:=`, or anywhere in an expression | current value | what the register holds during this cycle |
+| `acc` on the left of `acc := ...` | next value | what it will hold after the next rising edge |
+
+The logic around the register only ever sees the current value. A connection to a register does not
+change what anything reads in the same cycle; it decides what the register captures at the next edge.
+The `val acc` is a Scala name for the register node; the *state* is what the register holds in
+simulation, and that changes only at edges.
+
+**Caution.** A reset value with a stated width fixes the register's width. With `RegInit(0.U)` and
+no width, the width is inferred from what is connected to the register. For a counter whose only connection is
+itself plus a 1-bit literal, inference settles on 1 bit and the counter runs 0, 1, 0, 1. Give reset
+values a width.
+
+## 2. Stepping cycles in chiseltest {#stepping-cycles-in-chiseltest}
+
+In a testbench, three calls make up one cycle.
+
+| Call | Effect |
+|---|---|
+| `poke` | Changes an input immediately |
+| `peek` | Reads an output computed from the current register values and the inputs just poked |
+| `clock.step()` | Performs one rising edge; afterwards every register holds what its next value was |
+
+**Note.** chiseltest's `test(...)` pulses reset once before running the test
+body, so at the first `peek` every register with a reset value already holds
+it.
+
+## 3. The register constructors {#the-register-constructors}
+
+| Constructor | Reset value | Typical use |
+|---|---|---|
+| `RegNext(x)` | none | A copy of `x` delayed by one cycle; type and width inferred from `x` |
+| `RegNext(x, init)` | `init` | The same delay, with a defined value after reset |
+| `RegInit(init)` | `init` | State updated by explicit `:=`, starting from `init` |
+| `Reg(t)` | none | State of type `t` with no reset; updated by `:=` |
+
+### 3.1 `RegNext`: a one-cycle delay {#regnext-a-one-cycle-delay}
+
+`RegNext` creates a register whose next value is its argument and returns the
+register's current value.
+
+**Syntax**
+
+```scala
+val name = RegNext(nextValue)
+val name = RegNext(nextValue, resetValue)
+```
+
+```scala
+val d1 = RegNext(io.in, 0.U)   // in, one cycle ago
+val d2 = RegNext(d1, 0.U)      // in, two cycles ago
+```
+
+Poke 5, 6, 7, 8 into `io.in` on successive cycles and `d1` reads 0, 5, 6, 7
+while `d2` reads 0, 0, 5, 6. Each `RegNext` in the chain adds one cycle.
+
+### 3.2 `RegInit`: state with a reset value {#reginit-state-with-a-reset-value}
+
+`RegInit` creates a register with a reset value but no next value yet. You
+connect the next value afterwards with `:=`.
+
+**Syntax**
+
+```scala
+val name = RegInit(resetValue)
+name := nextValue
+```
+
+```scala
+val cnt = RegInit(0.U(4.W))
+cnt := cnt + 1.U
+```
+
+| Code | Meaning |
+|---|---|
+| `RegInit(0.U(4.W))` | A 4-bit register that resets to 0 |
+| `cnt := cnt + 1.U` | Its next value is its current value plus one |
+
+`cnt` counts 0 to 15, and because 16 does not fit in 4 bits, it wraps to 0.
+
+**Caution.** A reset value with a stated width fixes the register's width. Write
+`RegInit(0.U)` with no width and the register's width is left to inference from
+what is connected to it; with `cnt + 1.U` as the only connection it settles on
+1 bit, so the
+counter above would run 0, 1, 0, 1. Always give a register's reset value a
+width.
+
+### 3.3 `Reg`: state with no reset value {#reg-state-with-no-reset-value}
+
+`Reg` takes only a type and creates a register with no reset value.
+
+**Syntax**
+
+```scala
+val name = Reg(type)
+```
+
+```scala
+val r = Reg(UInt(8.W))
+when(io.en) {
+  r := io.in
+}
+```
+
+In cycles where `en` is high, `r` captures `in`; in the others it receives no
+connection and keeps its value.
+
+**Note.** A register that receives no connection in a cycle keeps its current
+value. Unlike a wire, it never needs a default, which is why connecting it only
+inside `when` does not trigger the unconnected-wire check.
+
+## 4. poke sets, peek reads now, step advances one edge {#poke-sets-peek-reads-now-step}
+
+A chiseltest testbench is built from four calls.
+
+| Call | Effect |
+|---|---|
+| `dut.io.x.poke(v)` | drives an input with `v` at once; the value stays until the next poke of that port |
+| `dut.io.y.peek()` | reads a port now, from the current register values and the inputs just poked |
+| `dut.clock.step()` | performs one rising edge; afterwards every register holds its next value |
+| `dut.io.y.expect(v)` | reads now and fails the run if the value differs from `v` |
+
+Combinational outputs follow a poke immediately. Register outputs change only during a `step`. Before
+your code starts, `test(...)` holds reset high for one cycle and releases it, so every `RegInit`
+already holds its reset value at the first `peek`.
+
+`Acc.scala` keeps a running total. `acc` is the register; `io.next` is combinational, the register
+plus the current input; `io.sum` shows the register. `acc` takes `io.next` only on edges where `en` is
+high.
+
+<Example id="poke-peek-expect" file="Acc.scala" note="next is combinational, sum is the register" />
+
+<Example id="poke-peek-expect" file="Tb.scala" />
+
+Predict the `POKE` and `STEP` lines. On the `POKE` line, `en` and `in = 3` have been poked and no edge
+has happened yet.
+
+<Check
+  id="poke-line"
+  question="On the POKE line, what are next and sum?"
+  options={["next=3 sum=0", "next=3 sum=3", "next=0 sum=0", "next=0 sum=3"]}
+  answer="next=3 sum=0"
+  explanation="next is acc + in = 0 + 3, and a combinational output follows the poke at once. sum shows the register, which waits for an edge, so it is still 0."
+/>
+
+<Check
+  id="step-line"
+  question="After one step(), what are next and sum?"
+  options={["next=3 sum=3", "next=6 sum=3", "next=6 sum=6", "next=3 sum=0"]}
+  answer="next=6 sum=3"
+  explanation="At the edge the register took its next value, 3, so sum is 3. in is still poked to 3, so next is now 3 + 3 = 6. The poke persisted; nothing re-poked in."
+/>
+
+Press `Run`. The `HOLD` line follows two edges with `en` low, and the final lines drive `reset` like
+any input: high for one edge, then low again.
+
+## 5. The testbench API in detail {#the-testbench-api-in-detail}
+
+### 5.1 `test` and the `dut` handle {#test-and-the-dut-handle}
+
+A testbench starts by handing a module to `test`. chiseltest elaborates the
+module, starts a simulator, and calls your code with a handle to the running
+circuit. By convention the handle is named `dut`, for "device under test".
+
+**Syntax**
+
+```scala
+test(new ModuleName) { dut =>
+  // drive and check dut's ports
+}
+test(new ModuleName, annotations, "name") { dut => ... }
+```
+
+```scala
+import chisel3._
+import chiseltest._
+import chiseltest.RawTester.test
+
+object Main extends App {
+  test(new Inverter) { dut =>
+    dut.io.in.poke(true.B)
+    dut.io.out.expect(false.B)
+  }
+}
+```
+
+| Part | Meaning |
+|---|---|
+| `import chiseltest._` | Brings `poke`, `peek`, `expect`, and `step` into scope |
+| `chiseltest.RawTester.test` | The form of `test` that works outside the ScalaTest framework, so a plain `object Main extends App` can call it |
+| `new Inverter` | The module to elaborate and simulate |
+| `dut =>` | Your code receives the running circuit as `dut`; `dut.io.in` is its `io.in` port |
+| `annotations` | Optional options, such as waveform output in the next chapter |
+| `"name"` | Optional working directory name |
+
+chiseltest is a testing library, not a simulator. It passes the circuit to a
+simulator **backend**. This lab uses the default backend, **treadle**, a FIRRTL
+interpreter that runs inside the same JVM as your test, so no Verilog is
+generated and no external simulator is launched.
+
+### 5.2 `poke`: driving an input {#poke-driving-an-input}
+
+`poke` sets an input port to a value. The value is a Chisel literal of the
+port's type. It takes effect immediately and **stays** until you poke the
+same port again.
+
+**Syntax**
+
+```scala
+dut.io.port.poke(value)
+```
+
+```scala
+dut.io.en.poke(true.B)      // Bool
+dut.io.in.poke(3.U)         // UInt
+dut.io.offset.poke(-3.S)    // SInt
+dut.reset.poke(true.B)      // reset is an input too
+```
+
+| Rule | What happens otherwise |
+|---|---|
+| Poke only inputs | Poking an output throws `chiseltest.UnpokeableException: Can only poke inputs` |
+| The value must fit the port | Poking `300.U` into an 8-bit port throws a `ChiselException` saying the value does not fit the range 0 ... 255 |
+
+### 5.3 `peek`: reading a port {#peek-reading-a-port}
+
+`peek` returns the current value of any port as a Chisel literal. To use the
+value in Scala, convert it.
+
+**Syntax**
+
+```scala
+dut.io.port.peek()                 // a Chisel literal, such as UInt<8>(3)
+dut.io.port.peek().litValue        // BigInt
+dut.io.flag.peek().litToBoolean    // Boolean, for Bool ports
+```
+
+```scala
+val sum = dut.io.sum.peek().litValue
+println(s"sum is $sum")
+if (dut.io.busy.peek().litToBoolean) dut.clock.step()
+```
+
+| Call | Returns | Typical use |
+|---|---|---|
+| `peek()` | A Chisel literal | Passing to other chiseltest calls |
+| `.litValue` | `BigInt` | Printing, arithmetic, comparing with Scala numbers |
+| `.litToBoolean` | `Boolean` | `if` and `while` conditions |
+
+**Caution.** Compare a peeked value with a Scala number only after
+`.litValue`. `dut.io.sum.peek() == 3` compiles but is always `false`, because
+it compares a Chisel literal with an `Int`.
+
+### 5.4 `expect`: checking a port {#expect-checking-a-port}
+
+`expect` compares a port with a value and fails the test if they differ. An
+optional second argument adds your own message to the failure.
+
+**Syntax**
+
+```scala
+dut.io.port.expect(value)
+dut.io.port.expect(value, "message")
+```
+
+```scala
+dut.io.sum.expect(7.U, "sum after 3 + 4")
+```
+
+When the check fails, chiseltest throws a `FailedExpectException` whose message
+has a fixed shape:
+
+| Part of the message | Meaning |
+|---|---|
+| `In step N` | Number of clock steps your code had taken; the reset cycle is not counted |
+| `io_sum` | The port's name in the lowered circuit; dots become underscores |
+| `=7 (0x7)` | The value the port actually carried |
+| `expected=8 (0x8)` | The value you passed to `expect` |
+| `: message` | Your second argument, if you gave one |
+
+The exception ends the test unless you catch it, so lines after a failing
+`expect` do not run.
+
+### 5.5 `clock.step`: advancing time {#clock-step-advancing-time}
+
+`clock.step` advances the clock by one or more rising edges. At each rising
+edge, every register takes its next value at once.
+
+**Syntax**
+
+```scala
+dut.clock.step()     // one rising edge
+dut.clock.step(n)    // n rising edges
+```
+
+Pokes, peeks, and expects all happen **between** clock edges. Combinational
+logic settles as soon as an input changes, so a peek right after a poke
+already sees the new combinational result. Register outputs change only during
+a `step`.
+
+| Kind of output | Responds to a poke | Responds to a `step` |
+|---|---|---|
+| Combinational, such as `a + b` | Immediately, before any step | Also when registers it reads change |
+| Register, such as `RegInit(...)` | No | Yes, at each rising edge |
+
+## 6. A counter is two lines {#a-counter-is-two-lines}
+
+`Blinker.scala` has two Scala functions. `def wrapCounter(max: Int): UInt = { ... }` declares a
+function that takes a Scala `Int` and returns a hardware `UInt`; its body creates a register and
+returns it, so each call builds one new register. `log2Ceil(max + 1)` computes, as a Scala number,
+how many bits hold 0 to `max`. The `Mux` sends the counter back to 0 at `max`; without it the register
+would wrap at a power of two. `toggle(p)` flips a `Bool` register in every cycle where `p` is true.
+
+<Example id="counter" file="Blinker.scala" note="count 0 to 2, a pulse at 0, a wave that toggles on the pulse" />
+
+<Example id="counter" file="Tb.scala" />
+
+The testbench prints `count`, `pulse`, and `wave` before each of nine edges. `pulse` is combinational,
+`count === 0.U`. `wave` is a register that captures its flipped value at the edge that ends a pulse
+cycle.
+
+<Check
+  id="wave-cycle-1"
+  question="pulse is high in cycle 0. What is wave in cycle 0, and in cycle 1?"
+  options={["0 then 1", "1 then 1", "1 then 0", "0 then 0"]}
+  answer="0 then 1"
+  explanation="In cycle 0 the toggle register still holds its reset value 0; the pulse only sets its next value. The edge ending cycle 0 stores the flip, so wave reads 1 from cycle 1. It stays 1 until the edge that ends the next pulse cycle, cycle 3."
+/>
+
+Run and read the three columns together: `pulse` every three cycles, `wave` changing one cycle after
+each pulse, so its period is six.
+
+### 6.1 Scala functions that return registers {#scala-functions-that-return-registers}
+
+A Scala function that creates a register and returns it gives you a reusable
+block with state. Each call creates one new register, and the caller receives
+its current value.
+
+**Syntax**
+
+```scala
+def functionName(arg: Type): ReturnType = {
+  val r = RegInit(resetValue)
+  r := nextValue
+  r
+}
+```
+
+### 6.2 Sizing a counter with `log2Ceil` {#sizing-a-counter-with-log2ceil}
+
+`chisel3.util.log2Ceil(n)` computes, as a Scala integer, how many bits it takes
+to tell `n` values apart. A counter running 0 to `max` needs
+`log2Ceil(max + 1)` bits.
+
+| `max` | `log2Ceil(max + 1)` | Range it can hold |
+|---|---|---|
+| 2 | 2 | 0–3 |
+| 4 | 3 | 0–7 |
+| 7 | 3 | 0–7 |
+
+## 7. Delete one poke {#delete-one-poke}
+
+In the `Acc` testbench, delete the line `dut.io.en.poke(false.B)` and run again.
+
+<Check
+  id="delete-en"
+  question="Without en being poked low, what happens at the expect before the HOLD line?"
+  options={["HOLD prints sum=3 as before", "HOLD prints sum=9", "The run stops with FailedExpectException: In step 3: io_sum=9 ... expected=3", "The run stops during elaboration"]}
+  answer="The run stops with FailedExpectException: In step 3: io_sum=9 ... expected=3"
+  explanation="Pokes persist, so en stays high and the two extra edges add 3 twice more: 9. expect(3.U) fails and names the step count since your code began (the reset cycle is not counted), the port, the actual value, and the expected one. Lines after a failed expect do not run."
+/>
+
+## 8. Apply it: a countdown that never finishes {#apply-it-a-countdown-that-never}
+
+The graded Practice problem below is a countdown whose `done` never rises; a wait loop in its
+testbench steps until chiseltest's idle-cycle timeout stops it. Read the `WAIT` lines it prints,
+find the value at which `left` stops changing, and compare the condition guarding the decrement with
+the rule "count down until 0".
+
+## 9. Common mistakes {#common-mistakes}
+
+### 9.1 Expecting a register to show its new value in the same cycle {#expecting-a-register-to-show-its}
+
+```scala
+// Wrong expectation: out equals in this cycle
+val r = RegInit(0.U(8.W))
+r := io.in
+io.out := r          // shows the previous value this cycle
+
+// Right: if you need the same cycle, skip the register
+io.out := io.in
+```
+
+`r := io.in` only decides what is captured at the next edge. Poke 9 into `in`
+and `out` still shows the old value until one edge has passed. When an output
+reacts one cycle later than you expected, count the registers its signal passes
+through.
+
+### 9.2 Giving a reset value no width {#giving-a-reset-value-no-width}
+
+```scala
+// Wrong: width inference settles on 1 bit
+val cnt = RegInit(0.U)
+cnt := cnt + 1.U     // 0, 1, 0, 1, ...
+
+// Right
+val cnt = RegInit(0.U(8.W))
+cnt := cnt + 1.U     // 0, 1, 2, 3, ...
+```
+
+`0.U` is a 1-bit literal, and `cnt + 1.U` is never wider than `cnt`, so
+inference makes the register 1 bit wide. Even with an 8-bit output port, the
+counter only ever shows 0 and 1.
+
+### 9.3 Expecting a counter to stop at `max` without a wrap {#expecting-a-counter-to-stop-at}
+
+```scala
+// Wrong: a 2-bit register counts 0 to 3
+val x = RegInit(0.U(log2Ceil(3).W))
+x := x + 1.U
+
+// Right: return to 0 at max
+val x = RegInit(0.U(log2Ceil(3).W))
+x := Mux(x === 2.U, 0.U, x + 1.U)
+```
+
+A register's width only limits what it can hold. The `Mux` is the only thing
+that sends the counter back to 0 at `max`; without it, the counter wraps at a
+power of two.
+
+### 9.4 Comparing a peeked literal with a Scala number {#comparing-a-peeked-literal-with-a}
+
+```scala
+// Wrong: always false
+if (dut.io.sum.peek() == 3) println("three")
+
+// Right
+if (dut.io.sum.peek().litValue == 3) println("three")
+```
+
+`peek()` returns a Chisel literal such as `UInt<8>(3)`, which is never equal
+to the `Int` 3. Convert with `.litValue` or `.litToBoolean` first, or use
+`expect` when you know the right value.
+
+### 9.5 Checking a register before stepping {#checking-a-register-before-stepping}
+
+```scala
+dut.io.in.poke(3.U)
+// Wrong: the register has not seen an edge yet
+dut.io.sum.expect(3.U)
+
+// Right
+dut.io.in.poke(3.U)
+dut.clock.step()
+dut.io.sum.expect(3.U)
+```
+
+Registers change only during `step`. A combinational output may be checked
+right after a poke; a register output needs at least one step.
+
+### 9.6 Forgetting that pokes persist {#forgetting-that-pokes-persist}
+
+```scala
+dut.io.en.poke(true.B)
+dut.clock.step()
+// Wrong: en is still high, so these steps keep accumulating
+dut.clock.step(2)
+
+// Right: turn en off explicitly
+dut.io.en.poke(false.B)
+dut.clock.step(2)
+```
+
+An input keeps its last poked value until you poke it again. A value that
+changes "on its own" in a later step usually comes from an earlier poke that
+is still in effect.
+
+### 9.7 Poking an output {#poking-an-output}
+
+```scala
+// Wrong: throws UnpokeableException
+dut.io.sum.poke(1.U)
+
+// Right: drive the inputs that determine sum, then check it
+dut.io.in.poke(1.U)
+dut.clock.step()
+dut.io.sum.expect(1.U)
+```
+
+Outputs are driven by the circuit. To get a particular output value, drive
+the inputs and let the design produce it.
+
+## 10. Summary {#summary}
+
+| Element | Meaning |
+|---|---|
+| `RegInit(v)` | a register with reset value `v`; a stated width on `v` fixes the register's width |
+| right of `:=` | current value, read this cycle |
+| left of `:=` | next value, captured at the next rising edge |
+| `poke`, `peek`, `expect` | between edges: drive, read now, check now |
+| `clock.step()` | one rising edge; registers move only here |
+| `def f(x: Int): UInt = { ... }` | a Scala function; each call builds its hardware again |
+
+`Reg` without a reset value, `RegNext`, and reset types are in the
+<Ref docs="chisel/registers-and-step">Sequential Circuits chapter</Ref>; the testbench API and the
+idle-cycle timeout are in the <Ref docs="chisel/testbench-techniques">Testbench chapter</Ref>. The next lesson
+updates a register under a condition and looks at what reset does and does not touch.
+
+## 11. Check your understanding {#check-your-understanding}
+
+1. In `x := x + 1.U`, which `x` is read in the current cycle, and which one
+   changes after the edge?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The `x` on the right is the current value read this cycle. The `x` on the
+   left is the next value, captured at the next rising edge.
+
+   </details>
+
+2. Why does `rise` stay low in cycle 2 of the edge example even though `in`
+   is still 1?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The edge at the end of cycle 1 stored 1 in `last`. In cycle 2 both `in` and
+   `last` are 1, so `io.in && !last` is false.
+
+   </details>
+
+3. Why is the square wave's period twice the counter's, and why does `wave`
+   change one cycle after each pulse?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The toggle flips once per pulse, so returning to the same level takes two
+   pulses. And the toggle register captures its flipped value at the edge that
+   ends the pulse cycle, so the change shows up in the following cycle.
+
+   </details>
+
+4. Why does a counter built with `RegInit(0.U)` only ever show 0 and 1?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The reset value `0.U` is 1 bit wide, and `x + 1.U` is never wider than `x`.
+   Width inference therefore makes the register 1 bit, and the value after 1
+   is truncated to 0.
+
+   </details>
+
+5. If the reset were asynchronous, which registers should change on the
+   `reset-before-edge` line, and why can the shipped testbench not show that
+   directly?
+
+   <details>
+   <summary>Show answer</summary>
+
+   An asynchronous reset does not wait for an edge, so the registers with a
+   reset value, `withInit` and `nextInit`, should jump to 5 and 0 at once. But
+   forcing an asynchronous reset with `RequireAsyncReset` makes
+   `dut.reset.poke(true.B)` throw `LiteralTypeException`, so the testbench never
+   reaches that line.
+
+   </details>

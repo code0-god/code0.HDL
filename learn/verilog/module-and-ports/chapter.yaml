@@ -1,0 +1,45 @@
+title:
+  en: A module, its ports, and assign
+  ko: 모듈·포트·assign
+summary:
+  en: Read a half adder as a box with ports, learn the module and port declaration forms, predict what its testbench prints, run it, then change one wire and see the print change.
+  ko: 반가산기를 포트가 있는 상자로 읽고, 모듈과 포트 선언 형식을 익히고, 테스트벤치가 무엇을 출력할지 예측한 뒤 실행하고, 배선 하나를 바꿔 출력이 달라지는 것을 확인합니다.
+objectives:
+  en:
+    - Declare a module with ANSI-style ports and say what direction, kind and width each port has
+    - Explain why assign is a permanent connection rather than a statement that runs once
+    - Read a testbench with an initial block, named port connections and $display, and predict its output before running
+    - Name the two Icarus steps a Run performs and what a printed line does and does not prove
+  ko:
+    - ANSI 형식으로 포트를 선언한 모듈을 쓰고, 각 포트의 방향·종류·폭을 말할 수 있습니다
+    - assign이 한 번 실행되는 문장이 아니라 영구적인 연결인 이유를 설명할 수 있습니다
+    - initial 블록, 이름 포트 연결, $display로 이루어진 테스트벤치를 읽고 실행 전에 출력을 예측할 수 있습니다
+    - 실행이 거치는 Icarus의 두 단계와, 출력 한 줄이 증명하는 것과 증명하지 않는 것을 말할 수 있습니다
+provides:
+  - verilog/module-ports
+requires:
+  - bit
+  - logic-gates
+  - truth-table
+  - adder
+  - dut-testbench
+examples:
+  - verilog/module#half-adder
+problems: []
+checkpoint:
+  kind: run
+remediation:
+  - logic-and-truth-tables
+  - wiring-and-combinational-circuits
+related:
+  - verilog/instances-hierarchy-and-parameters
+  - verilog/nets-variables-and-combinational-always
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Lexical conventions, data types, expressions, continuous assignments"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Modules and ports, module instances, parameters, expression bit lengths"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

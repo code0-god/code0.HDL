@@ -1,0 +1,128 @@
+## 1. Read the requirement into ports first {#requirement-into-ports}
+
+This chapter gives no code to run. You write the module yourself, from a requirement like the one the
+graded problem states:
+
+> A 4-bit count `q`. At every rising edge: if `clear` is 1, `q` becomes 0; otherwise, if `enable` is
+> 1, `q` goes up by one and is 0 after 15; otherwise `q` is unchanged. `q` is 0 after the module's
+> implicit synchronous reset.
+
+Every noun in that text is a port or a register, and every "on an edge where" is a condition on a
+register's next value. Write the ports before anything else.
+
+| In the text | In the module |
+|---|---|
+| `clear`, `enable` are tested | `Input(Bool())` each |
+| `q` is 4 bits, read from outside | `Output(UInt(4.W))` |
+| `q` holds a value across cycles, 0 after reset | `RegInit(0.U(4.W))`, connected to the output |
+
+Give the reset value its width, as <Ref docs="chisel/registers-and-step">the registers chapter</Ref> said. `RegInit(0.U)` would be inferred from what is
+connected to it, and a counter that only feeds itself settles on 1 bit. The graded problem's starter
+already contains the ports, this register, and `io.q := q`; what it leaves to you is the next value,
+the subject of the rest of this chapter.
+
+## 2. Priority is the order of the chain {#priority-is-the-chain-order}
+
+The requirement lists three cases and says which wins with the word "otherwise". That order is a
+`when`/`.elsewhen` chain, and the register holds in the case the chain does not mention. No
+`.otherwise` is needed for a register; <Ref docs="chisel/conditional-update-and-reset">the conditional-update chapter</Ref> explained why a wire would need one and a register
+does not.
+
+| Case | Branch | Next value of `q` |
+|---|---|---|
+| `clear` is 1 | `when (io.clear)` | 0 |
+| `clear` is 0 and `enable` is 1 | `.elsewhen (io.enable)` | `q + 1`, wrapping |
+| both 0 | no branch | `q` holds |
+
+<Check
+  id="clear-and-enable"
+  question="clear and enable are both 1 at an edge. What is q after the edge?"
+  options={["0", "q + 1", "q unchanged", "undefined"]}
+  answer="0"
+  explanation="The chain tests clear first, so its branch is taken and the enable branch is never reached. Writing the enable branch first would reverse the priority: the first true branch of a chain wins."
+/>
+
+## 3. Wrapping is the width, written as +% {#wrapping-is-the-width}
+
+`q + 1.U` on a 4-bit `UInt` is already 4 bits wide: `+` keeps the operand width, so 15 + 1 produces
+the low four bits of 16, which is 0. Chisel also has `+%`, the explicitly non-expanding add, which
+means the same thing for `UInt` and says the wrap is intended. `+&` would produce a 5-bit value, and
+the connection to the 4-bit register would truncate it back; the numbers come out the same, but a
+reader cannot tell whether the lost bit was wanted. Write `q +% 1.U`, or `q + 1.U` as the problem's
+hint does; no comparison with 15 is needed, because the maximum is one less than a power of two.
+
+<Check
+  id="wrap-15"
+  question="q is 15, clear is 0 and enable is 1. What is q after the edge?"
+  answer="0"
+  explanation="15 + 1 = 16 is 1_0000 in binary. The 4-bit result keeps the low four bits, 0000. Nothing stops at 15; wrapping is what the width does, and the requirement asks for exactly that."
+/>
+
+## 4. clear is a port; reset is the module's implicit signal {#clear-is-a-port-reset-is-implicit}
+
+`clear` and reset both make `q` zero, through different mechanisms, and the problem keeps them apart.
+Its text says that `q` is 0 after the module's implicit synchronous `reset`, that `clear` is a
+different signal, an ordinary input that zeroes the count at the next edge and must work while
+`reset` is low, and, among the completion checks, that `q` is 0 at every edge while `reset` is high
+even with `enable` high. `RegInit(0.U(4.W))` is the whole implementation of the reset sentences:
+`RegInit` answers to the implicit reset that <Ref docs="chisel/conditional-update-and-reset">the conditional-update chapter</Ref> described, chiseltest pulses that reset before
+the test body, and while it is high the register captures 0 instead of its next value. `clear` is the
+`when` chain's first branch and nothing else. Do not wire `clear` into the reset or use `withReset`;
+the grader drives `clear` as an ordinary input and expects `q` to follow the chain.
+
+## 5. Predict the design before you write it {#predict-the-design}
+
+Fill in the table for the counter the requirement describes. Each row is one cycle; `clear` and
+`enable` are the inputs during that cycle, and you write `q` after the edge that ends it. The browser
+model has the same contract: clear wins, enable counts modulo 16, otherwise hold.
+
+<PredictTable id="counter-table" model="counter4" cycles="0 1; 0 1; 0 1; 1 1; 0 1; 0 0; 1 0; 0 1" />
+
+## 6. A testbench plan from the boundaries {#a-testbench-plan}
+
+The public testbench of the problem prints a trace; the grader runs hidden tests. Write your own
+expectations for the cases that separate a correct design from an almost-correct one before pressing
+`Run`.
+
+| Case | What to check |
+|---|---|
+| reset only | `q` reads 0 at the start, before any poke |
+| hold | with both inputs 0 for several steps, `q` does not move |
+| count | with `enable` high for 16 steps, `q` passes 15 and reads 0 again |
+| clear wins | `clear` and `enable` high together give 0 at the next edge |
+| clear timing | poking `clear` high changes nothing until a step; `q` is 0 only after the edge |
+
+<Check
+  id="clear-before-edge"
+  question="q is 7. The testbench pokes clear high and peeks q without stepping. What does it read?"
+  answer="7"
+  explanation="clear is a synchronous condition on the register's next value. Until an edge, the register holds its current value. After one step, q reads 0. The same is true of the implicit reset in this design: poke, then step."
+/>
+
+## 7. Two problems, one method {#two-problems-one-method}
+
+The graded problem below is the counter of this chapter. Its public run prints `q` *before* each
+cycle's edge, one line per cycle, so shift your after-edge column down one line when you compare.
+The second problem, `select-op`, is combinational: a 2-bit `sel` names one of four bitwise operations
+on `a` and `b`, and `y` carries that result in the same cycle, with no register. Use the same method:
+read the table into ports, build each of the four results as an expression, and select with the
+utility from <Ref docs="chisel/selection-utilities">the selection utilities chapter</Ref> whose selector is one key compared with constants, listing one entry per `sel`
+value and a default of the right type. Parenthesize each operation inside its pair; `->` binds before
+the bitwise operators. For both, write the expected trace first and compare it with the printed one
+line by line.
+
+## 8. Summary {#summary}
+
+| Step | Chisel |
+|---|---|
+| nouns in the requirement | `Input`, `Output`, with explicit widths |
+| a value that persists | `RegInit(v)` with a width on `v` |
+| "if … otherwise …" | `when`/`.elsewhen` in that order; a register holds without `.otherwise` |
+| "wraps" | `+%` on the register's width |
+| "after reset" | the reset value; a functional clear stays a port |
+| before grading | a cycle table and the boundary cases |
+
+The chapters remain the reference for everything this path left out: reset types and `withReset` in
+<Ref docs="chisel/registers-and-step">Sequential Circuits</Ref>, the selection utilities in
+<Ref docs="chisel/selection-utilities">Muxes and Input Selection</Ref>, and the width rules in
+<Ref docs="chisel/widths-sint-and-arithmetic">Data Types</Ref>.

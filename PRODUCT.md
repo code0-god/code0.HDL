@@ -10,7 +10,7 @@ Web.
 
 **Build circuits in code. Understand them through waveforms.**
 
-code0.HDL teaches digital hardware through three equal courses, one per language: BSV, Verilog, and Chisel. A learner picks one language, learns the hardware fundamentals the site itself teaches, reads a lesson, runs real code, edits it, inspects output and waveform, solves a graded problem, and returns to the concept when needed.
+code0.HDL teaches digital hardware through three equal courses, one per language: BSV, Verilog, and Chisel. A learner picks one language, learns the hardware fundamentals the site itself teaches, reads a chapter of that language's textbook, runs real code, edits it, inspects output and waveform, solves a graded problem, and returns to the concept when needed.
 
 ## Audience
 
@@ -21,7 +21,7 @@ Beginners to digital design, in English or Korean, who may know no HDL at all. S
 There is none. BSV, Verilog, and Chisel are independent courses of equal standing.
 
 - No language is the centre, the default, the recommended first choice, or a prerequisite for another.
-- Equality is measured by what each course provides, not by chapter counts: a complete learning path from a first module to a design written from a requirement, fundamentals coverage, runnable examples, graded Practice with explanations, and both locales.
+- Equality is measured by what each course provides, not by chapter counts: one complete textbook from a first module through the language's advanced rules, fundamentals coverage, runnable examples, graded Practice with explanations, and both locales.
 - The stable order BSV, Verilog, Chisel in menus is a sequence, not a ranking.
 - A first-time visitor is not steered to any language. A chosen language is remembered in this browser and respected afterwards.
 
@@ -38,11 +38,13 @@ Home presents the three courses equally and selects none for a new visitor.
 
 ### Learn
 
-Learn has three layers per language, all on the site:
+Learn is one textbook per course, with one table of contents, one reading order and one record of progress. There is no separate lesson list or reference shelf: reading in order and looking a rule up are two ways into the same prose.
 
-- **Fundamentals** (`/learn/{locale}/fundamentals`): eight language-neutral units (bits and numbers; logic and truth tables; wiring and combinational circuits; width and sign; state and registers; clock, reset and enable; waveforms and time; design and verification). Each unit has a worked example, browser experiments labelled as concept experiments, judged checks, and a variation. They are optional and never lock a course.
-- **Learning path** (`/learn/{locale}/{hdl}`): the recommended lesson order for one language, from a first module through logic, width, selection, registers, conditional update, timing, modules, and a small state machine, to a design written from a requirement. Lessons reuse chapter examples and Practice problems rather than copying them, state what they teach and what they need first, and end in a checkpoint: concept checks, a run, or a graded problem.
-- **Chapters** (`/docs/{locale}/{hdl}/{topic}`): the full reference for the language, read from disk, with runnable examples and Practice callouts. The course overview links the path and the chapters separately.
+- **Structure**: course → chapter → section. `learn/{course}/course.yaml` is the only source of chapter order and part headings (basics, applied, advanced); chapter numbers, previous/next, the overview and progress derive from it. URLs carry chapter ids, never numbers: `/learn/{locale}/{course}/{chapter}#{section}`.
+- **Fundamentals** (`/learn/{locale}/fundamentals`): eight language-neutral chapters (bits and numbers; logic and truth tables; wiring and combinational circuits; width and sign; state and registers; clock, reset and enable; waveforms and time; design and verification), with worked examples, browser experiments labelled as concept experiments, judged checks, and a variation. They are optional and never lock a course; a language chapter links the exact fundamentals section it assumes.
+- **Language courses** (`/learn/{locale}/{hdl}`): one overview (outcomes, prerequisites, a single `Start` or `Continue`, every chapter with its one-line goal and progress, the Practice index) and the chapters in order, from a first module to the language's advanced rules. A chapter states its objectives and what it assumes, explains the idea, shows the code and asks for a prediction, runs it, interprets output and waveform, gives the exact rules and caveats, and ends in checks and Practice. Detailed rules (BSV CF/SB/SBR and the scheduling semantics, Verilog event regions, X/Z and literal rules, Chisel width and elaboration rules) live in the chapters that first teach them or in advanced chapters of the same table of contents.
+- **Search** (`/learn/{locale}/search`): indexes the chapters themselves — titles, summaries, section headings, syntax names and concept terms in both locales — and opens the exact section. A search visit does not move the continue position.
+- Old lesson and reference addresses resolve to the chapter and section that absorbed them; nothing is indexed under them.
 
 ### Practice
 
@@ -50,19 +52,19 @@ Each language has its own Practice index grouped by chapter. Every problem provi
 
 Each language carries two independent-design checkpoints with no finished code in the starter: a selectable combinational operator and a 4-bit counter with a synchronous clear that wins over enable. Problem copy states the contract (ports, widths, select mapping, priority, sampling time, boundary cases), the editable region, and completion conditions a hard-coded sample cannot satisfy. Failed submissions report the first mismatch within the public contract; hidden graders and reference solutions never reach the browser.
 
-The problem page keeps the loop visible: a concept-return link to the related chapter, previous and next in launch order, draft source and solved state in this browser only.
+The problem page keeps the loop visible: a link back to the textbook chapter that teaches the problem, previous and next in launch order, draft source and solved state in this browser only. A problem opened from a chapter shows that chapter as its context and returns to it; the same problem opened from the index keeps index navigation. Launch order and reading order are separate on purpose; the link between them is the chapter's `problems` list.
 
 ## Language and Voice
 
 - English navigation uses `Learn` and `Practice`; Korean uses `학습` and `실습`.
-- Korean and English prose are authored independently for each language, not translated word for word; the same lesson keeps the same id, code, and progress in both.
+- Korean and English prose are authored independently for each language, not translated word for word; the same chapter keeps the same id, section ids, check ids, code, and progress in both.
 - Direct, active sentences. Status text states the fact and the next useful action.
 - HDL identifiers and established technical terms stay intact. Controls fit full Korean labels.
 
 ## Data, Execution, and Privacy
 
 - Reading, running, solving, and submitting require no account. No authentication, database, profiles, ranking, streaks, badges, or social mechanics.
-- Drafts, solved state, lesson check results, and the last-opened lesson use localStorage under versioned keys; nothing syncs across devices. Running an example records nothing. Concept checks, example runs, and graded passes are separate records that are never merged into a single "complete".
+- Drafts, solved state, chapter check results, and the last-opened chapter per course use localStorage under versioned keys; nothing syncs across devices. Records of the old lessons are carried into their chapters by an idempotent migration that never deletes the old keys; a chapter counts only its own current checks, so a visit or an answer to a check that no longer exists never completes it. Running an example records nothing. Concept checks, example runs, and graded passes are separate records that are never merged into a single "complete".
 - Submitted source is processed temporarily by the server and is not retained.
 - Execution goes through the same-origin API to self-hosted Piston executors; public execution and hidden grading use separate executor roles.
 - Grading rejects realistic wrong answers and explains failures. Adversarial anti-cheat protection is out of scope.

@@ -6,8 +6,7 @@ description:
   ko: "clear와 enable 인자가 카운터의 다음 상태를 결정하는 Action method 하나를 구현합니다."
 kind: implementation
 order: 16
-relatedDocsPath: "bsv/modules-and-interfaces"
-relatedExampleId: "action-method"
+relatedExample: bsv/modules-and-interfaces#action-method
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkClearEnableCounter"

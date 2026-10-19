@@ -42,12 +42,6 @@ export type PracticeWorkspaceStrings = Readonly<{
   waveformLabels: WaveformLabels;
 }>;
 
-/**
- * One line per chapter that carries problems. The label is not here: a Practice
- * group is a chapter, so it takes the name the docs navigation already shows.
- */
-export type PracticeGroupDescriptions = Readonly<Record<string, string>>;
-
 type PracticeCopy = Readonly<{
   indexTitle: string;
   indexLead: string;
@@ -57,7 +51,6 @@ type PracticeCopy = Readonly<{
   inProgress: string;
   chapterJump: string;
   storageNote: string;
-  groupDescriptions: PracticeGroupDescriptions;
   problemCount: (count: number) => string;
   practiceIndex: string;
   reviewConcept: string;
@@ -75,10 +68,9 @@ type PracticeCopy = Readonly<{
  * Language-specific fields are authored per language; the rest use `{language}`
  * and `{file}` placeholders that practiceCopy() fills for the requested HDL.
  */
-type PracticeCopySource = Omit<PracticeCopy, "indexTitle" | "indexLead" | "groupDescriptions"> & Readonly<{
+type PracticeCopySource = Omit<PracticeCopy, "indexTitle" | "indexLead"> & Readonly<{
   indexTitle: Readonly<Record<Language, string>>;
   indexLead: Readonly<Record<Language, string>>;
-  groupDescriptions: Readonly<Record<Language, PracticeGroupDescriptions>>;
 }>;
 
 const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
@@ -95,56 +87,6 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
     inProgress: "In progress",
     chapterJump: "Jump to a chapter",
     storageNote: "Your drafts and solved problems stay in this browser.",
-    groupDescriptions: { verilog: {
-      "basic-syntax": "Declare vector widths, select bit ranges, and drive outputs with continuous assignments.",
-      module: "Size arithmetic results and connect module instances through named ports.",
-      testbench: "Read clocked testbench traces to fix counter wrapping and reset priority.",
-      waveform: "Read VCD waveforms to time registered outputs and spot stages that update on the wrong edge.",
-    }, chisel: {
-      introduction: "Let Scala parameters decide which adders a generator builds, and count what elaboration produced.",
-      printing: "Read printf traces from inside the circuit to check conversions and find a register update that goes wrong.",
-      testbench: "Use expect messages and idle-cycle timeouts to locate the cycle where a design goes wrong.",
-      waveform: "Record VCD waveforms and read register timing at rising edges to latch values and keep counts across pauses.",
-      "data-types": "Read literal widths, keep carries, and control how signed values extend.",
-      "combinational-circuits": "Combine bit fields and reductions, and set priority by connection order.",
-      "bundles-and-vecs": "Pack and unpack Bundles and Vecs with predictable bit layouts.",
-      modules: "Place child instances, wire every input, and count what the generator builds.",
-      "sequential-circuits": "Use registers to remember the previous cycle, and decide which state reset must define.",
-      memories: "Match surrounding logic to each memory's read latency, from same-cycle reads to synchronous SRAM reads.",
-      "interfaces-and-connections":
-        "Keep interfaces whole across connections and make both ends of a ready-valid link agree on every transfer.",
-      enumerations: "Name FSM states with ChiselEnum and keep fixed opcode encodings exact.",
-      "muxes-and-input-selection": "Pick a selection utility from its priority, default, and key assumptions.",
-      "polymorphism-and-parameterization":
-        "Shape generic hardware from a gen template and derive widths from validated parameters.",
-    }, bsv: {
-      introduction: "Start with registers, guarded rules, and visible state changes.",
-      "lexical-elements": "Read literals, widths, and don't-care expressions precisely.",
-      packages: "Expose useful behavior while keeping implementation details private.",
-      types: "Work with bit widths, signed values, and polymorphism.",
-      "modules-and-interfaces":
-        "Define methods, then drive them from rules that update state atomically and stop when a method is not ready.",
-      "static-and-dynamic-semantics":
-        "Reason about atomic updates, rule conflicts, and ordered state transitions.",
-      "user-defined-types": "Model states and requests with enums, structs, and tagged unions.",
-      "typeclasses-and-provisos":
-        "Implement overloaded behavior and state the type relationships it requires.",
-      "variable-declarations-and-statements":
-        "Use typed declarations, selections, loops, and overloaded literals.",
-      expressions: "Compose values, execute ActionValue work, and install rule expressions.",
-      "pattern-matching":
-        "Bind nested data, refine matches with filters, and destructure tuples.",
-      "finite-state-machines":
-        "Sequence actions, control repetition, and observe FSM completion.",
-      "important-primitives":
-        "Split typed vectors, preserve FIFO order, and expose queue capacity.",
-      "guiding-the-compiler-with-attributes":
-        "Control RTL boundaries, port protocols, and rule schedules with checked attributes.",
-      "embedding-rtl-in-bsv":
-        "Consume imported RTL methods and parameters through a frozen BVI boundary.",
-      "embedding-c-in-bsv":
-        "Adapt packed values and widths for typed C simulation boundaries.",
-    } },
     problemCount: (count) => `${count} ${count === 1 ? "problem" : "problems"}`,
     practiceIndex: "Practice",
     reviewConcept: "Review this concept",
@@ -225,56 +167,6 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
     inProgress: "진행 중",
     chapterJump: "장 바로가기",
     storageNote: "작성 중인 코드와 완료한 문제는 이 브라우저에 저장됩니다.",
-    groupDescriptions: { verilog: {
-      "basic-syntax": "벡터 폭을 선언하고 비트 범위를 선택하며 연속 대입으로 출력을 구동합니다.",
-      module: "연산 결과의 폭을 정하고 이름 포트 연결로 모듈 인스턴스를 연결합니다.",
-      testbench: "클록 테스트벤치 출력을 읽고 카운터의 순환과 리셋 우선순위를 고칩니다.",
-      waveform: "VCD 파형으로 레지스터 출력의 타이밍을 읽고 잘못된 에지에서 갱신되는 단을 찾습니다.",
-    }, chisel: {
-      introduction: "Scala 매개변수로 생성기가 만들 덧셈기를 정하고, elaboration 결과를 세어 확인합니다.",
-      printing: "회로 안의 printf 출력을 읽어 변환 결과를 확인하고 잘못된 레지스터 갱신을 찾습니다.",
-      testbench: "expect 메시지와 `idle cycle` timeout으로 설계가 틀리는 사이클을 찾습니다.",
-      waveform: "VCD 파형에서 상승 에지의 레지스터 타이밍을 읽어 값을 래치하고, 일시 정지 중에도 카운트를 유지합니다.",
-      "data-types": "리터럴 폭을 읽고, 자리올림을 보존하며, 부호 있는 값의 확장 방식을 다룹니다.",
-      "combinational-circuits": "비트 필드와 축약 연산을 조합하고 연결 순서로 우선순위를 정합니다.",
-      "bundles-and-vecs": "예측 가능한 비트 배치로 Bundle과 Vec을 변환하고 다시 읽습니다.",
-      modules: "하위 인스턴스를 배치하고 모든 입력을 연결하며 생성기가 만드는 인스턴스 수를 셉니다.",
-      "sequential-circuits": "레지스터로 이전 사이클을 기억하고, 리셋이 정의해야 하는 상태를 구분합니다.",
-      memories: "같은 사이클 읽기부터 동기 SRAM 읽기까지, 메모리의 읽기 지연에 주변 로직을 맞춥니다.",
-      "interfaces-and-connections":
-        "연결을 거쳐도 인터페이스를 온전히 유지하고, ready-valid 연결의 두 끝이 모든 전송에 합의하게 합니다.",
-      enumerations: "ChiselEnum으로 FSM 상태에 이름을 붙이고 고정된 opcode 인코딩을 정확히 유지합니다.",
-      "muxes-and-input-selection": "우선순위, 기본값, 키에 대한 전제를 보고 알맞은 선택 유틸리티를 고릅니다.",
-      "polymorphism-and-parameterization":
-        "gen 템플릿으로 generic 하드웨어를 만들고 검증된 매개변수에서 폭을 계산합니다.",
-    }, bsv: {
-      introduction: "레지스터, guard가 있는 rule, 눈에 보이는 상태 변화부터 시작합니다.",
-      "lexical-elements": "literal, 비트 폭, don't-care 식을 정확히 읽습니다.",
-      packages: "구현 세부 사항은 감추고 필요한 동작만 공개합니다.",
-      types: "비트 폭, 부호, 다형성을 다룹니다.",
-      "modules-and-interfaces":
-        "method를 정의하고, 그 method를 호출하는 rule이 상태를 원자적으로 바꾸거나 준비되지 않으면 멈추도록 만듭니다.",
-      "static-and-dynamic-semantics":
-        "원자적 갱신, rule 충돌, 순서가 있는 상태 전이를 다룹니다.",
-      "user-defined-types": "enum, struct, tagged union으로 상태와 요청을 모델링합니다.",
-      "typeclasses-and-provisos":
-        "overload된 동작을 구현하고 필요한 타입 관계를 명시합니다.",
-      "variable-declarations-and-statements":
-        "타입 선언, selection, loop, overload된 literal을 사용합니다.",
-      expressions: "값을 조합하고 ActionValue를 실행하며 rule 식을 설치합니다.",
-      "pattern-matching":
-        "중첩 데이터를 binding하고 filter로 match를 제한하며 tuple을 분해합니다.",
-      "finite-state-machines":
-        "Action의 순서를 정하고 반복을 제어하며 FSM 완료 상태를 확인합니다.",
-      "important-primitives":
-        "타입으로 vector를 나누고 FIFO 순서와 queue capacity를 다룹니다.",
-      "guiding-the-compiler-with-attributes":
-        "검사되는 어트리뷰트로 RTL 경계, port protocol, rule schedule을 제어합니다.",
-      "embedding-rtl-in-bsv":
-        "고정된 BVI 경계를 통해 import한 RTL method와 parameter를 사용합니다.",
-      "embedding-c-in-bsv":
-        "Typed C simulation 경계에 맞게 packed 값과 width를 변환합니다.",
-    } },
     problemCount: (count) => `문제 ${count}개`,
     practiceIndex: "실습",
     reviewConcept: "개념 다시 보기",
@@ -356,7 +248,6 @@ export function practiceCopy(locale: Locale, language: Language): PracticeCopy {
     ...source,
     indexTitle: source.indexTitle[language],
     indexLead: source.indexLead[language],
-    groupDescriptions: source.groupDescriptions[language],
     relatedIntro: fill(source.relatedIntro, language),
     railLabel: fill(source.railLabel, language),
     workspace: {

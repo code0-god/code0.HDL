@@ -1,10 +1,11 @@
 /**
- * Shape checks on the doc tree. No server or Piston needed — that a doc runs is
- * lab-doc-examples' job; this is about the tree being well formed.
+ * Shape checks on the textbook and the example tree. No server or Piston needed
+ * — that an example runs is lab-doc-examples' job; this is about the tree being
+ * well formed.
  *
- * Topics are discovered rather than listed. BSV follows the BSV Language
- * Reference Guide and will outgrow the other two, and a hard-coded roster would
- * stop covering the docs it exists to guard the moment a chapter lands.
+ * Chapters are discovered rather than listed: course.yaml is the one reading
+ * order, and a hard-coded roster would stop covering the textbook it exists to
+ * guard the moment a chapter lands.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -15,13 +16,19 @@ import {
   LANGUAGES,
   LOCALES,
   DEFAULT_LOCALE,
-  allDocs,
+  allChapters,
+  chaptersFor,
+  coursesFor,
+  exampleSetsFor,
   readDocExamples,
-  topicsFor,
 } from "./lab-helpers.mjs";
-import { topicLabel } from "../lib/topic-labels.mjs";
 
-const docs = allDocs();
+const chapters = allChapters();
+
+function chapterProse(course, id, locale) {
+  const path = join("learn", course, id, `${locale}.mdx`);
+  return existsSync(path) ? { path, source: readFileSync(path, "utf-8") } : null;
+}
 
 function readExampleExpectSchema() {
   const source = readFileSync(join("lib", "docs.ts"), "utf-8");
@@ -51,122 +58,86 @@ test("doc runner checks expected output on its declared stream", () => {
   );
   assert.doesNotMatch(
     runner,
-    /assert\.match\(output, new RegExp\(example\.expect\.(?:stdout|stderr)\), detail\)/
+    /assert\.match\(output, new RegExp\(example\.expect\.(?:stdout|stderr\)\), detail\))/
   );
 });
 
-const BSV_CHAPTERS = [
-  ["introduction", "Introduction", "소개"],
-  ["lexical-elements", "Lexical Elements", "어휘 요소"],
-  ["packages", "Packages", "패키지"],
-  ["types", "Types", "타입"],
-  ["modules-and-interfaces", "Modules and Interfaces", "모듈과 인터페이스"],
-  ["static-and-dynamic-semantics", "Static and Dynamic Semantics", "정적·동적 의미론"],
-  ["user-defined-types", "User-Defined Types", "사용자 정의 타입"],
-  ["typeclasses-and-provisos", "Typeclasses and Provisos", "타입클래스와 proviso"],
-  [
-    "variable-declarations-and-statements",
-    "Variable Declarations and Statements",
-    "변수 선언과 문장",
-  ],
-  ["expressions", "Expressions", "식"],
-  ["pattern-matching", "Pattern Matching", "패턴 매칭"],
-  ["finite-state-machines", "Finite State Machines", "유한 상태 기계"],
-  ["important-primitives", "Important Primitives", "주요 primitive"],
-  [
-    "guiding-the-compiler-with-attributes",
-    "Guiding the Compiler with Attributes",
-    "어트리뷰트로 컴파일러 제어하기",
-  ],
-  [
-    "embedding-rtl-in-bsv",
-    "Embedding RTL in a BSV Design",
-    "BSV 설계에 RTL 포함하기",
-  ],
-  [
-    "embedding-c-in-bsv",
-    "Embedding C in a BSV Design",
-    "BSV 설계에 C 포함하기",
-  ],
-];
-
-test("BSV chapters follow the reference guide through section 16", () => {
-  assert.deepEqual(
-    topicsFor("bsv"),
-    BSV_CHAPTERS.map(([topic]) => topic)
-  );
-});
-
-test("BSV navigation labels match chapter titles", () => {
-  for (const [topic, en, ko] of BSV_CHAPTERS) {
-    assert.equal(topicLabel(topic, "en"), en);
-    assert.equal(topicLabel(topic, "ko"), ko);
+test("every course carries chapters, and every HDL has a course", () => {
+  assert.deepEqual(coursesFor().slice().sort(), ["bsv", "chisel", "fundamentals", "verilog"]);
+  for (const course of coursesFor()) {
+    assert.ok(chaptersFor(course).length > 0, `${course} has no chapter`);
   }
-});
-
-test("every language carries at least one doc", () => {
   for (const language of LANGUAGES) {
-    const own = docs.filter((d) => d.language === language);
-    assert.ok(own.length > 0, `${language} has no docs`);
+    assert.ok(chaptersFor(language).length > 0, `${language} has no course chapters`);
   }
 });
 
-test("every doc has prose in the default locale", () => {
-  for (const { language, topic } of docs) {
-    const path = join("docs", language, topic, `${DEFAULT_LOCALE}.mdx`);
-    assert.ok(existsSync(path), `missing ${path}`);
-    assert.match(readFileSync(path, "utf-8"), /^---\ntitle:/, `${path} has no title`);
-  }
-});
-
-test("translations carry a title too", () => {
-  for (const { language, topic } of docs) {
+test("every chapter has prose in the default locale, and in every translation", () => {
+  for (const { course, id } of chapters) {
+    const base = chapterProse(course, id, DEFAULT_LOCALE);
+    assert.ok(base, `missing learn/${course}/${id}/${DEFAULT_LOCALE}.mdx`);
+    assert.ok(base.source.trim().length > 0, `${base.path} is empty`);
+    assert.doesNotMatch(base.source, /^---\n/, `${base.path} carries frontmatter; chapter.yaml holds the metadata`);
     for (const locale of LOCALES) {
-      const path = join("docs", language, topic, `${locale}.mdx`);
-      if (!existsSync(path)) continue;
-      assert.match(readFileSync(path, "utf-8"), /^---\ntitle:/, `${path} has no title`);
+      const prose = chapterProse(course, id, locale);
+      assert.ok(prose, `missing learn/${course}/${id}/${locale}.mdx`);
+      assert.match(prose.source, /^## \d+\. .+\{#[a-z0-9-]+\}\s*$/m, `${prose.path} has no numbered section with an id`);
     }
   }
 });
 
-test("every doc declares at least one runnable example", () => {
-  for (const { language, topic } of docs) {
-    const examples = readDocExamples(language, topic);
-    assert.ok(examples.length > 0, `${language}/${topic} declares no example`);
-    for (const example of examples) {
-      const where = `${language}/${topic}#${example.id}`;
-      assert.ok(example.runtime, `${where} declares no runtime`);
-      assert.ok(example.command, `${where} declares no command`);
-      assert.ok(example.files.length > 0, `${where} declares no files`);
-      for (const file of example.files) {
-        assert.ok(file.content.trim().length > 0, `${where}:${file.name} is empty`);
+test("every chapter names a title and a summary in both locales", () => {
+  for (const { course, id, meta } of chapters) {
+    for (const locale of LOCALES) {
+      assert.ok(meta.title?.[locale]?.trim(), `learn/${course}/${id}/chapter.yaml has no ${locale} title`);
+      assert.ok(meta.summary?.[locale]?.trim(), `learn/${course}/${id}/chapter.yaml has no ${locale} summary`);
+    }
+  }
+});
+
+test("every example set declares runnable examples", () => {
+  for (const language of LANGUAGES) {
+    const sets = exampleSetsFor(language);
+    assert.ok(sets.length > 0, `${language} ships no example set`);
+    for (const set of sets) {
+      const examples = readDocExamples(language, set);
+      assert.ok(examples.length > 0, `${language}/${set} declares no example`);
+      for (const example of examples) {
+        const where = `${language}/${set}#${example.id}`;
+        assert.ok(example.runtime, `${where} declares no runtime`);
+        assert.ok(example.command, `${where} declares no command`);
+        assert.ok(example.files.length > 0, `${where} declares no files`);
+        for (const file of example.files) {
+          assert.ok(file.content.trim().length > 0, `${where}:${file.name} is empty`);
+        }
       }
     }
   }
 });
 
-test("example ids are unique within a chapter", () => {
-  for (const { language, topic } of docs) {
-    const ids = readDocExamples(language, topic).map((e) => e.id);
-    assert.equal(new Set(ids).size, ids.length, `${language}/${topic} repeats an example id`);
+test("example ids are unique within a set", () => {
+  for (const language of LANGUAGES) {
+    for (const set of exampleSetsFor(language)) {
+      const ids = readDocExamples(language, set).map((e) => e.id);
+      assert.equal(new Set(ids).size, ids.length, `${language}/${set} repeats an example id`);
+    }
   }
 });
 
-// A chapter with several examples cannot leave the block ambiguous, and one
-// with a single example does not need the noise.
-test("Example blocks name an id exactly when the chapter has several", () => {
-  for (const { language, topic } of docs) {
-    const several = readDocExamples(language, topic).length > 1;
+// A chapter with several examples cannot leave the block ambiguous. A chapter
+// with one example may still name it: a merged chapter keeps the id its source
+// used, and the id stays correct when a later chapter gains a second example.
+test("Example blocks name an id whenever the chapter shows several", () => {
+  for (const { course, id, meta } of chapters) {
+    const keys = meta.examples ?? [];
+    const ids = new Set(keys.map((key) => key.split("#")[1]));
     for (const locale of LOCALES) {
-      const path = join("docs", language, topic, `${locale}.mdx`);
-      if (!existsSync(path)) continue;
-      const prose = readFileSync(path, "utf-8");
-      for (const block of prose.match(/<Example[^>]*\/>/g) ?? []) {
-        assert.equal(
-          /\bid="/.test(block),
-          several,
-          `${path}: ${block} ${several ? "must name an id" : "names an id it does not need"}`
-        );
+      const prose = chapterProse(course, id, locale);
+      if (!prose) continue;
+      for (const block of prose.source.match(/<Example[^>]*\/>/g) ?? []) {
+        const named = /\bid="([^"]+)"/.exec(block)?.[1];
+        if (keys.length > 1) assert.ok(named, `${prose.path}: ${block} must name an id`);
+        if (named) assert.ok(ids.has(named), `${prose.path}: ${block} names no example of the chapter`);
       }
     }
   }
@@ -178,24 +149,28 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // point of giving each its own directory. Matching on the filename alone would
 // let one chapter's `<Example file="Top.bsv" />` satisfy the check for another
 // example's Top.bsv, so both attributes have to be on the same tag.
-test("prose renders every file the examples declare", () => {
-  for (const { language, topic } of docs) {
-    const examples = readDocExamples(language, topic);
-    const several = examples.length > 1;
-    for (const locale of LOCALES) {
-      const path = join("docs", language, topic, `${locale}.mdx`);
-      if (!existsSync(path)) continue;
-      const prose = readFileSync(path, "utf-8");
-      for (const example of examples) {
-        for (const file of example.files) {
-          const tag = several
-            ? new RegExp(
-                `<Example(?=[^>]*\\bid="${escapeRe(example.id)}")` +
-                  `(?=[^>]*\\bfile="${escapeRe(file.name)}")[^>]*/>`
-              )
-            : new RegExp(`<Example(?=[^>]*\\bfile="${escapeRe(file.name)}")[^>]*/>`);
-          assert.match(prose, tag, `${path} never shows ${example.id}:${file.name}`);
-        }
+test("the home chapter renders every file its examples declare", () => {
+  const homed = new Set();
+  for (const { course, id, meta } of chapters) {
+    const keys = meta.examples ?? [];
+    const several = keys.length > 1;
+    for (const key of keys) {
+      if (homed.has(key)) continue; // a later chapter may revisit an example; the home chapter shows it
+      homed.add(key);
+      const [set, exampleId] = key.split("#");
+      const [language, name] = set.split("/");
+      const example = readDocExamples(language, name).find((candidate) => candidate.id === exampleId);
+      assert.ok(example, `learn/${course}/${id}: example ${key} does not exist`);
+      const prose = chapterProse(course, id, DEFAULT_LOCALE);
+      assert.ok(prose, `learn/${course}/${id} has no ${DEFAULT_LOCALE} prose`);
+      for (const file of example.files) {
+        const tag = several
+          ? new RegExp(
+              `<Example(?=[^>]*\\bid="${escapeRe(example.id)}")` +
+                `(?=[^>]*\\bfile="${escapeRe(file.name)}")[^>]*/>`
+            )
+          : new RegExp(`<Example(?=[^>]*\\bfile="${escapeRe(file.name)}")[^>]*/>`);
+        assert.match(prose.source, tag, `${prose.path} never shows ${example.id}:${file.name}`);
       }
     }
   }
@@ -205,14 +180,14 @@ test("prose renders every file the examples declare", () => {
 // letter, so `**용어(term)**이다` renders the asterisks literally. Korean hits
 // this constantly, because a 조사 follows the closer with no space.
 test("emphasis closes where the renderer will honour it", () => {
-  for (const { language, topic } of docs) {
+  for (const { course, id } of chapters) {
     for (const locale of LOCALES) {
-      const path = join("docs", language, topic, `${locale}.mdx`);
-      if (!existsSync(path)) continue;
+      const prose = chapterProse(course, id, locale);
+      if (!prose) continue;
       assert.doesNotMatch(
-        readFileSync(path, "utf-8"),
+        prose.source,
         /[)\]}"'][*_]{1,2}[^\s*_.,;:!?)\]}]/,
-        `${path}: emphasis closed after punctuation renders literally. ` +
+        `${prose.path}: emphasis closed after punctuation renders literally. ` +
           `Move the closer before the bracket: **용어**(term)이다.`
       );
     }
@@ -247,8 +222,8 @@ function checkKoreanProse(path) {
 // exempt by design: they name every banned phrase in their own ✘ examples, and
 // a rulebook that cannot quote its rules is worse than an unchecked one.
 test("Korean prose avoids the phrasings STYLE-ko rules out", () => {
-  for (const { language, topic } of docs) {
-    checkKoreanProse(join("docs", language, topic, "ko.mdx"));
+  for (const { course, id } of chapters) {
+    checkKoreanProse(join("learn", course, id, "ko.mdx"));
   }
   for (const page of readdirSync(join("content", "site"))) {
     if (page.endsWith(".ko.mdx")) checkKoreanProse(join("content", "site", page));
@@ -258,30 +233,30 @@ test("Korean prose avoids the phrasings STYLE-ko rules out", () => {
 // The panel runs the example and shows what it printed. A copy in the prose is
 // a second version of that output, free to drift from the one CI executes.
 test("prose does not paste an example's output", () => {
-  for (const { language, topic } of docs) {
+  for (const { course, id } of chapters) {
     for (const locale of LOCALES) {
-      const path = join("docs", language, topic, `${locale}.mdx`);
-      if (!existsSync(path)) continue;
+      const prose = chapterProse(course, id, locale);
+      if (!prose) continue;
       assert.doesNotMatch(
-        readFileSync(path, "utf-8"),
+        prose.source,
         /^(Running it prints|Expected output|실행 결과는 다음과 같다)/m,
-        `${path} pastes output the reader can run for themselves`
+        `${prose.path} pastes output the reader can run for themselves`
       );
     }
   }
 });
 
 test("examples are shared, not copied per locale", () => {
-  for (const { language, topic } of docs) {
+  for (const { course, id } of chapters) {
     for (const locale of LOCALES) {
-      const path = join("docs", language, topic, `${locale}.mdx`);
-      if (!existsSync(path)) continue;
+      const prose = chapterProse(course, id, locale);
+      if (!prose) continue;
       // A fenced block naming a file would be a second copy of code that lives
-      // in example/, free to drift away from the one CI actually runs.
+      // in examples/, free to drift away from the one CI actually runs.
       assert.doesNotMatch(
-        readFileSync(path, "utf-8"),
+        prose.source,
         /^```[a-zA-Z0-9+#-]*[ \t]+[^\s`]+[ \t]*$/m,
-        `${path} carries its own copy of an example file`
+        `${prose.path} carries its own copy of an example file`
       );
     }
   }

@@ -1,13 +1,13 @@
 # code0.HDL
 
 Learn digital hardware in BSV, Verilog, or Chisel: three equal courses, each
-with hardware fundamentals taught on the site, a lesson path from a first
-module to a design written from a requirement, reference chapters with runnable
-examples, and graded Practice problems. Examples execute in a sandbox on the
-page you read them on, with output and waveform where supported.
+one textbook that runs from hardware fundamentals taught on the site through a
+first module to the language's advanced rules, with runnable examples and
+graded Practice problems. Examples execute in a sandbox on the page you read
+them on, with output and waveform where supported.
 
 The editor and terminal live in a panel that stays with you as you move between
-docs, so an example you edited on one page is still edited on the next.
+chapters, so an example you edited on one page is still edited on the next.
 
 ## Run it yourself
 
@@ -54,36 +54,47 @@ opt-in, and push-to-deploy workflow are documented in
 
 ## What the site covers
 
-Three layers, the same for each language:
+One textbook per course, each a single table of contents of chapters:
 
-- **Fundamentals** (`/learn/<locale>/fundamentals`): eight language-neutral units
-  on bits, logic, combinational circuits, width and sign, registers, clock and
-  reset, waveforms, and verification, with browser experiments and checks.
-- **Learning paths** (`/learn/<locale>/<language>`): the recommended lesson order
-  for one language, reusing the chapter examples and the Practice problems.
-  Lesson metadata (`learn/<track>/<lesson>/lesson.yaml`) names the concepts a
-  lesson teaches and needs; `tests/learn-content.test.mjs` checks that every
-  required concept is taught earlier and that every example and problem exists.
-- **Chapters** (`/docs/<locale>/<language>/<topic>`): the full reference. **BSV**
-  follows selected sections of the [BSV Language Reference
-  Guide](https://github.com/B-Lang-org/bsc). **Verilog** covers basic syntax,
-  modules, testbenches and waveforms. **Chisel** follows the official
-  Explanations through enumerations, memories and parameterisation.
+- **Fundamentals** (`/learn/<locale>/fundamentals`): eight language-neutral
+  chapters on bits, logic, combinational circuits, width and sign, registers,
+  clock and reset, waveforms, and verification, with browser experiments and
+  checks.
+- **BSV, Verilog, Chisel** (`/learn/<locale>/<language>`): a course overview and
+  every chapter in order, from a first module to the language's advanced rules
+  (BSV scheduling and the reference guide's semantics; Verilog testbenches,
+  event scheduling and waveforms; Chisel generators, memories and
+  parameterisation). Each language course links the fundamentals sections it
+  builds on; no language is the default or a prerequisite for another.
+- **Practice** (`/practice/<locale>/<language>`): the graded problem bank. Each
+  problem names the chapter that teaches it and returns there.
+- **Search** (`/learn/<locale>/search`): the same chapters, indexed by chapter,
+  section, syntax and concept, opening the exact section.
 
-No language is the default or a prerequisite for another.
+Reading in order and looking something up use the same prose: a chapter is
+`/learn/<locale>/<course>/<chapter>`, and every `##` section has a stable id
+shared by both locales, so `#section-id` links survive edits and reordering.
 
-Topics are read off disk, so a chapter appears in the nav and in CI the moment
-its directory exists. Nothing lists them.
+`learn/<course>/course.yaml` is the only source of chapter order and part
+headings; chapter numbers, previous/next, the overview and progress all derive
+from it. A chapter is `learn/<course>/<chapter>/` with `chapter.yaml` (title,
+summary, objectives, concepts it teaches and needs, examples, problems,
+checkpoint, related sections, provenance) and `en.mdx`/`ko.mdx`.
+`validateTextbook()` in `lib/learn.ts` checks order, concepts, section ids,
+example files, and that every example and problem has a chapter.
 
-Every doc carries a runnable example, and CI executes each one against a live
-backend on every push — a doc whose example stops working fails the build rather
-than sitting there broken.
+The old lesson and reference addresses (`/learn/<locale>/<language>/<lesson>`,
+`/docs/<locale>/<language>/<topic>`) resolve through
+`learn/<course>/legacy.yaml`; `learn/<course>/migration.yaml` records where
+every section of the old lessons and reference chapters went.
 
-Pages are served per locale at `/docs/<locale>/<language>/<topic>`, English and
-Korean, switchable from the globe in the header. English and Korean prose are
-written independently for each locale. The runnable example sources live on disk
-once and both locales reference the same files, so the two languages cannot
-drift into running different code.
+Every example runs in CI against a live backend on every push — a chapter whose
+example stops working fails the build rather than sitting there broken.
+
+English and Korean prose are written independently for each locale, switchable
+from the globe in the header. The runnable example sources live on disk once and
+both locales reference the same files, so the two languages cannot drift into
+running different code.
 
 ## How execution works
 
@@ -109,49 +120,42 @@ Those per-job controls do not give single-host production separate kernels,
 Docker daemons, or storage hosts for its executor roles. A failure or compromise
 can affect the whole machine; the three-host topology is the stronger boundary.
 
-## Adding a doc
+## Adding a chapter
 
-A doc is a directory. A chapter with one example keeps it flat:
-
-```
-docs/<language>/<topic>/
-  example.yaml    runtime, command, and the files in order
-  example/        the source files themselves
-  en.mdx          prose, with <Example file="…" /> where a file should appear
-  ko.mdx          optional; without it the page serves English and says so
-```
-
-A chapter whose sections each deserve their own example uses `examples/`, one
-directory per example. The directory name is the example's id, and each has its
-own namespace, so two of them may contain a file of the same name:
+A chapter is a directory under its course, listed once in `course.yaml`:
 
 ```
-docs/<language>/<topic>/
-  examples/
-    <example-id>/
-      example.yaml
-      the source files themselves
-  en.mdx          <Example id="<example-id>" file="…" />
-  ko.mdx
+learn/<course>/<chapter-id>/
+  chapter.yaml    metadata: objectives, concepts, examples, problems, checkpoint
+  en.mdx          prose; every ## heading ends in {#section-id}
+  ko.mdx          the same section ids and check ids, written for Korean readers
 ```
 
-Carrying both shapes is an error. [EXAMPLES.md](EXAMPLES.md) has the schema, the
-rule for splitting a chapter, and what an intentional compile-error example has
-to declare.
+Runnable code never lives in the prose. It is an example under `examples/`, one
+directory per example, named in `chapter.yaml` as `<language>/<set>#<id>` and
+placed with `<Example id="<id>" file="…" />`:
 
-Nothing lists the topics, so the directory is all it takes. The suites pick it
-up on their own — and it has to pass there, because a doc whose example does not
-run is not part of a release.
+```
+examples/<language>/<set>/<example-id>/
+  example.yaml    runtime, command, files in order, expected output
+  the source files themselves
+```
+
+The first chapter in course order that lists an example is its home and shows
+every file; later chapters may show it again. [EXAMPLES.md](EXAMPLES.md) has the
+schema and what an intentional compile-error example has to declare;
+[AUTHORING.md](AUTHORING.md) has the chapter structure.
 
 When following the BSV reference guide, write the explanation rather than
 copying it. bsc is BSD-3-Clause, which asks for the notice to travel with
 redistributed text; describing a rule in your own words and citing the section
-avoids the question and makes a better doc.
+in `provenance` avoids the question and makes a better chapter.
 
 `ko.mdx` follows [STYLE-ko.md](STYLE-ko.md). The Korean pages are not
-translations of the English ones — a Korean reference states the rule and then
+translations of the English ones — a Korean chapter states the rule and then
 explains it, where English prose builds toward it, so the two are shaped
-differently on purpose. The example sources are the part the two share.
+differently on purpose. Section ids, check ids and the example sources are the
+parts the two share.
 
 ## Tests
 
@@ -159,10 +163,10 @@ The suites are split by what they need, so a failure says which boundary broke:
 
 | Command | Checks | Needs |
 |---|---|---|
-| `npm run check` | typecheck, Practice content and storage contracts, lesson graph, doc inventory, comment overlays, deploy-script shape, frontend blockers | nothing running |
+| `npm run check` | typecheck, Practice content and storage contracts, textbook graph, doc inventory, comment overlays, deploy-script shape, frontend blockers | nothing running |
 | `npm run test:practice` | Practice content, persistence model, index model, and rendered Practice pages | Chrome (rendered suites) |
-| `npm run test:learn` | circuit models and the lesson paths' metadata and prose contracts | nothing running |
-| `npm run test:ui` | rendered header, docs, home-demo and harness suites in a real Chrome over CDP | Chrome |
+| `npm run test:learn` | circuit models, the textbook's metadata, prose, migration map and progress-storage contracts | nothing running |
+| `npm run test:ui` | rendered header, chapter, home-demo and harness suites in a real Chrome over CDP | Chrome |
 | `npm test` | `lab-*`: execute and grade API contracts against a mock Piston, plus live execution of every example and grader | the app and Piston (`./bootstrap.sh`) |
 | `npm run smoke -- --origin <url> [--sha <commit>] [--grade]` | real executions and gradings through a running site's own API, with evidence JSON | a candidate or production origin |
 

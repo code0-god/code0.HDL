@@ -9,6 +9,47 @@ import type { Locale } from "@/lib/i18n";
 export type LearnCopy = Readonly<{
   pathLabel: string;
   fundamentalsLabel: string;
+  /** The textbook. */
+  learnTitle: string;
+  learnLead: string;
+  courseLabel: string;
+  chapterLabel: string;
+  chapterNumber: (n: number) => string;
+  tableOfContents: string;
+  tocOpen: string;
+  tocClose: string;
+  inThisChapter: string;
+  objectives: string;
+  startCourse: string;
+  continueCourse: string;
+  chaptersCount: (n: number) => string;
+  progressNone: string;
+  progressStarted: string;
+  progressChecksDone: string;
+  previousChapter: string;
+  nextChapter: string;
+  chapterNavigation: string;
+  related: string;
+  /** Search. */
+  search: string;
+  searchTitle: string;
+  searchLead: string;
+  searchPlaceholder: string;
+  searchNoResults: (query: string) => string;
+  searchResults: (count: number) => string;
+  searchInSection: string;
+  searchNoQuery: string;
+  /** Compatibility pages for old addresses. */
+  movedTitle: string;
+  movedLead: string;
+  movedChoose: string;
+  movedPrimary: string;
+  /** Practice context. */
+  backToChapter: string;
+  openedFromChapter: (chapter: string) => string;
+  /** The Run control on an example figure, and the licences note under the sources. */
+  run: string;
+  licensesNote: string;
   fundamentalsTitle: string;
   fundamentalsLead: string;
   pathTitle: (hdl: string) => string;
@@ -85,6 +126,42 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
   en: {
     pathLabel: "Learning path",
     fundamentalsLabel: "Fundamentals",
+    learnTitle: "Learn",
+    learnLead: "One textbook per language, read from the first chapter or opened at the section you need. The fundamentals are shared by all three.",
+    courseLabel: "Course",
+    chapterLabel: "Chapter",
+    chapterNumber: (n) => `Chapter ${n}`,
+    tableOfContents: "Table of contents",
+    tocOpen: "Show the table of contents",
+    tocClose: "Hide the table of contents",
+    inThisChapter: "In this chapter",
+    objectives: "After this chapter you can",
+    startCourse: "Start the first chapter",
+    continueCourse: "Continue where you left off",
+    chaptersCount: (n) => (n === 1 ? "1 chapter" : `${n} chapters`),
+    progressNone: "Not started",
+    progressStarted: "In progress",
+    progressChecksDone: "All checks answered",
+    previousChapter: "Previous chapter",
+    nextChapter: "Next chapter",
+    chapterNavigation: "Chapter navigation",
+    related: "Related sections",
+    search: "Search",
+    searchTitle: "Search the textbook",
+    searchLead: "Chapter and section titles, concepts, and the identifiers each section explains. A result opens the exact section.",
+    searchPlaceholder: "nonblocking, RegInit, implicit condition…",
+    searchNoResults: (query) => `Nothing matches “${query}”.`,
+    searchResults: (count) => (count === 1 ? "1 result" : `${count} results`),
+    searchInSection: "section",
+    searchNoQuery: "Type at least two characters.",
+    movedTitle: "This chapter moved into the textbook",
+    movedLead: "The reference chapters and the lessons are now one textbook. The sections of this page live in the chapters below; a link to an example or a problem on this page is taken to its new place automatically.",
+    movedChoose: "Open the chapter that holds what you were looking for",
+    movedPrimary: "Main chapter",
+    backToChapter: "Back to the chapter",
+    openedFromChapter: (chapter) => `Opened from ${chapter}`,
+    run: "Run",
+    licensesNote: "Licences and notices for the sources this site follows",
     fundamentalsTitle: "Hardware fundamentals, step by step",
     fundamentalsLead:
       "Eight short units on bits, logic, state and time, with experiments you can operate in the page. No HDL is needed yet; each unit says which language lessons use it.",
@@ -164,6 +241,42 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
   ko: {
     pathLabel: "학습 경로",
     fundamentalsLabel: "공통 기초",
+    learnTitle: "학습",
+    learnLead: "언어마다 교재 하나입니다. 첫 장부터 읽어도 되고, 필요한 절을 바로 열어도 됩니다. 공통 기초는 세 언어가 함께 씁니다.",
+    courseLabel: "과정",
+    chapterLabel: "장",
+    chapterNumber: (n) => `${n}장`,
+    tableOfContents: "목차",
+    tocOpen: "목차 펼치기",
+    tocClose: "목차 접기",
+    inThisChapter: "이 장의 절",
+    objectives: "이 장을 읽고 나면",
+    startCourse: "첫 장 시작",
+    continueCourse: "이어서 학습",
+    chaptersCount: (n) => `${n}개 장`,
+    progressNone: "시작 전",
+    progressStarted: "학습 중",
+    progressChecksDone: "확인 문제 모두 정답",
+    previousChapter: "이전 장",
+    nextChapter: "다음 장",
+    chapterNavigation: "장 탐색",
+    related: "관련 절",
+    search: "검색",
+    searchTitle: "교재 검색",
+    searchLead: "장·절 제목, 개념, 각 절이 설명하는 식별자를 찾습니다. 결과를 누르면 해당 절로 바로 이동합니다.",
+    searchPlaceholder: "nonblocking, RegInit, implicit condition…",
+    searchNoResults: (query) => `“${query}”에 맞는 결과가 없습니다.`,
+    searchResults: (count) => `결과 ${count}개`,
+    searchInSection: "절",
+    searchNoQuery: "두 글자 이상 입력하세요.",
+    movedTitle: "이 장은 교재로 옮겨졌습니다",
+    movedLead: "장 레퍼런스와 수업이 하나의 교재로 합쳐졌습니다. 이 페이지의 절은 아래 장에 있으며, 예제나 문제로 가는 링크는 새 위치로 자동 이동합니다.",
+    movedChoose: "찾던 내용이 있는 장 열기",
+    movedPrimary: "대표 장",
+    backToChapter: "교재로 돌아가기",
+    openedFromChapter: (chapter) => `${chapter}에서 열었습니다`,
+    run: "실행",
+    licensesNote: "참고한 자료의 라이선스와 고지",
     fundamentalsTitle: "하드웨어 기초, 단계별로",
     fundamentalsLead:
       "비트·논리·상태·시간을 다루는 여덟 단원입니다. 페이지 안에서 직접 조작하는 실험이 있고, 아직 HDL은 필요하지 않습니다. 각 단원은 어느 언어 수업이 그 개념을 쓰는지 밝힙니다.",

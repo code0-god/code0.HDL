@@ -6,8 +6,7 @@ description:
   ko: "4비트 Chisel 덧셈기가 5비트 합에 자리올림을 보존하도록 고칩니다."
 kind: implementation
 order: 4
-relatedDocsPath: "chisel/data-types"
-relatedExampleId: "expanding-add"
+relatedExample: chisel/data-types#expanding-add
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "CarryAdder"

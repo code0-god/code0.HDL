@@ -29,6 +29,7 @@ export default async function CodeBlock({ children }: { children?: React.ReactNo
 
   return (
     <div
+      data-wide
       className="not-prose my-5 overflow-x-auto rounded-lg border border-slate-800/60 px-4 py-3 [&_pre]:bg-transparent"
       style={{ background: SYNTAX.bg, fontFamily: MONO, fontSize: "13px", lineHeight: 1.5 }}
       {...(html

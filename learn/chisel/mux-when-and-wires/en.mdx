@@ -1,0 +1,319 @@
+## 1. Mux is a multiplexer written as an expression {#mux-expression}
+
+`Mux(condition, valueIfTrue, valueIfFalse)` builds the two-way multiplexer from the fundamentals. The
+condition must be a hardware `Bool`, and the result is as wide as the wider of the two values. It is an
+expression, so it can sit on the right of `:=` or inside a larger expression. `Mux` fits a single
+choice that produces one value.
+
+**Syntax**
+
+```scala
+Mux(condition, valueIfTrue, valueIfFalse)
+```
+
+```scala
+val larger = Mux(io.a > io.b, io.a, io.b)
+val small  = Mux(io.sel, io.x, 1.U(4.W))   // 8-bit x and 4-bit literal: 8 bits
+```
+
+This is the place to repeat the rule from
+<Ref docs="chisel/module-io-and-connect" section="scala-control-flow-cannot-read-hardware">the first chapter</Ref>.
+A Scala `if` needs a Scala `Boolean` that is known while the circuit is being built; it chooses *which
+hardware to build* and leaves no gate behind. A `Mux` or a `when` takes a hardware `Bool` and builds a
+circuit that chooses *while the circuit runs*. `if (io.sel)` does not compile, because `io.sel` has no
+value during elaboration.
+
+| Written | Decided | Leaves in the circuit |
+|---|---|---|
+| `if (scalaBoolean) ... else ...` | elaboration | only the branch that was chosen |
+| `Mux(bool, a, b)` | simulation, every moment | a multiplexer |
+| `when (bool) { ... }` | simulation, every moment | a multiplexer in front of each sink connected inside |
+
+Wider choices — a list of conditions, a lookup table, a vector of selectors — are built by the
+`chisel3.util` functions in
+<Ref docs="chisel/selection-utilities">Selecting with MuxCase, MuxLookup, PriorityMux and Mux1H</Ref>.
+
+## 2. Wire: a named node you drive with := {#wire-and-wiredefault}
+
+A `Wire` is a named node that you drive with `:=`. It is useful when a value is built up by several
+connections rather than one expression.
+
+**Syntax**
+
+```scala
+val name = Wire(chiselType)
+val name = WireDefault(initialValue)
+```
+
+```scala
+val level = Wire(UInt(2.W))      // no driver yet
+val alarm = WireDefault(false.B) // driven with false unless connected later
+```
+
+`Wire(UInt(2.W))` only creates the node. Something must drive it on every path, as section 5
+explains. `WireDefault(v)` creates the node and connects `v` to it in one step.
+
+## 3. when, .elsewhen, and .otherwise {#when-elsewhen-otherwise}
+
+A `when` block attaches a condition to every connection inside it: every `:=` in the block becomes
+conditional. `.elsewhen` adds a branch tested only when the earlier conditions were false, and
+`.otherwise` covers the rest.
+
+**Syntax**
+
+```scala
+when (condition1) {
+  // connections used when condition1 is true
+} .elsewhen (condition2) {
+  // used when condition1 is false and condition2 is true
+} .otherwise {
+  // used when no condition above is true
+}
+```
+
+```scala
+val speed = Wire(UInt(2.W))
+when (io.temp > 80.U) {
+  speed := 3.U
+} .elsewhen (io.temp > 50.U) {
+  speed := 1.U
+} .otherwise {
+  speed := 0.U
+}
+```
+
+| Part | Meaning |
+|---|---|
+| `when (c) { ... }` | Connections inside take effect only while `c` is true |
+| `.elsewhen (c2) { ... }` | Checked only when every earlier condition in the chain is false |
+| `.otherwise { ... }` | Covers every remaining case |
+
+`Wire(UInt(2.W))` creates the node with no driver; the `when` chain is what drives it. A chain picks
+only its first true condition. For `temp = 90`, both `> 80` and `> 50` hold, but `speed` is 3.
+
+## 4. The last connection wins {#last-connection-wins}
+
+When two connections drive the same sink and both conditions hold, the one written later in the source
+takes effect. Two rules therefore decide what a sink carries when more than one connection could
+apply.
+
+| Rule | Meaning |
+|---|---|
+| A chain uses its first true condition | `.elsewhen` branches are skipped once one holds |
+| Between separate statements, the last connection wins | A connection written later overrides an earlier one whenever both hold |
+
+An unconditional connection followed by a conditional one is how you write a default.
+
+```scala
+val bigger = WireDefault(0.U(8.W))   // default: 0
+when (io.x > 100.U) {
+  bigger := io.x                     // later, so it wins while x > 100
+}
+```
+
+For `x = 197`, `bigger` is 197; for `x = 3` or `x = 40`, the `when` does not hold and `bigger` stays 0.
+Priority comes from position in the source, not from how important a condition looks.
+
+## 5. Every path must be driven {#every-path-must-be-driven}
+
+Every output and wire needs a value for every combination of conditions. If some path leaves a sink
+without a connection, Chisel does not invent a value; the check that runs before simulation stops the
+run with `RefNotInitializedException` and reports the sink as *not fully initialized*. The message
+shows the multiplexer chain with `VOID` where the connection is missing.
+
+| Way to drive every path | Example |
+|---|---|
+| Connect a default before the `when` | `io.out := 0.U` |
+| Cover the rest with `.otherwise` | `.otherwise { io.out := 0.U }` |
+| Declare with a default | `WireDefault(0.U(8.W))` |
+| State that the value does not matter | `io.out := DontCare` |
+
+**Caution.** `DontCare` leaves the value unspecified. Use it only when nothing reads the signal in that
+state.
+
+## 6. Example: Wire, when, and last connection wins {#example-wire-when}
+
+`Grade.scala` sorts an 8-bit `level` into four grades. A four-way `when` chain drives the `grade` wire,
+and then a separate `when (io.force)` drives it again. `alarm` starts as `WireDefault(false.B)`, and a
+single `when` raises it for grade 3.
+
+<Example id="wire-when" file="Grade.scala" note="a chain, a later override, and a wire with a default" />
+
+<Example id="wire-when" file="Tb.scala" />
+
+**Predict before you run.** What grade does each of `level` = 0, 50, 150, and 250 get with `force`
+low? In the last row, `level = 250` and `force` is high: two blocks connect to `grade`. Which one wins,
+and does `alarm` follow the chain's choice or the final `grade`?
+
+<Check
+  id="force-row"
+  question="For level = 250 and force = true, what are grade and alarm?"
+  options={["grade=3 alarm=1", "grade=0 alarm=0", "grade=3 alarm=0", "grade=0 alarm=1"]}
+  answer="grade=0 alarm=0"
+  explanation="The chain connects 3 because level > 200. The separate when (io.force) connects 0 and is written later, so it wins. alarm compares the final grade, which is 0, so it stays at its default false."
+/>
+
+**Check the result.** Press **Run** and trace the last row step by step.
+
+| Step | Condition | Candidate for `grade` |
+|---|---|---|
+| Chain, `level > 200` | True | 3 |
+| `.elsewhen` branches | Skipped; a chain uses only its first true condition | 3 |
+| Separate `when (io.force)` | True, and written later | 0 |
+
+The later connection wins, so `grade` is 0. `alarm` compares the final `grade`, not the chain's
+intermediate choice, so it stays at its default, 0. The first four rows show grades 0, 1, 2, and 3 with
+the alarm raised only on the fourth. The fourth and fifth rows have the same level: first grade 3 with
+the alarm raised, then grade 0 with the alarm low.
+
+**Try it yourself.** First move the whole `when (io.force) { ... }` block above the chain and run
+again.
+
+<Check
+  id="force-first"
+  question="With the force block written before the chain, what does the last row show?"
+  options={["grade=0 alarm=0", "grade=3 alarm=1", "the run fails before simulation", "grade=3 alarm=0"]}
+  answer="grade=3 alarm=1"
+  explanation="The chain is now written later, and its .otherwise means it always connects something. So the chain's 3 overrides the force block's 0, and alarm sees grade 3. Priority comes from position in the source, not from how important a condition looks."
+/>
+
+The chain always connects something, because `.otherwise` covers every remaining case, so a connection
+written after the force block always overrides it. Then try the opposite edit: restore the order and
+delete the `.otherwise` branch.
+
+<Check
+  id="no-otherwise"
+  question="Without .otherwise, what happens on the first row, where level = 0 and force is low?"
+  options={["grade shows 0", "grade shows 3", "the run stops before simulation with 'not fully initialized'", "grade shows the previous row's value"]}
+  answer="the run stops before simulation with 'not fully initialized'"
+  explanation="With level = 0 no chain condition holds and force is low, so no connection reaches grade on that path. Elaboration succeeds, but the initialization check rejects the circuit and prints VOID for the missing case. alarm is unaffected because WireDefault drives it everywhere."
+/>
+
+The run fails before simulation with `RefNotInitializedException` and *Reference grade is not fully
+initialized*, and the message prints the multiplexer chain with `VOID` for the missing case. Section 7
+studies the same error on a port.
+
+## 7. Failure: an output not driven on every path {#failure-unconnected-output}
+
+This example fails on purpose. `Gate` drives `io.out` only inside `when (io.en)`, so nothing drives it
+while `en` is low. Before you press **Run**, decide which stage reports the error.
+
+<Check
+  id="gate-stage"
+  question="Which stage reports the error in Gate.scala?"
+  options={["Scala compilation", "Elaboration, while new Gate is constructed", "The initialization check before simulation, when test(...) starts", "Simulation, at the poke"]}
+  answer="The initialization check before simulation, when test(...) starts"
+  explanation="The code is well-typed Scala and every connection is legal on its own, so compilation and elaboration succeed; the generated CHIRRTL simply holds a lone when io.en connection. chiseltest then checks that every sink is driven on every path before it starts simulating, and that check rejects io.out."
+/>
+
+<Example id="unconnected-output" file="Gate.scala" />
+
+| Item | Detail |
+|---|---|
+| Wrong code | No connection to `io.out` on the path where `io.en` is 0 |
+| Failing stage | The initialization check before simulation. Elaboration itself succeeds, and the generated CHIRRTL holds a lone `when io.en` connection |
+| Error message | `RefNotInitializedException` with *Reference io is not fully initialized*. The last line shows `io.out` driven by a `mux` of `io.en`, `io.in`, and `VOID` |
+| Fix | Add `io.out := 0.U` before the `when` as a default, or `io.out := DontCare` if no one reads the output while `en` is low |
+
+Read the message from the bottom up. `VOID` marks the path with no connection, and the first line names
+the module and the aggregate `io` that holds the bad field. The error appears when `test(...)` starts,
+not when `new Gate` is constructed.
+
+## 8. Apply it: an override that fails to override {#apply-fan-override}
+
+The graded Practice problem below is a fan controller: a temperature chain picks a speed, and a `fault`
+input must force speed 3 whatever the temperature. The starter's fault block has no effect. The first
+edit in section 6 is the whole diagnosis; keep in mind that the fix must also hold for a hot reading
+with the fault high, a row the public run does not print.
+
+## 9. Common mistakes {#common-mistakes}
+
+### 9.1 A when with no default {#mistake-when-without-default}
+
+```scala
+// Wrong: nothing drives out while en is low
+when (io.en) { io.out := io.in }
+
+// Right: connect a default first
+io.out := 0.U
+when (io.en) { io.out := io.in }
+```
+
+The check before simulation reports *not fully initialized* with `VOID` in the `mux`. Every sink needs
+a driver on every path.
+
+### 9.2 Writing an override before the chain it should override {#mistake-override-before-chain}
+
+```scala
+// Wrong: the chain is written later and always wins
+when (io.force) { grade := 0.U }
+when (io.level > 200.U) { grade := 3.U } .otherwise { grade := 1.U }
+
+// Right: write the override last
+when (io.level > 200.U) { grade := 3.U } .otherwise { grade := 1.U }
+when (io.force) { grade := 0.U }
+```
+
+The last connection wins. An override must come after every connection it is meant to beat.
+
+## 10. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| `Mux(c, a, b)` | A multiplexer as an expression; the condition is a hardware `Bool`, the width is the wider value |
+| Scala `if` | Chooses what to build during elaboration and leaves no gate; it cannot read a `Bool` port |
+| `Wire(t)`, `WireDefault(v)` | A named node driven by `:=`; with a default on every path |
+| `when / .elsewhen / .otherwise` | Conditional connections; a chain uses its first true condition |
+| Priority | Between separate statements the last true connection wins; an override comes last |
+| Completeness | Every sink needs a driver on every path: default, `.otherwise`, `WireDefault`, or `DontCare` |
+| Undriven path | Rejected before simulation as *not fully initialized*, with `VOID` marking the missing case |
+
+## 11. Check your understanding {#check-your-understanding}
+
+1. A wire is connected to 1 unconditionally and then to 2 inside `when (c)`. What does it carry when
+   `c` is false, and when `c` is true?
+
+   <details>
+   <summary>Show answer</summary>
+
+   1 when `c` is false, because only the unconditional connection applies. 2 when `c` is true, because
+   the later connection wins.
+
+   </details>
+
+2. Deleting `.otherwise` in `Grade` makes the run fail, but `alarm` has no `.otherwise` at all. Why is
+   `alarm` fine?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `alarm` is declared with `WireDefault(false.B)`, which drives it on every path that has no other
+   connection. `grade` is a plain `Wire`, so without `.otherwise` one path leaves it undriven.
+
+   </details>
+
+3. `io.x` is an 8-bit `UInt`. How wide is `Mux(io.sel, io.x, 1.U(4.W))`, and what must `io.sel` be?
+
+   <details>
+   <summary>Show answer</summary>
+
+   8 bits: the result takes the wider of the two values, and the 4-bit literal is zero-extended when
+   it is selected. `io.sel` must be a hardware `Bool`; a Scala `Boolean` would not compile.
+
+   </details>
+
+4. Why does the undriven output in `Gate` pass Scala compilation and elaboration, and which stage
+   reports it?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Each line is legal on its own: a `when` with one connection inside is valid Chisel, so compilation
+   and elaboration succeed and the circuit graph is built. Only the initialization check that
+   chiseltest runs before simulation walks every path and finds the `VOID` case; the error appears
+   when `test(...)` starts.
+
+   </details>
+
+The Practice problem below controls a fan from a temperature; a sensor fault should force the highest
+speed whatever the temperature says, but the faulty row prints the speed for a cool reading instead.

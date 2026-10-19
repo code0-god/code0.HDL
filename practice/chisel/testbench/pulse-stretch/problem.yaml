@@ -6,8 +6,7 @@ description:
   ko: "펄스 확장기의 카운터를 구현하고, 실패한 expect의 단계 번호로 아직 틀린 사이클을 찾습니다."
 kind: implementation
 order: 27
-relatedDocsPath: "chisel/testbench"
-relatedExampleId: "expect-failure"
+relatedExample: chisel/testbench#expect-failure
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "PulseStretch"

@@ -1,0 +1,44 @@
+title:
+  en: Bool, UInt, and the operators
+  ko: Bool·UInt와 연산자
+summary:
+  en: Tell a one-bit Bool from a multi-bit UInt, apply the bitwise, bit-field, Cat and reduction operators to an 8-bit value by hand, run the operator example, then build a parity frame.
+  ko: 1비트 Bool과 여러 비트 UInt를 구분하고, 8비트 값에 비트 연산자·비트 필드·Cat·축약 연산자를 손으로 적용해 예측한 뒤 예제를 실행하고, 패리티 프레임을 만듭니다.
+objectives:
+  en:
+    - Read an expression as a graph of operator nodes and say what a val adds to it
+    - Apply the bitwise, logical, comparison, bit-field, Cat, Fill and reduction operators to an 8-bit value by hand, with the width of each result
+    - Write === for a comparator and parenthesize a comparison mixed with &, ^ or |
+    - Assemble a frame from a reduction and Cat with the parity bit in the right position
+  ko:
+    - 식을 연산자 노드의 그래프로 읽고 val이 거기에 무엇을 더하는지 말할 수 있다
+    - 비트·논리·비교·비트 필드·Cat·Fill·축약 연산자를 8비트 값에 손으로 적용하고 각 결과의 폭을 말할 수 있다
+    - 비교기에는 ===를 쓰고, &·^·|와 섞인 비교식에 괄호를 칠 수 있다
+    - 축약 연산과 Cat으로 패리티 비트를 올바른 자리에 둔 프레임을 만들 수 있다
+provides:
+  - chisel/bool-uint-ops
+requires:
+  - chisel/module-io
+  - bit
+  - bus
+  - hexadecimal
+  - logic-gates
+  - truth-table
+  - bit-select
+examples:
+  - chisel/combinational-circuits#operators
+problems:
+  - combinational-circuits/parity-frame
+checkpoint:
+  kind: grade
+  problem: combinational-circuits/parity-frame
+remediation:
+  - bits-and-numbers
+  - logic-and-truth-tables
+  - wiring-and-combinational-circuits
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    section: "Explanations: Combinational Circuits, Operators"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    license: "Apache-2.0"
+    mode: reference

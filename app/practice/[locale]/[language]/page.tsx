@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import SiteFooter from "@/components/chrome/SiteFooter";
 import { practiceCopy } from "@/components/practice/copy";
 import { PracticeProblemList } from "@/components/practice/PracticeProblemList";
-import { asLanguage, asLocale, LOCALES, topicLabel } from "@/lib/i18n";
-import { groupPracticeProblems, practiceLanguages } from "@/lib/practice";
+import { asLanguage, asLocale, LOCALES } from "@/lib/i18n";
+import { practiceLanguages } from "@/lib/practice";
+import { groupPracticeProblemsByChapter } from "@/lib/practice-textbook";
 import { localeAlternates } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
@@ -35,12 +36,12 @@ export default async function PracticeIndexPage({ params }: PracticeIndexProps) 
   const hdl = asLanguage(language);
   if (!known || !hdl || !practiceLanguages().includes(hdl)) notFound();
   const copy = practiceCopy(known, hdl);
-  // Grouped by chapter, so the index divides the curriculum exactly where Learn
-  // divides it and both surfaces use the same chapter names.
-  const groups = groupPracticeProblems(known, hdl).map((group) => ({
-    id: group.topic,
-    label: topicLabel(group.topic, known),
-    description: copy.groupDescriptions[group.topic],
+  // Grouped by textbook chapter, so the index divides the curriculum exactly
+  // where the textbook divides it and both surfaces use the same chapter names.
+  const groups = groupPracticeProblemsByChapter(known, hdl).map((group) => ({
+    id: group.chapter.id,
+    label: group.chapter.meta.title[known],
+    description: group.chapter.meta.summary[known],
     countLabel: copy.problemCount(group.problems.length),
     problems: group.problems.map((problem) => ({
       id: problem.id,

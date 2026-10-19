@@ -1,0 +1,44 @@
+title:
+  en: Packages
+  ko: 패키지
+summary:
+  en: One file is one package; export decides which names leave it, import brings published names in, and a package boundary is a visibility boundary, not a hardware boundary.
+  ko: 파일 하나가 패키지 하나이며, export가 공개할 이름을, import가 들여올 이름을 정하고, 패키지 경계는 하드웨어 경계가 아니라 이름의 공개 범위라는 사실을 다룹니다.
+objectives:
+  en:
+    - Declare a package whose name matches its file and compile a two-file design with bsc -u
+    - Choose the public names of a package with export, including the (..) suffix an interface needs
+    - Resolve an unbound-variable error by checking declaration, export and import in that order
+    - Explain why a method's readiness crosses a package boundary while the boundary creates no hardware
+  ko:
+    - 파일 이름과 같은 이름의 패키지를 선언하고 두 파일로 나눈 설계를 bsc -u로 컴파일한다
+    - export와 인터페이스에 필요한 (..) suffix로 패키지가 공개할 이름을 정한다
+    - 이름을 찾을 수 없다는 오류를 선언, export, import 순서로 확인해 해결한다
+    - method의 준비 조건은 패키지 경계를 넘어 전달되지만 경계 자체는 하드웨어를 만들지 않는 이유를 설명한다
+provides:
+  - bsv/packages
+requires:
+  - toolchain-stages
+  - bsv/module-interface
+  - bsv/reg-rule
+  - bsv/methods
+  - bsv/readiness-and-module-boundaries
+  - bsv/lexical-elements
+examples:
+  - bsv/packages#default
+problems:
+  - packages/package-value
+  - packages/package-guard
+  - packages/package-limit
+checkpoint:
+  kind: run
+remediation:
+  - design-and-verification
+related:
+  - bsv/readiness-and-module-boundaries
+  - bsv/methods-value-action-actionvalue
+provenance:
+  - title: BSV Language Reference Guide
+    section: "3 Packages and the outermost structure of a BSV design"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

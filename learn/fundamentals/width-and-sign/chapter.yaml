@@ -1,0 +1,26 @@
+title:
+  en: Width and sign
+  ko: 폭과 부호
+summary:
+  en: Two's complement, why one bit pattern is two numbers depending on how it is read, what widening and narrowing do to a value, and the difference between a lost carry and an overflow.
+  ko: 2의 보수, 같은 비트 패턴이 읽는 방법에 따라 두 수가 되는 이유, 값을 넓히고 좁힐 때 일어나는 일, 사라진 자리올림과 오버플로의 차이를 다룹니다.
+objectives:
+  en:
+    - "Read one bit pattern as an unsigned and as a two's-complement number"
+    - "Predict what widening and narrowing do to a value under each reading"
+    - "Tell a lost carry from a signed overflow"
+  ko:
+    - "하나의 비트 패턴을 부호 없는 수와 2의 보수로 각각 읽을 수 있습니다"
+    - "각 해석에서 폭을 넓히거나 줄이면 값이 어떻게 되는지 예측할 수 있습니다"
+    - "잃어버린 자리올림과 부호 있는 오버플로를 구분할 수 있습니다"
+provides:
+  - twos-complement
+  - signed-vs-unsigned
+  - extension-truncation
+  - carry-overflow
+requires:
+  - bit
+  - width-range
+  - adder
+checkpoint:
+  kind: concept

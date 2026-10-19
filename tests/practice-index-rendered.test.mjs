@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { problemHome } from "../lib/learn.ts";
 import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
 const PROGRESS = "code0hdl:practice-progress:v1";
@@ -7,6 +8,8 @@ const DRAFTS = "code0hdl:practice-drafts:v1";
 const FIRST = "first-steps/intro-counter";
 const SECOND = "first-steps/guarded-counter";
 const THIRD = "first-steps/rule-order";
+// A Practice group is the chapter that teaches it, so the heading id is the chapter id.
+const FIRST_GROUP_HEADING = `${problemHome("bsv", FIRST).id}-heading`;
 const harness = createRenderedNext("practice-index");
 const evaluate = (expression) => harness.evaluate(expression);
 const waitFor = (expression) => harness.waitFor(expression);
@@ -68,7 +71,7 @@ test("hydrated continuity follows canonical progress, draft, event, and storage 
   assert.notEqual(inProgress.text, "");
   assert.equal(state.number, state.firstNumber);
   assert.equal(state.title, state.firstTitle);
-  assert.equal(state.group, await evaluate(`document.getElementById("introduction-heading").textContent`));
+  assert.equal(state.group, await evaluate(`document.getElementById(${JSON.stringify(FIRST_GROUP_HEADING)}).textContent`));
   const accessible = await harness.accessibleName(`a[data-curriculum-number]:not([data-practice-continue])[href$="${FIRST}"]`, "link");
   assert.equal(accessible.includes(inProgress.text), true);
   for (const value of [state.number, state.title, state.group]) assert.equal(state.text.includes(value), true);

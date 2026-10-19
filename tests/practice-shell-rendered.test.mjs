@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
-import { groupPracticeProblems } from "../lib/practice.ts";
+import { groupPracticeProblemsByChapter } from "../lib/practice-textbook.ts";
 import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
 const FIRST = "first-steps/intro-counter";
 const SECOND = "first-steps/guarded-counter";
-const expectedGroups = groupPracticeProblems("en").filter(({ problems }) => problems.length > 0).length;
+const expectedGroups = groupPracticeProblemsByChapter("en", "bsv").filter(({ problems }) => problems.length > 0).length;
 const harness = createRenderedNext("practice-shell");
 const evaluate = (expression) => harness.evaluate(expression);
 
@@ -116,10 +116,14 @@ test("client navigation into a problem lands at the top of the page", async () =
     ready: `document.querySelector("[data-practice-chapter-jump]") !== null`,
   });
 
-  // When: a row is followed as a client-side route change
+  // When: a row is followed as a client-side route change. The index groups
+  // problems by textbook chapter, so the first row is whichever problem the
+  // earliest chapter lists; follow that row rather than assuming its id.
+  const target = await evaluate(`new URL(document.querySelector('main ol a').href).pathname`);
+  assert.match(target, /^\/practice\/en\/bsv\/[a-z0-9-]+\/[a-z0-9-]+$/);
   await evaluate(`document.querySelector('main ol a').click()`);
   await harness.waitFor(
-    `location.pathname === "/practice/en/bsv/${FIRST}" && document.querySelector("[data-practice-workspace]") !== null`
+    `location.pathname === ${JSON.stringify(target)} && document.querySelector("[data-practice-workspace]") !== null`
   );
   // Three frames let any animated router scroll begin moving before reading.
   const landed = await evaluate(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve({

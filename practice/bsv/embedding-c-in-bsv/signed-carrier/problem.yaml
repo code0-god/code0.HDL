@@ -6,8 +6,7 @@ description:
   ko: "BDPI 어댑터가 부호 있는 BSV 값의 2의 보수 표현을 잃는 원인을 찾아 수정합니다."
 kind: verification
 order: 51
-relatedDocsPath: "bsv/embedding-c-in-bsv"
-relatedExampleId: "packed-signed"
+relatedExample: bsv/embedding-c-in-bsv#packed-signed
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkSignedAdapter"
