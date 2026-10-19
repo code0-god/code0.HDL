@@ -19,10 +19,20 @@ import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
 process.env.PISTON_PUBLIC_URL ??= "http://localhost:2000";
 process.env.PISTON_GRADING_URL ??= process.env.PISTON_PUBLIC_URL;
+// Each course is walked by a different learner. Behind one trusted proxy hop
+// the app charges executions to the forwarded address, so the three walks get
+// a budget each instead of sharing the 12-per-minute budget of one client.
+process.env.TRUSTED_PROXY_HOPS = "1";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SET_VALUE = `(el, value) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, value); el.dispatchEvent(new Event("input", { bubbles: true })); }`;
 const RUN_MS = 420_000;
+
+/** The chapter after `id` in the course's one table of contents. */
+function nextChapter(language, id) {
+  const ids = parse(readFileSync(join(ROOT, "learn", language, "course.yaml"), "utf-8")).parts.flatMap((part) => part.chapters);
+  return ids[ids.indexOf(id) + 1];
+}
 
 /** The regex an example pins its run to, read the way lab-doc-examples reads it. */
 function expected(key) {
@@ -45,7 +55,6 @@ const FLOWS = [
       followUp: { id: "same-cycle-display", option: "Hello, BSV 다음에 still the same cycle" },
       problem: "modules-and-interfaces/value-method",
       fix: { select: "count + 1;", type: "count;" },
-      next: "bool-bit-and-functions",
     },
   },
   {
@@ -61,7 +70,6 @@ const FLOWS = [
       followUp: { id: "stuck-high-rises", option: "DONE rises=1" },
       problem: "state-machines/rise-fsm-repair",
       fix: { select: "level ? HIGH : HIGH", type: "level ? HIGH : LOW" },
-      next: "testbench-techniques",
     },
   },
   {
@@ -77,7 +85,6 @@ const FLOWS = [
       followUp: { id: "cat-order", option: "c5" },
       problem: "combinational-circuits/parity-frame",
       fix: { select: "io.frame := io.data", type: "io.frame := Cat(io.data.xorR, io.data)" },
-      next: "widths-sint-and-arithmetic",
     },
   },
 ];
@@ -123,10 +130,12 @@ async function answer(check, response) {
   await harness.waitFor(`document.querySelector("${root} [role=status]").textContent.includes("✓")`);
 }
 
-for (const flow of FLOWS) {
+for (const [index, flow] of FLOWS.entries()) {
   test(`${flow.language}: course, first chapter, predict, run, change, check, Practice, grade, back, next`, { timeout: 1_800_000 }, async () => {
     const { language, locale, first, loop } = flow;
     const base = `/learn/${locale}/${language}`;
+    await harness.send("Network.enable");
+    await harness.send("Network.setExtraHTTPHeaders", { headers: { "x-forwarded-for": `10.77.0.${index + 1}` } });
 
     // Choose the course and start it: the first chapter opens, and its first example runs.
     await harness.navigate(base, { width: 1280, locale, ready: `document.querySelector("[data-learn-start], [data-learn-continue]") !== null` });
@@ -158,6 +167,6 @@ for (const flow of FLOWS) {
     await harness.evaluate(`document.querySelector('a[href^="${base}/${loop.chapter}#practice-"]').click()`);
     await harness.waitFor(`location.pathname === ${JSON.stringify(`${base}/${loop.chapter}`)} && document.querySelector("[data-chapter-next]") !== null`, 60_000);
     await harness.evaluate(`document.querySelector("[data-chapter-next]").click()`);
-    await harness.waitFor(`location.pathname === ${JSON.stringify(`${base}/${loop.next}`)}`, 60_000);
+    await harness.waitFor(`location.pathname === ${JSON.stringify(`${base}/${nextChapter(language, loop.chapter)}`)}`, 60_000);
   });
 }
