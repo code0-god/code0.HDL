@@ -108,6 +108,33 @@ import Tally::*;
 export Tally::*;   // importers of this package need not import Tally themselves
 ```
 
+Apply the default rule to two packages with no `export` at all.
+
+```bsv
+package PkgA;
+import FIFO::*;
+module mkA(Empty);
+  FIFO#(Bit#(8)) q <- mkFIFO;
+endmodule
+endpackage
+
+package PkgB;
+import PkgA::*;
+(* synthesize *)
+module mkTop(Empty);
+  FIFO#(Bit#(8)) q <- mkFIFO;
+endmodule
+endpackage
+```
+
+<Check
+  id="imported-names-not-republished"
+  question="PkgA.bsv and PkgB.bsv are compiled with bsc -u. What happens to PkgB?"
+  options={["It fails with T0007, Unbound type constructor FIFO: PkgA publishes only mkA, not what it imported", "It compiles: PkgB sees FIFO through PkgA", "It fails in PkgA, because a package without export publishes nothing"]}
+  answer="It fails with T0007, Unbound type constructor FIFO: PkgA publishes only mkA, not what it imported"
+  explanation="With no export declaration a package publishes every name it defines and none it imported, so PkgA publishes mkA and nothing from FIFO. Either PkgB adds import FIFO::*; or PkgA re-exports it with export FIFO::*; next to its own names."
+/>
+
 ## 3. `import`: bringing names in {#import}
 
 **Syntax**
@@ -244,6 +271,14 @@ boundaries come from `(* synthesize *)`, not from packages.
 | Set `limit` in `Tally.bsv` to 7 | Same output: `stop` ends the run in the cycle where `count` is 5 |
 | Set `limit` in `Tally.bsv` to 3 | `count` stops at 3, `stop` never becomes ready, and the simulation never ends |
 | Remove `mkTally` from the `export` list | Compiling `Top.bsv` fails with ``T0004 Unbound variable `mkTally'`` |
+
+<Check
+  id="export-without-representation"
+  question="In Tally.bsv you change the export list to  export TallyIfc, mkTally;  (no (..)). What happens when Top.bsv is compiled?"
+  options={["T0139 at c.increment and c.value: TallyIfc is abstract, so its methods are not visible", "It compiles: mkTally is exported, and its methods come with it", "T0004 Unbound variable mkTally"]}
+  answer="T0139 at c.increment and c.value: TallyIfc is abstract, so its methods are not visible"
+  explanation="Without (..) only the type name is published. Top can still declare TallyIfc c and instantiate mkTally, but every method call is an access to a field of an abstract type, and bsc reports T0139 for both calls."
+/>
 
 Because `limit` is private, you can change the counter's policy without touching
 `Top.bsv`. To make the run end for any `limit`, `stop` must stop depending on the

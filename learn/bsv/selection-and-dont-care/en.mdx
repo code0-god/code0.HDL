@@ -58,10 +58,11 @@ that chooses the value of `result`. Elaboration does not pick one path in advanc
 context, a branch may also contain register writes and method calls; those writes then happen
 only when the condition is true.
 
-**Caution.** Give every path a value. If a path leaves a variable unassigned, `bsc` still
-compiles but warns with `P0042`, `` Assignment to `result' missing from some paths ``, and the
-value on that path is not defined. No latch is created to remember an older value. Initialize the
-variable before the `if`, or assign it in every branch.
+**Caution.** Give every path a value. If a path leaves a variable unassigned, `bsc` first warns
+with `P0042`, `` Assignment to `result' missing from some paths ``, and once a rule or method
+uses that value, elaboration stops with error `G0028`, `` `result' uses uninitialized value ``.
+No latch is created to remember an older value; the design does not compile at all. Initialize
+the variable before the `if`, or assign it in every branch.
 
 ### 2.3 A begin/end block as an expression {#begin-end-expression}
 
@@ -122,8 +123,8 @@ endcase
 A `case` whose items are constants is a decoder followed by a multiplexer: the comparisons
 produce one-hot selects, and the selects choose the result. It is still combinational; no clock
 is involved, and the result is available in the same cycle as `op`. The rule of section 2.2
-applies here too: a `case` without `default` that assigns on only some items earns the same
-`P0042` warning and an undefined value on the missing path.
+applies here too: a `case` without `default` that assigns on only some items leaves the value
+undefined on the missing items, and using it stops elaboration with the same `G0028` error.
 <Ref docs="bsv/pattern-matching">Pattern matching</Ref> extends `case` so that items can test
 the shape of structured values.
 
@@ -266,6 +267,6 @@ and the example of section 4 would print the compiler's choice for four of the e
 | `begin … end` | groups statements; in parentheses, computes one value whose names are combinational intermediates |
 | `if (c) … else …` | a runtime condition becomes a multiplexer; in an action, the writes in a branch happen only when it is true |
 | `case (x) … default: … endcase` | compare against constants; first match wins; a decoder followed by a multiplexer |
-| every path assigns | otherwise warning `P0042` and an undefined value; no latch is created |
+| every path assigns | otherwise `P0042` (for `if`) and error `G0028` once the value is used; no latch is created |
 | `?` | don't-care: the compiler's choice, legal only where unobservable; never in visible state, never `mkReg(?)` |
 | `Type { field: value }`, `v.field` | build and read a struct; a `valid` flag can make a `payload` unobservable by protocol |

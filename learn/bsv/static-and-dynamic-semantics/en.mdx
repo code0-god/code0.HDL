@@ -81,6 +81,45 @@ rules compute next-state values, and stored state changes all at once at the
 clock edge. Simulation and synthesized hardware follow the same state-transition
 rules.
 
+The rules that fire together in one cycle must give the same result as running
+them one at a time, in the order the scheduler chose, each rule seeing the
+state the earlier ones left. That is how you predict a cycle: pick the order,
+then run the rules in your head one by one.
+
+### 1.5 Example: one rule at a time {#example-one-rule-at-a-time}
+
+In `OneRuleAtATime.bsv`, `x` starts at 0 and `y` at 9. In cycle 0 both `copy`
+(`y <= x`) and `incr` (`x <= x + 1`) are enabled, and `show` prints the two
+registers in cycle 1. `copy` reads `x` and `incr` writes it; a register read is
+`SB` its write, so the only legal order is `copy` before `incr`.
+
+**Predict before you run.** Run the two rules one at a time in that order and
+write down `x` and `y`.
+
+<Check
+  id="one-rule-at-a-time-result"
+  question="What does show print?"
+  options={["x=1 y=0", "x=1 y=1", "x=0 y=0", "x=1 y=9"]}
+  answer="x=1 y=0"
+  explanation="copy is ordered first, so it sees x = 0 and sets y to 0. incr then sees x = 0 and sets x to 1. y = 1 would need incr before copy, which would make copy read a value written in the same cycle; register reads always come before writes. y = 9 would mean copy did not fire, but no conflict stops it."
+/>
+
+<Example id="one-rule-at-a-time" file="OneRuleAtATime.bsv" />
+
+**Check the result.** `x=1 y=0`, with no scheduling warning: both rules fired in
+cycle 0, and the result is exactly `copy` followed by `incr`.
+
+**Try it yourself.** Change `incr` to `x <= y + 1;` and predict again before you
+run.
+
+<Check
+  id="no-legal-order"
+  question="With incr changed to x <= y + 1;, what happens?"
+  options={["No order works, so only one rule fires: G0010 picks copy, G0021 says incr can never fire, and the run prints x=0 y=0", "Both fire and swap through each other: x=10 y=0", "bsc stops with an error because the two rules read each other's registers"]}
+  answer="No order works, so only one rule fires: G0010 picks copy, G0021 says incr can never fire, and the run prints x=0 y=0"
+  explanation="copy reads x and writes y; incr now reads y and writes x. Each order would make one rule read a register the other already wrote, so the rules conflict. bsc treats copy as more urgent (G0010) and warns that incr can never fire (G0021). One-rule-at-a-time semantics never produces the swap; a swap needs both writes inside one rule."
+/>
+
 ## 2. Method scheduling relations {#method-scheduling-relations}
 
 ### 2.1 The relations {#the-relations}

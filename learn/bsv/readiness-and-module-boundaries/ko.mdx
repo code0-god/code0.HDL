@@ -178,6 +178,14 @@ endmethod
 준비, 명시 조건, 충돌을 따로 확인하세요. 충돌은 <Ref docs="bsv/rules-sharing-state">상태를 공유하는
 rule 장</Ref>의 주제입니다.
 
+<Check
+  id="which-stage-failed"
+  question="어떤 rule의 명시 조건이 참이고 호출하는 method도 모두 준비됐는데, 이번 사이클에 실행되지 않았습니다. 어느 판단에서 멈췄습니까?"
+  options={["method 준비", "rule 활성화", "rule 실행. 스케줄러가 이 사이클에 충돌하는 다른 rule을 골랐습니다"]}
+  answer="rule 실행. 스케줄러가 이 사이클에 충돌하는 다른 rule을 골랐습니다"
+  explanation="명시 조건이 참이고 모든 method가 준비됐다면 rule은 활성화된 것이고, 남은 것은 스케줄러의 선택뿐입니다. 실행 결과는 그 선택을 보여 주지 않지만 컴파일러는 밝힙니다. 그 rule을 가리키는 G0010이나 G0021 경고, 그리고 -show-schedule 보고서에서 그 rule 아래에 나오는 Blocking rules 줄입니다."
+/>
+
 ## 7. 예제: 호출자까지 전달되는 준비 조건 {#implicit-condition-example}
 
 `ImplicitCondition.bsv`의 `push`는 `depth < 2`일 때만 준비됩니다. 반면 `mkTop`의 `rule fill`에는

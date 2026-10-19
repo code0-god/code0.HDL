@@ -15,6 +15,27 @@ the caller issues a command, it is an Action method. If the returned value and t
 must be inseparable, so that nobody can read one ticket and reserve another, it is an
 ActionValue method.
 
+One interface often mixes all three. A queue is the standard case:
+
+```bsv
+interface Queue;
+  method Action enq(Bit#(8) x);        // command: changes state only
+  method ActionValue#(Bit#(8)) take;   // remove and return in one step
+  method Bool notEmpty;                // observation: returns a value only
+endinterface
+```
+
+Splitting `take` into a value method plus an Action method would hand the caller the job of
+making sure that the value it read is the value that got removed.
+
+<Check
+  id="pick-method-kind"
+  question="A module hands out unique ticket numbers: each request must return the current number and advance the counter, so that two requests never get the same number. Which kind of method is request?"
+  options={["value method", "Action method", "ActionValue method"]}
+  answer="ActionValue method"
+  explanation="The returned number and the state change must be one atomic step. A value method cannot change state, and an Action method cannot return the number; splitting them would let two callers read the same number before either advances it."
+/>
+
 **Form**
 
 ```bsv

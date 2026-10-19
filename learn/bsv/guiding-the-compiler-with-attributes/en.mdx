@@ -322,6 +322,7 @@ which one the scheduler considers first.
 ```bsv
 (* descending_urgency = "flush, accept" *)
 rule flush (flushRequested);
+  dropped <= count;
   count <= 0;
 endrule
 
@@ -330,9 +331,30 @@ rule accept (inputValid);
 endrule
 ```
 
-When both conditions are true in the same cycle, `flush` fires and `accept`
-waits. When only `accept` is enabled, it fires as usual. Urgency is
+Both rules read `count` and write it, so neither order works and they
+conflict. When both conditions are true in the same cycle, `flush` fires and
+`accept` waits. When only `accept` is enabled, it fires as usual. Urgency is
 transitive, and a cycle such as `a > b`, `b > c`, `c > a` is a compile error.
+
+<Check
+  id="urgency-both-enabled"
+  question="count starts at 5 and dropped at 0. In cycle 0 only inputValid is true; in cycle 1 both flushRequested and inputValid are true. What are count and dropped after cycle 1?"
+  options={["count = 0, dropped = 6", "count = 1, dropped = 6", "count = 0, dropped = 5", "count = 7, dropped = 0"]}
+  answer="count = 0, dropped = 6"
+  explanation="Cycle 0: only accept fires, so count becomes 6. Cycle 1: the rules conflict and flush is more urgent, so only flush fires; it records the 6 it read and clears count. A run of this pair printed count=0 dropped=6. With the attribute reversed, flush can never fire (warning G0021) and the result is count = 7, dropped = 0."
+/>
+
+Urgency only matters for rules that conflict. Delete `dropped <= count;` and
+the pair stops conflicting: `accept` can be ordered before `flush`, because it
+reads `count` before `flush` writes it.
+
+<Check
+  id="urgency-needs-a-conflict"
+  question="Without dropped <= count;, flush only writes count. In cycle 1 both rules are enabled. What happens, and what does the attribute change?"
+  options={["Both rules fire; flush's write shadows accept's (warning G0117), count becomes 0, and the attribute changes nothing", "Only flush fires, exactly as before", "bsc rejects the attribute because the rules do not conflict"]}
+  answer="Both rules fire; flush's write shadows accept's (warning G0117), count becomes 0, and the attribute changes nothing"
+  explanation="With no conflict there is nothing for urgency to decide. bsc orders accept before flush, both fire, and the later write to count takes effect. bsc reports G0117, Rule flush shadows the effects of accept. Any other effect of accept, such as a $display, still happens in that cycle."
+/>
 
 ### 4.3 `execution_order` and `preempts` {#execution-order-and-preempts}
 
@@ -365,6 +387,14 @@ fire together. With `preempts`, `background` is suppressed in every cycle that
 `urgent` fires, so after cycle 0, `b` is still 0. Without the attribute, both
 fire in cycle 0 and `b` becomes 1.
 
+<Check
+  id="preempts-after-cycle-1"
+  question="With (* preempts = urgent, background *) and step starting at 0, what is b after cycle 1, and what would it be without the attribute?"
+  options={["1 with preempts, 2 without", "0 with preempts, 2 without", "1 in both cases"]}
+  answer="1 with preempts, 2 without"
+  explanation="In cycle 0 urgent fires and moves step to 1, so background is suppressed. In cycle 1 urgent is disabled, step < 2 still holds, and background fires: b = 1. Without preempts background fires in both cycles, so b = 2. A run printed exactly these values."
+/>
+
 ### 4.4 Rule assertions: `fire_when_enabled` and `no_implicit_conditions` {#rule-assertions}
 
 These two attributes make claims about a rule that the compiler must prove.
@@ -392,6 +422,26 @@ endrule
 to `queue.deq` and `no_implicit_conditions` fails with `G0005`. Put
 `fire_when_enabled` on a rule that a more urgent conflicting rule can block,
 and it also fails with `G0005`, naming the rule that blocks it.
+
+```bsv
+(* descending_urgency = "inc, clear" *)
+rule inc;
+  count <= count + 1;
+endrule
+
+(* fire_when_enabled *)
+rule clear (count > 3);
+  count <= 0;
+endrule
+```
+
+<Check
+  id="fire-when-enabled-pair"
+  question="What does bsc do with the inc and clear rules above?"
+  options={["It stops with G0005: fire_when_enabled failed for clear because it is blocked by inc", "It compiles; clear fires whenever count > 3", "It compiles with warning G0021, because inc can never fire"]}
+  answer="It stops with G0005: fire_when_enabled failed for clear because it is blocked by inc"
+  explanation="inc and clear conflict on count, and inc is always enabled and more urgent, so clear can be enabled and still not fire. That is exactly what fire_when_enabled forbids, and the claim is proved, not trusted. Swapping the urgency to clear, inc makes the assertion true."
+/>
 
 ### 4.5 Trusted assertions: `mutually_exclusive` and `conflict_free` {#trusted-assertions}
 
@@ -421,6 +471,14 @@ endrule
 The compiler does not prove these claims. It uses them to build a less
 conservative schedule, and only simulation checks for a violation. Here `sel`
 and `!sel` really are exclusive, so the claim is honest.
+
+<Check
+  id="false-exclusive-claim"
+  question="Change right's condition to step == 1 && sel, so both rules are enabled while step == 1 and sel is True. What happens at compile time and in simulation?"
+  options={["It compiles; every cycle in which both fire, the simulation prints error R0001, Mutually exclusive rules fired in the same clock cycle", "bsc refuses to compile because it can see both conditions overlap", "It compiles and simulates silently with the wrong value of a"]}
+  answer="It compiles; every cycle in which both fire, the simulation prints error R0001, Mutually exclusive rules fired in the same clock cycle"
+  explanation="bsc does not prove mutually_exclusive. It builds the schedule on the claim and inserts a simulation check, which reported R0001 in each such cycle while the run went on. The value of a is then whatever the false schedule produces; synthesized hardware has no such check."
+/>
 
 ### 4.6 Example: urgency between two conflicting rules {#example-urgency-between-conflicting-rules}
 

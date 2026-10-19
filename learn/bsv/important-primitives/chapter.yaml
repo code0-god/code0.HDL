@@ -9,12 +9,14 @@ objectives:
     - Read a split call's boundary from its result type and predict the T0031 error when the widths do not add up
     - Trace enq, first and deq through a FIFO cycle by cycle, including why first returns the entry deq removes in the same rule
     - Recognise a stalled implicit condition from its symptom, silence without an error
+    - Trace a producer and a consumer through a sized FIFO cycle by cycle and say in which cycles enq waits on a full queue and deq on an empty one
     - Choose between FIFO implicit conditions and FIFOF notFull and notEmpty, and pair each flag with the producer or the consumer
   ko:
-    - split 호출의 분할 위치를 결과 타입에서 읽고, 폭의 합이 맞지 않을 때 나는 오류 T0031을 예측할 수 있다
-    - enq·first·deq를 사이클별로 추적하고, 같은 rule에서 first가 deq로 제거될 항목을 반환하는 까닭을 설명할 수 있다
-    - 오류 없이 출력만 사라지는 증상에서 멈춘 implicit condition을 알아볼 수 있다
-    - FIFO의 implicit condition과 FIFOF의 notFull·notEmpty 가운데 고르고, 각 플래그를 생산자와 소비자에 맞게 짝지을 수 있다
+    - split 호출의 분할 위치를 결과 타입에서 읽고, 폭의 합이 맞지 않을 때 나는 오류 T0031을 예측할 수 있습니다
+    - enq·first·deq를 사이클별로 추적하고, 같은 rule에서 first가 deq로 제거될 항목을 반환하는 까닭을 설명할 수 있습니다
+    - 오류 없이 출력만 사라지는 증상에서 멈춘 implicit condition을 알아볼 수 있습니다
+    - 크기가 정해진 FIFO를 사이에 둔 생산자와 소비자를 사이클별로 추적하고, enq가 가득 찬 큐를, deq가 빈 큐를 기다리는 사이클을 짚을 수 있습니다
+    - FIFO의 implicit condition과 FIFOF의 notFull·notEmpty 가운데 고르고, 각 플래그를 생산자와 소비자에 맞게 짝지을 수 있습니다
 provides:
   - bsv/important-primitives
 requires:
@@ -30,6 +32,7 @@ requires:
 examples:
   - bsv/important-primitives#split-vector
   - bsv/important-primitives#fifo-order
+  - bsv/important-primitives#fifo-backpressure
   - bsv/important-primitives#fifof-status
 problems:
   - important-primitives/split-fields

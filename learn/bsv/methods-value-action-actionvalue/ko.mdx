@@ -14,6 +14,27 @@
 명령을 내리는 것이면 `Action method`입니다. 반환하는 값과 상태 변경이 떨어질 수 없어야 하면, 즉
 누구도 티켓 하나를 읽고 다른 티켓을 예약할 수 없어야 하면 `ActionValue method`입니다.
 
+인터페이스 하나에 세 종류가 함께 있는 경우가 많습니다. 큐가 대표적입니다.
+
+```bsv
+interface Queue;
+  method Action enq(Bit#(8) x);        // 넣기: 상태만 바꿉니다
+  method ActionValue#(Bit#(8)) take;   // 꺼내기: 상태를 바꾸고 값을 반환합니다
+  method Bool notEmpty;                // 관찰: 값만 반환합니다
+endinterface
+```
+
+`take`를 `value method` 하나와 `Action method` 하나로 나누면, 읽은 값과 실제로 꺼낸 값이 같다는
+보장을 호출하는 쪽이 떠맡게 됩니다.
+
+<Check
+  id="pick-method-kind"
+  question="어느 모듈이 번호표를 나눠 줍니다. 요청할 때마다 현재 번호를 돌려주고 카운터를 하나 올려서, 두 요청이 같은 번호를 받는 일이 없어야 합니다. request는 어떤 종류의 method입니까?"
+  options={["value method", "Action method", "ActionValue method"]}
+  answer="ActionValue method"
+  explanation="돌려주는 번호와 상태 변경이 원자적인 한 단계여야 합니다. value method는 상태를 바꿀 수 없고 Action method는 번호를 돌려줄 수 없습니다. 둘로 나누면 두 호출자가 카운터가 오르기 전에 같은 번호를 읽을 수 있습니다."
+/>
+
 **형식**
 
 ```bsv

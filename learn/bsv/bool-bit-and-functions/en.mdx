@@ -1,29 +1,11 @@
-## 1. An expression's type decides its role {#expression-type-decides-role}
+## 1. Bool is a truth value, Bit#(n) is n wires {#bool-and-bit}
 
-Every expression in BSV has a type, and the type decides what the expression stands for: a
-value computed from operands, an atomic state change, a state change that also returns a value,
-or a set of rules built during elaboration. Before reading the inside of an expression, ask
-which of these four kinds it is.
+This chapter is about **values**: the data a circuit computes from its inputs in the same cycle,
+with no memory. Every expression here becomes combinational logic, gates and wires, and nothing
+in it stores anything between cycles. Storing values is the job of registers and rules, two
+chapters on.
 
-| Expression type | What it stands for | When it matters |
-|---|---|---|
-| `Bit#(n)`, `UInt#(n)`, a struct, or another value type | data computed from operands | whenever the enclosing rule or method evaluates it |
-| `Action` | atomic state change with no result | when an action context executes it |
-| `ActionValue#(t)` | atomic state change plus one result of type `t` | when executed with `<-` in an action context |
-| `Rules` | a collection of rule definitions | during elaboration, when `addRules` installs it |
-
-A value expression is combinational logic. An `Action` is a description of work, so naming it
-with `=` does not perform the work. An `ActionValue` adds a result to the same atomic work. A
-`Rules` value is design structure: it exists before simulation starts rather than happening on a
-clock edge.
-
-This chapter stays with the first kind. `Action` and `ActionValue` expressions are the subject
-of <Ref docs="bsv/methods-value-action-actionvalue">Methods: value, Action, ActionValue</Ref>,
-and `Rules` expressions of <Ref docs="bsv/rules-as-values">Rules as values</Ref>.
-
-## 2. Bool is a truth value, Bit#(n) is n wires {#bool-and-bit}
-
-### 2.1 Two types that Verilog folds into one {#bool-versus-bit}
+### 1.1 Two types that Verilog folds into one {#bool-versus-bit}
 
 BSV keeps two things apart that Verilog folds into one. A `Bool` is `True` or `False`: the
 result of a comparison, the operand of `&&`, `||` and `!`, the thing a condition tests. A
@@ -40,7 +22,7 @@ call `pack`, which turns `True` into `1'b1` and `False` into `1'b0`. The reverse
 `Bool` from a bit, is a comparison such as `b == 1`. A sized literal spells its width and base:
 `3'b101` is three bits, `8'h3f` eight.
 
-### 2.2 Operators and their result types {#operators-and-result-types}
+### 1.2 Operators and their result types {#operators-and-result-types}
 
 BSV has the usual C-like binary operators. The operand types decide width and interpretation.
 
@@ -79,7 +61,7 @@ about reading one pattern under each of the three types.
 a `UInt#(16)` is a type error; extend the narrower one first with the conversion functions of
 the next chapter.
 
-## 3. The conditional operator {#conditional-operator}
+## 2. The conditional operator {#conditional-operator}
 
 `? :` selects one of two values of the same type.
 
@@ -104,7 +86,7 @@ same type. Mixing `Bit#(8)` and `Bit#(4)` branches is type error `T0020`. What t
 as hardware, and how `case` and functions build larger selections on it, is the subject of
 <Ref docs="bsv/selection-and-dont-care">Selection, case, and the don't-care value</Ref>.
 
-## 4. Vectors are built with braces and taken apart with brackets {#concatenation-selection-reduction}
+## 3. Vectors are built with braces and taken apart with brackets {#concatenation-selection-reduction}
 
 Three operators move bits around without computing anything.
 
@@ -117,7 +99,7 @@ Three operators move bits around without computing anything.
 Nothing here is a gate on its own: concatenation and selection are wiring, and a reduction is a
 tree of gates over one vector.
 
-### 4.1 Bit selection {#bit-selection}
+### 3.1 Bit selection {#bit-selection}
 
 Square brackets select bits from a bit vector. A range includes both endpoints.
 
@@ -136,7 +118,7 @@ Bit#(3) code = frame[6:4];   // 101
 
 The width of `frame[6:4]` is `6 - 4 + 1 = 3`.
 
-### 4.2 Concatenation {#concatenation}
+### 3.2 Concatenation {#concatenation}
 
 Braces join bit vectors into a wider one. The leftmost operand goes to the most significant end.
 
@@ -156,7 +138,7 @@ The result width is the sum of the operand widths. If it does not equal the decl
 compilation stops with `T0060`, "bit-size mismatch". A `Bool` must be turned into a bit with
 `pack` before it can be concatenated.
 
-### 4.3 Reduction operators {#reduction-operators}
+### 3.3 Reduction operators {#reduction-operators}
 
 A unary reduction combines all bits of one vector into a single bit.
 
@@ -179,9 +161,9 @@ Bit#(8) payload = 8'b0010_0110;
 
 `^v` is 1 when `v` has an odd number of ones, which is why it is the parity operator.
 
-## 5. A function is logic built where it is called {#functions}
+## 4. A function is logic built where it is called {#functions}
 
-### 5.1 Defining a function {#defining-a-function}
+### 4.1 Defining a function {#defining-a-function}
 
 A `function` takes arguments, has a result type, and computes its result in a statement body. It
 has no state and no clock. Calling it in a rule or a method places a copy of its logic at that
@@ -221,7 +203,7 @@ argument, and it can carry provisos, the type constraints of
 <Ref docs="bsv/typeclasses-and-provisos">Typeclasses and provisos</Ref>. Work that writes
 registers belongs in an `Action`, an `ActionValue`, a method or a rule, not in a function.
 
-### 5.2 Function calls and method calls {#calling-functions-and-methods}
+### 4.2 Function calls and method calls {#calling-functions-and-methods}
 
 A function call applies a function to arguments: `increment(x)`. Dot notation selects a method
 of an interface: `dispenser.issue`, `fifo.first`. The method's type decides how you use it.
@@ -236,6 +218,39 @@ Struct, tagged-union and interface expressions also build values. A struct expre
 named fields; a tagged-union expression picks one member; an interface expression supplies
 method implementations, which may carry conditions and actions. These types are introduced in
 <Ref docs="bsv/user-defined-types">User-defined types</Ref>.
+
+## 5. An expression's type decides its role {#expression-type-decides-role}
+
+Every expression so far was a value. BSV has three other kinds of expression, and you will meet
+them in later chapters; knowing now that they exist explains why a function cannot do everything.
+Every expression in BSV has a type, and the type decides what the expression stands for: a
+value computed from operands, an atomic state change, a state change that also returns a value,
+or a set of rules built during elaboration. Before reading the inside of an expression, ask
+which of these four kinds it is.
+
+| Expression type | What it stands for | When it matters |
+|---|---|---|
+| `Bit#(n)`, `UInt#(n)`, a struct, or another value type | data computed from operands | whenever the enclosing rule or method evaluates it |
+| `Action` | atomic state change with no result | when an action context executes it |
+| `ActionValue#(t)` | atomic state change plus one result of type `t` | when executed with `<-` in an action context |
+| `Rules` | a collection of rule definitions | during elaboration, when `addRules` installs it |
+
+A value expression is combinational logic. An `Action` is a description of work, so naming it
+with `=` does not perform the work. An `ActionValue` adds a result to the same atomic work. A
+`Rules` value is design structure: it exists before simulation starts rather than happening on a
+clock edge.
+
+<Check
+  id="function-no-state"
+  question="You want increment(x) to also add one to a counter register every time it is called. Can a function do that?"
+  options={["Yes: write count <= count + 1 inside the function", "No: a function computes a value; writing a register is an Action, which belongs in a rule or an Action method", "Only if the function returns Bit#(n)"]}
+  answer="No: a function computes a value; writing a register is an Action, which belongs in a rule or an Action method"
+  explanation="A function has no state and no clock. Its call is replaced by combinational logic. A register write is an Action: it happens when a rule fires, at a clock edge. bsc rejects the write with P0066: assignment with <= is forbidden in an expression block."
+/>
+
+This chapter stays with the first kind. `Action` and `ActionValue` expressions are the subject
+of <Ref docs="bsv/methods-value-action-actionvalue">Methods: value, Action, ActionValue</Ref>,
+and `Rules` expressions of <Ref docs="bsv/rules-as-values">Rules as values</Ref>.
 
 ## 6. Example: compose and decode a parity frame {#parity-frame-example}
 

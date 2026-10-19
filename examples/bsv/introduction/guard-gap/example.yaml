@@ -5,4 +5,4 @@ files:
   - GuardGap.bsv
 expect:
   code: zero
-  stdout: "GUARD_GAP: count=3"
+  stdout: "cycle=0 count=0\\ncycle=1 count=1\\ncycle=2 count=2\\ncycle=3 count=3\\ncycle=4 count=3\\ncycle=5 count=3\\ncycle=6 count=3\\ncycle=7 count=3\\nGUARD_GAP: count=3"

@@ -9,10 +9,12 @@ objectives:
     - "Declare an imported C function and match its BSV type to the C prototype"
     - "Predict how a packed BSV value appears on the C side, including wide values"
     - "Diagnose a boundary failure from the link or run-time symptom it produces"
+    - "Choose a value, Action, or ActionValue import from what the C code does"
   ko:
     - "import한 C 함수를 선언하고 BSV 타입을 C 원형과 맞출 수 있습니다"
     - "packed BSV 값이 C 쪽에서 어떻게 보이는지 넓은 값까지 포함해 예측할 수 있습니다"
     - "링크나 실행 시점의 증상으로 경계 오류를 진단할 수 있습니다"
+    - "C 코드가 하는 일에 맞춰 값·Action·ActionValue import 가운데 하나를 고를 수 있습니다"
 provides:
   - bsv/embedding-c-in-bsv
 requires:

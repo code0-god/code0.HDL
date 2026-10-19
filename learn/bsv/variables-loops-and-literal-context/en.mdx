@@ -60,6 +60,22 @@ These three lines describe two adders in a row, evaluated in the same cycle.
 If you need a value that survives into the next cycle, use a state element such
 as `Reg`.
 
+```bsv
+rule step;
+  UInt#(8) acc = 0;
+  acc = acc + 1;
+  r <= acc;
+endrule
+```
+
+<Check
+  id="value-not-storage"
+  question="r is a register that starts at 0, and step fires every cycle. What does r hold after step has fired three times?"
+  options={["1", "3", "0"]}
+  answer="1"
+  explanation="acc is a name, not storage: in every firing it starts again from 0 and names 0 + 1. The register r is the only state, and it is written with 1 each time. A run printed r=1 after three firings. To count, read the register: r <= r + 1."
+/>
+
 **Note.** "Variable" in BSV means what a local `let` means in many functional
 languages. Treat each `=` as "from here on, this name means...", not as a
 memory write.
@@ -114,6 +130,14 @@ Int#(16) delta = -4;   // Literal#(Int#(16)): the 16-bit value -4
 For built-in types, the compiler also checks the literal's range during
 elaboration. `UInt#(8) c = 300;` stops with error `T0051`,
 `Literal 300 is not a valid UInt#(8).` No simulation runs.
+
+<Check
+  id="literal-range-int4"
+  question="Which of these declarations stops with T0051?"
+  options={["Int#(4) x = 8;", "Int#(4) x = -8;", "Bit#(4) x = 15;"]}
+  answer="Int#(4) x = 8;"
+  explanation="A four-bit signed type holds -8 to 7, so 8 is out of range: bsc reported Literal 8 is not a valid Int#(4). -8 is the smallest Int#(4) value and compiles, and 15 is the largest Bit#(4) value."
+/>
 
 A sized literal such as `8'd37` already carries its width, so it is handled by
 the `SizedLiteral` typeclass instead of `Literal`.
@@ -283,12 +307,21 @@ if (sel) result = 5;
 return result;
 ```
 
-The wrong version compiles with warning `P0042`,
-`` Assignment to `result' missing from some paths ``, so it is easy to miss. The
-value returned when `sel` is `False` is not defined, and simulation and
-synthesis are free to disagree about it. No latch is created to remember an
-older value. Initialize the variable before the `if`, or assign it in every
-branch.
+<Check
+  id="unassigned-path-result"
+  question="The wrong version sits in a function that a rule calls. What does bsc report?"
+  options={["Warning P0042 for the missing path, then error G0028: result uses uninitialized value", "Only warning P0042; the build succeeds and the False path returns an undefined value", "Nothing; a latch keeps the previous result"]}
+  answer="Warning P0042 for the missing path, then error G0028: result uses uninitialized value"
+  explanation="bsc first warns that an assignment is missing from some paths. When elaboration then builds the call and needs result on the path where sel is False, it stops with G0028. That happened whether sel was a constant or a register."
+/>
+
+The wrong version first gets warning `P0042`,
+`` Assignment to `result' missing from some paths ``. As soon as the function is
+used, elaboration needs a value on the path where `sel` is `False` and stops
+with error `G0028`, `` `result' uses uninitialized value ``. A function that is
+never called gets only the warning, so the mistake can sit unnoticed until the
+first caller appears. No latch is created to remember an older value.
+Initialize the variable before the `if`, or assign it in every branch.
 
 ## 5. Summary {#summary}
 
@@ -297,7 +330,7 @@ branch.
 | Variable | a name for a value; reassigning with `=` builds logic, not storage |
 | Array | a constant-size group of values or instances, not a memory |
 | Declared type | chooses the `Literal` instance; built-in types range-check literals with `T0051` |
-| Unassigned path | compiles with warning `P0042` and leaves the value undefined; initialize before branching |
+| Unassigned path | warning `P0042`, then error `G0028` once the value is used; initialize before branching |
 | Loops | unfolded during elaboration; runtime repetition needs registers and rules |
 
 ## 6. Check your understanding {#check-your-understanding}
