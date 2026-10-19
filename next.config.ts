@@ -1,4 +1,32 @@
+import { existsSync, readFileSync } from 'fs'
+import { join } from 'path'
 import type { NextConfig } from 'next'
+import { parse } from 'yaml'
+
+const LOCALE = ':locale(en|ko)'
+
+/**
+ * Old addresses that lead to one place, answered before any page renders. A
+ * redirect thrown from a page whose parameter was not prerendered (an old
+ * lesson id under the chapter route, the old primer under the site-page route)
+ * came back with its Location header doubled, which a client cannot follow;
+ * a config redirect is one clean 308. The pages keep their own fallbacks.
+ * Old docs topics stay in their route: a split topic needs its page.
+ */
+function legacyRedirects() {
+  const redirects = [
+    { source: `/${LOCALE}/fundamentals`, destination: '/learn/:locale/fundamentals', permanent: true },
+  ]
+  for (const course of ['fundamentals', 'bsv', 'verilog', 'chisel']) {
+    const path = join(process.cwd(), 'learn', course, 'legacy.yaml')
+    if (!existsSync(path)) continue
+    const lessons = (parse(readFileSync(path, 'utf-8')) as { lessons?: Record<string, string> } | null)?.lessons ?? {}
+    for (const [lesson, chapter] of Object.entries(lessons)) {
+      redirects.push({ source: `/learn/${LOCALE}/${course}/${lesson}`, destination: `/learn/:locale/${course}/${chapter}`, permanent: true })
+    }
+  }
+  return redirects
+}
 
 const nextConfig: NextConfig = {
   pageExtensions: ['ts', 'tsx', 'mdx'],
@@ -17,6 +45,9 @@ const nextConfig: NextConfig = {
    * half-broken site up.
    */
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
+  async redirects() {
+    return legacyRedirects()
+  },
 }
 
 export default nextConfig
