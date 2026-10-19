@@ -6,7 +6,7 @@ import remarkGfm from "remark-gfm";
 import SiteFooter from "@/components/chrome/SiteFooter";
 import { RelatedPracticeProblems } from "@/components/docs/RelatedPracticeProblems";
 import ChapterProgress from "@/components/learn/ChapterProgress";
-import { ChapterMdx, type ChapterProblem, type LoadedExample } from "@/components/learn/ChapterMdx";
+import { ChapterMdx, calloutPlacement, type ChapterProblem, type LoadedExample } from "@/components/learn/ChapterMdx";
 import ChapterToc from "@/components/learn/ChapterToc";
 import { LEARN_COPY } from "@/components/learn/copy";
 import { practiceCopy } from "@/components/practice/copy";
@@ -123,7 +123,7 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
     return { ref, example };
   });
   // Problems whose example this chapter shows get their callout under that example; the rest close the chapter.
-  const shownExamples = new Set(chapter.examples.map((ref) => ref.key));
+  const shownExamples = new Set(calloutPlacement(chapter.source, chapter.examples).keys());
   const trailing = problems.filter((problem) => !shownExamples.has(problem.relatedExample));
   const practice = language ? practiceCopy(known, language) : null;
   const requirements = chapter.meta.requires.map((concept) => ({ concept, taughtBy: chapterTeaching(concept, knownCourse) }));

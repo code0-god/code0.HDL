@@ -32,6 +32,24 @@ export type ChapterProblem = Readonly<{
   relatedExample: string;
 }>;
 
+/**
+ * Where each example's Practice callout goes: the last `<Example>` tag the
+ * prose gives that example, keyed `hdl/set#id` → that tag's file. A chapter
+ * that shows only part of an example (one file of several) still gets the
+ * callout, after the part it shows. Examples the prose never shows are absent,
+ * and the page lists their problems at the end of the chapter instead.
+ */
+export function calloutPlacement(source: string, examples: readonly ExampleRef[]): Map<string, string> {
+  const placement = new Map<string, string>();
+  for (const [, attributes] of source.matchAll(/<Example\b([^>]*)\/>/g)) {
+    const id = /\bid="([^"]+)"/.exec(attributes)?.[1];
+    const file = /\bfile="([^"]+)"/.exec(attributes)?.[1];
+    const ref = id ? examples.find((candidate) => candidate.id === id) : examples.length === 1 ? examples[0] : undefined;
+    if (ref && file) placement.set(ref.key, file);
+  }
+  return placement;
+}
+
 export function ChapterMdx({
   chapter,
   locale,
@@ -48,6 +66,7 @@ export function ChapterMdx({
 }) {
   const chapterKey = `${chapter.course}/${chapter.id}`;
   const runLabel = LEARN_COPY[locale].run;
+  const placement = calloutPlacement(chapter.source, chapter.examples);
 
   return {
     pre: CodeBlock,
@@ -60,8 +79,8 @@ export function ChapterMdx({
     /**
      * `id` is the example id (unique within the chapter); `note` is one line
      * the lab panel shows beside the chapter title, so the observation point
-     * stays visible while the prose is behind the dialog. After an example's
-     * last file, the Practice problems that apply that example follow it.
+     * stays visible while the prose is behind the dialog. After the last tag
+     * the prose gives an example, the Practice problems that apply it follow.
      */
     Example: ({ id, file, note }: { id?: string; file: string; note?: string }) => {
       const example = pickExample(loaded.map((entry) => entry.example), id);
@@ -78,7 +97,7 @@ export function ChapterMdx({
       return (
         <>
           <Example file={file} example={example} load={load} label={runLabel} />
-          {practice && applied.length > 0 && file === example.files.at(-1)?.name && (
+          {practice && applied.length > 0 && file === placement.get(entry.ref.key) && (
             <RelatedPracticeProblems
               locale={locale}
               language={language}
