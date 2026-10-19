@@ -1,0 +1,14 @@
+title:
+  en: "Static and dynamic semantics: phases and scheduling relations"
+  ko: "정적·동적 의미론: 단계와 스케줄링 관계"
+summary:
+  en: "TODO: Static and dynamic semantics: phases and scheduling relations"
+  ko: "TODO: 정적·동적 의미론: 단계와 스케줄링 관계"
+provides:
+  - bsv/static-and-dynamic-semantics
+requires: []
+examples: []
+problems: []
+checkpoint:
+  kind: concept
+remediation: []

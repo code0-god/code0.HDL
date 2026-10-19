@@ -1,0 +1,33 @@
+title:
+  en: Design from a requirement
+  ko: 요구사항으로 설계하기
+summary:
+  en: Turn a written requirement into ports, a register with a reset value, a when chain whose order is the priority, and a wrapping add, keep the functional clear apart from the implicit reset, and check the design against a cycle table before grading.
+  ko: 글로 된 요구사항을 포트, 리셋 값이 있는 레지스터, 순서가 곧 우선순위인 when 사슬, 되돌아가는 덧셈으로 옮기고, 기능상의 clear를 암묵적 reset과 구분하며, 채점 전에 사이클 표로 설계를 검사합니다.
+provides:
+  - chisel/independent-design
+requires:
+  - chisel/module-io
+  - chisel/bool-uint-ops
+  - chisel/width-arithmetic
+  - chisel/mux-when
+  - chisel/reg-step
+  - chisel/when-update
+  - chisel/regnext-delay
+  - chisel/submodules
+  - chisel/enum-fsm
+  - dut-testbench
+  - boundary-tests
+  - enable
+  - reset
+  - width-range
+examples: []
+problems:
+  - muxes-and-input-selection/select-op
+  - sequential-circuits/clear-enable-counter
+checkpoint:
+  kind: grade
+  problem: sequential-circuits/clear-enable-counter
+remediation:
+  - clock-reset-enable
+  - design-and-verification

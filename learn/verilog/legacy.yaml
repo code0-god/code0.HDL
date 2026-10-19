@@ -1,0 +1,27 @@
+lessons:
+  01-module-and-ports: module-and-ports
+  02-vectors-and-operators: vectors-and-operators
+  03-literals-signed-and-width: literals-width-and-sign
+  04-selecting-with-combinational-always: nets-variables-and-combinational-always
+  05-registers-and-nonblocking: registers-and-nonblocking
+  06-reset-and-enable-priority: reset-enable-and-counters
+  07-register-stages-and-observation: register-stages-and-waveforms
+  08-instances-and-named-ports: instances-hierarchy-and-parameters
+  09-state-machines-from-a-table: state-machines
+  10-design-from-a-requirement: design-from-a-requirement
+docs:
+  basic-syntax:
+    - module-and-ports
+    - vectors-and-operators
+    - literals-width-and-sign
+    - nets-variables-and-combinational-always
+  module:
+    - module-and-ports
+    - literals-width-and-sign
+    - instances-hierarchy-and-parameters
+  testbench:
+    - registers-and-nonblocking
+    - testbench-techniques
+  waveform:
+    - register-stages-and-waveforms
+    - waveform-recording

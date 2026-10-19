@@ -1,0 +1,29 @@
+title:
+  en: "Methods: value, Action, ActionValue"
+  ko: "method: value·Action·ActionValue"
+summary:
+  en: Tell the three method kinds apart by their result type, call them from rules, and see how a method's own readiness condition decides whether the calling rule fires at all.
+  ko: 결과 타입으로 세 종류의 method를 구분하고, rule에서 호출하며, method 자신의 준비 조건이 호출한 rule의 실행 여부를 어떻게 정하는지 확인합니다.
+provides:
+  - bsv/methods
+requires:
+  - enable
+  - dut-testbench
+  - bsv/module-interface
+  - bsv/reg-rule
+  - bsv/rules-shared-state
+examples:
+  - bsv/modules-and-interfaces#action-method
+  - bsv/modules-and-interfaces#actionvalue-method
+  - bsv/expressions#action-value
+problems:
+  - modules-and-interfaces/action-method
+  - modules-and-interfaces/clear-enable-counter
+  - modules-and-interfaces/actionvalue-method
+  - expressions/action-value
+checkpoint:
+  kind: grade
+  problem: modules-and-interfaces/action-method
+remediation:
+  - state-and-registers
+  - design-and-verification

@@ -1,0 +1,18 @@
+title:
+  en: Variables, loops, and the context of a literal
+  ko: 변수·반복문·리터럴의 문맥
+summary:
+  en: "TODO: Variables, loops, and the context of a literal"
+  ko: "TODO: 변수·반복문·리터럴의 문맥"
+provides:
+  - bsv/variables-loops-and-literal-context
+requires: []
+examples:
+  - bsv/variable-declarations-and-statements#overloaded-literals
+  - bsv/variable-declarations-and-statements#control-flow-function
+problems:
+  - variable-declarations-and-statements/overloaded-literals
+  - variable-declarations-and-statements/control-flow-function
+checkpoint:
+  kind: run
+remediation: []

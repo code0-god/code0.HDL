@@ -1,0 +1,25 @@
+title:
+  en: Typeclasses and provisos
+  ko: 타입클래스와 proviso
+summary:
+  en: "TODO: Typeclasses and provisos"
+  ko: "TODO: 타입클래스와 proviso"
+provides:
+  - bsv/typeclasses-and-provisos
+requires: []
+examples:
+  - bsv/types#polymorphism
+  - bsv/types#width-proviso
+  - bsv/types#sizeof-valueof
+  - bsv/typeclasses-and-provisos#priority-instance
+  - bsv/typeclasses-and-provisos#width-proviso
+  - bsv/typeclasses-and-provisos#custom-bits
+  - bsv/typeclasses-and-provisos#isomorphic-wrapper
+problems:
+  - types/polymorphism
+  - typeclasses-and-provisos/priority-instance
+  - types/width-proviso
+  - typeclasses-and-provisos/custom-bits
+checkpoint:
+  kind: run
+remediation: []

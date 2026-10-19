@@ -1,0 +1,18 @@
+title:
+  en: Testbench techniques
+  ko: 테스트벤치 기법
+summary:
+  en: "TODO: Testbench techniques"
+  ko: "TODO: 테스트벤치 기법"
+provides:
+  - chisel/testbench-techniques
+requires: []
+examples:
+  - chisel/testbench#expect-failure
+  - chisel/testbench#timeout
+problems:
+  - testbench/pulse-stretch
+  - testbench/countdown-done
+checkpoint:
+  kind: run
+remediation: []

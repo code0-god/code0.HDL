@@ -1,0 +1,31 @@
+title:
+  en: Child modules, parameters, and generators
+  ko: 하위 Module·매개변수·생성기
+summary:
+  en: Place a module inside another with Module(new ...), drive every child input, group related signals in a Bundle and read its bit layout, then read a generator written with for and def by counting what it built.
+  ko: Module(new ...)으로 모듈 안에 모듈을 놓고 하위 입력을 모두 구동하며, 관련 신호를 Bundle로 묶어 비트 배치를 읽고, for와 def로 쓴 생성기를 만들어진 하드웨어 수로 읽습니다.
+provides:
+  - chisel/submodules
+requires:
+  - chisel/module-io
+  - chisel/bool-uint-ops
+  - chisel/mux-when
+  - bus
+  - bit-select
+  - mux
+  - wiring-vs-operation
+  - chisel/bundles-vecs
+examples:
+  - chisel/modules#hierarchy
+  - chisel/modules#parameterized
+  - chisel/modules#functional-creation
+  - chisel/combinational-circuits#function-abstraction
+problems:
+  - modules/sort-three
+  - modules/lane-distance
+  - introduction/gain-stages
+checkpoint:
+  kind: grade
+  problem: modules/sort-three
+remediation:
+  - wiring-and-combinational-circuits

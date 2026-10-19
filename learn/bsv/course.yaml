@@ -1,0 +1,63 @@
+title:
+  en: Design concurrent hardware with rules
+  ko: 규칙으로 설계하는 동시 회로
+summary:
+  en: Design concurrent behaviour with rules and interfaces.
+  ko: 규칙과 인터페이스로 동시 동작을 설계합니다.
+outcomes:
+  en:
+    - Counters and state machines whose updates are atomic rules
+    - Modules that expose methods through interfaces and compose into a design
+    - FIFO pipelines whose readiness the compiler schedules for you
+  ko:
+    - 갱신이 원자적 rule로 표현되는 카운터와 상태 기계
+    - 인터페이스의 method로 동작을 드러내고 서로 결합하는 모듈
+    - 준비 조건을 컴파일러가 스케줄하는 FIFO 파이프라인
+prerequisites:
+  en: Registers, clock edges, and what a combinational circuit is. No other HDL is required.
+  ko: 레지스터, 클록 에지, 조합 회로가 무엇인지 알면 충분합니다. 다른 HDL 경험은 필요하지 않습니다.
+parts:
+  - id: basics
+    title:
+      en: Basics
+      ko: 기초
+    chapters:
+      - a-module-and-its-interface
+      - bool-bit-and-functions
+      - types-widths-and-conversion
+      - selection-and-dont-care
+      - registers-and-one-rule
+  - id: rules-and-methods
+    title:
+      en: Rules and methods
+      ko: 규칙과 method
+    chapters:
+      - guards-hold-and-stop
+      - rules-sharing-state
+      - methods-value-action-actionvalue
+      - readiness-and-module-boundaries
+  - id: types-and-packages
+    title:
+      en: Types, packages and values
+      ko: 타입·패키지·값
+    chapters:
+      - user-defined-types
+      - state-machines
+      - design-from-a-requirement
+      - lexical-elements
+      - packages
+      - variables-loops-and-literal-context
+      - typeclasses-and-provisos
+      - pattern-matching
+  - id: advanced
+    title:
+      en: Advanced
+      ko: 심화
+    chapters:
+      - rules-as-values
+      - static-and-dynamic-semantics
+      - finite-state-machines
+      - important-primitives
+      - guiding-the-compiler-with-attributes
+      - embedding-rtl-in-bsv
+      - embedding-c-in-bsv

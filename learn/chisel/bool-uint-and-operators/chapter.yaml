@@ -1,0 +1,27 @@
+title:
+  en: Bool, UInt, and the operators
+  ko: Bool·UInt와 연산자
+summary:
+  en: Tell a one-bit Bool from a multi-bit UInt, apply the bitwise, bit-field, Cat and reduction operators to an 8-bit value by hand, run the operator example, then build a parity frame.
+  ko: 1비트 Bool과 여러 비트 UInt를 구분하고, 8비트 값에 비트 연산자·비트 필드·Cat·축약 연산자를 손으로 적용해 예측한 뒤 예제를 실행하고, 패리티 프레임을 만듭니다.
+provides:
+  - chisel/bool-uint-ops
+requires:
+  - chisel/module-io
+  - bit
+  - bus
+  - hexadecimal
+  - logic-gates
+  - truth-table
+  - bit-select
+examples:
+  - chisel/combinational-circuits#operators
+problems:
+  - combinational-circuits/parity-frame
+checkpoint:
+  kind: grade
+  problem: combinational-circuits/parity-frame
+remediation:
+  - bits-and-numbers
+  - logic-and-truth-tables
+  - wiring-and-combinational-circuits

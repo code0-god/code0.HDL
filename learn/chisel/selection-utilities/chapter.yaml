@@ -1,0 +1,19 @@
+title:
+  en: Selecting with MuxCase, MuxLookup, PriorityMux and Mux1H
+  ko: MuxCase·MuxLookup·PriorityMux·Mux1H로 선택하기
+summary:
+  en: "TODO: Selecting with MuxCase, MuxLookup, PriorityMux and Mux1H"
+  ko: "TODO: MuxCase·MuxLookup·PriorityMux·Mux1H로 선택하기"
+provides:
+  - chisel/selection-utilities
+requires: []
+examples:
+  - chisel/muxes-and-input-selection#mux-family
+  - chisel/muxes-and-input-selection#priority
+problems:
+  - muxes-and-input-selection/burst-lookup
+  - muxes-and-input-selection/select-op
+  - muxes-and-input-selection/lowest-request
+checkpoint:
+  kind: run
+remediation: []

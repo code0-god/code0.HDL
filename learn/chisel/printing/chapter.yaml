@@ -1,0 +1,18 @@
+title:
+  en: Printing from hardware
+  ko: 하드웨어에서 출력하기
+summary:
+  en: "TODO: Printing from hardware"
+  ko: "TODO: 하드웨어에서 출력하기"
+provides:
+  - chisel/printing
+requires: []
+examples:
+  - chisel/printing#printf
+  - chisel/printing#s-interpolator
+problems:
+  - printing/hex-char
+  - printing/frame-checksum
+checkpoint:
+  kind: run
+remediation: []

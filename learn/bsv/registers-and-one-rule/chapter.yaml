@@ -1,0 +1,26 @@
+title:
+  en: Registers and one rule
+  ko: 레지스터와 rule 하나
+summary:
+  en: Declare a register with mkReg, write it from one rule with <=, and see that a read inside the rule gives the start-of-cycle value while the written value appears in the next cycle.
+  ko: mkReg로 레지스터를 선언하고 rule 하나에서 <=로 쓰며, rule 안의 읽기는 사이클 시작 값을 보고 쓴 값은 다음 사이클에 나타난다는 사실을 확인합니다.
+provides:
+  - bsv/reg-rule
+requires:
+  - register
+  - current-vs-next
+  - clock-cycle
+  - sampling-observation
+  - bsv/module-interface
+examples:
+  - bsv/introduction#cycle-boundary
+  - bsv/variable-declarations-and-statements#register-selection
+problems:
+  - first-steps/intro-counter
+  - variable-declarations-and-statements/register-selection
+checkpoint:
+  kind: grade
+  problem: first-steps/intro-counter
+remediation:
+  - state-and-registers
+  - clock-reset-enable

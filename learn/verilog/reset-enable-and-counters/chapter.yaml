@@ -1,0 +1,23 @@
+title:
+  en: Reset, enable and priority
+  ko: 리셋·enable·우선순위
+summary:
+  en: Give a register a synchronous reset and an enable, order the if/else chain so reset wins, and make a counter wrap where the requirement says rather than where the width runs out.
+  ko: 레지스터에 동기 리셋과 enable을 주고, 리셋이 이기도록 if/else 연쇄의 순서를 정하고, 폭이 다하는 지점이 아니라 요구사항이 정한 값에서 카운터가 되돌아가게 합니다.
+provides:
+  - verilog/reset-enable
+requires:
+  - reset
+  - enable
+  - clock-cycle
+  - width-range
+  - verilog/register-nonblocking
+examples:
+  - verilog/testbench#counter-trace
+problems:
+  - testbench/decade-counter
+checkpoint:
+  kind: grade
+  problem: testbench/decade-counter
+remediation:
+  - clock-reset-enable

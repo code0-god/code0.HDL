@@ -1,0 +1,180 @@
+## 1. The requirement comes first; the design implements it and the testbench checks it {#requirement-comes-first-design-implements}
+
+Hardware work is three pieces of writing: a requirement in words, a design that describes that
+requirement as a circuit, and a testbench that feeds the design inputs and checks its outputs. The
+design being checked is the DUT, the design under test.
+
+| Role | What it does | The question it answers |
+|---|---|---|
+| Requirement | fixes the inputs, the outputs and the cycle-by-cycle behaviour in words | what has to be built |
+| DUT | describes the requirement as a circuit | how it is built |
+| Testbench | generates clock and reset, drives the inputs, observes the outputs against expected values, and stops the simulation when done | whether it behaves as required |
+
+The testbench's expected values are computed from the requirement, never from the DUT's code. Write
+both from the same misunderstanding and the test passes while the design is wrong.
+
+**Note.** How a testbench is written differs by language, and each language path writes the real code.
+In Verilog it is a module of `initial` blocks and system tasks; in BSV, testbench rules that drive
+inputs and print results; in Chisel, a Scala test that sets inputs with `poke`, advances an edge with
+`step` and reads outputs with `peek` or `expect`. This unit covers the roles only, without syntax.
+
+## 2. The toolchain has four stages, and this site runs up to simulation {#toolchain-has-four-stages-site}
+
+A design file goes through four stages on its way to a result, and each stage exposes a different kind
+of problem.
+
+| Stage | What it does | What surfaces here |
+|---|---|---|
+| Compile | checks syntax and types and builds an internal representation | syntax errors, type errors, undeclared names |
+| Elaborate (generate) | expands module instances and fixes parameters and widths | unconnected ports, mismatched widths |
+| Simulate | advances time in the order the testbench dictates and computes values | outputs that differ from the requirement, runs that never end |
+| Synthesize | maps the circuit onto gates or FPGA resources | constructs that cannot be synthesized, timing |
+
+This site runs simulation and nothing beyond it: Verilog with Icarus Verilog 11, BSV with bsc 2026.01,
+Chisel with Chisel 6.7.0, chiseltest 6.0.0 and firtool 1.154.0. Synthesis is not run. "The run
+succeeded" therefore means "the simulation behaved as required", and whether the design synthesizes is
+a separate question.
+
+What appears after pressing Run falls into four outcomes, and they are read differently.
+
+| Outcome | Meaning | Where to look first |
+|---|---|---|
+| Compile error | the compile or elaborate stage stopped; no simulation started | the file and line in the message |
+| Run-time error | the simulation started but did not finish normally | the simulator's last output |
+| Test mismatch | the simulation finished and an output differs from the expectation | the first differing cycle |
+| Result not received | the request did not reach the execution environment, or no answer came back | nothing in the design; run it again |
+
+<Check
+  id="type-error-stage"
+  question="A Bool value is assigned to a 4-bit signal and the tool reports a type error. Which stage reports it?"
+  options={["Compile", "Simulate", "Synthesize"]}
+  answer="Compile"
+  explanation="Types are decided from the code alone, so the compile stage checks them. Simulation starts only after compilation succeeds, and synthesis is not run on this site."
+/>
+
+## 3. Cases come in three kinds: normal, boundary and reset {#cases-come-three-kinds-normal}
+
+A requirement is turned into test cases. One case is an input sequence, the output expected for it, and
+the sentence of the requirement that expectation comes from. Sorting cases into three kinds shows where
+the gaps are.
+
+| Kind | Meaning |
+|---|---|
+| Normal | the everyday behaviour the body of the requirement describes |
+| Boundary | where the rule changes shape: the maximum, the wrap, two inputs at 1 in the same edge |
+| Reset | the starting value and the return to it |
+
+The requirement for `counter4` reads: "A 4-bit counter. At an edge where `clear` is 1, `q` becomes 0.
+With `clear` at 0 and `enable` at 1, `q` increases by 1, and 0 follows 15. With both at 0, `q` holds.
+The starting value is 0." Those sentences give this table.
+
+| Case | Kind | Inputs | Expected `q` | Why |
+|---|---|---|---|---|
+| Starting value | reset | before the first edge | 0 | "the starting value is 0" |
+| Count once | normal | `clear` 0, `enable` 1 for one cycle | 1 | "increases by 1" |
+| Hold | normal | from `q` = 1, `enable` 0 for two cycles | 1 | "with both at 0, holds" |
+| Wrap | boundary | `enable` 1 for sixteen cycles | 0 | "0 follows 15" |
+| Clear while counting | reset | from `q` = 5, `clear` 1 for one cycle | 0 | "where `clear` is 1, 0" |
+| Clear and enable together | boundary | both 1 for one cycle | 0 | the `clear` sentence applies before the `enable` sentence |
+| Count again after clear | normal | `clear` 0, `enable` 1 for one cycle | 1 | "increases by 1", from 0 |
+
+The table below packs the wrap and a clear during counting into one input sequence. In cycles 0 to 15
+only `enable` is 1, so `q` climbs by one and the edge of cycle 15 produces the value after 15. Cycle 17
+is an edge, in the middle of counting, where `clear` and `enable` are both 1. Write `q` after every edge.
+
+<PredictTable
+  id="wrap-and-clear"
+  model="counter4"
+  cycles="0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 0 1; 1 1; 0 0"
+/>
+
+## 4. A weak test is strengthened by adding boundary cases {#weak-test-strengthened-adding-boundary}
+
+Here is the sequence of a testbench for `counter4`.
+
+```text
+clear = 1, enable = 0 for one cycle     → check q == 0
+clear = 0, enable = 1 for three cycles  → check q == 3
+enable = 0 for one cycle                → check q == 3
+finish
+```
+
+A design can pass all three checks and still violate the requirement. This test never takes `q` past
+3 and never has an edge with `clear` and `enable` both 1, so a counter that stops at 15 passes, and so
+does one that lets `enable` win over `clear`. Strengthening the test means putting the boundary cases
+from the table into the sequence: sixteen cycles of `enable` followed by a check for `q` == 0, and an
+edge with both inputs at 1 followed by another check for `q` == 0.
+
+Play the testbench yourself on the model below. First press the five edges of the weak test exactly
+as written and confirm that `q` is 3. Then leave only `enable` at 1 and press sixteen more edges to find
+the row where `q` returns to 0, and finally set `clear` and `enable` both to 1 and press one edge to
+see the row where `q` is 0. The rows after the weak test ends are the cases it was missing.
+
+<StepLab model="counter4" maxCycles={24} />
+
+<Check
+  id="weak-test-miss"
+  question="Which case does the test above not check?"
+  options={["Counting by 1 while enable is 1", "Holding while enable is 0", "Wrapping from 15 to 0", "q is 0 after clear"]}
+  answer="Wrapping from 15 to 0"
+  explanation="The test takes q only up to 3, so the boundary from 15 to 0 is never crossed. Counting, holding and clearing each appear in one of the three checks."
+/>
+
+## 5. From the first mismatch to a likely cause {#first-mismatch-likely-cause}
+
+When the simulation finishes and an output differs from the expectation, work in this order.
+
+| Step | What to do |
+|---|---|
+| 1 | find the first cycle that differs |
+| 2 | confirm, in the waveform or the printed output, what inputs the DUT saw at that edge |
+| 3 | write down which sentence of the requirement should have applied to those inputs |
+| 4 | list the causes that could produce the observed value, and cross out those the input check rules out |
+
+**Caution.** What the testbench sent and what arrived at the DUT's port can differ. With a wrong port
+connection the testbench believes it drove `enable` = 1 while the DUT saw 0. Step 2 checks the value at
+the DUT's port.
+
+<Check
+  id="likely-cause"
+  question="From the starting value 0, the testbench drove clear = 0 and enable = 1 for three cycles, yet q is still 0. In the waveform the DUT's clear port was 0 at all three edges. Which is the likely cause?"
+  options={["clear is stuck at 1", "enable was not sampled as 1 at the edges", "The counter wrapped from 15 to 0"]}
+  answer="enable was not sampled as 1 at the edges"
+  explanation="The clear port was confirmed at 0, which rules out a stuck clear. Three cycles cannot reach 15, which rules out a wrap. What remains is that every edge chose to hold, meaning the DUT never saw enable as 1: check the port connection and the moment enable was driven."
+/>
+
+## 6. Variation: cases from the requirement of a rising-edge detector {#variation-cases-requirement-rising-edge-detector}
+
+The same method applies to `rise-detect` from the previous unit. Its requirement: "Each time `in` goes
+from 0 to 1, `rise` is 1 for exactly one cycle, and otherwise 0."
+
+| Case | Kind | Inputs | Expected `rise` |
+|---|---|---|---|
+| One rise | normal | `in` 0, 0, 1, 0 | 1 in cycle 2 only |
+| Held high | boundary | `in` 1 for five cycles | 1 in the first of them only |
+| 1 from the first cycle | reset | `in` 1 in cycle 0 | 1 in cycle 0 (`prev` starts at 0) |
+| Two rises | normal | `in` 1, 0, 1 | 1 in cycles 0 and 2 |
+
+A test without the "held high" case passes a design that wires `rise` straight to `in`.
+
+<Check
+  id="held-high"
+  question="in goes from 0 to 1 and then stays 1 for five cycles. In how many of those five cycles is rise 1?"
+  answer="1"
+  explanation="In the first cycle prev is 0, so rise is 1. That edge sets prev to 1, and in the remaining four cycles in and prev are both 1, so rise is 0. This is the case that rejects the wrong design rise = in."
+/>
+
+## 7. Summary {#summary}
+
+- The requirement comes first. The DUT implements it, and the testbench checks the DUT against
+  expectations computed from the requirement.
+- The toolchain is compile, elaborate, simulate and synthesize; this site runs up to simulation. Type
+  errors are reported by the compile stage.
+- A run ends in one of four outcomes: compile error, run-time error, test mismatch, or result not
+  received.
+- Cases are sorted into normal, boundary and reset, and a weak test gains boundary cases.
+- A mismatch is traced from the first differing cycle: confirm the inputs at the DUT's port, then cross
+  out causes.
+
+This ends the fundamentals. Pick one of the BSV, Verilog or Chisel paths and start its first lesson;
+each path's first lesson shows the DUT and testbench of this unit as real code.

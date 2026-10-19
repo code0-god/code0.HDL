@@ -1,0 +1,20 @@
+title:
+  en: FIFOs, split, and the library primitives
+  ko: FIFO·split·라이브러리 primitive
+summary:
+  en: "TODO: FIFOs, split, and the library primitives"
+  ko: "TODO: FIFO·split·라이브러리 primitive"
+provides:
+  - bsv/important-primitives
+requires: []
+examples:
+  - bsv/important-primitives#split-vector
+  - bsv/important-primitives#fifo-order
+  - bsv/important-primitives#fifof-status
+problems:
+  - important-primitives/split-fields
+  - important-primitives/fifo-order
+  - important-primitives/fifof-backpressure
+checkpoint:
+  kind: run
+remediation: []

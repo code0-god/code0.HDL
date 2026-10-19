@@ -1,0 +1,9 @@
+lessons:
+  f01-bits-and-numbers: bits-and-numbers
+  f02-logic-and-truth-tables: logic-and-truth-tables
+  f03-wiring-and-combinational-circuits: wiring-and-combinational-circuits
+  f04-width-and-sign: width-and-sign
+  f05-state-and-registers: state-and-registers
+  f06-clock-reset-enable: clock-reset-enable
+  f07-waveforms-and-time: waveforms-and-time
+  f08-design-and-verification: design-and-verification

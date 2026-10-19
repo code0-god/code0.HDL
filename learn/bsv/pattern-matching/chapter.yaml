@@ -1,0 +1,20 @@
+title:
+  en: Pattern matching
+  ko: 패턴 매칭
+summary:
+  en: "TODO: Pattern matching"
+  ko: "TODO: 패턴 매칭"
+provides:
+  - bsv/pattern-matching
+requires: []
+examples:
+  - bsv/pattern-matching#nested-pattern
+  - bsv/pattern-matching#filtered-case
+  - bsv/pattern-matching#match-assignment
+problems:
+  - pattern-matching/nested-request
+  - pattern-matching/opcode-filter
+  - pattern-matching/tuple-fields
+checkpoint:
+  kind: run
+remediation: []

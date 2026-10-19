@@ -1,0 +1,23 @@
+title:
+  en: Registers and nonblocking assignment
+  ko: 레지스터와 nonblocking 대입
+summary:
+  en: Describe a register with always @(posedge clock) and <=, read a counter trace to see the value before and after an edge, and watch a swap break when = replaces <=.
+  ko: always @(posedge clock)과 <=로 레지스터를 기술하고, 카운터 추적에서 에지 전과 후의 값을 읽고, <=를 =로 바꾸면 교환이 깨지는 것을 확인합니다.
+provides:
+  - verilog/register-nonblocking
+requires:
+  - register
+  - current-vs-next
+  - clock-cycle
+  - pipeline-delay
+  - verilog/combinational-always
+examples:
+  - verilog/testbench#counter-trace
+  - verilog/testbench#nonblocking
+problems: []
+checkpoint:
+  kind: run
+remediation:
+  - state-and-registers
+  - waveforms-and-time

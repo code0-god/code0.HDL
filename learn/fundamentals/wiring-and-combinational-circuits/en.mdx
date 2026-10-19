@@ -1,0 +1,126 @@
+## 1. Selecting and joining bits is wiring {#selecting-joining-bits-wiring}
+
+An 8-bit bus is eight wires under one name, and some of those wires can be named on their own. Bit 7
+of `x` is a 1-bit signal, the top wire; bits 7 to 4 of `x` are a 4-bit signal, the top four wires.
+Nothing is copied or computed: the same wires carry a second label.
+
+Joining goes the other way. Put the four wires of `a` above the four wires of `b` and the result is an
+8-bit bus with `a` in bits 7 to 4 and `b` in bits 3 to 0. With `a` = 1011 and `b` = 0010 it reads
+10110010. Reordering, such as writing the bits of `x` backwards, is wiring too: the same wires in a
+different order. Each language has its own notation for these; the idea does not change.
+
+<Check
+  id="bits-5-2"
+  question="x is the 8-bit pattern 10110110. Write bits 5 to 2 of x as a 4-bit pattern."
+  answer={["1101", "0b1101"]}
+  explanation="Numbered 7 down to 0 from the left, the bits are 1 0 1 1 0 1 1 0. Bits 5, 4, 3 and 2 are 1, 1, 0, 1."
+/>
+
+## 2. A multiplexer chooses one of its inputs {#multiplexer-chooses-inputs}
+
+A multiplexer, or MUX, has data inputs, a select input and one output; the select says which data
+input reaches the output. The smallest MUX has data inputs `a` and `b` and a 1-bit `sel`: `y` is `a`
+when `sel` = 0 and `b` when `sel` = 1. In gates, `y` = (NOT `sel` AND `a`) OR (`sel` AND `b`); the
+select forces one AND term to 0 and the other passes its data bit through.
+
+Set `a` = 1 and `b` = 0, then press `sel` back and forth. `y` follows whichever input `sel` points at.
+
+<LogicLab circuit="mux2" />
+
+k select bits address 2^k inputs; a MUX between buses is this circuit once per bit, sharing `sel`. It
+is the hardware form of "if `sel` then `b` else `a`": both inputs are present all the time, and the
+MUX only decides which one is seen.
+
+<Check
+  id="mux-sel1"
+  question="sel = 1, a = 1, b = 0. What is y?"
+  answer="0"
+  explanation="sel = 1 selects b, and b is 0. The value of a does not matter while sel is 1."
+/>
+
+## 3. A decoder turns a number into a position {#decoder-turns-number-position}
+
+A decoder takes an n-bit number and has 2^n outputs numbered 0 to 2^n − 1. Exactly one output is 1,
+the one whose number equals the input; a pattern with a single 1 is called one-hot. The decoder below
+reads `a1` `a0` as a number, `a1` being the more significant bit, and drives `y3` to `y0`: input 10,
+which is two, makes `y2` 1. Each output is one AND of the inputs or their inversions: `y2` = `a1` AND
+NOT `a0`.
+
+Press `a1` and `a0` through all four values and watch the single 1 move. A decoder is the opposite of
+a MUX: one value goes to one of many positions instead of one of many inputs coming to one output.
+
+<LogicLab circuit="decoder2" />
+
+## 4. An adder is XOR for the sum and a majority for the carry {#adder-xor-sum-majority-carry}
+
+1 + 1 is 10, two, which needs two bits, so the half adder has two outputs: `sum` = `a` XOR `b`, 1 when
+exactly one input is 1, and `carry` = `a` AND `b`, 1 only for 1 + 1.
+
+<LogicLab circuit="half-adder" />
+
+Every position above the lowest also receives the carry from below, so it needs a full adder with
+inputs `a`, `b` and `cin`. `sum` = `a` XOR `b` XOR
+`cin` is 1 when an odd number of inputs are 1; `cout` is 1 when two or more are 1, the majority from
+the previous unit. Together, `cout` `sum` is the count of 1s among the inputs: with all three inputs 1
+the count is three, 11, so `cout` = 1 and `sum` = 1. Confirm it, then try the rows with two 1s.
+
+<LogicLab circuit="full-adder" />
+
+<Check
+  id="fa-101"
+  question="a = 1, b = 0, cin = 1. What does the full adder output?"
+  options={["sum 0, cout 0", "sum 1, cout 0", "sum 0, cout 1", "sum 1, cout 1"]}
+  answer="sum 0, cout 1"
+  explanation="Two of the three inputs are 1. Two is 10 in binary: cout = 1, sum = 0."
+/>
+
+## 5. Wiring costs nothing; an operation costs gates {#wiring-costs-nothing-operation-costs}
+
+Selecting, joining and reordering name wires: no gate stands between input and output, and nothing is
+computed. A MUX, a decoder and an adder are operations: gates stand between the inputs and the output,
+and the output is what they compute. In code each may be one short line; the difference is in what
+gets built.
+
+**Caution.** Choosing between two buses with a select bit looks like wiring, since no bit changes. It
+is not: which bits move depends on `sel`, and only a gate can decide that.
+
+<Check
+  id="wiring-or-gate"
+  question="Which of these needs at least one gate?"
+  options={["Taking the upper 4 bits of an 8-bit bus", "Joining two 4-bit buses into one 8-bit bus", "Reversing the bit order of a bus", "Choosing one of two buses with a select bit"]}
+  answer="Choosing one of two buses with a select bit"
+  explanation="The first three rename or reorder existing wires. Choosing by a select bit is a MUX, whose output depends on sel through gates."
+/>
+
+## 6. Variation: a 4-bit ripple adder {#variation-4-bit-ripple-adder}
+
+Four full adders in a row add two 4-bit numbers. Stage i adds bit i of `a`, bit i of `b` and the
+`cout` of stage i − 1; stage 0 gets a `cin` of 0, and the `cout` of stage 3 is a fifth result bit.
+Here is 5 + 6, which is 0101 + 0110.
+
+| Stage | `a` | `b` | `cin` | `sum` | `cout` |
+|---|---|---|---|---|---|
+| 0 | 1 | 0 | 0 | 1 | 0 |
+| 1 | 0 | 1 | 0 | 1 | 0 |
+| 2 | 1 | 1 | 0 | 0 | 1 |
+| 3 | 0 | 0 | 1 | 1 | 0 |
+
+`sum` read from stage 3 down is 1011, which is 11, with a final `cout` of 0. Now work 9 + 8, which is
+1001 + 1000, through the same four rows on paper.
+
+<Check
+  id="ripple-cout"
+  question="For 9 + 8 in a 4-bit ripple adder, what is the cout of stage 3?"
+  answer="1"
+  explanation="Stages 0 to 2 produce no carry. Stage 3 adds 1 + 1 + 0, two 1s, so cout = 1. The four sum bits alone do not hold 17; the next unit says what that means."
+/>
+
+## 7. Summary {#summary}
+
+- Selecting, joining and reordering bits is wiring: existing wires get a name, and no gate is built.
+- A MUX chooses one of 2^k inputs with k select bits; a decoder turns an n-bit number into one 1
+  among 2^n outputs; a full adder adds three bits, `sum` their XOR and `cout` their majority.
+- Wiring costs nothing; an operation puts gates between input and output.
+
+The next unit asks what an adder's result means when the carry does not fit, and how one pattern
+reads as positive or negative.

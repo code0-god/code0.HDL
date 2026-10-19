@@ -1,0 +1,27 @@
+title:
+  en: Registers, RegInit, and stepping the clock
+  ko: 레지스터·RegInit·클록 진행
+summary:
+  en: Create a register with a reset value, read its current value on the right of := and its next value on the left, then drive it from a testbench with poke, peek, and step and watch which outputs move before an edge and which only after.
+  ko: 리셋 값이 있는 레지스터를 만들고, :=의 오른쪽에서 현재 값을, 왼쪽에서 다음 값을 읽은 뒤, 테스트벤치에서 poke·peek·step으로 구동하며 에지 전에 움직이는 출력과 에지 뒤에만 움직이는 출력을 구분합니다.
+provides:
+  - chisel/reg-step
+requires:
+  - chisel/module-io
+  - chisel/mux-when
+  - register
+  - current-vs-next
+  - clock-cycle
+  - reset
+  - enable
+  - sampling-observation
+  - dut-testbench
+examples:
+  - chisel/sequential-circuits#counter
+  - chisel/testbench#poke-peek-expect
+problems: []
+checkpoint:
+  kind: run
+remediation:
+  - state-and-registers
+  - clock-reset-enable

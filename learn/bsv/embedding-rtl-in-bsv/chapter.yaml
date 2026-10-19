@@ -1,0 +1,20 @@
+title:
+  en: Embedding RTL in a BSV design
+  ko: BSV 설계에 RTL 포함하기
+summary:
+  en: "TODO: Embedding RTL in a BSV design"
+  ko: "TODO: BSV 설계에 RTL 포함하기"
+provides:
+  - bsv/embedding-rtl-in-bsv
+requires: []
+examples:
+  - bsv/embedding-rtl-in-bsv#combinational-method
+  - bsv/embedding-rtl-in-bsv#clocked-method
+  - bsv/embedding-rtl-in-bsv#parameter-mapping
+problems:
+  - embedding-rtl-in-bsv/imported-register-write
+  - embedding-rtl-in-bsv/imported-register-read
+  - embedding-rtl-in-bsv/imported-register-parameter
+checkpoint:
+  kind: run
+remediation: []

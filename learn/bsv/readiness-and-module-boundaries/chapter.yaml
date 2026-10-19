@@ -1,0 +1,17 @@
+title:
+  en: Readiness, module arguments, and synthesis boundaries
+  ko: 준비 조건·모듈 인자·합성 경계
+summary:
+  en: "TODO: Readiness, module arguments, and synthesis boundaries"
+  ko: "TODO: 준비 조건·모듈 인자·합성 경계"
+provides:
+  - bsv/readiness-and-module-boundaries
+requires: []
+examples:
+  - bsv/modules-and-interfaces#implicit-condition
+  - bsv/modules-and-interfaces#summary
+problems:
+  - scheduling/implicit-condition
+checkpoint:
+  kind: run
+remediation: []

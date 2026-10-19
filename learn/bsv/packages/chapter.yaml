@@ -1,0 +1,18 @@
+title:
+  en: Packages
+  ko: 패키지
+summary:
+  en: "TODO: Packages"
+  ko: "TODO: 패키지"
+provides:
+  - bsv/packages
+requires: []
+examples:
+  - bsv/packages#default
+problems:
+  - packages/package-value
+  - packages/package-guard
+  - packages/package-limit
+checkpoint:
+  kind: run
+remediation: []

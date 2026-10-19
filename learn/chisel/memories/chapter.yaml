@@ -1,0 +1,18 @@
+title:
+  en: Memories
+  ko: 메모리
+summary:
+  en: "TODO: Memories"
+  ko: "TODO: 메모리"
+provides:
+  - chisel/memories
+requires: []
+examples:
+  - chisel/memories#rom
+  - chisel/memories#read-latency
+problems:
+  - memories/read-valid
+  - memories/regfile-read
+checkpoint:
+  kind: run
+remediation: []

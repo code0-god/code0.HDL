@@ -1,0 +1,25 @@
+title:
+  en: Register stages, observation and waveforms
+  ko: 레지스터 단계·관찰 시점·파형
+summary:
+  en: "Chain registers into stages, learn what a testbench sees at the edge, after #1, with $strobe and in a waveform, and build a rising-edge detector whose pulse is exactly one cycle wide."
+  ko: 레지스터를 단계로 이어 붙이고, 테스트벤치가 에지에서·#1 뒤에·$strobe로·파형에서 각각 무엇을 보는지 익히고, 펄스가 정확히 한 사이클인 상승 에지 검출기를 만듭니다.
+provides:
+  - verilog/observation
+requires:
+  - waveform-reading
+  - sampling-observation
+  - pipeline-delay
+  - verilog/register-nonblocking
+  - verilog/reset-enable
+examples:
+  - verilog/waveform#dump-counter
+  - verilog/waveform#comb-vs-reg
+problems:
+  - waveform/rise-pulse
+checkpoint:
+  kind: grade
+  problem: waveform/rise-pulse
+remediation:
+  - waveforms-and-time
+  - state-and-registers

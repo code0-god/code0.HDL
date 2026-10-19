@@ -1,0 +1,26 @@
+title:
+  en: State machines with rules
+  ko: rule로 만드는 상태 기계
+summary:
+  en: Name the states of a design with an enum, keep the current state in a register, write one rule per state whose guards never overlap, and predict a two-state machine cycle by cycle.
+  ko: 설계의 상태에 enum으로 이름을 붙이고, 현재 상태를 레지스터에 두고, guard가 겹치지 않는 상태별 rule을 쓰며, 두 상태 기계를 사이클 단위로 예측합니다.
+provides:
+  - bsv/fsm
+requires:
+  - truth-table
+  - register
+  - current-vs-next
+  - reset
+  - bsv/reg-rule
+  - bsv/guards
+  - bsv/conditional-selection
+  - bsv/rules-shared-state
+examples:
+  - bsv/static-and-dynamic-semantics#ordered-rule-transitions
+problems:
+  - static-and-dynamic-semantics/ordered-rule-transitions
+checkpoint:
+  kind: concept
+remediation:
+  - state-and-registers
+  - clock-reset-enable

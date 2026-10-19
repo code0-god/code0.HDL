@@ -1,0 +1,15 @@
+title:
+  en: Clock, reset and enable
+  ko: 클록·리셋·enable
+summary:
+  en: The clock's period, edge and cycle; the enable that chooses between updating and holding; and reset by kind, polarity and priority, including why a clear wins over an enable.
+  ko: 클록의 주기·에지·사이클, 갱신과 유지를 고르는 enable, 종류·극성·우선순위로 구분하는 리셋을 다루고, clear가 enable을 이기는 이유를 설명합니다.
+provides:
+  - clock-cycle
+  - enable
+  - reset
+requires:
+  - register
+  - current-vs-next
+checkpoint:
+  kind: concept

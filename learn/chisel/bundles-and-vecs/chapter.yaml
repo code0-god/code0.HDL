@@ -1,0 +1,27 @@
+title:
+  en: Bundles and Vecs
+  ko: Bundle과 Vec
+summary:
+  en: Place a module inside another with Module(new ...), drive every child input, group related signals in a Bundle and read its bit layout, then read a generator written with for and def by counting what it built.
+  ko: Module(new ...)으로 모듈 안에 모듈을 놓고 하위 입력을 모두 구동하며, 관련 신호를 Bundle로 묶어 비트 배치를 읽고, for와 def로 쓴 생성기를 만들어진 하드웨어 수로 읽습니다.
+provides:
+  - chisel/bundles-vecs
+requires:
+  - chisel/module-io
+  - chisel/bool-uint-ops
+  - chisel/mux-when
+  - bus
+  - bit-select
+  - mux
+  - wiring-vs-operation
+examples:
+  - chisel/bundles-and-vecs#bundle
+  - chisel/bundles-and-vecs#vec
+  - chisel/bundles-and-vecs#flipped
+problems:
+  - bundles-and-vecs/status-word
+  - bundles-and-vecs/byte-swap
+checkpoint:
+  kind: run
+remediation:
+  - wiring-and-combinational-circuits

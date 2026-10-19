@@ -1,0 +1,19 @@
+title:
+  en: Interfaces and connections
+  ko: 인터페이스와 연결
+summary:
+  en: "TODO: Interfaces and connections"
+  ko: "TODO: 인터페이스와 연결"
+provides:
+  - chisel/interfaces-and-connections
+requires: []
+examples:
+  - chisel/interfaces-and-connections#bundle-inheritance
+  - chisel/interfaces-and-connections#bulk-mismatch
+  - chisel/interfaces-and-connections#decoupled-queue
+problems:
+  - interfaces-and-connections/tag-retime
+  - interfaces-and-connections/gated-handshake
+checkpoint:
+  kind: run
+remediation: []

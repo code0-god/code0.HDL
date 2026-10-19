@@ -1,0 +1,25 @@
+title:
+  en: Instances, hierarchy and parameters
+  ko: 인스턴스·계층·parameter
+summary:
+  en: Place a module inside another as an instance, connect its ports by name, run internal nets between instances, and read a four-bit ripple-carry adder as a hierarchy.
+  ko: 모듈을 다른 모듈 안에 인스턴스로 놓고, 포트를 이름으로 연결하고, 인스턴스 사이를 내부 net으로 잇고, 4비트 리플 캐리 덧셈기를 계층으로 읽습니다.
+provides:
+  - verilog/instances
+requires:
+  - adder
+  - wiring-vs-operation
+  - carry-overflow
+  - verilog/module-ports
+  - verilog/vectors-operators
+examples:
+  - verilog/module#ripple-adder
+  - verilog/module#unknown-port
+problems:
+  - module/full-adder-wiring
+checkpoint:
+  kind: grade
+  problem: module/full-adder-wiring
+remediation:
+  - wiring-and-combinational-circuits
+  - width-and-sign

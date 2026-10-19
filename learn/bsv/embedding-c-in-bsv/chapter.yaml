@@ -1,0 +1,20 @@
+title:
+  en: Embedding C in a BSV design
+  ko: BSV 설계에 C 포함하기
+summary:
+  en: "TODO: Embedding C in a BSV design"
+  ko: "TODO: BSV 설계에 C 포함하기"
+provides:
+  - bsv/embedding-c-in-bsv
+requires: []
+examples:
+  - bsv/embedding-c-in-bsv#scalar-link
+  - bsv/embedding-c-in-bsv#packed-signed
+  - bsv/embedding-c-in-bsv#width-wrapper
+problems:
+  - embedding-c-in-bsv/scalar-carrier
+  - embedding-c-in-bsv/signed-carrier
+  - embedding-c-in-bsv/vector-width
+checkpoint:
+  kind: run
+remediation: []

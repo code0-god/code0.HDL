@@ -1,0 +1,51 @@
+title:
+  en: Learn RTL through signals and clocks
+  ko: 신호와 클록으로 배우는 RTL 설계
+summary:
+  en: Design combinational and sequential circuits with signals and RTL.
+  ko: 신호와 RTL로 조합·순차회로를 설계합니다.
+outcomes:
+  en:
+    - Combinational blocks from continuous assignments and vectors
+    - Clocked registers and state machines with reset
+    - Testbenches that drive inputs, print results, and dump a waveform
+  ko:
+    - 연속 할당과 벡터로 만드는 조합 논리 블록
+    - 리셋이 있는 클록 레지스터와 상태 기계
+    - 입력을 인가하고 결과를 출력하며 파형을 남기는 테스트벤치
+prerequisites:
+  en: Binary numbers and the idea of a clock. No other HDL is required.
+  ko: 이진수와 클록의 개념을 알면 충분합니다. 다른 HDL 경험은 필요하지 않습니다.
+parts:
+  - id: basics
+    title:
+      en: Basics
+      ko: 기초
+    chapters:
+      - module-and-ports
+      - vectors-and-operators
+      - literals-width-and-sign
+      - nets-variables-and-combinational-always
+      - registers-and-nonblocking
+      - reset-enable-and-counters
+  - id: applied
+    title:
+      en: Applied design
+      ko: 응용
+    chapters:
+      - register-stages-and-waveforms
+      - instances-hierarchy-and-parameters
+      - state-machines
+  - id: verification
+    title:
+      en: Verification
+      ko: 검증
+    chapters:
+      - testbench-techniques
+      - waveform-recording
+  - id: capstone
+    title:
+      en: Capstone
+      ko: 종합
+    chapters:
+      - design-from-a-requirement

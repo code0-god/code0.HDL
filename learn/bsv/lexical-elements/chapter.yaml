@@ -1,0 +1,24 @@
+title:
+  en: Lexical elements
+  ko: 어휘 요소
+summary:
+  en: "TODO: Lexical elements"
+  ko: "TODO: 어휘 요소"
+provides:
+  - bsv/lexical-elements
+requires: []
+examples:
+  - bsv/lexical-elements#keyword-as-identifier
+  - bsv/lexical-elements#token-comment-split
+  - bsv/lexical-elements#integer-literals
+  - bsv/lexical-elements#real-literals
+  - bsv/lexical-elements#string-literals
+  - bsv/lexical-elements#short-octal-escape
+  - bsv/lexical-elements#short-hex-escape
+  - bsv/lexical-elements#directives
+problems:
+  - lexical-elements/literal-value
+  - lexical-elements/literal-width
+checkpoint:
+  kind: run
+remediation: []

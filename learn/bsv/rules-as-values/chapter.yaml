@@ -1,0 +1,16 @@
+title:
+  en: Rules as values
+  ko: 값으로 다루는 rule
+summary:
+  en: "TODO: Rules as values"
+  ko: "TODO: 값으로 다루는 rule"
+provides:
+  - bsv/rules-as-values
+requires: []
+examples:
+  - bsv/expressions#rule-expression
+problems:
+  - expressions/rule-expression
+checkpoint:
+  kind: run
+remediation: []

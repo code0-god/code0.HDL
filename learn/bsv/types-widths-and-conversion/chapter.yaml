@@ -1,0 +1,29 @@
+title:
+  en: Types, widths and explicit conversion
+  ko: 타입·폭·명시적 변환
+summary:
+  en: See why a sized value never changes width on its own, how an unsized literal takes the width of its target, and which function to call for zero extension, sign extension, truncation and reinterpretation.
+  ko: 크기가 정해진 값이 스스로 폭을 바꾸지 않는 이유, 크기 없는 리터럴이 대상의 폭을 받는 규칙, 0 확장·부호 확장·절단·재해석에 쓰는 함수를 다룹니다.
+provides:
+  - bsv/width-conversion
+requires:
+  - bus
+  - width-range
+  - twos-complement
+  - signed-vs-unsigned
+  - extension-truncation
+  - bsv/bool-bit-functions
+examples:
+  - bsv/types#narrowing
+  - bsv/types#bit-width
+  - bsv/types#signedness
+problems:
+  - types/narrowing
+  - types/bit-width
+  - types/signedness
+checkpoint:
+  kind: grade
+  problem: types/narrowing
+remediation:
+  - bits-and-numbers
+  - width-and-sign

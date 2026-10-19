@@ -1,0 +1,26 @@
+title:
+  en: Mux, when, Wire, and a default for every path
+  ko: Mux·when·Wire와 모든 경로의 기본값
+summary:
+  en: Choose between values with Mux and when, give a Wire a default, read the last-connection-wins rule off a trace, and see what happens to a path nothing drives.
+  ko: Mux와 when으로 값을 선택하고, Wire에 기본값을 주고, 마지막 연결 우선 규칙을 출력에서 읽어 내고, 아무것도 구동하지 않는 경로가 남으면 무슨 일이 생기는지 확인합니다.
+provides:
+  - chisel/mux-when
+requires:
+  - chisel/module-io
+  - chisel/bool-uint-ops
+  - chisel/width-arithmetic
+  - mux
+  - logic-expression
+  - wiring-vs-operation
+examples:
+  - chisel/combinational-circuits#wire-when
+  - chisel/combinational-circuits#unconnected-output
+problems:
+  - combinational-circuits/fan-override
+checkpoint:
+  kind: grade
+  problem: combinational-circuits/fan-override
+remediation:
+  - logic-and-truth-tables
+  - wiring-and-combinational-circuits

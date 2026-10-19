@@ -1,0 +1,18 @@
+title:
+  en: Polymorphism and parameterization
+  ko: 다형성과 매개변수화
+summary:
+  en: "TODO: Polymorphism and parameterization"
+  ko: "TODO: 다형성과 매개변수화"
+provides:
+  - chisel/polymorphism-and-parameterization
+requires: []
+examples:
+  - chisel/polymorphism-and-parameterization#type-parameter
+  - chisel/polymorphism-and-parameterization#scala-parameters
+problems:
+  - polymorphism-and-parameterization/generic-hold
+  - polymorphism-and-parameterization/limit-width
+checkpoint:
+  kind: run
+remediation: []

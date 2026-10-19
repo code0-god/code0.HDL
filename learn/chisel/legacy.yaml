@@ -1,0 +1,45 @@
+lessons:
+  01-module-io-and-connect: module-io-and-connect
+  02-bool-uint-and-bit-operators: bool-uint-and-operators
+  03-widths-sint-and-expanding-add: widths-sint-and-arithmetic
+  04-mux-when-and-defaults: mux-when-and-wires
+  05-reg-reginit-and-step: registers-and-step
+  06-conditional-update-and-reset: conditional-update-and-reset
+  07-regnext-and-delays: regnext-delays-and-waveforms
+  08-child-modules-and-bundles: child-modules-and-generators
+  09-chiselenum-state-machines: enums-and-state-machines
+  10-design-from-a-requirement: design-from-a-requirement
+docs:
+  introduction:
+    - module-io-and-connect
+  combinational-circuits:
+    - bool-uint-and-operators
+    - mux-when-and-wires
+    - child-modules-and-generators
+  data-types:
+    - widths-sint-and-arithmetic
+  muxes-and-input-selection:
+    - selection-utilities
+  sequential-circuits:
+    - registers-and-step
+    - conditional-update-and-reset
+    - regnext-delays-and-waveforms
+  testbench:
+    - registers-and-step
+    - testbench-techniques
+  waveform:
+    - regnext-delays-and-waveforms
+  bundles-and-vecs:
+    - bundles-and-vecs
+  modules:
+    - child-modules-and-generators
+  enumerations:
+    - enums-and-state-machines
+  memories:
+    - memories
+  interfaces-and-connections:
+    - interfaces-and-connections
+  polymorphism-and-parameterization:
+    - polymorphism-and-parameterization
+  printing:
+    - printing

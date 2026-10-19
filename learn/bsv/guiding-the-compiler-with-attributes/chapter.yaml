@@ -1,0 +1,20 @@
+title:
+  en: Guiding the compiler with attributes
+  ko: 어트리뷰트로 컴파일러 제어하기
+summary:
+  en: "TODO: Guiding the compiler with attributes"
+  ko: "TODO: 어트리뷰트로 컴파일러 제어하기"
+provides:
+  - bsv/guiding-the-compiler-with-attributes
+requires: []
+examples:
+  - bsv/guiding-the-compiler-with-attributes#module-boundary
+  - bsv/guiding-the-compiler-with-attributes#port-protocol
+  - bsv/guiding-the-compiler-with-attributes#rule-priority
+problems:
+  - guiding-the-compiler-with-attributes/always-ready-buffer
+  - guiding-the-compiler-with-attributes/always-enabled-counter
+  - guiding-the-compiler-with-attributes/implicit-condition-contract
+checkpoint:
+  kind: run
+remediation: []

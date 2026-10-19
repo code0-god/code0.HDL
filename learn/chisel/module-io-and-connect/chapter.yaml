@@ -1,0 +1,27 @@
+title:
+  en: A Module, its IO, and the := connection
+  ko: Module과 IO, 그리고 := 연결
+summary:
+  en: Read a Chisel module as a Scala class that builds a circuit, tell the connection := apart from a Scala name, predict what the testbench prints, run it, then change one parameter and see a different circuit.
+  ko: Chisel 모듈을 회로를 만드는 Scala 클래스로 읽고, 연결 :=와 Scala 이름을 구분하고, 테스트벤치 출력을 예측한 뒤 실행하고, 매개변수 하나를 바꿔 다른 회로가 만들어지는 것을 확인합니다.
+provides:
+  - chisel/module-io
+requires:
+  - bit
+  - bus
+  - logic-gates
+  - wiring-vs-operation
+  - dut-testbench
+  - toolchain-stages
+examples:
+  - chisel/introduction#generator
+  - chisel/introduction#scala-if
+  - chisel/introduction#connect-not-assign
+problems:
+  - introduction/constant-scaler
+checkpoint:
+  kind: run
+remediation:
+  - bits-and-numbers
+  - wiring-and-combinational-circuits
+  - design-and-verification

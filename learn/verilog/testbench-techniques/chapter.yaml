@@ -1,0 +1,16 @@
+title:
+  en: Testbench techniques
+  ko: 테스트벤치 기법
+summary:
+  en: "TODO: Testbench techniques"
+  ko: "TODO: 테스트벤치 기법"
+provides:
+  - verilog/testbench-techniques
+requires: []
+examples:
+  - verilog/testbench#self-check
+problems:
+  - testbench/reset-priority
+checkpoint:
+  kind: run
+remediation: []

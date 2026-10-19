@@ -1,0 +1,24 @@
+title:
+  en: User-defined types
+  ko: 사용자 정의 타입
+summary:
+  en: "TODO: User-defined types"
+  ko: "TODO: 사용자 정의 타입"
+provides:
+  - bsv/user-defined-types
+requires: []
+examples:
+  - bsv/user-defined-types#type-synonym
+  - bsv/user-defined-types#enum
+  - bsv/user-defined-types#struct
+  - bsv/user-defined-types#tagged-union
+  - bsv/user-defined-types#widths
+  - bsv/user-defined-types#pattern-matching
+  - bsv/user-defined-types#summary
+problems:
+  - data-types/enum-stage
+  - data-types/struct-request
+  - data-types/tagged-union
+checkpoint:
+  kind: run
+remediation: []

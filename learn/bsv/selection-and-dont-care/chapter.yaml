@@ -1,0 +1,24 @@
+title:
+  en: Selection, case, and the don't-care value
+  ko: 선택·case·don't-care 값
+summary:
+  en: "Build combinational selection with the ?: operator, case and functions, give every path a value, and use the don't-care value ? only where no one can observe it."
+  ko: "?: 연산자, case, 함수로 조합 선택 회로를 만들고, 모든 경로에 값을 주며, 아무도 관찰할 수 없는 자리에만 don't-care 값 ?를 씁니다."
+provides:
+  - bsv/conditional-selection
+requires:
+  - mux
+  - decoder
+  - logic-expression
+  - wiring-vs-operation
+  - bsv/bool-bit-functions
+  - bsv/width-conversion
+examples:
+  - bsv/lexical-elements#dont-care
+problems:
+  - lexical-elements/dont-care-default
+checkpoint:
+  kind: grade
+  problem: lexical-elements/dont-care-default
+remediation:
+  - wiring-and-combinational-circuits

@@ -1,0 +1,16 @@
+title:
+  en: Recording waveforms
+  ko: 파형 기록
+summary:
+  en: "TODO: Recording waveforms"
+  ko: "TODO: 파형 기록"
+provides:
+  - verilog/waveform-recording
+requires: []
+examples:
+  - verilog/waveform#dump-scope
+problems:
+  - waveform/delay-line
+checkpoint:
+  kind: run
+remediation: []

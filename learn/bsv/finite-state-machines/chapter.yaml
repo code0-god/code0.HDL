@@ -1,0 +1,20 @@
+title:
+  en: Finite state machines with StmtFSM
+  ko: StmtFSM으로 만드는 유한 상태 기계
+summary:
+  en: "TODO: Finite state machines with StmtFSM"
+  ko: "TODO: StmtFSM으로 만드는 유한 상태 기계"
+provides:
+  - bsv/finite-state-machines
+requires: []
+examples:
+  - bsv/finite-state-machines#sequential-actions
+  - bsv/finite-state-machines#repeat-loop
+  - bsv/finite-state-machines#await-completion
+problems:
+  - finite-state-machines/ordered-steps
+  - finite-state-machines/repeat-action
+  - finite-state-machines/finish-after-await
+checkpoint:
+  kind: run
+remediation: []

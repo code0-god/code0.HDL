@@ -1,0 +1,30 @@
+title:
+  en: Design from a requirement
+  ko: 요구사항으로 설계하기
+summary:
+  en: Turn a written requirement into an interface, one register and the action that updates it with the right priority, predict the behaviour with a model, then build and grade a clearable, enableable counter on your own.
+  ko: 글로 된 요구사항을 인터페이스, 레지스터 하나, 올바른 우선순위로 갱신하는 동작으로 옮기고, 모델로 동작을 예측한 뒤, clear와 enable이 있는 카운터를 직접 만들어 채점받습니다.
+provides:
+  - bsv/independent-design
+requires:
+  - dut-testbench
+  - boundary-tests
+  - enable
+  - reset
+  - mux
+  - bsv/width-conversion
+  - bsv/conditional-selection
+  - bsv/reg-rule
+  - bsv/guards
+  - bsv/rules-shared-state
+  - bsv/methods
+examples: []
+problems:
+  - expressions/select-op
+  - modules-and-interfaces/clear-enable-counter
+checkpoint:
+  kind: grade
+  problem: modules-and-interfaces/clear-enable-counter
+remediation:
+  - design-and-verification
+  - clock-reset-enable

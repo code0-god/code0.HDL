@@ -1,0 +1,17 @@
+title:
+  en: Design and verification
+  ko: 설계와 검증
+summary:
+  en: From a requirement to a design under test and its testbench; what compile, elaborate, simulate and synthesize each do; normal, boundary and reset cases; and how to reason from a first mismatch to a likely cause.
+  ko: 요구사항에서 검사 대상 설계와 테스트벤치로 이어지는 흐름, 컴파일·생성·시뮬레이션·합성이 각각 하는 일, 정상·경계·리셋 사례, 첫 불일치에서 원인을 추정하는 방법을 다룹니다.
+provides:
+  - dut-testbench
+  - toolchain-stages
+  - boundary-tests
+requires:
+  - register
+  - clock-cycle
+  - reset
+  - waveform-reading
+checkpoint:
+  kind: concept
