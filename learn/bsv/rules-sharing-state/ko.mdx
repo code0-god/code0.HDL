@@ -75,7 +75,9 @@ guard가 똑같으므로 밀린 `rule`은 영원히 실행될 수 없고, 두 �
   explanation="두 rule은 충돌하므로 bsc는 둘이 함께 준비되는 모든 사이클에서 하나를 억제합니다. 선택된 rule이 winner에 한 번 쓰고, 그 뒤에는 phase가 2이고 winner가 0이 아니므로 어느 guard도 다시 참이 되지 않습니다. 출력에는 winner= 값 하나가 나옵니다."
 />
 
-`실행`을 누르세요. 출력 전에 컴파일 경고 두 개를 읽으세요.
+`실행`을 누르세요. 패널에는 세 가지가 차례로 나타납니다. 컴파일 경고 두 개, 이 예제의 명령에 든
+`-show-schedule` 플래그가 `mkTop.sched`에 기록한 schedule 보고서(명령이 `cat`으로 출력합니다),
+마지막으로 시뮬레이션 출력 한 줄입니다. 이 순서대로 읽으세요.
 
 **결과 확인.**
 
@@ -90,6 +92,25 @@ guard가 똑같으므로 밀린 `rule`은 영원히 실행될 수 없고, 두 �
 | `compatible=1,2` | 서로 다른 레지스터에 쓰는 두 `rule`이 같은 사이클에 모두 실행되었습니다(2절) |
 | `winner=` 뒤의 값 하나 | 충돌하는 두 쓰기 가운데 하나만 반영되었습니다(이 절) |
 | 컴파일 경고 `G0010`, `G0021` | 충돌 때문에 한 `rule`을 다른 `rule`보다 우선했고, 억제된 `rule`은 실행될 수 없다는 경고입니다 |
+
+### 4.1 경고와 schedule 보고서 읽기 {#reading-the-schedule-report}
+
+경고와 보고서는 컴파일러가 무엇을 결정했는지 스스로 밝힌 기록입니다. 아래 각 줄을 패널에서
+찾아보세요. 표의 문구는 이 소스에 대해 `bsc` 2026.01이 출력하는 그대로입니다.
+
+| 위치 | 이 빌드의 문구 | 알려 주는 내용 |
+|---|---|---|
+| `G0010`의 첫 줄 | `Rule "chooseOne" was treated as more urgent than "chooseTwo"` | **긴급도**(urgency)입니다. 둘 다 활성화되면 `chooseOne`이 그 사이클을 가져갑니다 |
+| `G0010` 아래의 이유 | `"chooseOne" cannot fire before "chooseTwo"`와 그 반대 방향 줄, 각각 뒤에 `calls to winner.write vs. winner.read` | 이 절의 읽기/쓰기 순환이 양쪽 방향으로 있다는 뜻입니다 |
+| `G0021` | ``According to the generated schedule, rule `chooseTwo' can never fire.`` | guard가 같으므로 덜 긴급한 `rule`에는 자기 몸의 사이클이 오지 않습니다 |
+| 보고서의 `Rule: chooseTwo` | `Blocking rules: chooseOne` | `chooseOne`이 활성화된 사이클에는 언제나 `chooseTwo`가 억제됩니다 |
+| 보고서의 나머지 `rule` | `Blocking rules: (none)` | `updateLeft`, `updateRight`, `advance`를 막는 `rule`이 없습니다. 그래서 `compatible=1,2`가 나옵니다 |
+| `Predicate:` | `(phase == 2'd1) && (winner == 2'd0)` | 컴파일된 형태의 `rule` 조건입니다 |
+| `Logical execution order:` | `updateLeft, updateRight, chooseOne, chooseTwo, advance, report` | 한 사이클에 함께 실행되는 `rule`들이 따라야 하는 하나씩 실행 순서입니다. `phase`를 읽는 `rule`이 `phase`에 쓰는 `advance`보다 앞에 옵니다 |
+
+긴급도와 논리적 실행 순서는 서로 다른 목록입니다. 긴급도는 충돌하는 두 `rule`이 함께 활성화됐을 때
+어느 쪽이 실행될지를 정하고, 논리적 실행 순서는 실제로 함께 실행되는 `rule`들이 어떤 순서로
+일어난 것으로 볼지를 정합니다. 5절의 세 번째 수정은 앞의 것만 바꾸고 뒤의 것은 그대로 둡니다.
 
 같은 소스와 같은 컴파일러 버전에서는 선택 결과가 매번 같습니다. 그러나 소스 순서가 우선순위를
 정한다는 규칙은 없으며, 소스나 컴파일러 버전이 바뀌면 선택이 달라질 수 있습니다. 우선순위가
@@ -119,6 +140,44 @@ guard가 똑같으므로 밀린 `rule`은 영원히 실행될 수 없고, 두 �
 선택 `rule`은 서로 다른 레지스터에 씁니다. `chooseTwo`는 여전히 `winner`를 읽고 `chooseOne`은
 `winner`에 쓰지만, 이것은 읽기 하나가 쓰기 하나보다 앞서는 관계이고 그런 순서는 존재합니다.
 그래서 phase 1에 둘 다 실행되고 출력은 `compatible=1,3 winner=1`이 됩니다.
+
+세 번째 수정도 원래 소스에서 시작합니다. `rule chooseOne` 바로 윗줄에
+`(* descending_urgency = "chooseTwo, chooseOne" *)`을 한 줄로 넣으세요. 이 어트리뷰트는
+<Ref docs="bsv/guiding-the-compiler-with-attributes">어트리뷰트 장</Ref>에서 배웁니다. 여기서는 두
+`rule` 가운데 어느 쪽이 이기는지만 밝힙니다.
+
+<Check
+  id="urgency-flip"
+  question="descending_urgency 어트리뷰트가 chooseTwo를 chooseOne보다 앞에 두면, 어떤 경고가 남고 실행 결과는 무엇을 출력합니까?"
+  options={["경고가 없고 winner=2", "G0021만 남아 이제 chooseOne이 실행될 수 없다고 하고, winner=2", "전처럼 G0010과 G0021, winner=1"]}
+  answer="G0021만 남아 이제 chooseOne이 실행될 수 없다고 하고, winner=2"
+  explanation="어트리뷰트가 G0010이 묻던 긴급도에 답하므로 G0010은 사라집니다. 그러나 읽기/쓰기 순환과 똑같은 guard는 그대로이므로 덜 긴급한 쪽, 이제는 chooseOne이 결코 실행되지 않고 G0021이 그 사실을 알립니다. 보고서의 chooseOne 아래에는 Blocking rules: chooseTwo가 나오지만, Logical execution order는 여전히 chooseOne을 chooseTwo보다 앞에 적습니다. 긴급도와 실행 순서는 별개입니다."
+/>
+
+### 5.1 실행 결과가 보여 주는 것과 컴파일러가 보고하는 것 {#run-versus-schedule-report}
+
+세 버전을 나란히 놓아 보겠습니다. 모든 행은 `bsc` 2026.01로 컴파일하고 실행한 결과입니다.
+
+| 소스 | 경고 | `mkTop.sched`의 `Blocking rules:` | phase 1 사이클에 실행되는 `rule` | 실행 출력 |
+|---|---|---|---|---|
+| 원래 소스 | `G0010`, `G0021`(`chooseTwo`는 실행되지 않음) | `chooseTwo` 아래 `chooseOne` | `chooseOne`, `advance` | `winner=1` |
+| `winner` 읽기 제거 | `G0036`, `G0117`(가림) | 둘 다 `(none)` | `chooseOne`, `chooseTwo`, `advance` | `winner=2` |
+| `descending_urgency = "chooseTwo, chooseOne"` | `G0021`(`chooseOne`은 실행되지 않음) | `chooseOne` 아래 `chooseTwo` | `chooseTwo`, `advance` | `winner=2` |
+
+아래 두 행은 출력이 같지만 이유는 정반대입니다. 하나는 두 `rule`이 모두 실행되고, 논리적
+실행 순서에서 `chooseTwo`가 뒤에 있어 `chooseOne`의 쓰기가 가려진 경우입니다. 다른 하나는
+`chooseOne`이 아예 실행되지 않은 경우입니다. 시뮬레이션은 한 시작 상태에서 얻은 추적 하나입니다.
+일어난 일을 보여 줄 뿐이고, 실행되지 않은 `rule`은 출력에 아무 흔적도 남기지 않습니다. 어떤
+`rule`이 실행될 *수* 있는지, 충돌에서 누가 이기는지, 한 사이클을 나누는 `rule`들이 어떤 순서로
+반영되는지는 모든 사이클에 대한 사실이고, 그것을 밝히는 것은 경고와 schedule 보고서뿐입니다.
+
+<Check
+  id="same-output-two-schedules"
+  question="두 빌드가 모두 winner=2를 출력합니다. phase 1 사이클에 chooseOne이 실행된 쪽은 어느 빌드입니까?"
+  options={["경고 G0036·G0117이 나오고 Blocking rules가 (none)인 빌드", "descending_urgency를 넣고 경고 G0021이 나오는 빌드", "어느 쪽도 아닙니다. winner=2가 chooseOne이 실행되지 않았다는 증거입니다"]}
+  answer="경고 G0036·G0117이 나오고 Blocking rules가 (none)인 빌드"
+  explanation="가림 빌드에서는 어느 rule도 막히지 않으므로 둘 다 실행됩니다. chooseOne이 쓴 1은 논리적 실행 순서에서 뒤에 있는 chooseTwo의 2로 바뀝니다. 긴급도 빌드에서는 chooseTwo가 chooseOne을 막아 chooseOne은 결코 실행되지 않습니다. 출력 한 줄로는 둘을 구별할 수 없고, 컴파일러의 보고서로는 구별할 수 있습니다."
+/>
 
 ## 6. 한 번의 실행은 하나의 원자적 전이입니다 {#atomic-transition}
 
@@ -402,6 +461,8 @@ rule chooseTwo (phase == 0 && mode == 1); value <= 2; phase <= 1; endrule
 | 활성화와 실행 | 활성화된 `rule` 가운데 합법적인 순차 배열이 있는 부분집합만 실행 |
 | `Reg`의 관계 | 읽기/읽기 `CF`, 읽기/쓰기 `SB`, 쓰기/쓰기 `SBR` |
 | 충돌 경고 | 원인을 고침. 배타적 조건, 명시한 우선순위, 또는 `phase` 상태 |
+| `-show-schedule` 보고서 | `Blocking rules:`는 이 `rule`을 억제하는 `rule`, `Logical execution order:`는 한 사이클을 나누는 `rule`의 순차 순서. 긴급도와 순서는 별개 |
+| 실행 결과와 보고서 | 실행은 추적 하나. 어떤 `rule`이 실행될 수 있는지는 경고와 보고서만 밝힘 |
 
 ## 13. 확인 문제 {#check-your-understanding}
 
@@ -448,6 +509,25 @@ rule chooseTwo (phase == 0 && mode == 1); value <= 2; phase <= 1; endrule
    읽기/쓰기 순환이 필요합니다.
 
    </details>
+
+다음 두 문제는 읽고 쓰는 레지스터만 보고 판단하세요. 두 경우 모두 `bsc` 2026.01로 컴파일하고
+실행해 답을 확인했습니다.
+
+<Check
+  id="rw-sets-ordered"
+  question="rule a는 x를 읽고 y <= x + 10을 씁니다. rule b는 y를 읽고 z <= y를 씁니다. x = 1, y = 2, z = 3에서 두 rule이 같은 사이클에 활성화됩니다. 어떻게 됩니까?"
+  options={["둘 다 실행됩니다. b가 a보다 앞 순서이고 y는 11, z는 2가 됩니다", "둘 다 실행됩니다. a가 b보다 앞 순서이고 y와 z는 모두 11이 됩니다", "충돌입니다. bsc가 경고하고 하나만 실행됩니다"]}
+  answer="둘 다 실행됩니다. b가 a보다 앞 순서이고 y는 11, z는 2가 됩니다"
+  explanation="b는 y를 읽고 a는 y에 씁니다. 레지스터 읽기는 쓰기보다 앞서야 하므로 b가 먼저입니다. a는 b가 쓰는 것을 읽지 않으므로 순환도 경고도 없습니다. 컴파일된 schedule은 b를 a보다 앞에 두고, 모든 읽기는 사이클 시작 값을 봅니다. z는 이전 y인 2를 받습니다."
+/>
+
+<Check
+  id="rw-sets-cycle"
+  question="rule a는 x를 읽고 y <= x를 씁니다. rule b는 y를 읽고 x <= y를 씁니다. 두 rule이 같은 사이클에 활성화됩니다. bsc는 무엇을 보고합니까?"
+  options={["아무것도 보고하지 않습니다. 둘 다 실행되어 x와 y가 교환됩니다", "G0010과 G0021입니다. 서로 상대보다 먼저 실행될 수 없으므로 하나가 억제됩니다", "G0036과 G0117입니다. 한 쓰기가 다른 쓰기를 가립니다"]}
+  answer="G0010과 G0021입니다. 서로 상대보다 먼저 실행될 수 없으므로 하나가 억제됩니다"
+  explanation="y 때문에 b가 a보다 앞서야 하고, x 때문에 a가 b보다 앞서야 합니다. 읽기/쓰기 순환입니다. bsc는 a가 b보다 먼저 실행될 수 없고(y.write vs. y.read) b도 a보다 먼저 실행될 수 없다고(x.write vs. x.read) 보고한 뒤 한쪽을 더 긴급하게 두고, G0021로 다른 쪽이 실행될 수 없다고 알립니다. 교환은 rule 하나 안에서는 되지만(6.3절) 두 rule로 나누면 되지 않습니다."
+/>
 
 다음 장은 `rule`이 레지스터 말고도 호출할 것을 줍니다. 다른 모듈의 method이고, method는 자기
 조건을 함께 가져옵니다.

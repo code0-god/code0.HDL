@@ -15,6 +15,14 @@ Because of step 3, you do not need to reset the design yourself at the start
 of a test. The cycle that chiseltest spends in reset is not counted in the
 step numbers that failure messages report.
 
+<Check
+  id="peek-before-after-step"
+  question="In Acc, next is acc + in and sum is the register acc. At the start of the body you poke en high and in = 3, peek both outputs, call clock.step(), and peek both again. What do the two peeks show?"
+  options={["next=3 sum=0, then next=6 sum=3", "next=0 sum=0, then next=3 sum=3", "next=3 sum=3, then next=6 sum=6", "next=3 sum=0, then next=3 sum=3"]}
+  answer="next=3 sum=0, then next=6 sum=3"
+  explanation="reset has already put acc at 0. next is combinational, so it shows 0 + 3 as soon as the poke lands, while sum waits for an edge. The step stores 3 in acc; next is now 3 + 3 = 6 because in is still 3."
+/>
+
 ## 2. Reading a failed expectation {#reading-a-failed-expectation}
 
 An `expect` that does not hold is the most useful thing a testbench can
@@ -44,6 +52,14 @@ which value will appear as the actual one? Will `not reached` be printed?
 before the body is not included. The `println` after the `expect` never runs,
 so the run prints nothing on standard output. The stack trace's `Tb.scala`
 line points at the failing `expect`.
+
+<Check
+  id="expect-moved-earlier"
+  question="Move the expect(8.U, ...) line up so it runs right after the first clock.step(). What does the failure message start with?"
+  options={["In step 1: io_sum=3 (0x3) did not equal expected=8 (0x8)", "In step 2: io_sum=3 (0x3) did not equal expected=8 (0x8)", "In step 1: io_sum=0 (0x0) did not equal expected=8 (0x8)", "In step 0: io_sum=3 (0x3) did not equal expected=8 (0x8)"]}
+  answer="In step 1: io_sum=3 (0x3) did not equal expected=8 (0x8)"
+  explanation="Only one step of the body has run, and the reset cycle is not counted, so the message reports step 1. That edge stored 0 + 3, so the actual value is 3."
+/>
 
 In real work a failure is just as often a design bug. Decide which side is
 wrong first. The step number tells you which cycle to inspect, for example
@@ -124,6 +140,14 @@ the loop takes before the timeout stops it.
 The message says that 20 steps passed after the last poke, which was `start`
 going low. The timeout does not know why `done` stayed low; it only bounds how
 long the testbench waits. The `DONE` line never prints.
+
+<Check
+  id="timeout-fix"
+  question="Which single change makes this test print DONE?"
+  options={["setTimeout(0)", "setTimeout(1000)", "delete dut.io.start.poke(false.B)", "peek done twice in each loop iteration"]}
+  answer="delete dut.io.start.poke(false.B)"
+  explanation="The design counts only while start is high, so no timeout value can make done rise: setTimeout(0) waits forever and setTimeout(1000) fails later. Extra peeks change nothing. With start held high the count reaches 10 after ten steps, below the limit of 20."
+/>
 
 **Try it yourself.**
 

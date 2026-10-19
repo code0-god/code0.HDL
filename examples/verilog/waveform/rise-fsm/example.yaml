@@ -1,0 +1,9 @@
+order: 4
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp RiseFsm.v Tb.v && vvp sim.vvp"
+files:
+  - RiseFsm.v
+  - Tb.v
+waveform: true
+expect:
+  stdout: "cycle 0: level=0 state=LOW  rise=0 pulse=0\\ncycle 1: level=1 state=LOW  rise=1 pulse=0\\ncycle 2: level=1 state=HIGH rise=0 pulse=1\\ncycle 3: level=1 state=HIGH rise=0 pulse=0\\ncycle 4: level=0 state=HIGH rise=0 pulse=0\\ncycle 5: level=1 state=LOW  rise=1 pulse=0\\ncycle 6: level=0 state=HIGH rise=0 pulse=1\\ncycle 7: level=0 state=LOW  rise=0 pulse=0\\ncycle 8: level=1 state=LOW  rise=1 pulse=0\\ncycle 9: level=1 state=HIGH rise=0 pulse=1\\nDONE rises=3"

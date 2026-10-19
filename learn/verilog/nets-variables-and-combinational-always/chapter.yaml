@@ -7,13 +7,13 @@ summary:
 objectives:
   en:
     - Say whether a signal is a net or a variable, which assignment may target it, and what reg does and does not mean
-    - "Write a multiplexer as an assign with ?: and as an always @* block with case"
-    - Spot a combinational block whose paths do not all assign the output and explain why a latch results
+    - "Write a multiplexer as an assign with ?:, as an always @* block with if/else and with case, and confirm by an exhaustive comparison that the three are the same circuit"
+    - Spot a combinational block whose paths do not all assign the output, predict the held value it prints, and explain why a latch results
     - Read the l-value error Icarus gives for a procedural assignment to a net and apply either repair
   ko:
     - 신호가 net인지 변수인지, 어느 대입이 그 신호를 대상으로 삼을 수 있는지, reg가 뜻하는 것과 뜻하지 않는 것을 말할 수 있습니다
-    - "멀티플렉서를 ?:를 쓴 assign과 case를 쓴 always @* 블록으로 쓸 수 있습니다"
-    - 모든 경로가 출력에 대입하지 않는 조합 블록을 찾아내고 래치가 생기는 이유를 설명할 수 있습니다
+    - "멀티플렉서를 ?:를 쓴 assign, if/else를 쓴 always @*, case를 쓴 always @*로 쓰고, 모든 입력을 비교해 세 가지가 같은 회로임을 확인할 수 있습니다"
+    - 모든 경로가 출력에 대입하지 않는 조합 블록을 찾아내고, 그 블록이 출력할 유지된 값을 예측하고, 래치가 생기는 이유를 설명할 수 있습니다
     - net에 절차 대입했을 때 Icarus가 출력하는 l-value 오류를 읽고 두 수정 방법 가운데 하나를 적용할 수 있습니다
 provides:
   - verilog/combinational-always
@@ -23,6 +23,8 @@ requires:
   - wiring-vs-operation
   - verilog/vectors-operators
 examples:
+  - verilog/basic-syntax#mux-three-ways
+  - verilog/basic-syntax#incomplete-case
   - verilog/basic-syntax#net-procedural
 problems:
   - basic-syntax/select-op

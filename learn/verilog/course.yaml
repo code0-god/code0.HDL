@@ -36,6 +36,7 @@ parts:
       - register-stages-and-waveforms
       - instances-hierarchy-and-parameters
       - state-machines
+      - memories-and-fifos
   - id: verification
     title:
       en: Verification

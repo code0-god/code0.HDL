@@ -54,6 +54,7 @@ verilog/observation: { en: "Register stages and observation time", ko: "레지�
 verilog/instances: { en: "Instances and named port connection", ko: "인스턴스·이름 포트 연결" }
 verilog/fsm: { en: "State table, next state, output logic", ko: "상태표·다음 상태·출력 논리" }
 verilog/independent-design: { en: "RTL from a requirement", ko: "요구사항으로 RTL 설계" }
+verilog/memory: { en: "Memory arrays, read latency, FIFO", ko: "메모리 배열·읽기 지연·FIFO" }
 
 # BSV
 bsv/module-interface: { en: "A small module and a readable interface", ko: "작은 모듈과 읽을 수 있는 인터페이스" }

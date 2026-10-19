@@ -1,0 +1,8 @@
+order: 4
+runtime: bsv
+command: "bsc -verilog -g mkTop FIFOBackpressure.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+files:
+  - FIFOBackpressure.bsv
+expect:
+  code: zero
+  stdout: "cycle 0: enq 0\\ncycle 1: enq 1\\ncycle 3: deq 0\\ncycle 4: enq 2\\ncycle 4: deq 1\\ncycle 5: enq 3\\ncycle 5: deq 2\\ncycle 6: deq 3\\ncycle 9: stop"

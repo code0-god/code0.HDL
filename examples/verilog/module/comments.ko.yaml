@@ -22,3 +22,25 @@
   입력 조합 512개를 모두 + 연산 결과와 비교한다.
 "The port is named cin, not cn.": |
   포트 이름은 cn이 아니라 cin이다.
+"A 4 x 8 register file: one write port, one address read two ways.": |
+  4 x 8 레지스터 파일. 쓰기 포트 하나, 주소 하나를 두 방식으로 읽는다.
+"Writes happen only at a rising edge.": |
+  쓰기는 상승 에지에서만 일어난다.
+"A registered read: the word at raddr is captured at the edge.": |
+  레지스터를 거친 읽기. raddr의 워드를 에지에서 붙잡는다.
+"An asynchronous read: rdata_async follows raddr and mem at once.": |
+  비동기 읽기. rdata_async는 raddr와 mem을 바로 따른다.
+"A synchronous FIFO of DEPTH words, each WIDTH bits wide.": |
+  WIDTH비트 워드 DEPTH개를 담는 동기 FIFO.
+"The pointers wrap explicitly, so DEPTH need not be a power of two (up to 16).": |
+  포인터를 직접 되돌리므로 DEPTH가 2의 거듭제곱일 필요는 없다(최대 16).
+"A push when full and a pop when empty are ignored.": |
+  가득 찼을 때의 push와 비었을 때의 pop은 무시한다.
+"Both at once: one word in, one word out, count unchanged.": |
+  둘이 함께 오면 한 워드가 들어오고 한 워드가 나가므로 count는 그대로다.
+"The oldest word is always visible at dout, read asynchronously.": |
+  가장 오래된 워드가 비동기 읽기로 dout에 늘 보인다.
+"Drive one cycle on the falling edge, then print what is visible during that cycle, before the rising edge that ends it.": |
+  하강 에지에서 한 사이클의 입력을 넣고, 그 사이클을 끝내는 상승 에지 전에 보이는 값을 출력한다.
+"The FIFO was held in reset so far: release it and count cycles from 0 again.": |
+  지금까지 FIFO는 리셋 상태였다. 리셋을 풀고 사이클을 0부터 다시 센다.

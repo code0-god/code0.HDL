@@ -501,6 +501,30 @@ Bit#(4) x = truncate(zeroExtend(y));   // T0035: the middle width is unknown
 Nothing states the result width of `zeroExtend`, so the width between
 `zeroExtend` and `truncate` cannot be determined, and `bsc` reports `T0035`.
 
+Apply the table to a generic function before you compile it.
+
+```bsv
+function t largerOf(t a, t b);
+  return (a > b) ? a : b;
+endfunction
+```
+
+<Check
+  id="missing-proviso"
+  question="largerOf is called as largerOf(p, q) with two UInt#(4) values. What does bsc report, and what fixes it?"
+  options={["T0030, provisos too general, needing Ord#(t); add provisos (Ord#(t)) to the definition", "T0031, no instance Ord#(UInt#(4)); define that instance", "Nothing; t is UInt#(4) at the call, which has Ord", "T0030 needing Eq#(t), because > compares two values"]}
+  answer="T0030, provisos too general, needing Ord#(t); add provisos (Ord#(t)) to the definition"
+  explanation="The body uses > on t, but the signature promises nothing about t, so the error is in the definition, not the call: bsc printed The provisos for this expression are too general and listed Ord#(t). With provisos (Ord#(t)) the call printed larger=9. Eq#(t) alone is not enough; bsc then asks for the additional proviso Ord#(t)."
+/>
+
+<Check
+  id="concrete-missing-instance"
+  question="With provisos (Ord#(t)) in place, you call largerOf on a struct Pair that derives only (Bits, Eq). What does bsc report now, and where is the fix?"
+  options={["T0031, no instance Ord#(Pair); give Pair an Ord instance or compare a field instead", "T0030 again; add Ord#(Pair) to the provisos of largerOf", "Nothing; Ord is derived automatically from Bits"]}
+  answer="T0031, no instance Ord#(Pair); give Pair an Ord instance or compare a field instead"
+  explanation="The requirement now names a concrete type, so the definition is fine and Pair is missing the instance: bsc reported no instances of the form Ord#(Pair). The fix belongs to the type, through a hand-written instance Ord#(Pair), or to the caller. deriving (Ord) is not a shortcut here: on this struct bsc rejects it with T0000, Illegal deriving: Ord."
+/>
+
 ## 8. Hand-written `Bits` instances {#hand-written-bits}
 
 ### 8.1 The `Bits` typeclass {#bits-typeclass}

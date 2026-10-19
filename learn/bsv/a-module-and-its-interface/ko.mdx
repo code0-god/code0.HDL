@@ -1,4 +1,60 @@
-## 1. BSV 파일 하나는 모듈을 담은 패키지입니다 {#package-and-module}
+## 1. 가장 작은 BSV 프로그램부터 실행합니다 {#smallest-program}
+
+문법을 배우기 전에 먼저 실행해 봅니다. 완결된 가장 작은 BSV 설계에는 앞으로 모든 장에서 보게 될
+세 부분이 있습니다.
+
+| 부분 | 뜻 |
+|---|---|
+| `package` | 파일입니다. 파일 하나에 패키지 하나이며, 이름은 파일 이름과 같습니다 |
+| `module` | 하드웨어 한 덩어리입니다. `mkTop`이 설계의 최상위입니다 |
+| `rule` | 하드웨어가 한 클록 사이클에 하는 일입니다. 조건이 없는 `rule`은 매 사이클 준비됩니다 |
+
+`FirstRule.bsv`에는 `rule`이 `greet` 하나뿐이며, 한 줄을 출력하고 시뮬레이션을 끝냅니다.
+`실행`을 누르기 전에 `rule`을 읽고 무엇이 출력될지 정해 보세요.
+
+<Check
+  id="first-rule-lines"
+  question="출력에 Hello, BSV는 몇 번 나타납니까?"
+  answer="1"
+  explanation="이 rule은 매 사이클 준비되므로 첫 사이클에 실행됩니다. 그 한 번의 실행 안에서 줄을 출력하고 $finish(0)을 호출하므로, 두 번째 사이클이 시작되기 전에 시뮬레이션이 끝납니다."
+/>
+
+<Example id="first-rule" file="FirstRule.bsv" note="패키지 하나, 모듈 하나, rule 하나" />
+
+`실행`을 누르세요. 처음 두 줄은 컴파일러가 출력합니다. `Verilog file created: mkTop.v`는 `bsc`가
+BSV 모듈을 Verilog 모듈로 바꾸었다는 뜻이고, `Verilog binary file created: sim.out`은 그것으로
+시뮬레이터를 만들었다는 뜻입니다. 설계가 출력한 것은 마지막 줄 `Hello, BSV`뿐입니다.
+
+**구조와 시뮬레이션.** 서로 다른 두 가지 일이 일어났습니다. 먼저 `bsc`가 하드웨어를 만들었습니다.
+모듈 `mkTop`이 생기고, 그 안의 `rule greet`에는 매 사이클 참인 enable 신호가 생깁니다. 그다음
+시뮬레이터가 그 하드웨어를 클록마다 실행했습니다. `$display`와 `$finish`는 시뮬레이션에만 있는
+시스템 태스크입니다. 칩으로 만들면 `rule`은 여전히 매 사이클 실행되지만, 아무것도 출력되지 않고
+멈추지도 않습니다.
+
+이제 프로그램을 바꿔 보세요. 실행하기 전에 결과를 먼저 예측합니다.
+
+| 수정 | 예측할 것 |
+|---|---|
+| 문자열 `"Hello, BSV"`를 다른 문장으로 바꾸기 | 출력된 줄만 바뀝니다 |
+| `$finish(0);` 바로 앞 줄에 `$display("still the same cycle");` 추가하기 | 몇 줄이 어떤 순서로 출력되는지 |
+
+<Check
+  id="same-cycle-display"
+  question="$finish(0) 앞에 두 번째 $display를 추가하면 설계는 무엇을 출력합니까?"
+  options={["Hello, BSV만", "Hello, BSV 다음에 still the same cycle", "still the same cycle 다음에 Hello, BSV", "Hello, BSV 두 번"]}
+  answer="Hello, BSV 다음에 still the same cycle"
+  explanation="두 호출은 같은 rule에 속하므로 한 번의 실행 안에서 적힌 순서대로 실행됩니다. $finish(0)이 마지막에 있으므로 두 줄이 모두 출력된 뒤 시뮬레이션이 끝납니다."
+/>
+
+<Check
+  id="no-finish"
+  question="실행하지 말고 예측해 보세요. $finish(0); 줄을 지우면 어떻게 됩니까?"
+  options={["한 번 출력하고 멈춘다", "실습 환경이 실행을 중단할 때까지 매 사이클 Hello, BSV를 출력한다", "컴파일 오류가 난다. rule은 시뮬레이션을 끝내야 한다"]}
+  answer="실습 환경이 실행을 중단할 때까지 매 사이클 Hello, BSV를 출력한다"
+  explanation="조건이 없는 rule은 매 사이클 준비되므로 계속해서 다시 실행됩니다. 시뮬레이션을 끝내는 것이 없으므로 실습 환경의 시간 제한이 멈춥니다. rule에 대해 가장 먼저 알아야 할 점이 이것입니다. rule은 함수처럼 한 번 호출되는 것이 아니라 준비될 때마다 실행됩니다."
+/>
+
+## 2. BSV 파일 하나는 모듈을 담은 패키지입니다 {#package-and-module}
 
 BSV 소스 파일은 `package` 하나이고, 패키지 이름은 파일 이름과 같습니다. `ValueMethod.bsv`는
 `package ValueMethod;`로 시작해 `endpackage`로 끝납니다. 패키지 안에서 하드웨어의 단위는
@@ -19,28 +75,14 @@ endmodule
 endpackage
 ```
 
-괄호 안의 타입은 모듈이 바깥에 제공하는 인터페이스입니다. 다음은 문자열 한 줄을 출력하고
-끝나는 가장 작은 BSV 설계입니다.
-
-```bsv
-package Hello;
-
-(* synthesize *)
-module mkHello(Empty);
-  rule greet;
-    $display("Hello, BSV");
-    $finish(0);
-  endrule
-endmodule
-
-endpackage
-```
+괄호 안의 타입은 모듈이 바깥에 제공하는 인터페이스입니다. `FirstRule.bsv`의 각 줄은 다음과
+같은 뜻입니다.
 
 | 코드 | 의미 |
 |---|---|
-| `package Hello;` … `endpackage` | 패키지를 열고 닫습니다. 파일 이름은 `Hello.bsv`여야 합니다 |
+| `package FirstRule;` … `endpackage` | 패키지를 열고 닫습니다. 파일 이름은 `FirstRule.bsv`여야 합니다 |
 | `(* synthesize *)` | 이 모듈을 독립된 Verilog 모듈로 생성하라는 어트리뷰트입니다 |
-| `module mkHello(Empty);` | 모듈 `mkHello`를 시작합니다. 괄호 안은 바깥에 제공하는 인터페이스 타입입니다 |
+| `module mkTop(Empty);` | 모듈 `mkTop`을 시작합니다. 괄호 안은 바깥에 제공하는 인터페이스 타입입니다 |
 | `Empty` | method가 하나도 없는 인터페이스입니다. 시뮬레이션만 이끄는 최상위 모듈에 씁니다 |
 | `rule greet; … endrule` | 조건 없는 `rule`입니다. 매 사이클 실행될 수 있습니다 |
 | `$display`, `$finish(0)` | 시뮬레이션에서 출력하고 시뮬레이션을 끝내는 시스템 태스크입니다 |
@@ -55,9 +97,9 @@ endpackage
 컴파일하고, `bsc -e mkTop -vsim iverilog`가 Icarus Verilog로 시뮬레이션 실행 파일을 만들며,
 `vvp`가 그 파일을 실행합니다.
 
-## 2. 인터페이스는 모듈이 제공하는 것을 선언합니다 {#interface-declares-methods}
+## 3. 인터페이스는 모듈이 제공하는 것을 선언합니다 {#interface-declares-methods}
 
-### 2.1 인터페이스 선언 형식 {#declaring-an-interface}
+### 3.1 인터페이스 선언 형식 {#declaring-an-interface}
 
 Verilog는 모듈의 바깥 모습을 포트로 적지만, BSV는 method로 적습니다. `interface`는 method
 원형을 모은 **타입**입니다. 이름, 인자 타입, 결과 타입만 있고 모듈 안의 동작은 없습니다.
@@ -93,38 +135,21 @@ endinterface
 인터페이스에는 method의 이름과 타입만 적습니다. 구현과 method가 가질 수 있는 준비 조건은
 모듈 안의 method 정의에 둡니다.
 
-### 2.2 method의 세 종류 {#three-kinds-of-method}
+### 3.2 먼저 value method부터 {#three-kinds-of-method}
 
-method의 종류는 **반환 타입**으로 정해집니다.
+method의 종류는 **반환 타입**으로 정해집니다. 이 장에서는 한 종류만 있으면 됩니다. `Bit#(8)`이나
+`Bool`처럼 값을 반환하는 method가 **`value method`**입니다. 호출하면 모듈의 상태를 읽어 결과를
+반환할 뿐 아무것도 바꾸지 않으므로, 두 번 읽어도 한 번 읽은 것과 같습니다.
 
-| 반환 타입 | 종류 | 상태 변경 | 반환값 | 호출하는 곳 |
-|---|---|---|---|---|
-| `Action` | `Action method` | 할 수 있음 | 없음 | `rule`이나 다른 action 안 |
-| `ActionValue#(t)` | `ActionValue method` | 할 수 있음 | `t` 타입 값 | `rule`이나 다른 action 안에서 `<-`로 |
-| 그 밖의 타입 | `value method` | 할 수 없음 | 그 타입 값 | 식이 올 수 있는 모든 곳 |
+`Counter`의 `value`는 `Bit#(8)`을 반환하므로 `value method`입니다. 반환 타입이 `Action`이나
+`ActionValue#(t)`인 method는 상태를 바꿉니다. 위 `Accumulator`의 `add`가 그렇습니다. 두 종류가
+무엇을 약속하는지, `rule`이 어떻게 호출하는지, 주어진 계약에 맞춰 세 종류 가운데 무엇을 고르는지는
+레지스터와 `rule`을 직접 써 본 뒤 <Ref docs="bsv/methods-value-action-actionvalue" section="result-type-decides-kind">method:
+value·Action·ActionValue</Ref> 장에서 다룹니다.
 
-```bsv
-interface Queue;
-  method Action enq(Bit#(8) x);        // 넣기: 상태만 바꿉니다
-  method ActionValue#(Bit#(8)) take;   // 꺼내기: 상태를 바꾸고 값을 반환합니다
-  method Bool notEmpty;                // 관찰: 값만 반환합니다
-endinterface
-```
+## 4. 상태는 모듈 인스턴스로만 생깁니다 {#state-from-module-instances}
 
-종류는 트랜잭션의 계약에 맞춰 고릅니다. 반복해서 읽어도 아무 일이 일어나지 않아야 하면
-`value method`, 명령이면 `Action method`, 반환하는 값과 상태 갱신이 한 동작이어야 하면
-`ActionValue method`입니다. `take`를 `value method` 하나와 `Action method` 하나로 나누면
-꺼낸 값과 제거한 값이 같다는 보장이 호출자에게 넘어갑니다.
-
-`Counter`의 `value`는 `Bit#(8)`을 반환하므로 `value method`입니다. 호출하면 상태를 읽어
-결과를 반환하고, 아무것도 바꾸지 않습니다. 첫 설계에는 `value method` 하나로 충분합니다.
-`Action method`와 `ActionValue method`, 그리고 `rule`이 그것을 호출하는 방법은
-<Ref docs="bsv/methods-value-action-actionvalue">method: value·Action·ActionValue</Ref> 장에서
-다룹니다.
-
-## 3. 상태는 모듈 인스턴스로만 생깁니다 {#state-from-module-instances}
-
-### 3.1 인스턴스화는 인터페이스를 이름에 결합합니다 {#instantiation-and-binding}
+### 4.1 인스턴스화는 인터페이스를 이름에 결합합니다 {#instantiation-and-binding}
 
 BSV에서 사이클 사이에 값을 기억하는 상태는 **모듈을 인스턴스화할 때만** 생깁니다.
 레지스터, FIFO, 메모리, 직접 만든 큰 컴포넌트가 모두 같은 형식으로 만들어집니다.
@@ -154,7 +179,7 @@ FIFO#(Bit#(8)) queue <- mkFIFO;
 변수는 한 계산 안에서만 쓰이는 이름입니다. `let x = queue.first;`의 `x`는 새 저장 소자를
 만들지 않고 `queue`가 지금 보여 주는 값을 가리킬 뿐입니다.
 
-### 3.2 정의와 인스턴스 {#definitions-versus-instances}
+### 4.2 정의와 인스턴스 {#definitions-versus-instances}
 
 **모듈 정의**는 하드웨어를 만드는 방법을 적은 명세이고, **모듈 인스턴스**는 그 명세로 만든
 실제 하드웨어입니다. 같은 정의를 여러 번 인스턴스화하면 인스턴스마다 상태가 따로 생깁니다.
@@ -167,7 +192,7 @@ Reg#(Bit#(8)) b <- mkReg(0);   // a와 별개인 두 번째 레지스터
 인스턴스는 엄격한 계층을 이룹니다. 최상위 모듈을 제외한 모든 인스턴스에는 부모가 정확히
 하나 있습니다. 모듈 정의 이름의 `mk`는 명세와 인스턴스를 구분하는 표시입니다.
 
-### 3.3 모듈은 상태를 갖고 method를 정의합니다 {#module-body-state-and-wiring}
+### 4.3 모듈은 상태를 갖고 method를 정의합니다 {#module-body-state-and-wiring}
 
 `mkCounter`는 `Counter`를 제공합니다. 본문은 두 줄이고, 두 줄은 서로 다른 종류입니다.
 
@@ -181,7 +206,7 @@ Reg#(Bit#(8)) b <- mkReg(0);   // a와 별개인 두 번째 레지스터
 정하는 `rule`은 <Ref docs="bsv/registers-and-one-rule">레지스터와 rule 하나</Ref> 장에서
 다룹니다.
 
-## 4. 테스트벤치가 모듈을 만들고 method를 읽습니다 {#testbench-reads-method}
+## 5. 테스트벤치가 모듈을 만들고 method를 읽습니다 {#testbench-reads-method}
 
 모듈은 혼자서는 동작하지 않습니다. `mkTop`이 테스트벤치입니다. `Counter c <- mkCounter;`로
 인스턴스를 만들고 `rule` 하나를 둡니다. `rule`은 한 클록 사이클에 실행될 수 있는 동작
@@ -225,7 +250,7 @@ Reg#(Bit#(8)) b <- mkReg(0);   // a와 별개인 두 번째 레지스터
 되었다는 뜻입니다. 이 과정에서 합성은 실행하지 않습니다. `(* synthesize *)`는 어느 모듈을
 별도 Verilog 모듈로 만들지 정할 뿐, 설계가 칩으로 합성된다는 증명이 아닙니다.
 
-## 5. 한 곳만 바꿔 보세요 {#change-one-thing}
+## 6. 한 곳만 바꿔 보세요 {#change-one-thing}
 
 실행 패널의 편집기에서 다음 두 수정을 하나씩 적용하고, 수정마다 다시 실행하세요.
 
@@ -259,7 +284,7 @@ Counter c <- mkCounter;
 `<-`는 뒤에서 값을 반환하는 동작을 실행할 때 한 번 더 나옵니다. 두 용법의 뜻은 하나입니다.
 무엇인가를 실행하고 그 결과를 이름에 결합합니다.
 
-## 6. 타입과 elaboration {#types-and-elaboration}
+## 7. 타입과 elaboration {#types-and-elaboration}
 
 비트 폭은 타입의 일부입니다. `Reg#(Bit#(8))`은 8비트 값을 저장하는 레지스터 인터페이스이고,
 폭이 맞지 않는 대입은 하드웨어가 생성되기 전에 타입 검사에서 검출됩니다.
@@ -286,7 +311,7 @@ Counter c <- mkCounter;
 병렬 하드웨어에서도 성립합니다. <Ref docs="bsv/static-and-dynamic-semantics">정적·동적
 의미론</Ref> 장에서 이 모델을 정확히 다룹니다.
 
-## 7. 적용: value method는 상태를 그대로 보고해야 합니다 {#apply-value-method-reports-state}
+## 8. 적용: value method는 상태를 그대로 보고해야 합니다 {#apply-value-method-reports-state}
 
 아래 실습 문제의 `mkCounter`에는 레지스터에 쓰는 두 번째 method `set`이 있고, `value`는
 `count + 1`로 정의되어 있습니다. 테스트벤치가 `8'h2a`를 넣으면 42가 아니라 43이 읽힙니다.
@@ -296,13 +321,14 @@ Counter c <- mkCounter;
 이 장의 체크포인트는 예제를 실행해 출력 값을 예측과 비교하는 것입니다. 실습 문제는 이
 과정의 첫 연습입니다.
 
-## 8. 정리 {#summary}
+## 9. 정리 {#summary}
 
 | 요소 | 뜻 |
 |---|---|
 | `package` … `endpackage` | 파일 하나, 패키지 하나, 같은 이름 |
 | `interface` … `endinterface` | method 원형을 모은 타입. 구현은 모듈에 둡니다 |
-| method 종류 | `Action`은 갱신, `ActionValue#(t)`는 갱신과 반환, 그 밖의 타입은 관찰만 하는 `value method` |
+| `rule 이름; … endrule` | 한 클록 사이클에 하는 일. 조건이 없으면 매 사이클 실행됩니다 |
+| `value method` | 값 타입을 반환하는 method. 관찰만 합니다. `Action`·`ActionValue` method는 뒤 장에서 다룹니다 |
 | `module mk이름(Ifc);` … `endmodule` | 인터페이스 `Ifc`를 제공하는 모듈 정의. 명세이며 하드웨어가 아닙니다 |
 | `Reg#(t) r <- mkReg(초깃값);` | `t` 값을 저장하는 레지스터 인스턴스. 상태는 인스턴스로만 생깁니다 |
 | `method t 이름 = 식;` | `value method`. 읽기만 하고 쓰지 않습니다 |
@@ -310,7 +336,7 @@ Counter c <- mkCounter;
 | `(* synthesize *)` | 이 모듈을 독립된 Verilog 모듈로 생성 |
 | `elaboration`과 실행 | 인스턴스는 구조를 고정할 때 한 번 만들어지고, `rule`은 그 뒤 사이클마다 실행됩니다 |
 
-## 9. 확인 문제 {#check-your-understanding}
+## 10. 확인 문제 {#check-your-understanding}
 
 1. 같은 모듈 정의를 두 번 인스턴스화하면 두 인스턴스의 상태가 분리되는 이유는
    무엇일까요?

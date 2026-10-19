@@ -20,3 +20,5 @@
   finish guard가 준비되기 전에 작업 rule이 멈춘다.
 "This independent watchdog keeps the broken handoff finite.": |
   독립적인 watchdog은 잘못된 인계가 있는 시뮬레이션을 유한 시간 안에 종료한다.
+"Prints the start-of-cycle state once per cycle.": |
+  사이클마다 한 번, 사이클 시작 상태를 출력한다.

@@ -10,11 +10,13 @@ objectives:
     - "Generate a clock with always #5 and wait with @(posedge), @(negedge), repeat and wait"
     - Package one cycle of stimulus in a task and compare the DUT with a reference model using !==
     - "End a failing or hanging run with $fatal so that the exit code, not only the text, reports it"
+    - List the conditions a passing testbench never applies, add them, and find the first mismatch time in the waveform
   ko:
     - "reg 입력, wire 출력, dut 인스턴스, initial 순서와 $finish를 갖춘 테스트벤치 모듈을 쓸 수 있습니다"
     - "always #5로 클록을 만들고 @(posedge), @(negedge), repeat, wait로 기다릴 수 있습니다"
     - 한 사이클 분량의 자극을 태스크로 묶고 DUT를 참조 모델과 !==로 비교할 수 있습니다
     - "실패하거나 멈춘 실행을 $fatal로 끝내 출력 문장이 아니라 종료 코드가 결과를 알리게 할 수 있습니다"
+    - 통과한 테스트벤치가 인가하지 않은 조건을 찾아 추가하고, 첫 불일치 시간을 파형에서 찾을 수 있습니다
 provides:
   - verilog/testbench-techniques
 requires:
@@ -26,6 +28,7 @@ requires:
   - verilog/observation
 examples:
   - verilog/testbench#self-check
+  - verilog/testbench#missing-case
 problems:
   - testbench/reset-priority
 checkpoint:

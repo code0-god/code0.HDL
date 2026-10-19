@@ -1,26 +1,18 @@
-# Chisel — Interfaces and Connections
-
 A port list written field by field works for one module. It stops working when
 the same group of signals crosses five module boundaries and every change must
 be repeated at each one. Chisel treats an interface as a type instead: a
 `Bundle` class that captures the group once, grows by inheritance, and connects
 to a matching interface in one statement.
 
-**What you'll learn**
-
-- interfaces as `Bundle` classes, inheritance, and `Flipped`
-- how the bulk connection `<>` pairs fields and picks a direction for each one
-- the elaboration error you get when field names do not match
-- the standard ready-valid interface `Decoupled`, `fire`, and `Queue`
-- how to choose between the connection operators `:=`, `<>`, and `:<>=`
-
 **Before you start.** You will use `Bundle`, `Flipped`, and `Output`
-directions from [Bundles and Vecs](/learn/en/chisel/bundles-and-vecs) and
-`Module(new ...)` instances from [Modules](/learn/en/chisel/child-modules-and-generators). The
-producer in the ready-valid example is a `RegInit` counter from
-[Sequential Circuits](/learn/en/chisel/registers-and-step), and the chapter
-adds flow control to the kind of data paths built through
-[Memories](/learn/en/chisel/memories).
+directions from
+<Ref docs="chisel/bundles-and-vecs" section="port-directions-and-flipped">Bundles and Vecs</Ref>
+and `Module(new ...)` instances from
+<Ref docs="chisel/child-modules-and-generators" section="module-new">Child modules and generators</Ref>.
+The producer in the ready-valid example is a `RegInit` counter from
+<Ref docs="chisel/registers-and-step" section="reginit-state-with-a-reset-value">Registers and stepping</Ref>,
+and the chapter adds flow control to the kind of data paths built through
+<Ref docs="chisel/memories">Memories</Ref>.
 
 Interface classes and bulk connections are entirely an elaboration concern:
 `<>` walks two bundle types in Scala and records one ordinary connection per
@@ -101,6 +93,14 @@ class PassIO extends Bundle {
 |---|---|
 | `in.addr`, `in.valid`, `in.id` | Flipped, so all inputs |
 | `out.addr`, `out.valid`, `out.id` | As declared in the class, so all outputs |
+
+<Check
+  id="nested-flip-direction"
+  question="class Resp extends Bundle { val data = Output(UInt(8.W)) } and class Port extends Bundle { val addr = Output(UInt(8.W)); val resp = Flipped(new Resp) }. A module declares io = IO(Flipped(new Port)). Which are inputs of that module?"
+  options={["addr only", "resp.data only", "both addr and resp.data", "neither"]}
+  answer="addr only"
+  explanation="The outer Flipped inverts every leaf: addr becomes an input. resp.data was already flipped once inside Port, and the second flip cancels it, so resp.data is an output again. This module is the consumer of addr and the producer of the response."
+/>
 
 ### 1.4 A `Vec` of interfaces {#a-vec-of-interfaces}
 
@@ -374,6 +374,14 @@ stays stable until a transfer happens. `IrrevocableIO` follows the convention
 that once `valid` is raised, `bits` holds until the transfer. That promise is a
 convention only; Chisel does not generate checks for it.
 
+<Check
+  id="always-ready-last-value"
+  question="Change Tb.scala so the consumer holds ready high from cycle 0. In which cycle does the last value, 14, leave the pipeline?"
+  options={["cycle 4", "cycle 5", "cycle 6", "cycle 7"]}
+  answer="cycle 5"
+  explanation="The queue never fills, so the producer hands off one value every cycle, 10 in cycle 0 through 14 in cycle 4. A default Queue makes an entered value visible at its output one cycle later, so 10 leaves in cycle 1 and 14 in cycle 5. The count stays at 1 from cycle 1 to 5."
+/>
+
 ## 5. Choosing a connection operator {#choosing-a-connection-operator}
 
 The *Connectable* explanation recommends a family of operators for new code,
@@ -383,7 +391,7 @@ right, and `#` means "ignore directions".
 
 | Operator | Drives | Use when |
 |---|---|---|
-| `c := p` | Every leaf of `c` from `p`; no flipped leaves allowed | Plain values, all-one-direction bundles |
+| `c := p` | Every leaf of `c` from `p`, flipped ones included; fails when such a leaf cannot be driven from this side, as with a child's `ready` | Plain values, all-one-direction bundles |
 | `c <> p` | Each leaf from whichever side is its source | Older code; connecting ports of modules |
 | `c :<>= p` | Aligned leaves of `c` from `p`, flipped leaves of `p` from `c` | Ready-valid and other mixed-direction links in new code |
 | `c :<= p` / `c :>= p` | Only the aligned / only the flipped leaves | Splitting a mixed link into its two halves |
@@ -394,6 +402,14 @@ Scala compile time, which is why the mismatch variation in section 3 failed
 before elaboration even started. The *Connectable* page also describes
 waivers and squeezing for deliberately mismatched interfaces; this track does
 not need them.
+
+<Check
+  id="monitor-operator"
+  question="A monitor wants a Wire holding every leaf of a Decoupled port it observes, including ready, all driven from the port. Which operator copies the whole interface?"
+  options={["mon :<= port", "mon <> port", "mon :<>= port", "mon :#= port"]}
+  answer="mon :#= port"
+  explanation="The monitor copies ready; it must not drive it. :#= drives every leaf of the wire from the port and ignores flips, so the CHIRRTL shows connect mon.ready, io.in.ready. :<= copies only the aligned leaves and leaves mon.ready undriven. <> and :<>= follow the flip, so they drive the port's ready from the wire and turn the observer into a driver."
+/>
 
 ## 6. Common mistakes {#common-mistakes}
 

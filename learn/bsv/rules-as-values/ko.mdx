@@ -72,6 +72,33 @@ addRules(Rules_식);
 방식으로 스케줄링됩니다. 어떤 `rule`이 한 사이클을 공유하는지는
 <Ref docs="bsv/rules-sharing-state">상태를 공유하는 rule 장</Ref>의 관계표를 보세요.
 
+레지스터마다 `rule`을 하나씩 추가하는 반복문에 두 시간 축을 적용해 보세요.
+
+```bsv
+Vector#(3, Reg#(UInt#(4))) counts <- replicateM(mkReg(0));
+Reg#(UInt#(8)) cycle <- mkReg(0);
+
+for (Integer i = 0; i < 3; i = i + 1)
+  addRules(incrementRules(counts[i]));
+
+rule tick;
+  cycle <= cycle + 1;
+endrule
+
+rule finish (counts[0] == 3 && counts[1] == 3 && counts[2] == 3);
+  $display("cycle=%0d counts=%0d %0d %0d", cycle, counts[0], counts[1], counts[2]);
+  $finish(0);
+endrule
+```
+
+<Check
+  id="loop-installed-rules"
+  question="모듈에는 증가 rule이 몇 개 있고, finish는 무엇을 출력할까요?"
+  options={["rule 세 개, cycle=3 counts=3 3 3", "세 레지스터를 차례로 도는 rule 하나, cycle=9 counts=3 3 3", "서로 충돌하는 rule 세 개여서 레지스터 하나만 3에 도달합니다"]}
+  answer="rule 세 개, cycle=3 counts=3 3 3"
+  explanation="반복문은 elaboration 중에 실행되어 incrementRules를 세 번 호출하므로 addRules가 서로 다른 rule 세 개를 추가합니다. 각 rule은 자기 레지스터에만 쓰므로 충돌하지 않고, 세 rule이 사이클 0, 1, 2에 함께 실행됩니다. 실제로 실행하면 cycle=3 counts=3 3 3이 출력됩니다."
+/>
+
 ## 3. 자주 하는 실수 {#common-mistakes}
 
 ### 3.1 `Rules`를 만들고 추가하지 않기 {#building-rules-without-installing}
@@ -83,6 +110,14 @@ Rules r = incrementRules(count);
 // 바른 코드: 모듈에 rule을 추가합니다
 addRules(incrementRules(count));
 ```
+
+<Check
+  id="rules-not-installed"
+  question="RuleExpression.bsv의 addRules 줄을  Rules r = incrementRules(count);  로 바꾸면 bsc와 시뮬레이션에서 무엇이 보일까요?"
+  options={["bsc는 경고 없이 컴파일하고, 실행은 시간 제한에 걸릴 때까지 아무것도 출력하지 않습니다", "r을 쓰지 않는다고 bsc가 보고하고 멈춥니다", "Rules 값을 만드는 것만으로 rule이 추가되므로 count=3이 출력됩니다"]}
+  answer="bsc는 경고 없이 컴파일하고, 실행은 시간 제한에 걸릴 때까지 아무것도 출력하지 않습니다"
+  explanation="Rules 값을 만들기만 해서는 모듈에 아무것도 추가되지 않고, bsc는 쓰이지 않은 Rules 값을 지적하지 않습니다. 증가 rule이 없으니 count는 0에 머물고 finish는 실행 가능해지지 않으며 $finish에도 도달하지 않습니다. 이렇게 바꾼 예제는 깨끗하게 컴파일되고 아무것도 출력하지 않았습니다."
+/>
 
 잘못된 코드도 컴파일되지만 증가 `rule`이 존재하지 않으므로 `count`는 바뀌지 않습니다.
 카운터가 멈춰 있으면 조건, 호출한 method의 준비 조건, `addRules` 호출 여부를 차례로

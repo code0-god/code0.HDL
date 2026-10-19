@@ -9,10 +9,12 @@ objectives:
     - "Declare a ChiselEnum, read the number and width Chisel gives each member, and set an explicit encoding"
     - "Hold a state in a register and write one is branch per state, knowing a missing branch is a hold"
     - "Convert an enum to bits with asUInt and back with safe, and say what a plain cast risks"
+    - "Use an enum type for ports, wires, and Bundle fields, not only for the state register"
   ko:
     - "ChiselEnum을 선언하고 멤버마다 붙는 번호와 폭을 읽으며 인코딩을 명시할 수 있습니다"
     - "상태를 레지스터에 담고 상태마다 is 분기를 쓰며, 빠진 분기가 유지라는 사실을 설명할 수 있습니다"
     - "asUInt로 열거형을 비트로, safe로 비트를 열거형으로 바꾸고 일반 형변환의 위험을 말할 수 있습니다"
+    - "상태 레지스터뿐 아니라 포트, wire, Bundle 필드에도 열거형 타입을 쓸 수 있습니다"
 provides:
   - chisel/enum-fsm
 requires:

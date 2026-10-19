@@ -242,6 +242,84 @@ Start from `mkFIFO` when correctness must not depend on depth, and choose a
 sized FIFO when buffering is part of the design, as the deadlock shows it can
 be.
 
+### 2.5 Example: a full queue holds the producer, an empty one the consumer {#example-fifo-backpressure}
+
+In `FIFOOrder.bsv` a phase register made sure no call ever met a full or
+empty FIFO. `FIFOBackpressure.bsv` lets both happen. `tick` counts cycles.
+`produce` enqueues 0, 1, 2 and 3 while `sent < 4` and never asks whether the
+queue is full. `consume` has the explicit guard `cycle >= 3` and never asks
+whether the queue is empty. The queue is `mkSizedFIFO(2)`. Every printed line
+starts with the cycle number, so a cycle in which a rule did not fire shows up
+as a missing line; `stop` ends the run in cycle 9.
+
+<Example id="fifo-backpressure" file="FIFOBackpressure.bsv" note="no rule tests full or empty; the implicit conditions of enq and deq do the waiting" />
+
+**Predict before you run.** For each cycle, write how many entries the queue
+holds at the start, whether each rule's explicit guard is true, whether its
+FIFO method is ready, and which lines appear.
+
+<Check
+  id="backpressure-cycle2"
+  question="Which lines start with cycle 2?"
+  options={["cycle 2: enq 2", "None: enq is not ready on a full queue, and consume's guard is still false", "cycle 2: deq 0"]}
+  answer="None: enq is not ready on a full queue, and consume's guard is still false"
+  explanation="Cycles 0 and 1 enqueued 0 and 1, so the depth-2 queue starts cycle 2 full. produce's explicit guard sent < 4 is true, but enq's implicit condition is false, so the rule is not enabled. consume's explicit guard cycle >= 3 is false. Nothing fires except tick, and nothing reports the stall."
+/>
+
+<Check
+  id="backpressure-cycle3"
+  question="Cycle 3 starts with the queue full, and consume dequeues in that cycle. Does produce enqueue in the same cycle?"
+  options={["Yes: the deq frees a slot in time", "No: on mkSizedFIFO, enq is ready only if there is room at the start of the cycle"]}
+  answer="No: on mkSizedFIFO, enq is ready only if there is room at the start of the cycle"
+  explanation="Readiness is decided from the start-of-cycle state, in which the queue is full. The deq takes effect at the edge, so produce fires again only in cycle 4. The output has a single cycle 3 line, cycle 3: deq 0."
+/>
+
+<Check
+  id="backpressure-empty"
+  question="In cycles 7 and 8, consume's explicit guard cycle >= 3 is true. Does consume fire?"
+  options={["Yes, and it prints the last value again", "No: the queue is empty, deq is not ready, and the rule silently waits", "No: bsc reports an underflow at run time"]}
+  answer="No: the queue is empty, deq is not ready, and the rule silently waits"
+  explanation="The last entry, 3, left in cycle 6. From cycle 7 the implicit conditions of first and deq are false, so the composite condition of consume is false even though its written guard is true. There is no error; the cycles just print nothing until stop."
+/>
+
+**Check the result.** Compare every line with this trace. In each guard/ready
+pair the first value is the explicit guard and the second is the readiness of
+the FIFO method; the rule fires only when both are true.
+
+| Cycle | Entries at start | `produce`: `sent < 4` / `enq` ready | `consume`: `cycle >= 3` / `deq` ready | Lines printed |
+|---|---|---|---|---|
+| 0 | 0 | true / true: fires | false / false | `cycle 0: enq 0` |
+| 1 | 1 | true / true: fires | false / true | `cycle 1: enq 1` |
+| 2 | 2 | true / **false** | false / true | none |
+| 3 | 2 | true / **false** | true / true: fires | `cycle 3: deq 0` |
+| 4 | 1 | true / true: fires | true / true: fires | `cycle 4: enq 2`, `cycle 4: deq 1` |
+| 5 | 1 | true / true: fires | true / true: fires | `cycle 5: enq 3`, `cycle 5: deq 2` |
+| 6 | 1 | false / true | true / true: fires | `cycle 6: deq 3` |
+| 7, 8 | 0 | false / true | true / **false** | none |
+| 9 | 0 | false / true | true / false | `cycle 9: stop` |
+
+The values leave in the order they arrived, 0 to 3, and no value was lost or
+repeated, although neither rule tests the queue. The silent cycles have
+different causes that look identical in the output: in cycle 2 the producer
+waits on `enq` (and keeps waiting through cycle 3), and in cycles 7 and 8 the
+consumer waits on `deq`.
+
+**Try it yourself.**
+
+1. Change the depth to `mkSizedFIFO(4)`. The producer is never blocked: the
+   lines are `enq 0` to `enq 3` in cycles 0 to 3, with `cycle 3: deq 0` in the
+   same cycle as `enq 3`, and then `deq 1`, `deq 2` and `deq 3` in cycles 4, 5
+   and 6.
+2. Restore depth 2 and change `consume`'s guard to `cycle >= 1`. Predict the
+   cycle of the last `deq` line before you run.
+
+<Check
+  id="backpressure-last-deq"
+  question="With depth 2 and consume guarded by cycle >= 1, in which cycle is deq 3 printed?"
+  answer="4"
+  explanation="The consumer now starts in cycle 1, when the queue holds one entry, and from then on each cycle has one enq and one deq, so the queue never fills: enq 0 in cycle 0; enq 1 and deq 0 in cycle 1; enq 2 and deq 1 in cycle 2; enq 3 and deq 2 in cycle 3; deq 3 in cycle 4. The consumer then waits on an empty queue in cycles 5 to 8."
+/>
+
 ## 3. `FIFOF`: readiness as values {#fifof-readiness-as-values}
 
 ### 3.1 `notFull` and `notEmpty` {#notfull-and-notempty}
@@ -321,9 +399,10 @@ the four printed lines.
 | `cleared:` | `(1, 0)` | `clear` in the previous cycle removed the last entry |
 
 The two flags move independently. A producer whose rule is guarded by `notEmpty`
-would be ready at the wrong times: held back from an empty FIFO, and ready in
-front of a full one, where `enq`'s own implicit condition then keeps the rule
-from firing. Ready is not the same as fired.
+would have its explicit guard true at the wrong times: false in front of an
+empty FIFO, and true in front of a full one, where `enq`'s own implicit
+condition then keeps the rule from being enabled at all. A true explicit guard
+is not the same as an enabled rule.
 
 **Try it yourself.**
 

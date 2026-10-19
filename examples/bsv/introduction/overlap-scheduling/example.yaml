@@ -1,9 +1,9 @@
 order: 3
 runtime: bsv
-command: "bsc -verilog -g mkTop OverlapScheduling.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+command: "bsc -verilog -show-schedule -g mkTop OverlapScheduling.bsv && cat mkTop.sched && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 files:
   - OverlapScheduling.bsv
 expect:
   code: zero
-  stdout: "OVERLAP_SCHEDULING compatible=1,2 winner=[12]"
+  stdout: "Rule: chooseTwo\\nPredicate: \\(phase == 2'd1\\) && \\(winner == 2'd0\\)\\nBlocking rules: chooseOne[\\s\\S]*Logical execution order:[\\s\\S]*OVERLAP_SCHEDULING compatible=1,2 winner=1"
   stderr: "\\(G0010\\)[\\s\\S]*\\(G0021\\)"

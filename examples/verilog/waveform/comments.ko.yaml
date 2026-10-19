@@ -16,3 +16,17 @@
   깊이 1: tb에 직접 선언한 신호만 기록한다.
 "A second call adds one more scope, here the divider two levels down.": |
   두 번째 호출은 scope 하나를 추가한다. 여기서는 두 단계 아래의 divider다.
+"A two-state rise detector built from its state table.": |
+  상태표에서 만든 두 상태 상승 검출기.
+"Next-state logic: one branch per current state, every path assigned.": |
+  다음 상태 논리: 현재 상태마다 분기 하나를 두고, 모든 경로에서 값을 대입한다.
+"State register: the only block that writes state.": |
+  상태 레지스터: state에 값을 쓰는 유일한 블록이다.
+"Mealy output: reads the state and the input of this cycle.": |
+  Mealy 출력: 현재 상태와 이번 사이클의 입력을 함께 읽는다.
+"Registered copy of rise: one edge later, one full period wide.": |
+  rise를 레지스터에 담은 사본: 한 에지 늦게, 한 주기 전체 동안 유지된다.
+"Reset across two rising edges, released on a falling edge.": |
+  상승 에지 두 번 동안 리셋을 유지하고, 하강 에지에서 해제한다.
+"Inputs change on the falling edge; one time unit later the line shows the state before the next rising edge and the outputs of this cycle.": |
+  입력은 하강 에지에서 바뀐다. 1 시간 단위 뒤의 출력 줄은 다음 상승 에지 직전의 상태와 이번 사이클의 출력을 보여 준다.

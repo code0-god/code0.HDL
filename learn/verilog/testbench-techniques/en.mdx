@@ -239,6 +239,11 @@ end
 If the main `initial` block reaches `$finish` normally, the watchdog never fires. If the main block
 hangs waiting for something that never happens, the watchdog ends the run at time 1000.
 
+**Note.** `$fatal` is a SystemVerilog system task (IEEE 1800); Verilog-2005 does not define it.
+Icarus 11 accepts it with `-g2001` and `-g2005` as well, but other Verilog-2005 tools may not. Every other construct in this chapter's testbenches is Verilog-2001. The course compiles with
+`-g2012`, which also reserves SystemVerilog keywords: a signal named `before`, `logic` or `bit` that
+compiles under `-g2005` is a `syntax error` under `-g2012`.
+
 ### 3.4 Example: a self-checking accumulator test {#example-self-checking-accumulator}
 
 A self-checking testbench computes the expected result itself and compares it with the DUT every
@@ -304,6 +309,71 @@ a failing one tells you which check broke.
 | Restore the DUT and add `wait (acc == 8'd255);` after the last `step` | `acc` never reaches 255, so the main block waits forever. At time 1000 the watchdog prints `TIMEOUT: no result after 1000 time units` and exits with code 1 |
 
 **Tip.** Icarus writes the `FATAL:` report to standard output, not standard error.
+
+### 3.5 A passing testbench that misses a case {#passing-testbench-misses-a-case}
+
+A self-checking testbench can only report mismatches in the cases it applies. `WrapCounter.v` is
+meant to follow the counter contract of
+<Ref docs="verilog/reset-enable-and-counters" section="contract-run">Reset, enable and priority</Ref>:
+reset first, then a wrap from 5 to 0 while enabled, then increment, otherwise hold. Read `Tb.v` first
+and leave the design closed for now.
+
+<Example id="missing-case" file="Tb.v" note="a self-check that applies only normal cases" />
+
+`step(r, e)` drives `reset = r` and `enable = e` on a falling edge, updates `model` at the rising
+edge with the contract, and compares one unit later with `!==`. On the first mismatch it stores the
+rising-edge time in `first_bad`; the `MISMATCH` line carries the same time. The run also records
+`dump.vcd`.
+
+<Check
+  id="missing-conditions"
+  question="Tb.v applies step(1,0), step(0,1) twice, step(0,0) and step(0,1). Which conditions of the contract does it never apply?"
+  options={["reset alone, and hold", "the wrap from 5 to 0, and reset while enable is 1", "increment, and hold", "none: it covers the whole contract"]}
+  answer="the wrap from 5 to 0, and reset while enable is 1"
+  explanation="The count only reaches 3, so the wrap branch never runs, and reset is raised only once, with enable 0. Whether reset beats enable is never asked."
+/>
+
+Press `Run`. The result is `SELF-CHECK checks=5 errors=0` and `RESULT PASS`. That pass says the five
+cases it checked behave; it says nothing about the two conditions it never applied.
+
+**Add the missing cases.** After the line `step(0, 1);` that ends the normal cases, add
+
+```verilog
+step(0, 1); step(0, 1); step(0, 1);
+step(1, 1);
+```
+
+The first three steps count 4, 5 and then wrap to 0; the last raises `reset` while `enable` is 1.
+The first step was driven at time 10 and checked at the rising edge at 15, and every step takes one
+10-unit period.
+
+<Check
+  id="first-mismatch-time"
+  question="At which rising-edge time is the added step(1, 1), the reset with enable 1, checked?"
+  options={["65", "75", "85", "95"]}
+  answer="95"
+  explanation="The five normal steps are checked at 15, 25, 35, 45 and 55. The added steps follow at 65 (4), 75 (5), 85 (wrap to 0) and 95 (reset with enable)."
+/>
+
+Run again. A `MISMATCH` line names the edge time of the failing step, so you can tell which added
+case failed from the time alone:
+
+| Line | What it tells you |
+|---|---|
+| `MISMATCH edge t=95 reset=1 enable=1 count=1 model=0` | The first failing case, its inputs, and both values |
+| `SELF-CHECK checks=9 errors=1` | The wrap at 85 passed; one check failed |
+| `RESULT FAIL first mismatch at t=95` | The time to look up in the waveform |
+
+Open the waveform and go to time 95. `reset` rose at the falling edge at 90 while `enable` stayed 1;
+at the rising edge at 95, `count` steps from 0 to 1 instead of staying 0. Rows before 95 are the
+ones that passed, so the first mismatch time is where to start reading. Now open the design:
+
+<Example id="missing-case" file="WrapCounter.v" />
+
+It tests `enable` before `reset`, so a reset during an enabled cycle is ignored. Move `reset` to the
+front of the chain, keeping the wrap inside the `enable` branch, and run again: `checks=9 errors=0`
+and `RESULT PASS`. This is the opposite bug from the Practice problem `reset-priority`, where reset is
+ignored while `enable` is 0; between them, a testbench needs reset both with and without enable.
 
 ## 4. Common mistakes {#common-mistakes}
 
@@ -385,6 +455,7 @@ is the mistake covered in
 | Clock | `reg clock = 0;` with `always #5 clock = ~clock;` gives a period-10 clock |
 | Event controls | Wait with `@(posedge ...)`, `@(negedge ...)`, `repeat (n)`, and `wait (condition)` |
 | Self-checking | Compare against a model with `!==`, guard against hangs with a watchdog, end failures with `$fatal` |
+| Coverage of cases | A pass covers only the cases applied: list the contract's conditions and apply each one, then find the first mismatch time in the waveform |
 
 The Practice problem `reset-priority` below this chapter is a counter that ignores `reset` while
 `enable` is low: trace which branch runs at each edge and make reset win every time. Its testbench

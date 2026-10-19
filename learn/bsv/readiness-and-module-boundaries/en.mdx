@@ -181,6 +181,14 @@ A failure at any stage looks the same from outside: nothing changed. When you de
 readiness, the explicit condition, and conflicts separately. Conflicts are the subject of the
 <Ref docs="bsv/rules-sharing-state">rules that share state chapter</Ref>.
 
+<Check
+  id="which-stage-failed"
+  question="A rule's explicit condition is true and every method it calls is ready, yet it does not fire in this cycle. Which judgment stopped it?"
+  options={["Methods ready", "Rule enabled", "Rule fires: the scheduler chose a conflicting rule for this cycle"]}
+  answer="Rule fires: the scheduler chose a conflicting rule for this cycle"
+  explanation="With a true explicit condition and every method ready, the rule is enabled; only the scheduler's choice is left. A run cannot show that choice, but the compiler states it: a G0010 or G0021 warning naming the rule, and a Blocking rules line under it in the -show-schedule report."
+/>
+
 ## 7. Example: readiness reaches the caller {#implicit-condition-example}
 
 In `ImplicitCondition.bsv`, `push` is ready only while `depth < 2`. The rule `fill` in `mkTop`,

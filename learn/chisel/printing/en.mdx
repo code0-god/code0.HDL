@@ -1,5 +1,3 @@
-# Chisel — Printing
-
 A testbench only sees a module through its ports. When a register deep inside
 the module holds the wrong value, you want the circuit itself to report what it
 holds, cycle by cycle, without adding debug ports. Chisel's `printf` does that:
@@ -7,19 +5,12 @@ it is a print statement built into the simulated hardware. This chapter covers
 the official *Printing* explanation and the part of *Naming* that decides which
 names your signals carry in generated output.
 
-**What you'll learn**
-
-- `printf` as a hardware node, and the cycles on which it fires
-- the `cf` interpolator and the `%d`, `%x`, `%b`, `%c` format specifiers
-- default and custom formats for `Vec`s and Bundles
-- elaboration-time `println` versus simulation-time `printf`
-- how `val` names and `suggestName` become signal names
-
 **Before you start.** This chapter follows
-[Polymorphism and Parameterization](/learn/en/chisel/polymorphism-and-parameterization).
+<Ref docs="chisel/polymorphism-and-parameterization">Polymorphism and parameterization</Ref>.
 The examples use registers and `RegNext` from
-[Sequential Circuits](/learn/en/chisel/registers-and-step), Bundles and
-`VecInit` from [Bundles and Vecs](/learn/en/chisel/bundles-and-vecs), and
+<Ref docs="chisel/registers-and-step" section="the-register-constructors">Registers and stepping</Ref>,
+Bundles and `VecInit` from
+<Ref docs="chisel/bundles-and-vecs" section="vecinit">Bundles and Vecs</Ref>, and
 `when` blocks. You have already used `println` in every `Tb.scala`; this
 chapter explains how it differs from `printf`.
 
@@ -62,6 +53,14 @@ The values printed at an edge are the values just **before** that edge
 updates any register. In `Ticker`, the first message shows `count=0`, and
 `count` becomes 1 only after the message is written.
 
+<Check
+  id="ticker-third-line"
+  question="Tb.scala pokes in = 3 and steps Ticker three times after reset. Which count value does the third message show?"
+  options={["0", "1", "2", "3"]}
+  answer="2"
+  explanation="Each message shows the values just before its edge. The register leaves reset at 0, so the three messages show count 0, 1 and 2; the 3 that the third edge writes appears only in a fourth message. The field is padded like any 4-bit %d value, so the line reads count=  2 in=  3."
+/>
+
 **Note.** `printf` is a simulation aid. It does not become logic in a chip, and
 it does not change what the circuit computes.
 
@@ -99,6 +98,14 @@ readable.
 | `reset` is low, no enclosing `when` | Yes |
 | `reset` is low, enclosing `when` condition false | No |
 | `reset` is low, enclosing `when` condition true | Yes |
+
+<Check
+  id="guarded-printf-lines"
+  question="The accepted printf above sits in a module. The testbench holds reset high for two steps, then sets valid high and steps four times with ready = 1, 0, 1, 1. How many accepted lines appear?"
+  options={["2", "3", "4", "6"]}
+  answer="3"
+  explanation="The two reset steps print nothing, whatever valid and ready are. Of the four later edges, the enclosing when condition valid && ready is false only on the second, so three lines appear."
+/>
 
 ### 1.3 Reading hardware, not Scala variables {#reading-hardware-not-scala-variables}
 
@@ -150,6 +157,14 @@ signed value prints with its sign in decimal: an `SInt(8.W)` holding -3 prints
 **Note.** `%c` prints the raw character code. Values below 32 are control
 characters; 7, for example, prints an invisible bell character. Use `%c` for
 signals that hold printable ASCII.
+
+<Check
+  id="field-widths"
+  question="x is a UInt(4.W) holding 10. The format is cf followed by [$x%x|$x%b|$x]. What does that printf print?"
+  options={["[a|1010| 10]", "[0a|1010|10]", "[a|  1010|  10]", "[A|1010|10]"]}
+  answer="[a|1010| 10]"
+  explanation="A 4-bit signal gets a 1-digit %x field, a 4-column %b field and a 3-column %d field. 10 is a in lowercase hexadecimal and 1010 in binary, fills all four binary columns, and needs two of the three decimal columns, so one space leads."
+/>
 
 ### 2.3 Printing `Vec`s and Bundles {#printing-vecs-and-bundles}
 
@@ -311,6 +326,14 @@ class Widths extends Module {
 The second `println` prints the object's Scala description, something like
 `Widths.io.a: IO[UInt<8>]`. During elaboration a port has a type and a width
 but no value yet.
+
+<Check
+  id="println-printf-count"
+  question="Ticker has a println that writes ELAB Ticker and one unguarded printf in its body. The testbench builds it once, holds reset for two steps, then steps four more times. How many ELAB lines and printf lines appear?"
+  options={["1 and 4", "1 and 6", "6 and 6", "4 and 4"]}
+  answer="1 and 4"
+  explanation="The module body runs once while the circuit is built, so println writes one line before any testbench marker. The printf is a hardware node that writes on every edge out of reset: the four steps after reset, not the two during it."
+/>
 
 ### 3.2 Example: `s"..."` inside `printf` {#example-s-inside-printf}
 

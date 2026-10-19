@@ -1,0 +1,8 @@
+order: 4
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Mux4.v Tb.v && vvp sim.vvp"
+files:
+  - Mux4.v
+  - Tb.v
+expect:
+  stdout: "SEL 0 assign=0 if=0 case=0\\nSEL 1 assign=1 if=1 case=1\\nSEL 2 assign=1 if=1 case=1\\nSEL 3 assign=0 if=0 case=0\\nCOMPARED 64 combinations mismatches=0"

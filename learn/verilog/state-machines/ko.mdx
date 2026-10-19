@@ -41,45 +41,17 @@
 
 ## 3. 코드는 표를 부분별로 따릅니다 {#code-follows-the-table}
 
-아래 코드는 장 본문의 목록이며 장의 예제가 아니므로 실행 버튼이 없습니다. 이 코드는 쓰인
-그대로 Icarus에서 시뮬레이션됩니다. 공부할 대상은 구조입니다.
+상태표는 `RiseFsm.v`의 블록 세 개가 됩니다. 표를 옆에 두고 한 부분씩 읽어 보세요.
 
-```verilog
-module rise_fsm (
-  input      clock,
-  input      reset,
-  input      level,
-  output     rise,
-  output reg pulse
-);
-  localparam LOW = 1'b0, HIGH = 1'b1;   // 상태 인코딩
-  reg state, next;
+<Example id="rise-fsm" file="RiseFsm.v" note="상태 레지스터, 다음 상태 case, Mealy 출력, 레지스터에 담은 사본" />
 
-  // 다음 상태 논리: 현재 상태마다 case 분기 하나
-  always @* begin
-    case (state)
-      LOW:     next = level ? HIGH : LOW;
-      HIGH:    next = level ? HIGH : LOW;
-      default: next = LOW;
-    endcase
-  end
-
-  // 상태 레지스터: 상태가 바뀌는 유일한 곳
-  always @(posedge clock) begin
-    if (reset) state <= LOW;
-    else       state <= next;
-  end
-
-  // 출력 논리: Mealy. 입력을 읽음
-  assign rise = (state == LOW) & level;
-
-  // 같은 출력을 레지스터에 담은 것: 한 에지 뒤, 폭은 한 주기
-  always @(posedge clock) begin
-    if (reset) pulse <= 1'b0;
-    else       pulse <= rise;
-  end
-endmodule
-```
+| 코드 | 부분 | 상태표와 맞춰 볼 것 |
+|---|---|---|
+| `localparam LOW = 1'b0, HIGH = 1'b1;` | 상태 인코딩 | 상태마다 이름 하나. 상태 두 개는 1비트에 들어갑니다 |
+| `always @* case (state)` | 다음 상태 논리 | 상태마다 분기 하나, 분기마다 `level`의 두 값을 모두 처리, 그리고 `default` |
+| `state`를 쓰는 `always @(posedge clock)` | 상태 레지스터 | `state`를 쓰는 유일한 블록. 리셋을 먼저 처리 |
+| `assign rise = (state == LOW) & level;` | 출력 논리 | 표의 `rise` 열. `LOW`이고 `level`이 1인 행에서만 1 |
+| 두 번째 `always @(posedge clock)` | 레지스터 출력 | `pulse`는 한 에지 늦은 `rise` |
 
 `localparam`은 상태에 이름을 줍니다. 상태 두 개는 1비트에, 세 개나 네 개는 2비트에 들어갑니다.
 `case`에는 상태마다 분기 하나와 `default`가 있으므로 <Ref docs="verilog/nets-variables-and-combinational-always">net·변수·조합
@@ -88,7 +60,8 @@ always</Ref> 장의 요구대로 모든 경로에서 `next`가 대입됩니다. 
 처음에 `x`이고, `case (state)`는 어느 이름 붙은 상태와도 일치하지 않아 `default` 분기로 가며,
 `state`에서 계산되는 모든 신호는 어느 에지가 상태를 확정하기 전까지 `x`입니다. 출력
 `rise`는 상태와 입력에서 배선으로 만들고, `pulse`는 그것을 레지스터에 담습니다. 실습 문제
-`rise-pulse`가 요구한 판이 이 `pulse`입니다.
+`rise-pulse`가 요구한 판이 이 `pulse`입니다. 여기서 `state`를 포트로 내보낸 것은 테스트벤치가
+출력할 수 있게 하려는 것뿐이며, 보통 상태 기계는 상태를 안에 감춥니다.
 
 <Check
   id="bits-5-states"
@@ -109,7 +82,51 @@ always</Ref> 장의 요구대로 모든 경로에서 `next`가 대입됩니다. 
 
 <PredictTable id="rise-table" model="rise-detect" cycles="1; 1; 0; 1; 0; 0" columns={["prev", "rise"]} />
 
-## 5. 파형에는 세 종류의 신호가 서로 다르게 보여야 합니다 {#three-kinds-of-signal}
+## 5. 기계를 실행해 상태표와 비교합니다 {#run-and-compare}
+
+테스트벤치는 상승 에지 두 번에 걸친 리셋 뒤에 패턴 `0111010011`을 사이클마다 한 값씩 `level`에
+넣습니다. `level`은 하강 에지에서 바꾸고 1 시간 단위 뒤에 출력하므로, 각 줄은 한 사이클에 대해
+다음을 보여 줍니다.
+
+| 열 | 출력 시점의 뜻 |
+|---|---|
+| `level` | 이번 사이클에 넣은 입력. 다음 상승 에지가 이 값을 샘플링합니다 |
+| `state` | 사이클 시작 시점, 즉 그 에지 이전의 상태 |
+| `rise` | `state`와 `level`로 계산한 이번 사이클의 Mealy 출력 |
+| `pulse` | 직전 에지가 정한 레지스터 출력 |
+
+실행하기 전에 상태표로 열 사이클의 `state`, `rise`, `pulse` 열을 적어 보세요. 패턴에는 1이 세 번
+이어지는 구간이 있으므로, 계속 1로 머무는 level을 새 상승으로 세면 안 됩니다.
+
+<Check
+  id="rise-count"
+  question="level = 0 1 1 1 0 1 0 0 1 1일 때, 열 사이클 가운데 rise가 1인 사이클은 몇 개입니까?"
+  answer="3"
+  explanation="rise는 상태가 LOW인데 level이 1인 사이클, 곧 0 다음에 1이 온 사이클에서만 1입니다. 사이클 1, 5, 8이 그렇습니다. 사이클 2, 3, 9도 level이 1이지만 상태가 이미 HIGH입니다."
+/>
+
+<Check
+  id="first-pulse"
+  question="출력된 pulse가 처음 1이 되는 사이클은 몇 번입니까?"
+  answer="2"
+  explanation="rise는 사이클 1 동안 1입니다. 사이클 1을 끝내는 상승 에지가 그 값을 pulse에 저장하므로, pulse는 rise보다 한 사이클 늦은 사이클 2에서 정확히 한 사이클 동안 1입니다."
+/>
+
+<Example id="rise-fsm" file="Tb.v" note="리셋 뒤 패턴 0111010011, 사이클마다 한 줄" />
+
+`Run`을 누르고 모든 줄을 예측한 열과 비교하세요. 마지막 줄 `DONE rises=3`은 테스트벤치가 열
+사이클 동안의 `rise`를 더한 값입니다. 그다음 파형을 엽니다.
+
+| 신호 | 확인할 것 |
+|---|---|
+| `tb.dut.state` | 상승 에지에서만 바뀌고, 각 에지 뒤에는 그 에지가 샘플링한 `level`과 같습니다 |
+| `tb.rise` | `level`이 올라가는 하강 에지, 곧 사이클 중간에 1이 되고, 상태가 `HIGH`가 되는 다음 상승 에지에서 0으로 내려갑니다 |
+| `tb.pulse` | `rise`를 다음 상승 에지로 옮긴 모양이며 폭은 정확히 한 주기입니다 |
+
+출력의 어느 줄이 상태표와 다르면, 먼저 파형에서 그 사이클을 찾고 상태, 다음 상태 논리, 출력
+논리 가운데 어느 부분이 틀린 값을 만들었는지 따져 보세요.
+
+## 6. 파형에는 세 종류의 신호가 서로 다르게 보여야 합니다 {#three-kinds-of-signal}
 
 상태 기계를 파형에서 확인한다는 것은 각 신호가 어떻게 움직여도 되는지 미리 안다는
 뜻입니다.
@@ -132,7 +149,62 @@ always</Ref> 장의 요구대로 모든 경로에서 `next`가 대입됩니다. 
   explanation="rise는 state와 level로 만든 assign입니다. level이 에지 사이에 움직이면 rise도 함께 움직입니다. state와 pulse는 레지스터이므로 상승 에지에서만 바뀝니다."
 />
 
-## 6. 변형: 두 상태 Moore 기계인 토글 {#toggle-moore-machine}
+## 7. 전이 하나를 망가뜨리고 다시 검증합니다 {#repair-a-transition}
+
+상태 기계는 상태표의 모든 행이 맞아야 올바릅니다. 다음 수정을 하나씩 해 보고, 매번 먼저
+예측한 뒤 실행하고, 다음 수정 전에 원래 코드로 되돌리세요.
+
+| 수정 | 먼저 예측할 것 |
+|---|---|
+| `HIGH: next = level ? HIGH : LOW;`를 `HIGH: next = level ? HIGH : HIGH;`로 | 출력이 보고하는 상승 횟수, 그리고 몇 번 사이클부터 `state`가 더는 바뀌지 않는지 |
+| `pattern = 10'b01110_10011`을 `10'b11111_00000`으로 | 리셋 직후 첫 사이클에 이미 1인 level을 상승으로 셀지 |
+
+<Check
+  id="stuck-high-rises"
+  question="HIGH 분기를 level ? HIGH : HIGH로 바꾸면 마지막 줄에 무엇이 출력됩니까?"
+  options={["DONE rises=3", "DONE rises=1", "DONE rises=0", "DONE rises=5"]}
+  answer="DONE rises=1"
+  explanation="사이클 1의 첫 상승은 그대로 일어납니다. 상태가 LOW이고 level이 1이기 때문입니다. 그 뒤 에지가 상태를 HIGH로 옮기고, 잘못된 분기는 다시는 HIGH를 벗어나지 않으므로 이후 rise는 계속 0입니다. 증상은 rise에 보이지만 원인은 HIGH에서 LOW로 가는 행이 빠진 것입니다."
+/>
+
+<Check
+  id="rise-after-reset"
+  question="패턴을 1111100000으로 바꾸면 rise가 1인 사이클은 몇 번입니까?"
+  answer="0"
+  explanation="리셋이 기계를 LOW에 놓으므로 리셋 직후 첫 사이클은 level 1을 기억한 0과 비교해 사이클 0에서 상승을 보고합니다. 이어지는 1 네 개는 상태를 HIGH에 머물게 할 뿐 아무것도 보고하지 않습니다."
+/>
+
+첫 번째 수정은 아래 실습 문제의 starter에 숨겨 둔 오류와 같습니다. 두 번째 수정은 상태의 리셋
+값도 계약의 일부라는 것을 보여 줍니다. 리셋 직후 첫 사이클이 무엇과 비교할지를 그 값이
+정하기 때문입니다.
+
+## 8. 같은 출력 기록에서 보는 Moore와 Mealy {#moore-versus-mealy-in-the-trace}
+
+방금 실행한 출력에서 `rise`와 `pulse`는 같은 사건을 서로 다른 시점에 표시합니다.
+
+| 출력 | 읽는 것 | `level`의 상승을 보여 주는 시점 | 종류 |
+|---|---|---|---|
+| `rise` | 상태와 입력 | 0 다음 `level`이 1인 사이클 안, 에지 이전 | Mealy |
+| `pulse` | 레지스터만 | 그다음 사이클, 에지에서 에지까지 | Moore와 같은 시점 |
+
+출력이 상태만 읽는 기계라면 "방금 상승을 샘플링했다"는 뜻의 상태가 필요합니다. 검출기에 상태
+`LOW`, `ROSE`, `HIGH` 세 개를 둡니다. `LOW`에서 `level`이 1이면 `ROSE`로 가고, `ROSE`에서는 1이면
+`HIGH`로, 0이면 `LOW`로 돌아가며, Moore 출력은 `ROSE`에서 1입니다. 이 출력은 에지에서만 바뀔 수
+있으므로 Mealy `rise`보다 한 사이클 늦습니다.
+
+<Check
+  id="moore-column"
+  question="세 상태 LOW/ROSE/HIGH 검출기의 Moore 출력은 출력 기록의 어느 열과 사이클마다 같습니까?"
+  options={["level", "state", "rise", "pulse"]}
+  answer="pulse"
+  explanation="기계는 상승을 샘플링한 에지에서 ROSE로 들어가므로 출력은 다음 사이클 동안 1이며, pulse와 똑같습니다. Mealy rise는 사이클 안에서 반응하고, Moore 출력은 에지를 기다립니다."
+/>
+
+받는 쪽이 무엇을 필요로 하는지로 고릅니다. Mealy 출력은 같은 사이클에 답하지만 입력의 글리치도
+그대로 따라갑니다. Moore 출력은 사이클 내내 안정하지만 한 사이클 지연이 생기고, 이 예에서는
+상태도 하나 더 필요합니다.
+
+## 9. 변형: 두 상태 Moore 기계인 토글 {#toggle-moore-machine}
 
 표를 바꾸면 같은 세 부분이 다른 기계를 만듭니다. 토글은 상태 `OFF`와 `ON`, 입력 `t`를
 가집니다. `t`가 1이면 다음 상태는 다른 쪽이고, `t`가 0이면 같은 쪽입니다. 출력 `q`는 `ON`에서
@@ -141,7 +213,19 @@ always</Ref> 장의 요구대로 모든 경로에서 `next`가 대입됩니다. 
 
 <PredictTable id="toggle-table" model="toggle" cycles="1; 1; 0; 1; 0" />
 
-## 7. 정리 {#summary}
+## 10. 적용: 기계를 고치고, 직접 설계하기 {#apply-state-machines}
+
+이 장은 실습 문제 두 개로 마무리합니다. 두 번째 문제는 도움이 더 적습니다.
+
+| 문제 | 주어지는 것 | 할 일 |
+|---|---|---|
+| 상태 기계에서 잘못된 전이 찾기 | 이 장의 검출기, 다만 분기 하나가 틀림 | 출력에서 증상을 찾고, `case`를 상태표와 비교해 빠진 행을 찾아 고칩니다 |
+| 계약에서 세 상태 검출기 설계하기 | 포트와 계약만. `din`의 마지막 두 샘플이 1이면 `seen`이 1인 Moore 출력 | 상태표를 먼저 쓰고, 상태 레지스터, 다음 상태 `case`, 출력 논리를 작성합니다 |
+
+두 번째 문제의 채점은 계약을 지키는 인코딩이면 무엇이든 통과시키며, 실패하면 첫 번째로 틀린
+사이클, 에지 전후 어느 시점의 검사인지, 기대값과 실제값을 알려 줍니다.
+
+## 11. 정리 {#summary}
 
 | 요소 | 뜻 |
 |---|---|
@@ -149,7 +233,8 @@ always</Ref> 장의 요구대로 모든 경로에서 `next`가 대입됩니다. 
 | `localparam LOW = …` | 이름 붙은 상태 인코딩. n비트는 최대 2ⁿ 상태 |
 | `default`가 있는 `always @* case (state)` | 다음 상태 논리. 모든 경로에서 대입 |
 | 리셋이 있는 `always @(posedge clock)` | 상태 레지스터. `state`를 쓰는 유일한 곳 |
-| Moore / Mealy | 출력이 상태만 / 상태와 입력에서 |
+| Moore / Mealy | 출력이 상태만 읽어 에지에서만 바뀜 / 상태와 입력을 읽어 사이클 중간에도 바뀜 |
+| 출력에서 처음 틀린 줄 | 증상입니다. 상태, 다음 상태 분기, 출력 논리 가운데 어디서 생겼는지 거슬러 찾습니다 |
 
 이런 기계를 구동하는 테스트벤치 기법은 <Ref docs="verilog/testbench-techniques">테스트벤치
 기법</Ref> 장에, 신호를 VCD로 기록하는 방법은 <Ref docs="verilog/waveform-recording">파형

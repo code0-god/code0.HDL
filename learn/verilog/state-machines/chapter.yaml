@@ -2,19 +2,23 @@ title:
   en: A state machine from a state table
   ko: 상태표에서 상태 기계 만들기
 summary:
-  en: Turn a state table into a state register, a next-state case and output logic, predict a two-state rise detector cycle by cycle, and know what its waveform has to show.
-  ko: 상태표를 상태 레지스터, 다음 상태 case, 출력 논리로 옮기고, 두 상태 상승 검출기를 사이클 단위로 예측하고, 그 파형이 보여야 하는 것을 확인합니다.
+  en: Turn a state table into a state register, a next-state case and output logic, run a two-state rise detector and check its trace and waveform against the table, repair a broken transition, and design a three-state machine yourself.
+  ko: 상태표를 상태 레지스터, 다음 상태 case, 출력 논리로 옮기고, 두 상태 상승 검출기를 실행해 출력과 파형을 상태표와 비교한 뒤, 잘못된 전이를 고치고 세 상태 기계를 직접 설계합니다.
 objectives:
   en:
     - Write a state table with one row for every state and input combination before writing code
     - Translate the table into a state register, a next-state case with a default, and output logic
     - Tell a Moore output from a Mealy output and say which signals of the machine may change between edges
-    - Predict a two-state machine cycle by cycle from its table
+    - Predict a two-state machine cycle by cycle from its table, run it, and compare the trace and waveform line by line
+    - Trace a wrong output back to the faulty transition and fix it
+    - Design a three-state Moore machine from a contract and pass a grader that checks every cycle
   ko:
     - 코드를 쓰기 전에 모든 상태와 입력 조합마다 한 행이 있는 상태표를 작성할 수 있습니다
     - 상태표를 상태 레지스터, default가 있는 다음 상태 case, 출력 논리로 옮길 수 있습니다
     - Moore 출력과 Mealy 출력을 구분하고 기계의 어느 신호가 에지 사이에 바뀌어도 되는지 말할 수 있습니다
-    - 상태표에서 두 상태 기계를 사이클 단위로 예측할 수 있습니다
+    - 상태표에서 두 상태 기계를 사이클 단위로 예측하고, 실행한 출력과 파형을 한 줄씩 비교할 수 있습니다
+    - 틀린 출력에서 잘못된 전이를 거슬러 찾아 고칠 수 있습니다
+    - 계약에서 세 상태 Moore 기계를 설계해 매 사이클을 검사하는 채점을 통과할 수 있습니다
 provides:
   - verilog/fsm
 requires:
@@ -26,10 +30,14 @@ requires:
   - verilog/register-nonblocking
   - verilog/reset-enable
   - verilog/observation
-examples: []
-problems: []
+examples:
+  - verilog/waveform#rise-fsm
+problems:
+  - state-machines/rise-fsm-repair
+  - state-machines/two-ones
 checkpoint:
-  kind: concept
+  kind: grade
+  problem: state-machines/two-ones
 remediation:
   - state-and-registers
   - logic-and-truth-tables

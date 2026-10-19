@@ -1,4 +1,59 @@
-## 1. A BSV file is a package of modules {#package-and-module}
+## 1. Run the smallest BSV program first {#smallest-program}
+
+Before any syntax, run something. The smallest complete BSV design has three parts you will see
+in every chapter:
+
+| Part | What it is |
+|---|---|
+| `package` | the file; one package per file, named after it |
+| `module` | a piece of hardware; `mkTop` is the top of the design |
+| `rule` | what the hardware does in a clock cycle; a rule with no condition is ready in every cycle |
+
+`FirstRule.bsv` has one rule, `greet`, that prints a line and ends the simulation. Read the rule
+and decide what will appear before you press `Run`.
+
+<Check
+  id="first-rule-lines"
+  question="How many times does Hello, BSV appear in the output?"
+  answer="1"
+  explanation="The rule is ready in every cycle, so it fires in the first one. In that same firing it prints the line and calls $finish(0), which ends the simulation before a second cycle can start."
+/>
+
+<Example id="first-rule" file="FirstRule.bsv" note="one package, one module, one rule" />
+
+Press `Run`. The first two lines come from the compiler: `Verilog file created: mkTop.v` means
+`bsc` turned the BSV module into a Verilog module, and `Verilog binary file created: sim.out` means
+a simulator was built from it. Only the last line, `Hello, BSV`, comes from the design.
+
+**Structure versus simulation.** Two different things happened. `bsc` built hardware: a module
+`mkTop` whose rule `greet` has an enable signal that is true in every cycle. Then the simulator
+ran that hardware clock by clock. `$display` and `$finish` are simulation-only system tasks; in a
+chip the rule would still fire every cycle, but nothing would print and nothing would stop.
+
+Now change the program and predict each result before you run it.
+
+| Edit | Predict |
+|---|---|
+| Change the text `"Hello, BSV"` to your own message | only the printed line changes |
+| Add `$display("still the same cycle");` on the line before `$finish(0);` | how many lines the design prints, and in which order |
+
+<Check
+  id="same-cycle-display"
+  question="With the second $display added before $finish(0), what does the design print?"
+  options={["Only Hello, BSV", "Hello, BSV, then still the same cycle", "still the same cycle, then Hello, BSV", "Hello, BSV twice"]}
+  answer="Hello, BSV, then still the same cycle"
+  explanation="Both calls belong to the same rule and run in the same firing, in the order they are written. $finish(0) comes last, so both lines appear before the simulation ends."
+/>
+
+<Check
+  id="no-finish"
+  question="Predict without running it: you delete the line $finish(0);. What happens?"
+  options={["It prints once and stops", "It prints Hello, BSV in every cycle until the lab stops the run", "Compilation fails: a rule must end the simulation"]}
+  answer="It prints Hello, BSV in every cycle until the lab stops the run"
+  explanation="A rule with no condition is ready in every cycle, so it fires again and again. Nothing ends the simulation any more, so the lab's time limit stops it. This is the first thing to know about rules: they are not called once like a function; they fire whenever they are ready."
+/>
+
+## 2. A BSV file is a package of modules {#package-and-module}
 
 A BSV source file is one `package`, named after the file: `ValueMethod.bsv` opens with
 `package ValueMethod;` and closes with `endpackage`. Inside the package, the unit of hardware is
@@ -19,28 +74,14 @@ endmodule
 endpackage
 ```
 
-The type in parentheses is the interface the module offers to the outside. The smallest
-complete design prints one line and stops:
-
-```bsv
-package Hello;
-
-(* synthesize *)
-module mkHello(Empty);
-  rule greet;
-    $display("Hello, BSV");
-    $finish(0);
-  endrule
-endmodule
-
-endpackage
-```
+The type in parentheses is the interface the module offers to the outside. In `FirstRule.bsv`
+every line now has a name:
 
 | Code | Meaning |
 |---|---|
-| `package Hello;` … `endpackage` | Opens and closes the package; the file must be named `Hello.bsv` |
+| `package FirstRule;` … `endpackage` | Opens and closes the package; the file must be named `FirstRule.bsv` |
 | `(* synthesize *)` | An attribute asking `bsc` to emit this module as its own Verilog module |
-| `module mkHello(Empty);` | Starts module `mkHello`; the parenthesized type is the interface it offers |
+| `module mkTop(Empty);` | Starts module `mkTop`; the parenthesized type is the interface it offers |
 | `Empty` | An interface with no methods, typical for a top-level module that only drives a simulation |
 | `rule greet; … endrule` | A rule with no condition, so it may fire every cycle |
 | `$display`, `$finish(0)` | System tasks that print and end the simulation |
@@ -54,9 +95,9 @@ in <Ref docs="bsv/packages">Packages</Ref>.
 Run performs three steps: `bsc -verilog -g mkTop` compiles the BSV source to Verilog,
 `bsc -e mkTop -vsim iverilog` links a simulator with Icarus Verilog, and `vvp` runs it.
 
-## 2. An interface says what a module offers {#interface-declares-methods}
+## 3. An interface says what a module offers {#interface-declares-methods}
 
-### 2.1 Declaring an interface {#declaring-an-interface}
+### 3.1 Declaring an interface {#declaring-an-interface}
 
 Verilog describes a module from outside by its ports. BSV describes it by its methods. An
 `interface` is a **type** made of method prototypes, each with a name, argument types and a
@@ -93,38 +134,22 @@ endinterface
 The interface lists only names and types. Implementations, and the readiness conditions a
 method may carry, belong to the method definitions inside a module.
 
-### 2.2 The three kinds of method {#three-kinds-of-method}
+### 3.2 First, value methods {#three-kinds-of-method}
 
-A method's **return type** decides its kind.
+A method's **return type** decides its kind. This chapter needs only one kind: a method that
+returns a value, such as `Bit#(8)` or `Bool`, is a **value method**. Calling it reads the
+module's state and returns a result; it never changes anything, so reading it twice is the same
+as reading it once.
 
-| Return type | Kind | Changes state | Returns | Where you call it |
-|---|---|---|---|---|
-| `Action` | Action method | May | Nothing | Inside a rule or another action |
-| `ActionValue#(t)` | ActionValue method | May | A `t` | Inside a rule or action, bound with `<-` |
-| Anything else | Value method | Never | That type | Anywhere an expression may appear |
+`value` in `Counter` returns `Bit#(8)`, so it is a value method. Methods whose return type is
+`Action` or `ActionValue#(t)` change state; `add` in `Accumulator` above is one. What those two
+kinds promise, how a rule calls them, and how to choose among the three for a given contract are
+the subject of <Ref docs="bsv/methods-value-action-actionvalue" section="result-type-decides-kind">Methods: value, Action, ActionValue</Ref>,
+after you have written registers and rules yourself.
 
-```bsv
-interface Queue;
-  method Action enq(Bit#(8) x);        // command: changes state only
-  method ActionValue#(Bit#(8)) take;   // remove and return in one step
-  method Bool notEmpty;                // observation: returns a value only
-endinterface
-```
+## 4. State comes only from module instances {#state-from-module-instances}
 
-Pick the kind from the transaction's contract. If reading twice must have no effect, use a
-value method. If the caller is issuing a command, use an Action method. If the returned value
-and the state update must be inseparable, use an ActionValue method. Splitting `take` into a
-value method plus an Action method would hand the caller the job of making sure the value it
-read is the value that got removed.
-
-`value` in `Counter` returns `Bit#(8)`, so it is a value method: calling it reads state and
-returns a result, and changes nothing. One value method is enough for a first design. Action
-and ActionValue methods, and how a rule calls them, are the subject of
-<Ref docs="bsv/methods-value-action-actionvalue">Methods: value, Action, ActionValue</Ref>.
-
-## 3. State comes only from module instances {#state-from-module-instances}
-
-### 3.1 Instantiation binds an interface to a name {#instantiation-and-binding}
+### 4.1 Instantiation binds an interface to a name {#instantiation-and-binding}
 
 In BSV, anything that remembers a value from one cycle to the next exists **only because a
 module was instantiated**. Registers, FIFOs, memories and your own larger components are all
@@ -155,7 +180,7 @@ module, the register, and `Reg#(Bit#(8))` is the interface it provides.
 patterns and loop variables are names used within one computation. In `let x = queue.first;`,
 `x` creates no storage; it simply names the value `queue` is presenting right now.
 
-### 3.2 Definitions versus instances {#definitions-versus-instances}
+### 4.2 Definitions versus instances {#definitions-versus-instances}
 
 A **module definition** is a recipe for building hardware. A **module instance** is the
 hardware built from it. Instantiating one definition twice gives two independent copies of its
@@ -169,7 +194,7 @@ Reg#(Bit#(8)) b <- mkReg(0);   // a second register, independent of a
 Instances form a strict hierarchy: every instance except the top one has exactly one parent.
 The `mk` prefix on definition names is what lets you tell the recipe from the instances.
 
-### 3.3 The module keeps state and defines the method {#module-body-state-and-wiring}
+### 4.3 The module keeps state and defines the method {#module-body-state-and-wiring}
 
 `mkCounter` provides `Counter`. Its body has two lines, and they are two different kinds of
 thing.
@@ -184,7 +209,7 @@ cycle. Nothing in this design ever writes `count`, so that value is 42 in every 
 a register, and the rule that decides when, is the subject of
 <Ref docs="bsv/registers-and-one-rule">Registers and one rule</Ref>.
 
-## 4. The testbench instantiates the module and reads the method {#testbench-reads-method}
+## 5. The testbench instantiates the module and reads the method {#testbench-reads-method}
 
 A module does nothing on its own. `mkTop` is the testbench. It builds an instance with
 `Counter c <- mkCounter;` and then declares one `rule`. A rule is a block of actions that may
@@ -229,7 +254,7 @@ Verilog and runs it.
 11. Synthesis is not run in this course. `(* synthesize *)` only decides which modules become
 separate Verilog modules; it does not prove the design maps to a chip.
 
-## 5. Change one thing {#change-one-thing}
+## 6. Change one thing {#change-one-thing}
 
 Make two edits in the lab's editor, one at a time, and run after each.
 
@@ -263,7 +288,7 @@ module that yields a `Counter` once it is run. Only `<-` runs it.
 `<-` appears again later with a second meaning, running an action that returns a value. Both
 uses share one idea: run something, then bind its result.
 
-## 6. Types and elaboration {#types-and-elaboration}
+## 7. Types and elaboration {#types-and-elaboration}
 
 Widths are part of types. `Reg#(Bit#(8))` is a register interface for 8-bit values, and a width
 mismatch is caught by type checking before any hardware exists.
@@ -291,7 +316,7 @@ the one-rule-at-a-time model still hold for the parallel hardware that `bsc` gen
 <Ref docs="bsv/static-and-dynamic-semantics">Static and dynamic semantics</Ref> makes that
 model precise.
 
-## 7. Apply it: a value method must report the state {#apply-value-method-reports-state}
+## 8. Apply it: a value method must report the state {#apply-value-method-reports-state}
 
 In the Practice problem below, `mkCounter` has a second method, `set`, which writes the
 register, and `value` is defined as `count + 1`. The testbench loads `8'h2a` and reads back 43
@@ -302,13 +327,14 @@ unchanged, then run.
 The checkpoint for this chapter is running the example and comparing the printed value with
 your prediction; the Practice problem is the first exercise of the course.
 
-## 8. Summary {#summary}
+## 9. Summary {#summary}
 
 | Element | Meaning |
 |---|---|
 | `package` … `endpackage` | one file, one package, same name |
 | `interface` … `endinterface` | a type listing method prototypes; implementations live in modules |
-| method kinds | `Action` updates, `ActionValue#(t)` updates and returns, anything else is a value method that only observes |
+| `rule name; … endrule` | what happens in a clock cycle; with no condition it fires in every cycle |
+| value method | a method returning a value type; it only observes. `Action` and `ActionValue` methods come later |
 | `module mkName(Ifc);` … `endmodule` | a definition providing interface `Ifc`; a recipe, not hardware |
 | `Reg#(t) r <- mkReg(init);` | a register instance holding a `t`, starting at `init`; state exists only through instances |
 | `method t name = expr;` | a value method: reads, never writes |
@@ -316,7 +342,7 @@ your prediction; the Practice problem is the first exercise of the course.
 | `(* synthesize *)` | emit this module as its own Verilog module |
 | elaboration, execution | instances are built once while the structure is fixed; rules then fire cycle by cycle |
 
-## 9. Check your understanding {#check-your-understanding}
+## 10. Check your understanding {#check-your-understanding}
 
 1. Why do two instances of the same module definition hold separate state?
 

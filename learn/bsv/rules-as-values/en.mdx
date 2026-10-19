@@ -71,6 +71,33 @@ against the module's own rules in the usual way — see
 <Ref docs="bsv/rules-sharing-state">rules that share state</Ref> for the relations that decide
 which of them share a cycle.
 
+Apply both timescales to a loop that installs one rule per register.
+
+```bsv
+Vector#(3, Reg#(UInt#(4))) counts <- replicateM(mkReg(0));
+Reg#(UInt#(8)) cycle <- mkReg(0);
+
+for (Integer i = 0; i < 3; i = i + 1)
+  addRules(incrementRules(counts[i]));
+
+rule tick;
+  cycle <= cycle + 1;
+endrule
+
+rule finish (counts[0] == 3 && counts[1] == 3 && counts[2] == 3);
+  $display("cycle=%0d counts=%0d %0d %0d", cycle, counts[0], counts[1], counts[2]);
+  $finish(0);
+endrule
+```
+
+<Check
+  id="loop-installed-rules"
+  question="How many increment rules does the module hold, and what does finish print?"
+  options={["Three rules; cycle=3 counts=3 3 3", "One rule that visits the three registers in turn; cycle=9 counts=3 3 3", "Three rules that conflict, so only one register ever reaches 3"]}
+  answer="Three rules; cycle=3 counts=3 3 3"
+  explanation="The loop runs during elaboration and calls incrementRules three times, so addRules installs three separate rules. Each writes its own register, so they do not conflict and all three fire in cycles 0, 1 and 2. A run printed cycle=3 counts=3 3 3."
+/>
+
 ## 3. Common mistakes {#common-mistakes}
 
 ### 3.1 Building rules without installing them {#building-rules-without-installing}
@@ -82,6 +109,14 @@ Rules r = incrementRules(count);
 // Right: install the rules in the module
 addRules(incrementRules(count));
 ```
+
+<Check
+  id="rules-not-installed"
+  question="In RuleExpression.bsv you replace the addRules line with  Rules r = incrementRules(count);  What do bsc and the simulation show?"
+  options={["bsc compiles it without a warning, and the run prints nothing until the time limit stops it", "bsc reports that r is never used and stops", "count=3, because building the Rules value already adds the rule"]}
+  answer="bsc compiles it without a warning, and the run prints nothing until the time limit stops it"
+  explanation="Building a Rules value adds nothing to the module, and bsc does not complain about an unused one. With no increment rule, count stays 0, finish is never enabled, and $finish is never reached; the changed example compiled cleanly and printed nothing."
+/>
 
 The wrong version compiles, but no increment rule exists, so `count` never moves. When a counter
 stays still, check the guard, the readiness of called methods, and whether `addRules` was called.

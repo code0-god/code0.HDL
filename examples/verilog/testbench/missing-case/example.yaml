@@ -1,0 +1,9 @@
+order: 5
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp WrapCounter.v Tb.v && vvp sim.vvp"
+files:
+  - WrapCounter.v
+  - Tb.v
+waveform: true
+expect:
+  stdout: "VCD info: dumpfile dump\\.vcd opened for output\\.\\nSELF-CHECK checks=5 errors=0\\nRESULT PASS"

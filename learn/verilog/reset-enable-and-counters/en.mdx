@@ -52,6 +52,16 @@ and `enable` are sampled at each edge, and `q` counts modulo 16.
 
 <StepLab model="counter4" maxCycles={10} />
 
+**`reset` and `clear` are different inputs.** The model's input is called `clear`, and so is the
+input of the Practice problem `clear-enable-counter` in
+<Ref docs="verilog/design-from-a-requirement">Design from a requirement</Ref>. In the code, a
+synchronous `clear` looks exactly like this chapter's `reset`: the first branch of the chain, storing
+0. The difference is its job. `reset` puts the design into its starting state; it is raised when the
+system starts or restarts, and usually every register shares it. `clear` is a command of one block's
+normal operation, like `enable`: the design that uses the counter raises it whenever it wants to start
+counting again. A design can have both, and then `reset` comes first in the chain, `clear` second.
+When a requirement names its inputs, use its names and its priority, not this chapter's.
+
 ## 3. Priority is the order of the if/else chain {#priority-if-else-order}
 
 When two inputs are high at the same edge, the chain decides which one wins: the first condition
@@ -108,6 +118,19 @@ else                    count <= count + 4'd1;
 
 Compare with the last value you want to see, not the first value you want to avoid.
 
+The whole counter is now one transition contract. At every rising edge, the first row whose condition
+holds decides the next value:
+
+| Priority | Condition sampled at the rising edge | `count` after the edge |
+|---|---|---|
+| 1 | `reset` is 1 | 0, whatever `enable` and `count` are |
+| 2 | `enable` is 1 and `count` is the last value, `MAX` | 0, the wrap |
+| 3 | `enable` is 1 | `count + 1` |
+| 4 | none of the above | `count`, held |
+
+The decade counter is this table with `MAX` = 9 and `enable` always 1; the `if`/`else` chain is the
+table written top to bottom.
+
 <Check
   id="wrap-compare"
   question="The wrap branch is written else if (count == 4'd10) count <= 0;. What does the trace show?"
@@ -116,7 +139,87 @@ Compare with the last value you want to see, not the first value you want to avo
   explanation="At the edge where count is 9 the comparison is false, so the increment stores 10. Only at the next edge is count 10, and then the branch stores 0. The register shows 10 for one full cycle."
 />
 
-## 5. Run, then fix the counter {#run-then-fix-the-counter}
+## 5. Check every row of the contract in one run {#contract-run}
+
+`WrapCounter.v` follows the table with `MAX` = 5 in a 3-bit register, so it counts 0 to 5 and wraps.
+The wrap is the inner `if` of the `enable` branch, so it happens only on an enabled edge.
+
+<Example id="contract-counter" file="WrapCounter.v" note="reset, then enable with a wrap at 5, then hold" />
+
+`Tb.v` changes `reset` and `enable` only on falling edges and prints one `EDGE` line per rising
+edge. Two values are printed for the same register:
+
+- `prev` is `count` read **at** the edge, in the same time step as the `<=`, before the update. It is
+  the value the `if` chain decided from.
+- `count` is printed by `$strobe`, which waits until the end of the time step, **after** the `<=` has
+  updated the register. It is the value the edge produced, the same value a read on the next falling
+  edge would see.
+
+<Example id="contract-counter" file="Tb.v" />
+
+The inputs reach the edges in this order: `reset` alone; `enable` twice; both low; `enable` five times;
+`reset` with `enable`; `reset` alone again; `enable`. Use the contract table to predict `count` on the
+lines that test a single row.
+
+<Check
+  id="contract-hold"
+  question="EDGE t=35 reset=0 enable=0 prev=2 count=?"
+  answer="2"
+  explanation="Neither reset nor enable is 1, so row 4 applies: no branch assigns count and the register holds 2."
+/>
+
+<Check
+  id="contract-wrap"
+  question="EDGE t=75 reset=0 enable=1 prev=5 count=?"
+  answer="0"
+  explanation="enable is 1 and count is the last value 5, so row 2 applies and stores 0. A 3-bit register would not wrap by itself until 7 + 1."
+/>
+
+<Check
+  id="contract-reset-wins"
+  question="EDGE t=95 reset=1 enable=1 prev=1 count=?"
+  answer="0"
+  explanation="Row 1 is tested first and reset is 1, so count becomes 0. enable is never consulted on this edge."
+/>
+
+<Check
+  id="contract-after-reset"
+  question="reset stays 1 for the edges at 95 and 105. At 115 reset is 0 and enable is 1. What is count after the edge at 115?"
+  answer="1"
+  explanation="A second reset edge stores 0 again, so prev is 0 at 115. Counting restarts from 0, not from the value before the reset: 0 + 1 = 1."
+/>
+
+**Check the result.** Press `Run` and compare the twelve lines with the table.
+
+| Lines | Row of the contract | What to see |
+|---|---|---|
+| `t=5` | 1 | `prev=x count=0`: the register had never been assigned before the first reset edge |
+| `t=15`, `t=25` | 3 | `count` is `prev + 1` |
+| `t=35` | 4 | `prev=2 count=2`, held |
+| `t=45` to `t=65` | 3 | 3, 4, 5 |
+| `t=75` | 2 | `prev=5 count=0`, the wrap |
+| `t=95`, `t=105` | 1 | 0 on both edges, with `enable` 1 and then 0 |
+| `t=115` | 3 | 1, counting again from 0 |
+
+On every line `prev` and `count` differ unless the contract says hold or the register was already 0.
+That is the edge itself: the chain reads the old value, and the new value exists only after the
+nonblocking updates of the time step.
+
+**Change one thing.** In `Tb.v`, replace `$strobe` with `$display` and run again. Predict first.
+
+<Check
+  id="display-instead-of-strobe"
+  question="With $display instead of $strobe, what does the count column show on each EDGE line?"
+  options={["the same values as before", "the same value as prev on that line", "x on every line", "the value from two edges later"]}
+  answer="the same value as prev on that line"
+  explanation="$display prints immediately, in the same time step as the edge and before the nonblocking update, so count still holds its old value: the t=75 line reads prev=5 count=5. $strobe waited for the update. A testbench that reads on the falling edge, as the self-checking testbenches of this course do, gets the $strobe value."
+/>
+
+The scheduling behind this, the active and nonblocking-update regions of one time step, is in
+<Ref docs="verilog/registers-and-nonblocking" section="display-strobe-monitor">Registers and
+nonblocking assignment</Ref>. Put `$strobe` back before you go on.
+
+## 6. Run, then fix the counter {#run-then-fix-the-counter}
 
 Press `Run` on `Counter.v` above and read the trace with the previous chapter's rule: each `EDGE`
 line shows the value before the edge, each `AFTER` line the value after. Count how many edges
@@ -134,7 +237,7 @@ it, trace the nested `if` with `reset=1 enable=0` and restructure it as one chai
 The accumulator of that chapter settles the same kind of priority with its `clear` input and checks
 it against a model.
 
-## 6. Summary {#summary}
+## 7. Summary {#summary}
 
 | Element | Meaning |
 |---|---|
@@ -143,3 +246,6 @@ it against a model.
 | order of the chain | the first true condition wins the edge |
 | nested `if (enable) if (reset)` | reset ignored while enable is 0 |
 | `else if (count == 4'd9)` | wrap at a value the requirement sets |
+| contract table | reset, then wrap, then increment, then hold: the first true row decides each edge |
+| read at the edge vs `$strobe` | the value before the edge vs the value after it |
+| `reset` vs `clear` | same code shape; `reset` starts the system, `clear` is a command of normal operation |

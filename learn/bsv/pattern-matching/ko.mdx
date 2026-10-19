@@ -1,23 +1,16 @@
-# BSV — 패턴 매칭
-
 패턴 매칭은 값이 특정한 형태를 갖추었는지 검사하고, 검사에 성공하면 필요한 부분에
 이름을 붙입니다. tag를 확인한 다음 `payload`를 꺼내는 두 단계를 하나로 합치므로,
 tag가 다른 값에서 `payload`를 읽는 실수가 원천적으로 생기지 않습니다. 구조체,
 `tagged union`, 튜플, 리터럴에 사용할 수 있습니다. 이 장은 *BSV Language Reference
-Guide* 제11장의 패턴 매칭을 다룹니다.
-
-**이 장에서 배울 내용**
-
-- 패턴의 구성 요소인 상수, 패턴 변수, 와일드카드
-- 구조체 패턴과 `tagged union` 패턴의 중첩
-- `case ... matches` 문과 식, `&&&` 필터
-- `if` 조건과 `rule` 조건 안의 패턴 검사
-- 튜플과 구조체를 분해하는 `match` 선언
+Guide* 제11장을 따라 상수·패턴 변수·와일드카드, 구조체와 `tagged union` 패턴의
+중첩, `&&&` 필터가 붙는 `case ... matches`, `if` 조건과 `rule` 조건 안의 패턴
+검사, `match` 선언을 다룹니다.
 
 **먼저 알아 두면 좋은 것.**
-[사용자 정의 타입](/learn/ko/bsv/user-defined-types) 장의 구조체, `tagged union`,
-튜플과 [변수 선언과 문장](/learn/ko/bsv/bool-bit-and-functions) 장의
-`case`, `if` 문을 알고 있어야 합니다. 앞 장 [식](/learn/ko/bsv/bool-bit-and-functions)에서 배운
+<Ref docs="bsv/user-defined-types">사용자 정의 타입</Ref> 장의 구조체, `tagged union`,
+튜플과 <Ref docs="bsv/selection-and-dont-care">선택·case·don't-care 값</Ref> 장의
+일반 `case`, `if`를 알고 있어야 합니다.
+<Ref docs="bsv/bool-bit-and-functions">Bool·Bit와 순수 함수</Ref> 장에서 배운
 비트 선택은 이 장의 필터에서 다시 사용합니다.
 
 이 장의 동작은 모두 조합 논리입니다. `case ... matches`는 사용되는 사이클에 평가되는
@@ -64,6 +57,14 @@ if (packet matches tagged Data .request)
 **주의.** 현재 `bsc`는 이름이 겹치는지 모든 위치에서 검사하지는 않습니다.
 `match {.a, .a} = t;`는 컴파일되며 `a`에는 두 번째 원소가 조용히 결합됩니다. 이름이
 겹치지 않게 직접 관리하세요.
+
+<Check
+  id="pattern-variable-type"
+  question="Request의 필드는 Bit#(2) channel과 Bit#(8) payload입니다.  if (p matches tagged Data (Request { channel: .c })) r = c;  에서 c의 타입은 무엇이고, c는 어디에서 쓸 수 있을까요?"
+  options={["Bit#(2)이며 then 분기 안에서만 씁니다", "c가 payload 전체를 가리키므로 Bit#(8)입니다", "Bit#(2)이며 if 뒤의 함수 나머지 부분에서도 씁니다", "다른 변수처럼 if 앞에서 먼저 선언해야 합니다"]}
+  answer="Bit#(2)이며 then 분기 안에서만 씁니다"
+  explanation=".c가 놓인 자리가 channel 필드이므로 c는 선언 없이 Bit#(2)가 됩니다. 이름은 매칭이 성공한 경로, 즉 then 분기에만 있습니다. 그 밖에서 쓰면 bsc가 T0004 Unbound variable을 보고합니다."
+/>
 
 ### 1.3 `?` 자리가 있는 리터럴 패턴 {#literal-patterns-with-digits}
 
@@ -147,6 +148,14 @@ tagged Data (Request { channel: 1, payload: .value })   // channel이 1이어야
    바이트는 0이 아닙니다. 일치하는 항목이 없는 `case`를 지나 함수가 끝나지만 `bsc`는
    이를 오류로 처리하지 않고, 결과는 생성된 하드웨어가 우연히 만드는 값입니다.
    `default: return 0;` 항목을 추가하면 결과가 정해집니다.
+
+<Check
+  id="channel-filter-with-default"
+  question="첫 항목을  tagged Data (Request { channel: 1, payload: .value }): return value;  로 바꾸고 Flush 항목을  default: return 0;  으로 바꾸었습니다. mkTop은 여전히 channel 2를 보냅니다. 어떤 줄이 출력될까요?"
+  options={["data=00 flush=00", "data=a5 flush=00", "다른 channel의 Data를 처리하지 않으므로 bsc가 case를 거부합니다"]}
+  answer="data=00 flush=00"
+  explanation="Data 패킷은 tag 검사는 통과하지만 channel: 1에서 실패하므로 default로 넘어가 0을 반환합니다. Flush는 첫 항목의 tag 검사에서 실패하고 역시 default에 도달합니다. bsc는 처리 범위를 검사하지 않으므로 어느 쪽이든 오류는 없습니다."
+/>
 2. `.value`를 `.*`로 바꾸고 상수를 반환하게 해 보세요. 패턴은 여전히 tag와 구조체를
    검사하지만 이름은 결합하지 않습니다.
 
@@ -206,6 +215,14 @@ endcase
 일치했지만 필터가 거부한 결과이고, `other=0`은 패턴 자체가 실패한 결과입니다.
 출력만으로는 두 0을 구분할 수 없으므로 위와 같은 추적 표를 적어 두세요.
 
+<Check
+  id="filtered-arm-a9-aa"
+  question="추적 표에 두 줄을 더해 보세요. decodeSmall(8'ha9)와 decodeSmall(8'haa)는 각각 어느 항목이 처리하고 무엇을 반환할까요?"
+  options={["8'ha9는 필터 항목에서 9, 8'haa는 default에서 0", "둘 다 필터 항목에서 각각 9와 10", "8'ha9는 default에서 0, 8'haa는 필터 항목에서 10"]}
+  answer="8'ha9는 필터 항목에서 9, 8'haa는 default에서 0"
+  explanation="두 바이트 모두 상위 4비트가 1010이므로 패턴은 일치합니다. 이어서 필터가 하위 4비트를 10과 비교합니다. 9 < 10은 참이고 10 < 10은 거짓이므로 8'haa는 default로 넘어갑니다."
+/>
+
 **직접 바꿔 보세요.**
 
 1. 필터의 경계를 10에서 13으로 바꾸어 보세요. 선택 항목이 바뀌는 입력은 `8'hac`
@@ -231,6 +248,27 @@ Bit#(8) size = case (packet) matches
 변형에서 본 것처럼 `bsc`는 불완전한 항목 집합을 그대로 컴파일하고, 일치하는 항목이
 없으면 정해지지 않은 값을 만듭니다. 모든 `case`의 끝에 `default`를 두거나, 모든
 멤버를 처리하는 항목을 두세요.
+
+아래 함수를 읽고 결과가 정해지지 않는 입력을 찾아 보세요.
+
+```bsv
+typedef union tagged { void Idle; Bit#(8) Load; Bit#(8) Store; } Op deriving (Bits, Eq);
+
+function Bit#(8) opData(Op op);
+  case (op) matches
+    tagged Idle: return 0;
+    tagged Load .v: return v;
+  endcase
+endfunction
+```
+
+<Check
+  id="spot-non-exhaustive"
+  question="opData에서 결과가 정해지지 않는 입력은 무엇이고, opData를 컴파일할 때 bsc는 무엇을 보고할까요?"
+  options={["tagged Store이며, bsc는 오류도 경고도 없이 컴파일합니다", "tagged Store이며, bsc는 case가 모든 경우를 처리하지 않는다는 오류로 멈춥니다", "없습니다. bsc가 0을 반환하는 default를 암묵적으로 넣습니다", "tagged Idle입니다. void 멤버는 tag만으로 매칭할 수 없습니다"]}
+  answer="tagged Store이며, bsc는 오류도 경고도 없이 컴파일합니다"
+  explanation="Store를 적은 항목이 없고, 처리 범위를 검사하는 단계도 없습니다. 이 함수를 컴파일하고 opData(tagged Store 8'h3c)를 시뮬레이션하면 0도 3c도 아닌 aa가 출력됩니다. bsc가 채운 값입니다. tagged Store .v: return v; 항목이나 default 항목을 추가하세요."
+/>
 
 ## 4. 조건 안의 패턴 검사 {#pattern-tests-in-conditions}
 
@@ -263,6 +301,14 @@ if (request matches tagged Write .address &&& address < 16)
 제공할 방법이 없습니다. 문법도 이를 막습니다. `matches` 패턴 바로 뒤에 `&&`를 쓰면
 구문 오류 `P0005`가 발생하고, `bsc`는 `&&&`나 `)`가 와야 할 위치라고 보고합니다.
 `&&&` 뒤의 필터 안에서는 일반 `&&`를 써도 됩니다.
+
+<Check
+  id="guard-form"
+  question="레지스터 req가 주소 16 미만의 Write를 담고 있을 때만 rule이 실행되고, 본문에서 address를 써야 합니다. 어느 조건이 그렇게 동작할까요?"
+  options={["rule go (req matches tagged Write .address &&& address < 16);", "rule go (req matches tagged Write .address && address < 16);", "rule go (req matches tagged Write .address);  로 두고 본문 안에  if (address < 16)"]}
+  answer="rule go (req matches tagged Write .address &&& address < 16);"
+  explanation="&&&는 매칭이 address를 결합한 뒤에 주소를 검사하고, 두 항이 모두 rule 조건에 들어갑니다. 일반 &&는 구문 오류 P0005입니다. 비교를 본문으로 옮기면 컴파일은 되지만, rule이 16 이상의 주소를 포함한 모든 Write에서 실행됩니다."
+/>
 
 ## 5. `match` 선언 {#match-declarations}
 
@@ -316,6 +362,14 @@ match Pair { lo: .x, hi: .y } = p;              // 구조체: 필드 이름으�
    찾는 열쇠가 아닙니다.
 2. 비교를 위해 `Pair { lo: .x, hi: .y }` 같은 구조체 패턴을 생각해 보세요. 구조체
    패턴은 필드 이름으로 결합하므로 항목 순서를 바꾸어도 결과가 같습니다.
+
+<Check
+  id="choose-match-form"
+  question="두 작업에 각각 어떤 구문이 맞을까요? (1) 함수가 Tuple2#(Bool, Bit#(8))를 돌려주고 두 부분이 모두 필요합니다. (2) Packet은 Data일 수도 Flush일 수도 있고, Data의 payload가 필요합니다."
+  options={["(1) match {.ok, .data} = f(x);  (2) default 항목을 둔 case (packet) matches", "(1) default 항목을 둔 case (f(x)) matches  (2) match tagged Data .request = packet;", "둘 다 타입이 정해져 있으므로 match 선언"]}
+  answer="(1) match {.ok, .data} = f(x);  (2) default 항목을 둔 case (packet) matches"
+  explanation="튜플에는 두 원소가 항상 있으므로 match 선언으로 이름만 붙이면 됩니다. tagged union은 어느 멤버든 담을 수 있으므로 고르는 구문이 필요합니다. case ... matches나 if ... matches를 쓰고, 처리하지 않는 멤버의 결과도 정해 두세요."
+/>
 
 ## 6. 자주 하는 실수 {#common-mistakes}
 

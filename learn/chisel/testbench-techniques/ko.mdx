@@ -14,6 +14,14 @@
 3번 작업 덕분에 테스트 시작 부분에서 설계를 직접 리셋할 필요가 없습니다. chiseltest가
 리셋에 쓴 사이클은 실패 메시지의 step 번호에 포함되지 않습니다.
 
+<Check
+  id="peek-before-after-step"
+  question="Acc에서 next는 acc + in이고 sum은 레지스터 acc입니다. 본문 처음에 en을 1, in을 3으로 인가하고 두 출력을 peek한 뒤 clock.step()을 부르고 다시 두 출력을 peek합니다. 두 번의 peek 결과는 무엇일까요?"
+  options={["next=3 sum=0, 그다음 next=6 sum=3", "next=0 sum=0, 그다음 next=3 sum=3", "next=3 sum=3, 그다음 next=6 sum=6", "next=3 sum=0, 그다음 next=3 sum=3"]}
+  answer="next=3 sum=0, 그다음 next=6 sum=3"
+  explanation="리셋이 이미 acc를 0으로 만들어 두었습니다. next는 조합 출력이므로 poke 즉시 0 + 3을 보여 주고, sum은 에지를 기다립니다. step이 acc에 3을 저장하고, in이 아직 3이므로 next는 3 + 3 = 6이 됩니다."
+/>
+
 ## 2. 실패한 `expect` 읽기 {#reading-a-failed-expectation}
 
 성립하지 않은 `expect`는 테스트벤치가 만드는 가장 유용한 정보입니다. 어느 step에서 어느
@@ -41,6 +49,14 @@
 `In step 2`는 본문의 `clock.step()` 두 번을 센 값이며, 본문 전의 리셋 사이클은 들어가지
 않습니다. `expect` 뒤의 `println`은 실행되지 않으므로 표준 출력은 비어 있습니다. stack
 trace의 `Tb.scala` 줄 번호가 실패한 `expect`를 가리킵니다.
+
+<Check
+  id="expect-moved-earlier"
+  question="expect(8.U, ...) 줄을 첫 번째 clock.step() 바로 뒤로 옮기면 실패 메시지는 무엇으로 시작할까요?"
+  options={["In step 1: io_sum=3 (0x3) did not equal expected=8 (0x8)", "In step 2: io_sum=3 (0x3) did not equal expected=8 (0x8)", "In step 1: io_sum=0 (0x0) did not equal expected=8 (0x8)", "In step 0: io_sum=3 (0x3) did not equal expected=8 (0x8)"]}
+  answer="In step 1: io_sum=3 (0x3) did not equal expected=8 (0x8)"
+  explanation="본문의 step이 한 번만 실행되었고 리셋 사이클은 세지 않으므로 step 1이 보고됩니다. 그 에지에서 0 + 3이 저장되었으므로 실제 값은 3입니다."
+/>
 
 실제 작업에서는 설계 버그가 원인인 경우도 그만큼 많습니다. 먼저 설계와 기댓값 가운데
 어느 쪽이 틀렸는지 판단하세요. step 번호는 조사할 사이클을 알려 주므로, 그 사이클을
@@ -120,6 +136,14 @@ dut.clock.setTimeout(0)          // 검사를 끕니다
 메시지는 마지막 `poke`, 곧 `start`를 0으로 내린 뒤 step 20번이 지났다는 뜻입니다.
 timeout은 `done`이 0으로 남은 원인을 알지 못하며 테스트벤치의 대기 시간에 상한만 둡니다.
 `DONE` 줄은 출력되지 않습니다.
+
+<Check
+  id="timeout-fix"
+  question="다음 가운데 하나만 바꿔서 이 테스트가 DONE을 출력하게 하는 것은 무엇일까요?"
+  options={["setTimeout(0)", "setTimeout(1000)", "dut.io.start.poke(false.B) 삭제", "반복할 때마다 done을 두 번 peek"]}
+  answer="dut.io.start.poke(false.B) 삭제"
+  explanation="설계는 start가 1인 동안에만 세므로 어떤 timeout 값으로도 done이 1이 되지 않습니다. setTimeout(0)은 끝없이 기다리고 setTimeout(1000)은 더 늦게 실패할 뿐입니다. peek을 더해도 달라지지 않습니다. start를 1로 유지하면 step 10번 뒤 count가 10이 되고, 이는 한도 20보다 작습니다."
+/>
 
 **직접 바꿔 보세요.**
 

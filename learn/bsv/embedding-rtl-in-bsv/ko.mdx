@@ -201,6 +201,14 @@ default_reset rst(RST_N);
 두 문장은 래퍼의 기본 클록을 RTL 포트 `CLK`에, 기본 리셋을 `RST_N`에 연결합니다.
 BVI 리셋 입력은 활성 로우로 가정하므로 흔히 쓰는 `RST_N` 관례와 맞습니다.
 
+<Check
+  id="reset-polarity-mismatch"
+  question="ExternalRegister를 고쳐 RST 포트가 하이일 때 리셋되게(if (RST) Q_OUT <= 0) 만들었습니다. 래퍼는 default_reset rst(RST);로 적고 테스트 rule은 그대로 둡니다. 어떻게 될까요?"
+  options={["컴파일과 연결은 모두 통과하고 stored = 00이 출력됩니다. BSV 리셋이 끝나면 RST가 계속 하이여서 RTL이 리셋에 묶여 있습니다", "포트 이름이 _N으로 끝나지 않으므로 bsc가 default_reset을 거부합니다", "리셋 극성은 첫 사이클에만 영향을 주므로 stored = 5a가 출력됩니다"]}
+  answer="컴파일과 연결은 모두 통과하고 stored = 00이 출력됩니다. BSV 리셋이 끝나면 RST가 계속 하이여서 RTL이 리셋에 묶여 있습니다"
+  explanation="BVI는 리셋 포트를 활성 로우로 구동하므로, 해제된 BSV 리셋은 RST에 1로 나타납니다. bsc도 Verilog 엘라보레이션도 RTL이 그 포트를 어떻게 쓰는지 모릅니다. 이 변형을 실행하면 stored = 00이 출력됩니다. 쓰기 호출은 있었지만 레지스터가 매 에지마다 리셋되었습니다."
+/>
+
 ### 3.3 예제: 외부 레지스터에 쓰고 읽기 {#example-external-register}
 
 `ClockedRegister.bsv`는 Enable이 있는 8비트 레지스터 `ExternalRegister`를 감쌉니다.
@@ -256,6 +264,47 @@ BVI 리셋 입력은 활성 로우로 가정하므로 흔히 쓰는 `RST_N` 관�
    `write SB read`라고 선언했다면 `bsc`는 읽기가 새 값을 본다고 가정했을 것이고, 그
    선언은 하드웨어를 잘못 기술하게 됩니다.
 
+**처음 보는 모듈 대응시켜 보기.** `ExtBuffer`는 항목 하나짜리 버퍼입니다.
+`ENQ_RDY`가 하이인 동안 데이터를 받고, `DEQ_RDY`가 하이인 동안 `FIRST`로 값을
+보여 주며, `DEQ_EN` 펄스를 받으면 비웁니다.
+
+```verilog
+module ExtBuffer (
+  input  wire       CLK,
+  input  wire       RST_N,
+  input  wire [7:0] ENQ_DATA,
+  input  wire       ENQ_EN,
+  output wire       ENQ_RDY,   // 버퍼가 비어 있는 동안 하이
+  input  wire       DEQ_EN,
+  output wire       DEQ_RDY,   // 버퍼가 차 있는 동안 하이
+  output wire [7:0] FIRST
+);
+```
+
+```bsv
+interface BufIfc;
+  method Action enq(Bit#(8) x);
+  method Action deq;
+  method Bit#(8) first;
+endinterface
+```
+
+<Check
+  id="map-buffer-methods"
+  question="default_clock clk(CLK);와 default_reset rst(RST_N);을 쓴다고 할 때 ExtBuffer에 맞는 method 대응은 어느 것일까요?"
+  options={["method enq(ENQ_DATA) enable(ENQ_EN) ready(ENQ_RDY);  method deq() enable(DEQ_EN) ready(DEQ_RDY);  method FIRST first() ready(DEQ_RDY);", "method enq(ENQ_DATA) enable(ENQ_RDY) ready(ENQ_EN);  method deq() enable(DEQ_RDY) ready(DEQ_EN);  method FIRST first();", "method enq(ENQ_DATA) enable(ENQ_EN);  method deq() enable(DEQ_EN);  method FIRST first();"]}
+  answer="method enq(ENQ_DATA) enable(ENQ_EN) ready(ENQ_RDY);  method deq() enable(DEQ_EN) ready(DEQ_RDY);  method FIRST first() ready(DEQ_RDY);"
+  explanation="enable에는 호출할 때 BSV가 펄스를 넣는 RTL 입력을, ready에는 호출을 막는 RTL 출력을 적습니다. first는 버퍼가 차 있을 때만 유효하므로 DEQ_RDY를 함께 씁니다. 생산 rule과 소비 rule을 붙여 실행하면 이 대응은 got 1, got 2, got 3, got 4를 출력합니다. 두 절을 뒤바꾼 대응도 오류 하나 없이 컴파일과 엘라보레이션을 통과하지만 아무것도 출력하지 않습니다. BSV가 RTL의 출력인 ENQ_RDY를 구동하고, 아무도 구동하지 않는 ENQ_EN을 기다리기 때문입니다."
+/>
+
+<Check
+  id="omitted-enq-ready"
+  question="바른 대응에서 enq의 ready(ENQ_RDY)만 빼 보세요. produce rule은 매 사이클 enq를 호출하고 consume rule은 first와 deq를 호출하며, 스케줄은 enq가 first, deq와 충돌(C)한다고 적혀 있습니다. 무엇이 보일까요?"
+  options={["bsc가 consume은 결코 실행되지 않는다는 G0021 경고를 내고, 실행하면 아무것도 출력되지 않습니다", "버퍼가 차 있는 동안 ENQ_EN은 무시되므로 got 1~got 4가 그대로 출력됩니다", "ENQ_RDY가 연결되지 않아 Verilog 엘라보레이션이 실패합니다"]}
+  answer="bsc가 consume은 결코 실행되지 않는다는 G0021 경고를 내고, 실행하면 아무것도 출력되지 않습니다"
+  explanation="ready가 없으면 enq는 항상 준비되어 있다고 약속한 것이므로 produce는 매 사이클 실행될 수 있습니다. produce는 consume과 충돌하고 bsc는 produce를 더 긴급한 rule로 정했으므로(경고 G0010) consume에는 사이클이 돌아가지 않습니다. bsc는 G0021, According to the generated schedule, rule consume can never fire를 보고합니다. 쓰지 않는 RTL 출력은 엘라보레이션 오류가 아닙니다."
+/>
+
 ## 4. `schedule` 선언 {#schedule-declarations}
 
 ### 4.1 method 쌍의 관계 선언하기 {#relating-method-pairs}
@@ -299,6 +348,14 @@ schedule (write) C (write);
 method 쌍에 관계가 하나도 없으면 `bsc`는 경고 `P0200`("No scheduling annotation
 given")을 내고 충돌로 가정합니다. 같은 쌍에 서로 다른 연산자를 두 번 선언하면
 오류입니다. method가 자기 자신과 이루는 쌍까지 포함해 모든 쌍을 점검하세요.
+
+<Check
+  id="missing-schedule-pair"
+  question="ExtBuffer 래퍼가 schedule (first) CF (first); (first) SB (deq); (first, deq) C (enq); (enq) C (enq);만 선언합니다. bsc는 무엇을 보고할까요?"
+  options={["경고 P0200: deq와 deq 사이에 스케줄 주석이 없으며, 그 쌍을 충돌로 처리합니다", "없습니다. method는 한 사이클에 두 번 호출될 수 없으므로 deq와 deq에는 관계가 필요 없습니다", "오류입니다. 모든 쌍을 적기 전에는 래퍼가 컴파일되지 않습니다"]}
+  answer="경고 P0200: deq와 deq 사이에 스케줄 주석이 없으며, 그 쌍을 충돌로 처리합니다"
+  explanation="method가 자기 자신과 이루는 쌍까지 모든 쌍에 관계가 필요합니다. bsc는 No scheduling annotation given between method deq and method deq를 출력하고 충돌로 가정한 채 계속합니다. schedule (deq) C (deq);를 더하면 경고가 사라지고 같은 계약이 문장으로 남습니다."
+/>
 
 ## 5. 정적 파라미터 {#static-parameters}
 
@@ -428,6 +485,14 @@ RTL의 양방향 포트를 `Inout#(t)`로 가져오고, `ifc_inout`은 기존 BS
 
 포트 이름 오류는 스케줄을 완화해도 고쳐지지 않습니다. 사실과 다른 always-ready
 약속은 컴파일과 연결을 깨끗하게 통과한 뒤 실제 프로토콜을 깨뜨릴 수 있습니다.
+
+<Check
+  id="phase-for-symptom"
+  question="BSC 컴파일과 Verilog 엘라보레이션은 모두 깨끗한데, start를 호출하는 rule이 시뮬레이션에서 한 번도 실행되지 않습니다. 가장 먼저 무엇을 확인해야 할까요?"
+  options={["파형에서 start의 ready 포트와 리셋 연결", "생성된 인스턴스와 RTL의 포트 이름", "스케줄의 C를 모두 CF로 바꾸기"]}
+  answer="파형에서 start의 ready 포트와 리셋 연결"
+  explanation="포트 이름이 틀렸다면 엘라보레이션에서 이미 멈추었을 것입니다. rule이 전혀 실행되지 않는다면 암묵적 조건을 의심해야 합니다. ready 포트가 계속 로우이거나, ready와 enable이 뒤바뀌었거나, RTL이 리셋에 묶여 있는 경우입니다. 스케줄을 완화하면 거짓 약속만 늘어납니다."
+/>
 
 BVI 래퍼는 되도록 얇게 유지하세요. 파라미터 연결, method와 포트 대응, 클록과 리셋
 선언, 빠짐없는 스케줄과 경로 선언만 담고, 버퍼링, 중재, 정책은 `bsc`가 검사할 수 있는

@@ -1,24 +1,16 @@
-# Chisel — 열거형
-
 상태 레지스터를 `RegInit(0.U(2.W))`처럼 숫자로 만들면 한 파일은 `3.U`를, 다른 파일은
 `2.U`를 "완료" 상태로 써도 아무 오류가 나지 않습니다. 숫자에는 이름도 타입도 없기
 때문입니다. Chisel의 `ChiselEnum`은 값마다 이름을 붙이고, 인코딩과 폭을 정하고, 값의
 집합을 독립된 하드웨어 타입으로 만듭니다. 이 장은 공식 Chisel 문서 *Explanations*의
 "Enumerations"와, 열거형 값으로 분기할 때 쓰는 `switch`/`is`를 다룹니다.
 
-**이 장에서 배울 내용**
-
-- `ChiselEnum` 선언과 Chisel이 정하는 인코딩과 폭
-- `Value(n.U)`로 인코딩을 명시하는 방법
-- 레지스터, 포트, `Bundle` 필드로 쓰는 열거형 타입
-- `switch`/`is`로 작성하는 상태 기계
-- `asUInt`, 일반 형변환, `safe`를 이용한 열거형과 비트 사이의 변환
-
-**먼저 알아 두면 좋은 것.** [조합 회로](/learn/ko/chisel/mux-when-and-wires) 장의
-`when`/`.otherwise`와 `Wire`, [순차 회로](/learn/ko/chisel/registers-and-step) 장의
-`RegInit`과 레지스터가 클록 에지에서 갱신되는 규칙을 사용합니다. 포트와 `Bundle`은 바로
-앞 장인 [인터페이스와 연결](/docs/ko/chisel/interfaces-and-connections)까지 써 온 방식을
-그대로 사용합니다.
+**먼저 알아 두면 좋은 것.**
+<Ref docs="chisel/mux-when-and-wires" section="when-elsewhen-otherwise">Mux·when·Wire</Ref> 장의
+`when`/`.otherwise`와 `Wire`,
+<Ref docs="chisel/registers-and-step" section="reginit-state-with-a-reset-value">레지스터와 step</Ref> 장의
+`RegInit`과 레지스터가 클록 에지에서 갱신되는 규칙을 사용합니다. 포트와 `Bundle`은
+<Ref docs="chisel/bundles-and-vecs" section="bundle">Bundle과 Vec</Ref> 장에서 배운 방식을 그대로
+사용합니다.
 
 열거형은 두 단계에 걸쳐 존재합니다. 선언은 `elaboration` 중에 한 번 실행되는 Scala
 코드이며, 이때 이름과 번호와 폭이 모두 확정됩니다. 열거형 값은 하드웨어입니다. 열거형

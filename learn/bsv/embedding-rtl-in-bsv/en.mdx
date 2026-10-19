@@ -211,6 +211,14 @@ These statements connect the wrapper's default clock to the RTL port `CLK` and
 the default reset to `RST_N`. BVI reset inputs are assumed active low, which
 matches the common `RST_N` convention.
 
+<Check
+  id="reset-polarity-mismatch"
+  question="A variant of ExternalRegister resets while its port RST is high (if (RST) Q_OUT <= 0). The wrapper says default_reset rst(RST); and the test rules are unchanged. What happens?"
+  options={["Everything compiles and links, and the run prints stored = 00: once BSV reset ends, RST stays high and holds the RTL in reset", "bsc rejects default_reset because the port name does not end in _N", "The run prints stored = 5a, because reset polarity only matters during the first cycle"]}
+  answer="Everything compiles and links, and the run prints stored = 00: once BSV reset ends, RST stays high and holds the RTL in reset"
+  explanation="BVI drives a reset port as active low, so the deasserted BSV reset is a 1 on RST. Neither bsc nor Verilog elaboration knows what the RTL does with that port. Running this variant printed stored = 00: the write happened, but the register was held in reset at every edge."
+/>
+
 ### 3.3 Example: writing and reading an external register {#example-external-register}
 
 `ClockedRegister.bsv` wraps `ExternalRegister`, an 8-bit register with an
@@ -268,6 +276,47 @@ The cycle trace is:
    `write SB read`, `bsc` would assume the read sees the new value, and the
    declaration would misdescribe the hardware.
 
+**Map a module you have not seen.** `ExtBuffer` is a one-entry buffer. It
+accepts data while `ENQ_RDY` is high, offers it on `FIRST` while `DEQ_RDY` is
+high, and empties itself when `DEQ_EN` is pulsed.
+
+```verilog
+module ExtBuffer (
+  input  wire       CLK,
+  input  wire       RST_N,
+  input  wire [7:0] ENQ_DATA,
+  input  wire       ENQ_EN,
+  output wire       ENQ_RDY,   // high while the buffer is empty
+  input  wire       DEQ_EN,
+  output wire       DEQ_RDY,   // high while the buffer is full
+  output wire [7:0] FIRST
+);
+```
+
+```bsv
+interface BufIfc;
+  method Action enq(Bit#(8) x);
+  method Action deq;
+  method Bit#(8) first;
+endinterface
+```
+
+<Check
+  id="map-buffer-methods"
+  question="Which method mapping matches ExtBuffer, assuming default_clock clk(CLK); and default_reset rst(RST_N);?"
+  options={["method enq(ENQ_DATA) enable(ENQ_EN) ready(ENQ_RDY);  method deq() enable(DEQ_EN) ready(DEQ_RDY);  method FIRST first() ready(DEQ_RDY);", "method enq(ENQ_DATA) enable(ENQ_RDY) ready(ENQ_EN);  method deq() enable(DEQ_RDY) ready(DEQ_EN);  method FIRST first();", "method enq(ENQ_DATA) enable(ENQ_EN);  method deq() enable(DEQ_EN);  method FIRST first();"]}
+  answer="method enq(ENQ_DATA) enable(ENQ_EN) ready(ENQ_RDY);  method deq() enable(DEQ_EN) ready(DEQ_RDY);  method FIRST first() ready(DEQ_RDY);"
+  explanation="enable names the RTL input that BSV pulses on a call, and ready names the RTL output that guards the call. first is valid only while the buffer is full, so it shares DEQ_RDY. With a producer rule and a consumer rule, this mapping printed got 1, got 2, got 3, got 4. The swapped version also compiled and elaborated without a single error, yet printed nothing: BSV drove the RTL's ENQ_RDY output and waited on its own undriven ENQ_EN."
+/>
+
+<Check
+  id="omitted-enq-ready"
+  question="Keep the right mapping but drop ready(ENQ_RDY) from enq. A rule produce calls enq every cycle; a rule consume calls first and deq; the schedule says enq conflicts (C) with first and deq. What do you see?"
+  options={["bsc warns G0021 that consume can never fire, and the run prints nothing", "The same got 1 to got 4 lines; ENQ_EN is ignored while the buffer is full", "Verilog elaboration fails because ENQ_RDY is left unconnected"]}
+  answer="bsc warns G0021 that consume can never fire, and the run prints nothing"
+  explanation="Without ready, enq is promised always ready, so produce can fire in every cycle. It conflicts with consume and bsc made it the more urgent rule (warning G0010), so consume never gets a cycle: bsc reports G0021, According to the generated schedule, rule consume can never fire. An unused RTL output is not an elaboration error."
+/>
+
 ## 4. `schedule` declarations {#schedule-declarations}
 
 ### 4.1 Relating method pairs {#relating-method-pairs}
@@ -313,6 +362,14 @@ If a pair of methods has no relation at all, `bsc` warns with `P0200`, "No
 scheduling annotation given", and assumes a conflict. Declaring the same pair
 twice with different operators is an error. Check every pair of methods,
 including each method with itself.
+
+<Check
+  id="missing-schedule-pair"
+  question="The ExtBuffer wrapper declares schedule (first) CF (first); (first) SB (deq); (first, deq) C (enq); (enq) C (enq); and nothing else. What does bsc report?"
+  options={["Warning P0200: no scheduling annotation between deq and deq; bsc treats the pair as conflicting", "Nothing: a method cannot be called twice in one cycle, so deq with deq needs no relation", "An error: the wrapper does not compile until every pair is listed"]}
+  answer="Warning P0200: no scheduling annotation between deq and deq; bsc treats the pair as conflicting"
+  explanation="Every pair needs a relation, including a method with itself. bsc printed No scheduling annotation given between method deq and method deq and carried on with a conflict. Adding schedule (deq) C (deq); silences the warning and states the same contract."
+/>
 
 ## 5. Static parameters {#static-parameters}
 
@@ -446,6 +503,14 @@ Classify a failure by phase before editing schedules or wiring.
 
 A wrong port name is not fixed by weakening a schedule. A false always-ready
 claim may compile and link cleanly yet break the real protocol.
+
+<Check
+  id="phase-for-symptom"
+  question="BSC and Verilog elaboration are both clean, but a rule that calls start never fires in simulation. Which check comes first?"
+  options={["The ready port of start and the reset binding, in the waveform", "The RTL port names against the generated instance", "Replace every C in the schedule with CF"]}
+  answer="The ready port of start and the reset binding, in the waveform"
+  explanation="A wrong port name would already have stopped elaboration. A rule that never fires points at its implicit condition: a ready port that stays low, a swapped ready and enable, or an RTL held in reset. Weakening the schedule would only add false promises."
+/>
 
 Keep a BVI wrapper as thin as possible. It should map parameters, map methods
 and ports, declare clocks and resets, and state complete schedule and path

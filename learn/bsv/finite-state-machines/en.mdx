@@ -347,15 +347,24 @@ Both branches write different registers, so they are independent; after the
 
 ### 5.2 `par` follows normal scheduling {#par-follows-normal-scheduling}
 
-Every action inside a branch is still an atomic rule action. Branches that
-write the same register or call the same method conflict, and `par` does not
-make that conflict go away. If both branches of a `par` write `x`, `bsc`
-compiles the design but warns with `G0036` and `G0117`: one generated rule
-"shadows the effects" of the other, and only one of the two writes survives,
-exactly as two rules writing one register did in
-<Ref docs="bsv/rules-sharing-state">Rules that share state</Ref>. If exact
-cycle-level overlap is part of your design contract, check the scheduling
-warnings or write explicit rules.
+Every action inside a branch becomes a generated rule, and `par` does not
+change how rules are scheduled. Two branches that write `x` and do not read it
+are not a conflict but the shadowing case: `bsc` compiles the design with
+warnings `G0036` and `G0117`, naming generated rules such as `f_action_l7c28`
+(built from the source line and column), and only the write later in the
+schedule survives. Branches in which each reads what the other writes are a
+genuine conflict and cannot share a cycle. Both cases behave exactly as two
+rules did in <Ref docs="bsv/rules-sharing-state">Rules that share state</Ref>.
+If exact cycle-level overlap is part of your design contract, check the
+scheduling warnings or write explicit rules.
+
+<Check
+  id="par-same-register"
+  question="An FSM runs par x <= 1; x <= 2; endpar starting from x = 0. What does bsc report, and what does x hold when the FSM is done?"
+  options={["Compile error G0004, so nothing runs", "Warnings G0036 and G0117, and x is 2", "Warnings G0010 and G0021, and x is 1"]}
+  answer="Warnings G0036 and G0117, and x is 2"
+  explanation="The two branches are separate generated rules, so this is not G0004, which is two writes inside one action. Neither branch reads x, so there is no read/write cycle and no G0010; bsc warns that the second branch's rule shadows the first's write. With bsc 2026.01 the FSM finishes with x = 2. Change the par to seq if both writes must be observable in order."
+/>
 
 ## 6. Common mistakes {#common-mistakes}
 
@@ -428,7 +437,7 @@ amount of work or a final state before choosing the loop form.
 ### 6.5 Writing one register from two `par` branches {#writing-one-register-from-two-par-branches}
 
 ```bsv
-// Wrong: the branches conflict on x
+// Wrong: one branch's write of x shadows the other's
 par
   x <= 1;
   x <= 2;
@@ -443,7 +452,7 @@ endseq
 
 The wrong version compiles with warnings `G0036` and `G0117`, and one of the
 writes is lost. `par` only says the branches may overlap; it does not make
-conflicting writes safe.
+two writes to one register meaningful.
 
 ## 7. When to use `StmtFSM` {#when-to-use-stmtfsm}
 
@@ -469,7 +478,7 @@ cycles.
 | `action ... endaction` | groups writes into one step; reads see the entry state |
 | Loops | `repeat` fixes the work, `while` the target state; `for` uses register indices |
 | `await` | holds only this FSM; other rules keep running |
-| `par` | branches may overlap, but conflicting branches still conflict |
+| `par` | branches may overlap; writes to one register shadow, and read/write cycles conflict, as between rules |
 
 ## 9. Check your understanding {#check-your-understanding}
 
@@ -508,9 +517,10 @@ cycles.
    <details>
    <summary>Show answer</summary>
 
-   Each branch action is still an atomic rule action. Branches that conflict
-   on a register or a method are scheduled like any conflicting rules, and one
-   may shadow or delay the other.
+   Each branch action becomes a generated rule and is scheduled like any other
+   rule. A later branch's write to the same register shadows an earlier one,
+   and branches in which each reads what the other writes conflict and cannot
+   share a cycle.
 
    </details>
 

@@ -12,3 +12,5 @@
   필요하지 않다.
 "DoubleReady is an observable intermediate state between the two atomic transitions.": |
   DoubleReady는 두 원자적 전이 사이에서 관찰 가능한 중간 상태다.
+"Both rules fire in cycle 0. copy reads x, and incr writes x.": |
+  두 rule은 사이클 0에 함께 실행된다. copy는 x를 읽고 incr는 x에 쓴다.

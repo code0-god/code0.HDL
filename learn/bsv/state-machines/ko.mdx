@@ -244,3 +244,11 @@ endrule
    바깥에서 중간 단계를 볼 필요가 없을 때만 옳은 선택입니다.
 
    </details>
+
+<Check
+  id="exclusive-shared-write"
+  question="rule ra(state == A)는 count <= count + 1과 state <= B를 쓰고, rule rb(state == B)는 count <= count + 5와 state <= C를 씁니다. 둘 다 count와 state를 읽고 씁니다. bsc 2026.01은 무엇을 보고합니까?"
+  options={["G0036과 G0117. 두 rule이 모두 count에 씁니다", "G0010과 G0021. 각자 상대가 쓰는 것을 읽습니다", "경고가 없습니다. bsc가 두 guard는 함께 참이 될 수 없음을 증명합니다"]}
+  answer="경고가 없습니다. bsc가 두 guard는 함께 참이 될 수 없음을 증명합니다"
+  explanation="guard가 없다면 count와 state를 두고 읽기/쓰기 순환이 생깁니다. 하지만 bsc는 state == A와 state == B가 한 레지스터를 서로 다른 레이블과 비교한다는 것을 알아보므로, 두 rule은 상호 배타적이고 한 사이클 안에서 순서를 정할 필요가 없습니다. 스케줄링 경고 없이 컴파일되고, count = 0에서 시작하면 count = 6으로 끝납니다."
+/>

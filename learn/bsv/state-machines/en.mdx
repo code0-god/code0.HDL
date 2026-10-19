@@ -252,3 +252,11 @@ could only come from the required order.
    it.
 
    </details>
+
+<Check
+  id="exclusive-shared-write"
+  question="Rule ra (state == A) writes count <= count + 1 and state <= B; rule rb (state == B) writes count <= count + 5 and state <= C. Both read and write count and state. What does bsc 2026.01 report?"
+  options={["G0036 and G0117: both rules write count", "G0010 and G0021: each reads what the other writes", "No warning: bsc proves the two guards are never true together"]}
+  answer="No warning: bsc proves the two guards are never true together"
+  explanation="Without the guards this would be a read/write cycle on count and state. But bsc sees that state == A and state == B compare one register with different labels, so the rules are mutually exclusive and never need an order within a cycle. The design compiles without a scheduling warning and, from count = 0, ends with count = 6."
+/>

@@ -1,0 +1,8 @@
+order: 4
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp WrapCounter.v Tb.v && vvp sim.vvp"
+files:
+  - WrapCounter.v
+  - Tb.v
+expect:
+  stdout: "EDGE t=5 reset=1 enable=0 prev=x count=0\\nEDGE t=15 reset=0 enable=1 prev=0 count=1\\nEDGE t=25 reset=0 enable=1 prev=1 count=2\\nEDGE t=35 reset=0 enable=0 prev=2 count=2\\nEDGE t=45 reset=0 enable=1 prev=2 count=3\\nEDGE t=55 reset=0 enable=1 prev=3 count=4\\nEDGE t=65 reset=0 enable=1 prev=4 count=5\\nEDGE t=75 reset=0 enable=1 prev=5 count=0\\nEDGE t=85 reset=0 enable=1 prev=0 count=1\\nEDGE t=95 reset=1 enable=1 prev=1 count=0\\nEDGE t=105 reset=1 enable=0 prev=0 count=0\\nEDGE t=115 reset=0 enable=1 prev=0 count=1"

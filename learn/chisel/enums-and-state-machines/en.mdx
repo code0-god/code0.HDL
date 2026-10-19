@@ -1,5 +1,3 @@
-# Chisel — Enumerations
-
 A state register written as `RegInit(0.U(2.W))` works until one file compares it
 with `3.U` to mean "done" while another uses `2.U` for the same state. Raw numbers
 carry no names and no type, so nothing catches the mix-up. Chisel's `ChiselEnum`
@@ -8,20 +6,12 @@ hardware type of its own. This chapter follows the *Enumerations* explanation of
 official Chisel documentation, together with the `switch`/`is` statement that
 usually consumes enum values.
 
-**What you'll learn**
-
-- Declaring a `ChiselEnum` and the encoding and width Chisel assigns
-- Explicit encodings with `Value(n.U)`
-- Enum values in registers, ports, and `Bundle` fields
-- State machines written with `switch`/`is`
-- Converting between enums and raw bits with `asUInt`, plain casts, and `safe`
-
 **Before you start.** You need `when`/`.otherwise` and `Wire` from
-[Combinational Circuits](/learn/en/chisel/mux-when-and-wires), `RegInit` and the
-clock-edge timing of registers from
-[Sequential Circuits](/learn/en/chisel/registers-and-step), and the ports and
-`Bundle`s used through the previous chapter,
-[Interfaces and Connections](/docs/en/chisel/interfaces-and-connections).
+<Ref docs="chisel/mux-when-and-wires" section="when-elsewhen-otherwise">Mux, when, and Wire</Ref>,
+`RegInit` and the clock-edge timing of registers from
+<Ref docs="chisel/registers-and-step" section="reginit-state-with-a-reset-value">Registers and stepping</Ref>,
+and the ports and `Bundle`s of
+<Ref docs="chisel/bundles-and-vecs" section="bundle">Bundles and Vecs</Ref>.
 
 An enumeration lives in two phases. Its declaration is Scala code that runs once
 during elaboration and fixes every name, number, and the width. Its values are

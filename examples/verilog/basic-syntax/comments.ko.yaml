@@ -16,3 +16,15 @@
   출력하기 전에 연속 대입이 갱신될 시간 단계를 준다.
 "y is a net, so a procedural block cannot assign it.": |
   y는 net이므로 절차 블록에서 대입할 수 없다.
+"One 4-to-1 multiplexer, written three legal ways.": |
+  같은 4:1 멀티플렉서를 문법상 올바른 세 가지 방법으로 쓴다.
+"reg here is a variable, not a flip-flop: there is no clock.": |
+  여기서 reg는 플립플롭이 아니라 변수다. 클록이 없다.
+"One data pattern, every select value: a=0 b=1 c=1 d=0.": |
+  데이터 패턴 하나(a=0 b=1 c=1 d=0)에 select 값을 모두 넣어 본다.
+"Every combination of sel and data: 4 x 16 = 64.": |
+  sel과 데이터의 모든 조합. 4 x 16 = 64가지다.
+"The case has no branch for sel = 3 and no default.": |
+  이 case에는 sel = 3 분기도 default도 없다.
+"What a complete multiplexer would output, for comparison.": |
+  비교용으로, 빠진 분기가 없는 멀티플렉서라면 낼 출력.

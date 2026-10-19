@@ -1,5 +1,3 @@
-# Chisel — Polymorphism and Parameterization
-
 Every chapter so far has written generators with a fixed shape: an 8-bit counter, a
 4-entry table, a multiplexer over `UInt`. Real designs repeat the same structure for
 many payloads and sizes. A pipeline register looks the same whether it carries a
@@ -8,20 +6,15 @@ This chapter follows the *Polymorphism and Parameterization* explanation of the
 official Chisel documentation: how Scala type parameters and ordinary constructor
 arguments let one class describe that whole family of circuits.
 
-**What you'll learn**
-
-- Generic functions and modules with a type parameter `T <: Data`
-- Upper bounds such as `Data` and `Bits`, and what each allows
-- The `gen` argument: a Chisel type used as a template
-- Configuration `case class`es checked with `require`
-- Optional ports with `Option`, and modules passed as parameters
-
 **Before you start.** You need `Bundle` from
-[Bundles and Vecs](/learn/en/chisel/bundles-and-vecs), module instantiation from
-[Modules](/learn/en/chisel/child-modules-and-generators), `RegInit` from
-[Sequential Circuits](/learn/en/chisel/registers-and-step), the width-expanding add
-`+&` from [Data Types](/learn/en/chisel/widths-sint-and-arithmetic), and `Mux` from
-[Muxes and Input Selection](/learn/en/chisel/selection-utilities).
+<Ref docs="chisel/bundles-and-vecs" section="bundle">Bundles and Vecs</Ref>, module
+instantiation from
+<Ref docs="chisel/child-modules-and-generators" section="module-new">Child modules and generators</Ref>,
+`RegInit` and `RegNext` from
+<Ref docs="chisel/registers-and-step" section="the-register-constructors">Registers and stepping</Ref>,
+the width-expanding add `+&` from
+<Ref docs="chisel/widths-sint-and-arithmetic">Widths, SInt, and arithmetic</Ref>, and `Mux`
+from <Ref docs="chisel/mux-when-and-wires" section="mux-expression">Mux, when, and Wire</Ref>.
 
 Everything in this chapter is decided during elaboration. The Scala compiler
 resolves type parameters before any circuit exists, and constructor arguments are
@@ -42,6 +35,14 @@ different time.
 A type parameter says "this circuit works for any payload in some family of types".
 A value parameter is any ordinary Scala value the generator reads: a width, a
 feature switch, a list of constants.
+
+<Check
+  id="parameter-or-port"
+  question="A FIFO generator needs four settings. Which one must be a hardware input port rather than a constructor argument?"
+  options={["the data width", "the number of entries", "whether a debug count port exists", "a flush request that a controller raises at run time"]}
+  answer="a flush request that a controller raises at run time"
+  explanation="Width, depth and the presence of a port are all fixed before the circuit exists, so the generator reads them as Scala values and builds different hardware for each. A flush request changes from cycle to cycle while the circuit runs, so it has to be a signal: an Input(Bool()) read with when or Mux."
+/>
 
 ## 2. Type parameters {#type-parameters}
 
@@ -109,6 +110,14 @@ has bits you can index, since a `Bundle` does not.
 **Note.** Choose the loosest bound the body actually needs. A tighter bound than
 necessary rejects useful payloads at compile time; a looser bound than necessary
 does not compile.
+
+<Check
+  id="loosest-bound"
+  question="def msb[T <: ???](x: T): Bool = x(x.getWidth - 1). Which is the loosest bound that compiles?"
+  options={["Data", "Bits", "UInt", "Bundle"]}
+  answer="Bits"
+  explanation="The body indexes x, so the bound must guarantee bit extraction. Data does not, and fails with T does not take parameters; Bundle has no bits to index either. UInt compiles but rejects SInt and Bool for no reason. Bits is the loosest bound that promises x(i)."
+/>
 
 ### 2.3 Generic modules and the `gen` template {#generic-modules-and-the-gen-template}
 
@@ -238,6 +247,14 @@ class Delay(width: Int, stages: Int) extends Module {
 `new Delay(8, 3)` builds three 8-bit registers in a row; `new Delay(16, 1)` builds
 one 16-bit register. Neither `width` nor `stages` exists in the circuit. They only
 decided what the generator built.
+
+<Check
+  id="zero-stage-delay"
+  question="What does new Delay(4, 0) build?"
+  options={["no register: out follows in within the same cycle", "one register, because foldLeft runs at least once", "an elaboration error, because the range is empty", "a register whose output is always 0"]}
+  answer="no register: out follows in within the same cycle"
+  explanation="0 until 0 is empty, so foldLeft returns its start value io.in without calling RegNext. The emitted CHIRRTL is just connect io.out, io.in, and poking 9 reads 9 back before any clock step."
+/>
 
 ### 3.2 Grouping parameters in a `case class` {#grouping-parameters-in-a-case-class}
 

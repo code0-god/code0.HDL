@@ -237,6 +237,12 @@ end
 주 `initial` 블록이 정상적으로 `$finish`에 도달하면 watchdog은 실행되지 않습니다. 주
 블록이 오지 않는 조건을 기다리며 멈추면 시간 1000에 watchdog이 실행을 끝냅니다.
 
+**참고.** `$fatal`은 SystemVerilog(IEEE 1800)의 시스템 태스크이며 Verilog-2005에는 없습니다.
+Icarus 11은 `-g2001`과 `-g2005`에서도 받아들이지만, 다른 Verilog-2005 도구는 거부할 수
+있습니다. 이 장 테스트벤치의 나머지 구문은 모두 Verilog-2001입니다. 이 과정은 `-g2012`로
+컴파일하므로 SystemVerilog 키워드도 예약됩니다. `-g2005`에서는 컴파일되던 `before`,
+`logic`, `bit`라는 이름의 신호가 `-g2012`에서는 `syntax error`가 됩니다.
+
 ### 3.4 예제: 누산기 자가 검사 {#example-self-checking-accumulator}
 
 자가 검사 테스트벤치는 기대 결과를 직접 계산해 매 사이클 DUT와 비교합니다. 구성은 언제나
@@ -302,6 +308,72 @@ end
 | DUT를 원래대로 되돌리고 마지막 `step` 뒤에 `wait (acc == 8'd255);`를 추가 | `acc`는 255가 되지 않으므로 주 블록이 계속 기다립니다. 시간 1000에 watchdog이 `TIMEOUT: no result after 1000 time units`를 출력하고 종료 코드 1로 끝냅니다 |
 
 **참고.** Icarus는 `FATAL:` 보고를 표준 오류가 아니라 표준 출력에 씁니다.
+
+### 3.5 통과하지만 경우를 빠뜨린 테스트벤치 {#passing-testbench-misses-a-case}
+
+자기 검사 테스트벤치는 실제로 인가한 경우의 불일치만 알려 줍니다. `WrapCounter.v`는
+<Ref docs="verilog/reset-enable-and-counters" section="contract-run">리셋·enable·우선순위</Ref> 장의
+카운터 계약을 따르도록 만든 설계입니다. 리셋이 먼저, 그다음 enable일 때 5에서 0으로
+되돌아감, 그다음 증가, 나머지는 유지입니다. 설계는 아직 열지 말고 `Tb.v`부터 읽으세요.
+
+<Example id="missing-case" file="Tb.v" note="정상 경우만 인가하는 자기 검사" />
+
+`step(r, e)`는 하강 에지에서 `reset = r`, `enable = e`를 넣고, 상승 에지에서 계약대로
+`model`을 갱신한 뒤, 1 단위 뒤에 `!==`로 비교합니다. 첫 불일치가 나면 그 상승 에지 시간을
+`first_bad`에 저장하고, `MISMATCH` 줄에도 같은 시간이 나옵니다. 실행하면 `dump.vcd`도
+기록합니다.
+
+<Check
+  id="missing-conditions"
+  question="Tb.v는 step(1,0), step(0,1) 두 번, step(0,0), step(0,1)을 인가합니다. 계약의 조건 가운데 한 번도 인가하지 않는 것은 무엇입니까?"
+  options={["리셋만 있는 경우와 유지", "5에서 0으로 되돌아감과 enable이 1인 동안의 리셋", "증가와 유지", "없음. 계약 전체를 다룹니다"]}
+  answer="5에서 0으로 되돌아감과 enable이 1인 동안의 리셋"
+  explanation="값이 3까지만 올라가므로 되돌림 분기는 실행되지 않고, 리셋은 enable이 0일 때 한 번만 올라갑니다. 리셋이 enable을 이기는지는 한 번도 묻지 않습니다."
+/>
+
+`실행`을 누르면 `SELF-CHECK checks=5 errors=0`과 `RESULT PASS`가 나옵니다. 이 통과는 검사한 다섯
+경우가 올바르다는 뜻일 뿐, 인가하지 않은 두 조건에 대해서는 아무것도 말해 주지 않습니다.
+
+**빠진 경우를 더하세요.** 정상 경우를 끝내는 `step(0, 1);` 줄 다음에 아래를 넣습니다.
+
+```verilog
+step(0, 1); step(0, 1); step(0, 1);
+step(1, 1);
+```
+
+앞의 세 단계는 4, 5를 세고 0으로 되돌아가며, 마지막 단계는 `enable`이 1인 채로 `reset`을
+올립니다. 첫 단계는 시간 10에 인가되어 15의 상승 에지에서 검사되고, 단계마다 한 주기인
+10 단위가 걸립니다.
+
+<Check
+  id="first-mismatch-time"
+  question="추가한 step(1, 1), 곧 enable이 1인 동안의 리셋은 어느 상승 에지 시간에 검사됩니까?"
+  options={["65", "75", "85", "95"]}
+  answer="95"
+  explanation="정상 경우 다섯 단계는 15, 25, 35, 45, 55에서 검사됩니다. 추가한 단계는 65(4), 75(5), 85(0으로 되돌아감), 95(enable 중 리셋)입니다."
+/>
+
+다시 실행합니다. `MISMATCH` 줄에는 실패한 단계의 에지 시간이 나오므로, 시간만 보고도 추가한
+경우 가운데 어느 것이 실패했는지 알 수 있습니다.
+
+| 줄 | 알려 주는 것 |
+|---|---|
+| `MISMATCH edge t=95 reset=1 enable=1 count=1 model=0` | 첫 실패 경우와 그 입력, 두 값 |
+| `SELF-CHECK checks=9 errors=1` | 85의 되돌아감은 통과했고 검사 하나가 실패했습니다 |
+| `RESULT FAIL first mismatch at t=95` | 파형에서 찾아볼 시간 |
+
+파형을 열고 시간 95로 갑니다. `reset`은 90의 하강 에지에서 올라갔고 `enable`은 1로
+남아 있습니다. 95의 상승 에지에서 `count`는 0에 머물러야 하는데 1로 올라갑니다. 95
+이전은 모두 통과한 구간이므로, 첫 불일치 시간이 파형을 읽기 시작할 자리입니다. 이제 설계를
+엽니다.
+
+<Example id="missing-case" file="WrapCounter.v" />
+
+이 설계는 `reset`보다 `enable`을 먼저 검사하므로, enable이 1인 사이클의 리셋을 무시합니다.
+되돌림은 `enable` 분기 안에 둔 채 `reset`을 연쇄의 맨 앞으로 옮기고 다시 실행하면
+`checks=9 errors=0`, `RESULT PASS`가 됩니다. 실습 문제 `reset-priority`는 `enable`이 0인 동안 리셋을
+무시하는 반대 방향의 결함입니다. 두 결함을 모두 잡으려면 테스트벤치는 enable이 1일 때와
+0일 때 모두 리셋을 인가해야 합니다.
 
 ## 4. 자주 하는 실수 {#common-mistakes}
 
@@ -383,6 +455,7 @@ $finish;
 | 클록 | `reg clock = 0;`과 `always #5 clock = ~clock;`로 주기 10의 클록을 만듭니다 |
 | 이벤트 제어 | `@(posedge ...)`, `@(negedge ...)`, `repeat (n)`, `wait (조건)`으로 기다립니다 |
 | 자가 검사 | 모델과 `!==`로 비교하고, watchdog으로 멈춤을 막고, 실패는 `$fatal`로 끝냅니다 |
+| 경우의 범위 | 통과는 인가한 경우만 보증합니다. 계약의 조건을 나열해 하나씩 인가하고, 첫 불일치 시간을 파형에서 찾습니다 |
 
 이 장 아래의 실습 문제 `reset-priority`의 카운터는 `enable`이 0인 동안 리셋을 올려도 값이
 그대로 남습니다. 에지마다 어느 분기가 실행되는지 추적해 리셋이 항상 이기도록 고치세요.

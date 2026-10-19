@@ -1226,6 +1226,33 @@ const hdlGraders = [
   },
   {
     language: "verilog",
+    problemId: "state-machines/rise-fsm-repair",
+    edits: [
+      ["HIGH:    next = level ? HIGH : HIGH;", "HIGH:    next = level ? HIGH : LOW;"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "state-machines/two-ones",
+    edits: [
+      [
+        "  // TODO: name the states, declare the state register and its next value,\n  // write the next-state logic, the state register with a synchronous reset,\n  // and the output logic, following your state table.\n  assign seen = 1'b0;",
+        "  localparam ZERO = 2'd0, ONE = 2'd1, TWO = 2'd2;\n  reg [1:0] state, next;\n\n  always @* begin\n    case (state)\n      ZERO:    next = din ? ONE : ZERO;\n      ONE:     next = din ? TWO : ZERO;\n      TWO:     next = din ? TWO : ZERO;\n      default: next = ZERO;\n    endcase\n  end\n\n  always @(posedge clock) begin\n    if (reset) state <= ZERO;\n    else       state <= next;\n  end\n\n  assign seen = (state == TWO);",
+      ],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "state-machines/two-ones",
+    edits: [
+      [
+        "  // TODO: name the states, declare the state register and its next value,\n  // write the next-state logic, the state register with a synchronous reset,\n  // and the output logic, following your state table.\n  assign seen = 1'b0;",
+        "  reg [2:0] onehot;\n  always @(posedge clock)\n    if (reset || !din) onehot <= 3'b001;\n    else               onehot <= {onehot[2] | onehot[1], onehot[0], 1'b0};\n  assign seen = onehot[2];",
+      ],
+    ],
+  },
+  {
+    language: "verilog",
     problemId: "waveform/delay-line",
     edits: [
       ["stage1 = din;\n      dout   = stage1;", "stage1 <= din;\n      dout   <= stage1;"],
@@ -1246,6 +1273,14 @@ const hdlGraders = [
     problemId: "testbench/clear-enable-counter",
     edits: [
       ["    q <= q;", "    if (clear)       q <= 4'd0;\n    else if (enable) q <= q + 4'd1;"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "module/fifo-flags",
+    edits: [
+      ["      count <= count;", "      count <= count + do_push - do_pop;"],
+      ["  assign full  = 1'b0;\n  assign empty = 1'b0;", "  assign full  = (count == DEPTH);\n  assign empty = (count == 5'd0);"],
     ],
   },
   {
@@ -1271,6 +1306,36 @@ const hdlGraders = [
 const hdlRejected = [
   {
     language: "verilog",
+    problemId: "state-machines/two-ones",
+    shortcut: "a Mealy output that reads din",
+    edits: [[
+      "  assign seen = 1'b0;",
+      "  localparam ZERO = 2'd0, ONE = 2'd1, TWO = 2'd2;\n  reg [1:0] state, next;\n  always @* begin\n    case (state)\n      ZERO:    next = din ? ONE : ZERO;\n      ONE:     next = din ? TWO : ZERO;\n      TWO:     next = din ? TWO : ZERO;\n      default: next = ZERO;\n    endcase\n  end\n  always @(posedge clock) begin\n    if (reset) state <= ZERO;\n    else       state <= next;\n  end\n  assign seen = (state != ZERO) & din;",
+    ]],
+  },
+  {
+    language: "verilog",
+    problemId: "state-machines/two-ones",
+    shortcut: "a TWO state that falls back to ONE on another 1",
+    edits: [[
+      "  assign seen = 1'b0;",
+      "  localparam ZERO = 2'd0, ONE = 2'd1, TWO = 2'd2;\n  reg [1:0] state, next;\n  always @* begin\n    case (state)\n      ZERO:    next = din ? ONE : ZERO;\n      ONE:     next = din ? TWO : ZERO;\n      TWO:     next = din ? ONE : ZERO;\n      default: next = ZERO;\n    endcase\n  end\n  always @(posedge clock) begin\n    if (reset) state <= ZERO;\n    else       state <= next;\n  end\n  assign seen = (state == TWO);",
+    ]],
+  },
+  {
+    language: "verilog",
+    problemId: "state-machines/rise-fsm-repair",
+    shortcut: "a registered rise one cycle late",
+    edits: [[
+      "HIGH:    next = level ? HIGH : HIGH;",
+      "HIGH:    next = level ? HIGH : LOW;",
+    ], [
+      "  assign rise = (state == LOW) & level;",
+      "  reg late;\n  always @(posedge clock) late <= (state == LOW) & level;\n  assign rise = late;",
+    ]],
+  },
+  {
+    language: "verilog",
     problemId: "basic-syntax/select-op",
     shortcut: "a case with no branch for sel 3 (a latch)",
     edits: [["    case (sel)\n      default: y = 4'b0000;\n    endcase", "    case (sel)\n      2'd0: y = a & b;\n      2'd1: y = a | b;\n      2'd2: y = a ^ b;\n    endcase"]],
@@ -1280,6 +1345,25 @@ const hdlRejected = [
     problemId: "testbench/clear-enable-counter",
     shortcut: "enable winning over clear",
     edits: [["    q <= q;", "    if (enable)     q <= q + 4'd1;\n    else if (clear) q <= 4'd0;"]],
+  },
+  {
+    language: "verilog",
+    problemId: "module/fifo-flags",
+    shortcut: "full one word early (count == DEPTH - 1)",
+    edits: [
+      ["      count <= count;", "      count <= count + do_push - do_pop;"],
+      ["  assign full  = 1'b0;\n  assign empty = 1'b0;", "  assign full  = (count == DEPTH - 1);\n  assign empty = (count == 5'd0);"],
+    ],
+  },
+  {
+    language: "verilog",
+    problemId: "module/fifo-flags",
+    shortcut: "a push while full that overwrites",
+    edits: [
+      ["  wire do_push = push && !full;", "  wire do_push = push;"],
+      ["      count <= count;", "      count <= count + do_push - do_pop;"],
+      ["  assign full  = 1'b0;\n  assign empty = 1'b0;", "  assign full  = (count == DEPTH);\n  assign empty = (count == 5'd0);"],
+    ],
   },
   {
     language: "chisel",

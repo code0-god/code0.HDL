@@ -78,7 +78,10 @@ says so (`G0021`). Which rule wins is this build's choice, not source order and 
   explanation="The two rules conflict, so bsc suppresses one of them in every cycle where both are ready. The chosen rule writes winner once; after that phase is 2, winner is no longer 0, and neither guard is true again. The output shows a single winner= value."
 />
 
-Press `Run`. Read the two compile warnings before the output.
+Press `Run`. The panel shows three things, in this order: the two compile warnings, the
+schedule report that the `-show-schedule` flag in this example's command writes to
+`mkTop.sched` (the command prints it with `cat`), and finally the simulation line. Read them in
+that order.
 
 **Check the result.**
 
@@ -93,6 +96,26 @@ Press `Run`. Read the two compile warnings before the output.
 | `compatible=1,2` | Both rules writing different registers fired in the same cycle (section 2) |
 | a single `winner=` value | Only one of the two conflicting writes took effect (this section) |
 | compile warnings `G0010` and `G0021` | One rule was made more urgent than the other, and the suppressed rule can never fire |
+
+### 4.1 Reading the warnings and the schedule report {#reading-the-schedule-report}
+
+The warnings and the report are the compiler's own statement of what it decided. Find each line
+below in the panel; the text is what `bsc` 2026.01 prints for this source.
+
+| Where | Text in this build | What it tells you |
+|---|---|---|
+| first line of `G0010` | `Rule "chooseOne" was treated as more urgent than "chooseTwo"` | **urgency**: when both are enabled, `chooseOne` gets the cycle |
+| reasons under `G0010` | `"chooseOne" cannot fire before "chooseTwo"` and the reverse, each followed by `calls to winner.write vs. winner.read` | the read/write cycle of this section, in both directions |
+| `G0021` | ``According to the generated schedule, rule `chooseTwo' can never fire.`` | with identical guards the less urgent rule never has a cycle of its own |
+| `Rule: chooseTwo` in the report | `Blocking rules: chooseOne` | `chooseTwo` is suppressed in every cycle in which `chooseOne` is enabled |
+| every other rule in the report | `Blocking rules: (none)` | nothing suppresses `updateLeft`, `updateRight` or `advance`; that is why `compatible=1,2` |
+| `Predicate:` | `(phase == 2'd1) && (winner == 2'd0)` | the rule's condition as compiled |
+| `Logical execution order:` | `updateLeft, updateRight, chooseOne, chooseTwo, advance, report` | the one-at-a-time order that the rules firing together in one cycle must be equivalent to; the readers of `phase` come before `advance`, which writes it |
+
+Urgency and logical execution order are different lists. Urgency decides which of two
+conflicting enabled rules fires; the logical execution order is the order in which rules that
+*do* fire together are considered to happen. The third edit in section 5 changes the first and
+leaves the second alone.
 
 For the same source and compiler version the choice is repeatable. It is not tied to source
 order, though, and a different source or compiler version may choose differently. When priority
@@ -122,6 +145,45 @@ A second edit, on the original source: change `chooseTwo`'s write to `right <= 3
 choice rules write different registers. `chooseTwo` still reads `winner` and `chooseOne` writes
 it, but that is one read before one write, an order that exists, so both fire in phase 1 and the
 output becomes `compatible=1,3 winner=1`.
+
+A third edit, again on the original source: put
+`(* descending_urgency = "chooseTwo, chooseOne" *)` on its own line directly above
+`rule chooseOne`. The attribute is taught in the
+<Ref docs="bsv/guiding-the-compiler-with-attributes">attributes chapter</Ref>; here it only states
+which of the two rules wins.
+
+<Check
+  id="urgency-flip"
+  question="With the descending_urgency attribute listing chooseTwo before chooseOne, which warnings remain and what does the run print?"
+  options={["No warnings, and winner=2", "Only G0021, now saying chooseOne can never fire, and winner=2", "G0010 and G0021 as before, and winner=1"]}
+  answer="Only G0021, now saying chooseOne can never fire, and winner=2"
+  explanation="The attribute answers the urgency question that G0010 reported, so G0010 disappears. The read/write cycle and the identical guards are still there, so the less urgent rule, now chooseOne, can never fire, and G0021 says so. The report shows Blocking rules: chooseTwo under chooseOne, yet the Logical execution order still lists chooseOne before chooseTwo: urgency and execution order are separate."
+/>
+
+### 5.1 What the run shows and what the compiler reports {#run-versus-schedule-report}
+
+Put the three versions side by side. Each row was compiled and run with `bsc` 2026.01.
+
+| Source | Warnings | `Blocking rules:` in `mkTop.sched` | Rules that fire in the phase-1 cycle | Run prints |
+|---|---|---|---|---|
+| original | `G0010`, `G0021` (`chooseTwo` never fires) | `chooseOne` under `chooseTwo` | `chooseOne`, `advance` | `winner=1` |
+| reads of `winner` removed | `G0036`, `G0117` (shadowing) | `(none)` for both | `chooseOne`, `chooseTwo`, `advance` | `winner=2` |
+| `descending_urgency = "chooseTwo, chooseOne"` | `G0021` (`chooseOne` never fires) | `chooseTwo` under `chooseOne` | `chooseTwo`, `advance` | `winner=2` |
+
+The last two rows print the same line for opposite reasons. In one, both rules fire and
+`chooseOne`'s write is shadowed because `chooseTwo` comes later in the logical execution order;
+in the other, `chooseOne` never fires at all. A simulation is one trace from one starting state:
+it shows what happened, and a rule that did not fire simply leaves no line. Whether a rule *can*
+fire, which rule wins a conflict, and in which order rules that share a cycle take effect are
+facts about every cycle, and only the warnings and the schedule report state them.
+
+<Check
+  id="same-output-two-schedules"
+  question="Two builds both print winner=2. In which one did chooseOne fire in the phase-1 cycle?"
+  options={["The build with warnings G0036 and G0117 and Blocking rules: (none)", "The build with descending_urgency and warning G0021", "Neither: winner=2 proves chooseOne did not fire"]}
+  answer="The build with warnings G0036 and G0117 and Blocking rules: (none)"
+  explanation="In the shadowing build nothing blocks either rule, so both fire; chooseOne's write of 1 is replaced by chooseTwo's write of 2, which is later in the logical execution order. In the urgency build chooseOne is blocked by chooseTwo and never fires. The output line cannot tell the two apart; the compiler's report can."
+/>
 
 ## 6. A firing is one atomic transition {#atomic-transition}
 
@@ -410,6 +472,8 @@ phase state, as the <Ref docs="bsv/state-machines">state machines chapter</Ref> 
 | enabled versus fired | only a subset of the enabled rules fires, one that has a legal one-at-a-time order |
 | `Reg` relations | read/read `CF`, read/write `SB`, write/write `SBR` |
 | a conflict warning | fix the cause: exclusive conditions, a stated priority, or phase state |
+| `-show-schedule` report | `Blocking rules:` names the rules that suppress this one; `Logical execution order:` is the one-at-a-time order of rules that share a cycle; urgency and order are separate |
+| a run versus the report | a run shows one trace; whether a rule can ever fire is stated only by the warnings and the report |
 
 ## 13. Check your understanding {#check-your-understanding}
 
@@ -454,6 +518,25 @@ phase state, as the <Ref docs="bsv/state-machines">state machines chapter</Ref> 
    a read/write cycle between the rules.
 
    </details>
+
+Decide the next two from the read and write sets alone; both were compiled and run with `bsc`
+2026.01 to confirm the answers.
+
+<Check
+  id="rw-sets-ordered"
+  question="Rule a reads x and writes y <= x + 10. Rule b reads y and writes z <= y. Both are enabled in the same cycle, starting from x = 1, y = 2, z = 3. What happens?"
+  options={["Both fire; b is ordered before a, so y becomes 11 and z becomes 2", "Both fire; a is ordered before b, so y becomes 11 and z becomes 11", "They conflict; bsc warns and only one fires"]}
+  answer="Both fire; b is ordered before a, so y becomes 11 and z becomes 2"
+  explanation="b reads y and a writes y, and a register read is ordered before its write, so b must come first. a does not read anything b writes, so there is no cycle and no warning. The compiled schedule lists b before a, and every read sees the start-of-cycle values: z takes the old y, 2."
+/>
+
+<Check
+  id="rw-sets-cycle"
+  question="Rule a reads x and writes y <= x. Rule b reads y and writes x <= y. Both are enabled in the same cycle. What does bsc report?"
+  options={["Nothing: both fire and x and y are swapped", "G0010 and G0021: each cannot fire before the other, so one rule is suppressed", "G0036 and G0117: one write shadows the other"]}
+  answer="G0010 and G0021: each cannot fire before the other, so one rule is suppressed"
+  explanation="b must come before a because of y, and a must come before b because of x: a read/write cycle. bsc reports a cannot fire before b (y.write vs. y.read) and b cannot fire before a (x.write vs. x.read), makes one more urgent, and G0021 says the other can never fire. The swap works inside one rule (section 6.3), not split across two."
+/>
 
 The next chapter gives rules something other than registers to call: methods of other modules,
 which bring conditions of their own.

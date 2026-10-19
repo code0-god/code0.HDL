@@ -160,8 +160,9 @@ the design sits in a state where nothing happens until the simulator's time limi
 
 `GuardGap.bsv` sets `S` to 3 and `F` to 5 on purpose. Because `finish` can never become ready,
 the file has a separate `tick` counter and a `watchdog` rule that prints `count` when `cycle`
-reaches 8 and ends the run. All three registers start from their `mkReg` values: `count` and
-`cycle` at 0 and `done` at `False`.
+reaches 8 and ends the run. A `monitor` rule, which only reads, prints `cycle` and `count` once
+per cycle while `cycle < 8`, so every row of your trace has a line to compare with. All three
+registers start from their `mkReg` values: `count` and `cycle` at 0 and `done` at `False`.
 
 <Example id="guard-gap" file="GuardGap.bsv" note="step stops at 3; finish waits for 5; the watchdog reports" />
 
@@ -182,12 +183,29 @@ Predict before you run.
   explanation="finish is never ready, because count never reaches 5. tick advances cycle every cycle until 8, and watchdog fires when cycle == 8, prints the GUARD_GAP line and calls $finish."
 />
 
-Press `Run`, then compare the output with this table.
+<Check
+  id="held-count"
+  question="The monitor prints one line per cycle. Which count does the cycle=6 line show?"
+  answer="3"
+  explanation="From cycle 3 on, step's guard count < 3 is false, so step does not fire and nothing writes count. A register that no firing rule writes holds its value, so cycles 3 to 7 all print count=3."
+/>
+
+Press `Run`, then compare every output line with this trace. Each row is one cycle; the guard
+columns are evaluated on the start-of-cycle values.
+
+| `cycle` | `count` at start | `step` guard `count < 3` | `finish` guard `count == 5 && !done` | Rules that fire | Line printed |
+|---|---|---|---|---|---|
+| 0 | 0 | true | false | `step`, `tick`, `monitor` | `cycle=0 count=0` |
+| 1 | 1 | true | false | `step`, `tick`, `monitor` | `cycle=1 count=1` |
+| 2 | 2 | true | false | `step`, `tick`, `monitor` | `cycle=2 count=2` |
+| 3 | 3 | **false** | false | `tick`, `monitor` | `cycle=3 count=3` |
+| 4–7 | 3 | false | false | `tick`, `monitor` | `count=3` on every line |
+| 8 | 3 | false | false | `watchdog` | `GUARD_GAP: count=3` |
 
 | Output | What it shows |
 |---|---|
-| The `GUARD_GAP` line, and nothing else | The watchdog ended the run; `finish` never fired |
-| `count=3` | `step`'s last firing read 2 and stored 3; no transition leads from 3 to 5 |
+| `count=3` from `cycle=3` on | `step`'s last firing read 2 and stored 3; with its guard false, `count` holds |
+| `GUARD_GAP: count=3`, and no `FINISH` line | The watchdog ended the run; `finish` never fired, because no transition leads from 3 to 5 |
 
 The cause is not rule order and not a register delay; every firing was correct, and there is
 simply no transition from 3 to 5. Atomicity guarantees that each firing is complete, not that
@@ -202,12 +220,12 @@ Change `finish`'s guard to `count == 3 && !done` and run again. Then try `count 
   question="With the guard count == 3 && !done, what changes in the output?"
   options={["The GUARD_GAP line disappears; finish ends the run", "Both finish and the watchdog print", "Nothing: the watchdog still fires first"]}
   answer="The GUARD_GAP line disappears; finish ends the run"
-  explanation="step's last firing stores 3, and in the following cycle count == 3 is true, so finish fires and calls $finish long before cycle reaches 8. The hand-off connects because the value the first rule stops at is the value the second rule waits for."
+  explanation="step's last firing stores 3, and in the following cycle, cycle 3, count == 3 is true, so finish prints FINISH: count=3 and calls $finish long before cycle reaches 8. The hand-off connects because the value the first rule stops at is the value the second rule waits for."
 />
 
 | Change | Expected result |
 |---|---|
-| Make `finish`'s condition `count == 3 && !done` | The hand-off connects, `finish` ends the run, and no `GUARD_GAP` line appears |
+| Make `finish`'s condition `count == 3 && !done` | The lines `cycle=0` to `cycle=2`, then `FINISH: count=3`; no `GUARD_GAP` line. There is no `cycle=3` line: in that cycle `finish` and `monitor` are both enabled, the generated code runs `finish` first, and `$finish` stops the simulator before `monitor`'s display |
 | Make `finish`'s condition `count == 16 && !done` | `Bit#(4)` holds only 0 to 15, so compilation stops with `T0051`, `Literal 16 is not a valid Bit#(4).` |
 
 The second edit does not run at all. The literal rule of
