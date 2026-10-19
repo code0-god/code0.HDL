@@ -2,11 +2,24 @@ title:
   en: Rules as values
   ko: 값으로 다루는 rule
 summary:
-  en: "TODO: Rules as values"
-  ko: "TODO: 값으로 다루는 rule"
+  en: Build a rule as a Rules value, install it with addRules, and tell the one elaboration-time call apart from the many cycles the installed rule fires on.
+  ko: rule을 Rules 값으로 만들어 addRules로 모듈에 추가하고, elaboration에서 한 번 일어나는 호출과 추가된 rule이 실행되는 여러 사이클을 구분합니다.
+objectives:
+  en:
+    - Write a function that returns a Rules value and install it with addRules
+    - Separate what happens during elaboration from what happens during simulation for one installed rule
+    - Diagnose a counter that never moves because its Rules value was built but never installed
+  ko:
+    - Rules 값을 반환하는 함수를 쓰고 addRules로 모듈에 추가할 수 있습니다
+    - 추가된 rule 하나에 대해 elaboration에서 일어나는 일과 시뮬레이션에서 일어나는 일을 구분할 수 있습니다
+    - Rules 값을 만들고 추가하지 않아 카운터가 움직이지 않는 상황을 진단할 수 있습니다
 provides:
   - bsv/rules-as-values
-requires: []
+requires:
+  - bsv/reg-rule
+  - bsv/guards
+  - bsv/rules-shared-state
+  - bsv/variables-loops-and-literal-context
 examples:
   - bsv/expressions#rule-expression
 problems:
@@ -14,3 +27,11 @@ problems:
 checkpoint:
   kind: run
 remediation: []
+related:
+  - bsv/rules-sharing-state
+  - bsv/static-and-dynamic-semantics
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§10 Expressions"
+    mode: reference

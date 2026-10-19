@@ -2,11 +2,24 @@ title:
   en: Testbench techniques
   ko: 테스트벤치 기법
 summary:
-  en: "TODO: Testbench techniques"
-  ko: "TODO: 테스트벤치 기법"
+  en: "Read a failed expectation down to the step that produced it, wait for an event without hanging the test, and use the idle-cycle timeout to tell a slow design from a stuck one."
+  ko: "실패한 expect를 그 값을 만든 step까지 읽어 내고, 테스트를 멈추지 않는 방식으로 사건을 기다리며, idle cycle timeout으로 느린 설계와 멈춘 설계를 구분합니다."
+objectives:
+  en:
+    - "Locate the cycle a failed expect reports and the design state behind it"
+    - "Write a wait loop that advances the clock and ends on the event it waits for"
+    - "Choose an idle-cycle timeout that catches a hang without failing a slow but correct run"
+  ko:
+    - "실패한 expect가 보고한 사이클과 그 뒤의 설계 상태를 짚을 수 있습니다"
+    - "클록을 진행시키고 기다리던 사건에서 끝나는 대기 반복문을 쓸 수 있습니다"
+    - "멈춘 설계는 잡고 느리지만 올바른 실행은 통과시키는 idle cycle timeout을 고를 수 있습니다"
 provides:
   - chisel/testbench-techniques
-requires: []
+requires:
+  - chisel/reg-step
+  - chisel/module-io
+  - dut-testbench
+  - boundary-tests
 examples:
   - chisel/testbench#expect-failure
   - chisel/testbench#timeout
@@ -16,3 +29,11 @@ problems:
 checkpoint:
   kind: run
 remediation: []
+related:
+  - chisel/registers-and-step
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    section: "Testing: chiseltest"
+    license: Apache-2.0
+    mode: reference

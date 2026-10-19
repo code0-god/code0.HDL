@@ -1,3 +1,145 @@
-## 1. To be written {#todo}
+## 1. A synchronous reset is sampled at the edge like any other input {#synchronous-reset}
 
-This chapter is being merged.
+A register starts the simulation holding `x`, and it holds `x` until something assigns it. Reset is
+the input that gives it a known value. In this course the reset is synchronous: it is tested inside
+the `always @(posedge clock)` block, so it takes effect only at a rising edge where it is high, and
+raising it between edges does nothing until the next edge.
+
+**Form**
+
+```verilog
+always @(posedge clock) begin
+  if (reset) count <= 4'd0;
+  else       count <= count + 4'd1;
+end
+```
+
+`Counter.v` is exactly this block, the counter whose trace <Ref docs="verilog/registers-and-nonblocking"
+section="counter-trace">Registers and nonblocking assignment</Ref> read line by line. In its testbench
+`reset` is high across the first two rising edges and is lowered on the falling edge at time 20.
+
+<Example id="counter-trace" file="Counter.v" note="reset tested first, inside the clocked block" />
+
+<Check
+  id="first-count-edge"
+  question="reset is lowered at time 20, on a falling edge. After which rising edge does count first hold 1?"
+  answer="25"
+  explanation="Reset is synchronous, so lowering it at 20 changes nothing by itself. The next rising edge, at 25, samples reset = 0 and stores 0 + 1. The AFTER line at time 25 shows that 1."
+/>
+
+An asynchronous reset, written into the sensitivity list, acts without waiting for an edge. The
+examples of this course do not use it, and neither does any Practice problem here.
+
+## 2. Enable means update or hold {#enable-update-or-hold}
+
+An enable input decides whether the register takes a new value at this edge or keeps its current
+one. In a clocked block, holding is what happens when no statement assigns the register, so an
+`else if (enable)` with no final `else` is the enable:
+
+```verilog
+always @(posedge clock) begin
+  if (reset)       count <= 4'd0;
+  else if (enable) count <= count + 4'd1;
+  // no else: count keeps its value
+end
+```
+
+In <Ref docs="verilog/nets-variables-and-combinational-always" section="every-path-assigns">Nets,
+variables and the combinational always</Ref> a missing branch in a combinational block was a defect,
+because it forced storage into a circuit that should have none. In a clocked block the register is
+the storage, and a path that assigns nothing simply means "hold". Operate the model below: `clear`
+and `enable` are sampled at each edge, and `q` counts modulo 16.
+
+<StepLab model="counter4" maxCycles={10} />
+
+## 3. Priority is the order of the if/else chain {#priority-if-else-order}
+
+When two inputs are high at the same edge, the chain decides which one wins: the first condition
+that is true takes the edge, and the later ones are not even examined. Put reset first and it wins
+over enable whatever enable is.
+
+| `reset` | `enable` | Branch taken | `count` after the edge |
+|---|---|---|---|
+| 1 | any | `if (reset)` | 0 |
+| 0 | 1 | `else if (enable)` | current + 1 |
+| 0 | 0 | none | current, held |
+
+<Check
+  id="reset-wins"
+  question="count is 4. At the next rising edge reset is 1 and enable is 0. What does count hold after the edge?"
+  options={["4, because enable is 0", "5", "0", "x"]}
+  answer="0"
+  explanation="The chain tests reset first, and reset is 1, so the first branch runs and stores 0. enable is never consulted on an edge where reset is high."
+/>
+
+A nested version breaks this rule in a way that compiles cleanly:
+
+```verilog
+if (enable) begin
+  if (reset) count <= 4'd0;
+  else       count <= count + 4'd1;
+end
+```
+
+<Check
+  id="nested"
+  question="In the nested version, reset is 1 and enable is 0 at an edge. What happens?"
+  options={["count becomes 0", "count increments", "count keeps its value; the reset is ignored", "a compile error"]}
+  answer="count keeps its value; the reset is ignored"
+  explanation="reset is only examined inside the branch that enable guards. With enable 0 the whole inner block is skipped, nothing assigns count, and the register holds. A reset that depends on another input cannot be trusted to initialise anything."
+/>
+
+Fill in the table for the counter with the right priority. Both inputs are the values sampled at
+the edge that ends each cycle; write `q` after that edge.
+
+<PredictTable id="counter4-table" model="counter4" cycles="1 0; 0 1; 0 1; 0 0; 1 1; 0 1" />
+
+## 4. Wrap where the requirement says, not where the width runs out {#wrap-at-requirement}
+
+A 4-bit register wraps from 15 to 0 by itself: 15 + 1 is 16, and the low four bits of 16 are 0000.
+A decade counter has to wrap after 9, and the design must decide that on the edge where the current
+value is 9. The decision is one more branch, placed after reset and before the increment:
+
+```verilog
+if (reset)              count <= 4'd0;
+else if (count == 4'd9) count <= 4'd0;
+else                    count <= count + 4'd1;
+```
+
+Compare with the last value you want to see, not the first value you want to avoid.
+
+<Check
+  id="wrap-compare"
+  question="The wrap branch is written else if (count == 4'd10) count <= 0;. What does the trace show?"
+  options={["0 to 9 repeating", "10 appears for one cycle before the wrap", "the counter never wraps", "a compile error"]}
+  answer="10 appears for one cycle before the wrap"
+  explanation="At the edge where count is 9 the comparison is false, so the increment stores 10. Only at the next edge is count 10, and then the branch stores 0. The register shows 10 for one full cycle."
+/>
+
+## 5. Run, then fix the counter {#run-then-fix-the-counter}
+
+Press `Run` on `Counter.v` above and read the trace with the previous chapter's rule: each `EDGE`
+line shows the value before the edge, each `AFTER` line the value after. Count how many edges
+`reset` is high and where the counting starts.
+
+The checkpoint is the Practice problem `decade-counter`: the plain counter from above resets
+correctly but keeps going to 10, 11, 12. Add the wrap branch between reset and increment, keeping
+the synchronous reset. Its testbench prints at the rising edge, so read each line remembering that it
+shows the value from before that edge when you compare the lines with your prediction.
+
+The nested `if` of section 3 is a Practice problem of its own, `reset-priority` in
+<Ref docs="verilog/testbench-techniques">Testbench techniques</Ref>: a counter that counts correctly
+while enabled, yet a reset raised while `enable` is low leaves the value unchanged. When you reach
+it, trace the nested `if` with `reset=1 enable=0` and restructure it as one chain with reset first.
+The accumulator of that chapter settles the same kind of priority with its `clear` input and checks
+it against a model.
+
+## 6. Summary {#summary}
+
+| Element | Meaning |
+|---|---|
+| `if (reset)` inside `always @(posedge clock)` | synchronous reset: acts at the next rising edge |
+| `else if (enable) … ` with no final `else` | update when enabled, otherwise hold |
+| order of the chain | the first true condition wins the edge |
+| nested `if (enable) if (reset)` | reset ignored while enable is 0 |
+| `else if (count == 4'd9)` | wrap at a value the requirement sets |

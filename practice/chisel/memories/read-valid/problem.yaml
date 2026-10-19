@@ -6,8 +6,7 @@ description:
   ko: "동기 읽기 메모리가 요청한 워드를 실제로 반환하는 사이클에 유효 플래그를 올립니다."
 kind: implementation
 order: 14
-relatedDocsPath: "chisel/memories"
-relatedExampleId: "read-latency"
+relatedExample: chisel/memories#read-latency
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "Scratchpad"

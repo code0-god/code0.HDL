@@ -2,8 +2,19 @@ title:
   en: Instances, hierarchy and parameters
   ko: 인스턴스·계층·parameter
 summary:
-  en: Place a module inside another as an instance, connect its ports by name, run internal nets between instances, and read a four-bit ripple-carry adder as a hierarchy.
-  ko: 모듈을 다른 모듈 안에 인스턴스로 놓고, 포트를 이름으로 연결하고, 인스턴스 사이를 내부 net으로 잇고, 4비트 리플 캐리 덧셈기를 계층으로 읽습니다.
+  en: Place a module inside another as an instance, connect its ports by name, override a parameter per instance, run internal nets between instances, read a four-bit ripple-carry adder as a hierarchy, and recognize the elaboration errors and silent miswirings a connection list can hide.
+  ko: 모듈을 다른 모듈 안에 인스턴스로 놓고, 포트를 이름으로 연결하고, parameter를 인스턴스마다 재정의하고, 인스턴스 사이를 내부 net으로 잇고, 4비트 리플 캐리 덧셈기를 계층으로 읽고, 연결 목록이 숨기는 elaboration 오류와 조용한 오배선을 알아봅니다.
+objectives:
+  en:
+    - Place an instance of a module and connect its ports by name in any order
+    - Declare a parameter with a default value and override it for one instance
+    - Join instances with internal nets and trace a carry through four full-adder stages
+    - Tell what elaboration reports for an unknown port from what it stays silent about, an unconnected input, an undeclared name or a width mismatch
+  ko:
+    - 모듈의 인스턴스를 놓고 포트를 이름으로 어느 순서로든 연결할 수 있습니다
+    - 기본값이 있는 parameter를 선언하고 인스턴스 하나에서 재정의할 수 있습니다
+    - 인스턴스를 내부 net으로 잇고 자리올림이 전가산기 네 단을 지나는 과정을 추적할 수 있습니다
+    - 없는 포트에 대해 elaboration이 보고하는 것과, 연결하지 않은 입력·선언하지 않은 이름·폭 불일치에 대해 보고하지 않는 것을 구분할 수 있습니다
 provides:
   - verilog/instances
 requires:
@@ -12,6 +23,7 @@ requires:
   - carry-overflow
   - verilog/module-ports
   - verilog/vectors-operators
+  - verilog/literal-width
 examples:
   - verilog/module#ripple-adder
   - verilog/module#unknown-port
@@ -23,3 +35,11 @@ checkpoint:
 remediation:
   - wiring-and-combinational-circuits
   - width-and-sign
+related:
+  - verilog/module-and-ports
+  - verilog/literals-width-and-sign
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Module instances, port connections, parameters, hierarchy"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

@@ -70,7 +70,7 @@ export default async function Home() {
                 {t.homeStart}
               </a>
               <Link
-                href={`/${locale}/fundamentals`}
+                href={`/learn/${locale}/fundamentals`}
                 data-home-fundamentals
                 className="rounded-md border border-slate-300 bg-white/60 px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-700 dark:bg-slate-950/30 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
               >

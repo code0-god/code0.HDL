@@ -1,3 +1,415 @@
-## 1. 작성 예정 {#todo}
+## 1. 전가산기가 기본 단위입니다 {#full-adder-building-block}
 
-이 장은 통합 편집 중입니다.
+전가산기는 세 비트 `a`, `b`, 자리올림 입력 `cin`을 더해 합 비트 하나와 자리올림 출력 하나를
+만듭니다. 두 출력을 합치면 입력 가운데 1의 개수를 두 비트로 쓴 값입니다. 어느 행이든 두
+출력을 예측할 수 있을 때까지 회로를 조작해 보세요.
+
+<LogicLab circuit="full-adder" />
+
+<Check
+  id="fa-111"
+  question="a, b, cin이 모두 1입니다. sum과 cout은 무엇입니까?"
+  options={["sum=1 cout=0", "sum=0 cout=1", "sum=1 cout=1", "sum=0 cout=0"]}
+  answer="sum=1 cout=1"
+  explanation="1 세 개를 더하면 3이고 이진수로 11입니다. cout이 1, sum이 1입니다. 식으로 쓰면 a ^ b ^ cin이 1이고 (a & b) | (cin & (a ^ b))가 1입니다."
+/>
+
+`FullAdder.v`는 같은 회로를 `assign` 두 개로 씁니다. 입력은 `a`, `b`, `cin`이고 출력은
+`sum`, `cout`입니다. 이것 네 개를 자리올림으로 이어 붙이면 4비트 덧셈기가 되고, 모듈을 이어
+붙이는 방법이 이 장의 내용입니다.
+
+<Example id="ripple-adder" file="FullAdder.v" note="리플 캐리 덧셈기의 한 단" />
+
+## 2. 인스턴스와 포트 연결 {#instances-and-port-connections}
+
+모듈 계층은 **`elaboration`** 단계에서 확정됩니다. `iverilog`는 모든 모듈 정의를 읽고
+최상위 모듈부터 인스턴스 트리를 만들며, 이때 각 `parameter` 값을 정하고 모든 포트 연결을
+검사합니다. 시뮬레이션은 그 뒤에 `vvp`가 실행합니다. 따라서 포트 이름 오타는 시뮬레이션
+시간이 흐르기 전에 오류로 검출됩니다.
+
+### 2.1 인스턴스 만들기 {#creating-an-instance}
+
+모듈 정의는 회로의 틀입니다. 다른 모듈 안에 그 틀의 이름을 쓰고 새 이름과 연결 목록을
+붙이면 **인스턴스**가 생깁니다. 인스턴스는 고유한 이름, 내부 신호, 연결을 가지며, 같은
+정의에서 만든 두 인스턴스는 상태를 공유하지 않습니다. 지금까지의 모든 테스트벤치에서
+`dut`라는 이름으로 하나씩 보았습니다.
+
+**형식**
+
+```verilog
+모듈_이름 인스턴스_이름 (연결 목록);
+```
+
+```verilog
+wire s1, c1, s2, c2;
+half_adder ha0 (.a(x), .b(y),  .sum(s1), .carry(c1));
+half_adder ha1 (.a(s1), .b(z), .sum(s2), .carry(c2));
+```
+
+| 부분 | 의미 |
+|---|---|
+| `half_adder` | 인스턴스로 만들 모듈 정의의 이름입니다 |
+| `ha0`, `ha1` | 인스턴스 이름입니다. 한 모듈 안에서 겹치면 안 됩니다 |
+| `.a(x)` | 하위 모듈의 포트 `a`를 상위 모듈의 신호 `x`에 연결합니다 |
+| `s1` | `ha0`의 출력이 구동하고 `ha1`의 입력이 읽는 내부 net입니다 |
+
+### 2.2 이름 포트 연결 {#named-port-connections}
+
+`.포트(신호)` 형식은 포트 이름으로 연결 대상을 정합니다. 목록 안에서 쓰는 순서는 결과에
+영향을 주지 않습니다.
+
+**형식**
+
+```verilog
+모듈_이름 인스턴스_이름 (.포트_이름(신호), .포트_이름(신호));
+```
+
+```verilog
+half_adder u (.carry(c), .sum(s), .b(y), .a(x));   // 순서가 달라도 같은 연결
+```
+
+정의의 포트 순서가 나중에 바뀌어도 이름 포트 연결로 만든 인스턴스는 그대로 올바릅니다.
+포트 이름이 정의에 없으면 `elaboration` 오류가 발생합니다. 오류 메시지는 5절에서
+확인합니다.
+
+### 2.3 위치 연결 {#positional-connections}
+
+포트 이름 없이 신호만 나열하면 정의에 선언된 포트 순서대로 연결됩니다.
+
+**형식**
+
+```verilog
+모듈_이름 인스턴스_이름 (신호, 신호, 신호);
+```
+
+```verilog
+// half_adder의 포트 순서는 a, b, sum, carry
+half_adder u (x, y, s, c);
+```
+
+**주의.** 위치 연결은 순서를 잘못 써도 폭만 맞으면 오류도 경고도 없습니다. 포트가 셋
+이상이면 이름 포트 연결을 쓰세요. 이 과정은 언제나 이름으로 연결합니다.
+
+### 2.4 연결하지 않은 포트 {#unconnected-ports}
+
+연결 목록에서 포트를 빼거나 `.포트()`처럼 괄호를 비우면 그 포트는 연결되지 않습니다.
+연결하지 않은 입력은 아무도 구동하지 않으므로 `z` 상태가 됩니다.
+
+```verilog
+full_adder u0 (.a(a), .b(b), .cin(), .sum(s), .cout(co));   // cin은 z
+```
+
+`z`는 산술과 논리 연산에서 값을 정할 수 없는 입력이므로, `cin`에 의존하는 `sum`은 `x`가
+됩니다. 출력 포트를 비워 두는 것은 그 출력을 쓰지 않겠다는 뜻이며 문제가 없습니다.
+
+## 3. `parameter` {#parameters}
+
+### 3.1 `parameter` 선언 {#declaring-a-parameter}
+
+`parameter`는 모듈 정의 안에서 폭이나 상수를 이름으로 나타내는 값입니다. 인스턴스마다 다른
+값으로 재정의할 수 있으므로, 정의 하나로 폭이 다른 회로를 여러 개 만들 수 있습니다.
+
+**형식**
+
+```verilog
+module 모듈_이름 #(parameter 이름 = 기본값) (포트 목록);
+```
+
+```verilog
+module pass #(parameter W = 8) (
+  input  [W-1:0] d,
+  output [W-1:0] q
+);
+  localparam TOP = W - 1;   // 정의 안에서만 쓰는 상수
+  assign q = d;
+endmodule
+```
+
+| 부분 | 의미 |
+|---|---|
+| `#(parameter W = 8)` | 기본값이 8인 `parameter` `W`를 선언합니다 |
+| `[W-1:0]` | 포트 폭을 `W`로 표현합니다. `W`가 4이면 `[3:0]`이 됩니다 |
+| `localparam TOP` | 다른 값에서 계산한 상수입니다. 인스턴스에서 재정의할 수 없습니다 |
+
+### 3.2 인스턴스에서 재정의하기 {#overriding-a-parameter}
+
+모듈 이름과 인스턴스 이름 사이에 `#(...)`를 써서 `parameter` 값을 바꿉니다. 재정의는
+그 인스턴스에만 적용됩니다.
+
+**형식**
+
+```verilog
+모듈_이름 #(.이름(값)) 인스턴스_이름 (연결 목록);
+모듈_이름 #(값)       인스턴스_이름 (연결 목록);
+```
+
+```verilog
+pass #(.W(4)) p4 (.d(nibble), .q(q4));   // 이름으로 재정의: 4비트
+pass #(16)    p16 (.d(word),  .q(q16));  // 위치로 재정의: 16비트
+pass          p8 (.d(data8),  .q(q8));   // 기본값 8비트
+```
+
+`parameter` 값은 `elaboration`에서 확정됩니다. 재정의 값마다 서로 다른 크기의 회로가
+생성됩니다. 정의 하나를 `average #(.W(8)) wide`와 `average #(.W(4)) narrow`로 두 번
+인스턴스화하는 `Average.v`는 <Ref docs="verilog/literals-width-and-sign">리터럴·signed·식의
+폭</Ref> 장에서 실행합니다. 그 장에서는 두 폭이 자리올림의 보존 여부를 정합니다.
+
+**주의.** `localparam`을 `#(.TOP(...))`처럼 재정의하려고 하면 Icarus는 오류 없이
+`parameter TOP not found in ...` 경고만 출력하고 값을 바꾸지 않습니다. 경고를 놓치면
+재정의가 적용된 줄 알고 넘어가기 쉽습니다.
+
+## 4. 하위 인스턴스로 계층 구성하기 {#building-hierarchy}
+
+### 4.1 내부 net {#internal-nets}
+
+상위 모듈은 **내부 net**으로 하위 인스턴스를 서로 잇습니다. 내부 net은 상위 모듈 안에
+선언한 `wire`이며, 상위 모듈의 어느 포트에도 쓰이지 않고, 한 인스턴스의 출력이 구동하고 다른
+인스턴스의 입력이 읽습니다.
+
+**형식**
+
+```verilog
+wire 내부_net;
+모듈_A 인스턴스1 (.출력_포트(내부_net), ...);
+모듈_B 인스턴스2 (.입력_포트(내부_net), ...);
+```
+
+리플 캐리 덧셈기가 대표적인 예입니다. 1비트 전가산기마다 자리올림을 만들고, 그
+자리올림이 다음 단의 자리올림 입력이 됩니다.
+
+### 4.2 예제: 4비트 리플 캐리 덧셈기 {#example-ripple-carry-adder}
+
+`Ripple4.v`는 `c1`, `c2`, `c3`을 선언하고 `bit0`부터 `bit3`까지 전가산기 인스턴스 네 개를
+배치합니다. 읽을 때 다음 연결을 따라가 보세요. <Ref docs="verilog/vectors-and-operators">벡터·비트
+선택·연산자</Ref> 장의 비트 선택이 4비트 포트에서 단마다 한 비트를 골라냅니다.
+
+| 인스턴스 | `a`, `b` 입력 | `cin` 입력 | `cout` 출력 |
+|---|---|---|---|
+| `bit0` | `a[0]`, `b[0]` | 모듈 입력 `cin` | `c1` |
+| `bit1` | `a[1]`, `b[1]` | `c1` | `c2` |
+| `bit2` | `a[2]`, `b[2]` | `c2` | `c3` |
+| `bit3` | `a[3]`, `b[3]` | `c3` | 모듈 출력 `cout` |
+
+<Example id="ripple-adder" file="Ripple4.v" note="내부 net 세 개로 이은 인스턴스 네 개" />
+
+<Check
+  id="bit2-cin"
+  question="bit2의 cin 포트에는 어느 net이 연결되어 있습니까?"
+  options={["c1", "c2", "c3", "모듈 입력 cin"]}
+  answer="c2"
+  explanation="bit1이 자리올림 출력으로 c2를 만들고 bit2가 다음 단이므로 bit2의 자리올림 입력은 c2입니다. 모듈 입력 cin은 bit0에만 들어갑니다."
+/>
+
+<Check
+  id="unconnected"
+  question="bit2의 목록에서 .cin(c2) 항목을 지우면 bit2의 cin은 무엇이 됩니까?"
+  options={["0", "x", "z가 되고 bit2의 출력은 x가 됩니다", "컴파일 오류"]}
+  answer="z가 되고 bit2의 출력은 x가 됩니다"
+  explanation="목록에서 빠진 포트는 연결되지 않습니다. 아무도 구동하지 않으므로 z가 되고, z를 더하면 x입니다. 이름 연결은 잘못 쓴 이름은 잡아내지만 모든 입력이 연결되었는지는 검사하지 않습니다."
+/>
+
+`Tb.v`는 지정한 입력 두 개의 결과를 출력한 뒤, 4비트 입력 두 개와 자리올림 입력의 조합
+512개를 모두 Verilog `+` 결과와 비교합니다. 불일치는 줄마다 출력하지 않고 개수만 셉니다.
+
+<Example id="ripple-adder" file="Tb.v" />
+
+**실행하기 전에 예측해 보세요.**
+
+1. 9 + 5 + 0의 `cout`과 `sum`은 무엇일까요? 네 단을 따라가 보세요. `bit0`은 1과 1을,
+   `bit1`은 0과 0과 자리올림을 더합니다.
+2. 15 + 0 + 1을 계산할 때 자리올림은 몇 단을 통과할까요?
+3. 전수 비교의 오류 수는 몇 개일까요?
+
+<Check
+  id="predict-9-5"
+  question="RIPPLE 9+5+0 줄은 무엇을 보입니까?"
+  options={["cout=0 sum=14", "cout=1 sum=14", "cout=0 sum=4", "cout=1 sum=6"]}
+  answer="cout=0 sum=14"
+  explanation="9는 1001, 5는 0101입니다. bit0: 1 + 1 = 10이므로 sum 0, c1 = 1. bit1: 0 + 0 + 1이므로 sum 1, c2 = 0. bit2: 0 + 1 + 0이므로 sum 1, c3 = 0. bit3: 1 + 0 + 0이므로 sum 1, cout 0. 합은 1110, 곧 14이고 4비트에 들어갑니다."
+/>
+
+**결과 확인.** `실행`을 누르세요.
+
+| 출력 줄 | 확인할 내용 |
+|---|---|
+| `RIPPLE 9+5+0` | 14는 4비트에 들어가므로 `cout=0`, `sum=14`입니다 |
+| `RIPPLE 15+0+1` | `bit0`이 1, 0, 1을 더해 합 0과 자리올림 1을 만들고, 나머지 세 단도 같으므로 `sum=0`, `cout=1`입니다. `{cout, sum}`은 16입니다 |
+| `EXHAUSTIVE` | 오류 수가 0입니다. 512개 조합에서 모두 `+`와 같은 결과를 냅니다 |
+
+비교식 `{cout, sum} !== a + b + cin`의 왼쪽은 5비트이므로 오른쪽 덧셈도 5비트로 계산되어
+자리올림을 보존합니다. <Ref docs="verilog/literals-width-and-sign">리터럴·signed·식의 폭</Ref>
+장의 폭 규칙이 이 검사를 올바르게 만듭니다.
+
+### 4.3 하나만 바꿔 보세요: 잘못 연결한 net {#miswired-internal-net}
+
+`Ripple4.v`에서 `bit2`의 연결을 `.cin(c2)`에서 `.cin(c1)`으로 바꾸고 다시 실행하세요. 설계는
+여전히 컴파일됩니다. `c1`은 폭이 맞는 정당한 net이고, `c2`는 `bit1`이 구동하지만 아무도 읽지
+않는 net이 됩니다. 결과를 보기 전에 9 + 5가 무엇이 될지 정하세요.
+
+<Check
+  id="miswire"
+  question="bit2가 c2 대신 c1을 읽으면 RIPPLE 9+5+0 줄은 무엇을 보입니까?"
+  options={["cout=0 sum=14", "cout=1 sum=2", "cout=0 sum=10", "cout=1 sum=14"]}
+  answer="cout=1 sum=2"
+  explanation="9 + 5에서 c1은 1이므로 bit2는 이제 0 + 1 + 1을 더해 sum 0, c3 = 1입니다. bit3은 1 + 0 + 1을 더해 sum 0, cout 1입니다. 비트는 cout=1, sum=0010이고 14가 아니라 18입니다. bit0은 자리올림을 만들고 bit1은 만들지 않는 입력에서만 결함이 드러나므로 전수 비교의 오류 수는 0에서 128로 늘어납니다."
+/>
+
+잘못 연결한 내부 net은 어떤 컴파일러도 보고하지 않는 종류의 결함입니다. 컴파일은 깨끗하게
+성공하고, 정확히 정해진 일부 입력에서만 틀립니다. 전수 비교는 한 번의 실행으로 찾아내지만,
+지정한 경우 몇 개로는 놓칠 수 있습니다.
+
+## 5. 존재하지 않는 포트 연결하기 {#unknown-port-name}
+
+이름 포트 연결은 `elaboration`에서 검사합니다. 하위 모듈 정의에 없는 포트 이름을 연결하면
+빌드가 중단됩니다.
+
+다음 예제는 **의도적으로 `elaboration` 오류를 발생시킵니다.** `carry_chain`은 입력 이름이
+`cin`인 `full_adder`에 `.cn(c)`를 연결합니다.
+
+<Example id="unknown-port" file="CarryChain.v" note="없는 포트 이름이 elaboration을 멈춘다" />
+
+**실행하기 전에 예측해 보세요.** 오류 메시지에는 잘못된 포트 이름과 함께 무엇이
+나타날까요? 모듈 이름 `full_adder`일까요, 인스턴스 이름 `u0`일까요?
+
+<Check
+  id="error-names-instance"
+  question="인스턴스 u0의 연결 목록이 full_adder에 없는 포트 cn을 씁니다. 오류 메시지는 어느 이름을 알려 줍니까?"
+  options={["모듈 full_adder", "인스턴스 u0", "상위 모듈 carry_chain"]}
+  answer="인스턴스 u0"
+  explanation="Icarus는 port ``cn'' is not a port of u0.을 출력합니다. 연결 목록이 틀린 인스턴스의 이름을 알려 주므로, 같은 모듈의 인스턴스가 여러 개여도 틀린 목록으로 바로 갈 수 있습니다."
+/>
+
+**결과 확인.**
+
+| 확인 항목 | 내용 |
+|---|---|
+| 잘못된 코드 | `u0` 연결 목록의 `.cn(c)` |
+| 실패 단계 | `iverilog`의 `elaboration`입니다. 시뮬레이션은 실행되지 않습니다 |
+| 오류 메시지 | ```port ``cn'' is not a port of u0.``` |
+| 고치는 방법 | 정의에 있는 포트 이름을 써서 `.cin(c)`로 연결합니다 |
+
+오류 메시지는 모듈 이름이 아니라 인스턴스 이름 `u0`을 알려 줍니다. 같은 모듈의 인스턴스가
+여러 개여도 어느 연결 목록이 틀렸는지 바로 찾을 수 있습니다.
+
+**주의.** `.cn(c)`를 고치지 않고 지우면 아무 메시지 없이 컴파일됩니다. 연결되지 않은
+`cin`은 `z`가 되고, `sum`은 항상 `x`, `cout`은 `a`와 `b`가 서로 다를 때 `x`가 됩니다.
+이름 포트 연결은 오타를 검출하지만 모든 포트가 연결되었는지는 검사하지 않습니다.
+
+## 6. 자주 하는 실수 {#common-mistakes}
+
+### 6.1 위치 연결의 순서 착오 {#mistake-positional-order}
+
+```verilog
+// 잘못된 코드: 정의 순서는 a, b, sum, carry
+half_adder u (a, b, carry, sum);
+
+// 바른 코드: 이름으로 연결
+half_adder u (.a(a), .b(b), .sum(sum), .carry(carry));
+```
+
+위치 연결은 정의의 포트 순서를 따릅니다. 순서가 틀려도 폭이 같으면 오류도 경고도 없고
+두 출력의 값만 맞바뀝니다.
+
+### 6.2 입력 포트를 연결하지 않음 {#mistake-unconnected-input}
+
+```verilog
+// 잘못된 코드: cin이 빠져 z가 됩니다
+full_adder u0 (.a(a), .b(b), .sum(s), .cout(co));
+
+// 바른 코드
+full_adder u0 (.a(a), .b(b), .cin(c), .sum(s), .cout(co));
+```
+
+빠진 입력은 오류 없이 `z`가 되고, 그 입력에 의존하는 출력은 `x`가 됩니다. 입력을
+설정했는데 출력이 `x`이면 연결 목록에서 빠진 `.포트(...)`를 찾으세요.
+
+### 6.3 선언하지 않은 이름으로 연결 {#mistake-undeclared-name}
+
+```verilog
+reg  [7:0] din;
+// 잘못된 코드: dinn은 선언하지 않은 이름입니다
+pass8 u (.data(dinn), .q(q));
+
+// 바른 코드
+pass8 u (.data(din), .q(q));
+```
+
+연결 목록에 선언하지 않은 이름을 쓰면 Verilog는 그 이름으로 1비트 `wire`를 자동으로
+만듭니다. 오류 대신 `Port 1 (data) of pass8 expects 8 bits, got 1.` 경고만 출력되고,
+`q`는 상위 7비트가 0이고 최하위 비트가 `z`인 값이 됩니다. 파일 맨 앞에
+`` `default_nettype none ``을 두면 자동 생성이 꺼져 같은 오타가
+`Unable to bind wire/reg/memory` 오류로 검출됩니다.
+
+### 6.4 포트와 폭이 다른 신호 연결 {#mistake-width-mismatch}
+
+```verilog
+// pass8의 포트 data는 8비트
+reg [3:0] nib;
+reg [11:0] wide12;
+// 잘못된 코드: 폭이 맞지 않아도 경고만 출력됩니다
+pass8 u1 (.data(nib),    .q(q1));   // 상위 4비트를 0으로 채웁니다
+pass8 u2 (.data(wide12), .q(q2));   // 상위 4비트를 버립니다
+
+// 바른 코드: 포트 폭과 같은 폭의 신호를 연결합니다
+reg [7:0] byte_in;
+pass8 u3 (.data(byte_in), .q(q3));
+```
+
+포트 폭이 다른 연결은 컴파일 오류가 아닙니다. Icarus는
+`Port 1 (data) of pass8 expects 8 bits, got 4.` 같은 경고와 함께 `Padding` 또는
+`Pruning` 줄을 출력하고, 대입과 같은 규칙으로 확장(부호 없는 값은 0, `signed` 값은 부호
+비트)이나 절단을 적용합니다. 컴파일 경고에 포트 폭 메시지가 있으면 연결한 신호의 선언부터
+확인하세요.
+
+## 7. 실습: 반가산기 두 개로 전가산기 만들기 {#practice-full-adder-wiring}
+
+점검 과제는 실습 문제 `full-adder-wiring`입니다. 올바른 `half_adder` 인스턴스 두 개로 만든
+전가산기인데 표의 여러 행이 틀립니다. 두 인스턴스를 상자로 그리고 각 `.포트(net)`을 해당 핀에
+적은 뒤, 틀린 행 하나를 그림을 따라 추적하세요. 입력 하나가 둘째 반가산기에 도달하지
+않습니다. 연결 하나를 바꾸고 여덟 행 모두를 입력 가운데 1의 개수와 비교하세요.
+
+## 8. 정리 {#summary}
+
+| 요소 | 뜻 |
+|---|---|
+| `이름 inst (.포트(신호), …);` | 포트 이름으로 연결한 인스턴스. 인스턴스끼리 상태를 공유하지 않음 |
+| 이름 연결 | 이름으로 대응하며 순서 무관. 없는 포트 이름은 `elaboration` 오류 |
+| 위치 연결 | 정의 순서를 따름. 순서 착오는 검출되지 않음 |
+| `wire c1, c2, c3;` | 한 인스턴스의 출력을 다른 인스턴스의 입력으로 전달하는 내부 net |
+| 연결하지 않은 입력 | `z`가 되고 의존하는 출력은 `x` |
+| `parameter` | `#(parameter W = 8)`로 선언하고 `#(.W(4))`로 인스턴스마다 재정의. `localparam`은 재정의 불가 |
+| `{cout, sum} !== a + b + cin` | 자리올림을 유지하는 5비트 비교 |
+
+## 9. 확인 문제 {#check-your-understanding}
+
+1. 포트 순서가 `a, b, sum, carry`인 `half_adder`의 인스턴스를 위치 연결
+   `(a, b, carry, sum)`으로 바꾸었는데도 컴파일된 이유는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   위치 연결은 정의 순서 `a, b, sum, carry`에 맞춰 신호를 연결할 뿐 이름을 비교하지
+   않습니다. `carry`와 `sum`은 둘 다 1비트 net이므로 서로 바뀌어 연결되어도 폭이 맞고,
+   컴파일 오류가 생길 이유가 없습니다.
+
+   </details>
+
+2. `ripple4`의 내부 net은 무엇이며, 각 net을 구동하는 인스턴스는 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   내부 net은 `c1`, `c2`, `c3`입니다. `c1`은 `bit0`, `c2`는 `bit1`, `c3`은 `bit2`의 `cout`이
+   구동합니다. `bit3`의 `cout`은 내부 net이 아니라 모듈 출력 `cout`을 구동합니다.
+
+   </details>
+
+3. `.cn(c)`를 `.cin(c)`로 고치지 않고 지우면 무엇이 관찰될까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   컴파일은 메시지 없이 성공합니다. 연결되지 않은 `cin`이 `z`가 되어, `sum`은 항상 `x`가
+   되고 `cout`도 `cin`에 의존하는 입력에서 `x`가 됩니다.
+
+   </details>

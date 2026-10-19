@@ -4,6 +4,17 @@ title:
 summary:
   en: See why a sized value never changes width on its own, how an unsized literal takes the width of its target, and which function to call for zero extension, sign extension, truncation and reinterpretation.
   ko: 크기가 정해진 값이 스스로 폭을 바꾸지 않는 이유, 크기 없는 리터럴이 대상의 폭을 받는 규칙, 0 확장·부호 확장·절단·재해석에 쓰는 함수를 다룹니다.
+objectives:
+  en:
+    - Predict whether an assignment type-checks from the widths on both sides, and read T0020, T0060 and T0051
+    - Choose truncate, zeroExtend, signExtend or extend for an intended width change, with the width taken from the target type
+    - Read one bit pattern as Bit, UInt and Int, and order unpack before signExtend when a signed value widens
+    - Tell a type assertion from a conversion and an Integer from a hardware value
+  ko:
+    - 양쪽의 폭으로 대입이 타입 검사를 통과할지 예측하고 T0020, T0060, T0051을 읽습니다
+    - 의도한 폭 변경에 맞게 truncate, zeroExtend, signExtend, extend를 고르고, 폭은 대상 타입에서 받습니다
+    - 비트 패턴 하나를 Bit, UInt, Int로 읽고, 부호 있는 값을 넓힐 때 unpack을 signExtend보다 먼저 둡니다
+    - 타입 단언과 변환, Integer와 하드웨어 값을 구분합니다
 provides:
   - bsv/width-conversion
 requires:
@@ -27,3 +38,11 @@ checkpoint:
 remediation:
   - bits-and-numbers
   - width-and-sign
+related:
+  - bsv/lexical-elements
+  - bsv/typeclasses-and-provisos
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§4 Types; §10 Expressions; §13 Important primitives"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

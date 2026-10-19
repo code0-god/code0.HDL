@@ -4,6 +4,17 @@ title:
 summary:
   en: "Build combinational selection with the ?: operator, case and functions, give every path a value, and use the don't-care value ? only where no one can observe it."
   ko: "?: 연산자, case, 함수로 조합 선택 회로를 만들고, 모든 경로에 값을 주며, 아무도 관찰할 수 없는 자리에만 don't-care 값 ?를 씁니다."
+objectives:
+  en:
+    - Read a conditional expression, an if and a case as multiplexers and decoders that compute in the same cycle
+    - Give every path of an if or case a value and recognise the P0042 warning when one is missing
+    - Decide where the don't-care value ? is safe, and replace it the moment it becomes observable
+    - Use a valid flag to make an unused payload unobservable by protocol
+  ko:
+    - 조건식, if, case를 같은 사이클에 계산되는 멀티플렉서와 디코더로 읽습니다
+    - if와 case의 모든 경로에 값을 주고, 경로가 빠졌을 때의 경고 P0042를 알아봅니다
+    - don't-care 값 ?가 안전한 자리를 판단하고, 관찰될 수 있게 되는 순간 구체적인 값으로 바꿉니다
+    - valid 플래그로 쓰이지 않는 payload를 프로토콜상 관찰 불가능하게 만듭니다
 provides:
   - bsv/conditional-selection
 requires:
@@ -22,3 +33,12 @@ checkpoint:
   problem: lexical-elements/dont-care-default
 remediation:
   - wiring-and-combinational-circuits
+related:
+  - bsv/bool-bit-and-functions#conditional-operator
+  - bsv/user-defined-types
+  - bsv/pattern-matching
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§2 Lexical elements; §9 Variable declarations and statements; §10 Expressions"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

@@ -2,11 +2,25 @@ title:
   en: Selecting with MuxCase, MuxLookup, PriorityMux and Mux1H
   ko: MuxCase·MuxLookup·PriorityMux·Mux1H로 선택하기
 summary:
-  en: "TODO: Selecting with MuxCase, MuxLookup, PriorityMux and Mux1H"
-  ko: "TODO: MuxCase·MuxLookup·PriorityMux·Mux1H로 선택하기"
+  en: "Choose among many inputs with MuxCase, MuxLookup, PriorityMux and Mux1H, and decide which one a selection calls for by how its selectors behave."
+  ko: "MuxCase·MuxLookup·PriorityMux·Mux1H로 여러 입력 가운데 하나를 고르고, 선택 신호의 성질에 따라 어떤 것을 쓸지 정합니다."
+objectives:
+  en:
+    - "Write the same selection as a nested Mux, a MuxCase and a MuxLookup"
+    - "Choose between PriorityMux and Mux1H from how the selectors can overlap"
+    - "Predict what Mux1H produces when more than one selector is high"
+  ko:
+    - "같은 선택을 중첩 Mux, MuxCase, MuxLookup으로 각각 쓸 수 있습니다"
+    - "선택 신호가 겹칠 수 있는지로 PriorityMux와 Mux1H 가운데 하나를 고를 수 있습니다"
+    - "선택 신호가 둘 이상 켜졌을 때 Mux1H의 결과를 예측할 수 있습니다"
 provides:
   - chisel/selection-utilities
-requires: []
+requires:
+  - chisel/mux-when
+  - chisel/bool-uint-ops
+  - chisel/width-arithmetic
+  - mux
+  - bit-select
 examples:
   - chisel/muxes-and-input-selection#mux-family
   - chisel/muxes-and-input-selection#priority
@@ -17,3 +31,9 @@ problems:
 checkpoint:
   kind: run
 remediation: []
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    section: "Explanations: Muxes and Input Selection"
+    license: Apache-2.0
+    mode: reference

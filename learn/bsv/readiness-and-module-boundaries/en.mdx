@@ -1,3 +1,442 @@
-## 1. To be written {#todo}
+## 1. Defining a module {#defining-a-module}
 
-This chapter is being merged.
+A module definition names the interface it provides and then lists its state instances, its
+rules, and the definition of every method the interface promised.
+
+**Form**
+
+```bsv
+module moduleName(ProvidedInterfaceType);
+  // state instances
+  // rules
+  // method definitions
+endmodule
+```
+
+```bsv
+module mkAccumulator(Accumulator);
+  Reg#(Bit#(8)) sum <- mkReg(0);
+
+  method Action add(Bit#(8) x);
+    sum <= sum + x;
+  endmethod
+
+  method Bit#(8) total = sum;
+endmodule
+```
+
+| Part | Role |
+|---|---|
+| `module mkAccumulator(Accumulator);` | Starts a definition that provides `Accumulator` |
+| `Reg#(Bit#(8)) sum <- mkReg(0);` | Internal state, invisible from outside the module |
+| `method ... endmethod` | Implements a method the interface promised |
+| `endmodule` | Closes the definition |
+
+A module must define **every** method of its provided interface. Leaving the provided interface
+out is the same as providing `Empty`.
+
+## 2. Parameters, arguments, and provisos {#parameters-arguments-provisos}
+
+Besides the provided interface, a module header can carry elaboration-time parameters,
+arguments the module consumes, and type constraints.
+
+**Form**
+
+```bsv
+module moduleName#(parameters)(arguments, ProvidedInterfaceType)
+  provisos (constraints);
+  ...
+endmodule
+```
+
+```bsv
+module mkHolder#(t init)(Holder#(t))
+  provisos (Bits#(t, tw));
+  Reg#(t) stored <- mkReg(init);
+
+  method Action put(t x);
+    stored <= x;
+  endmethod
+
+  method t get = stored;
+endmodule
+```
+
+| Element | Where | Meaning |
+|---|---|---|
+| Parameters | Inside `#(...)` | Values fixed during elaboration, such as the reset value `init` above |
+| Arguments | In the parentheses, before the interface | Inputs the module uses: clocks, resets, other interfaces |
+| Provided interface | Last item in the parentheses | The interface type clients see |
+| `provisos` | End of the header | Conditions the types must meet for the body to be legal |
+
+`Bits#(t, tw)` reads "`t` has a bit representation, and its width is called `tw`". Storing `t`
+in a register needs that representation, so the proviso is required. It is checked for every
+concrete type the module is instantiated with. The
+<Ref docs="bsv/typeclasses-and-provisos">typeclasses chapter</Ref> covers provisos in full.
+
+## 3. Passing values at instantiation {#passing-values-at-instantiation}
+
+When you instantiate a module that has parameters and arguments using the short form, all
+actual values go in one parenthesized list: parameter values first, then arguments, with no `#`
+at the call.
+
+```bsv
+Holder#(Bit#(8)) h <- mkHolder(8'd5);
+SomeIfc unit <- mkSomeModule(4, sourceIfc,
+                             clocked_by fastClock,
+                             reset_by fastReset);
+```
+
+Every module has an implicit clock and reset. `clocked_by` and `reset_by` replace them for one
+instance.
+
+**Note.** There is also a deprecated long form that declares the interface and then names a
+separate module instance on the next line, such as `StackIfc#(Bit#(8)) stack();` followed by
+`mkStack stackModule(stack);`. It exists for SystemVerilog compatibility; use the short form in
+new code.
+
+## 4. Implicit conditions of methods {#implicit-conditions}
+
+Methods called from a rule can have readiness conditions of their own, called **implicit
+conditions**. A FIFO's `deq` and `first` are not ready while the FIFO is empty, and its `enq` is
+not ready while it is full.
+
+```bsv
+rule move;              // no explicit condition
+  outq.enq(inq.first);  // first is not ready while inq is empty
+  inq.deq;
+endrule
+```
+
+A rule is ready only when its explicit condition *and* the implicit condition of every method
+it calls are true. `move` names no condition, yet it cannot fire while `inq` is empty or `outq`
+is full. A method that is not ready blocks the whole rule; BSV never skips just that one call.
+
+**Note.** An ordinary `Reg` has no value-dependent implicit conditions on its read or write
+methods. In a design made only of registers, you can decide readiness from the explicit
+conditions alone.
+
+In your own modules, an `if (condition)` in a method header is that method's readiness
+condition. In a cycle where it is false, the method is not ready, and any rule that calls it
+does not fire at all.
+
+**Form**
+
+```bsv
+method ReturnType name(arguments) if (readyCondition);
+  ...
+endmethod
+
+method ReturnType name if (readyCondition) = expression;
+```
+
+```bsv
+method Action enq(Bit#(8) x) if (count < 4);
+  ...
+endmethod
+
+method Bit#(8) first if (count > 0) = items[0];
+```
+
+| Rule | Detail |
+|---|---|
+| What the condition may mention | State and names inside the module |
+| What it may not mention | The method's own arguments; doing so gives `T0004 Unbound variable` |
+| If you leave it out | The condition is `True`; the method is always ready |
+| Where it goes | On the method definition in the module, not in the interface declaration |
+
+Implicit conditions keep invariants such as "never enqueue into a full queue" or "never dequeue
+from an empty one" in one place, the implementation. Calling rules do not repeat those checks.
+
+## 5. A header `if` versus a body `if` {#header-if-vs-body-if}
+
+The position of the semicolon changes the meaning.
+
+```bsv
+method Action guarded() if (ready);   // header if: readiness condition
+  work;
+endmethod
+
+method Action conditional();          // body if: an ordinary branch
+  if (ready) work;
+endmethod
+```
+
+| Method | When `ready` is false |
+|---|---|
+| `guarded` | The method is not ready; the calling rule does not fire at all |
+| `conditional` | The method is always ready; the calling rule fires and only `work` is skipped |
+
+## 6. Ready, enabled, fired {#ready-enabled-fired}
+
+Three separate judgments stand between a rule and a state change.
+
+| Stage | Condition |
+|---|---|
+| Methods ready | Every implicit condition along the rule's call chain is true |
+| Rule enabled | The rule's written (explicit) condition and all of that readiness are true |
+| Rule fires | The enabled rule does not conflict with other rules chosen in the same cycle |
+
+A failure at any stage looks the same from outside: nothing changed. When you debug, check
+readiness, the explicit condition, and conflicts separately. Conflicts are the subject of the
+<Ref docs="bsv/rules-sharing-state">rules that share state chapter</Ref>.
+
+## 7. Example: readiness reaches the caller {#implicit-condition-example}
+
+In `ImplicitCondition.bsv`, `push` is ready only while `depth < 2`. The rule `fill` in `mkTop`,
+however, has no explicit condition. `rule report` prints the last value and ends the simulation
+once `b.full` is true. Read the `Bounded` interface, the header condition on `push`, then
+`fill`, then `report`.
+
+**Predict before you run.** On the first `pushed` line, is `top now` 10 or 0? What `top` value
+does `report` print?
+
+<Check
+  id="pushed-lines"
+  question="fill has no explicit condition. How many pushed lines are printed?"
+  answer="2"
+  explanation="push is ready in the cycles where depth is 0 and 1, so fill fires twice. In the cycle where depth is 2, push is not ready, fill does not fire, and report fires instead. A rule with no guard still stops when a method it calls is not ready."
+/>
+
+<Example id="implicit-condition" file="ImplicitCondition.bsv" note="fill has no guard; push's readiness stops it" />
+
+**Check the result.**
+
+| Cycle | `depth` at start | `push` ready | Rule that fires | What is printed |
+|---|---|---|---|---|
+| 0 | 0 | true | `fill` | Pushes 10; `top` reads the old value 0 |
+| 1 | 1 | true | `fill` | Pushes 11; `top` reads 10 |
+| 2 | 2 | false | `report` | `fill` is disabled; `report` prints 11 |
+
+The decisive evidence is that there are only two `pushed` lines. `fill` contains no test of
+`depth`, yet in the cycle where `push` is not ready the whole of `fill` is disabled. The
+`top now` value on each line trails the pushed value by one step because `top` reads the state
+at the start of the cycle.
+
+**Try it yourself.**
+
+1. Change only the condition on `push` to `depth < 3`. The output stays the same: when `depth`
+   reaches 2, `full` becomes true and `report` ends the simulation in that same cycle.
+2. Now change the condition to `depth < 3` *and* `full` to `depth == 3`. A
+   `pushed 12, top now 11` line appears and the last line reports `top = 12`. Changing capacity
+   means the readiness condition and the status method must describe the same limit.
+
+## 8. Putting it together: a stack {#stack-example}
+
+### 8.1 Reading the code {#reading-the-stack}
+
+`Stack.bsv` defines a four-entry stack whose element type is left open. Read it in this order:
+
+1. The four methods of `StackIfc#(type element_type)` and the kind of each
+2. `provisos (Bits#(element_type, element_width))` on `mkStack`
+3. The state: `items`, a four-element vector, and `depth`
+4. The readiness conditions on `push`, `pop`, and `top`
+
+<Example id="summary" file="Stack.bsv" note="an open element type, a Bits proviso, and readiness on push, pop and top" />
+
+`Top.bsv` instantiates a stack of `Bit#(8)`. `fill` pushes three times, `drain` pops while the
+stack is not empty, and `done` confirms it is empty and stops.
+
+<Example id="summary" file="Top.bsv" note="three pushes, then pops while notEmpty, then empty" />
+
+### 8.2 Tracing the cycles {#tracing-the-stack}
+
+**Predict before you run.** After `fill` finishes, what are `items[0]` and `depth`? On the
+first `popped` line, are `v` and `top was` the same?
+
+<Check
+  id="pop-order"
+  question="In what order do the three pops return values?"
+  options={["12, 11, 10", "10, 11, 12", "12, 12, 12"]}
+  answer="12, 11, 10"
+  explanation="push inserts at index 0 and shifts the rest along, so after pushing 10, 11, 12 the top is 12. Each pop returns items[0] and shifts the other way, so the next top is 11, then 10. pop and top in the same rule read the same start-of-cycle state, so v and top was agree on every line."
+/>
+
+**Check the result.**
+
+| Phase | Rule | `items[0]` | `depth` | What the output shows |
+|---|---|---|---|---|
+| Pushes 1–3 | `fill` | 10 → 11 → 12 | 0 → 3 | `pushed` 10, 11, 12 |
+| Pop 1 | `drain` | 12 → 11 | 3 → 2 | `pop` and `top` both read 12 from the same starting state |
+| Pop 2 | `drain` | 11 → 10 | 2 → 1 | 11 |
+| Pop 3 | `drain` | 10 → unspecified | 1 → 0 | 10 |
+| End | `done` | | | `notEmpty` is false, so `empty` is printed |
+
+`shiftInAt0` inserts at index 0 and shifts the other elements along by one. `shiftInAtN` shifts
+the other way, dropping the element at index 0. The value `pop` returns matches the `top` read
+in the same rule because both calls read the state at the start of the cycle.
+
+**Try it yourself.**
+
+1. Delete the line `items <= shiftInAtN(items, ?);` from `pop`. It still compiles, but
+   `popped 12, top was 12` appears three times: `depth` shrinks while index 0 never changes.
+   Type checking does not prove state-update invariants like this one.
+2. To change the stack's capacity, change the vector length, the width of `depth`, and the
+   comparison in `push` together. If the three do not describe the same limit, the stack either
+   overflows or stalls early.
+
+## 9. Synthesizing modules {#synthesis-boundaries}
+
+### 9.1 Marking a synthesis boundary {#marking-a-synthesis-boundary}
+
+A BSV module becomes its own Verilog module when it carries the `(* synthesize *)` attribute or
+is named by `bsc`'s `-g moduleName` option. Every example in this chapter marks `mkTop` with
+`(* synthesize *)` and compiles with `-g mkTop`.
+
+A separately synthesized module must have a fully concrete interface. `mkStack`, whose element
+type is open, cannot be a synthesis boundary as it stands, so you wrap it at a concrete type:
+
+```bsv
+(* synthesize *)
+module mkStack8(StackIfc#(Bit#(8)));
+  StackIfc#(Bit#(8)) stack <- mkStack;
+  return stack;
+endmodule
+```
+
+`return stack;` hands the child instance's interface back as this module's provided interface.
+
+### 9.2 When an interface can become wires {#interface-to-wires}
+
+At a synthesis boundary the interface turns into ports, so it must meet these conditions:
+
+| Item | Requirement |
+|---|---|
+| Method arguments | Types with a `Bits` instance |
+| Results of value and ActionValue methods | Types with a `Bits` instance |
+| Subinterfaces | The same conditions, recursively |
+| Other permitted types | `Clock`, `Reset`, `Inout`, and vectors of those or of `Bits` types |
+
+**Note.** A synthesis boundary can affect scheduling. Once a method argument is a single
+physical input port, two calls that pass different argument values in the same cycle may
+conflict. If the same module were inlined instead, `bsc` could sometimes let both calls fire
+together.
+
+### 9.3 Other module types {#other-module-types}
+
+The normal module type is `Module#(ifc)`, and it is the only one that can be synthesized
+separately. When a definition needs a special module type, write it in brackets after `module`:
+
+```bsv
+module [Module] mkOrdinary(Empty);
+module [ModuleCollect#(item_type)] mkCollector(Empty);
+```
+
+`ModuleCollect` is an advanced mechanism that gathers items other than state and rules during
+elaboration. Most designs only need plain `Module`.
+
+## 10. Common mistakes {#common-mistakes}
+
+### 10.1 Writing readiness as an `if` in the body {#readiness-in-body}
+
+```bsv
+// Wrong: push is always ready
+method Action push(Bit#(8) x);
+  if (depth < 2) begin
+    stored <= x;
+    depth  <= depth + 1;
+  end
+endmethod
+
+// Right: callers stop at the limit
+method Action push(Bit#(8) x) if (depth < 2);
+  stored <= x;
+  depth  <= depth + 1;
+endmethod
+```
+
+An `if` in the body cannot block the method, so the calling rule keeps firing. Make this change
+in the example of section 7, extend `report`'s condition to `b.full && sent == 13`, and run it:
+`fill` still fires in the cycle where `depth` is 2 and prints `pushed 12, top now 11`. The 12
+was never stored, but `fill`'s print and its update of `sent` happened anyway.
+
+### 10.2 Mentioning a method argument in its readiness condition {#argument-in-readiness}
+
+```bsv
+// Wrong: the readiness condition cannot see arguments
+method Action push(Bit#(8) x) if (x < 100);
+
+// Right: check the argument in the body
+method Action push(Bit#(8) x) if (depth < 2);
+  if (x < 100) stored <= x;
+endmethod
+```
+
+Readiness tells a caller whether it may call the method *before* it chooses any argument, so
+the condition cannot refer to arguments. If it does, `bsc` reports `T0004`,
+``Unbound variable `x'``.
+
+### 10.3 Copying a method's readiness into its callers {#readiness-copied-to-callers}
+
+```bsv
+// Wrong: push has no condition; the caller checks instead
+method Action push(Bit#(8) x);
+  ...
+endmethod
+rule fill (depth < 2);
+  b.push(sent);
+endrule
+
+// Right: the condition lives on the method
+method Action push(Bit#(8) x) if (depth < 2);
+  ...
+endmethod
+rule fill;
+  b.push(sent);
+endrule
+```
+
+A caller's condition protects only that caller. The moment another rule calls the same method,
+nothing stops it from going past the limit. If a rule's explicit condition is true but it does
+not fire, check the readiness of every method on its call path first.
+
+## 11. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| Module definition | Provides one interface and must define every method of it; no interface means `Empty` |
+| Header | `#(parameters)` fixed at elaboration, arguments before the interface, `provisos` on the types |
+| Instantiation | Short form: parameter values, then arguments, in one list; `clocked_by` and `reset_by` replace the implicit clock and reset |
+| Rules | Ready when the explicit condition and every called method's implicit condition are true |
+| Implicit condition | The `if` in a method header; when false, any calling rule does not fire; it may mention module state, never the method's arguments |
+| Header `if` vs body `if` | Readiness that withholds the firing vs a branch inside a firing that still happens |
+| Ready, enabled, fired | Three separate checks; a failure at any one looks like "nothing changed" |
+| Synthesis boundary | `(* synthesize *)` or `-g`; the interface must be concrete and convertible to bits |
+
+## 12. Check your understanding {#check-your-understanding}
+
+1. A rule calls `inq.first` and `inq.deq` and has no explicit condition. What happens while
+   `inq` is empty?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The implicit conditions of `first` and `deq` are false, so the whole rule is not ready and
+   does not fire. BSV never skips only the call that is not ready.
+
+   </details>
+
+2. A rule with no explicit condition stops firing at some point. Where should you look first?
+
+   <details>
+   <summary>Show answer</summary>
+
+   At the implicit conditions of the methods it calls. If any method along its call chain is
+   not ready, the whole rule is disabled.
+
+   </details>
+
+3. Why can't you put `(* synthesize *)` directly on `mkStack`, whose element type is a
+   parameter?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A synthesis boundary turns the interface into ports, so every type and width must be known.
+   Synthesize a wrapper that provides a concrete type such as `StackIfc#(Bit#(8))`.
+
+   </details>
+
+The Practice problem below has a caller that keeps going past the limit it should stop at;
+decide first whether the broken contract is the method kind, when a read happens, or
+readiness.

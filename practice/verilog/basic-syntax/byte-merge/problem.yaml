@@ -6,8 +6,7 @@ description:
   ko: "마스크로 두 바이트를 합칠 때 새 값의 상위 비트가 사라지는 원인을 찾아 고칩니다."
 kind: verification
 order: 2
-relatedDocsPath: "verilog/basic-syntax"
-relatedExampleId: "vectors"
+relatedExample: verilog/basic-syntax#vectors
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: false
 graderTop: "byte_merge"

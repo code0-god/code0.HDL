@@ -23,8 +23,8 @@ requires:
   - width-range
 examples: []
 problems:
-  - muxes-and-input-selection/select-op
   - sequential-circuits/clear-enable-counter
+  - muxes-and-input-selection/select-op
 checkpoint:
   kind: grade
   problem: sequential-circuits/clear-enable-counter

@@ -143,16 +143,17 @@ test("root locale changes synchronize the persistent lab without overriding path
   assert.match(lab, /const locale = pathLocale \?\? stored \?\? DEFAULT_LOCALE/);
 });
 
-test("docs thread a required localized label into the run launcher", () => {
-  // Given the Docs MDX boundary, server example, and client launcher
-  const page = read("app/docs/[locale]/[language]/[topic]/page.tsx");
+test("chapters thread a required localized label into the run launcher", () => {
+  // Given the chapter MDX boundary, server example, and client launcher
+  const mdx = read("components/learn/ChapterMdx.tsx");
   const example = read("components/docs/Example.tsx");
   const runExample = read("components/lab/RunExample.tsx");
 
   // When the Run control copy path is inspected
   // Then locale copy is required through both component seams with no literal fallback
-  assert.match(page, /import \{[^}]*\bUI\b[^}]*\} from '@\/lib\/i18n'/s);
-  assert.match(page, /label=\{UI\[known\]\.demoRun\}/);
+  assert.match(mdx, /import \{ LEARN_COPY \} from "\.\/copy"/);
+  assert.match(mdx, /const runLabel = LEARN_COPY\[locale\]\.run/);
+  assert.match(mdx, /label=\{runLabel\}/);
   assert.match(example, /label: string;/);
   assert.match(example, /<RunExample load=\{load\} label=\{label\} \/>/);
   assert.match(
@@ -240,7 +241,8 @@ test("Korean prose balances lines without emergency mid-word splitting", () => {
   // Given localized Home, docs, Practice index, detail, list, and rail sources
   const paths = [
     "app/page.tsx",
-    "app/docs/[locale]/[language]/[topic]/layout.tsx",
+    "app/learn/[locale]/[course]/[chapter]/page.tsx",
+    "app/learn/[locale]/[course]/page.tsx",
     "app/practice/[locale]/[language]/page.tsx",
     "app/practice/[locale]/[language]/[chapter]/[slug]/page.tsx",
     "components/practice/PracticeProblemList.tsx",
@@ -254,45 +256,33 @@ test("Korean prose balances lines without emergency mid-word splitting", () => {
     assert.match(source, /text-pretty/);
     assert.doesNotMatch(source, /\[overflow-wrap:anywhere\]/);
   }
-  assert.match(read("docs/bsv/types/ko.mdx"), /whitespace-nowrap/);
   assert.match(read("practice/bsv/types/bit-width/ko.mdx"), /whitespace-nowrap/);
   assert.match(read("lib/i18n-ui.ts"), /\\u00a0/i);
 });
 
+// The chapter prose is one merged text now, so the per-phrase <span> pins that
+// guarded the old reference chapter moved up to the surface that wraps every
+// chapter: Korean chapter and Practice prose gets keep-all from its container.
 test("Korean semantic units wrap only at their boundaries", () => {
-  // Given the reviewed Docs, Practice index, and Practice detail copy
-  const types = read("docs/bsv/types/ko.mdx");
+  // Given the chapter shell, the Practice index copy, and a reviewed Practice problem
+  const chapterPage = read("app/learn/[locale]/[course]/[chapter]/page.tsx");
   const indexCopy = read("components/practice/copy.ts");
   const detail = read("practice/bsv/types/bit-width/ko.mdx");
 
   // When targeted CJK wrap contracts are inspected
-  // Then each semantic unit is protected without making its paragraph nowrap
-  for (const unit of [
-    "BSV — 타입",
-    "타입 체계",
-    "하드웨어 구조로 변환하는 단계",
-    "이 장은",
-  ]) {
-    assert.match(types, new RegExp(`<span className="whitespace-nowrap">${unit}</span>`));
-  }
+  // Then Korean chapters wrap on word boundaries and no paragraph is made nowrap
+  assert.match(chapterPage, /known === "ko" \? "text-pretty \[word-break:keep-all\]" : ""/);
   assert.match(indexCopy, /실행한\\u00a0다음/);
-  assert.doesNotMatch(types, /<p[^>]*whitespace-nowrap/);
   assert.doesNotMatch(detail, /<p[^>]*whitespace-nowrap/);
 });
 
-test("shared detail titles and reviewed Korean docs keep their visual contracts", () => {
-  // Given shared Docs and Practice wrappers plus the reviewed Korean chapter
-  const docsLayout = read("app/docs/[locale]/[language]/[topic]/layout.tsx");
+test("shared detail titles keep their visual contracts", () => {
+  // Given the chapter page and the Practice detail wrapper
+  const chapterPage = read("app/learn/[locale]/[course]/[chapter]/page.tsx");
   const practiceDetail = read("app/practice/[locale]/[language]/[chapter]/[slug]/page.tsx");
-  const types = read("docs/bsv/types/ko.mdx");
 
-  // When typography and semantic wrap structures are inspected
-  // Then shared H1s use the 24px token and only targeted Korean units are atomic
-  assert.match(docsLayout, /prose-h1:text-3xl/);
+  // When typography is inspected
+  // Then both surfaces title at the same 24px token
+  assert.match(chapterPage, /<h1 className="[^"]*text-3xl font-bold tracking-tight/);
   assert.match(practiceDetail, /prose-h1:text-3xl/);
-  assert.match(
-    types,
-    /<span className="whitespace-nowrap"><em>BSV Language Reference Guide<\/em><\/span>/
-  );
-  assert.match(types, /<span className="whitespace-nowrap">타입 오류가 있으면<\/span>/);
 });

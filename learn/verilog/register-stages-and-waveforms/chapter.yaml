@@ -2,8 +2,19 @@ title:
   en: Register stages, observation and waveforms
   ko: 레지스터 단계·관찰 시점·파형
 summary:
-  en: "Chain registers into stages, learn what a testbench sees at the edge, after #1, with $strobe and in a waveform, and build a rising-edge detector whose pulse is exactly one cycle wide."
-  ko: 레지스터를 단계로 이어 붙이고, 테스트벤치가 에지에서·#1 뒤에·$strobe로·파형에서 각각 무엇을 보는지 익히고, 펄스가 정확히 한 사이클인 상승 에지 검출기를 만듭니다.
+  en: "Chain registers into stages, learn what a testbench sees at the edge, after #1, with $strobe and in a waveform, start a VCD recording with $dumpfile and $dumpvars, give its times a unit with `timescale, and build a rising-edge detector whose pulse is exactly one cycle wide."
+  ko: "레지스터를 단계로 이어 붙이고, 테스트벤치가 에지에서·#1 뒤에·$strobe로·파형에서 각각 무엇을 보는지 익히고, $dumpfile과 $dumpvars로 VCD 기록을 시작하고 `timescale로 시간에 단위를 주고, 펄스가 정확히 한 사이클인 상승 에지 검출기를 만듭니다."
+objectives:
+  en:
+    - Chain two registers into stages and say after which edge a value appears in each stage
+    - Decide from how a testbench prints whether a line shows the value before or after the edge
+    - "Start a VCD recording with $dumpfile and $dumpvars, read its header and change log, and give its times a unit with `timescale"
+    - Tell a combinational path from a register by when its trace changes, and build a one-cycle rising-edge pulse
+  ko:
+    - 레지스터 두 개를 단계로 이어 붙이고 값이 어느 에지 뒤에 어느 단계에 나타나는지 말할 수 있습니다
+    - 테스트벤치의 출력 방식에서 각 줄이 에지 이전 값인지 이후 값인지 판단할 수 있습니다
+    - "$dumpfile과 $dumpvars로 VCD 기록을 시작하고, header와 변화 기록을 읽고, `timescale로 시간에 단위를 줄 수 있습니다"
+    - 파형이 바뀌는 시점으로 조합 경로와 레지스터를 구분하고, 한 사이클 폭의 상승 에지 펄스를 만들 수 있습니다
 provides:
   - verilog/observation
 requires:
@@ -23,3 +34,11 @@ checkpoint:
 remediation:
   - waveforms-and-time
   - state-and-registers
+related:
+  - verilog/waveform-recording#scopes-and-depth
+  - verilog/registers-and-nonblocking
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Value change dump (VCD) files, compiler directives (`timescale)"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

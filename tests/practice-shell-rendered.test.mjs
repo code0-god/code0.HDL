@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
-import { groupPracticeProblems } from "../lib/practice.ts";
+import { groupPracticeProblemsByChapter } from "../lib/practice-textbook.ts";
 import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
 const FIRST = "first-steps/intro-counter";
 const SECOND = "first-steps/guarded-counter";
-const expectedGroups = groupPracticeProblems("en").filter(({ problems }) => problems.length > 0).length;
+const expectedGroups = groupPracticeProblemsByChapter("en", "bsv").filter(({ problems }) => problems.length > 0).length;
 const harness = createRenderedNext("practice-shell");
 const evaluate = (expression) => harness.evaluate(expression);
 

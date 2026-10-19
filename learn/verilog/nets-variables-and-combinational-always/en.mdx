@@ -1,3 +1,287 @@
-## 1. To be written {#todo}
+## 1. A multiplexer picks one of its inputs {#multiplexer-picks-one-input}
 
-This chapter is being merged.
+A multiplexer has data inputs, a select input and one output. The select decides which data input
+reaches the output; the others are ignored. Nothing is stored: change the select and the output
+switches at once. Operate the two-input version below until the rule is obvious.
+
+<LogicLab circuit="mux2" />
+
+<Check
+  id="mux-sel1"
+  question="In the mux2 circuit, sel is 1, a is 0 and b is 1. What is y?"
+  answer="1"
+  explanation="With sel = 1 the output follows b, and b is 1. The value of a does not matter while sel is 1."
+/>
+
+This chapter writes that multiplexer twice in Verilog, as an `assign` and as a procedural block. The
+two forms assign different kinds of signal, so the kinds come first.
+
+## 2. Nets and variables are two kinds of signal {#nets-and-variables}
+
+Verilog signals come in two kinds, **nets** and **variables**. They differ in how they receive a
+value and in whether they keep it.
+
+| Kind | Typical declaration | How it gets a value | Does it keep the value? |
+|---|---|---|---|
+| Net | `wire`. A port is a `wire` unless you say otherwise | `assign`, or the output of another module | No. It always shows whatever drives it |
+| Variable | `reg`, `integer` | Assignment statements inside `initial` or `always` | Yes. It remembers the last value assigned |
+
+A good first picture: a net is a wire in the circuit, and a variable is a value that the simulation
+keeps between the procedural assignments that write it. That is not the same as hardware storage: a
+variable assigned in `always @*` describes combinational logic, and only a variable assigned on a
+clock edge becomes a register, as <Ref docs="verilog/registers-and-nonblocking">Registers and
+nonblocking assignment</Ref> shows.
+
+**Note.** The name `reg` suggests a hardware register, but declaring something `reg` does not create
+a flip-flop. The hardware you get is decided by how the signal is assigned, not by the keyword that
+declares it.
+
+## 3. Continuous and procedural assignment {#continuous-and-procedural-assignment}
+
+Matching the two kinds of signal, there are two kinds of assignment.
+
+| Assignment | Syntax | Where it appears | Target |
+|---|---|---|---|
+| Continuous | `assign target = expression;` | Module body | A net |
+| Procedural | `target = expression;` or `target <= expression;` | Inside `initial` or `always` | A variable |
+
+A continuous assignment is a connection that holds at every moment. A procedural assignment happens
+at one particular moment, and its target has to keep the value until the next assignment. A net
+cannot keep a value, so **a procedural assignment to a net is a compile error.**
+
+The opposite case, `assign` to a variable, depends on the language version.
+
+| Language version (`iverilog` option) | `assign` to a `reg` |
+|---|---|
+| Verilog-2005 (`-g2005`) | An error: `reg y; cannot be driven by primitives or continuous assignment.` |
+| SystemVerilog (`-g2012`) | Allowed, as long as nothing else drives it |
+
+The examples in this course are compiled with `-g2012`.
+
+**Tip.** SystemVerilog's `logic` type was introduced to blur the `wire`/`reg` distinction. This
+course sticks with `wire` and `reg` so that the difference between nets and variables stays visible
+in the code.
+
+## 4. The first way: assign with ?: {#assign-with-conditional-operator}
+
+The conditional operator `?:` is the multiplexer written as an expression. `cond ? x : y` is `x`
+when the condition is true and `y` otherwise, and the whole thing is a wire.
+
+```verilog
+module mux2 (
+  input        sel,
+  input  [3:0] a,
+  input  [3:0] b,
+  output [3:0] y
+);
+  assign y = sel ? b : a;
+endmodule
+```
+
+Both branches are evaluated at the context width of <Ref docs="verilog/literals-width-and-sign"
+section="expression-width">Literals, signed values and expression width</Ref>, so `a` and `b` should
+be the same width as `y`. For a two-way choice this is the shortest and clearest form.
+
+## 5. The second way: always @* with case {#always-star-with-case}
+
+When there are several choices, a `case` inside a procedural block reads better than nested `?:`.
+`always @*` means "run this block again whenever any signal it reads changes", which is exactly the
+behavior of combinational logic; it is how you write combinational logic as procedural code. The
+output must be declared `reg`, because only a variable can be assigned inside `always`.
+
+```verilog
+module mux4 (
+  input      [1:0] sel,
+  input      [3:0] a, b, c, d,
+  output reg [3:0] y
+);
+  always @* begin
+    case (sel)
+      2'd0:    y = a;
+      2'd1:    y = b;
+      2'd2:    y = c;
+      default: y = d;
+    endcase
+  end
+endmodule
+```
+
+The word `reg` here does not create storage. The block recomputes `y` from the current inputs every
+time one of them changes, so `y` is a combinational output exactly like the `assign` version. What
+makes a variable a register is how it is assigned, which is the next chapter's subject.
+
+**Note.** The examples compile with `iverilog -g2012`. `always @*` is Verilog-2001 and is what this
+course uses. SystemVerilog adds `always_comb` for the same purpose; it is not used here.
+
+<Check
+  id="case-sel2"
+  question="In mux4, sel is 2'd2. Which input reaches y?"
+  options={["a", "b", "c", "d"]}
+  answer="c"
+  explanation="The case compares sel with each label in turn and takes the branch 2'd2, which assigns c. The default branch is taken only for a value no label matches, here 2'd3."
+/>
+
+## 6. Every path through the block must assign the output {#every-path-assigns}
+
+Suppose the `case` in `mux4` had only the `2'd0` and `2'd1` branches and no `default`. For `sel` equal
+to 2 or 3, nothing in the block assigns `y`. In simulation `y` then keeps whatever it had before,
+which means the description now needs memory of a previous value, and a combinational block was not
+supposed to have any. A synthesis tool reads it the same way and has to build a storage element, a
+latch, to hold the old value; most tools warn about it, and the circuit is not the multiplexer you
+meant. Checked in Icarus: with branches for 0 and 1 only, `y` stays at its last value while `sel`
+is 2 or 3.
+
+The rule is simple to apply. Either give the `case` a `default` branch, or assign the output once
+before the `case` so that every path has a value. The same applies to `if` without `else`.
+
+<Check
+  id="latch"
+  question="Which of these infers a latch in a combinational block?"
+  options={["assign y = sel ? b : a;", "a case on a 2-bit sel with branches for 0 and 1 and a default", "a case on a 2-bit sel with branches for 0 and 1 and no default", "y = a; followed by if (sel) y = b;"]}
+  answer="a case on a 2-bit sel with branches for 0 and 1 and no default"
+  explanation="For sel equal to 2 or 3 no statement assigns y, so y has to keep its previous value, and keeping a value is storage. The other three assign y on every path: the assign always does, the default covers the missing labels, and the first assignment before the if gives every path a value."
+/>
+
+## 7. Blocking = is the assignment for combinational blocks {#blocking-assignment-combinational}
+
+Inside a combinational block use the blocking assignment `=`. It updates its target at once, so the
+next statement in the block already reads the new value. That is what a chain of combinational steps
+needs: compute an intermediate, then use it.
+
+```verilog
+always @* begin
+  tmp = a & b;      // tmp has its new value from here on
+  y   = tmp | c;    // reads the new tmp
+end
+```
+
+The other assignment, `<=`, delays the update and is for registers in clocked blocks. Mixing the two
+in one block is where most beginners' bugs come from; <Ref docs="verilog/registers-and-nonblocking">Registers
+and nonblocking assignment</Ref> draws the line.
+
+<Check
+  id="blocking-chain"
+  question="In the block above, a = 1, b = 1 and c = 0. After the block runs, what is y?"
+  answer="1"
+  explanation="tmp = a & b makes tmp 1 immediately, and the next line reads that new tmp: 1 | 0 = 1. With a blocking assignment the order of the two statements is the order of the computation."
+/>
+
+## 8. Run a block that fails on purpose {#net-assigned-in-always}
+
+The next example **fails to compile on purpose.** `Majority.v` is a majority circuit: its output is 1
+when at least two of its three inputs are 1. It is written as an `always @*` block, but its output `y`
+is declared only as `output y`, which makes it a net (`wire`). Yet the code assigns `y` inside the
+block. Decide before running: does this fail when `iverilog` compiles it, or when `vvp` simulates it?
+
+<Example id="net-procedural" file="Majority.v" note="a net assigned inside always: read the error" />
+
+<Check
+  id="fail-stage"
+  question="At which stage does Majority.v fail?"
+  options={["Compilation in iverilog", "Simulation in vvp", "It does not fail; it prints x"]}
+  answer="Compilation in iverilog"
+  explanation="A procedural assignment to a net is a language error, caught while iverilog compiles. The message says y is not a valid l-value and points at the line where y is declared as a wire. vvp never runs."
+/>
+
+**Check the result.** Press `Run` and read the two lines of the message.
+
+| Item | Content |
+|---|---|
+| Faulty code | `y = ...` inside an `always @*` block, while `y` is a net |
+| Failing stage | Compilation in `iverilog`. `vvp` never runs |
+| Error message | `y is not a valid l-value in majority.` followed by `y is declared here as wire.` |
+| Fix | Declare `output reg y`, or replace the block with `assign y = ...;` |
+
+An l-value is anything that may appear on the left of an assignment. The second line of the message
+points at the place where `y` was declared a wire, so the declaration is the first thing to check.
+
+Then change one thing: make it `output reg y` and run again. It compiles now. Nothing is printed,
+because the file has no testbench; the exit code of 0 is all you get. The other repair is to delete
+the block and write the same expression after `assign`. Both fixes produce the same majority
+circuit. For logic that is a single expression, as here, `assign` is easier to read. For logic with
+several branches, a `reg` target in an `always @*` block is usually clearer.
+
+## 9. Common mistakes {#common-mistakes}
+
+### 9.1 Assigning a net from procedural code {#assigning-net-from-procedural-code}
+
+```verilog
+// Wrong: y is a wire
+output y;
+always @* y = a & b;
+
+// Right, option 1: declare a variable
+output reg y;
+always @* y = a & b;
+
+// Right, option 2: use a continuous assignment
+output y;
+assign y = a & b;
+```
+
+Anything you assign inside `always` or `initial` must be a variable: `reg`, `integer`, or, with
+`-g2012`, `logic`. The error message for this mistake is `... is not a valid l-value`.
+
+### 9.2 Reading a variable before assigning it {#reading-variable-before-assigning}
+
+```verilog
+reg [7:0] total;
+initial $display("%d", total);   // prints x, not 0
+```
+
+A variable starts as `x`, not 0. When you see `x` in the output, check whether the variable was
+assigned before it was used, and whether any input of the calculation contains `x` or `z`.
+
+### 9.3 Reading an output right after changing an input {#reading-output-right-after-input-change}
+
+```verilog
+data = 8'hFF;
+$display("%b", high);   // may still show the old value or x
+#1;
+$display("%b", high);   // shows the new value
+```
+
+At the instant an input changes, the `assign` statements that read it may not have been re-evaluated
+yet. In a testbench, change the input, wait one time unit with something like `#1`, and then read
+the output.
+
+## 10. Summary {#summary}
+
+| Element | Meaning |
+|---|---|
+| net (`wire`) and variable (`reg`, `integer`) | a net is driven by `assign` and keeps nothing; a variable is assigned in procedural blocks and keeps its value |
+| `assign y = sel ? b : a;` | a continuous assignment: a two-way multiplexer as a wire |
+| `always @* … case` | combinational logic as procedural code; the target is `reg` |
+| `reg` | a variable, not storage; the assignment style decides |
+| every path assigns | otherwise the old value must be kept, and that is a latch |
+| `=` in `always @*` | blocking: the next statement sees the new value |
+| `y = …` on a net | a compile error: `not a valid l-value` |
+
+## 11. Check your understanding {#check-your-understanding}
+
+1. Why must the target of an assignment inside an `always` block be a variable?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A procedural assignment happens at one moment, and the target has to keep the value until the next
+   assignment. A net cannot keep a value; it always shows whatever drives it, so it cannot be the
+   target of a procedural assignment.
+
+   </details>
+
+2. `output reg [3:0] y` is assigned inside `always @*`. Does the `reg` make `y` a register?
+
+   <details>
+   <summary>Show answer</summary>
+
+   No. The block recomputes `y` from the current inputs whenever one of them changes, so `y` is a
+   combinational output. A variable becomes a register only when it is assigned on a clock edge; the
+   keyword says nothing about storage.
+
+   </details>
+
+The Practice problem `select-op` applies this chapter: a 2-bit `sel` chooses which of four bitwise
+operations of two 4-bit inputs drives `y`, with no clock. Its starter is a `case` skeleton inside
+`always @*` whose `default` gives `y` 0; fill in the four operations so that every select value, and
+every path through the block, assigns `y`.

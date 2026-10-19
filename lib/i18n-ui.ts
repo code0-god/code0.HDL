@@ -19,6 +19,7 @@ export interface UiStrings {
   localeScope: string;
   siteNavigation: string;
   practice: string;
+  search: string;
   chapters: string;
   chapterNavigation: string;
   /** Under a chapter title: a jump to the first runnable example. */
@@ -103,6 +104,7 @@ export const UI: Record<Locale, UiStrings> = {
     localeScope: "Applies across this site.",
     siteNavigation: "Site navigation",
     practice: "Practice",
+    search: "Search",
     chapters: "Chapters",
     chapterNavigation: "Chapter navigation",
     docsFirstExample: "Jump to the first runnable example",
@@ -189,6 +191,7 @@ export const UI: Record<Locale, UiStrings> = {
     localeScope: "사이트 전체에 적용된다.",
     siteNavigation: "사이트 탐색",
     practice: "실습",
+    search: "검색",
     chapters: "장",
     chapterNavigation: "장 탐색",
     docsFirstExample: "첫 실행 예제로 바로 가기",

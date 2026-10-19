@@ -2,11 +2,31 @@ title:
   en: Variables, loops, and the context of a literal
   ko: 변수·반복문·리터럴의 문맥
 summary:
-  en: "TODO: Variables, loops, and the context of a literal"
-  ko: "TODO: 변수·반복문·리터럴의 문맥"
+  en: A variable names a value rather than storing it, the declared type decides what an unsized literal means, and a loop with a constant bound unfolds into a fixed amount of hardware during elaboration.
+  ko: 변수는 값을 저장하지 않고 이름을 붙이며, 선언된 타입이 크기 미지정 리터럴의 의미를 정하고, 상수 경계의 반복문은 elaboration 중에 정해진 양의 하드웨어로 펼쳐진다는 사실을 다룹니다.
+objectives:
+  en:
+    - Read a chain of = assignments as wires and operators evaluated in one cycle, not as storage
+    - Predict what an unsized literal becomes from the declared type on its left, including a user-defined Literal instance
+    - Separate the elaboration-time structure of a for loop from the runtime values its body tests
+    - Give every variable a value on every path and instantiate modules with <- rather than =
+  ko:
+    - 이어지는 = 대입을 저장소가 아니라 한 사이클에 평가되는 배선과 연산기로 읽는다
+    - 사용자 정의 Literal 인스턴스를 포함해, 왼쪽에 선언된 타입으로 크기 미지정 리터럴의 값을 예측한다
+    - for 반복문에서 elaboration 중에 정해지는 구조와 본문이 검사하는 실행 중의 값을 구분한다
+    - 모든 경로에서 변수에 값을 지정하고, 모듈은 =가 아니라 <-로 인스턴스화한다
 provides:
   - bsv/variables-loops-and-literal-context
-requires: []
+requires:
+  - width-range
+  - wiring-vs-operation
+  - toolchain-stages
+  - bsv/bool-bit-functions
+  - bsv/width-conversion
+  - bsv/conditional-selection
+  - bsv/reg-rule
+  - bsv/user-defined-types
+  - bsv/lexical-elements
 examples:
   - bsv/variable-declarations-and-statements#overloaded-literals
   - bsv/variable-declarations-and-statements#control-flow-function
@@ -15,4 +35,15 @@ problems:
   - variable-declarations-and-statements/control-flow-function
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - wiring-and-combinational-circuits
+  - state-and-registers
+related:
+  - bsv/registers-and-one-rule
+  - bsv/selection-and-dont-care
+  - bsv/typeclasses-and-provisos
+provenance:
+  - title: BSV Language Reference Guide
+    section: "9 Variable declarations and statements"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

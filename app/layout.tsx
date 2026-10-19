@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import LabPanel from '@/components/lab/LabPanel'
 import SiteHeader from '@/components/chrome/SiteHeader'
 import { SITE_URL } from '@/lib/seo'
-import { LANGUAGES, topicsFor } from '@/lib/docs'
+import { LANGUAGES } from '@/lib/i18n'
+import { courses } from '@/lib/learn'
 import { practiceLanguages } from '@/lib/practice'
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
     default: 'code0.HDL — Learn and Run BSV, Verilog, and Chisel',
     template: '%s | code0.HDL',
   },
-  description: 'Learn BSV, Verilog, and Chisel through connected documentation, runnable examples, and focused practice.',
+  description: 'Learn BSV, Verilog, and Chisel from one textbook per language, with runnable examples and graded practice.',
   openGraph: {
     siteName: 'code0.HDL',
     type: 'website',
@@ -41,12 +42,10 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Read off disk, like every other list of topics here, so a new chapter or
-  // Practice set is reachable from the header the moment its directory exists.
-  const tree = LANGUAGES.map((language) => ({
-    language,
-    topics: topicsFor(language),
-  })).filter((entry) => entry.topics.length > 0)
+  // Read off disk, like every other inventory here, so a course or Practice
+  // set is reachable from the header the moment its directory exists.
+  const shipped = courses()
+  const hdlCourses = LANGUAGES.filter((language) => shipped.includes(language))
 
   return (
     // The header sets `lang` to match the locale in the path; this is the value
@@ -65,7 +64,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-        <SiteHeader tree={tree} practiceLanguages={practiceLanguages()} />
+        <SiteHeader courses={hdlCourses} practiceLanguages={practiceLanguages()} />
         {/* The page itself scrolls, so the browser keeps its own behavior:
             mobile toolbars collapse, find-in-page and anchors land, and the
             back button restores position. The header pins itself from 640px.
@@ -73,7 +72,7 @@ export default function RootLayout({
             written in is either a segment of that route's path or a cookie, and
             reading a cookie here would make every doc page dynamic to answer it. */}
         <main id="content">{children}</main>
-        {/* Rendered by the root layout so it survives navigation between docs. */}
+        {/* Rendered by the root layout so it survives navigation between chapters. */}
         <LabPanel />
       </body>
     </html>

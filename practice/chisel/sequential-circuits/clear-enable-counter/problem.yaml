@@ -6,8 +6,7 @@ description:
   ko: "clear가 enable보다 우선하고, enable일 때만 세며, 15 다음에 0으로 돌아가는 4비트 카운터의 업데이트를 작성합니다."
 kind: implementation
 order: 12
-relatedDocsPath: "chisel/sequential-circuits"
-relatedExampleId: "counter"
+relatedExample: chisel/sequential-circuits#counter
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "ClearEnableCounter"

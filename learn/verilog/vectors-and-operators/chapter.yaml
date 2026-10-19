@@ -4,6 +4,17 @@ title:
 summary:
   en: Bundle bits into a vector, pull ranges out of it, join pieces with braces, and tell the bitwise, logical and reduction operators apart before rearranging a byte in Practice.
   ko: 비트를 벡터로 묶고, 범위를 꺼내고, 중괄호로 이어 붙이고, 비트·논리·축약 연산자를 구분한 뒤 실습에서 바이트를 재배치합니다.
+objectives:
+  en:
+    - Declare a vector with [MSB:LSB] and name the value of each bit position
+    - Compute the width and value of a range select, a concatenation and a replication by hand
+    - Predict what a narrower or wider assign target does to a value, and why Icarus stays silent
+    - Choose between the bitwise, logical and reduction forms of an operator by the width the result needs
+  ko:
+    - "[MSB:LSB]로 벡터를 선언하고 각 비트 위치의 값을 말할 수 있습니다"
+    - 범위 선택, 연결, 반복의 폭과 값을 손으로 계산할 수 있습니다
+    - 더 좁거나 넓은 assign 대상이 값을 어떻게 바꾸는지, Icarus가 왜 경고하지 않는지 예측할 수 있습니다
+    - 결과에 필요한 폭에 따라 비트 연산, 논리 연산, 축약 연산 가운데 하나를 고를 수 있습니다
 provides:
   - verilog/vectors-operators
 requires:
@@ -24,3 +35,10 @@ checkpoint:
 remediation:
   - bits-and-numbers
   - wiring-and-combinational-circuits
+related:
+  - verilog/literals-width-and-sign#assigning-between-widths
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Lexical conventions, data types, expressions, continuous assignments"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

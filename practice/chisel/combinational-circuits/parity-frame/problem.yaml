@@ -6,8 +6,7 @@ description:
   ko: "7비트 데이터 위에 짝수 패리티 비트를 붙인 8비트 프레임을 만듭니다."
 kind: implementation
 order: 5
-relatedDocsPath: "chisel/combinational-circuits"
-relatedExampleId: "operators"
+relatedExample: chisel/combinational-circuits#operators
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "ParityFrame"

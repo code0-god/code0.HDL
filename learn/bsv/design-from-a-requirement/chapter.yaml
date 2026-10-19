@@ -20,11 +20,19 @@ requires:
   - bsv/methods
 examples: []
 problems:
-  - expressions/select-op
   - modules-and-interfaces/clear-enable-counter
+  - expressions/select-op
 checkpoint:
   kind: grade
   problem: modules-and-interfaces/clear-enable-counter
 remediation:
   - design-and-verification
   - clock-reset-enable
+related:
+  - bsv/a-module-and-its-interface
+  - bsv/rules-sharing-state
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§5 Modules and interfaces, §10 Expressions"
+    mode: reference

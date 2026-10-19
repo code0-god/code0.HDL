@@ -2,15 +2,36 @@ title:
   en: Recording waveforms
   ko: 파형 기록
 summary:
-  en: "TODO: Recording waveforms"
-  ko: "TODO: 파형 기록"
+  en: "Choose which instances a VCD records with $dumpvars scopes and depths, read a waveform whose scopes skip a level, and recognize the mistakes that leave a recording empty, late, too shallow, off by a rounded delay, or missing an unnamed value."
+  ko: "$dumpvars의 scope와 깊이로 VCD에 기록할 인스턴스를 고르고, 중간 계층을 건너뛴 파형을 읽고, 기록을 비우거나 늦추거나 얕게 만들거나 반올림된 지연으로 어긋나게 하거나 이름 없는 값을 빠뜨리는 실수를 알아봅니다."
+objectives:
+  en:
+    - "Choose which instances a VCD records with $dumpvars scopes and depths, adding calls when one selection is not enough"
+    - Read a waveform whose scopes skip a level and explain why a signal is missing from it
+    - "Recognize the five recording mistakes: no $dumpvars, a late start, a depth too small, a fractional delay without `timescale, a value that exists only inside an expression"
+  ko:
+    - "$dumpvars의 scope와 깊이로 VCD에 기록할 인스턴스를 고르고, 한 번의 선택으로 부족하면 호출을 추가할 수 있습니다"
+    - 중간 계층을 건너뛴 파형을 읽고 어떤 신호가 왜 빠졌는지 설명할 수 있습니다
+    - "다섯 가지 기록 실수를 알아볼 수 있습니다. $dumpvars 누락, 늦은 시작, 부족한 깊이, `timescale 없는 소수 지연, 식 안에만 있는 값"
 provides:
   - verilog/waveform-recording
-requires: []
+requires:
+  - waveform-reading
+  - verilog/observation
+  - verilog/instances
 examples:
   - verilog/waveform#dump-scope
 problems:
   - waveform/delay-line
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - waveforms-and-time
+related:
+  - verilog/register-stages-and-waveforms#starting-a-recording
+  - verilog/register-stages-and-waveforms#timescale
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Value change dump (VCD) files, compiler directives (`timescale)"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

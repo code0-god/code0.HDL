@@ -4,6 +4,17 @@ title:
 summary:
   en: Delay a signal by one edge with RegNext and by two with a second one, build a rising-edge detector from the delayed copy, then read reset, pokes, and register changes off a recorded waveform.
   ko: RegNext로 신호를 에지 하나만큼, 둘을 이어 에지 둘만큼 늦추고, 늦춘 복사본으로 상승 에지 검출기를 만든 뒤, 기록된 파형에서 리셋·poke·레지스터 변화를 읽습니다.
+objectives:
+  en:
+    - Delay a signal by one or two edges with RegNext and give the delay a reset value
+    - Build rising- and falling-edge detectors from a delayed copy and predict their pulses cycle by cycle
+    - Record a VCD with WriteVcdAnnotation, hand it to the lab as dump.vcd, and say which signals it contains
+    - Read reset, clock edges, pokes, and register changes off the recorded timeline
+  ko:
+    - RegNext로 신호를 에지 하나 또는 둘만큼 늦추고 지연에 리셋 값을 줍니다
+    - 늦춘 복사본으로 상승·하강 에지 검출기를 만들고 펄스가 나오는 사이클을 예측합니다
+    - WriteVcdAnnotation으로 VCD를 기록해 dump.vcd로 실습 환경에 전달하고, 기록되는 신호를 가려냅니다
+    - 기록된 시간축에서 리셋, 클록 에지, poke, 레지스터 변화를 읽습니다
 provides:
   - chisel/regnext-delay
 requires:
@@ -26,3 +37,14 @@ checkpoint:
 remediation:
   - state-and-registers
   - waveforms-and-time
+provenance:
+  - title: Chisel documentation (v6.7.0)
+    section: "Explanations: Sequential Circuits"
+    url: https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations
+    license: Apache-2.0
+    mode: reference
+  - title: chiseltest (v6.0.0)
+    section: "README: WriteVcdAnnotation and test output directories"
+    url: https://github.com/ucb-bar/chiseltest
+    license: Apache-2.0
+    mode: reference

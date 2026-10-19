@@ -2,8 +2,19 @@ title:
   en: Nets, variables and the combinational always
   ko: net·변수·조합 always
 summary:
-  en: "Write a multiplexer twice, as an assign with ?: and as an always @* with case, see why every path must assign the output, and use blocking = inside combinational blocks."
-  ko: 멀티플렉서를 assign의 ?:와 always @*의 case로 두 번 쓰고, 모든 경로가 출력에 대입해야 하는 이유를 확인하고, 조합 블록에서는 blocking 대입 =을 씁니다.
+  en: "Tell nets from variables, write a multiplexer twice, as an assign with ?: and as an always @* with case, see why every path must assign the output, and use blocking = inside combinational blocks."
+  ko: net과 변수를 구분하고, 멀티플렉서를 assign의 ?:와 always @*의 case로 두 번 쓰고, 모든 경로가 출력에 대입해야 하는 이유를 확인하고, 조합 블록에서는 blocking 대입 =을 씁니다.
+objectives:
+  en:
+    - Say whether a signal is a net or a variable, which assignment may target it, and what reg does and does not mean
+    - "Write a multiplexer as an assign with ?: and as an always @* block with case"
+    - Spot a combinational block whose paths do not all assign the output and explain why a latch results
+    - Read the l-value error Icarus gives for a procedural assignment to a net and apply either repair
+  ko:
+    - 신호가 net인지 변수인지, 어느 대입이 그 신호를 대상으로 삼을 수 있는지, reg가 뜻하는 것과 뜻하지 않는 것을 말할 수 있습니다
+    - "멀티플렉서를 ?:를 쓴 assign과 case를 쓴 always @* 블록으로 쓸 수 있습니다"
+    - 모든 경로가 출력에 대입하지 않는 조합 블록을 찾아내고 래치가 생기는 이유를 설명할 수 있습니다
+    - net에 절차 대입했을 때 Icarus가 출력하는 l-value 오류를 읽고 두 수정 방법 가운데 하나를 적용할 수 있습니다
 provides:
   - verilog/combinational-always
 requires:
@@ -20,3 +31,11 @@ checkpoint:
 remediation:
   - logic-and-truth-tables
   - wiring-and-combinational-circuits
+related:
+  - verilog/registers-and-nonblocking
+  - verilog/module-and-ports#port-directions-and-kinds
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Lexical conventions, data types, expressions, continuous assignments"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

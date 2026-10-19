@@ -4,6 +4,17 @@ title:
 summary:
   en: Tell the three method kinds apart by their result type, call them from rules, and see how a method's own readiness condition decides whether the calling rule fires at all.
   ko: 결과 타입으로 세 종류의 method를 구분하고, rule에서 호출하며, method 자신의 준비 조건이 호출한 rule의 실행 여부를 어떻게 정하는지 확인합니다.
+objectives:
+  en:
+    - Pick a value, Action or ActionValue method from a transaction's contract and define each kind
+    - Trace a rule that calls methods as one firing in which every read sees the entry state
+    - "Bind the result of an ActionValue with <- and explain why = binds the unexecuted action"
+    - Explain how an if in a method header withholds the whole firing of a calling rule
+  ko:
+    - 트랜잭션의 계약에서 value·Action·ActionValue method를 고르고 종류별로 정의할 수 있습니다
+    - method를 호출하는 rule을 모든 읽기가 진입 상태를 보는 하나의 실행으로 추적할 수 있습니다
+    - "ActionValue의 결과를 <-로 결합하고, =가 실행되지 않은 동작을 결합하는 이유를 설명할 수 있습니다"
+    - method 헤더의 if가 호출한 rule의 실행 전체를 보류하는 방식을 설명할 수 있습니다
 provides:
   - bsv/methods
 requires:
@@ -27,3 +38,11 @@ checkpoint:
 remediation:
   - state-and-registers
   - design-and-verification
+related:
+  - bsv/readiness-and-module-boundaries
+  - bsv/a-module-and-its-interface
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§5 Modules and interfaces, §10 Expressions"
+    mode: reference

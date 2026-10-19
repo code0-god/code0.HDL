@@ -4,6 +4,17 @@ title:
 summary:
   en: Turn a state table into a state register, a next-state case and output logic, predict a two-state rise detector cycle by cycle, and know what its waveform has to show.
   ko: 상태표를 상태 레지스터, 다음 상태 case, 출력 논리로 옮기고, 두 상태 상승 검출기를 사이클 단위로 예측하고, 그 파형이 보여야 하는 것을 확인합니다.
+objectives:
+  en:
+    - Write a state table with one row for every state and input combination before writing code
+    - Translate the table into a state register, a next-state case with a default, and output logic
+    - Tell a Moore output from a Mealy output and say which signals of the machine may change between edges
+    - Predict a two-state machine cycle by cycle from its table
+  ko:
+    - 코드를 쓰기 전에 모든 상태와 입력 조합마다 한 행이 있는 상태표를 작성할 수 있습니다
+    - 상태표를 상태 레지스터, default가 있는 다음 상태 case, 출력 논리로 옮길 수 있습니다
+    - Moore 출력과 Mealy 출력을 구분하고 기계의 어느 신호가 에지 사이에 바뀌어도 되는지 말할 수 있습니다
+    - 상태표에서 두 상태 기계를 사이클 단위로 예측할 수 있습니다
 provides:
   - verilog/fsm
 requires:
@@ -22,3 +33,6 @@ checkpoint:
 remediation:
   - state-and-registers
   - logic-and-truth-tables
+related:
+  - verilog/register-stages-and-waveforms#rise-detector-compares-two-samples
+  - verilog/testbench-techniques

@@ -1,6 +1,6 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import CodeBlock from '@/components/docs/CodeBlock'
 import SiteFooter from '@/components/chrome/SiteFooter'
@@ -15,8 +15,9 @@ import { SITE_PAGES, asSitePage } from '@/lib/i18n-pages'
  * outside the chapter navigation, because they are not part of any HDL's
  * reading order.
  *
- * `/[locale]/[page]` sits under the static `/docs` route, which wins the match,
- * so the two never collide.
+ * `/[locale]/[page]` sits under the static `/docs`, `/learn` and `/practice`
+ * routes, which win the match, so the two never collide. The former primer at
+ * `/{locale}/fundamentals` is now the fundamentals course of the textbook.
  */
 interface SitePageProps {
   params: Promise<{ locale: string; page: string }>
@@ -50,6 +51,7 @@ export async function generateMetadata({ params }: SitePageProps): Promise<Metad
 export default async function SiteContentPage({ params }: SitePageProps) {
   const { locale, page } = await params
   const known = asLocale(locale)
+  if (known && page === 'fundamentals') permanentRedirect(`/learn/${known}/fundamentals`)
   const slug = asSitePage(page)
   if (!known || !slug) notFound()
 

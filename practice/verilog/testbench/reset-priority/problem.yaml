@@ -6,8 +6,7 @@ description:
   ko: "enable이 꺼진 동안 카운터가 리셋을 무시하는 원인을 찾아 우선순위를 고칩니다."
 kind: verification
 order: 8
-relatedDocsPath: "verilog/testbench"
-relatedExampleId: "self-check"
+relatedExample: verilog/testbench#self-check
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: false
 graderTop: "event_counter"

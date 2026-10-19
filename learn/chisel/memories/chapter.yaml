@@ -2,11 +2,32 @@ title:
   en: Memories
   ko: 메모리
 summary:
-  en: "TODO: Memories"
-  ko: "TODO: 메모리"
+  en: "Read-only tables with VecInit and Counter, the combinational-read Mem, the synchronous-read SyncReadMem with its one-cycle latency and undefined-read cases, write masks and the SRAM API, and how to choose between them."
+  ko: "VecInit과 Counter로 만드는 ROM, 조합 읽기 메모리 Mem, 한 사이클 읽기 지연과 정의되지 않는 읽기를 가진 동기 읽기 메모리 SyncReadMem, 쓰기 마스크와 SRAM API, 그리고 메모리 종류를 고르는 기준을 다룹니다."
+objectives:
+  en:
+    - "Build a constant table with VecInit from a Scala list and read its element width off the ELABORATE line"
+    - "Declare, write, and read Mem and SyncReadMem, and trace the cycle in which each one's read data appears"
+    - "Name the three cases in which SyncReadMem read data is undefined and avoid them with the read enable"
+    - "Choose between a VecInit ROM, Mem, and SyncReadMem from a memory's size and the timing the surrounding logic needs"
+  ko:
+    - "Scala 목록으로 VecInit 상수 테이블을 만들고 ELABORATE 줄에서 원소 폭을 읽어 냅니다"
+    - "Mem과 SyncReadMem을 선언하고 쓰고 읽으며, 각 메모리의 읽기 데이터가 나타나는 사이클을 추적합니다"
+    - "SyncReadMem 읽기 데이터가 정의되지 않는 세 경우를 말하고 읽기 enable로 피합니다"
+    - "메모리 크기와 주변 논리에 필요한 타이밍에 따라 VecInit ROM, Mem, SyncReadMem 가운데 하나를 고릅니다"
 provides:
   - chisel/memories
-requires: []
+requires:
+  - register
+  - current-vs-next
+  - clock-cycle
+  - mux
+  - width-range
+  - chisel/width-arithmetic
+  - chisel/reg-step
+  - chisel/when-update
+  - chisel/regnext-delay
+  - chisel/bundles-vecs
 examples:
   - chisel/memories#rom
   - chisel/memories#read-latency
@@ -15,4 +36,17 @@ problems:
   - memories/regfile-read
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - state-and-registers
+  - clock-reset-enable
+  - width-and-sign
+related:
+  - chisel/bundles-and-vecs
+  - chisel/registers-and-step
+  - chisel/interfaces-and-connections
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    section: "Explanations: Memories"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    license: "Apache-2.0"
+    mode: reference

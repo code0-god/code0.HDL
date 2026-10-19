@@ -279,6 +279,51 @@ export function readChapter(course: Course, id: string, locale: Locale): Chapter
 
 export type { PageReference };
 
+/** Where an old lesson address now leads: the chapter that absorbed the lesson, or null. */
+export function legacyLessonTarget(course: Course, lessonId: string): string | null {
+  return legacyFor(course).lessons[lessonId] ?? null;
+}
+
+/** The chapters an old docs topic was merged into, primary first; empty when the topic is unknown. */
+export function legacyDocsTargets(language: Language, topic: string): ChapterSummary[] {
+  const ids = legacyFor(language).docs[topic] ?? [];
+  const chapters = chaptersFor(language);
+  return ids.flatMap((id) => chapters.filter((chapter) => chapter.id === id));
+}
+
+/**
+ * The in-page anchors an old docs topic carried, `example-<id>` and
+ * `practice-<id>`, each mapped to the textbook path that now carries that
+ * anchor: an example's home chapter, a problem's home chapter. Paths only, so
+ * the compatibility page can never be steered off the site.
+ */
+export function legacyDocsAnchors(language: Language, topic: string, locale: Locale): Record<string, string> {
+  const anchors: Record<string, string> = {};
+  const setDir = join(EXAMPLES_DIR, language, topic);
+  const ids = existsSync(setDir) ? readdirSync(setDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
+  for (const id of ids) {
+    const home = exampleHome(language, `${language}/${topic}#${id}`);
+    if (home) anchors[`example-${id}`] = `/learn/${locale}/${language}/${home.id}#example-${id}`;
+  }
+  for (const problem of listPracticeProblems(DEFAULT_LOCALE, language)) {
+    if (problem.metadata.relatedExample.split("#")[0] !== `${language}/${topic}`) continue;
+    const home = problemHome(language, problem.id);
+    const anchor = `practice-${problem.id.replace("/", "-")}`;
+    if (home) anchors[anchor] = `/learn/${locale}/${language}/${home.id}#${anchor}`;
+  }
+  return anchors;
+}
+
+/** Chapter ids per course, the shape the storage migration takes. */
+export function chapterIdsByCourse(): Record<string, string[]> {
+  return Object.fromEntries(courses().map((course) => [course, chaptersFor(course).map((chapter) => chapter.id)]));
+}
+
+/** Old lesson id → chapter id per course, the other input of the storage migration. */
+export function legacyLessonsByCourse(): Record<string, Record<string, string>> {
+  return Object.fromEntries(courses().map((course) => [course, legacyFor(course).lessons]));
+}
+
 /**
  * Every rule the textbook has to satisfy, as a list of messages so a test can
  * show all of them at once. Empty means: the table of contents names each
@@ -296,7 +341,9 @@ export function validateTextbook(): string[] {
   for (const course of courses()) {
     const chapters = chaptersFor(course);
     const language = courseLanguage(course);
-    const problemIds = language ? new Set(listPracticeProblems("en", language).map((problem) => problem.id)) : new Set<string>();
+    const problems = language ? listPracticeProblems("en", language) : [];
+    const problemIds = new Set(problems.map((problem) => problem.id));
+    const problemOrder = new Map(problems.map((problem) => [problem.id, problem.metadata.order]));
     const taught = new Set<string>(course === "fundamentals" ? [] : fundamentalsConcepts);
     const ids = new Set(chapters.map((chapter) => chapter.id));
     const listed = chapters.map((chapter) => chapter.id);
@@ -365,11 +412,28 @@ export function validateTextbook(): string[] {
         const [set, id] = key.split("#");
         if (language && !set.startsWith(`${language}/`)) errors.push(`${where}: example ${key} belongs to another HDL`);
         if (!exampleExists(set, id)) errors.push(`${where}: example ${key} does not exist`);
+        else if (!homed.has(key) && sources.en) {
+          // The home chapter shows every file, so the figure anchor `#example-<id>` exists where the old docs anchor is sent.
+          const [hdl, name] = set.split("/");
+          const files = (parse(readFileSync(join(EXAMPLES_DIR, hdl, name, id, "example.yaml"), "utf-8")) as { files: string[] }).files;
+          for (const file of files) {
+            const shown = [...sources.en.matchAll(/<Example\b([^>]*)\/>/g)].some(([, attributes]) => {
+              const tagId = /\bid="([^"]+)"/.exec(attributes)?.[1] ?? (chapter.meta.examples.length === 1 ? id : undefined);
+              return tagId === id && /\bfile="([^"]+)"/.exec(attributes)?.[1] === file;
+            });
+            if (!shown) errors.push(`${where}: home chapter of ${key} never shows ${file}`);
+          }
+        }
         homed.add(key);
       }
       for (const problem of chapter.meta.problems) {
         if (!language) errors.push(`${where}: the fundamentals name no Practice problems`);
         else if (!problemIds.has(problem)) errors.push(`${where}: problem ${problem} is not a ${language} Practice problem`);
+      }
+      if (language) {
+        // Launch order and chapter order agree: a chapter lists its problems in launch order.
+        const orders = chapter.meta.problems.map((problem) => problemOrder.get(problem) ?? 0);
+        if (orders.some((order, index) => index > 0 && order < orders[index - 1])) errors.push(`${where}: problems are not listed in launch order`);
       }
       if (chapter.meta.checkpoint.kind === "run" && chapter.meta.examples.length === 0) errors.push(`${where}: a run checkpoint needs an example`);
       if (chapter.meta.checkpoint.kind === "concept" && sources.en && countChecks(sources.en) < 3) errors.push(`${where}: a concept checkpoint needs at least three checks`);
@@ -398,8 +462,14 @@ export function validateTextbook(): string[] {
           if (!homed.has(`${language}/${set}#${id}`)) errors.push(`${course}: example ${language}/${set}#${id} has no chapter`);
         }
       }
-      for (const problem of problemIds) {
-        if (!chapters.some((chapter) => chapter.meta.problems.includes(problem))) errors.push(`${course}: problem ${problem} has no chapter`);
+      for (const problem of problems) {
+        const home = chapters.find((chapter) => chapter.meta.problems.includes(problem.id));
+        if (!home) errors.push(`${course}: problem ${problem.id} has no chapter`);
+        else if (!homed.has(problem.metadata.relatedExample)) errors.push(`${course}: problem ${problem.id} names example ${problem.metadata.relatedExample}, which no chapter shows`);
+      }
+      // Every old docs topic (= example set) has a destination, so no old address is orphaned.
+      for (const set of existsSync(setsDir) ? readdirSync(setsDir) : []) {
+        if (!legacy.docs[set]) errors.push(`${course}: legacy.yaml names no chapters for the old docs topic ${set}`);
       }
     }
   }

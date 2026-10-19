@@ -6,8 +6,7 @@ description:
   ko: "세는 rule이 주어진 한계를 넘어 실행되는 원인을 찾아 고칩니다."
 kind: verification
 order: 2
-relatedDocsPath: "bsv/introduction"
-relatedExampleId: "guard-gap"
+relatedExample: bsv/introduction#guard-gap
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkGuardedCounter"

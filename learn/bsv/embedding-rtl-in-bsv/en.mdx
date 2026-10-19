@@ -1,3 +1,605 @@
-## 1. To be written {#todo}
+`import "BVI"` lets typed BSV code instantiate an existing Verilog or VHDL
+module, such as a vendor primitive or a block that is already verified. The
+import does not implement that module. It is a contract that says how BSV
+values, method calls, clocks, resets, and scheduling facts correspond to the
+external RTL's ports. `bsc` relies on the contract but cannot look inside the
+RTL to check it.
 
-This chapter is being merged.
+You need interfaces, value and `Action` methods, the Ready and Enable signals
+from <Ref docs="bsv/guiding-the-compiler-with-attributes">Guiding the compiler with attributes</Ref>,
+rules, and the same-cycle scheduling relations from
+<Ref docs="bsv/static-and-dynamic-semantics">Static and dynamic semantics</Ref>.
+The previous chapter's question carries over: which facts does the compiler
+prove, and which does it trust?
+
+Every example contains a BSV file and a Verilog file. **Run** compiles the BSV
+with `bsc`, links the generated Verilog with the external RTL, and simulates
+the result with Icarus Verilog.
+
+## 1. The BVI declaration {#the-bvi-declaration}
+
+### 1.1 A boundary with three phases {#boundary-with-three-phases}
+
+A BVI wrapper is a declarative adapter between the typed BSV world and the
+untyped RTL world:
+
+```text
+BSV caller -> typed interface -> BVI contract -> generated port wiring -> RTL
+```
+
+Different facts are checked at different times, and some are never checked.
+
+| Phase | What is checked | What you must guarantee |
+|---|---|---|
+| BSC compilation and elaboration | method types and widths, static parameters, schedule consistency | that the mapped ports and protocol match the real RTL |
+| Verilog elaboration | that the module and port names exist | correct module names, port names, and widths |
+| Simulation and hardware | nothing beyond the RTL itself | that the RTL really follows the declared `ready`, `enable`, clock, reset, and schedule |
+
+A wrapper can therefore compile and link while lying about readiness, reset
+polarity, or legal concurrency.
+
+### 1.2 Declaration form {#declaration-form}
+
+**Syntax**
+
+```bsv
+import "BVI" RtlModuleName =
+module mkWrapperName#(arguments)(InterfaceType);
+  // optional ordinary module statements
+  // parameter, clock, reset, port, method, schedule, path statements
+endmodule
+```
+
+```bsv
+interface AddIfc;
+  method Bit#(8) add(Bit#(8) a, Bit#(8) b);
+endinterface
+
+import "BVI" ExternalAdder =
+module mkExternalAdder(AddIfc);
+  default_clock no_clock;
+  default_reset no_reset;
+  method SUM add(A, B);
+  schedule (add) CF (add);
+endmodule
+```
+
+| Part | Meaning |
+|---|---|
+| `import "BVI" ExternalAdder =` | the RTL module to instantiate; if omitted, the BSV module name is used |
+| `module mkExternalAdder(AddIfc)` | an ordinary BSV module name and interface for callers |
+| `default_clock`, `default_reset` | which clock and reset the RTL uses |
+| `method SUM add(A, B);` | which RTL ports carry the method's arguments and result |
+| `schedule (add) CF (add);` | how calls to the methods may be combined in one cycle |
+
+Wrapper arguments and interface values need `Bits` instances or a supported
+boundary type such as `Clock`, `Reset`, or `Inout`.
+
+## 2. Value methods {#value-methods}
+
+### 2.1 Mapping a value method {#mapping-a-value-method}
+
+For a value method, write the result port before the method name and the
+argument ports in argument order.
+
+**Syntax**
+
+```bsv
+method RESULT_PORT methodName(ARG_PORT1, ARG_PORT2, ...);
+```
+
+```bsv
+// BSV interface: method Bit#(8) add(Bit#(8) a, Bit#(8) b);
+method SUM add(A, B);
+```
+
+| BSV event | BVI mapping | RTL event |
+|---|---|---|
+| a rule evaluates `add(19, 23)` | `A = 19`, `B = 23` | two 8-bit input ports are driven |
+| the rule uses the result | `SUM` is the result port | the RTL drives an 8-bit result |
+
+The method type in the interface gives `bsc` the widths of all three ports.
+
+### 2.2 Blocks without a clock {#blocks-without-a-clock}
+
+A purely combinational block has no clock or reset. Two declarations say so
+explicitly.
+
+**Syntax**
+
+```bsv
+default_clock no_clock;
+default_reset no_reset;
+```
+
+A method mapping with no `ready` clause promises that the method is always
+ready. That promise is true for an adder, which can produce a sum in every
+cycle.
+
+### 2.3 Example: an external adder {#example-external-adder}
+
+`BVIAdder.bsv` wraps the Verilog module `ExternalAdder`. Read `AddIfc` and the
+BVI mapping first, then compare `A`, `B`, and `SUM` with the port list in
+`ExternalAdder.v`. The rule `show` calls `add` once and prints the result.
+
+**Predict before you run.**
+
+1. What decimal sum does `add(8'd19, 8'd23)` produce?
+2. Does the result need a clock edge, or is it available in the same cycle?
+3. Where do the 8-bit widths of `A`, `B`, and `SUM` come from on the BSV side?
+
+<Check
+  id="predict-combinational-method"
+  question="The rule show calls adder.add(8'd19, 8'd23) and prints the result in the same rule. What is printed, and does the result need a clock edge?"
+  options={["sum = 42, available in the same cycle", "sum = 42, one cycle after the call", "Nothing: a rule cannot both call and print"]}
+  answer="sum = 42, available in the same cycle"
+  explanation="The wrapper maps a value method onto a combinational module with no clock and no reset, so A and B are driven and SUM comes back within the same cycle. 19 + 23 = 42 fits in 8 bits. The widths of all three ports come from the method type in AddIfc."
+/>
+
+<Example id="combinational-method" file="BVIAdder.bsv" />
+<Example id="combinational-method" file="ExternalAdder.v" />
+
+**Check the result.**
+
+| Observation | What it proves |
+|---|---|
+| `sum = 42` | the arguments reached `A` and `B`, and `SUM` came back as the method result |
+| one rule both calls and prints | the path through the RTL is combinational; no state was needed |
+
+The panel may also show warning `S0073` about a duplicate `-vsearch` directory.
+It comes from the command line and does not affect the result.
+
+**Try it yourself.**
+
+1. Change the arguments to `8'd200` and `8'd100`. The output is 44, not 300.
+   The RTL adds two 8-bit values into an 8-bit `SUM`, and the method type
+   promised exactly that width. The wraparound happens in the external logic,
+   and `bsc` has nothing to object to.
+2. Restore the arguments and change the mapping to `method S add(A, B);`. BSC
+   still compiles the wrapper, because it never reads the RTL header. The
+   failure appears one phase later: Verilog elaboration reports that `S` is
+   not a port of the `adder` instance. A name mismatch is a link-time error,
+   not a BSV type error.
+
+## 3. `Action` methods and clocked RTL {#action-methods-and-clocked-rtl}
+
+### 3.1 Mapping an `Action` method {#mapping-an-action-method}
+
+An `Action` or `ActionValue` method maps its call protocol as well as its
+data.
+
+**Syntax**
+
+```bsv
+method methodName(ARG_PORT, ...) enable(ENABLE_PORT) ready(READY_PORT);
+```
+
+```bsv
+// BSV interface: method Action write(Bit#(8) value);
+method write(D_IN) enable(EN) ready(RDY);
+```
+
+| Clause | Meaning |
+|---|---|
+| `(D_IN)` | the argument drives `D_IN` |
+| `enable(EN)` | `EN` is asserted in every cycle the method is called |
+| `ready(RDY)` | `RDY` becomes the method's implicit condition; callers fire only while it is high |
+
+| Omitted clause | What the omission promises |
+|---|---|
+| `ready` | the method is always ready |
+| `enable` on an `Action` method | the RTL does not need a per-call pulse |
+
+**Note.** Leaving out a clause does not generate the missing protocol logic.
+The omission is itself a promise about the RTL.
+
+### 3.2 Clock and reset {#clock-and-reset}
+
+**Syntax**
+
+```bsv
+default_clock clockName(CLOCK_PORT);
+default_reset resetName(RESET_PORT);
+```
+
+```bsv
+default_clock clk(CLK);
+default_reset rst(RST_N);
+```
+
+These statements connect the wrapper's default clock to the RTL port `CLK` and
+the default reset to `RST_N`. BVI reset inputs are assumed active low, which
+matches the common `RST_N` convention.
+
+### 3.3 Example: writing and reading an external register {#example-external-register}
+
+`ClockedRegister.bsv` wraps `ExternalRegister`, an 8-bit register with an
+enable. The `write` mapping has no `ready`, so the register is promised to be
+always writable. Read the BVI declaration before the test rules and check
+this mapping.
+
+| BSV declaration or call | RTL port behavior |
+|---|---|
+| `default_clock clk(CLK)` | the wrapper clock drives `CLK` |
+| `default_reset rst(RST_N)` | BSV reset appears on the active-low `RST_N` |
+| `imported.write(8'h5a)` | `D_IN` carries the value and `EN` marks the call |
+| `imported.read` | `Q_OUT` supplies the result |
+
+The cycle trace is:
+
+1. Reset sets `Q_OUT` and the BSV `step` register to zero.
+2. With `step == 0`, `writeValue` calls `write`. `D_IN` carries `5a` and `EN`
+   is high, so the external register stores `5a` at the clock edge. `step`
+   becomes 1 at the same edge.
+3. In the next cycle only `showValue` is enabled. `read` returns the value on
+   `Q_OUT`, and the simulation finishes.
+
+**Predict before you run.**
+
+1. Which value does `showValue` print?
+2. Why is it not the reset value `00`?
+3. Which RTL port carries the call protocol for `write`?
+
+<Check
+  id="predict-clocked-method"
+  question="writeValue calls imported.write(8'h5a) while step == 0, and showValue reads imported.read while step == 1. What does showValue print?"
+  options={["stored = 5a", "stored = 00", "Nothing: showValue never fires"]}
+  answer="stored = 5a"
+  explanation="D_IN carries 5a and EN is high in cycle 0, so the external register stores 5a at the clock edge, the same edge that moves step to 1. showValue runs in the next cycle and reads Q_OUT after that edge, so it sees 5a rather than the reset value 00."
+/>
+
+<Example id="clocked-method" file="ClockedRegister.bsv" />
+<Example id="clocked-method" file="ExternalRegister.v" />
+
+**Check the result.**
+
+| Observation | What it proves |
+|---|---|
+| `stored = 5a` | `D_IN` and `EN` reached the RTL, and the value was stored at the edge |
+| the value is not `00` | the read happened one cycle after the write's clock edge |
+
+**Try it yourself.**
+
+1. Change the guard of `showValue` to `step == 0` so that the read and write
+   are requested in the same cycle. The schedule declares `read SB write`, so
+   `bsc` fires both rules in one cycle with the read logically first. The read
+   sees `Q_OUT` before the edge, and the run prints `00`. That matches the
+   RTL, which updates only at the edge. Had the wrapper declared
+   `write SB read`, `bsc` would assume the read sees the new value, and the
+   declaration would misdescribe the hardware.
+
+## 4. `schedule` declarations {#schedule-declarations}
+
+### 4.1 Relating method pairs {#relating-method-pairs}
+
+`bsc` cannot infer how external methods interact. A `schedule` statement
+relates every method in its left list to every method in its right list, using
+the same relations that library primitives declare in
+<Ref docs="bsv/static-and-dynamic-semantics">Static and dynamic semantics</Ref>.
+
+**Syntax**
+
+```bsv
+schedule (method1, method2, ...) OPERATOR (method3, ...);
+```
+
+```bsv
+schedule (read) CF (read);
+schedule (read) SB (write);
+schedule (write) C (write);
+```
+
+| Operator | Meaning |
+|---|---|
+| `CF` | conflict free; the calls may happen together in any order |
+| `SB` | the left method is sequenced before the right; both may be used in one rule |
+| `SBR` | left before right, but the two cannot be used in the same rule |
+| `C` | the calls conflict and cannot happen in the same cycle |
+
+### 4.2 Reading the register's schedule {#reading-the-register-schedule}
+
+| Call combination | Allowed? | Why |
+|---|---|---|
+| read + read | yes, `CF` | both only observe `Q_OUT` |
+| read + write | yes, read first (`SB`) | the read sees the old value and the write lands at the edge |
+| write + write | no, `C` | there is one `D_IN` and one `EN`, with no arbitration |
+
+**Note.** A schedule is a promise, not an optimization hint. Declaring `CF`
+for operations that share an unarbitrated resource lets `bsc` generate invalid
+concurrency. Declaring `C` where the RTL is independent stays correct but
+blocks useful parallelism.
+
+If a pair of methods has no relation at all, `bsc` warns with `P0200`, "No
+scheduling annotation given", and assumes a conflict. Declaring the same pair
+twice with different operators is an error. Check every pair of methods,
+including each method with itself.
+
+## 5. Static parameters {#static-parameters}
+
+### 5.1 Forwarding a parameter {#forwarding-a-parameter}
+
+BSV constructor arguments and RTL parameters are unrelated until a `parameter`
+statement connects them.
+
+**Syntax**
+
+```bsv
+parameter RTL_PARAMETER = staticExpression;
+```
+
+```bsv
+import "BVI" ExternalLimiter =
+module mkExternalLimiter#(Integer limit)(LimiterIfc);
+  parameter LIMIT = limit;
+  ...
+endmodule
+```
+
+The right side must be a value known at compile time: a `String`, an
+`Integer`, or a `Bit#(n)` constant. A `numeric type` can be turned into a
+value with `valueOf`. A register's contents cannot become a parameter: passing
+a register value fails with error `G0053`, which says the parameter is
+instantiated with a dynamic expression.
+
+| Carries | Fixed when | Can change while running? |
+|---|---|---|
+| `parameter` | elaboration | no; a different value is different hardware |
+| method argument | every call | yes |
+
+### 5.2 Example: a fixed clamping limit {#example-fixed-clamping-limit}
+
+`ParameterizedLimiter.bsv` passes the BSV argument `limit` to the Verilog
+parameter `LIMIT`. Read the constructor call in `mkTop`, then the `parameter`
+statement, then the comparison in `ExternalLimiter.v`.
+
+The static trace is: BSV elaborates `mkExternalLimiter(100)`, the generated
+Verilog instantiates `ExternalLimiter` with `LIMIT = 100`, and at run time
+`clamp` presents 140 to that fixed instance.
+
+**Predict before you run.**
+
+1. What does `clamp(8'd140)` return when `LIMIT` is 100?
+2. Could a rule change `LIMIT` after the instance exists?
+
+<Check
+  id="predict-parameter-mapping"
+  question="mkTop instantiates mkExternalLimiter(100) and calls limiter.clamp(8'd140). What is printed?"
+  options={["clamped = 100", "clamped = 140", "clamped = 40"]}
+  answer="clamped = 100"
+  explanation="The parameter statement forwards the BSV argument 100 to the RTL parameter LIMIT during elaboration. At run time the RTL compares 140 with that fixed limit and returns LIMIT. Changing the limit later would need different hardware, not a different call."
+/>
+
+<Example id="parameter-mapping" file="ParameterizedLimiter.bsv" />
+<Example id="parameter-mapping" file="ExternalLimiter.v" />
+
+**Check the result.**
+
+| Observation | What it proves |
+|---|---|
+| `clamped = 100` | 140 exceeded the limit, so the RTL returned `LIMIT` |
+| the limit came from `mkExternalLimiter(100)` | the BSV argument reached the RTL parameter during elaboration |
+
+**Try it yourself.**
+
+1. Change the constructor argument to 150. The generated instance now has
+   `LIMIT = 150`, 140 passes through, and the run prints 140. The method call
+   is unchanged; elaboration produced different hardware.
+
+If the limit had to change while the design runs, a parameter would be the
+wrong tool. You would need a `setLimit` method, and the RTL would need storage
+and a write protocol for it.
+
+## 6. Other boundary statements {#other-boundary-statements}
+
+### 6.1 Standalone ports, clocks, and resets {#standalone-ports-clocks-and-resets}
+
+```bsv
+port MODE = 2'b01;
+input_clock fastClk(FAST_CLK) = clk2;
+input_reset fastRst(FAST_RST_N) clocked_by(fastClk) = rst2;
+```
+
+| Statement | Purpose |
+|---|---|
+| `port NAME = expression;` | drives an RTL input that belongs to no method, such as a mode wire |
+| `input_clock` | connects a BSV `Clock` argument to an RTL clock port |
+| `output_clock` | exposes a clock that the RTL generates |
+| `input_reset`, `output_reset` | the same for resets; BVI resets are assumed active low |
+| `ancestor`, `same_family` | declare that clocks are derived from each other or share a phase relationship |
+| `no_clock`, `no_reset` | explicitly remove the default domains |
+
+Use `clocked_by` and `reset_by` on a method or port that does not belong to
+the default domain.
+
+**Note.** Clock relationship declarations only let `bsc` check cross-domain
+connections. They do not build a synchronizer.
+
+### 6.2 Combinational paths, subinterfaces, and `inout` {#paths-subinterfaces-and-inout}
+
+**Syntax**
+
+```bsv
+path (INPUT_PORT, OUTPUT_PORT);
+```
+
+A `path` statement reports that an input port affects an output port in the
+same cycle. `bsc` uses it to detect combinational loops across the module
+boundary. A missing real path can hide a loop; an invented path can reject a
+legal design.
+
+Nested `interface` statements group mapped ports into a BSV subinterface.
+`inout` imports a bidirectional RTL port as an `Inout#(t)`, and `ifc_inout`
+connects an existing BSV `Inout` argument. Because these wires cross the
+boundary directly, state their width and domain explicitly.
+
+## 7. Diagnose the phase before changing the wrapper {#diagnose-the-phase-first}
+
+Classify a failure by phase before editing schedules or wiring.
+
+| Phase | Visible symptom | Likely cause | First check |
+|---|---|---|---|
+| BSC compilation | type, static-value, or schedule diagnostic | width mismatch, dynamic parameter (`G0053`), duplicate relation | method types and BVI statements |
+| Verilog elaboration | unknown module or "is not a port" error | RTL file missing, module or port name wrong | generated instance against the RTL header |
+| Simulation, no progress | a rule never fires | wrong or permanently low `ready`, wrong reset binding | Ready and reset waveforms |
+| Simulation, wrong data | calls happen but values or order differ | swapped ports, false `CF` or `SB`, width loss, reset polarity | one call traced from method to ports |
+| Hardware only | intermittent corruption between clock domains | wrong clock-family claim, missing synchronizer | the physical domains and CDC design |
+
+A wrong port name is not fixed by weakening a schedule. A false always-ready
+claim may compile and link cleanly yet break the real protocol.
+
+Keep a BVI wrapper as thin as possible. It should map parameters, map methods
+and ports, declare clocks and resets, and state complete schedule and path
+relations. Put buffering, arbitration, and policy in an ordinary BSV module
+around it, where `bsc` can check them.
+
+## 8. Common mistakes {#common-mistakes}
+
+### 8.1 A port name that does not exist in the RTL {#port-name-not-in-the-rtl}
+
+```bsv
+// Wrong: the RTL output is called Q_OUT, not Q
+method Q read;
+
+// Right: copy the name from the RTL port list
+method Q_OUT read;
+```
+
+`bsc` compiles both versions, because it never reads the RTL. Icarus Verilog
+then stops elaboration with an error saying that `Q` is not a port of the
+instance. Compare every name in the mapping with the RTL header.
+
+### 8.2 A register value as an RTL parameter {#register-value-as-an-rtl-parameter}
+
+```bsv
+// Wrong: G0053, the parameter is instantiated with a dynamic expression
+Reg#(Bit#(8)) lim <- mkReg(100);
+LimiterIfc limiter <- mkExternalLimiter(lim);
+
+// Right: pass a value known during elaboration
+LimiterIfc limiter <- mkExternalLimiter(100);
+```
+
+A parameter is fixed when the hardware is generated. A value that can change
+while running must travel through a method.
+
+### 8.3 Omitting `ready` when the RTL has a ready output {#omitting-ready}
+
+```bsv
+// Wrong: the RTL drives RDY low while busy, but the wrapper ignores it
+method start(CMD) enable(GO);
+
+// Right: RDY becomes the implicit condition of start
+method start(CMD) enable(GO) ready(RDY);
+```
+
+Without `ready`, the wrapper promises that `start` is always ready, so callers
+fire even while the RTL is busy. Nothing reports an error; commands are
+simply lost.
+
+### 8.4 A schedule that contradicts the RTL timing {#schedule-that-contradicts-the-rtl}
+
+```bsv
+// Wrong: claims a same-cycle read sees the value written in that cycle
+schedule (write) SB (read);
+
+// Right: an edge-triggered register shows the old value
+schedule (read) SB (write);
+```
+
+`bsc` believes the schedule and builds the design around it. If the RTL
+updates only at the clock edge, the read must be ordered first.
+
+### 8.5 Leaving a method pair without a relation {#method-pair-without-a-relation}
+
+```bsv
+// Incomplete: write with write has no relation, warning P0200
+schedule (read) CF (read);
+schedule (read) SB (write);
+
+// Complete: every pair is stated
+schedule (read) CF (read);
+schedule (read) SB (write);
+schedule (write) C (write);
+```
+
+The missing relation is treated as a conflict, which happens to be correct for
+this register. Write it down anyway, so the reader and the compiler see the
+same contract.
+
+## 9. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| BVI declaration | `import "BVI" RtlName = module ...` describes an RTL boundary that `bsc` cannot inspect |
+| Value method mapping | `method RESULT name(ARGS);`; the interface type sets the widths |
+| `Action` method mapping | `enable` marks the call, `ready` becomes the implicit condition; omitting either is a promise |
+| Clock and reset | `default_clock`, `default_reset`; `no_clock` and `no_reset` for combinational blocks; resets are active low |
+| `schedule` | `CF`, `SB`, `SBR`, `C` for every method pair; a missing pair warns `P0200` and assumes conflict |
+| `parameter` | static values only (`G0053` otherwise); a different value is different hardware |
+| Failure phase | BSC compilation, Verilog elaboration, or simulation, each pointing to a different cause |
+
+## 10. Check your understanding {#check-your-understanding}
+
+1. Which parts of a BVI contract can `bsc` check, and which must you guarantee
+   yourself?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `bsc` checks method types and widths, that parameters are static, and that
+   schedule statements are consistent. You must guarantee that port names,
+   readiness, enable behavior, reset polarity, and the declared schedule match
+   the real RTL.
+
+   </details>
+
+2. Why does omitting `ready` change a protocol promise rather than just the
+   port list?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Without `ready`, the method has no implicit condition, so callers may fire
+   in every cycle. If the RTL can actually be busy, those calls arrive when the
+   RTL cannot accept them.
+
+   </details>
+
+3. In the register example, what does a same-cycle read return, and which
+   schedule statement decides it?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The old value, `00` right after reset. `schedule (read) SB (write)` orders
+   the read before the write, matching an edge-triggered register.
+
+   </details>
+
+4. Why does changing an RTL parameter require new hardware, while changing a
+   method argument does not?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A parameter is fixed during elaboration and shapes the generated instance.
+   A method argument is a value on input ports that can differ on every call.
+
+   </details>
+
+5. At which phase does a misspelled RTL port name appear, and at which phase
+   would a false `CF` claim show up?
+
+   <details>
+   <summary>Show answer</summary>
+
+   A misspelled port name stops Verilog elaboration, after BSC has already
+   succeeded. A false `CF` claim passes compilation and elaboration and shows
+   up only in simulation or hardware as wrong data or ordering.
+
+   </details>
+
+The Practice problems below work on these wrappers: completing the value
+mapping a fixed imported-register wrapper uses for writes, finding why a
+result mapping hides the values stored in the imported RTL, and passing a
+required initial value through a fixed BVI parameter mapping.

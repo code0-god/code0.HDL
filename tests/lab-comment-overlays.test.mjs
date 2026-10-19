@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { LOCALES, DEFAULT_LOCALE, allDocs, readDocExamples } from "./lab-helpers.mjs";
+import { LANGUAGES, LOCALES, DEFAULT_LOCALE, exampleSetsFor, readDocExamples } from "./lab-helpers.mjs";
 
 /** Mirrors lib/comments.ts. Duplicated because the suites run under plain node. */
 const COMMENT_RE = /^([ \t]*)((?:\/\/[^\n]*(?:\n[ \t]*\/\/[^\n]*)*)|\/\*[\s\S]*?\*\/)$/gm;
@@ -41,7 +41,7 @@ function overlayKeys(path) {
 }
 
 /**
- * One overlay covers a whole chapter, so the keys are checked against every
+ * One overlay covers a whole example set, so the keys are checked against every
  * example in it. A comment repeated across two examples is translated once, and
  * that is the intended behaviour rather than an omission.
  */
@@ -53,7 +53,9 @@ function chapterSource(language, topic) {
 
 const translated = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 
-for (const { language, topic } of allDocs()) {
+const sets = LANGUAGES.flatMap((language) => exampleSetsFor(language).map((topic) => ({ language, topic })));
+
+for (const { language, topic } of sets) {
   for (const locale of translated) {
     const path = join("examples", language, topic, `comments.${locale}.yaml`);
     if (!existsSync(path)) continue;

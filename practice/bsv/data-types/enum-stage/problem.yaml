@@ -6,8 +6,7 @@ description:
   ko: "인코딩이 아니라 레이블을 기준으로 enum을 다음 단계로 옮깁니다."
 kind: implementation
 order: 22
-relatedDocsPath: "bsv/user-defined-types"
-relatedExampleId: "enum"
+relatedExample: bsv/user-defined-types#enum
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

@@ -1,36 +1,22 @@
 /**
- * Verifies the Next.js app actually serves every discovered docs page over HTTP,
- * from the same origin as /api/lab/execute. Builds and starts the real server.
+ * Verifies the Next.js app actually serves every chapter of the textbook over
+ * HTTP, from the same origin as /api/lab/execute, and that the addresses the
+ * old lesson and reference pages used still lead somewhere. Builds and starts
+ * the real server.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const NEXT_CLI = resolve(ROOT, "node_modules/next/dist/bin/next");
 const PORT = 10_000 + (process.pid % 40_000);
 const BASE = `http://127.0.0.1:${PORT}`;
 
-import { LANGUAGES, DEFAULT_LOCALE, allDocs, topicsFor } from "./lab-helpers.mjs";
-
-async function navigationFor(locale, language, currentTopic) {
-  const source = readFileSync(resolve(ROOT, "lib/docs-navigation.ts"), "utf8");
-  const javascript = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.ESNext },
-  }).outputText;
-  const { chapterNavigation } = await import(`data:text/javascript,${encodeURIComponent(javascript)}`);
-  return chapterNavigation({
-    locale,
-    language,
-    currentTopic,
-    topics: topicsFor(language),
-  });
-}
+import { LANGUAGES, DEFAULT_LOCALE, allChapters, chaptersFor, legacyFor } from "./lab-helpers.mjs";
 
 let server;
 
@@ -92,143 +78,134 @@ after(async () => {
 
 // The home page is a way in, not the index. It leads with a running example
 // and gives each language a card naming its first few chapters; the complete
-// list lives in the rail, the header menu, and the sitemap. This checks the way
-// in, and the sitemap check below covers what the home page stopped promising.
-test("index page is served and leads into every language", async () => {
+// list lives in the course page, the header menu, and the sitemap.
+test("index page is served and leads into every course", async () => {
   const html = await (await fetch(BASE)).text();
 
-  // No ordering assertion: the hero promotes BSV above the cards on purpose,
-  // so document order stopped meaning reading order the moment the home page
-  // stopped being the index.
   for (const language of LANGUAGES) {
-    const first = allDocs().find((d) => d.language === language);
-    if (!first) continue;
     assert.ok(
-      html.includes(`/docs/${DEFAULT_LOCALE}/${language}/${first.topic}`),
+      html.includes(`/learn/${DEFAULT_LOCALE}/${language}`),
       `home page does not link into ${language}`
     );
   }
 });
 
 test("the parked lab is absent until an example has loaded", async () => {
-  // Given pages before any client-side example load
-  // When rendered by the production server
+  const [first] = chaptersFor("bsv");
   const pages = await Promise.all([
     fetch(BASE).then((response) => response.text()),
-    fetch(`${BASE}/docs/en/bsv/introduction`).then((response) => response.text()),
+    fetch(`${BASE}/learn/en/bsv/${first.id}`).then((response) => response.text()),
   ]);
 
-  // Then no empty fixed terminal is exposed
   for (const html of pages) assert.doesNotMatch(html, /The lab terminal is empty/);
 });
 
-test("the sitemap lists every chapter", async () => {
+test("the sitemap lists every chapter and no old address", async () => {
   const xml = await (await fetch(`${BASE}/sitemap.xml`)).text();
-  for (const { language, topic } of allDocs()) {
+  for (const { course, id } of allChapters()) {
     assert.ok(
-      xml.includes(`/docs/${DEFAULT_LOCALE}/${language}/${topic}`),
-      `sitemap is missing ${language}/${topic}`
+      xml.includes(`/learn/${DEFAULT_LOCALE}/${course}/${id}`),
+      `sitemap is missing ${course}/${id}`
     );
+  }
+  assert.doesNotMatch(xml, /\/docs\//, "the sitemap still advertises the old addresses");
+});
+
+test("every chapter is served as rendered HTML", async () => {
+  for (const { course, id } of allChapters()) {
+    const url = `${BASE}/learn/${DEFAULT_LOCALE}/${course}/${id}`;
+    const res = await fetch(url);
+    assert.equal(res.status, 200, `${url} -> ${res.status}`);
+    const html = await res.text();
+    // MDX body compiled, not echoed raw
+    assert.match(html, /<h1/, `${url}: no rendered heading`);
+    assert.match(html, /id="/, `${url}: no section anchors`);
+    // chapter.yaml must not leak into the page body
+    assert(!html.includes("provenance:"), `${url}: chapter metadata leaked`);
+    assert(!html.includes("runtime:"), `${url}: example metadata leaked`);
   }
 });
 
-test("all discovered docs pages are served as rendered HTML", async () => {
-  for (const { language, topic } of allDocs()) {
-    {
-      const url = `${BASE}/docs/${DEFAULT_LOCALE}/${language}/${topic}`;
-      const res = await fetch(url);
-      assert.equal(res.status, 200, `${url} -> ${res.status}`);
-      const html = await res.text();
-      // MDX body compiled, not echoed raw
-      assert.match(html, /<h1/, `${url}: no rendered heading`);
-      assert.match(html, /<pre/, `${url}: no rendered code block`);
-      // YAML frontmatter must not leak into the page body
-      assert(!html.includes(`topic: ${topic}`), `${url}: frontmatter leaked`);
-      assert(!html.includes("runtime:"), `${url}: frontmatter leaked`);
+test("a chapter links its neighbours, and the ends link only inward", async () => {
+  const chapters = chaptersFor("bsv");
+  const href = (id) => `/learn/en/bsv/${id}`;
+
+  const firstHtml = await (await fetch(`${BASE}${href(chapters[0].id)}`)).text();
+  assert.ok(firstHtml.includes(href(chapters[1].id)), "the first chapter does not link the next one");
+
+  const middle = Math.floor(chapters.length / 2);
+  const middleHtml = await (await fetch(`${BASE}${href(chapters[middle].id)}`)).text();
+  assert.ok(middleHtml.includes(href(chapters[middle - 1].id)), "no link to the previous chapter");
+  assert.ok(middleHtml.includes(href(chapters[middle + 1].id)), "no link to the next chapter");
+
+  const last = chapters.at(-1);
+  const lastHtml = await (await fetch(`${BASE}${href(last.id)}`)).text();
+  assert.ok(lastHtml.includes(href(chapters.at(-2).id)), "the last chapter does not link the previous one");
+});
+
+test("old lesson addresses redirect to the chapter that absorbed them", async () => {
+  for (const course of ["bsv", "verilog", "chisel"]) {
+    for (const [lesson, chapter] of Object.entries(legacyFor(course).lessons)) {
+      const res = await fetch(`${BASE}/learn/en/${course}/${lesson}`, { redirect: "manual" });
+      assert.equal(res.status, 308, `/learn/en/${course}/${lesson} -> ${res.status}`);
+      assert.equal(res.headers.get("location"), `/learn/en/${course}/${chapter}`);
     }
   }
 });
 
-test("chapter navigation omits previous when the current chapter is first", async () => {
-  // Given the first chapter in canonical order
-  const [first] = topicsFor("bsv");
-  assert.ok(first);
+test("old reference addresses lead to the chapters that carry them", async () => {
+  const chooser = await fetch(`${BASE}/docs/en`, { redirect: "manual" });
+  assert.equal(chooser.status, 308);
+  assert.equal(chooser.headers.get("location"), "/learn/en");
 
-  // When its navigation contract is derived
-  const navigation = await navigationFor("en", "bsv", first);
+  const course = await fetch(`${BASE}/docs/en/bsv`, { redirect: "manual" });
+  assert.equal(course.status, 308);
+  assert.equal(course.headers.get("location"), "/learn/en/bsv");
 
-  // Then only the canonical next chapter is linked
-  assert.equal(navigation?.previous, undefined);
-  assert.deepEqual(navigation?.next, {
-    slug: topicsFor("bsv")[1],
-    href: `/docs/en/bsv/${topicsFor("bsv")[1]}`,
-  });
+  for (const language of LANGUAGES) {
+    for (const [topic, targets] of Object.entries(legacyFor(language).docs)) {
+      const url = `${BASE}/docs/en/${language}/${topic}`;
+      const res = await fetch(url, { redirect: "manual" });
+      if (targets.length === 1) {
+        assert.equal(res.status, 308, `${url} -> ${res.status}`);
+        assert.equal(res.headers.get("location"), `/learn/en/${language}/${targets[0]}`);
+      } else {
+        // The server never sees the fragment, so a split chapter gets a page
+        // that lists its destinations and is kept out of the index.
+        assert.equal(res.status, 200, `${url} -> ${res.status}`);
+        const html = await res.text();
+        assert.match(html, /name="robots"[^>]*noindex/, `${url} is indexable`);
+        for (const target of targets) {
+          assert.ok(html.includes(`/learn/en/${language}/${target}`), `${url} does not offer ${target}`);
+        }
+      }
+    }
+  }
 });
 
-test("chapter navigation links both neighbors when the current chapter is in the middle", async () => {
-  // Given a chapter with canonical neighbors on both sides
-  const topics = topicsFor("bsv");
-  const middleIndex = Math.floor(topics.length / 2);
-  const current = topics[middleIndex];
-  assert.ok(current);
-
-  // When its navigation contract is derived
-  const navigation = await navigationFor("ko", "bsv", current);
-
-  // Then both links use the adjacent canonical slugs
-  assert.deepEqual(navigation?.previous, {
-    slug: topics[middleIndex - 1],
-    href: `/docs/ko/bsv/${topics[middleIndex - 1]}`,
-  });
-  assert.deepEqual(navigation?.next, {
-    slug: topics[middleIndex + 1],
-    href: `/docs/ko/bsv/${topics[middleIndex + 1]}`,
-  });
+test("the old fundamentals primer leads into its course", async () => {
+  const res = await fetch(`${BASE}/en/fundamentals`, { redirect: "manual" });
+  assert.equal(res.status, 308);
+  assert.equal(res.headers.get("location"), "/learn/en/fundamentals");
 });
 
-test("chapter navigation omits next when the current chapter is last", async () => {
-  // Given the last chapter in canonical order
-  const topics = topicsFor("bsv");
-  const last = topics.at(-1);
-  assert.ok(last);
-
-  // When its navigation contract is derived
-  const navigation = await navigationFor("en", "bsv", last);
-
-  // Then only the canonical previous chapter is linked
-  assert.deepEqual(navigation?.previous, {
-    slug: topics.at(-2),
-    href: `/docs/en/bsv/${topics.at(-2)}`,
-  });
-  assert.equal(navigation?.next, undefined);
-});
-
-test("chapter navigation rejects a current chapter outside canonical order", async () => {
-  // Given a topic absent from canonical order
-  // When its navigation contract is derived
-  const navigation = await navigationFor("en", "bsv", "not-a-canonical-topic");
-
-  // Then no navigation contract is produced
-  assert.equal(navigation, null);
-});
-
-test("GFM tables in docs render as tables", async () => {
-  const html = await (await fetch(`${BASE}/docs/en/verilog/basic-syntax`)).text();
+test("GFM tables in chapters render as tables", async () => {
+  const html = await (await fetch(`${BASE}/learn/en/verilog/${chaptersFor("verilog")[0].id}`)).text();
   assert.match(html, /<table/);
 });
 
-test("invalid docs locale, language, and topic return 404", async () => {
+test("invalid locale, course and chapter return 404", async () => {
   // The route calls notFound() rather than rendering an error string, so the
   // status is the thing to check.
   const responses = await Promise.all([
-    fetch(`${BASE}/docs/fr/verilog/basic-syntax`),
-    fetch(`${BASE}/docs/en/nope/basic-syntax`),
-    fetch(`${BASE}/docs/en/verilog/nope`),
+    fetch(`${BASE}/learn/fr/verilog/${chaptersFor("verilog")[0].id}`),
+    fetch(`${BASE}/learn/en/nope/module-and-ports`),
+    fetch(`${BASE}/learn/en/verilog/nope`),
   ]);
   for (const response of responses) assert.equal(response.status, 404);
 });
 
-test("docs and /api/lab/execute are served from the same origin", async () => {
+test("the textbook and /api/lab/execute are served from the same origin", async () => {
   const res = await fetch(`${BASE}/api/lab/execute`, { method: "POST" });
-  assert.notEqual(res.status, 404, "execute route not mounted on the docs origin");
+  assert.notEqual(res.status, 404, "execute route not mounted on the textbook origin");
 });

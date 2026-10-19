@@ -6,8 +6,7 @@ description:
   ko: "동기 clear가 enable보다 우선하고, 16을 주기로 세며, 그 밖에는 값을 유지하는 4비트 카운터를 설계합니다."
 kind: implementation
 order: 7
-relatedDocsPath: "verilog/testbench"
-relatedExampleId: "counter-trace"
+relatedExample: verilog/testbench#counter-trace
 runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
 waveform: false
 graderTop: "clear_enable_counter"

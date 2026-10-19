@@ -9,41 +9,40 @@ export const LOCALES = ["en", "ko"];
 export const DEFAULT_LOCALE = "en";
 
 /**
- * Topics are discovered rather than declared. BSV follows the BSV Language
- * Reference Guide and will outgrow the other two, so a fixed list here would
- * quietly stop covering the docs it is meant to guard.
- *
- * A directory is a chapter when it has prose in the default locale, and its
- * place in the reading order comes from that file's frontmatter. Mirrors
- * topicsFor in lib/docs.ts.
+ * The textbook's inventory, read the way lib/learn.ts reads it: course.yaml is
+ * the one source of chapter order, and a chapter is a directory with
+ * chapter.yaml. Parsed here with the yaml package because the lab suites run
+ * under plain node, without the TypeScript loader.
  */
-function frontmatter(source) {
-  const match = /^---\n([\s\S]*?)\n---/.exec(source);
-  if (!match) return {};
-  try {
-    return parse(match[1]) ?? {};
-  } catch {
-    return {};
-  }
+export const COURSES = ["fundamentals", "bsv", "verilog", "chisel"];
+
+export function coursesFor() {
+  return COURSES.filter((course) => existsSync(join(process.cwd(), "learn", course, "course.yaml")));
 }
 
-export function topicsFor(language) {
-  const dir = join(process.cwd(), "docs", language);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`)))
-    .map((e) => {
-      const meta = frontmatter(
-        readFileSync(join(dir, e.name, `${DEFAULT_LOCALE}.mdx`), "utf-8")
-      );
-      return { name: e.name, order: meta.order ?? Number.MAX_SAFE_INTEGER };
-    })
-    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
-    .map((topic) => topic.name);
+/** Every chapter of a course in official order: `{ id, part, meta }`. */
+export function chaptersFor(course) {
+  const dir = join(process.cwd(), "learn", course);
+  if (!existsSync(join(dir, "course.yaml"))) return [];
+  const courseMeta = parse(readFileSync(join(dir, "course.yaml"), "utf-8"));
+  return courseMeta.parts.flatMap((part) =>
+    part.chapters.map((id) => ({ id, part: part.id, meta: parse(readFileSync(join(dir, id, "chapter.yaml"), "utf-8")) }))
+  );
 }
 
-export function allDocs() {
-  return LANGUAGES.flatMap((language) => topicsFor(language).map((topic) => ({ language, topic })));
+export function allChapters() {
+  return coursesFor().flatMap((course) => chaptersFor(course).map((chapter) => ({ course, ...chapter })));
+}
+
+/** Old lesson ids and old docs topics with the chapters they lead to, from learn/<course>/legacy.yaml. */
+export function legacyFor(course) {
+  const path = join(process.cwd(), "learn", course, "legacy.yaml");
+  return existsSync(path) ? { lessons: {}, docs: {}, ...parse(readFileSync(path, "utf-8")) } : { lessons: {}, docs: {} };
+}
+
+/** The first chapter of an HDL course that lists a Practice problem. */
+export function problemHome(language, problemId) {
+  return chaptersFor(language).find((chapter) => (chapter.meta.problems ?? []).includes(problemId)) ?? null;
 }
 
 // The execute route refuses a request with no Origin, so every call declares

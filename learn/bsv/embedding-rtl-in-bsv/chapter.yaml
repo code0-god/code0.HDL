@@ -2,11 +2,33 @@ title:
   en: Embedding RTL in a BSV design
   ko: BSV 설계에 RTL 포함하기
 summary:
-  en: "TODO: Embedding RTL in a BSV design"
-  ko: "TODO: BSV 설계에 RTL 포함하기"
+  en: The import "BVI" contract between typed BSV and external RTL, value and Action method mappings with enable and ready, default_clock and default_reset, schedule relations for every method pair, static parameters, and how to locate a failure in BSC compilation, Verilog elaboration or simulation.
+  ko: 타입이 있는 BSV와 외부 RTL을 잇는 import "BVI" 계약, enable·ready를 포함한 value method와 Action method 대응, default_clock과 default_reset, 모든 method 쌍의 schedule 관계, 정적 파라미터, 그리고 실패가 BSC 컴파일·Verilog elaboration·시뮬레이션 가운데 어디서 생겼는지 찾는 방법을 다룹니다.
+objectives:
+  en:
+    - Map a value or Action method onto RTL ports and say what each omitted enable or ready clause promises about the RTL
+    - Declare CF, SB, SBR or C for every method pair of a wrapper and predict what a false relation lets bsc generate
+    - Forward a static BSV argument to an RTL parameter and explain why a register value fails with G0053
+    - Classify a wrapper failure by the phase that reports it before changing the mapping or the schedule
+  ko:
+    - value method나 Action method를 RTL 포트에 대응시키고, enable이나 ready 절을 생략하면 RTL에 대해 무엇을 약속하는지 말할 수 있다
+    - 래퍼의 모든 method 쌍에 CF·SB·SBR·C를 선언하고, 사실과 다른 관계가 bsc에 무엇을 생성하게 하는지 예측할 수 있다
+    - 정적인 BSV 인자를 RTL 파라미터로 전달하고, 레지스터 값이 오류 G0053을 내는 까닭을 설명할 수 있다
+    - 대응이나 스케줄을 고치기 전에 래퍼의 실패를 그것을 보고한 단계로 분류할 수 있다
 provides:
   - bsv/embedding-rtl-in-bsv
-requires: []
+requires:
+  - register
+  - clock-cycle
+  - reset
+  - enable
+  - toolchain-stages
+  - bsv/module-interface
+  - bsv/methods
+  - bsv/readiness-and-module-boundaries
+  - bsv/variables-loops-and-literal-context
+  - bsv/static-and-dynamic-semantics
+  - bsv/guiding-the-compiler-with-attributes
 examples:
   - bsv/embedding-rtl-in-bsv#combinational-method
   - bsv/embedding-rtl-in-bsv#clocked-method
@@ -17,4 +39,14 @@ problems:
   - embedding-rtl-in-bsv/imported-register-parameter
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - clock-reset-enable
+  - state-and-registers
+related:
+  - bsv/guiding-the-compiler-with-attributes
+  - bsv/static-and-dynamic-semantics
+provenance:
+  - title: BSV Language Reference Guide
+    section: "§15 Embedding RTL in a BSV design"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

@@ -1,3 +1,361 @@
-## 1. To be written {#todo}
+## 1. An expression's type decides its role {#expression-type-decides-role}
 
-This chapter is being merged.
+Every expression in BSV has a type, and the type decides what the expression stands for: a
+value computed from operands, an atomic state change, a state change that also returns a value,
+or a set of rules built during elaboration. Before reading the inside of an expression, ask
+which of these four kinds it is.
+
+| Expression type | What it stands for | When it matters |
+|---|---|---|
+| `Bit#(n)`, `UInt#(n)`, a struct, or another value type | data computed from operands | whenever the enclosing rule or method evaluates it |
+| `Action` | atomic state change with no result | when an action context executes it |
+| `ActionValue#(t)` | atomic state change plus one result of type `t` | when executed with `<-` in an action context |
+| `Rules` | a collection of rule definitions | during elaboration, when `addRules` installs it |
+
+A value expression is combinational logic. An `Action` is a description of work, so naming it
+with `=` does not perform the work. An `ActionValue` adds a result to the same atomic work. A
+`Rules` value is design structure: it exists before simulation starts rather than happening on a
+clock edge.
+
+This chapter stays with the first kind. `Action` and `ActionValue` expressions are the subject
+of <Ref docs="bsv/methods-value-action-actionvalue">Methods: value, Action, ActionValue</Ref>,
+and `Rules` expressions of <Ref docs="bsv/rules-as-values">Rules as values</Ref>.
+
+## 2. Bool is a truth value, Bit#(n) is n wires {#bool-and-bit}
+
+### 2.1 Two types that Verilog folds into one {#bool-versus-bit}
+
+BSV keeps two things apart that Verilog folds into one. A `Bool` is `True` or `False`: the
+result of a comparison, the operand of `&&`, `||` and `!`, the thing a condition tests. A
+`Bit#(n)` is a vector of `n` raw bits: the operand of the bitwise operators `&`, `|`, `^` and
+`~`, and the type of anything that travels on wires.
+
+| Type | Values | Operators | Typical use |
+|---|---|---|---|
+| `Bool` | `True`, `False` | `&&`, `\|\|`, `!`, `==` | conditions |
+| `Bit#(n)` | all `n`-bit patterns | `&`, `\|`, `^`, `~`, `{ }`, `[ ]` | data on wires |
+
+The two do not mix by themselves. A `Bool` is not a one-bit vector; to put it into a vector you
+call `pack`, which turns `True` into `1'b1` and `False` into `1'b0`. The reverse, making a
+`Bool` from a bit, is a comparison such as `b == 1`. A sized literal spells its width and base:
+`3'b101` is three bits, `8'h3f` eight.
+
+### 2.2 Operators and their result types {#operators-and-result-types}
+
+BSV has the usual C-like binary operators. The operand types decide width and interpretation.
+
+**Form**
+
+```bsv
+operand1 operator operand2
+```
+
+| Group | Operators | Result |
+|---|---|---|
+| Arithmetic | `+`, `-`, `*` | same type as the operands |
+| Comparison | `==`, `!=`, `<`, `<=`, `>`, `>=` | `Bool` |
+| Logical | `&&`, `\|\|`, `!` | `Bool`, on `Bool` operands |
+| Bitwise | `&`, `\|`, `^`, `~` | same width as the operands |
+| Shift | `<<`, `>>` | same type as the left operand |
+
+```bsv
+UInt#(8) a = 200;
+UInt#(8) b = 100;
+UInt#(8) sum = a + b;       // 44: the result keeps 8 bits and wraps
+
+Int#(8)  s = -1;
+UInt#(8) u = unpack(pack(s));
+Bool sNeg = s < 0;          // True: Int#(8) compares as signed
+Bool uNeg = u < 0;          // False: the same bits are 255 as UInt#(8)
+```
+
+`UInt#(8)`, `Int#(8)` and `Bit#(8)` all pack to eight bits, but they are different types.
+Signed arithmetic, unsigned arithmetic and plain bit vectors are separate contracts, and the
+type, not the bit pattern, decides which one applies. The next chapter,
+<Ref docs="bsv/types-widths-and-conversion">Types, widths and explicit conversion</Ref>, is
+about reading one pattern under each of the three types.
+
+**Caution.** Both operands of a binary operator must have the same type. Adding a `UInt#(8)` to
+a `UInt#(16)` is a type error; extend the narrower one first with the conversion functions of
+the next chapter.
+
+## 3. The conditional operator {#conditional-operator}
+
+`? :` selects one of two values of the same type.
+
+**Form**
+
+```bsv
+condition ? valueIfTrue : valueIfFalse
+```
+
+```bsv
+UInt#(8) magnitude = negative ? 0 - value : value;
+```
+
+| Part | Meaning |
+|---|---|
+| `negative` | a `Bool` condition |
+| `0 - value` | the result when the condition is true |
+| `value` | the result when it is false |
+
+Only the selected branch contributes the value, but both branches must type-check and have the
+same type. Mixing `Bit#(8)` and `Bit#(4)` branches is type error `T0020`. What this operator is
+as hardware, and how `case` and functions build larger selections on it, is the subject of
+<Ref docs="bsv/selection-and-dont-care">Selection, case, and the don't-care value</Ref>.
+
+## 4. Vectors are built with braces and taken apart with brackets {#concatenation-selection-reduction}
+
+Three operators move bits around without computing anything.
+
+| Form | Meaning | Width of the result |
+|---|---|---|
+| `{ a, b, c }` | concatenation; the first operand lands in the high bits | sum of the operand widths |
+| `v[6:4]` | bit selection; both ends included | `6 - 4 + 1 = 3` |
+| `^v` | reduction: XOR of all bits of `v`; `&v` and `\|v` likewise | 1 |
+
+Nothing here is a gate on its own: concatenation and selection are wiring, and a reduction is a
+tree of gates over one vector.
+
+### 4.1 Bit selection {#bit-selection}
+
+Square brackets select bits from a bit vector. A range includes both endpoints.
+
+**Form**
+
+```bsv
+vector[index]
+vector[high:low]
+```
+
+```bsv
+Bit#(8) frame = 8'b1101_0111;
+Bit#(1) top  = frame[7];     // 1
+Bit#(3) code = frame[6:4];   // 101
+```
+
+The width of `frame[6:4]` is `6 - 4 + 1 = 3`.
+
+### 4.2 Concatenation {#concatenation}
+
+Braces join bit vectors into a wider one. The leftmost operand goes to the most significant end.
+
+**Form**
+
+```bsv
+{ operand1, operand2, ... }
+```
+
+```bsv
+Bit#(8) joined = { 4'ha, 4'h5 };   // 8'ha5
+Bool ready = True;
+Bit#(4) withFlag = { pack(ready), 3'b010 };   // 4'b1010
+```
+
+The result width is the sum of the operand widths. If it does not equal the declared width,
+compilation stops with `T0060`, "bit-size mismatch". A `Bool` must be turned into a bit with
+`pack` before it can be concatenated.
+
+### 4.3 Reduction operators {#reduction-operators}
+
+A unary reduction combines all bits of one vector into a single bit.
+
+**Form**
+
+```bsv
+&vector   |vector   ^vector
+```
+
+| Operator | Result is 1 when |
+|---|---|
+| `&v` | every bit of `v` is 1 |
+| `\|v` | at least one bit is 1 |
+| `^v` | an odd number of bits are 1 (parity) |
+
+```bsv
+Bit#(8) payload = 8'b0010_0110;
+// &payload is 0, |payload is 1, ^payload is 1 (three 1 bits)
+```
+
+`^v` is 1 when `v` has an odd number of ones, which is why it is the parity operator.
+
+## 5. A function is logic built where it is called {#functions}
+
+### 5.1 Defining a function {#defining-a-function}
+
+A `function` takes arguments, has a result type, and computes its result in a statement body. It
+has no state and no clock. Calling it in a rule or a method places a copy of its logic at that
+point in the circuit, evaluated in the same cycle as its caller.
+
+**Form**
+
+```bsv
+function resultType name(argType1 arg1, argType2 arg2);
+  statements
+  return expression;
+endfunction
+```
+
+```bsv
+function UInt#(8) increment(UInt#(8) value);
+  return value + 1;
+endfunction
+```
+
+| Part | Meaning |
+|---|---|
+| `UInt#(8)` before the name | the result type |
+| `(UInt#(8) value)` | one argument |
+| `return value + 1;` | the result |
+
+A short function can also be written as one assignment:
+
+```bsv
+function UInt#(8) increment(UInt#(8) value) = value + 1;
+```
+
+A local declared with `=` inside the function is a name for a value, not storage. The result
+type is checked: an eight-bit function must return exactly eight bits. Calling a function builds
+logic at the call; it does not create state. A function can be passed to another function as an
+argument, and it can carry provisos, the type constraints of
+<Ref docs="bsv/typeclasses-and-provisos">Typeclasses and provisos</Ref>. Work that writes
+registers belongs in an `Action`, an `ActionValue`, a method or a rule, not in a function.
+
+### 5.2 Function calls and method calls {#calling-functions-and-methods}
+
+A function call applies a function to arguments: `increment(x)`. Dot notation selects a method
+of an interface: `dispenser.issue`, `fifo.first`. The method's type decides how you use it.
+
+| Method kind | Used as | Example |
+|---|---|---|
+| value method | an ordinary value | `Bit#(8) x = fifo.first;` |
+| `Action` method | a statement in an action context | `fifo.deq;` |
+| `ActionValue` method | executed with `<-` | `let t <- dispenser.issue;` |
+
+Struct, tagged-union and interface expressions also build values. A struct expression fills
+named fields; a tagged-union expression picks one member; an interface expression supplies
+method implementations, which may carry conditions and actions. These types are introduced in
+<Ref docs="bsv/user-defined-types">User-defined types</Ref>.
+
+## 6. Example: compose and decode a parity frame {#parity-frame-example}
+
+`BitComposition.bsv` builds an eight-bit frame from three fields and a parity bit, then decodes
+the frame again. Read `makeFrame` first and add up the widths of `pack(ready)`, `code` and
+`count`. Then find where `show` prints both the whole frame and the selected fields.
+
+The call passes `ready = True`, `code = 3'b101` and `count = 3'b011`.
+
+1. `pack(ready)` contributes the bit `1`.
+2. Concatenation forms the seven-bit body `1_101_011`, `1 + 3 + 3 = 7` bits.
+3. The body has five 1 bits, so `^body` is `1`.
+4. `{ body, ^body }` appends parity at the right: `1_101_011_1`, `7 + 1 = 8` bits.
+5. Bits 7, 6:4, 3:1 and 0 then recover the three fields and the parity bit.
+
+Predict before you run: work the body out on paper as one 7-bit value, then decide which values
+`ready`, `code`, `count` and `parity` will print.
+
+<Check
+  id="frame-hex"
+  question="The frame is the 7-bit body followed by its parity bit. What is it in hexadecimal (two digits)?"
+  answer={["d7", "0xd7"]}
+  explanation="The body is 1_101_011. It has five ones, an odd number, so the parity bit ^body is 1. The frame is 1101_0111, which is d7 in hexadecimal."
+/>
+
+<Check
+  id="frame-width"
+  question="How many bits wide is { body, ^body } when body is Bit#(7)?"
+  answer="8"
+  explanation="Concatenation adds the widths of its operands. body contributes 7 bits and a reduction always produces exactly 1 bit, so the result is 8 bits. The Bit#(8) return type checks that sum; it does not create it."
+/>
+
+<Example id="bit-composition" file="BitComposition.bsv" note="frame built by a function, then decoded by selection" />
+
+Press `Run`. The single output line shows the frame and the four decoded fields.
+
+| Printed field | Value | What it proves |
+|---|---|---|
+| `frame` | `d7` | the concatenation order and total width are as traced |
+| `ready` | 1 | bit 7 holds the first operand |
+| `code` | 5 | the inclusive range 6:4 is three bits wide |
+| `count` | 3 | the range 3:1 matches the third operand |
+| `parity` | 1 | the reduction produced exactly one bit at position 0 |
+
+The byte on its own proves little. Decoding it back to the values that went in shows that the
+encoder and the decoder agree on every field position.
+
+## 7. Change one thing {#change-one-thing}
+
+In the lab, change the return line to `return { ^body, body };` and leave the decoder alone.
+Before you run, decide what will and will not change.
+
+<Check
+  id="parity-first"
+  question="With the parity bit moved to the top and the decoder left alone, what happens?"
+  options={["It no longer compiles: the width changed", "It compiles and runs, but the decoded fields are wrong", "Nothing changes: the bits are the same"]}
+  answer="It compiles and runs, but the decoded fields are wrong"
+  explanation="The width is still 1 + 7 = 8, so the types check and the program runs. The decoder still reads bit 7 as ready and bits 6:4 as code, but those positions now hold the parity bit and the top of the body, so the fields print as different numbers. Type checking catches widths, not meaning."
+/>
+
+| Change | Expected result |
+|---|---|
+| `return { ^body, body };`, decoder unchanged | The frame becomes `eb`, and the fields print as ready 1, code 6, count 5, parity 1. Every selection still has a legal width, so the program compiles; only the meaning is wrong |
+| Also move every selection: `frame[6]`, `frame[5:3]`, `frame[2:0]` and `frame[7]` | The fields decode to 1, 5, 3 and 1 again |
+
+**Caution.** A `Bool` cannot be concatenated directly. Writing `{ ready, code, count }` with a
+`Bool` operand is a type error; `pack(ready)` is what makes it one bit.
+
+## 8. Apply it: finish the parity frame, then select an operation {#apply-parity-frame-and-select-op}
+
+The first graded problem below is the same frame with the parity bit left out. `encodeFrame`
+builds the seven-bit body correctly and then appends `1'b0`, so even bodies look right and odd
+bodies are one bit off. Replace that constant with the one-bit reduction of the complete body,
+keep the field order, and run. Grading checks the whole contract: bits 7 to 1 are the fields for
+every input, and bit 0 is 1 exactly when the body has an odd number of ones.
+
+The second problem is a pure function `selectOp` that must return the AND, OR, XOR or NOR of two
+4-bit operands according to a 2-bit selector, and currently returns `?`. Choose among four
+expressions with a `case` on the selector or a chain of conditional operators, build each arm
+from the operator table in section 2, and remember that there is no single NOR operator: it is
+the complement `~` of the whole OR.
+
+## 9. Common mistakes {#common-mistakes}
+
+### 9.1 A concatenation that does not fill the declared width {#concatenation-width-mismatch}
+
+```bsv
+// Wrong: 3 + 4 = 7 bits for an 8-bit name
+Bit#(8) f = { code, 4'h3 };
+
+// Right: add the missing bit explicitly
+Bit#(8) f = { 1'b0, code, 4'h3 };
+```
+
+Concatenation never pads or truncates on its own. The wrong line stops with `T0060`, a bit-size
+mismatch.
+
+## 10. Summary {#summary}
+
+| Element | Meaning |
+|---|---|
+| expression type | decides whether an expression computes a value, performs an action, or builds structure |
+| `Bool`, `True`, `False` | a truth value; `&&`, `\|\|`, `!` |
+| `Bit#(n)` | `n` raw bits; `&`, `\|`, `^`, `~` |
+| operators | operands share one type; the type decides signed or unsigned behaviour and width |
+| `pack(b)` | a `Bool` as one bit |
+| `c ? a : b` | selects one of two values of the same type |
+| `{ a, b }` | concatenation, widths add, first operand on top; a mismatch with the declaration is `T0060` |
+| `v[h:l]` | bit selection, both ends included |
+| `^v`, `&v`, `\|v` | reduction to one bit |
+| `function` … `endfunction` | logic placed where it is called; no state; a method call is used according to its kind |
+
+## 11. Check your understanding {#check-your-understanding}
+
+1. Why is `{ body, ^body }` exactly eight bits when `body` is `Bit#(7)`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Concatenation adds the widths of its operands, and a reduction XOR always yields one bit, so
+   the result is 7 + 1 = 8 bits.
+
+   </details>

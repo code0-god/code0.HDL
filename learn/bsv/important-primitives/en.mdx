@@ -1,3 +1,495 @@
-## 1. To be written {#todo}
+Almost every BSV design is built from the same handful of library pieces:
+sized bit vectors, tuples, registers, FIFOs, and the simulator's system tasks.
+This chapter teaches each one as a contract you can rely on: what its type
+fixes before any hardware exists, what its methods do within one clock cycle,
+and when a call makes a rule wait. The numeric types and their explicit width
+conversions have their own chapter,
+<Ref docs="bsv/types-widths-and-conversion">Types, widths and explicit conversion</Ref>,
+and so do `mkReg` and `mkRegU`, in
+<Ref docs="bsv/registers-and-one-rule">Registers and one rule</Ref>. Here we
+take up `split` and tuples, `FIFO` and `FIFOF`, and the system tasks.
 
-This chapter is being merged.
+You should be comfortable with `Bit#(n)`, provisos such as `Add` from
+<Ref docs="bsv/typeclasses-and-provisos">Typeclasses and provisos</Ref>, and the
+difference between value methods, `Action` methods, and atomic rules from
+<Ref docs="bsv/methods-value-action-actionvalue">Methods: value, Action, ActionValue</Ref>.
+Implicit conditions, from <Ref docs="bsv/guards-hold-and-stop">Guards: hold and stop</Ref>,
+matter most in the FIFO sections.
+
+Every example compiles with `bsc`, generates Verilog, and simulates it with
+Icarus Verilog. **Run** performs all three steps in order.
+
+## 1. `split` and tuples {#split-and-tuples}
+
+### 1.1 `split` takes its boundary from the result type {#split-boundary-from-result-type}
+
+`split` divides one vector into a high part and a low part. It has no argument
+that says where to cut. The caller writes the result type, and the compiler
+solves the two widths from it.
+
+**Syntax**
+
+```bsv
+function Tuple2#(Bit#(m), Bit#(n)) split(Bit#(mn) value)
+  provisos (Add#(m, n, mn));
+```
+
+```bsv
+Bit#(8) a = 8'hA5;                             // 1010_0101
+Tuple2#(Bit#(2), Bit#(6)) parts = split(a);
+// tpl_1(parts) is 2'b10 and tpl_2(parts) is 6'b100101
+```
+
+| Part | Role |
+|---|---|
+| `Bit#(m)` | the first result: the high `m` bits |
+| `Bit#(n)` | the second result: the low `n` bits |
+| `Bit#(mn)` | the input vector |
+| `Add#(m, n, mn)` | requires `m + n` to equal the input width |
+
+If the two result widths do not add up to the input width, no `m` and `n` can
+satisfy `Add`, and compilation stops before any hardware is generated.
+
+### 1.2 Tuples group a few values by position {#tuples-group-values-by-position}
+
+`Tuple2` through `Tuple8` hold a small, fixed number of values without a
+dedicated type. You build them with `tuple2`, `tuple3`, and so on, and read
+them with `tpl_1`, `tpl_2`, and so on, or bind every member at once with
+`match`, the pattern form from <Ref docs="bsv/pattern-matching">Pattern matching</Ref>.
+
+**Syntax**
+
+```bsv
+Tuple2#(type1, type2) name = tuple2(value1, value2);
+type1 first = tpl_1(name);
+match {.x, .y} = name;
+```
+
+```bsv
+let pair = tuple2(8'h12, True);
+Bit#(8) data  = tpl_1(pair);     // 8'h12
+Bool    valid = tpl_2(pair);     // True
+match {.d, .v} = pair;           // d is 8'h12, v is True
+```
+
+| Construct | Role |
+|---|---|
+| `tuple2(a, b)` | builds a two-member tuple |
+| `tpl_1(t)`, `tpl_2(t)` | read a member by position |
+| `match {.x, .y} = t;` | declares `x` and `y` and binds them by position |
+
+Members have no names, only positions. Tuples suit short-lived results such as
+the output of `split`. When the values describe a reusable concept, a `struct`
+with named fields documents itself and cannot be read in the wrong order.
+
+### 1.3 Example: splitting a 12-bit frame {#example-splitting-a-12-bit-frame}
+
+`SplitVector.bsv` divides a 12-bit frame into a 4-bit `kind` and an 8-bit
+`payload`. Read the signature of `splitFrame` first: its result type is the
+only place the boundary appears. Then read the `match` declaration in the
+rule `show`.
+
+The input `12'ha5c` is `1010 0101 1100` in binary. The result type
+`Tuple2#(Bit#(4), Bit#(8))` gives `m = 4` and `n = 8`, and `Add#(4, 8, 12)`
+holds.
+
+**Predict before you run.**
+
+1. Which bits, 11..8 or 3..0, become `kind`?
+2. What two hex values are printed?
+3. Does the body of `splitFrame` mention the numbers 4 or 8?
+
+<Check
+  id="predict-split-vector"
+  question="splitFrame returns Tuple2#(Bit#(4), Bit#(8)) and is called with 12'ha5c. What does the kind field print?"
+  options={["kind=a", "kind=c", "kind=a5"]}
+  answer="kind=a"
+  explanation="The first result width is 4, so the first tuple member is the high four bits of 1010 0101 1100, which are 1010, hex a. The low eight bits, 5c, become the payload. The function body never names the boundary; the result type does."
+/>
+
+<Example id="split-vector" file="SplitVector.bsv" />
+
+**Check the result.**
+
+| Output field | What it proves |
+|---|---|
+| `kind=a` | the high four bits, `1010`, became the first tuple member |
+| `payload=5c` | the low eight bits, `0101 1100`, became the second member |
+
+The boundary sits four bits from the top, exactly as the first result width
+says, and nothing in the function body names it.
+
+**Try it yourself.**
+
+1. Change the result type to `Tuple2#(Bit#(8), Bit#(4))`. The boundary moves
+   to four bits from the bottom, and the line becomes `kind=a5 payload=c`. The
+   function body stays the same.
+2. Change it to `Tuple2#(Bit#(4), Bit#(4))` while the input stays `Bit#(12)`.
+   Compilation stops with `bsc` error `T0031`, which reports that no instance
+   of `Add#(4, 4, 12)` exists and points at the `split` call. The fix is to
+   make the result widths add up to 12, not to truncate anything.
+
+## 2. `FIFO`: order and implicit conditions {#fifo-order-and-implicit-conditions}
+
+### 2.1 The four methods {#the-four-methods}
+
+A FIFO holds values in arrival order. `FIFO#(a)` from the `FIFO` package
+provides four methods.
+
+**Syntax**
+
+```bsv
+import FIFO::*;
+
+FIFO#(type) name <- mkFIFO;              // depth chosen by the library
+FIFO#(type) name <- mkSizedFIFO(depth);  // explicit depth
+FIFO#(type) name <- mkFIFO1;             // depth 1
+```
+
+```bsv
+FIFO#(Bit#(8)) queue <- mkSizedFIFO(4);
+
+rule produce;
+  queue.enq(8'h12);
+endrule
+
+rule consume;
+  Bit#(8) oldest = queue.first;
+  queue.deq;
+endrule
+```
+
+| Method | Kind | Effect | Ready when |
+|---|---|---|---|
+| `enq(x)` | `Action` | appends `x` at the back | the FIFO has room |
+| `first` | value method | returns the oldest entry without removing it | the FIFO holds an entry |
+| `deq` | `Action` | removes the oldest entry | the FIFO holds an entry |
+| `clear` | `Action` | removes every entry | always |
+
+### 2.2 `first` and `deq` in the same rule {#first-and-deq-in-the-same-rule}
+
+On `mkFIFO`, `mkSizedFIFO` and `mkFIFO1`, `first` reports the FIFO as it was at
+the start of the cycle, and `deq` takes effect at the end (`mkLFIFO` and
+`mkBypassFIFO` order their methods differently). When one rule calls both,
+`first` returns exactly the entry that `deq` removes. The order of the two
+statements inside the rule does not change that, because a rule is atomic, as
+<Ref docs="bsv/rules-sharing-state">Rules that share state</Ref> showed.
+
+### 2.3 Implicit conditions make callers wait {#implicit-conditions-make-callers-wait}
+
+None of the methods needs an explicit "is it full?" or "is it empty?" test.
+Each method's readiness becomes part of the guard of any rule that calls it.
+In the snippet above, `produce` simply does not fire while the FIFO is full,
+and `consume` does not fire while it is empty.
+
+**Note.** A rule that waits on an implicit condition produces no error. It just
+never fires. If nothing else can change the FIFO, the design stops making
+progress.
+
+### 2.4 Example: two values leave in arrival order {#example-two-values-leave-in-arrival-order}
+
+`FIFOOrder.bsv` enqueues two bytes and removes them again. Note the depth in
+`mkSizedFIFO(2)`, then read the four rules in `step` order. Each rule is
+guarded by a different `step` value, so exactly one rule runs per cycle.
+
+| Cycle | Rule | FIFO before (oldest first) | Effect |
+|---|---|---|---|
+| 0 | `enqueueFirst` | empty | enqueue `12` |
+| 1 | `enqueueSecond` | `12` | enqueue `34` |
+| 2 | `dequeueFirst` | `12, 34` | `first` reads `12`, `deq` removes it |
+| 3 | `dequeueSecond` | `34` | `first` reads `34`, `deq` removes it, finish |
+
+**Predict before you run.**
+
+1. Which value does `dequeueFirst` print, and which does `dequeueSecond`
+   print?
+2. Does any rule test whether the FIFO is empty or full?
+3. If `$display` in `dequeueFirst` moved below `queue.deq`, would the printed
+   value change?
+
+<Check
+  id="predict-fifo-order"
+  question="dequeueFirst prints queue.first and then calls queue.deq. The FIFO holds 12 then 34. What does it print, and would moving the $display below queue.deq change it?"
+  options={["first=12, and moving the $display does not change it", "first=34, and moving the $display does not change it", "first=12, but after moving the $display it prints 34"]}
+  answer="first=12, and moving the $display does not change it"
+  explanation="first returns the oldest entry, 12, as the FIFO was at the start of the cycle. deq takes effect at the end of the cycle, and a rule is atomic, so statement order inside it cannot make the removal visible early."
+/>
+
+<Example id="fifo-order" file="FIFOOrder.bsv" />
+
+**Check the result.**
+
+| Output line | What it proves |
+|---|---|
+| `first=12` | the first value enqueued is the first value out |
+| `second=34` | the second value follows in arrival order |
+
+No rule tested for empty or full; the implicit conditions handled it. Moving
+`$display` below `queue.deq` still prints `first=12`, because statement order
+inside one atomic rule does not make the dequeue visible early.
+
+**Try it yourself.**
+
+1. Change the depth to `mkSizedFIFO(1)`. In cycle 1, `enqueueSecond` calls
+   `enq` on a full FIFO, so its implicit condition is false and the rule cannot
+   fire. `step` stays at 1, no other rule is enabled, and the design
+   deadlocks. Nothing is printed and `$finish` is never reached, so the run
+   ends only when the execution time limit stops it. Silence without an error
+   is the typical symptom of a stalled implicit condition.
+
+`mkFIFO` leaves the capacity to the library, while `mkSizedFIFO(depth)` sets it.
+Start from `mkFIFO` when correctness must not depend on depth, and choose a
+sized FIFO when buffering is part of the design, as the deadlock shows it can
+be.
+
+## 3. `FIFOF`: readiness as values {#fifof-readiness-as-values}
+
+### 3.1 `notFull` and `notEmpty` {#notfull-and-notempty}
+
+`FIFOF#(a)` from the `FIFOF` package has every `FIFO` method plus two value
+methods. They let control logic look at the FIFO's state without waiting on
+it. On `mkSizedFIFOF` they report the state at the start of the cycle, like its
+other value methods (bypass and `mkCReg`-based elements can show same-cycle writes).
+
+**Syntax**
+
+```bsv
+import FIFOF::*;
+
+FIFOF#(type) name <- mkSizedFIFOF(depth);
+Bool roomLeft  = name.notFull;    // enq could proceed
+Bool hasData   = name.notEmpty;   // first and deq could proceed
+```
+
+```bsv
+FIFOF#(Bit#(8)) queue <- mkSizedFIFOF(4);
+Reg#(UInt#(8)) stalls <- mkReg(0);
+
+rule countStalls (!queue.notFull);
+  stalls <= stalls + 1;           // one count per cycle spent full
+endrule
+```
+
+| Flag | True when | Who should check it |
+|---|---|---|
+| `notFull` | at least one free slot | a producer, before `enq` |
+| `notEmpty` | at least one stored entry | a consumer, before `first` and `deq` |
+
+`countStalls` never calls `enq` or `deq`, so it has no implicit condition from
+the FIFO. It fires in every cycle that begins with the queue full, which is
+exactly the kind of "do something else" behavior the flags are for.
+
+### 3.2 Example: two flags across fill levels {#example-two-flags-across-fill-levels}
+
+`FIFOFStatus.bsv` prints both flags while the FIFO holds 0, 2, 1, and 0
+entries. Check the depth in `mkSizedFIFOF(2)`, then follow `step` through the
+five rules. Each `$display` runs before that rule's own `enq`, `deq`, or
+`clear` takes effect.
+
+| Cycle | Rule | Entries at start of cycle | Effect |
+|---|---|---|---|
+| 0 | `enqueueFirst` | 0 | print, then enqueue `aa` |
+| 1 | `enqueueSecond` | 1 | enqueue `bb` |
+| 2 | `removeOne` | 2 | print, then dequeue |
+| 3 | `clearRest` | 1 | print, then clear |
+| 4 | `finish` | 0 | print and finish |
+
+**Predict before you run.** Write the pair `(notFull, notEmpty)` for each of
+the four printed lines.
+
+1. What does an empty two-entry FIFOF report?
+2. What does it report with two entries?
+3. With one entry, can both flags be true at once?
+
+<Check
+  id="predict-fifof-status"
+  question="A depth-2 FIFOF holds exactly one entry at the start of a cycle. What pair (notFull, notEmpty) does the one: line print?"
+  options={["(1, 1)", "(1, 0)", "(0, 1)"]}
+  answer="(1, 1)"
+  explanation="One entry leaves one free slot, so notFull is 1, and there is one entry to read, so notEmpty is 1. The two flags move independently: empty gives (1, 0) and two entries give (0, 1)."
+/>
+
+<Example id="fifof-status" file="FIFOFStatus.bsv" />
+
+**Check the result.**
+
+| Output line | `(notFull, notEmpty)` | What it proves |
+|---|---|---|
+| `empty:` | `(1, 0)` | an empty FIFO has room and nothing to read |
+| `full:` | `(0, 1)` | two entries fill a depth-2 FIFOF |
+| `one:` | `(1, 1)` | with one entry, a producer and a consumer could both proceed |
+| `cleared:` | `(1, 0)` | `clear` in the previous cycle removed the last entry |
+
+The two flags move independently. A producer whose rule is guarded by `notEmpty`
+would be ready at the wrong times: held back from an empty FIFO, and ready in
+front of a full one, where `enq`'s own implicit condition then keeps the rule
+from firing. Ready is not the same as fired.
+
+**Try it yourself.**
+
+1. Change the depth to `mkSizedFIFOF(3)`. Two entries no longer fill the FIFO,
+   so the `full:` line prints `notFull=1 notEmpty=1`, and its label becomes
+   wrong. The flags describe capacity relative to the chosen depth, not the
+   number of `enq` calls in the code.
+
+### 3.3 Implicit conditions or flags? {#implicit-conditions-or-flags}
+
+Decide by what the caller should do when the FIFO is not ready.
+
+| When the FIFO is not ready, the caller should | Use |
+|---|---|
+| simply wait | `FIFO` and its implicit conditions |
+| report backpressure, choose another source, or combine availability with other control | `FIFOF` and `notFull` or `notEmpty` |
+
+## 4. System tasks {#system-tasks}
+
+### 4.1 Tasks for the simulator {#tasks-for-the-simulator}
+
+System tasks begin with `$`. They are actions or values provided by the
+simulator, used in testbenches and for debugging.
+
+**Syntax**
+
+```bsv
+$display(format, arguments...);   // print one line
+$write(format, arguments...);     // print without a newline
+$finish(exitCode);                // end the simulation
+let now <- $time;                 // current simulation time
+```
+
+```bsv
+rule report (count == 3);
+  let now <- $time;
+  $display("time=%0t count=%0d", now, count);
+  $finish(0);
+endrule
+```
+
+| Task | Role |
+|---|---|
+| `$display`, `$write` | print formatted text |
+| `$finish` | end the simulation |
+| `$time` | an `ActionValue` that returns the current simulation time |
+| `$dumpvars` and related tasks | write a VCD waveform file |
+
+### 4.2 System tasks are not hardware {#system-tasks-are-not-hardware}
+
+`bsc` emits system tasks inside a Verilog block wrapped in
+`synopsys translate_off` and `translate_on` comments, and synthesis tools skip
+that block. A module whose result is visible only as printed text therefore
+has no behavior in silicon. Keep system tasks in testbenches or clearly
+simulation-only code, and expose a module's results through its interface and
+state.
+
+## 5. Common mistakes {#common-mistakes}
+
+### 5.1 `split` result widths that do not add up {#split-widths-that-do-not-add-up}
+
+```bsv
+Bit#(12) frame = 12'ha5c;
+
+// Wrong: 4 + 4 is not 12, so Add#(4, 4, 12) has no instance (T0031)
+Tuple2#(Bit#(4), Bit#(4)) bad = split(frame);
+
+// Right: the result widths sum to the input width
+Tuple2#(Bit#(4), Bit#(8)) good = split(frame);
+```
+
+The error points at the `split` call, but the thing to fix is the result type.
+Write the field widths down first and check that they sum to the input width.
+
+### 5.2 Guarding a producer with `notEmpty` {#guarding-a-producer-with-notempty}
+
+```bsv
+// Wrong: a producer that waits for data instead of room
+rule produce (queue.notEmpty);
+  queue.enq(x);
+endrule
+
+// Right: a producer asks whether there is room
+rule produce (queue.notFull);
+  queue.enq(x);
+endrule
+```
+
+`notEmpty` answers the consumer's question. With the wrong flag, the producer
+stays idle while the FIFO is empty, which is exactly when it should run.
+
+### 5.3 Expecting `deq` to change `first` inside the same rule {#expecting-deq-to-change-first}
+
+```bsv
+rule takeTwo;
+  Bit#(8) a = queue.first;
+  queue.deq;
+  Bit#(8) b = queue.first;   // still the same entry as a
+endrule
+```
+
+Both reads of `first` see the start of the cycle, so `a` and `b` are equal.
+Taking two entries in one cycle needs a different structure, such as two FIFOs
+or two cycles.
+
+## 6. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| `split` | the result type sets the boundary; widths that do not sum fail with `T0031` |
+| Tuples | members are read by position with `tpl_1`, `tpl_2`, or `match` |
+| `FIFO` | preserves order; `enq`, `first`, and `deq` make their callers wait through implicit conditions |
+| `FIFOF` | adds `notFull` for producers and `notEmpty` for consumers, measured against the chosen depth |
+| System tasks | simulation only; synthesis skips them |
+
+## 7. Check your understanding {#check-your-understanding}
+
+1. Where does `split` get its boundary, and at which stage is a wrong boundary
+   reported?
+
+   <details>
+   <summary>Show answer</summary>
+
+   From the result type. The compiler solves `m` and `n` from the two result
+   widths and checks `Add#(m, n, mn)`. Widths that do not sum to the input
+   width fail during type checking with `T0031`, before any hardware exists.
+
+   </details>
+
+2. Why does `first` return the entry that `deq` removes when one rule calls
+   both?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `first` is a value method and, on `mkFIFO`, reports the state at the start of the cycle.
+   `deq` is an `Action` whose effect commits at the end of the cycle. Inside
+   one atomic rule, statement order does not make the removal visible early.
+
+   </details>
+
+3. A two-entry `FIFOF` holds one entry. What are `notFull` and `notEmpty`, and
+   which one should a producer check?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Both are true: there is room for one more entry and one entry to read. A
+   producer checks `notFull`; `notEmpty` belongs to the consumer.
+
+   </details>
+
+4. With `mkSizedFIFO(1)`, which rule stalls in `FIFOOrder.bsv`, and why is
+   there no error message?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `enqueueSecond` stalls, because its `enq` targets a full FIFO and the
+   implicit condition is false. A false implicit condition only keeps a rule
+   from firing; it is not an error. Since `step` never advances, no other rule
+   fires either, and the run ends at the time limit.
+
+   </details>
+
+Each Practice problem below reuses one contract from this chapter: a method
+that divides a 12-bit frame into a 4-bit kind and an 8-bit payload, a queue
+method that must return and remove the oldest buffered byte, and an elastic
+queue that reports it cannot accept data even while it is empty.

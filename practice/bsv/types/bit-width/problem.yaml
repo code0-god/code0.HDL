@@ -6,8 +6,7 @@ description:
   ko: "4비트 입력 위에 0을 배치해 8비트 값을 만듭니다."
 kind: implementation
 order: 11
-relatedDocsPath: "bsv/types"
-relatedExampleId: "bit-width"
+relatedExample: bsv/types#bit-width
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

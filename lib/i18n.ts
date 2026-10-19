@@ -50,14 +50,5 @@ export const LANGUAGE_LABEL: Record<Language, string> = {
   chisel: "Chisel",
 };
 
-/**
- * Falls back through English to the slug, so a BSV chapter following the
- * reference guide shows a readable name the moment its directory exists rather
- * than waiting on an entry in this table — half-translated and readable rather
- * than blank, the same rule the prose fallback follows.
- */
-export { topicLabel } from "./topic-labels.mjs";
 export { UI } from "./i18n-ui.ts";
 export type { UiStrings } from "./i18n-ui.ts";
-export { COURSE, LANGUAGE_BLURB } from "./i18n-pages.ts";
-export type { CourseCopy } from "./i18n-pages.ts";

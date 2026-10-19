@@ -4,6 +4,17 @@ title:
 summary:
   en: Give a port a width with .W, read the width Chisel assigns to a literal, follow a signed value through a connection and a cast, then see why + loses a carry that +& keeps.
   ko: .W로 포트에 폭을 지정하고, Chisel이 리터럴에 정하는 폭을 읽고, 부호 있는 값이 연결과 형변환을 거치는 과정을 따라간 뒤, +가 잃는 자리올림을 +&가 보존하는 이유를 확인합니다.
+objectives:
+  en:
+    - Declare UInt, SInt and Bool ports with .W widths and state the width Chisel gives any literal
+    - Trace a value through a connection of a different width and through asUInt or asSInt, in either order
+    - Give the result width of +, +&, *, shifts, comparisons and Cat, and pick +& when a carry must survive
+    - Tell a Chisel type such as UInt(8.W) from hardware and name the stage that catches a literal that does not fit
+  ko:
+    - UInt·SInt·Bool 포트를 .W 폭으로 선언하고 임의의 리터럴에 Chisel이 정하는 폭을 말할 수 있다
+    - 폭이 다른 연결과 asUInt·asSInt 형변환을 어느 순서로 거치든 값을 추적할 수 있다
+    - +, +&, *, 시프트, 비교, Cat의 결과 폭을 말하고 자리올림을 보존해야 할 때 +&를 고를 수 있다
+    - UInt(8.W) 같은 Chisel 타입과 하드웨어를 구분하고, 폭이 부족한 리터럴을 검출하는 단계를 말할 수 있다
 provides:
   - chisel/width-arithmetic
 requires:
@@ -28,3 +39,9 @@ checkpoint:
 remediation:
   - bits-and-numbers
   - width-and-sign
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    section: "Explanations: Data Types, Chisel Type vs Scala Type, Width Inference"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    license: "Apache-2.0"
+    mode: reference

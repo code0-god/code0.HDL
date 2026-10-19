@@ -6,8 +6,7 @@ description:
   ko: "레지스터를 주어진 한계까지 증가시키는 재사용 가능한 Rules 값을 반환합니다."
 kind: implementation
 order: 34
-relatedDocsPath: "bsv/expressions"
-relatedExampleId: "rule-expression"
+relatedExample: bsv/expressions#rule-expression
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

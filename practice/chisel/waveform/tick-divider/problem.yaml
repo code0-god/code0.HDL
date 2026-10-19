@@ -6,8 +6,7 @@ description:
   ko: "일시 정지 뒤의 tick이 엉뚱한 사이클에 나옵니다. en이 0인 동안 위상이 어떻게 바뀌는지 파형에서 찾습니다."
 kind: verification
 order: 30
-relatedDocsPath: "chisel/waveform"
-relatedExampleId: "vcd"
+relatedExample: chisel/waveform#vcd
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: true
 graderTop: "TickDivider"

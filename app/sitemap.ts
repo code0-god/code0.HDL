@@ -1,34 +1,31 @@
 import type { MetadataRoute } from 'next'
-import { LANGUAGES, allDocs, topicsFor } from '@/lib/docs'
 import { SITE_URL } from '@/lib/seo'
 import { LOCALES } from '@/lib/i18n'
 import { SITE_PAGES } from '@/lib/i18n-pages'
+import { chaptersFor, courses } from '@/lib/learn'
 import { listPracticeProblems, practiceLanguages } from '@/lib/practice'
-import { learnTracks, lessonsFor } from '@/lib/learn'
 
 /**
- * Every chapter and lesson in every locale, every operational page, and the home page.
- * Built from the same disk read the nav uses, so a new chapter is listed here
- * the moment its directory exists.
+ * Every chapter of every course in every locale, the Practice pages, every
+ * operational page, and the home page. The textbook under /learn is the one
+ * canonical body of text; the old /docs addresses only redirect into it and are
+ * not listed.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const choosers = LOCALES.flatMap((locale) => [
-    { url: `${SITE_URL}/docs/${locale}`, changeFrequency: 'monthly' as const, priority: 0.7 },
+    { url: `${SITE_URL}/learn/${locale}`, changeFrequency: 'monthly' as const, priority: 0.7 },
+    { url: `${SITE_URL}/learn/${locale}/search`, changeFrequency: 'monthly' as const, priority: 0.4 },
     { url: `${SITE_URL}/practice/${locale}`, changeFrequency: 'monthly' as const, priority: 0.7 },
-    ...LANGUAGES.filter((language) => topicsFor(language).length > 0).map((language) => ({
-      url: `${SITE_URL}/docs/${locale}/${language}`,
+  ])
+
+  const learn = LOCALES.flatMap((locale) => courses().flatMap((course) => [
+    { url: `${SITE_URL}/learn/${locale}/${course}`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    ...chaptersFor(course).map((chapter) => ({
+      url: `${SITE_URL}/learn/${locale}/${course}/${chapter.id}`,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
-  ])
-
-  const docs = LOCALES.flatMap((locale) =>
-    allDocs().map(({ language, topic }) => ({
-      url: `${SITE_URL}/docs/${locale}/${language}/${topic}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.8,
-    }))
-  )
+  ]))
 
   const pages = LOCALES.flatMap((locale) =>
     SITE_PAGES.map((page) => ({
@@ -51,20 +48,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ]))
 
-  const learn = LOCALES.flatMap((locale) => learnTracks().flatMap((track) => [
-    { url: `${SITE_URL}/learn/${locale}/${track}`, changeFrequency: 'monthly' as const, priority: 0.8 },
-    ...lessonsFor(track).map((lesson) => ({
-      url: `${SITE_URL}/learn/${locale}/${track}/${lesson.id}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    })),
-  ]))
-
   return [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
     ...choosers,
     ...learn,
-    ...docs,
     ...practice,
     ...pages,
   ]

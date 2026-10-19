@@ -2,30 +2,53 @@ title:
   en: Child modules, parameters, and generators
   ko: 하위 Module·매개변수·생성기
 summary:
-  en: Place a module inside another with Module(new ...), drive every child input, group related signals in a Bundle and read its bit layout, then read a generator written with for and def by counting what it built.
-  ko: Module(new ...)으로 모듈 안에 모듈을 놓고 하위 입력을 모두 구동하며, 관련 신호를 Bundle로 묶어 비트 배치를 읽고, for와 def로 쓴 생성기를 만들어진 하드웨어 수로 읽습니다.
+  en: Place a module inside another with Module(new ...), drive every child input, build a family of definitions from one parameterized class with require and desiredName, call a module through a companion apply, and read a generator written with for and def by counting what it built.
+  ko: Module(new ...)으로 모듈 안에 모듈을 놓고 하위 입력을 모두 구동하며, require와 desiredName을 갖춘 매개변수화된 클래스 하나로 여러 정의를 만들고, companion apply로 모듈을 호출하고, for와 def로 쓴 생성기를 만들어진 하드웨어 수로 읽습니다.
+objectives:
+  en:
+    - Instantiate a child with Module(new ...), wire its ports from the parent's side, and tell a wrong connection from a missing one by the phase that catches it
+    - Parameterize a module with constructor arguments, reject bad parameters with require, and name each definition with desiredName
+    - Read a Scala def or for loop that builds hardware by counting the copies it adds during elaboration
+    - Choose between a child module, a Scala function, and a companion apply
+  ko:
+    - Module(new ...)으로 하위 모듈을 인스턴스화하고 부모 쪽에서 포트를 연결하며, 잘못된 연결과 빠진 연결을 검출되는 단계로 구분합니다
+    - 생성자 매개변수로 모듈을 매개변수화하고, require로 잘못된 매개변수를 막고, desiredName으로 정의 이름을 정합니다
+    - 하드웨어를 만드는 Scala def와 for 반복문을 elaboration 중에 추가되는 사본 수로 읽습니다
+    - 하위 모듈, Scala 함수, companion apply 가운데 알맞은 것을 고릅니다
 provides:
   - chisel/submodules
 requires:
   - chisel/module-io
   - chisel/bool-uint-ops
+  - chisel/width-arithmetic
   - chisel/mux-when
+  - chisel/bundles-vecs
   - bus
   - bit-select
   - mux
   - wiring-vs-operation
-  - chisel/bundles-vecs
 examples:
   - chisel/modules#hierarchy
   - chisel/modules#parameterized
   - chisel/modules#functional-creation
   - chisel/combinational-circuits#function-abstraction
 problems:
+  - introduction/gain-stages
   - modules/sort-three
   - modules/lane-distance
-  - introduction/gain-stages
 checkpoint:
   kind: grade
   problem: modules/sort-three
 remediation:
   - wiring-and-combinational-circuits
+provenance:
+  - title: Chisel documentation (v6.7.0)
+    section: "Explanations: Modules, Functional Module Creation"
+    url: https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations
+    license: Apache-2.0
+    mode: reference
+  - title: Chisel documentation (v6.7.0)
+    section: "Explanations: Functional Abstraction"
+    url: https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations
+    license: Apache-2.0
+    mode: reference

@@ -1,25 +1,27 @@
 /**
- * The lesson pages in a real browser: every lesson of every path renders in
+ * The chapter pages in a real browser: every chapter of every course renders in
  * both locales without horizontal overflow at 320px, the concept labs react to
  * operation (a toggle changes the output, an edge grows the state table), a
  * check judges an answer and remembers a correct one, a prediction table names
  * its first mismatch, and all of it works from the keyboard. Light and dark.
  */
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { parse } from "yaml";
 import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const TRACKS = ["fundamentals", "verilog", "bsv", "chisel"];
+const COURSES = ["fundamentals", "verilog", "bsv", "chisel"];
 const WIDTHS = [320, 375, 768, 1024, 1440];
 const SET_VALUE = `(el, value) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, value); el.dispatchEvent(new Event("input", { bubbles: true })); }`;
 
-function lessons(track) {
-  const dir = join(ROOT, "learn", track);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(join(dir, entry.name, "lesson.yaml"))).map((entry) => entry.name).sort();
+/** The course's chapters, in the one order course.yaml states. */
+function chapters(course) {
+  const path = join(ROOT, "learn", course, "course.yaml");
+  if (!existsSync(path)) return [];
+  return parse(readFileSync(path, "utf8")).parts.flatMap((part) => part.chapters);
 }
 
 const harness = createRenderedNext("learn", { timeoutMs: 150_000 });
@@ -29,33 +31,33 @@ test.after(() => harness.close());
 const overflow = () => harness.evaluate(`document.documentElement.scrollWidth > document.documentElement.clientWidth`);
 const theme = (dark) => harness.evaluate(`(document.documentElement.classList.toggle("dark", ${dark}), localStorage.setItem("theme", ${dark ? '"dark"' : '"light"'}), true)`);
 
-test("every lesson renders in both locales without horizontal overflow at 320px", { timeout: 900_000 }, async () => {
+test("every chapter renders in both locales without horizontal overflow at 320px", { timeout: 900_000 }, async () => {
   const seen = [];
-  for (const track of TRACKS) {
-    const ids = lessons(track);
+  for (const course of COURSES) {
+    const ids = chapters(course);
     for (const locale of ["ko", "en"]) {
       if (ids.length === 0) continue;
-      await harness.navigate(`/learn/${locale}/${track}`, { width: 320, locale, ready: `document.querySelector("[data-learn-start]") !== null` });
-      assert.equal(await overflow(), false, `${locale}/${track} index overflows at 320`);
-      assert.equal(await harness.evaluate(`document.querySelectorAll("[data-learn-lesson]").length`), ids.length);
+      await harness.navigate(`/learn/${locale}/${course}`, { width: 320, locale, ready: `document.querySelector("[data-learn-start]") !== null` });
+      assert.equal(await overflow(), false, `${locale}/${course} index overflows at 320`);
+      assert.equal(await harness.evaluate(`document.querySelectorAll("[data-learn-chapter]").length`), ids.length);
       for (const id of ids) {
-        await harness.navigate(`/learn/${locale}/${track}/${id}`, { width: 320, locale, ready: `document.querySelector("[data-lesson-checkpoint]") !== null` });
-        assert.equal(await overflow(), false, `${locale}/${track}/${id} overflows at 320`);
-        assert.equal(await harness.evaluate(`document.querySelector("[data-lesson-header] h1") !== null && document.querySelector("article h2") !== null`), true, `${locale}/${track}/${id} has no heading`);
+        await harness.navigate(`/learn/${locale}/${course}/${id}`, { width: 320, locale, ready: `document.querySelector("[data-chapter-checkpoint]") !== null` });
+        assert.equal(await overflow(), false, `${locale}/${course}/${id} overflows at 320`);
+        assert.equal(await harness.evaluate(`document.querySelector("[data-chapter-header] h1") !== null && document.querySelector("article h2") !== null`), true, `${locale}/${course}/${id} has no heading`);
         assert.equal(await harness.evaluate(`document.body.textContent.includes("Functions cannot be passed")`), false);
-        seen.push(`${locale}/${track}/${id}`);
+        seen.push(`${locale}/${course}/${id}`);
       }
     }
   }
-  assert.ok(seen.length >= 3, "the exemplar lessons exist");
+  assert.ok(seen.length >= 3, "the exemplar chapters exist");
 });
 
 test("concept labs react to operation and keyboard, at every width and in both themes", { timeout: 600_000 }, async () => {
   for (const [index, width] of WIDTHS.entries()) {
     const dark = index % 2 === 1;
-    await harness.navigate("/learn/ko/fundamentals/f02-logic-and-truth-tables", { width, locale: "ko", ready: `document.querySelector("[data-learn-lab='and']") !== null` });
+    await harness.navigate("/learn/ko/fundamentals/logic-and-truth-tables", { width, locale: "ko", ready: `document.querySelector("[data-learn-lab='and']") !== null` });
     await theme(dark);
-    assert.equal(await overflow(), false, `f02 overflows at ${width}`);
+    assert.equal(await overflow(), false, `the logic chapter overflows at ${width}`);
     const lab = "[data-learn-lab='and']";
     assert.equal(await harness.evaluate(`document.querySelector("${lab} [data-output='y']").textContent`), "0");
     // Pointer: a toggle flips its bit and the output follows the truth table.
@@ -77,8 +79,8 @@ test("concept labs react to operation and keyboard, at every width and in both t
 });
 
 test("a check judges the answer, explains after a correct one, and remembers it", { timeout: 300_000 }, async () => {
-  await harness.navigate("/learn/en/fundamentals/f02-logic-and-truth-tables", { width: 768, locale: "en", ready: `document.querySelector("[data-learn-check='xor-10']") !== null` });
-  await harness.evaluate(`localStorage.removeItem("code0hdl:learn-checks:v1")`);
+  await harness.navigate("/learn/en/fundamentals/logic-and-truth-tables", { width: 768, locale: "en", ready: `document.querySelector("[data-learn-check='xor-10']") !== null` });
+  await harness.evaluate(`localStorage.removeItem("code0hdl:learn-checks:v2")`);
   const check = "[data-learn-check='xor-10']";
   const status = () => harness.evaluate(`document.querySelector("${check} [role=status]").textContent`);
   await harness.waitFor(`document.querySelector("${check} input") !== null`);
@@ -92,9 +94,9 @@ test("a check judges the answer, explains after a correct one, and remembers it"
   await harness.evaluate(`[...document.querySelectorAll("${check} button")].find((b) => b.textContent.includes("Check the answer")).click()`);
   await harness.waitFor(`document.querySelector("${check} [role=status]").textContent.includes("Correct")`);
   assert.equal(await harness.evaluate(`document.querySelector("${check}").textContent.includes("XOR is 1 when the inputs differ")`), true);
-  const stored = JSON.parse(await harness.evaluate(`localStorage.getItem("code0hdl:learn-checks:v1")`));
-  assert.deepEqual(stored["fundamentals/f02-logic-and-truth-tables"]["xor-10"], { correct: true, attempts: 2 });
-  await harness.waitFor(`document.querySelector("[data-lesson-checkpoint] [data-learn-progress]").textContent.includes("1 of")`);
+  const stored = JSON.parse(await harness.evaluate(`localStorage.getItem("code0hdl:learn-checks:v2")`));
+  assert.deepEqual(stored["fundamentals/logic-and-truth-tables"]["xor-10"], { correct: true, attempts: 2 });
+  await harness.waitFor(`document.querySelector("[data-chapter-checkpoint] [data-learn-progress]").textContent.includes("1 of")`);
   // A multiple-choice check, by keyboard: arrow to the right option, then the button.
   const choice = "[data-learn-check='choose-xnor']";
   await harness.waitFor(`document.querySelector("${choice} input[type=radio]") !== null`);
@@ -104,12 +106,12 @@ test("a check judges the answer, explains after a correct one, and remembers it"
   await harness.evaluate(`[...document.querySelectorAll("${choice} button")].find((b) => b.textContent.includes("Check the answer")).click()`);
   await harness.waitFor(`document.querySelector("${choice} [role=status]").textContent.includes("Correct")`);
   assert.equal(await status(), "✓ Correct.");
-  // Practice progress keys are untouched by lesson activity.
+  // Practice progress keys are untouched by chapter activity.
   assert.equal(await harness.evaluate(`localStorage.getItem("code0hdl:practice-progress:v1")`), null);
 });
 
 test("the step lab grows its state table per edge and the prediction table names the first mismatch", { timeout: 300_000 }, async () => {
-  await harness.navigate("/learn/en/fundamentals/f05-state-and-registers", { width: 1024, locale: "en", ready: `document.querySelector("[data-learn-step='dff']") !== null` });
+  await harness.navigate("/learn/en/fundamentals/state-and-registers", { width: 1024, locale: "en", ready: `document.querySelector("[data-learn-step='dff']") !== null` });
   const step = "[data-learn-step='dff']";
   await harness.evaluate(`document.querySelector("${step} button[aria-pressed]").click()`);
   await harness.evaluate(`document.querySelector("${step} [data-learn-edge]").focus()`);
@@ -131,21 +133,21 @@ test("the step lab grows its state table per edge and the prediction table names
   assert.match(await harness.evaluate(`document.querySelector("${predict} [role=status]").textContent`), /First mismatch at cycle 2, column q: the model has 0, you wrote 1/);
   await harness.evaluate(`[...document.querySelectorAll("${predict} button")].find((b) => b.textContent.includes("Show the model")).click()`);
   await harness.waitFor(`document.querySelectorAll("${predict} thead th").length === 4`);
-  const stored = JSON.parse(await harness.evaluate(`localStorage.getItem("code0hdl:learn-checks:v1")`));
-  assert.deepEqual(stored["fundamentals/f05-state-and-registers"]["dff-table"], { correct: false, attempts: 1 });
+  const stored = JSON.parse(await harness.evaluate(`localStorage.getItem("code0hdl:learn-checks:v2")`));
+  assert.deepEqual(stored["fundamentals/state-and-registers"]["dff-table"], { correct: false, attempts: 1 });
 });
 
-test("the path index offers to continue at the last lesson, and the locale switch keeps the lesson", { timeout: 300_000 }, async () => {
-  await harness.navigate("/learn/ko/fundamentals/f05-state-and-registers", { width: 1440, locale: "ko", ready: `document.querySelector("[data-lesson-checkpoint] [data-learn-progress]") !== null` });
-  assert.equal(await harness.evaluate(`JSON.parse(localStorage.getItem("code0hdl:learn-visited:v1")).fundamentals`), "f05-state-and-registers");
+test("the course page offers to continue at the last chapter, and the locale switch keeps the chapter", { timeout: 300_000 }, async () => {
+  await harness.navigate("/learn/ko/fundamentals/state-and-registers", { width: 1440, locale: "ko", ready: `document.querySelector("[data-chapter-checkpoint] [data-learn-progress]") !== null` });
+  assert.equal(await harness.evaluate(`JSON.parse(localStorage.getItem("code0hdl:learn-visited:v2")).fundamentals`), "state-and-registers");
   await harness.navigate("/learn/ko/fundamentals", { width: 1440, locale: "ko", ready: `document.querySelector("[data-learn-continue]") !== null` });
-  assert.match(await harness.evaluate(`document.querySelector("[data-learn-continue]").getAttribute("href")`), /\/learn\/ko\/fundamentals\/f05-state-and-registers$/);
+  assert.match(await harness.evaluate(`document.querySelector("[data-learn-continue]").getAttribute("href")`), /\/learn\/ko\/fundamentals\/state-and-registers$/);
   assert.equal(await harness.evaluate(`document.querySelector("header nav[aria-label] a[aria-current='location']")?.textContent`), "학습");
-  await harness.navigate("/learn/ko/fundamentals/f02-logic-and-truth-tables", { width: 1440, locale: "ko", ready: `document.querySelector("[data-lesson-checkpoint]") !== null` });
+  await harness.navigate("/learn/ko/fundamentals/logic-and-truth-tables", { width: 1440, locale: "ko", ready: `document.querySelector("[data-chapter-checkpoint]") !== null` });
   await harness.evaluate(`document.querySelector("header button[aria-haspopup]").click()`);
   await harness.waitFor(`document.querySelector("header .chrome-menu") !== null`);
   await harness.evaluate(`[...document.querySelectorAll("header .chrome-menu button")].find((b) => b.textContent.includes("English")).click()`);
-  await harness.waitFor(`location.pathname === "/learn/en/fundamentals/f02-logic-and-truth-tables"`);
+  await harness.waitFor(`location.pathname === "/learn/en/fundamentals/logic-and-truth-tables"`);
   assert.equal(await harness.evaluate(`document.documentElement.lang`), "en");
-  assert.equal(await harness.evaluate(`document.querySelector("[data-lesson-header] h1")?.textContent.includes("Logic and truth tables")`), true);
+  assert.equal(await harness.evaluate(`document.querySelector("[data-chapter-header] h1")?.textContent.includes("Logic and truth tables")`), true);
 });

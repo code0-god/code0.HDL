@@ -2,11 +2,29 @@ title:
   en: Lexical elements
   ko: 어휘 요소
 summary:
-  en: "TODO: Lexical elements"
-  ko: "TODO: 어휘 요소"
+  en: How bsc splits source text into tokens, and the exact spelling rules for identifiers, keywords, comments, integer, Real and string literals, and compiler directives.
+  ko: bsc가 소스를 토큰으로 나누는 규칙과 식별자, 키워드, 주석, 정수·Real·문자열 리터럴, 컴파일러 지시어의 정확한 표기법을 다룹니다.
+objectives:
+  en:
+    - Tell a parse error from a type error by reading which stage of bsc reported it
+    - Choose legal identifiers, respecting the uppercase/lowercase rule and the keyword list
+    - Read and write sized, unsized, fill, Real and string literals, including the width and escape rules
+    - Use define, ifdef and the other directives as text substitution, with the parentheses a macro needs
+  ko:
+    - 오류를 보고한 bsc 단계를 읽어 구문 오류와 타입 오류를 구분한다
+    - 첫 글자의 대소문자 규칙과 키워드 목록을 지켜 올바른 식별자를 고른다
+    - 크기 지정·미지정·채움·Real·문자열 리터럴을 폭 규칙과 이스케이프 규칙에 맞게 읽고 쓴다
+    - define, ifdef 같은 지시어를 텍스트 치환으로 이해하고 식 매크로에 필요한 괄호를 붙인다
 provides:
   - bsv/lexical-elements
-requires: []
+requires:
+  - bit
+  - binary-place-value
+  - hexadecimal
+  - width-range
+  - bsv/module-interface
+  - bsv/width-conversion
+  - bsv/reg-rule
 examples:
   - bsv/lexical-elements#keyword-as-identifier
   - bsv/lexical-elements#token-comment-split
@@ -21,4 +39,13 @@ problems:
   - lexical-elements/literal-width
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - bits-and-numbers
+related:
+  - bsv/selection-and-dont-care
+  - bsv/types-widths-and-conversion
+provenance:
+  - title: BSV Language Reference Guide
+    section: "2 Lexical elements"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

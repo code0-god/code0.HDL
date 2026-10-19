@@ -2,15 +2,42 @@ title:
   en: Testbench techniques
   ko: 테스트벤치 기법
 summary:
-  en: "TODO: Testbench techniques"
-  ko: "TODO: 테스트벤치 기법"
+  en: "Write a testbench with reg inputs, wire outputs and a dut instance, make time pass with # delays, a clock and event controls, then package stimulus in a task, compare against a model with !==, and end a failing or hanging run with $fatal."
+  ko: "reg 입력, wire 출력, dut 인스턴스로 테스트벤치를 쓰고, # 지연·클록·이벤트 제어로 시간을 흐르게 하고, 자극을 태스크로 묶어 모델과 !==로 비교하고, 실패하거나 멈춘 실행을 $fatal로 끝냅니다."
+objectives:
+  en:
+    - "Write a testbench module with reg inputs, wire outputs, a dut instance, an initial sequence and $finish"
+    - "Generate a clock with always #5 and wait with @(posedge), @(negedge), repeat and wait"
+    - Package one cycle of stimulus in a task and compare the DUT with a reference model using !==
+    - "End a failing or hanging run with $fatal so that the exit code, not only the text, reports it"
+  ko:
+    - "reg 입력, wire 출력, dut 인스턴스, initial 순서와 $finish를 갖춘 테스트벤치 모듈을 쓸 수 있습니다"
+    - "always #5로 클록을 만들고 @(posedge), @(negedge), repeat, wait로 기다릴 수 있습니다"
+    - 한 사이클 분량의 자극을 태스크로 묶고 DUT를 참조 모델과 !==로 비교할 수 있습니다
+    - "실패하거나 멈춘 실행을 $fatal로 끝내 출력 문장이 아니라 종료 코드가 결과를 알리게 할 수 있습니다"
 provides:
   - verilog/testbench-techniques
-requires: []
+requires:
+  - dut-testbench
+  - sampling-observation
+  - verilog/instances
+  - verilog/register-nonblocking
+  - verilog/reset-enable
+  - verilog/observation
 examples:
   - verilog/testbench#self-check
 problems:
   - testbench/reset-priority
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - design-and-verification
+  - waveforms-and-time
+related:
+  - verilog/registers-and-nonblocking
+  - verilog/register-stages-and-waveforms#observation-time-table
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Procedural blocks and timing controls, tasks, system tasks"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

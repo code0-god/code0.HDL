@@ -6,8 +6,7 @@ description:
   ko: "32비트 워드를 바이트 Vec으로 읽고 바이트 순서를 뒤집어 다시 묶습니다."
 kind: implementation
 order: 8
-relatedDocsPath: "chisel/bundles-and-vecs"
-relatedExampleId: "vec"
+relatedExample: chisel/bundles-and-vecs#vec
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "ByteSwap"

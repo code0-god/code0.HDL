@@ -6,8 +6,7 @@ description:
   ko: "허용되지 않는 암묵적 폭 축소를 찾아 명시적 변환으로 고칩니다."
 kind: verification
 order: 10
-relatedDocsPath: "bsv/types"
-relatedExampleId: "narrowing"
+relatedExample: bsv/types#narrowing
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

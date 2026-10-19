@@ -85,6 +85,13 @@
     font-weight: 400;
   }
 
+  /* A textbook chapter: the running text keeps the reading measure (DESIGN.md
+     §3, 768px), while code, tables and the example figures — anything marked
+     data-wide — take the whole column beside the table of contents. */
+  .chapter-prose > :not([data-wide]) {
+    max-width: 48rem;
+  }
+
 }
 
 @layer components {

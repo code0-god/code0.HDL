@@ -2,11 +2,23 @@ title:
   en: Printing from hardware
   ko: 하드웨어에서 출력하기
 summary:
-  en: "TODO: Printing from hardware"
-  ko: "TODO: 하드웨어에서 출력하기"
+  en: "Print from inside the circuit with printf and the cf interpolator, tell hardware printing from elaboration-time println, and read the signal names the compiler gives your vals."
+  ko: "printf와 cf 보간으로 회로 안에서 값을 출력하고, 하드웨어 출력과 elaboration 시점의 println을 구분하며, 컴파일러가 val에 붙이는 신호 이름을 읽습니다."
+objectives:
+  en:
+    - "Place a printf in a module and say which cycles it prints on"
+    - "Format hardware values with cf, including Vecs and Bundles"
+    - "Tell a println at elaboration apart from a printf in simulation, and name a signal with suggestName"
+  ko:
+    - "모듈 안에 printf를 두고 어느 사이클에 출력되는지 말할 수 있습니다"
+    - "cf로 Vec과 Bundle을 포함한 하드웨어 값을 형식화할 수 있습니다"
+    - "elaboration의 println과 시뮬레이션의 printf를 구분하고 suggestName으로 신호 이름을 정할 수 있습니다"
 provides:
   - chisel/printing
-requires: []
+requires:
+  - chisel/module-io
+  - chisel/reg-step
+  - chisel/bundles-vecs
 examples:
   - chisel/printing#printf
   - chisel/printing#s-interpolator
@@ -16,3 +28,9 @@ problems:
 checkpoint:
   kind: run
 remediation: []
+provenance:
+  - title: "Chisel documentation (v6.7.0)"
+    url: "https://github.com/chipsalliance/chisel/tree/v6.7.0/docs/src/explanations"
+    section: "Explanations: Printing, Naming"
+    license: Apache-2.0
+    mode: reference

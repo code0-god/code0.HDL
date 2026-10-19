@@ -4,6 +4,17 @@ title:
 summary:
   en: Read a requirement into ports, widths, a select mapping, a priority order, a sampling time and boundary cases, predict the counter contract cycle by cycle, then write both checkpoint designs on your own.
   ko: 요구사항을 포트·폭·선택 대응·우선순위·샘플링 시점·경계 사례로 읽고, 카운터 계약을 사이클 단위로 예측한 뒤, 두 점검 과제를 스스로 설계합니다.
+objectives:
+  en:
+    - Extract ports, widths, mapping, priority, sampling time and boundary cases from a requirement before writing code
+    - Write a combinational select block whose case assigns the output for every code the width allows
+    - Write a counter whose clear, enable and hold follow the priority the requirement states
+    - Read a public testbench to decide which view of a register each printed line shows, and check boundary cases the way the grader does
+  ko:
+    - 코드를 쓰기 전에 요구사항에서 포트, 폭, 대응, 우선순위, 샘플링 시점, 경계 사례를 뽑아낼 수 있습니다
+    - 폭이 허용하는 모든 코드에서 출력에 대입하는 case로 조합 선택 블록을 쓸 수 있습니다
+    - clear, enable, 유지가 요구사항의 우선순위를 따르는 카운터를 쓸 수 있습니다
+    - 공개 테스트벤치를 읽어 각 출력 줄이 레지스터의 어느 시점 값인지 정하고, 채점기가 하는 방식으로 경계 사례를 확인할 수 있습니다
 provides:
   - verilog/independent-design
 requires:
@@ -27,3 +38,7 @@ checkpoint:
 remediation:
   - design-and-verification
   - clock-reset-enable
+related:
+  - verilog/nets-variables-and-combinational-always
+  - verilog/reset-enable-and-counters
+  - verilog/register-stages-and-waveforms#observation-time-table

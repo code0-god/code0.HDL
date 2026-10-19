@@ -6,8 +6,7 @@ description:
   ko: "Bits proviso가 있는 모든 값을 pack한 비트를 반환합니다."
 kind: implementation
 order: 13
-relatedDocsPath: "bsv/types"
-relatedExampleId: "polymorphism"
+relatedExample: bsv/types#polymorphism
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkPracticeDut"

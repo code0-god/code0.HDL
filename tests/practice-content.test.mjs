@@ -4,12 +4,11 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-const { groupPracticeProblems, listPracticeProblems, loadPracticeGrader } =
-  await import("../lib/practice.ts");
-const { practiceCopy } = await import("../components/practice/copy.ts");
+const { listPracticeProblems, loadPracticeGrader } = await import("../lib/practice.ts");
+const { groupPracticeProblemsByChapter, practiceReturnHref } = await import("../lib/practice-textbook.ts");
+const { chaptersFor } = await import("../lib/learn.ts");
 const { VERILOG_TESTBENCH_MARKER, sanitizeChiselPracticeSource, sanitizeVerilogPracticeSource } =
   await import("../lib/practice-source.ts");
-const { topicsFor } = await import("./lab-helpers.mjs");
 
 const expectedIds = [
   "first-steps/intro-counter",
@@ -66,18 +65,25 @@ const expectedIds = [
   "embedding-c-in-bsv/vector-width",
 ];
 
-const expectedTopics = [
-  "introduction",
+/** The BSV chapters that carry problems, in course order. */
+const expectedChapters = [
+  "a-module-and-its-interface",
+  "bool-bit-and-functions",
+  "types-widths-and-conversion",
+  "selection-and-dont-care",
+  "registers-and-one-rule",
+  "guards-hold-and-stop",
+  "rules-sharing-state",
+  "methods-value-action-actionvalue",
+  "readiness-and-module-boundaries",
+  "user-defined-types",
+  "state-machines",
   "lexical-elements",
   "packages",
-  "types",
-  "modules-and-interfaces",
-  "static-and-dynamic-semantics",
-  "user-defined-types",
+  "variables-loops-and-literal-context",
   "typeclasses-and-provisos",
-  "variable-declarations-and-statements",
-  "expressions",
   "pattern-matching",
+  "rules-as-values",
   "finite-state-machines",
   "important-primitives",
   "guiding-the-compiler-with-attributes",
@@ -89,8 +95,7 @@ const expectedMetadataKeys = [
   "description",
   "kind",
   "order",
-  "relatedDocsPath",
-  "relatedExampleId",
+  "relatedExample",
   "runCommand",
   "title",
   "waveform",
@@ -152,115 +157,67 @@ const expectedRelatedExampleIds = {
   "modules-and-interfaces/clear-enable-counter": "action-method",
 };
 
-test("Practice groups follow their mapped Learn chapters", () => {
-  // Given problems whose directories and mapped Learn chapters can differ
+test("Practice groups are the textbook chapters that teach the problems", () => {
+  // Given problems whose directories and home chapters can differ
   // When the Practice curriculum is grouped
-  const groups = groupPracticeProblems("ko");
+  const groups = groupPracticeProblemsByChapter("ko", "bsv");
 
-  // Then each group identity and membership come from its Learn chapter
+  // Then the groups are the chapters that teach them, in course order
   assert.deepEqual(
-    groups.map((group) => ({
-      topic: group.topic,
-      ids: group.problems.map((problem) => problem.id),
-    })),
-    [
-      {
-        topic: "introduction",
-        ids: expectedIds.slice(0, 3),
-      },
-      {
-        topic: "lexical-elements",
-        ids: expectedIds.slice(3, 6),
-      },
-      {
-        topic: "packages",
-        ids: expectedIds.slice(6, 9),
-      },
-      {
-        topic: "types",
-        ids: expectedIds.slice(9, 13),
-      },
-      {
-        topic: "modules-and-interfaces",
-        ids: expectedIds.slice(13, 18),
-      },
-      {
-        topic: "static-and-dynamic-semantics",
-        ids: expectedIds.slice(18, 21),
-      },
-      {
-        topic: "user-defined-types",
-        ids: expectedIds.slice(21, 24),
-      },
-      {
-        topic: "typeclasses-and-provisos",
-        ids: expectedIds.slice(24, 27),
-      },
-      {
-        topic: "variable-declarations-and-statements",
-        ids: expectedIds.slice(27, 30),
-      },
-      {
-        topic: "expressions",
-        ids: expectedIds.slice(30, 34),
-      },
-      {
-        topic: "pattern-matching",
-        ids: expectedIds.slice(34, 37),
-      },
-      {
-        topic: "finite-state-machines",
-        ids: expectedIds.slice(37, 40),
-      },
-      {
-        topic: "important-primitives",
-        ids: expectedIds.slice(40, 43),
-      },
-      {
-        topic: "guiding-the-compiler-with-attributes",
-        ids: expectedIds.slice(43, 46),
-      },
-      {
-        topic: "embedding-rtl-in-bsv",
-        ids: expectedIds.slice(46, 49),
-      },
-      {
-        topic: "embedding-c-in-bsv",
-        ids: expectedIds.slice(49, 52),
-      },
-    ]
-  );
-});
-
-test("every BSV chapter has three to five problems of both kinds", () => {
-  const problems = listPracticeProblems("en");
-  const groups = groupPracticeProblems("en");
-
-  assert.equal(problems.length, 52);
-  assert.deepEqual(
-    groups.map((group) => group.topic),
-    expectedTopics
+    groups.map((group) => group.chapter.id),
+    expectedChapters
   );
 
+  // And every problem lands in exactly one group, in launch order
+  const grouped = groups.flatMap((group) => group.problems.map((problem) => problem.id));
+  assert.equal(new Set(grouped).size, grouped.length, "a problem appears in two groups");
+  assert.deepEqual([...grouped].sort(), [...expectedIds].sort());
   for (const group of groups) {
-    // Four at most from the launch curriculum, plus a design checkpoint on
-    // the chapter whose contract it applies.
-    assert.ok(
-      group.problems.length >= 3 && group.problems.length <= 5,
-      `${group.topic} has ${group.problems.length} problems`
-    );
-    assert.deepEqual(
-      [...new Set(group.problems.map((problem) => problem.metadata.kind))].sort(),
-      ["implementation", "verification"],
-      `${group.topic} must include both practice kinds`
-    );
+    const orders = group.problems.map((problem) => problem.metadata.order);
+    assert.deepEqual(orders, [...orders].sort((a, b) => a - b), `${group.chapter.id} is out of launch order`);
+    // The chapter lists what it teaches: a group never holds a problem its chapter does not name.
+    for (const problem of group.problems) {
+      assert.ok(
+        group.chapter.meta.problems.includes(problem.id),
+        `${group.chapter.id} groups ${problem.id}, which its chapter.yaml does not list`
+      );
+    }
   }
 });
 
-test("every localized Practice group has a chapter description", () => {
+test("the BSV course carries its whole problem bank, both kinds", () => {
+  const problems = listPracticeProblems("en");
+
+  assert.equal(problems.length, 52);
+  assert.deepEqual(
+    [...new Set(problems.map((problem) => problem.metadata.kind))].sort(),
+    ["implementation", "verification"]
+  );
+  // Every chapter that teaches problems teaches at least one implementation.
+  for (const group of groupPracticeProblemsByChapter("en", "bsv")) {
+    assert.ok(group.problems.length > 0, `${group.chapter.id} has no problem`);
+  }
+});
+
+test("every Practice group describes its chapter in both locales", () => {
   for (const locale of ["en", "ko"]) {
-    for (const topic of expectedTopics) {
-      assert.match(practiceCopy(locale, "bsv").groupDescriptions[topic], /\S/, `${locale}/${topic}`);
+    for (const group of groupPracticeProblemsByChapter(locale, "bsv")) {
+      const chapter = chaptersFor("bsv").find((candidate) => candidate.id === group.chapter.id);
+      assert.match(chapter.meta.summary[locale], /\S/, `${locale}/${group.chapter.id}`);
+      assert.match(chapter.meta.title[locale], /\S/, `${locale}/${group.chapter.id}`);
+    }
+  }
+});
+
+test("every problem returns to the chapter that teaches it", () => {
+  for (const language of ["bsv", "verilog", "chisel"]) {
+    for (const group of groupPracticeProblemsByChapter("ko", language)) {
+      for (const problem of group.problems) {
+        assert.equal(
+          practiceReturnHref("ko", language, problem.id),
+          `/learn/ko/${language}/${group.chapter.id}#practice-${problem.id.replace("/", "-")}`
+        );
+      }
     }
   }
 });
@@ -290,9 +247,8 @@ for (const locale of ["en", "ko"]) {
       assert.equal(problem.metadata.description, rawMetadata.description[locale]);
       assert.equal(problem.metadata.order, index + 1);
       assert.ok(["implementation", "verification"].includes(problem.metadata.kind));
-      assert.match(problem.metadata.relatedDocsPath, /^bsv\/[a-z-]+$/);
-      assert.match(problem.metadata.relatedExampleId, /\S/);
-      assert.equal(problem.metadata.relatedExampleId, expectedRelatedExampleIds[problem.id]);
+      assert.match(problem.metadata.relatedExample, /^bsv\/[a-z-]+#[a-z0-9-]+$/);
+      assert.equal(problem.metadata.relatedExample.split("#")[1], expectedRelatedExampleIds[problem.id]);
       assert.equal(problem.metadata.waveform, emitsWaveform);
       assert.equal(problem.metadata.runCommand.includes("+bscvcd"), emitsWaveform);
       assert.equal("grader" in problem, false);
@@ -382,25 +338,32 @@ test("private practice graders contain only trusted Verilog and optional public 
 const NON_BSV = ["verilog", "chisel"];
 
 for (const language of NON_BSV) {
-  test(`${language} Practice follows its Learn chapters with both kinds per chapter`, () => {
+  test(`${language} Practice follows its textbook chapters`, () => {
     const problems = listPracticeProblems("en", language);
-    const groups = groupPracticeProblems("en", language);
-    const chapters = topicsFor(language);
+    const groups = groupPracticeProblemsByChapter("en", language);
+    const order = chaptersFor(language).map((chapter) => chapter.id);
 
     assert.ok(problems.length > 0);
     assert.deepEqual(problems.map((problem) => problem.metadata.order), problems.map((_, index) => index + 1));
+    // The groups are chapters, in course order, and nothing is left ungrouped.
     assert.deepEqual(
-      groups.map((group) => group.topic),
-      chapters.filter((topic) => groups.some((group) => group.topic === topic))
+      groups.map((group) => group.chapter.id),
+      order.filter((id) => groups.some((group) => group.chapter.id === id))
+    );
+    assert.deepEqual(
+      groups.flatMap((group) => group.problems.map((problem) => problem.id)).sort(),
+      problems.map((problem) => problem.id).sort()
+    );
+    assert.deepEqual(
+      [...new Set(problems.map((problem) => problem.metadata.kind))].sort(),
+      ["implementation", "verification"]
     );
     for (const group of groups) {
-      assert.deepEqual(
-        [...new Set(group.problems.map((problem) => problem.metadata.kind))].sort(),
-        ["implementation", "verification"],
-        `${language}/${group.topic} must include both practice kinds`
-      );
       for (const locale of ["en", "ko"]) {
-        assert.match(practiceCopy(locale, language).groupDescriptions[group.topic] ?? "", /\S/, `${locale}/${language}/${group.topic}`);
+        assert.match(group.chapter.meta.summary[locale], /\S/, `${locale}/${language}/${group.chapter.id}`);
+      }
+      for (const problem of group.problems) {
+        assert.match(problem.metadata.relatedExample, new RegExp(`^${language}/[a-z-]+#[a-z0-9-]+$`));
       }
     }
   });

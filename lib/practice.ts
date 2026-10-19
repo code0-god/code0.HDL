@@ -21,8 +21,8 @@ function problemSchema(language: PracticeLanguage) {
       description: LocalizedTextSchema,
       kind: z.enum(PRACTICE_KINDS),
       order: z.number().int().nonnegative(),
-      relatedDocsPath: z.string().regex(new RegExp(`^${language}/[a-z-]+$`)),
-      relatedExampleId: z.string().min(1),
+      /** The example the problem applies, as the stable `hdl/set#id` key the textbook uses. */
+      relatedExample: z.string().regex(new RegExp(`^${language}/[a-z-]+#[a-z0-9-]+$`)),
       runCommand: z.string().min(1),
       waveform: z.boolean(),
       graderTop: z.string().regex(language === "bsv" ? /^mk[A-Za-z0-9_]+$/ : /^[A-Za-z_][A-Za-z0-9_]*$/),
@@ -44,8 +44,7 @@ export type PracticeProblemMetadata = Readonly<{
   description: string;
   kind: PracticeKind;
   order: number;
-  relatedDocsPath: string;
-  relatedExampleId: string;
+  relatedExample: string;
   runCommand: string;
   waveform: boolean;
 }>;
@@ -59,12 +58,6 @@ export type PublicPracticeProblem = Readonly<{
   source: string;
   starter: Readonly<{ name: StarterFileName; content: string }>;
   metadata: PracticeProblemMetadata;
-}>;
-
-export type PracticeGroup = Readonly<{
-  /** The docs topic the group's problems belong to, without the language prefix. */
-  topic: string;
-  problems: readonly PublicPracticeProblem[];
 }>;
 
 export type PracticeGrader = Readonly<{
@@ -143,8 +136,7 @@ function publicMetadata(metadata: PracticeProblemYaml, locale: Locale): Practice
     description: metadata.description[locale],
     kind: metadata.kind,
     order: metadata.order,
-    relatedDocsPath: metadata.relatedDocsPath,
-    relatedExampleId: metadata.relatedExampleId,
+    relatedExample: metadata.relatedExample,
     runCommand: metadata.runCommand,
     waveform: metadata.waveform,
   });
@@ -179,36 +171,6 @@ export function listPracticeProblems(
 /** Languages that ship at least one problem, in the site's language order. */
 export function practiceLanguages(): readonly PracticeLanguage[] {
   return PRACTICE_LANGUAGES.filter((language) => practiceDirectories(language).length > 0);
-}
-
-/**
- * Problems grouped the way the chapters are, because Practice and Learn have to
- * describe one curriculum. The group is the chapter a problem points at, not the
- * directory it happens to live in — `rules/atomic-update` teaches part of the
- * Modules and interfaces chapter and belongs under it.
- *
- * Insertion order is launch order, which already follows the chapters, so the
- * groups come out in chapter order without a second list to keep in step.
- */
-export function groupPracticeProblems(
-  locale: Locale,
-  language: PracticeLanguage = "bsv"
-): readonly PracticeGroup[] {
-  const groups = new Map<string, PublicPracticeProblem[]>();
-
-  for (const problem of listPracticeProblems(locale, language)) {
-    const topic = problem.metadata.relatedDocsPath.slice(language.length + 1);
-    const problems = groups.get(topic);
-    if (problems) {
-      problems.push(problem);
-    } else {
-      groups.set(topic, [problem]);
-    }
-  }
-
-  return Object.freeze(
-    [...groups].map(([topic, problems]) => Object.freeze({ topic, problems: Object.freeze(problems) }))
-  );
 }
 
 export function loadPracticeProblem(

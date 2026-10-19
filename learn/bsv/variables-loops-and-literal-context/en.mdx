@@ -1,3 +1,345 @@
-## 1. To be written {#todo}
+A BSV variable is a name for a value, not a box that keeps the value from one
+clock cycle to the next. Statements give those names their values, and a loop
+over such names describes how much hardware to build. Knowing which statement
+does which job is what keeps a design from silently losing state or doing work in
+the wrong cycle. This chapter covers the declarations, literal context, and loops
+of §9 "Variable declarations and statements" of the *BSV Language Reference
+Guide*. The register statements `<-` and `<=` are in
+<Ref docs="bsv/registers-and-one-rule">Registers and one rule</Ref>, `if` and `case`
+in <Ref docs="bsv/selection-and-dont-care">Selection, case, and the don't-care value</Ref>,
+and function definitions in <Ref docs="bsv/bool-bit-and-functions">Bool, Bit and pure functions</Ref>.
 
-This chapter is being merged.
+Keep one question in mind for every statement in this chapter: **does it name
+a value, construct hardware, or request a state change?** The answer tells you
+when the statement takes effect.
+
+## 1. Declaring variables {#declaring-variables}
+
+### 1.1 Declarations and initial values {#declarations-and-initial-values}
+
+A declaration gives one or more identifiers a type and, optionally, an initial
+value. Several names of the same type can share one declaration.
+
+**Syntax**
+
+```bsv
+type name;
+type name = expression;
+type name1 = expression1, name2 = expression2;
+```
+
+```bsv
+UInt#(8) count = 0;
+Integer x = 16, y = 32;
+Bool ready;
+```
+
+| Code | Meaning |
+|---|---|
+| `UInt#(8) count = 0;` | an 8-bit unsigned value named `count`, starting at 0 |
+| `Integer x = 16, y = 32;` | two `Integer` values in one declaration |
+| `Bool ready;` | a name with a type but no value yet; a later `=` must give it one |
+
+`Integer` is an unbounded integer that exists only during elaboration. It is
+useful for loop indices and constants, but it never becomes a hardware signal.
+
+### 1.2 Variables are values, not storage {#variables-are-values}
+
+A variable can be assigned more than once with `=`, but each assignment only
+gives the name a new value for the statements that follow. The compiler turns
+the chain of values into wires, operators, and multiplexers. Nothing is
+remembered when the clock ticks.
+
+```bsv
+UInt#(8) total = a;
+total = total + b;   // total now names a + b
+total = total + c;   // total now names a + b + c: an adder chain
+```
+
+These three lines describe two adders in a row, evaluated in the same cycle.
+If you need a value that survives into the next cycle, use a state element such
+as `Reg`.
+
+**Note.** "Variable" in BSV means what a local `let` means in many functional
+languages. Treat each `=` as "from here on, this name means...", not as a
+memory write.
+
+### 1.3 Arrays {#arrays}
+
+An array declaration adds dimensions in brackets after the name. Each dimension
+must be a constant that elaboration can compute.
+
+**Syntax**
+
+```bsv
+type name[size];
+type name[size] = { value0, value1, ... };
+```
+
+```bsv
+Int#(5) samples[3] = { 14, 12, 9 };
+Int#(5) middle = samples[1];   // 12
+```
+
+| Part | Meaning |
+|---|---|
+| `Int#(5)` | the element type |
+| `[3]` | three elements, indexed 0 to 2 |
+| `{ 14, 12, 9 }` | the initial elements in index order |
+
+A BSV array groups values or module instances. It is not a memory with read
+and write ports; for that, use a primitive such as `RegFile`.
+
+## 2. A declared type supplies expression context {#declared-type-context}
+
+### 2.1 The left side chooses the literal's meaning {#left-side-chooses-literal}
+
+An unsized integer literal such as `37` has no type of its own. The declaration
+it is assigned to supplies the type, and that type's `Literal` instance converts
+the number. How `bsc` finds that instance is the subject of
+<Ref docs="bsv/typeclasses-and-provisos">Typeclasses and provisos</Ref>; this section
+only uses the result.
+
+**Syntax**
+
+```bsv
+type name = integerLiteral;   // uses Literal#(type)
+```
+
+```bsv
+UInt#(8) count = 37;   // Literal#(UInt#(8)): the 8-bit value 37
+Int#(16) delta = -4;   // Literal#(Int#(16)): the 16-bit value -4
+```
+
+For built-in types, the compiler also checks the literal's range during
+elaboration. `UInt#(8) c = 300;` stops with error `T0051`,
+`Literal 300 is not a valid UInt#(8).` No simulation runs.
+
+A sized literal such as `8'd37` already carries its width, so it is handled by
+the `SizedLiteral` typeclass instead of `Literal`.
+
+### 2.2 Example: a literal with a domain meaning {#example-overloaded-literals}
+
+A user-defined type can give a literal its own meaning. In
+`OverloadedLiterals.bsv`, a `Percent` stores ten basis points per percent in a
+ten-bit field. Read the struct first, then the two instance functions:
+`fromInteger` converts a source integer into the stored unit, and
+`inLiteralRange` answers whether a source integer belongs to the type's
+domain.
+
+**Predict before you run.**
+
+1. `Percent utilization = 37;` calls which function, with which argument, and
+   what is stored in `basisPoints`?
+2. What does `Percent full = 100;` store?
+3. What do `inLiteralRange(probe, 100)` and `inLiteralRange(probe, 101)`
+   return, given that the ten-bit field could hold values up to 1023?
+
+<Check
+  id="percent-literal"
+  question="Percent utilization = 37; — what does basisPoints hold afterwards?"
+  options={["37: the literal is copied into the field", "370: the declared type selected Literal#(Percent), whose fromInteger multiplies by ten", "Nothing: a struct cannot be assigned an integer literal, T0051"]}
+  answer="370: the declared type selected Literal#(Percent), whose fromInteger multiplies by ten"
+  explanation="The token 37 has no type of its own. The declaration Percent supplies the type, so fromInteger(37) of the Literal#(Percent) instance runs and stores 37 * 10 = 370 basis points."
+/>
+
+<Example id="overloaded-literals" file="OverloadedLiterals.bsv" note="the declared type, not the token, picks fromInteger" />
+
+**Check the result.**
+
+| Output line | What it shows |
+|---|---|
+| `37%` | the declaration selected `Literal#(Percent)`, and `fromInteger(37)` stored 370 |
+| `100%` | the same conversion stored 1000; the token `37` or `100` does not decide this, the declared type does |
+| `100 valid` | 1: 100 is inside the domain the instance describes |
+| `101 valid` | 0: 101 is outside it, even though the field has room for it |
+
+**Try it yourself.**
+
+1. Change `Percent full = 100;` to `Percent full = 101;`. Unlike `UInt#(8)`,
+   the build still succeeds, and the second line reports 1010 basis points.
+   Current `bsc` does not call a user-defined `inLiteralRange` automatically;
+   the function documents the domain and can be called explicitly, but it does
+   not stop a bad literal by itself. Restore 100 afterwards.
+2. Change `Percent utilization = 37;` to `UInt#(8) utilization = 37;` in your
+   head: the same token would now mean the plain value 37, because a different
+   instance is selected.
+
+## 3. Loops describe finite structure {#loops-describe-structure}
+
+### 3.1 `for` and `while` {#for-and-while}
+
+`for` and `while` repeat a statement. During elaboration, `bsc` unfolds the
+loop into a fixed number of copies of the body. The loop therefore describes
+how much hardware to build, not a process that runs over several cycles.
+
+**Syntax**
+
+```bsv
+for (init; condition; update) statement
+while (condition) statement
+```
+
+```bsv
+Bit#(4) reversed = 0;
+for (Integer i = 0; i < 4; i = i + 1)
+  reversed[i] = data[3 - i];
+```
+
+| Part | Meaning |
+|---|---|
+| `Integer i = 0` | an elaboration-time index |
+| `i < 4` | a constant bound: four copies of the body |
+| `reversed[i] = data[3 - i];` | each copy wires one bit |
+
+A loop with an `Integer` index and a constant bound always unfolds. If the
+condition depends on a runtime value that elaboration cannot settle, unfolding
+never finishes. For example, `while (c != n) c = c + 1;` with `n` read from a
+register makes `bsc` stop with a stack-space overflow instead of producing
+hardware. Repetition that really spans several cycles belongs in registers and
+rules, or in the FSM notation of
+<Ref docs="bsv/finite-state-machines">Finite state machines with StmtFSM</Ref>.
+
+### 3.2 Example: count the set bits {#example-control-flow-function}
+
+`ControlFlowFunction.bsv` counts the 1 bits of a byte with a loop and an `if`.
+Read the return type and the initial value of `count` first. Then separate the
+static index values 0 to 7 from the runtime bit `value[i]` tested at each
+index.
+
+**Predict before you run.**
+
+1. For the input `8'b10110101`, what is `count` after each test?
+2. Does the function take one cycle or eight?
+
+<Check
+  id="count-ones-cycles"
+  question="countOnes tests eight bits in a for loop. How many clock cycles does one call take, and what does it print for 8'b10110101?"
+  options={["Eight cycles, one per iteration; it prints 5", "One cycle: the loop unfolds into eight adders evaluated together; it prints 5", "One cycle, but only the last bit is counted; it prints 1"]}
+  answer="One cycle: the loop unfolds into eight adders evaluated together; it prints 5"
+  explanation="The Integer index and the constant bound 8 let elaboration unfold the loop into eight tests and eight conditional increments that form one combinational function. 10110101 has five 1 bits, so the single cycle in which show fires prints 5."
+/>
+
+<Example id="control-flow-function" file="ControlFlowFunction.bsv" note="eight unfolded tests, one cycle" />
+
+**Check the result.** Elaboration unfolds eight tests. Starting from the least
+significant bit:
+
+| Index | Selected bit | `count` after the `if` |
+|---:|---:|---:|
+| start | — | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 2 | 1 | 2 |
+| 3 | 0 | 2 |
+| 4 | 1 | 3 |
+| 5 | 1 | 4 |
+| 6 | 0 | 4 |
+| 7 | 1 | 5 |
+
+The printed count is 5. The eight `count = count + 1` assignments form one
+combinational function, evaluated in the single cycle in which `show` fires.
+No loop-counter register is created. The bit tests and adders are
+synthesizable; `$display` and `$finish` are simulation-only.
+
+**Try it yourself.**
+
+1. Change the bound from `i < 8` to `i < 4`. Only bits 3 to 0, `0101`, are
+   tested, and the result is 2. The input did not change; the bound changed the
+   hardware.
+2. Rewrite the loop as `Integer i = 0; while (i < 8) begin ... i = i + 1; end`
+   with the same `if` inside. The result is still 5, because the condition is
+   still settled during elaboration.
+
+## 4. Common mistakes {#common-mistakes}
+
+### 4.1 Instantiating a module with `=` {#mistake-module-with-equals}
+
+```bsv
+// Wrong: binds the module constructor, not the register
+Reg#(UInt#(8)) r = mkReg(0);
+
+// Right: run the module and bind its interface
+Reg#(UInt#(8)) r <- mkReg(0);
+```
+
+`mkReg(0)` is a module, so its value is a construction step that returns a
+`Reg` interface. Only `<-` runs that step. With `=`, the types do not line up
+and `bsc` reports type error `T0080` at the use of `mkReg`. The three
+assignment forms `=`, `<-`, and `<=` are compared in
+<Ref docs="bsv/registers-and-one-rule">Registers and one rule</Ref>.
+
+### 4.2 Leaving a path unassigned {#mistake-unassigned-path}
+
+```bsv
+// Wrong: result has no value when sel is False
+UInt#(8) result;
+if (sel) result = 5;
+return result;
+
+// Right: every path assigns
+UInt#(8) result = 0;
+if (sel) result = 5;
+return result;
+```
+
+The wrong version compiles with warning `P0042`,
+`` Assignment to `result' missing from some paths ``, so it is easy to miss. The
+value returned when `sel` is `False` is not defined, and simulation and
+synthesis are free to disagree about it. No latch is created to remember an
+older value. Initialize the variable before the `if`, or assign it in every
+branch.
+
+## 5. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| Variable | a name for a value; reassigning with `=` builds logic, not storage |
+| Array | a constant-size group of values or instances, not a memory |
+| Declared type | chooses the `Literal` instance; built-in types range-check literals with `T0051` |
+| Unassigned path | compiles with warning `P0042` and leaves the value undefined; initialize before branching |
+| Loops | unfolded during elaboration; runtime repetition needs registers and rules |
+
+## 6. Check your understanding {#check-your-understanding}
+
+1. Why can a function-local accumulator be assigned eight times without
+   becoming an eight-cycle register?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Each `=` only gives the name a new value for the following statements.
+   Elaboration unfolds the loop into eight adders in a chain, which together
+   form one combinational function evaluated in a single cycle.
+
+   </details>
+
+2. Which part of `countOnes` is fixed during elaboration, and which part
+   depends on runtime input?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The index values 0 to 7 and the number of tests are fixed during
+   elaboration. The bit `value[i]` and therefore whether each adder adds 1 are
+   runtime values.
+
+   </details>
+
+3. What happens when you write `Percent full = 101;`, and how does that differ
+   from `UInt#(8) c = 300;`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `Percent full = 101;` compiles and stores 1010 basis points, because `bsc`
+   does not call a user-defined `inLiteralRange` automatically.
+   `UInt#(8) c = 300;` stops during elaboration with `T0051`, because built-in
+   types check their literal range.
+
+   </details>
+
+The Practice problems of this chapter follow the two examples. Below the percent
+example, a `Percent` instance stores the wrong number of basis points and accepts
+values outside its domain. Below the bit-count example, you build a counting
+function that currently ignores its input.

@@ -6,8 +6,7 @@ description:
   ko: "겹치지 않는 조건을 두 rule에 주어 각자 자기 차례에 실행되게 합니다."
 kind: implementation
 order: 3
-relatedDocsPath: "bsv/introduction"
-relatedExampleId: "overlap-scheduling"
+relatedExample: bsv/introduction#overlap-scheduling
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkRuleOrder"

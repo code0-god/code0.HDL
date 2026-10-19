@@ -2,11 +2,30 @@ title:
   en: Typeclasses and provisos
   ko: 타입클래스와 proviso
 summary:
-  en: "TODO: Typeclasses and provisos"
-  ko: "TODO: 타입클래스와 proviso"
+  en: Typeclasses name groups of overloaded operations, instances implement them per type, and provisos state the instances and width relations a polymorphic definition needs, all resolved at compile time with no selection circuit.
+  ko: 타입클래스는 오버로드 연산의 묶음에 이름을 붙이고, 인스턴스는 타입별 구현을 제공하며, proviso는 다형 정의가 필요로 하는 인스턴스와 폭 관계를 선언하는데, 이 모두가 컴파일 시점에 결정되어 선택 회로를 만들지 않습니다.
+objectives:
+  en:
+    - Declare a typeclass and its instances, including operator members written as escaped identifiers
+    - Write a polymorphic function with the smallest accurate provisos and predict which instance each call selects
+    - Read width-relation provisos such as Add#(n, 4, m) as equations, and turn a numeric type into a value with valueOf
+    - Diagnose T0030, T0031 and T0035 by naming the missing fact, and choose between deriving and a hand-written Bits instance
+  ko:
+    - 이스케이프 식별자로 쓰는 연산자 멤버를 포함해 타입클래스와 인스턴스를 선언한다
+    - 최소한의 정확한 proviso로 다형 함수를 작성하고 각 호출이 선택하는 인스턴스를 예측한다
+    - Add#(n, 4, m) 같은 크기 관계 proviso를 등식으로 읽고 numeric type을 valueOf로 값으로 바꾼다
+    - T0030, T0031, T0035에서 빠진 사실을 짚어 진단하고 deriving과 직접 작성한 Bits 인스턴스 가운데 하나를 고른다
 provides:
   - bsv/typeclasses-and-provisos
-requires: []
+requires:
+  - bit-select
+  - width-range
+  - extension-truncation
+  - bsv/bool-bit-functions
+  - bsv/width-conversion
+  - bsv/user-defined-types
+  - bsv/lexical-elements
+  - bsv/variables-loops-and-literal-context
 examples:
   - bsv/types#polymorphism
   - bsv/types#width-proviso
@@ -22,4 +41,19 @@ problems:
   - typeclasses-and-provisos/custom-bits
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - width-and-sign
+  - bits-and-numbers
+related:
+  - bsv/types-widths-and-conversion
+  - bsv/user-defined-types
+  - bsv/variables-loops-and-literal-context
+provenance:
+  - title: BSV Language Reference Guide
+    section: "8 Type classes (overloading groups) and provisos"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference
+  - title: BSV Language Reference Guide
+    section: "4 Types"
+    url: https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide
+    mode: reference

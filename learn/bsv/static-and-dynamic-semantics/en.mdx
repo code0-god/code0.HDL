@@ -1,3 +1,177 @@
-## 1. To be written {#todo}
+The meaning of a BSV program is settled at three different moments. Compilation
+fixes types and structure, scheduling analysis decides which rules may run in
+the same cycle, and at runtime the current state decides which rules actually
+fire. Keeping those moments apart is what lets you tell a compile error, a
+scheduling warning, and a design that silently stalls from one another.
 
-This chapter is being merged.
+Earlier chapters met each moment on its own. <Ref docs="bsv/guards-hold-and-stop">Guards: hold and stop</Ref>
+built a rule's enabling condition from its explicit condition and the readiness
+of every method it calls. <Ref docs="bsv/rules-sharing-state">Rules that share state</Ref>
+showed atomic updates, conflicts between rules, and the `G0010` and `G0021`
+warnings. <Ref docs="bsv/state-machines">State machines with rules</Ref>
+expressed a required order as phase state. This chapter names the three phases
+those behaviours belong to, and then explains the scheduling relations that
+primitive modules declare between their methods, which is where a conflict
+warning ultimately comes from.
+
+## 1. Three phases of interpretation {#three-phases}
+
+### 1.1 What each phase decides {#what-each-phase-decides}
+
+A BSV design is interpreted by static processing, then scheduling analysis,
+then execution. When a design misbehaves, look for the cause in that order.
+
+| Phase | When | What it decides | Problems that show up here |
+|---|---|---|---|
+| Static checking and elaboration | Compile time | Types, provisos, widths, module instances, parameters, structural loops | Type errors, unresolved provisos |
+| Scheduling | Compile time | Which rules may share a cycle, method ordering, priorities | Conflict warnings, warnings about rules that can never fire |
+| Runtime | Every cycle | Which conditions are true now, which rules fire, the next state | Disabled rules, unexpected state transitions |
+
+<Check
+  id="phase-of-a-conflict-warning"
+  question="bsc prints a warning that two rules conflict and that one of them can never fire. Which phase produced that warning?"
+  options={["Static checking and elaboration", "Scheduling analysis", "Runtime"]}
+  answer="Scheduling analysis"
+  explanation="Conflict warnings come from scheduling analysis, which runs at compile time on the fixed design and decides which rules may share a cycle. A type error belongs to the phase before it; a rule that is merely disabled by the current state belongs to the phase after it."
+/>
+
+### 1.2 Static checking and elaboration {#static-checking-and-elaboration}
+
+Elaboration unfolds the hardware structure, starting at the top module and
+instantiating each child in turn. Parameters are passed down, and every loop
+and function that builds structure is expanded.
+
+```bsv
+Vector#(4, Reg#(Bit#(8))) regs <- replicateM(mkReg(0));
+
+for (Integer i = 0; i < 4; i = i + 1)
+  rule clear_one (clearing);
+    regs[i] <= 0;
+  endrule
+```
+
+| Code | What elaboration does with it |
+|---|---|
+| `replicateM(mkReg(0))` | Creates four register instances |
+| `for (Integer i = 0; ...)` | Not a loop that runs in hardware; it unfolds into four separate rules |
+
+After elaboration the instance hierarchy and the set of rules never change. A
+type error is not a branch that might be taken at runtime; it is caught before
+any hardware exists.
+
+<Check
+  id="rules-after-elaboration"
+  question="After elaboration of the snippet above, how many rules does the module contain?"
+  options={["One rule that loops four times at runtime", "Four separate rules, one per register", "None until the first clock edge"]}
+  answer="Four separate rules, one per register"
+  explanation="The for loop over an Integer is a structural loop. Elaboration expands it into four copies of clear_one, each writing one register, and from then on the set of rules is fixed."
+/>
+
+### 1.3 Scheduling analysis {#scheduling-analysis}
+
+Scheduling analysis works on that fixed design and follows every method each
+rule calls, including methods of other modules and nested calls. It runs once,
+at compile time, and produces a scheduler circuit that picks the rules to fire
+in each cycle.
+
+### 1.4 Runtime {#runtime}
+
+At runtime the current register values feed each rule's conditions. The chosen
+rules compute next-state values, and stored state changes all at once at the
+clock edge. Simulation and synthesized hardware follow the same state-transition
+rules.
+
+## 2. Method scheduling relations {#method-scheduling-relations}
+
+### 2.1 The relations {#the-relations}
+
+Primitive modules tell `bsc` whether two method calls can share a cycle by
+declaring a scheduling relation between them.
+
+| Relation | Meaning |
+|---|---|
+| `C` | The calls conflict; they cannot fire in the same cycle |
+| `CF` | The calls are conflict-free; any order gives the same result |
+| `SB` | They can share a cycle, but must behave as if the first came before the second |
+| `SBR` | The first comes before the second, and the two calls cannot appear in one rule |
+
+`SA` and `SAR` are the reverse-direction names for `SB` and `SBR` in scheduling
+documentation; they are not BSV source attributes.
+
+<Check
+  id="relation-that-forbids-one-rule"
+  question="Which relation lets two method calls share a cycle in a fixed order but forbids both calls from appearing in the same rule?"
+  options={["C", "CF", "SB", "SBR"]}
+  answer="SBR"
+  explanation="SBR orders the first call before the second and adds the restriction that one rule may not make both calls. SB orders them too but allows both in one rule; CF needs no order; C forbids sharing a cycle at all."
+/>
+
+### 2.2 Register relations {#register-relations}
+
+| Call pair | Relation | Consequence |
+|---|---|---|
+| `_read` and `_read` | `CF` | Any number of rules may read in the same cycle |
+| `_read` and `_write` | `SB` | Reads are ordered before writes, which is why reads see the old value |
+| `_write` and `_write` | `SBR` | Writes from two rules need arbitration; two writes in one rule are an error |
+
+This table explains the `phase.write` versus `phase.read` text in the `G0010`
+warning of the rule-conflict example in
+<Ref docs="bsv/rules-sharing-state">Rules that share state</Ref>. For
+`chooseOne` to come before `chooseTwo`, `chooseOne`'s write would have to
+precede `chooseTwo`'s read, but reads must precede writes. The same holds in
+the other direction, so no order works.
+
+The `SBR` row also explains two results from that chapter. Two writes to one
+register inside a single rule are the compile error `G0004`, because `SBR`
+forbids both calls in one rule. Two rules that each write the register can
+still share a cycle: `bsc` orders them, the write ordered later takes effect,
+and warning `G0117` reports that it shadows the earlier one.
+
+<Check
+  id="two-rules-write-one-register"
+  question="Two different rules each write register r, and both are enabled in the same cycle. What does the SBR relation between _write and _write mean for them?"
+  options={["Both may fire; the writes are ordered and the later one takes effect, with a shadowing warning", "They can never fire in the same cycle", "It is the G0004 compile error"]}
+  answer="Both may fire; the writes are ordered and the later one takes effect, with a shadowing warning"
+  explanation="SBR allows the two calls in one cycle as long as they come from different rules in a fixed order, so bsc arbitrates by ordering the rules and warns (G0117) that the later write shadows the earlier one. G0004 is the error for two writes inside one rule, which SBR does forbid."
+/>
+
+**Note.** Modules with similar storage behavior can still have different
+scheduling relations; `mkReg` and `mkConfigReg`, for example, present different
+scheduling models. Choosing a primitive changes not only area and
+initialization but also which callers can share a cycle. Reach for the
+alternative only when you need its relation and have verified it.
+
+## 3. Summary {#summary}
+
+| Topic | Key point |
+|---|---|
+| Three phases | Elaboration fixes structure, scheduling fixes which rules may share a cycle, runtime computes the next state |
+| Method relations | `C`, `CF`, `SB`, and `SBR` decide which calls may share a cycle |
+| Register relations | Reads are `CF` with each other and `SB` before writes; writes are `SBR`, so two writes in one rule are an error and two writing rules need arbitration |
+
+## 4. Check your understanding {#check-your-understanding}
+
+1. Name one thing elaboration fixes and one thing that is re-evaluated every
+   cycle.
+
+   <details>
+   <summary>Show answer</summary>
+
+   Elaboration fixes the module instance hierarchy and the set of rules; a `for`
+   loop over an `Integer` is unfolded at that point. Rule explicit conditions and
+   method readiness conditions are re-evaluated every cycle.
+
+   </details>
+
+2. Why may any number of rules read a register in one cycle, while two rules
+   that write it need arbitration?
+
+   <details>
+   <summary>Show answer</summary>
+
+   `_read` and `_read` are `CF`: the order of two reads never changes a result.
+   `_write` and `_write` are `SBR`: the two writes must be ordered, so `bsc`
+   has to decide which rule comes later, and that write is the one that takes
+   effect.
+
+   </details>

@@ -6,8 +6,7 @@ description:
   ko: "상태를 잃는 전체 레지스터 쓰기를 찾아 선택된 쓰기로 바꿉니다."
 kind: verification
 order: 29
-relatedDocsPath: "bsv/variable-declarations-and-statements"
-relatedExampleId: "register-selection"
+relatedExample: bsv/variable-declarations-and-statements#register-selection
 runCommand: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 waveform: false
 graderTop: "mkBytePatcher"

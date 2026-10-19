@@ -1,3 +1,682 @@
-## 1. 작성 예정 {#todo}
+어트리뷰트는 BSV 타입과 `rule` 본문으로 표현할 수 없는 사실을 소스에 적어 컴파일러에
+전달하는 문법입니다. 생성 RTL에서 유지할 모듈 경계, 생성 포트의 이름, 존재해야 하는
+핸드셰이크 신호, 허용되는 `rule` 스케줄이 이런 사실에 해당합니다. 어떤 어트리뷰트는
+컴파일러가 수행하는 요청이고, 어떤 어트리뷰트는 컴파일러가 증명해야 하는 단언이며,
+어떤 어트리뷰트는 컴파일러가 그대로 믿는 단언입니다.
 
-이 장은 통합 편집 중입니다.
+모듈, 인터페이스, 원자적 `rule`, method 조건, `implicit condition`, 그리고
+<Ref docs="bsv/static-and-dynamic-semantics">정적·동적 의미론</Ref> 장의 컴파일 세 단계를
+알고 있어야 합니다. <Ref docs="bsv/important-primitives">FIFO·split·라이브러리 primitive</Ref>
+장의 `FIFO`와 `FIFOF`는 저장 상태에 따라 준비 상태가 달라지므로, 프로토콜 단언이
+참인지 판단할 때 좋은 사례가 됩니다.
+
+예제는 모두 `bsc`로 컴파일해 Verilog를 생성하고 Icarus Verilog로 시뮬레이션합니다.
+**Run**을 누르면 모든 단계가 차례로 실행됩니다.
+
+## 1. 어트리뷰트 문법 {#attribute-syntax}
+
+### 1.1 어트리뷰트 쓰는 법 {#writing-an-attribute}
+
+어트리뷰트는 `(*`와 `*)` 사이에 씁니다. 이름을 하나 이상 쉼표로 구분해 나열하고,
+값이 필요한 이름은 `=` 뒤에 값을 씁니다. 어트리뷰트는 바로 뒤에 오는 문법 요소에
+적용됩니다.
+
+**형식**
+
+```bsv
+(* 이름 *)
+(* 이름 = 값 *)
+(* 이름1, 이름2 = 값 *)
+```
+
+```bsv
+(* synthesize, clock_prefix = "CORE_CLK" *)
+module mkCore(CoreIfc);
+  ...
+endmodule
+```
+
+| 위치 | 적용 대상 | 예 |
+|---|---|---|
+| `module` 앞 | 모듈 전체 | `synthesize`, `clock_prefix` |
+| `rule` 앞 | 그 `rule` | `fire_when_enabled`, `descending_urgency` |
+| 인터페이스 안의 method 선언 앞 | 그 method의 포트 | `result`, `always_ready` |
+| `rule` 안의 `if`나 `case` 앞 | 그 조건문 | `split`, `nosplit` |
+| 최상위 `function` 앞 | 그 함수 | `noinline` |
+
+**참고.** 어트리뷰트는 주석이 아니며 시뮬레이션 중에 실행되지도 않습니다.
+컴파일러가 검사하거나 생성하는 내용을 바꿉니다.
+
+### 1.2 어트리뷰트의 네 종류 {#four-kinds-of-attribute}
+
+어트리뷰트의 효과는 어느 컴파일 단계에 작용하는지에 따라 달라집니다.
+
+| 종류 | 예 | 단계 | 결과 |
+|---|---|---|---|
+| 생성 요청 | `synthesize`, `noinline`, 포트·클록·리셋 이름 | `elaboration`과 코드 생성 | RTL 경계와 이름을 정합니다 |
+| 스케줄 선택 | `descending_urgency`, `execution_order`, `preempts` | 스케줄링 | 실행 가능한 `rule` 가운데 무엇을 어떤 순서로 고를지 제한합니다 |
+| 증명되는 단언 | `always_ready`, `always_enabled`, `fire_when_enabled`, `no_implicit_conditions` | 정적 검사 | 컴파일러가 사실을 증명하지 못하면 컴파일 오류가 발생합니다 |
+| 신뢰되는 단언 | `mutually_exclusive`, `conflict_free` | 스케줄링과 시뮬레이션 | 스케줄러는 단언을 그대로 믿고, 시뮬레이션은 실행한 경로에서만 위반을 검사합니다 |
+
+**주의.** 마지막 종류가 가장 위험합니다. 시뮬레이션에서 위반이 나타나지 않았다고
+모든 입력 순서에서 단언이 성립한다는 증명이 되지는 않습니다. 그런데도 합성된
+하드웨어는 그 단언을 전제로 만든 스케줄을 따릅니다.
+
+## 2. 모듈과 함수의 경계 {#module-and-function-boundaries}
+
+### 2.1 `synthesize`는 모듈을 따로 생성합니다 {#synthesize-keeps-a-module-separate}
+
+`(* synthesize *)`는 BSV 모듈을 별도의 Verilog 모듈로 생성하라는 요청입니다. 다른
+곳의 인스턴스는 부모 모듈에 인라인되지 않고 생성된 정의를 참조합니다.
+
+**형식**
+
+```bsv
+(* synthesize *)
+module mk이름(인터페이스_타입);
+  ...
+endmodule
+```
+
+```bsv
+(* synthesize *)
+module mkCounter(Counter);
+  Reg#(UInt#(8)) count <- mkReg(0);
+  method Action incr;
+    count <= count + 1;
+  endmethod
+  method UInt#(8) value = count;
+endmodule
+```
+
+method가 계산하는 결과는 그대로이고 계층 구조만 바뀝니다. 그래도
+<Ref docs="bsv/readiness-and-module-boundaries">준비 조건·모듈 인자·합성 경계</Ref> 장에서
+처음 본 대로 별도 경계는 스케줄에 영향을 줄 수 있습니다. method 인자 하나는 하드웨어
+포트 하나가 되고, 포트 하나는 한 사이클에 값 하나만 전달합니다. 그래서 같은 사이클에
+서로 다른 인자로 호출하려는 호출자 둘은 충돌합니다. 인라인된 모듈이라면 호출자마다
+별도의 논리를 둘 수 있습니다. 또한 생성 모듈마다 스케줄러가 따로 있으므로 경계를 넘어
+`rule` 사이의 관계를 지정할 수 없습니다.
+
+### 2.2 `noinline`은 함수에 같은 경계를 만듭니다 {#noinline-for-a-function}
+
+최상위 함수 앞의 `(* noinline *)`는 함수를 호출할 때마다 펼치지 말고 별도의 Verilog
+모듈로 생성하라는 요청입니다.
+
+**형식**
+
+```bsv
+(* noinline *)
+function 결과_타입 이름(인자_타입 인자);
+  ...
+endfunction
+```
+
+```bsv
+(* noinline *)
+function Bit#(1) parity8(Bit#(8) x);
+  return ^x;
+endfunction
+```
+
+`parity8`을 호출하는 설계를 컴파일하면 `module_parity8.v`도 생성됩니다. 인자와
+결과가 포트가 되므로 모두 `Bits` 인스턴스가 있어야 합니다. 경계를 두면 컴파일 작업이
+줄고 구조가 드러나지만 배선이 늘어납니다.
+
+### 2.3 예제: 경계 뒤의 증가기 {#example-incrementer-behind-a-boundary}
+
+`ModuleBoundary.bsv`의 `Incrementer`는 `load` method로 받은 값에 1을 더해 저장합니다.
+`Incrementer` 인터페이스를 먼저 읽고, 두 `synthesize`를 찾은 다음, `loadValue`와
+`showResult`에서 `step`이 바뀌는 순서를 따라가세요. 실행 명령은 `mkIncrementer`와
+`mkTop`을 따로 생성합니다.
+
+| 사이클 시작 상태 | 실행되는 `rule` | 사이클 끝에 반영되는 상태 |
+|---|---|---|
+| `step == 0`, `valueReg == 0` | `loadValue`가 `load(8'h2a)` 호출 | `valueReg == 8'h2b`, `step == 1` |
+| `step == 1`, `valueReg == 8'h2b` | `showResult`가 `result`를 읽음 | 값 출력, 시뮬레이션 종료 |
+
+**실행하기 전에 예측해 보세요.**
+
+1. 컴파일 단계는 Verilog 파일을 몇 개 생성하며, 파일 이름은 무엇일까요?
+2. `load(8'h2a)` 다음에 `showResult`는 10진수로 어떤 값을 출력할까요?
+3. 값을 넣고 읽는 사이에 한 사이클 간격을 만드는 것은 `synthesize`일까요, `step`일까요?
+
+<Check
+  id="predict-module-boundary"
+  question="mkIncrementer와 mkTop에 모두 (* synthesize *)가 붙어 있고 명령은 둘을 모두 생성합니다. 컴파일 단계가 쓰는 Verilog 모듈은 몇 개입니까?"
+  options={["하나: 증가기가 인라인된 mkTop.v", "둘: mkIncrementer.v와 mkTop.v", "셋: rule마다 하나"]}
+  answer="둘: mkIncrementer.v와 mkTop.v"
+  explanation="synthesize는 표시된 모듈마다 별도의 생성 경계를 유지하므로 자식은 mkIncrementer.v, 부모는 mkTop.v가 됩니다. 출력값 43은 동작을, 두 파일은 경계를 확인합니다. 자식의 어트리뷰트를 지우면 인라인되어 mkTop.v 하나만 남습니다."
+/>
+
+<Example id="module-boundary" file="ModuleBoundary.bsv" />
+
+**결과 확인.**
+
+| 관찰 내용 | 확인할 내용 |
+|---|---|
+| `incremented = 43` | `8'h2a`는 42이고 method가 1을 더했으므로 동작이 올바릅니다 |
+| `mkIncrementer.v`와 `mkTop.v` 생성 | 자식 모듈이 별도의 생성 경계를 유지했습니다 |
+
+한 사이클 간격은 `synthesize`가 아니라 `step`이 만듭니다. 출력값은 동작을, 두 파일은
+경계를 확인합니다.
+
+**직접 바꿔 보세요.**
+
+1. 자식 모듈의 `synthesize`를 지우고 명령에서 `-g mkIncrementer`를 빼서 `mkTop`만
+   생성하세요. 시뮬레이션은 여전히 43을 출력하지만 생성 파일은 `mkTop.v` 하나입니다.
+   증가기의 레지스터와 논리가 부모 모듈에 인라인되었습니다. 동작은 같고 구현 경계만
+   사라졌습니다.
+
+## 3. 포트 이름과 프로토콜 어트리뷰트 {#port-naming-and-protocol-attributes}
+
+### 3.1 Ready와 Enable {#ready-and-enable}
+
+합성된 method에는 데이터 포트와 함께 제어 신호 두 개가 생길 수 있습니다. 두 신호는
+호출의 서로 다른 쪽에서 구동합니다.
+
+| 신호 | 구동하는 쪽 | 의미 |
+|---|---|---|
+| Ready(`RDY_이름`) | method를 구현한 모듈 | 이번 사이클에 호출을 처리할 수 있습니다. method의 `implicit condition`입니다 |
+| Enable(`EN_이름`) | 호출하는 쪽 | 이번 사이클에 `Action method`를 호출합니다 |
+
+`value method`에는 결과와 Ready가 있을 수 있지만, 요청할 Action이 없으므로 Enable은
+없습니다.
+
+### 3.2 생성 포트 이름 바꾸기 {#renaming-generated-ports}
+
+이름 지정 어트리뷰트는 생성 RTL 포트의 철자만 바꿉니다. BSV 호출 코드는 같은 method
+이름을 계속 씁니다.
+
+**형식**
+
+```bsv
+interface 이름;
+  (* result = "PORT", ready = "PORT_RDY" *)
+  method 타입 valueMethod;
+
+  (* enable = "PORT_EN", prefix = "" *)
+  method Action actionMethod((* port = "PORT_IN" *) 타입 arg);
+endinterface
+```
+
+| 어트리뷰트 | 이름을 정하는 대상 |
+|---|---|
+| `result` | `value method`의 결과 포트 |
+| `ready` | Ready 포트 |
+| `enable` | Enable 포트 |
+| `port` | method 인자 포트 하나 |
+| `prefix` | 인자 포트 이름 앞에 붙는 접두어. `""`이면 접두어가 없어집니다 |
+
+### 3.3 `always_ready`와 `always_enabled` {#always-ready-and-always-enabled}
+
+두 어트리뷰트는 제어 포트를 없애는 대신, 컴파일러가 증명해야 하는 단언을 만듭니다.
+
+**형식**
+
+```bsv
+(* always_ready *)   method 타입 이름;           // Ready 포트 없음
+(* always_enabled *) method Action 이름(...);    // Enable 포트 없음
+```
+
+```bsv
+interface Tick;
+  (* always_enabled *)
+  method Action tick(Bit#(1) pulse);
+  (* always_ready *)
+  method UInt#(8) count;
+endinterface
+```
+
+| 어트리뷰트 | 없어지는 포트 | 성립해야 하는 단언 |
+|---|---|---|
+| `always_ready` | Ready | method가 모든 사이클에 준비되어 있습니다 |
+| `always_enabled` | Enable | method가 모든 사이클에 호출됩니다. `always_ready`도 포함합니다 |
+
+method에 상태에 따른 조건이 있으면 단언이 거짓이므로 컴파일 오류가 발생합니다.
+어트리뷰트가 조건을 숨겨 주지는 않습니다.
+
+### 3.4 예제: 포트 이름을 바꾼 카운터 {#example-counter-with-renamed-ports}
+
+`PortProtocol.bsv`의 `NamedCounter`에는 `value method`인 `value`와 `Action method`인
+`load`가 있습니다. 구현보다 인터페이스를 먼저 읽으세요. 어트리뷰트는 `value`의 결과
+포트 이름을 `COUNT`로 바꾸고, `value`가 항상 준비되어 있다고 단언하며, `load`의
+Enable 이름을 `LOAD`로 바꿉니다.
+
+사이클 0에 `loadValue`가 `8'h3c`를 인자로 제시하고, 이름이 `LOAD`로 바뀐 Enable로
+Action을 선택합니다. `count == 8'h3c`는 클록 에지에 반영됩니다. 사이클 1에
+`showValue`가 이름이 `COUNT`인 포트로 반영된 값을 읽습니다.
+
+**실행하기 전에 예측해 보세요.**
+
+1. `mkTop`이 쓰는 이름은 `load`와 `value`일까요, `LOAD`와 `COUNT`일까요?
+2. `load`가 값을 쓰는 사이클에 `value`가 새 값을 볼 수 있을까요?
+3. 출력되는 10진수 값은 무엇일까요?
+4. `mkNamedCounter.v`에서 어느 Ready 포트가 없어지고, 어느 Ready 포트가 남을까요?
+
+<Check
+  id="predict-port-protocol"
+  question="value에는 (* result = COUNT, always_ready *)가, load에는 (* enable = LOAD *)가 붙어 있습니다. mkNamedCounter.v에서 없어지는 Ready 출력은 무엇입니까?"
+  options={["RDY_value", "RDY_load", "두 Ready 출력 모두"]}
+  answer="RDY_value"
+  explanation="always_ready는 그 어트리뷰트가 붙은 method의 Ready 포트 하나만 없애므로 value에는 RDY_value 출력이 없습니다. load는 Enable 이름만 LOAD로 바뀌었고, RDY_load 출력과 인자 포트 load_next는 기본 이름을 유지합니다."
+/>
+
+<Example id="port-protocol" file="PortProtocol.bsv" />
+
+**결과 확인.**
+
+| 관찰 내용 | 확인할 내용 |
+|---|---|
+| `named counter = 60` | `8'h3c`는 60이며, 쓰기가 읽기보다 한 사이클 먼저 반영되었습니다 |
+| `mkNamedCounter.v`에 출력 `COUNT`, `RDY_load`와 입력 `LOAD`, `load_next`가 있음 | 이름을 바꾼 포트가 생겼고, `load`의 Ready와 인자 포트는 기본 이름을 유지했습니다 |
+| `mkNamedCounter.v`에 `value`의 Ready 출력이 없음 | `always_ready`가 그 포트 하나만 없앴습니다 |
+
+출력값은 동작만 증명합니다. 포트 계약은 생성된 Verilog에서 확인합니다. BSV 코드는
+계속 `counter.load`와 `counter.value`를 호출합니다.
+
+**직접 바꿔 보세요.**
+
+1. `always_ready`는 그대로 두고 `value`에 상태에 따른 조건 `if (count != 0)`을
+   추가하세요. `mkNamedCounter` 생성 단계에서 오류 `G0006`("Method(s) not always
+   ready: value")이 발생합니다. Ready 포트는 method가 실제로 모든 사이클에 준비되어
+   있을 때만 없앨 수 있습니다. 실제 핸드셰이크를 되살리거나, 단언이 참이 되도록
+   method를 고치세요.
+
+## 4. 스케줄링 어트리뷰트 {#scheduling-attributes}
+
+### 4.1 한 사이클의 스케줄 순서 {#how-one-cycle-is-scheduled}
+
+스케줄링 어트리뷰트를 이해하려면 한 사이클을 다음 순서로 따라가세요.
+
+1. 사이클 시작 상태로 각 `rule`의 명시적 조건을 계산합니다.
+2. `rule`이 호출하는 모든 method의 준비 조건을 더합니다. 이것이
+   `implicit condition`입니다.
+3. 같은 레지스터에 쓰는 두 `rule`처럼 서로 충돌하는 경우를 찾습니다.
+4. 긴급도에 따라 서로 충돌하지 않는 실행 가능한 `rule`의 집합을 고릅니다.
+5. 고른 `rule`을 허용되는 순서로 놓고, 모든 갱신을 사이클 끝에 함께 반영합니다.
+
+스케줄링 어트리뷰트는 3–5단계에 작용합니다. 어떤 어트리뷰트도 거짓인 조건을 참으로
+만들지 못합니다.
+
+### 4.2 `descending_urgency` {#descending-urgency}
+
+실행 가능한 두 `rule`이 충돌하면 하나만 실행됩니다. `descending_urgency`는
+스케줄러가 어느 `rule`을 먼저 고려할지 정합니다.
+
+**형식**
+
+```bsv
+(* descending_urgency = "더_긴급한_rule, 덜_긴급한_rule" *)
+```
+
+```bsv
+(* descending_urgency = "flush, accept" *)
+rule flush (flushRequested);
+  count <= 0;
+endrule
+
+rule accept (inputValid);
+  count <= count + 1;
+endrule
+```
+
+두 조건이 같은 사이클에 참이면 `flush`가 실행되고 `accept`는 기다립니다. `accept`만
+실행 가능하면 평소처럼 실행됩니다. 긴급도 관계는 추이적이며, `a > b`, `b > c`,
+`c > a`처럼 순환하면 컴파일 오류가 발생합니다.
+
+### 4.3 `execution_order`와 `preempts` {#execution-order-and-preempts}
+
+**형식**
+
+```bsv
+(* execution_order = "먼저, 나중" *)
+(* preempts = "이기는_rule, 지는_rule" *)
+```
+
+```bsv
+(* preempts = "urgent, background" *)
+rule urgent (step == 0);
+  a <= 1;
+  step <= 1;
+endrule
+
+rule background (step < 2);
+  b <= b + 1;
+endrule
+```
+
+| 어트리뷰트 | 효과 |
+|---|---|
+| `execution_order` | 같은 사이클에 실행되는 `rule`의 순서를 정합니다. 그 순서가 method 호출과 맞지 않으면 두 `rule`은 충돌하는 것으로 처리됩니다 |
+| `preempts` | 충돌을 강제하고 앞의 `rule`에 우선권을 줍니다. 두 `rule`은 같은 사이클에 실행되지 않습니다 |
+
+위의 `urgent`와 `background`는 서로 다른 레지스터에 쓰므로 원래는 함께 실행될 수
+있습니다. `preempts`가 있으면 `urgent`가 실행되는 사이클마다 `background`가 실행되지
+않으므로 사이클 0이 끝난 뒤에도 `b`는 0입니다. 어트리뷰트를 지우면 사이클 0에 두
+`rule`이 함께 실행되어 `b`가 1이 됩니다.
+
+### 4.4 `rule` 단언: `fire_when_enabled`와 `no_implicit_conditions` {#rule-assertions}
+
+두 어트리뷰트는 컴파일러가 증명해야 하는 단언을 `rule`에 붙입니다.
+
+**형식**
+
+```bsv
+(* fire_when_enabled *)
+(* no_implicit_conditions *)
+```
+
+```bsv
+(* fire_when_enabled, no_implicit_conditions *)
+rule tick;
+  count <= count + 1;
+endrule
+```
+
+| 어트리뷰트 | 단언 |
+|---|---|
+| `fire_when_enabled` | 명시적 조건과 `implicit condition`이 모두 참이면, 다른 `rule`과의 충돌이 이 `rule`을 막지 못합니다 |
+| `no_implicit_conditions` | 이 `rule`이 호출하는 모든 method가 항상 준비되어 있습니다 |
+
+`tick`은 레지스터만 읽고 쓰므로 두 단언을 모두 만족합니다. 여기에 `queue.deq` 호출을
+더하면 `no_implicit_conditions`가 오류 `G0005`로 실패합니다. 더 긴급한 충돌 `rule`에
+막힐 수 있는 `rule`에 `fire_when_enabled`를 붙여도 `G0005`가 발생하고, 오류
+메시지가 막는 `rule`의 이름을 알려 줍니다.
+
+### 4.5 신뢰되는 단언: `mutually_exclusive`와 `conflict_free` {#trusted-assertions}
+
+**형식**
+
+```bsv
+(* mutually_exclusive = "r1, r2" *)
+(* conflict_free = "r1, r2" *)
+```
+
+```bsv
+(* mutually_exclusive = "left, right" *)
+rule left (step == 1 && sel);
+  a <= a + 1;
+endrule
+
+rule right (step == 1 && !sel);
+  a <= a - 1;
+endrule
+```
+
+| 어트리뷰트 | 스케줄러가 믿는 단언 |
+|---|---|
+| `mutually_exclusive` | 나열한 `rule`의 조건은 같은 사이클에 함께 참이 되지 않습니다 |
+| `conflict_free` | 나열한 `rule`이 함께 실행되어도 method 호출이 실제로 충돌하지 않습니다 |
+
+컴파일러는 두 단언을 증명하지 않습니다. 단언을 이용해 덜 보수적인 스케줄을 만들고,
+위반 여부는 시뮬레이션에서만 검사됩니다. 위의 코드에서는 `sel`과 `!sel`이 실제로
+배타적이므로 단언이 사실과 맞습니다.
+
+### 4.6 예제: 충돌하는 두 `rule`의 긴급도 {#example-urgency-between-conflicting-rules}
+
+`RulePriority.bsv`의 두 선택 `rule`은 모두 `selected`와 `pending`에 씁니다.
+`pending`과 `safetyRequested`의 초기값을 읽고, 두 선택 `rule`이 쓰는 레지스터를
+모두 적어 보세요.
+
+첫 사이클에는 두 조건이 모두 참이고 두 `rule`이 충돌합니다. `descending_urgency`
+때문에 스케줄러는 `chooseSafety`를 먼저 고려하고, `chooseSafety`가
+`selected == 8'ha5`를 반영하며 `pending`을 거짓으로 만듭니다. `chooseNormal`은 그
+사이클에 실행되지 않습니다. 다음 사이클에는 두 선택 `rule`이 모두 비활성이고
+`showSelection`이 값을 출력합니다.
+
+**실행하기 전에 예측해 보세요.**
+
+1. 첫 사이클에 두 선택 `rule`은 모두 실행 가능할까요?
+2. `selected`에는 어떤 값이 반영될까요?
+3. `chooseNormal`이 실행되는 사이클이 있을까요?
+
+<Check
+  id="predict-rule-priority"
+  question="pending과 safetyRequested는 모두 True로 시작하고, 어트리뷰트는 descending_urgency = chooseSafety, chooseNormal입니다. showSelection은 selected를 무엇으로 출력합니까?"
+  options={["selected = a5", "selected = 11", "한 사이클에 a5, 다음 사이클에 11"]}
+  answer="selected = a5"
+  explanation="첫 사이클에 두 rule이 모두 실행 가능하고 selected와 pending을 두고 충돌하므로, 긴급도에 따라 chooseSafety가 선택되어 a5를 반영하고 pending을 거짓으로 만듭니다. pending이 False가 된 뒤에는 어느 선택 rule도 실행 가능하지 않으므로 chooseNormal은 실행되지 않고 두 번째 선택도 없습니다."
+/>
+
+<Example id="rule-priority" file="RulePriority.bsv" />
+
+**결과 확인.**
+
+| 관찰 내용 | 확인할 내용 |
+|---|---|
+| `selected = a5` | 충돌한 사이클에서 더 긴급한 `rule`이 선택되었습니다 |
+| 두 번째 선택이 없음 | `pending`이 `False`가 된 뒤에는 어느 선택 `rule`도 실행 가능하지 않았습니다 |
+
+**직접 바꿔 보세요.** 변경은 하나씩 따로 시험하세요.
+
+1. `safetyRequested`를 `False`로 시작하세요. `chooseSafety`가 비활성이므로 긴급도가
+   결정할 것이 없고, `chooseNormal`이 `8'h11`을 반영합니다. 긴급도는 겹친 경우를
+   해결할 뿐 조건을 대신하지 않습니다.
+2. 어트리뷰트를 `"chooseNormal, chooseSafety"`로 뒤집으세요. 출력이 `11`이 되고
+   `bsc`가 경고 `G0021`로 `chooseSafety`가 절대 실행될 수 없다고 알립니다.
+   `chooseSafety`가 실행 가능할 때는 `pending`도 참이므로, 더 긴급한
+   `chooseNormal`도 항상 함께 실행 가능합니다.
+3. 어트리뷰트를 지우세요. 출력은 그대로 `a5`지만 `bsc`가 경고 `G0010`으로
+   `chooseSafety`를 임의로 더 긴급하게 처리했다고 알리고, `pending` 읽기·쓰기 충돌을
+   나열합니다. <Ref docs="bsv/rules-sharing-state">상태를 공유하는 rule</Ref> 장에서 설명한
+   바로 그 경고 쌍입니다. `descending_urgency`를 `execution_order`로 바꾸어도 같은
+   경고가 나옵니다. 함께 실행될 수 없는 두 `rule`에 순서를 정해도 충돌은 해결되지
+   않습니다.
+
+## 5. `split`과 `nosplit` {#split-and-nosplit}
+
+`if`나 `case`가 있는 `rule`은 분기마다 다른 상태를 다루더라도 보통 한 단위로
+실행됩니다. 조건문 앞의 `(* split *)`는 각 분기를 별도의 조건과 스케줄을 가진 `rule`
+조각으로 나누라는 요청입니다. `(* nosplit *)`는 그 아래에서 분할을 멈춥니다.
+
+**형식**
+
+```bsv
+(* split *)
+if (조건) 동작1; else 동작2;
+```
+
+```bsv
+rule route;
+  (* split *)
+  if (sel) a <= x;
+  else     b <= x;
+endrule
+```
+
+분할한 뒤에는 `a`에 쓰는 분기가, `b`에 대한 쓰기와만 충돌하는 다른 `rule`과 함께
+실행될 수 있습니다.
+
+**주의.** 독립적인 조건문이 많으면 조각 수가 지수적으로 늘어나 스케줄링이 느려지고,
+분기 조건을 매 사이클 계산하는 논리도 늘어납니다. 실제로 이유 없이 막힌 분기를 찾은
+뒤에만 `split`을 쓰세요.
+
+## 6. 클록, 리셋, 인자, `doc` 어트리뷰트 {#clock-reset-argument-and-doc-attributes}
+
+이 어트리뷰트들은 기존 RTL과 연결할 수 있도록 합성된 모듈의 바깥 모양을 정합니다.
+
+```bsv
+(* synthesize, clock_prefix = "CORE_CLK", reset_prefix = "CORE_RST_N" *)
+module mkCore(CoreIfc);
+  ...
+endmodule
+
+(* doc = "routes one value per cycle" *)
+rule route;
+  ...
+endrule
+```
+
+| 대상 | 어트리뷰트 | 사용하는 경우 |
+|---|---|---|
+| 클록·리셋 포트 | `clock_prefix`, `gate_prefix`, `reset_prefix`, 기본 포트 계열 | 래퍼나 사인오프 흐름이 정해진 이름을 요구할 때 |
+| 클록 관계 | clock family 계열 | 클록 경계를 넘는 연결을 검사하는 데 쓰일 실제 관계를 선언할 때 |
+| 모듈 인자 | `clocked_by`, `reset_by`, `port`, `parameter` | 인자의 클록 도메인과 포트·파라미터 이름을 정할 때 |
+| 생성 RTL 설명 | `doc` | 설계 의도를 생성 RTL에 남길 때. 동작을 강제하지는 않습니다 |
+
+**주의.** 포트 이름은 외부와의 계약입니다. `clock_prefix = "CORE_CLK"`를 쓰면
+`mkCore`의 클록 입력 이름이 `CORE_CLK`가 되므로, `CLK`라는 포트에 연결하는 기존
+테스트벤치는 더 이상 `elaboration`되지 않습니다. BSV 안에서 닫힌 설계는 기본 이름을
+쓰세요.
+
+## 7. 자주 하는 실수 {#common-mistakes}
+
+### 7.1 조건이 있는 method에 `always_ready` 붙이기 {#always-ready-on-a-guarded-method}
+
+```bsv
+// 잘못된 코드: 인터페이스는 always_ready를 단언하는데 ...
+interface Counter;
+  (* always_ready *)
+  method Bit#(8) value;
+endinterface
+// ... 모듈이 method에 조건을 둔다: G0006 "Method(s) not always ready"
+method Bit#(8) value if (count != 0) = count;
+
+// 바른 코드: 인터페이스에서 always_ready를 빼고 Ready 포트를 유지한다
+interface Counter;
+  method Bit#(8) value;
+endinterface
+```
+
+`always_ready`는 Ready를 없애므로, 호출자가 값이 유효하지 않은 때에도 method를 읽을
+수 있게 됩니다. 그래서 method가 모든 상태에서 준비되어 있지 않으면 컴파일 오류가
+발생합니다. method 어트리뷰트는 인터페이스 선언에 씁니다. 모듈 안의 method 정의에
+쓰면 오류 `P0022`("Attributes not allowed for method")가 발생합니다.
+
+### 7.2 FIFO를 쓰는 `rule`에 `no_implicit_conditions` 붙이기 {#no-implicit-conditions-on-a-fifo-rule}
+
+```bsv
+// 잘못된 코드: q.first와 q.deq는 항상 준비되어 있지 않으므로 G0005
+(* no_implicit_conditions *)
+rule drain;
+  r <= q.first;
+  q.deq;
+endrule
+
+// 바른 코드: 단언을 지운다. rule은 의도대로 데이터를 기다린다
+rule drain;
+  r <= q.first;
+  q.deq;
+endrule
+```
+
+이 어트리뷰트는 FIFO의 `implicit condition`을 없애 주지 않습니다.
+`implicit condition`이 없다고 단언할 뿐이고, 그 단언이 거짓입니다.
+
+### 7.3 긴급도 순서를 거꾸로 쓰기 {#urgency-in-the-wrong-order}
+
+```bsv
+// 잘못된 코드: 일반적인 rule이 특수한 rule보다 앞선다. 경고 G0021
+(* descending_urgency = "chooseNormal, chooseSafety" *)
+
+// 바른 코드: 조건이 더 좁은 rule이 더 긴급해야 한다
+(* descending_urgency = "chooseSafety, chooseNormal" *)
+```
+
+한 `rule`의 조건이 다른 `rule`의 조건을 포함하면, 조건이 더 좁은 쪽이 더 긴급해야
+선택될 수 있습니다. `G0021`은 경고일 뿐이므로 스케줄을 바꿀 때마다 경고를 확인하세요.
+
+### 7.4 충돌에서 질 수 있는 `rule`에 `fire_when_enabled` 붙이기 {#fire-when-enabled-on-a-losing-rule}
+
+```bsv
+// 잘못된 코드: 더 긴급한 chooseSafety가 chooseNormal을 막으므로 G0005
+(* descending_urgency = "chooseSafety, chooseNormal" *)
+rule chooseSafety (pending); ... endrule
+(* fire_when_enabled *)
+rule chooseNormal (pending); ... endrule
+
+// 바른 코드: 이기는 rule에 단언을 붙이거나 충돌 자체를 없앤다
+```
+
+`fire_when_enabled`는 다른 `rule`이 이 `rule`을 막지 않는다는 약속입니다. 긴급도
+결정에서 지는 `rule`은 정의상 막힙니다.
+
+### 7.5 경고를 없애려고 신뢰되는 단언 추가하기 {#trusted-assertion-to-silence-a-warning}
+
+```bsv
+// 잘못된 코드: 두 조건이 동시에 참일 수 있으므로 단언이 거짓이다
+(* mutually_exclusive = "left, right" *)
+rule left  (step == 1);         a <= a + 1; endrule
+rule right (step == 1 && sel);  a <= a - 1; endrule
+```
+
+`mutually_exclusive`와 `conflict_free`는 증명되지 않고 그대로 믿어집니다. 불변식을
+따로 적고, 그 불변식을 유지하는 상태 전이를 찾은 뒤에만 단언을 추가하세요. 그 논증을
+세울 수 없다면 보수적인 스케줄이 옳습니다.
+
+## 8. 정리 {#summary}
+
+| 주제 | 핵심 |
+|---|---|
+| 문법 | `(* 이름, 이름 = 값 *)`은 바로 뒤의 문법 요소에 적용됩니다 |
+| `synthesize`, `noinline` | 별도의 RTL 모듈을 생성합니다. 동작은 같고 스케줄 자유도는 줄 수 있습니다 |
+| 포트 이름 | `result`, `ready`, `enable`, `port`, `prefix`는 RTL 포트 이름만 바꿉니다 |
+| `always_ready`, `always_enabled` | 제어 포트를 없애며, 컴파일러가 단언을 증명해야 합니다(거짓이면 `G0006`) |
+| 긴급도와 순서 | `descending_urgency`는 충돌하는 실행 가능 `rule` 가운데 하나를 고르고, `preempts`는 충돌을 강제합니다 |
+| `rule` 단언 | `fire_when_enabled`, `no_implicit_conditions`는 증명되며, 거짓이면 `G0005`입니다 |
+| 신뢰되는 단언 | `mutually_exclusive`, `conflict_free`는 그대로 믿어지고 시뮬레이션에서만 검사됩니다 |
+| `split` | 조건문을 따로 스케줄되는 조각으로 나누며, 컴파일 시간과 논리 비용이 듭니다 |
+
+## 9. 확인 문제 {#check-your-understanding}
+
+1. 별도 합성 경계가 method의 결과를 바꾸지 않으면서 동시성을 줄일 수 있는 까닭은
+   무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   별도 모듈의 method 인자는 한 사이클에 값 하나만 전달하는 포트 하나가 됩니다.
+   그래서 같은 사이클에 다른 인자가 필요한 호출자 둘은 충돌합니다. 인라인된 모듈이라면
+   호출자마다 별도의 논리를 둘 수 있습니다. method 안의 계산은 어느 쪽이든 같습니다.
+
+   </details>
+
+2. method 호출에서 Ready와 Enable은 각각 어느 쪽이 구동할까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   Ready는 method를 구현한 모듈이 구동하며, 호출을 처리할 수 있는지 알립니다.
+   Enable은 호출하는 쪽이 구동하며, 이번 사이클에 `Action method`를 호출한다고
+   알립니다.
+
+   </details>
+
+3. `RulePriority.bsv`에서 `descending_urgency`가 두 선택 `rule`이 모두 실행 가능할
+   때만 결과를 바꾸는 까닭은 무엇일까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   긴급도는 충돌하는 실행 가능 `rule` 사이에서만 결정합니다. `chooseSafety`의
+   조건이 거짓이면 결정할 것이 없으므로 `chooseNormal`이 혼자 실행됩니다.
+
+   </details>
+
+4. 단언이 거짓일 때 `no_implicit_conditions`와 `mutually_exclusive`는 어떻게
+   다를까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   `no_implicit_conditions`는 컴파일러가 증명하므로 거짓이면 `G0005`로 컴파일이
+   중단됩니다. `mutually_exclusive`는 그대로 믿어지므로 거짓이어도 컴파일되고, 두
+   조건을 실제로 함께 참으로 만드는 시뮬레이션 실행만이 위반을 드러냅니다.
+
+   </details>
+
+5. `(* preempts = "urgent, background" *)`의 두 `rule`은 서로 다른 레지스터에 씁니다.
+   두 `rule`이 같은 사이클에 실행될 수 있을까요?
+
+   <details>
+   <summary>정답 보기</summary>
+
+   실행될 수 없습니다. `preempts`는 실제 충돌이 없어도 충돌을 강제하고 앞의 `rule`에
+   우선권을 줍니다. `urgent`가 실행되는 사이클에는 `background`가 실행되지 않습니다.
+
+   </details>
+
+아래 실습 문제는 이 장의 계약을 적용합니다. bounded buffer의 enqueue method에 붙은
+준비 상태 단언이 버퍼 자신의 상태와 모순되는 문제, 조건 없는 tick method를
+always-enabled RTL 프로토콜로 선언하는 문제, 의존하는 큐의 상태와 스케줄링 단언이
+모순되는 `rule`을 다루는 문제입니다.

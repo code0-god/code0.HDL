@@ -2,11 +2,26 @@ title:
   en: Readiness, module arguments, and synthesis boundaries
   ko: 준비 조건·모듈 인자·합성 경계
 summary:
-  en: "TODO: Readiness, module arguments, and synthesis boundaries"
-  ko: "TODO: 준비 조건·모듈 인자·합성 경계"
+  en: "Define a module with parameters, arguments and provisos, put a method's readiness condition in its header so that every calling rule stops when it is false, trace a stack through pushes and pops, and meet the conditions an interface needs at a synthesis boundary."
+  ko: 매개변수·인자·proviso가 있는 모듈을 정의하고, method의 준비 조건을 헤더에 두어 조건이 거짓이면 호출하는 모든 rule이 멈추게 하며, 스택을 push와 pop으로 추적하고, 합성 경계에서 인터페이스가 지켜야 할 조건을 확인합니다.
+objectives:
+  en:
+    - Write a module header with parameters, arguments, a provided interface and provisos, and instantiate it with the short form
+    - "Put a readiness condition in a method header and predict when a calling rule with no guard of its own stops firing"
+    - "Separate the three judgments between a rule and a state change: methods ready, rule enabled, rule fires"
+    - Decide whether an interface can become the ports of a separately synthesized module
+  ko:
+    - 매개변수·인자·제공 인터페이스·proviso가 있는 모듈 헤더를 쓰고 짧은 형식으로 인스턴스화할 수 있습니다
+    - method 헤더에 준비 조건을 두고, 자기 guard가 없는 호출 rule이 언제 멈추는지 예측할 수 있습니다
+    - "rule과 상태 변경 사이의 세 판단, 즉 method 준비·rule 활성화·rule 실행을 구분할 수 있습니다"
+    - 인터페이스가 분리 합성되는 모듈의 포트가 될 수 있는지 판정할 수 있습니다
 provides:
   - bsv/readiness-and-module-boundaries
-requires: []
+requires:
+  - bsv/module-interface
+  - bsv/guards
+  - bsv/rules-shared-state
+  - bsv/methods
 examples:
   - bsv/modules-and-interfaces#implicit-condition
   - bsv/modules-and-interfaces#summary
@@ -14,4 +29,15 @@ problems:
   - scheduling/implicit-condition
 checkpoint:
   kind: run
-remediation: []
+remediation:
+  - clock-reset-enable
+  - design-and-verification
+related:
+  - bsv/methods-value-action-actionvalue
+  - bsv/typeclasses-and-provisos
+  - bsv/guiding-the-compiler-with-attributes
+provenance:
+  - title: "BSV Language Reference Guide"
+    url: "https://github.com/B-Lang-org/bsc/tree/main/doc/BSV_ref_guide"
+    section: "§5 Modules and interfaces, and their instances"
+    mode: reference

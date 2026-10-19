@@ -6,8 +6,7 @@ description:
   ko: "printf 출력을 읽고 새 프레임이 이전 프레임의 합에 계속 더해지는 원인을 찾습니다."
 kind: verification
 order: 26
-relatedDocsPath: "chisel/printing"
-relatedExampleId: "printf"
+relatedExample: chisel/printing#printf
 runCommand: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
 waveform: false
 graderTop: "FrameSum"
