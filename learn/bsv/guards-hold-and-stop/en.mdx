@@ -1,3 +1,334 @@
-## 1. To be written {#todo}
+## 1. A guard chooses the cycles in which a rule may fire {#guard-chooses-cycles}
 
-This chapter is being merged.
+### 1.1 The explicit condition {#explicit-condition}
+
+The `Bool` expression in parentheses after a rule's name is its **explicit condition**, usually
+called its guard. It becomes combinational logic over the start-of-cycle state, evaluated every
+cycle. In a cycle where it is true the rule is ready; in a cycle where it is false the rule does
+nothing, and every register it would have written holds its value.
+
+**Form**
+
+```bsv
+rule name (explicitCondition);
+  actions;
+endrule
+```
+
+```bsv
+rule tick (running && count < 10);
+  count <= count + 1;
+endrule
+
+rule always_on;          // no condition means (True)
+  $display("tick");
+endrule
+```
+
+| Rule | Detail |
+|---|---|
+| What the guard may read | Any state and value in scope: registers, other values, method results |
+| When it is evaluated | Every cycle, against the values held at the start of that cycle |
+| If you leave it out | The condition is `True`; the rule is ready in every cycle |
+| What it decides | Whether the rule may fire in this cycle; never which value it writes |
+
+A guard is an ordinary `Bool` expression, so the operators of
+<Ref docs="bsv/bool-bit-and-functions">Bool, Bit and pure functions</Ref> combine conditions:
+`running && count < 10` is ready only in cycles where both parts hold.
+
+### 1.2 Holding is not an instruction {#holding-is-not-an-instruction}
+
+A register changes only when some firing rule writes it. There is no separate "hold" statement:
+a register that no rule writes in a cycle keeps its value through the edge. A false guard is
+therefore the `enable` of the fundamentals
+(<Ref docs="fundamentals/clock-reset-enable" section="enable-chooses-between-updating-holding">Enable chooses between updating and holding</Ref>),
+written as the condition under which the update happens rather than as a signal into the
+register.
+
+| Fundamentals | BSV |
+|---|---|
+| `enable = 1`: the register loads D | the guard is true and the rule fires: its `<=` writes are stored |
+| `enable = 0`: the register keeps Q | the guard is false: no write, the register holds |
+| reset | the initial value given to `mkReg`, applied before cycle 0 |
+
+**Note.** A false guard does not reset anything. A register that a stopped rule last wrote to 5
+still holds 5 many cycles later; only another rule's write, or a reset, changes it.
+
+### 1.3 Ready and fired {#ready-and-fired}
+
+Two words in this course stay apart: a rule is **ready** when its guard is true, and it
+**fires** when it actually runs in that cycle. In a design with one rule, or with rules whose
+guards are never true together, the two coincide. Readiness is a fact about the current state;
+firing is a decision the scheduler makes among the ready rules. The case where a ready rule does
+not fire is the subject of <Ref docs="bsv/rules-sharing-state" section="enabled-is-not-fired">Rules that share state</Ref>.
+
+## 2. A rule that writes what its guard tests stops itself {#rule-stops-itself}
+
+```bsv
+rule step (count < 5);
+  count <= count + 1;
+endrule
+```
+
+`step` tests `count` and writes `count`, so each firing moves the state toward the point where
+the guard turns false. The last firing happens in the cycle where `count` is 4: it reads 4,
+stores 5, and from the next cycle `count < 5` is false. The counter stops at 5, which is the
+first value the rule never fires on.
+
+| Guard | Values on which the rule fires | Last value the rule reads | Value the register stops at |
+|---|---|---|---|
+| `count < 5` | 0, 1, 2, 3, 4 | 4 | 5 |
+| `count <= 5` | 0, 1, 2, 3, 4, 5 | 5 | 6 |
+
+Choosing `<` or `<=` is the whole difference between stopping at the limit and one step past
+it. Read a guard by asking which values let the body run, then look at what the body stores on
+the last of them. The boundary cases of the fundamentals
+(<Ref docs="fundamentals/design-and-verification" section="cases-come-three-kinds-normal">normal, boundary and reset cases</Ref>)
+are exactly the cycles to check: the value just below the limit, the limit, and the reset value.
+
+## 3. Calls add conditions of their own {#composite-condition}
+
+So far every guard was written out. The methods a rule calls can also carry readiness
+conditions of their own, called **implicit conditions**. A FIFO's `deq` and `first` are not
+ready while the FIFO is empty, and its `enq` is not ready while it is full.
+
+```bsv
+rule move;              // no explicit condition
+  outq.enq(inq.first);  // first is not ready while inq is empty
+  inq.deq;
+endrule
+```
+
+A rule is enabled only when its explicit condition *and* the implicit condition of every
+method it calls are true, including methods called from inside other methods. This course
+calls that conjunction the **composite condition**. `move` names no condition, yet it cannot
+fire while `inq` is empty or `outq` is full. A method that is not ready blocks the whole rule;
+BSV never runs the rest of the body while skipping just that one call.
+
+The same holds for a method you define yourself. Below, the `if (count < 3)` after the method
+header is `bump`'s readiness condition; how to write one is taught in
+<Ref docs="bsv/readiness-and-module-boundaries" section="implicit-conditions">Readiness, module arguments, and synthesis boundaries</Ref>.
+
+```bsv
+// bump is ready only while count < 3
+method Action bump if (count < 3);
+  count <= count + 1;
+endmethod
+
+rule drive (cycles < 5);
+  c.bump;
+endrule
+// composite condition of drive: cycles < 5 && count < 3
+```
+
+Starting from `count = 0` and tracing cycle by cycle:
+
+| State at cycle start | Explicit | `bump` ready | `drive` | `count` after edge |
+|---|---|---|---|---|
+| `cycles = 0`, `count = 0` | true | true | may fire | 1 |
+| `cycles = 1`, `count = 1` | true | true | may fire | 2 |
+| `cycles = 2`, `count = 2` | true | true | may fire | 3 |
+| `cycles = 3`, `count = 3` | true | false | disabled | 3 |
+| `cycles = 4`, `count = 3` | true | false | disabled | 3 |
+
+In the last two rows, a separate rule that advances `cycles` keeps firing. A method that is not
+ready disables the rules that call it, not the whole module.
+
+**Note.** An ordinary `Reg` has no value-dependent implicit conditions on its read or write
+methods. In a design made only of registers, such as every example in this chapter, readiness
+follows from the explicit conditions alone. If a rule's explicit condition is true but it does
+not fire, check the readiness of every method on its call path first.
+
+## 4. A gap between two conditions stops everything silently {#gap-between-conditions}
+
+### 4.1 Matching two boundaries {#matching-boundaries}
+
+When one rule is meant to take over where another stops, the state left by the first rule's
+last firing must make the second rule's guard true. Write the stopping rule's guard as
+`count < S` and the waiting rule's as `count == F`.
+
+| Relationship | What happens |
+|---|---|
+| `S == F` | the second rule becomes ready in the cycle after the first stores `F` |
+| `S < F` | `count` stops at `S`; both guards are false and no rule fires again |
+| `S > F` | in the cycle where `count == F` both guards are true |
+
+The `S < F` case produces no message of any kind. Compilation succeeds, simulation runs, and
+the design sits in a state where nothing happens until the simulator's time limit ends it.
+
+### 4.2 Example: an unreachable condition {#guard-gap-example}
+
+`GuardGap.bsv` sets `S` to 3 and `F` to 5 on purpose. Because `finish` can never become ready,
+the file has a separate `tick` counter and a `watchdog` rule that prints `count` when `cycle`
+reaches 8 and ends the run. All three registers start from their `mkReg` values: `count` and
+`cycle` at 0 and `done` at `False`.
+
+<Example id="guard-gap" file="GuardGap.bsv" note="step stops at 3; finish waits for 5; the watchdog reports" />
+
+Predict before you run.
+
+<Check
+  id="count-climb"
+  question="How far does count get before nothing changes it any more?"
+  answer="3"
+  explanation="step fires while count is 0, 1 and 2, storing 1, 2 and 3. With count at 3 the guard count < 3 is false. finish needs count == 5, so no rule writes count again and it stays at 3."
+/>
+
+<Check
+  id="who-ends"
+  question="Which rule ends the simulation?"
+  options={["finish", "watchdog", "Neither: it runs until the time limit"]}
+  answer="watchdog"
+  explanation="finish is never ready, because count never reaches 5. tick advances cycle every cycle until 8, and watchdog fires when cycle == 8, prints the GUARD_GAP line and calls $finish."
+/>
+
+Press `Run`, then compare the output with this table.
+
+| Output | What it shows |
+|---|---|
+| The `GUARD_GAP` line, and nothing else | The watchdog ended the run; `finish` never fired |
+| `count=3` | `step`'s last firing read 2 and stored 3; no transition leads from 3 to 5 |
+
+The cause is not rule order and not a register delay; every firing was correct, and there is
+simply no transition from 3 to 5. Atomicity guarantees that each firing is complete, not that
+the design keeps making progress.
+
+## 5. Change one thing {#change-one-thing}
+
+Change `finish`'s guard to `count == 3 && !done` and run again. Then try `count == 16 && !done`.
+
+<Check
+  id="gap-closed"
+  question="With the guard count == 3 && !done, what changes in the output?"
+  options={["The GUARD_GAP line disappears; finish ends the run", "Both finish and the watchdog print", "Nothing: the watchdog still fires first"]}
+  answer="The GUARD_GAP line disappears; finish ends the run"
+  explanation="step's last firing stores 3, and in the following cycle count == 3 is true, so finish fires and calls $finish long before cycle reaches 8. The hand-off connects because the value the first rule stops at is the value the second rule waits for."
+/>
+
+| Change | Expected result |
+|---|---|
+| Make `finish`'s condition `count == 3 && !done` | The hand-off connects, `finish` ends the run, and no `GUARD_GAP` line appears |
+| Make `finish`'s condition `count == 16 && !done` | `Bit#(4)` holds only 0 to 15, so compilation stops with `T0051`, `Literal 16 is not a valid Bit#(4).` |
+
+The second edit does not run at all. The literal rule of
+<Ref docs="bsv/types-widths-and-conversion" section="unsized-literal-takes-target-width">Types, widths and explicit conversion</Ref>
+applies to a literal in a guard as anywhere else. A guard that can never be true because of the
+type is caught at compile time; a guard that can never be true because of the other rules is
+not.
+
+**Note.** `Bit#(4)` arithmetic wraps modulo 16: adding 1 to 15 at run time and storing the
+result in four bits gives 0. A literal 16, by contrast, can never be a `Bit#(4)` value, so it is
+rejected before anything runs.
+
+## 6. Apply it: stop exactly at the limit {#apply-stop-at-limit}
+
+The graded problem below is a counter with a `limit` register and the guard
+`count <= limit`. It runs one step past every limit, and because `atLimit` compares against a
+value the counter has already passed, the flag is true for one cycle and then false for good.
+Change only the comparison in the guard. Before running, use the table in section 2 to write
+down the last value the rule reads and the value the register settles at, for the default limit
+5 and for the limit 2 that the testbench sets later.
+
+<Check
+  id="le-overshoot"
+  question="With the guard count <= limit and limit = 5, what value does count settle at?"
+  answer="6"
+  explanation="The guard is still true when count is 5, so the rule fires once more, reads 5 and stores 6. Only then is count <= 5 false. With count < limit the last firing reads 4 and the register stops at 5."
+/>
+
+## 7. Common mistakes {#common-mistakes}
+
+### 7.1 Running one step past the limit {#one-step-past-limit}
+
+```bsv
+// Wrong: the rule still fires when count is 5, and stores 6
+rule step (count <= 5);  count <= count + 1;  endrule
+
+// Right: the last firing reads 4 and the register stops at 5
+rule step (count < 5);   count <= count + 1;  endrule
+```
+
+The guard decides the values the body runs on, and the register settles at what the body stores
+on the last of them. Check the guard against the limit value itself, not only a value in the
+middle.
+
+### 7.2 Leaving a gap between hand-off conditions {#gap-between-hand-off-conditions}
+
+```bsv
+// Wrong: count stops at 3, so finish never becomes ready
+rule step (count < 3);  count <= count + 1;  endrule
+rule finish (count == 5);  $finish(0);  endrule
+
+// Right: the value where step stops is the value finish waits for
+rule step (count < 5);  count <= count + 1;  endrule
+rule finish (count == 5);  $finish(0);  endrule
+```
+
+The symptom is a design that silently stops making progress. Check the value left by the last
+transition of one rule against the condition of the next.
+
+### 7.3 Waiting for an error when nothing fires {#no-error-when-nothing-fires}
+
+```bsv
+// Wrong expectation: a stalled design reports itself
+rule finish (count == 5);  $finish(0);  endrule
+
+// Right: an independent watchdog keeps a test finite and makes the stall visible
+rule tick (cycle < 8);  cycle <= cycle + 1;  endrule
+rule watchdog (cycle == 8);
+  $display("stalled at count=%0d", count);
+  $finish(0);
+endrule
+```
+
+No rule firing is a legal state, not an error, so neither `bsc` nor the simulator reports it.
+A testbench that waits for a condition should bound the wait itself.
+
+## 8. Summary {#summary}
+
+| Idea | Rule |
+|---|---|
+| guard | combinational condition over start-of-cycle state; chooses the cycles the rule may fire; omitted means `True` |
+| hold | a register written by no firing rule keeps its value; a false guard is an `enable` of 0 |
+| ready vs fired | a true guard makes a rule ready; firing is a separate decision of the scheduler |
+| stop | a rule that writes what its guard tests stops at the first value that makes the guard false |
+| off by one | `<` stops at the limit, `<=` one past it |
+| composite condition | explicit condition and the implicit condition of every called method; a method that is not ready blocks the whole rule |
+| gap | if the stopping value never satisfies the next guard, nothing fires and nothing reports it |
+| impossible literal | a guard literal outside the type's range is `T0051` at compile time |
+
+## 9. Check your understanding {#check-your-understanding}
+
+1. A hand-off uses `count < S` and `count == F` with `S < F`. What do you observe?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Once `count` reaches `S`, both conditions are false and no rule fires. There is no compile
+   error and no runtime error; the design just stops making progress.
+
+   </details>
+
+2. A rule calls `inq.first` and `inq.deq` and has no explicit condition. What happens while
+   `inq` is empty?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The implicit conditions of `first` and `deq` are false, so the whole rule is not ready and
+   does not fire. BSV never skips only the call that is not ready.
+
+   </details>
+
+3. `step (count < 5)` stopped at 5 ten cycles ago, and no other rule writes `count`. What does
+   `count` hold now?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Still 5. A false guard means no write, and a register that is not written holds its value; a
+   guard never resets state.
+
+   </details>
+
+The next chapter puts two rules in the same cycle and asks what happens when both are ready.
