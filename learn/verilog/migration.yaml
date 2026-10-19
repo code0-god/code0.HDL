@@ -1,0 +1,1283 @@
+# Where every section of the old lessons and reference chapters went.
+# Generated once at the merge from the old sources; the sources are gone, so
+# this is the record. tests/learn-content.test.mjs checks every target exists.
+sections:
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 1. The structure of a module
+  targetChapter: module-and-ports
+  targetSection: module-is-a-box-with-ports
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 1.1 The `initial` block and `$display`
+  targetChapter: module-and-ports
+  targetSection: initial-block-and-display
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 1.2 Lexical rules
+  targetChapter: module-and-ports
+  targetSection: lexical-rules
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 2. Values and literals
+  targetChapter: literals-width-and-sign
+  targetSection: four-state-values
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 2.1 Four-state values
+  targetChapter: literals-width-and-sign
+  targetSection: four-state-values
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 2.2 Writing a literal
+  targetChapter: literals-width-and-sign
+  targetSection: literal-width
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 2.3 Format specifiers
+  targetChapter: literals-width-and-sign
+  targetSection: format-specifiers
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: '2.4 Example: one value in several formats'
+  targetChapter: literals-width-and-sign
+  targetSection: literals-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/basic-syntax#literals
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 3. Vectors
+  targetChapter: vectors-and-operators
+  targetSection: vector-declaration
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 3.1 Declaring a vector
+  targetChapter: vectors-and-operators
+  targetSection: vector-declaration
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 3.2 Range selects
+  targetChapter: vectors-and-operators
+  targetSection: range-selects
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 3.3 Concatenation and replication
+  targetChapter: vectors-and-operators
+  targetSection: concatenation-and-replication
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 3.4 Assigning between different widths
+  targetChapter: literals-width-and-sign
+  targetSection: assigning-between-widths
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: '3.5 Example: extracting bit fields'
+  targetChapter: vectors-and-operators
+  targetSection: bit-fields-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/basic-syntax#vectors
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 4. Nets and variables
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: nets-and-variables
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 4.1 Two kinds of signal
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: nets-and-variables
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 4.2 Continuous and procedural assignment
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: continuous-and-procedural-assignment
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: '4.3 Example: a procedural assignment to a net'
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: net-assigned-in-always
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/basic-syntax#net-procedural
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 5. Common mistakes
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: assigning-net-from-procedural-code
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 5.1 Assigning a net from procedural code
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: assigning-net-from-procedural-code
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 5.2 Losing upper bits in a narrow target
+  targetChapter: literals-width-and-sign
+  targetSection: losing-upper-bits
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 5.3 Reading a variable before assigning it
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: reading-variable-before-assigning
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 5.4 Reading an output right after changing an input
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: reading-output-right-after-input-change
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 5.5 Leading spaces from `%d`
+  targetChapter: literals-width-and-sign
+  targetSection: leading-spaces-from-d
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 6. Summary
+  targetChapter: literals-width-and-sign
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 7. Check your understanding
+  targetChapter: vectors-and-operators
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: 8. Practice and next chapter
+  targetChapter: module-and-ports
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/verilog/basic-syntax
+  sourceSection: Reference
+  targetChapter: module-and-ports
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 1. Module definitions and ports
+  targetChapter: module-and-ports
+  targetSection: ansi-port-declarations
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 1.1 ANSI-style port declarations
+  targetChapter: module-and-ports
+  targetSection: ansi-port-declarations
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 1.2 Port directions and kinds
+  targetChapter: module-and-ports
+  targetSection: port-directions-and-kinds
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 1.3 The top module
+  targetChapter: module-and-ports
+  targetSection: top-module
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 2. Instances and port connections
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: creating-an-instance
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 2.1 Creating an instance
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: creating-an-instance
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 2.2 Named port connections
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: named-port-connections
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 2.3 Positional connections
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: positional-connections
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 2.4 Unconnected ports
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: unconnected-ports
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: '2.5 Example: one half-adder instance'
+  targetChapter: module-and-ports
+  targetSection: reading-the-testbench
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+  examples:
+  - verilog/module#half-adder
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 3. Parameters
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: declaring-a-parameter
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 3.1 Declaring a parameter
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: declaring-a-parameter
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 3.2 Overriding a parameter per instance
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: overriding-a-parameter
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 4. Expression width rules
+  targetChapter: literals-width-and-sign
+  targetSection: context-and-self-determined
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 4.1 Context-determined and self-determined widths
+  targetChapter: literals-width-and-sign
+  targetSection: context-and-self-determined
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 4.2 Widening on purpose, narrowing by accident
+  targetChapter: literals-width-and-sign
+  targetSection: widening-and-narrowing
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: '4.3 Example: averaging at two widths'
+  targetChapter: literals-width-and-sign
+  targetSection: average-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/module#expression-width
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 5. Building hierarchy from instances
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: internal-nets
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 5.1 Internal nets
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: internal-nets
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: '5.2 Example: a 4-bit ripple-carry adder'
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: example-ripple-carry-adder
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/module#ripple-adder
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 6. Connecting a port that does not exist
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: unknown-port-name
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/module#unknown-port
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 7. Common mistakes
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: mistake-positional-order
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 7.1 Positional connections in the wrong order
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: mistake-positional-order
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 7.2 Leaving an input unconnected
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: mistake-unconnected-input
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 7.3 Connecting a name that was never declared
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: mistake-undeclared-name
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 7.4 Connecting a signal of the wrong width
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: mistake-width-mismatch
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 7.5 An unsized literal widening an expression
+  targetChapter: literals-width-and-sign
+  targetSection: unsized-literal-widening
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 8. Summary
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 9. Check your understanding
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: 10. Practice and next chapter
+  targetChapter: module-and-ports
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/verilog/module
+  sourceSection: Reference
+  targetChapter: module-and-ports
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 1. The shape of a testbench
+  targetChapter: testbench-techniques
+  targetSection: shape-of-a-testbench
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 2. Time and procedural blocks
+  targetChapter: testbench-techniques
+  targetSection: hash-delay
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 2.1 The `#` delay
+  targetChapter: testbench-techniques
+  targetSection: hash-delay
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 2.2 `initial` and `always`
+  targetChapter: testbench-techniques
+  targetSection: initial-and-always
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 2.3 Generating a clock
+  targetChapter: testbench-techniques
+  targetSection: generating-a-clock
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 2.4 Event controls and waiting
+  targetChapter: testbench-techniques
+  targetSection: event-controls-and-waiting
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 3. The order of work inside one time step
+  targetChapter: registers-and-nonblocking
+  targetSection: scheduling-regions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 3.1 Scheduling regions
+  targetChapter: registers-and-nonblocking
+  targetSection: scheduling-regions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 3.2 `$display`, `$strobe`, and `$monitor`
+  targetChapter: registers-and-nonblocking
+  targetSection: display-strobe-monitor
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: '3.3 Example: tracing a counter at its edges'
+  targetChapter: registers-and-nonblocking
+  targetSection: counter-trace
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+  examples:
+  - verilog/testbench#counter-trace
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 4. Blocking and nonblocking assignment
+  targetChapter: registers-and-nonblocking
+  targetSection: nonblocking-assignment
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 4.1 How the two differ
+  targetChapter: registers-and-nonblocking
+  targetSection: nonblocking-assignment
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: '4.2 Example: swapping two registers'
+  targetChapter: registers-and-nonblocking
+  targetSection: swap-nonblocking-vs-blocking
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+  examples:
+  - verilog/testbench#nonblocking
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 5. Tasks and self-checking
+  targetChapter: testbench-techniques
+  targetSection: tasks
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 5.1 Tasks
+  targetChapter: testbench-techniques
+  targetSection: tasks
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 5.2 Comparing with `!==`
+  targetChapter: testbench-techniques
+  targetSection: comparing-with-case-inequality
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 5.3 `$fatal` and the watchdog
+  targetChapter: testbench-techniques
+  targetSection: fatal-and-watchdog
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: '5.4 Example: a self-checking accumulator test'
+  targetChapter: testbench-techniques
+  targetSection: example-self-checking-accumulator
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/testbench#self-check
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 6. Common mistakes
+  targetChapter: testbench-techniques
+  targetSection: mistake-always-no-delay
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 6.1 An `always` block with no delay
+  targetChapter: testbench-techniques
+  targetSection: mistake-always-no-delay
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 6.2 Forgetting `$finish`
+  targetChapter: testbench-techniques
+  targetSection: mistake-missing-finish
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 6.3 Missing `x` with `!=`
+  targetChapter: testbench-techniques
+  targetSection: mistake-inequality-misses-x
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 6.4 Changing inputs on the sampling edge
+  targetChapter: registers-and-nonblocking
+  targetSection: changing-inputs-on-sampling-edge
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 6.5 Printing a failure but exiting with 0
+  targetChapter: testbench-techniques
+  targetSection: mistake-exit-code-zero
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 7. Summary
+  targetChapter: testbench-techniques
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 8. Check your understanding
+  targetChapter: registers-and-nonblocking
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: 9. Practice and next chapter
+  targetChapter: registers-and-nonblocking
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/verilog/testbench
+  sourceSection: Reference
+  targetChapter: registers-and-nonblocking
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 1. The structure of a VCD file
+  targetChapter: register-stages-and-waveforms
+  targetSection: vcd-header-and-body
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 1.1 Header and body
+  targetChapter: register-stages-and-waveforms
+  targetSection: vcd-header-and-body
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 1.2 Only changes are logged
+  targetChapter: register-stages-and-waveforms
+  targetSection: only-changes-are-logged
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 2. Starting a recording
+  targetChapter: register-stages-and-waveforms
+  targetSection: dumpfile-and-dumpvars
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 2.1 `$dumpfile` and `$dumpvars`
+  targetChapter: register-stages-and-waveforms
+  targetSection: dumpfile-and-dumpvars
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: '2.2 Example: recording a counter'
+  targetChapter: register-stages-and-waveforms
+  targetSection: example-recording-the-counter
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - verilog/waveform#dump-counter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 3. `` `timescale ``
+  targetChapter: register-stages-and-waveforms
+  targetSection: time-unit-and-precision
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 3.1 Time unit and precision
+  targetChapter: register-stages-and-waveforms
+  targetSection: time-unit-and-precision
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: '3.2 Example: combinational versus registered paths'
+  targetChapter: register-stages-and-waveforms
+  targetSection: example-combinational-versus-registered
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - verilog/waveform#comb-vs-reg
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 4. Choosing what to record
+  targetChapter: waveform-recording
+  targetSection: scopes-and-depth
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 4.1 Scopes and depth
+  targetChapter: waveform-recording
+  targetSection: scopes-and-depth
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: '4.2 Example: skipping a level'
+  targetChapter: waveform-recording
+  targetSection: example-skipping-a-level
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - verilog/waveform#dump-scope
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 5. Common mistakes
+  targetChapter: waveform-recording
+  targetSection: mistake-no-dumpvars
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 5.1 Never calling `$dumpvars`
+  targetChapter: waveform-recording
+  targetSection: mistake-no-dumpvars
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 5.2 Starting the recording late
+  targetChapter: waveform-recording
+  targetSection: mistake-late-recording
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 5.3 A depth too small to reach the signal
+  targetChapter: waveform-recording
+  targetSection: mistake-depth-too-small
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 5.4 Fractional delays without `` `timescale ``
+  targetChapter: waveform-recording
+  targetSection: mistake-fraction-without-timescale
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 5.5 Looking for a value that exists only inside an expression
+  targetChapter: waveform-recording
+  targetSection: mistake-unnamed-expression
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 6. Summary
+  targetChapter: register-stages-and-waveforms
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 7. Check your understanding
+  targetChapter: register-stages-and-waveforms
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: 8. Practice and next chapter
+  targetChapter: register-stages-and-waveforms
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/verilog/waveform
+  sourceSection: Reference
+  targetChapter: register-stages-and-waveforms
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: lesson
+  sourcePath: learn/verilog/01-module-and-ports
+  sourceSection: 1. A module is a box with ports
+  targetChapter: module-and-ports
+  targetSection: module-is-a-box-with-ports
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/01-module-and-ports
+  sourceSection: 2. assign is a wire
+  targetChapter: module-and-ports
+  targetSection: assign-is-a-wire
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/module#half-adder
+- sourceType: lesson
+  sourcePath: learn/verilog/01-module-and-ports
+  sourceSection: 3. The testbench drives the inputs and reads the outputs
+  targetChapter: module-and-ports
+  targetSection: testbench-drives-and-reads
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/module#half-adder
+- sourceType: lesson
+  sourcePath: learn/verilog/01-module-and-ports
+  sourceSection: 4. Change one wire
+  targetChapter: module-and-ports
+  targetSection: change-one-wire
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/01-module-and-ports
+  sourceSection: 5. Summary
+  targetChapter: module-and-ports
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/02-vectors-and-operators
+  sourceSection: 1. A vector is several bits under one name
+  targetChapter: vectors-and-operators
+  targetSection: vector-declaration
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/02-vectors-and-operators
+  sourceSection: 2. Selects take bits out; braces put them together
+  targetChapter: vectors-and-operators
+  targetSection: selects-and-concatenation
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/basic-syntax#vectors
+- sourceType: lesson
+  sourcePath: learn/verilog/02-vectors-and-operators
+  sourceSection: 3. A wider or narrower target changes the value silently
+  targetChapter: vectors-and-operators
+  targetSection: width-mismatch-silent
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/02-vectors-and-operators
+  sourceSection: 4. Three families of operators give results of different widths
+  targetChapter: vectors-and-operators
+  targetSection: operator-families
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/02-vectors-and-operators
+  sourceSection: 5. Change one thing
+  targetChapter: vectors-and-operators
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/02-vectors-and-operators
+  sourceSection: '6. Practice: route a byte'
+  targetChapter: vectors-and-operators
+  targetSection: practice-route-a-byte
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/02-vectors-and-operators
+  sourceSection: 7. Summary
+  targetChapter: vectors-and-operators
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/03-literals-signed-and-width
+  sourceSection: 1. A literal carries its own width
+  targetChapter: literals-width-and-sign
+  targetSection: literal-width
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/basic-syntax#literals
+- sourceType: lesson
+  sourcePath: learn/verilog/03-literals-signed-and-width
+  sourceSection: 2. The same bits read as signed or unsigned
+  targetChapter: literals-width-and-sign
+  targetSection: signed-declaration
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/03-literals-signed-and-width
+  sourceSection: 3. An expression is computed at the width of its widest participant
+  targetChapter: literals-width-and-sign
+  targetSection: expression-width
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/module#expression-width
+- sourceType: lesson
+  sourcePath: learn/verilog/03-literals-signed-and-width
+  sourceSection: 4. Change one thing
+  targetChapter: literals-width-and-sign
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/03-literals-signed-and-width
+  sourceSection: '5. Practice: keep the carry'
+  targetChapter: literals-width-and-sign
+  targetSection: practice-keep-the-carry
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/03-literals-signed-and-width
+  sourceSection: 6. Summary
+  targetChapter: literals-width-and-sign
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/04-selecting-with-combinational-always
+  sourceSection: 1. A multiplexer picks one of its inputs
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: multiplexer-picks-one-input
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/04-selecting-with-combinational-always
+  sourceSection: '2. The first way: assign with ?:'
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: assign-with-conditional-operator
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/04-selecting-with-combinational-always
+  sourceSection: '3. The second way: always @* with case'
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: always-star-with-case
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/04-selecting-with-combinational-always
+  sourceSection: 4. Every path through the block must assign the output
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: every-path-assigns
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/04-selecting-with-combinational-always
+  sourceSection: 5. Blocking = is the assignment for combinational blocks
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: blocking-assignment-combinational
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/04-selecting-with-combinational-always
+  sourceSection: 6. Run a block that fails on purpose
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: net-assigned-in-always
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/basic-syntax#net-procedural
+- sourceType: lesson
+  sourcePath: learn/verilog/04-selecting-with-combinational-always
+  sourceSection: 7. Summary
+  targetChapter: nets-variables-and-combinational-always
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/05-registers-and-nonblocking
+  sourceSection: 1. always @(posedge clock) is the register
+  targetChapter: registers-and-nonblocking
+  targetSection: posedge-always-is-the-register
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/05-registers-and-nonblocking
+  sourceSection: 2. Nonblocking `<=` reads now and updates after everything else at the edge
+  targetChapter: registers-and-nonblocking
+  targetSection: nonblocking-assignment
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/05-registers-and-nonblocking
+  sourceSection: 3. Read a counter trace at the edge and after it
+  targetChapter: registers-and-nonblocking
+  targetSection: counter-trace
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/testbench#counter-trace
+- sourceType: lesson
+  sourcePath: learn/verilog/05-registers-and-nonblocking
+  sourceSection: 4. Two registers that swap, written twice
+  targetChapter: registers-and-nonblocking
+  targetSection: swap-nonblocking-vs-blocking
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/testbench#nonblocking
+- sourceType: lesson
+  sourcePath: learn/verilog/05-registers-and-nonblocking
+  sourceSection: 5. Change one thing
+  targetChapter: registers-and-nonblocking
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/05-registers-and-nonblocking
+  sourceSection: 6. Registers in a row delay by one edge each
+  targetChapter: registers-and-nonblocking
+  targetSection: two-stage-delay
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/05-registers-and-nonblocking
+  sourceSection: 7. Summary
+  targetChapter: registers-and-nonblocking
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/06-reset-and-enable-priority
+  sourceSection: 1. A synchronous reset is sampled at the edge like any other input
+  targetChapter: reset-enable-and-counters
+  targetSection: synchronous-reset
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/testbench#counter-trace
+- sourceType: lesson
+  sourcePath: learn/verilog/06-reset-and-enable-priority
+  sourceSection: 2. Enable means update or hold
+  targetChapter: reset-enable-and-counters
+  targetSection: enable-update-or-hold
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/06-reset-and-enable-priority
+  sourceSection: 3. Priority is the order of the if/else chain
+  targetChapter: reset-enable-and-counters
+  targetSection: priority-if-else-order
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/06-reset-and-enable-priority
+  sourceSection: 4. Wrap where the requirement says, not where the width runs out
+  targetChapter: reset-enable-and-counters
+  targetSection: wrap-at-requirement
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/06-reset-and-enable-priority
+  sourceSection: 5. Run, then fix two counters
+  targetChapter: reset-enable-and-counters
+  targetSection: run-then-fix-the-counter
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/06-reset-and-enable-priority
+  sourceSection: 6. Summary
+  targetChapter: reset-enable-and-counters
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/07-register-stages-and-observation
+  sourceSection: 1. Each register stage adds one edge of delay
+  targetChapter: register-stages-and-waveforms
+  targetSection: register-stage-one-edge-delay
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/07-register-stages-and-observation
+  sourceSection: 2. Say where you are looking before you compare numbers
+  targetChapter: register-stages-and-waveforms
+  targetSection: observation-time-table
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/07-register-stages-and-observation
+  sourceSection: 3. A waveform records every change with its time
+  targetChapter: register-stages-and-waveforms
+  targetSection: example-recording-the-counter
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/waveform#dump-counter
+- sourceType: lesson
+  sourcePath: learn/verilog/07-register-stages-and-observation
+  sourceSection: 4. Changes between edges are combinational; changes at edges are registers
+  targetChapter: register-stages-and-waveforms
+  targetSection: example-combinational-versus-registered
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/waveform#comb-vs-reg
+- sourceType: lesson
+  sourcePath: learn/verilog/07-register-stages-and-observation
+  sourceSection: 5. A rising-edge detector compares two samples
+  targetChapter: register-stages-and-waveforms
+  targetSection: rise-detector-compares-two-samples
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/07-register-stages-and-observation
+  sourceSection: '6. Practice: one pulse per rise'
+  targetChapter: register-stages-and-waveforms
+  targetSection: practice-one-pulse-per-rise
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/07-register-stages-and-observation
+  sourceSection: 7. Summary
+  targetChapter: register-stages-and-waveforms
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/08-instances-and-named-ports
+  sourceSection: 1. The full adder is the building block
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: full-adder-building-block
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/module#ripple-adder
+- sourceType: lesson
+  sourcePath: learn/verilog/08-instances-and-named-ports
+  sourceSection: 2. An instance is a copy of a module with its own name
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: creating-an-instance
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/08-instances-and-named-ports
+  sourceSection: 3. Internal nets carry one instance's output into another's input
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: example-ripple-carry-adder
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/module#ripple-adder
+- sourceType: lesson
+  sourcePath: learn/verilog/08-instances-and-named-ports
+  sourceSection: 4. The testbench compares the hierarchy with +
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: example-ripple-carry-adder
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - verilog/module#ripple-adder
+- sourceType: lesson
+  sourcePath: learn/verilog/08-instances-and-named-ports
+  sourceSection: 5. Change one thing
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: miswired-internal-net
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/08-instances-and-named-ports
+  sourceSection: '6. Practice: two half adders into a full adder'
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: practice-full-adder-wiring
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/08-instances-and-named-ports
+  sourceSection: 7. Summary
+  targetChapter: instances-hierarchy-and-parameters
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/09-state-machines-from-a-table
+  sourceSection: 1. A state machine is one register and two combinational blocks
+  targetChapter: state-machines
+  targetSection: register-and-two-combinational-blocks
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/09-state-machines-from-a-table
+  sourceSection: 2. The state table says everything before any code exists
+  targetChapter: state-machines
+  targetSection: state-table-first
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/09-state-machines-from-a-table
+  sourceSection: 3. The code follows the table part by part
+  targetChapter: state-machines
+  targetSection: code-follows-the-table
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/09-state-machines-from-a-table
+  sourceSection: 4. Predict the machine cycle by cycle
+  targetChapter: state-machines
+  targetSection: predict-cycle-by-cycle
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/09-state-machines-from-a-table
+  sourceSection: 5. The waveform must show three different kinds of signal
+  targetChapter: state-machines
+  targetSection: three-kinds-of-signal
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/09-state-machines-from-a-table
+  sourceSection: '6. Variation: a toggle as a two-state Moore machine'
+  targetChapter: state-machines
+  targetSection: toggle-moore-machine
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/09-state-machines-from-a-table
+  sourceSection: 7. Summary
+  targetChapter: state-machines
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/verilog/10-design-from-a-requirement
+  sourceSection: 1. A requirement answers six questions before you write a line
+  targetChapter: design-from-a-requirement
+  targetSection: six-questions
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/10-design-from-a-requirement
+  sourceSection: 2. A combinational mapping becomes a case with every code covered
+  targetChapter: design-from-a-requirement
+  targetSection: mapping-to-case
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/10-design-from-a-requirement
+  sourceSection: 3. A sequential contract becomes a chain in priority order
+  targetChapter: design-from-a-requirement
+  targetSection: contract-to-priority-chain
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/10-design-from-a-requirement
+  sourceSection: 4. Read the testbench before you read the trace
+  targetChapter: design-from-a-requirement
+  targetSection: read-the-testbench-first
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/10-design-from-a-requirement
+  sourceSection: 5. Check the way the grader checks
+  targetChapter: design-from-a-requirement
+  targetSection: check-like-the-grader
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/10-design-from-a-requirement
+  sourceSection: 6. Go
+  targetChapter: design-from-a-requirement
+  targetSection: go
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/verilog/10-design-from-a-requirement
+  sourceSection: 7. Summary
+  targetChapter: design-from-a-requirement
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id

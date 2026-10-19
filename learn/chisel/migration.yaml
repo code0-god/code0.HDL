@@ -1,0 +1,2962 @@
+# Where every section of the old lessons and reference chapters went.
+# Generated once at the merge from the old sources; the sources are gone, so
+# this is the record. tests/learn-content.test.mjs checks every target exists.
+sections:
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 1. A program that builds a circuit
+  targetChapter: module-io-and-connect
+  targetSection: program-that-builds-a-circuit
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 1.1 Elaboration and simulation
+  targetChapter: module-io-and-connect
+  targetSection: elaboration-and-simulation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 1.2 Scala values and Chisel values
+  targetChapter: module-io-and-connect
+  targetSection: scala-values-and-chisel-values
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 2. The shape of a Chisel module
+  targetChapter: module-io-and-connect
+  targetSection: defining-a-module
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 2.1 Defining a module
+  targetChapter: module-io-and-connect
+  targetSection: defining-a-module
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: '2.2 Ports: `IO`, `Input`, and `Output`'
+  targetChapter: module-io-and-connect
+  targetSection: ports-io-input-output
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 2.3 Connecting with `:=`
+  targetChapter: module-io-and-connect
+  targetSection: connection-operator
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 2.4 Generator parameters
+  targetChapter: module-io-and-connect
+  targetSection: generator-parameters
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 2.5 A minimal testbench
+  targetChapter: module-io-and-connect
+  targetSection: minimal-testbench
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 3. How the lab runs a Chisel example
+  targetChapter: module-io-and-connect
+  targetSection: how-the-lab-runs-an-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: '4. Example: one generator, two phases'
+  targetChapter: module-io-and-connect
+  targetSection: example-one-generator-two-phases
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/introduction#generator
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 5. Scala control flow cannot read hardware
+  targetChapter: module-io-and-connect
+  targetSection: scala-control-flow-cannot-read-hardware
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/introduction#scala-if
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 6. Connection is not assignment
+  targetChapter: module-io-and-connect
+  targetSection: connection-is-not-assignment
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/introduction#connect-not-assign
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 7. Common mistakes
+  targetChapter: module-io-and-connect
+  targetSection: mistake-scala-if-on-hardware
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 7.1 Branching on hardware with Scala `if`
+  targetChapter: module-io-and-connect
+  targetSection: mistake-scala-if-on-hardware
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 7.2 Using `=` for wiring
+  targetChapter: module-io-and-connect
+  targetSection: mistake-equals-for-wiring
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 7.3 Connecting a Scala number to a port
+  targetChapter: module-io-and-connect
+  targetSection: mistake-scala-number-to-port
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 7.4 Expecting `println` to show simulated values
+  targetChapter: module-io-and-connect
+  targetSection: mistake-println-in-module
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 8. Summary
+  targetChapter: module-io-and-connect
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 9. Check your understanding
+  targetChapter: module-io-and-connect
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: 10. Practice and next chapter
+  targetChapter: module-io-and-connect
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/introduction
+  sourceSection: Reference
+  targetChapter: module-io-and-connect
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 1. Expressions build circuits
+  targetChapter: bool-uint-and-operators
+  targetSection: expressions-build-circuits
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 2. Operators
+  targetChapter: bool-uint-and-operators
+  targetSection: bitwise-and-logical-operators
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 2.1 Bitwise and logical operators
+  targetChapter: bool-uint-and-operators
+  targetSection: bitwise-and-logical-operators
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 2.2 Arithmetic and comparison
+  targetChapter: bool-uint-and-operators
+  targetSection: arithmetic-and-comparison
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 2.3 Operator precedence
+  targetChapter: bool-uint-and-operators
+  targetSection: operator-precedence
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 2.4 Bit fields
+  targetChapter: bool-uint-and-operators
+  targetSection: bit-fields
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 2.5 `Cat` and `Fill`
+  targetChapter: bool-uint-and-operators
+  targetSection: cat-and-fill
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 2.6 Reduction operators
+  targetChapter: bool-uint-and-operators
+  targetSection: reduction-operators
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: '3. Example: the operator set'
+  targetChapter: bool-uint-and-operators
+  targetSection: example-operator-set
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/combinational-circuits#operators
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 4. Choosing between values
+  targetChapter: mux-when-and-wires
+  targetSection: mux-expression
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 4.1 `Mux`
+  targetChapter: mux-when-and-wires
+  targetSection: mux-expression
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 4.2 `Wire`
+  targetChapter: mux-when-and-wires
+  targetSection: wire-and-wiredefault
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 4.3 `when`, `.elsewhen`, and `.otherwise`
+  targetChapter: mux-when-and-wires
+  targetSection: when-elsewhen-otherwise
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 4.4 The last connection wins
+  targetChapter: mux-when-and-wires
+  targetSection: last-connection-wins
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 4.5 Every path must be driven
+  targetChapter: mux-when-and-wires
+  targetSection: every-path-must-be-driven
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: '5. Example: `Wire`, `when`, and last connection wins'
+  targetChapter: mux-when-and-wires
+  targetSection: example-wire-when
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/combinational-circuits#wire-when
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 6. Functions that return hardware
+  targetChapter: child-modules-and-generators
+  targetSection: def-builds-hardware
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: '7. Example: a ripple-carry adder from a function'
+  targetChapter: child-modules-and-generators
+  targetSection: example-ripple-adder
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/combinational-circuits#function-abstraction
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: '8. Failure: an output not driven on every path'
+  targetChapter: mux-when-and-wires
+  targetSection: failure-unconnected-output
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/combinational-circuits#unconnected-output
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 9. Common mistakes
+  targetChapter: bool-uint-and-operators
+  targetSection: mistake-double-equals
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 9.1 `==` instead of `===`
+  targetChapter: bool-uint-and-operators
+  targetSection: mistake-double-equals
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 9.2 Leaving out parentheses around a comparison
+  targetChapter: bool-uint-and-operators
+  targetSection: mistake-missing-parentheses
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 9.3 A `when` with no default
+  targetChapter: mux-when-and-wires
+  targetSection: mistake-when-without-default
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 9.4 Writing an override before the chain it should override
+  targetChapter: mux-when-and-wires
+  targetSection: mistake-override-before-chain
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 9.5 Reading `Cat` backwards
+  targetChapter: bool-uint-and-operators
+  targetSection: mistake-cat-backwards
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 10. Summary
+  targetChapter: bool-uint-and-operators
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 11. Check your understanding
+  targetChapter: mux-when-and-wires
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: 12. Practice and next chapter
+  targetChapter: bool-uint-and-operators
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/combinational-circuits
+  sourceSection: Reference
+  targetChapter: bool-uint-and-operators
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 1. Ground types
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: uint-sint-bool
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 1.1 `UInt`, `SInt`, and `Bool`
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: uint-sint-bool
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 1.2 Widths are Chisel values
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: widths-with-w
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 1.3 The same bits, different readings
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: same-bits-different-readings
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 2. Literals
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: literal-forms
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 2.1 Literal forms
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: literal-forms
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 2.2 How wide is a literal?
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: literal-width-table
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 2.3 An explicit width must fit
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: explicit-width-must-fit
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 3. Changing widths and readings
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: extension-and-truncation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 3.1 Extension and truncation at a connection
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: extension-and-truncation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 3.2 Making the width change explicit
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: pad-and-zext
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 3.3 Casts reinterpret bits
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: casts-reinterpret-bits
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: '4. Example: literal widths and extension'
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: example-literal-widths
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/data-types#literal-widths
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 5. Operator result widths
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: operator-result-widths
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: '6. Example: `+`, `+&`, and truncation'
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: example-expanding-add
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/data-types#expanding-add
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 7. A Chisel type is not hardware
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: chisel-type-is-not-hardware
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: '8. Failure: a literal that does not fit'
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: failure-literal-too-narrow
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/data-types#literal-too-narrow
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: '9. Failure: a Chisel type used as hardware'
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: failure-bare-chisel-type
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/data-types#bare-chisel-type
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 10. Common mistakes
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: mistake-width-without-w
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 10.1 Writing a width without `.W`
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: mistake-width-without-w
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 10.2 `5.U(3)` instead of `5.U(3.W)`
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: mistake-literal-bit-select
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 10.3 Expecting a wide port to rescue a carry
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: mistake-wide-port-carry
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 10.4 Casting after sign extension
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: mistake-cast-after-extension
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 10.5 Connecting a bare type
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: mistake-bare-type
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 11. Summary
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 12. Check your understanding
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: 13. Practice and next chapter
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/data-types
+  sourceSection: Reference
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 1. The two-way `Mux`
+  targetChapter: selection-utilities
+  targetSection: form-and-meaning
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 1.1 Form and meaning
+  targetChapter: selection-utilities
+  targetSection: form-and-meaning
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 1.2 Nesting `Mux` for more inputs
+  targetChapter: selection-utilities
+  targetSection: nesting-mux-for-more-inputs
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 2. Selecting from a list of conditions or keys
+  targetChapter: selection-utilities
+  targetSection: muxcase-the-first-true-condition-wins
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: '2.1 `MuxCase`: the first true condition wins'
+  targetChapter: selection-utilities
+  targetSection: muxcase-the-first-true-condition-wins
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: '2.2 `MuxLookup`: compare one key with constants'
+  targetChapter: selection-utilities
+  targetSection: muxlookup-compare-one-key-with-constants
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 2.3 `Vec` indexing as a lookup table
+  targetChapter: selection-utilities
+  targetSection: vec-indexing-as-a-lookup-table
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 3. Selecting with a vector of selectors
+  targetChapter: selection-utilities
+  targetSection: prioritymux-the-lowest-index-wins
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: '3.1 `PriorityMux`: the lowest index wins'
+  targetChapter: selection-utilities
+  targetSection: prioritymux-the-lowest-index-wins
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: '3.2 `Mux1H`: exactly one selector is true'
+  targetChapter: selection-utilities
+  targetSection: mux1h-exactly-one-selector-is-true
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 3.3 The family at a glance
+  targetChapter: selection-utilities
+  targetSection: the-family-at-a-glance
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: '4. Example: five ways to say the same thing'
+  targetChapter: selection-utilities
+  targetSection: example-five-ways-to-say-the
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/muxes-and-input-selection#mux-family
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: '5. Example: when the selectors overlap'
+  targetChapter: selection-utilities
+  targetSection: example-when-the-selectors-overlap
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/muxes-and-input-selection#priority
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 6. Common mistakes
+  targetChapter: selection-utilities
+  targetSection: branches-of-different-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 6.1 Branches of different types
+  targetChapter: selection-utilities
+  targetSection: branches-of-different-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 6.2 A comparison without parentheses inside a pair
+  targetChapter: selection-utilities
+  targetSection: a-comparison-without-parentheses-inside-a
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 6.3 The old three-argument `MuxLookup`
+  targetChapter: selection-utilities
+  targetSection: the-old-three-argument-muxlookup
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 6.4 `Mux1H` on selectors that can overlap
+  targetChapter: selection-utilities
+  targetSection: mux1h-on-selectors-that-can-overlap
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 6.5 A Scala `Boolean` as the selector
+  targetChapter: selection-utilities
+  targetSection: a-scala-boolean-as-the-selector
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 7. Summary
+  targetChapter: selection-utilities
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 8. Check your understanding
+  targetChapter: selection-utilities
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: 9. Practice and next chapter
+  targetChapter: selection-utilities
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/muxes-and-input-selection
+  sourceSection: Reference
+  targetChapter: selection-utilities
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 1. Current value and next value
+  targetChapter: registers-and-step
+  targetSection: a-register-has-a-current-value
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 1.1 Reading a register as two values
+  targetChapter: registers-and-step
+  targetSection: a-register-has-a-current-value
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 1.2 Stepping cycles in chiseltest
+  targetChapter: registers-and-step
+  targetSection: stepping-cycles-in-chiseltest
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 2. The register constructors
+  targetChapter: registers-and-step
+  targetSection: the-register-constructors
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: '2.1 `RegNext`: a one-cycle delay'
+  targetChapter: registers-and-step
+  targetSection: regnext-a-one-cycle-delay
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: '2.2 `RegInit`: state with a reset value'
+  targetChapter: registers-and-step
+  targetSection: reginit-state-with-a-reset-value
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: '2.3 `Reg`: state with no reset value'
+  targetChapter: registers-and-step
+  targetSection: reg-state-with-no-reset-value
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 3. Delays and rising-edge detection
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: rising-edge-detection
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 3.1 How an edge detector works
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: rising-edge-detection
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: '3.2 Example: a delayed copy and a rising edge'
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: example-edge-detector
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/sequential-circuits#regnext
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 4. Counters, pulses, and toggles
+  targetChapter: registers-and-step
+  targetSection: scala-functions-that-return-registers
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 4.1 Scala functions that return registers
+  targetChapter: registers-and-step
+  targetSection: scala-functions-that-return-registers
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 4.2 Sizing a counter with `log2Ceil`
+  targetChapter: registers-and-step
+  targetSection: sizing-a-counter-with-log2ceil
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: '4.3 Example: a blinking output'
+  targetChapter: registers-and-step
+  targetSection: a-counter-is-two-lines
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/sequential-circuits#counter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 5. Reset
+  targetChapter: conditional-update-and-reset
+  targetSection: reset-scope
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 5.1 Which registers reset changes
+  targetChapter: conditional-update-and-reset
+  targetSection: reset-scope
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: '5.2 Example: four registers through a reset'
+  targetChapter: conditional-update-and-reset
+  targetSection: example-reset-demo
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/sequential-circuits#reset-behavior
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 6. Reset types
+  targetChapter: conditional-update-and-reset
+  targetSection: three-reset-types
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 6.1 Three reset types
+  targetChapter: conditional-update-and-reset
+  targetSection: three-reset-types
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 6.2 Forcing the reset type
+  targetChapter: conditional-update-and-reset
+  targetSection: forcing-the-reset-type
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 6.3 Changing the reset for a region with `withReset`
+  targetChapter: conditional-update-and-reset
+  targetSection: withreset
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 7. Common mistakes
+  targetChapter: registers-and-step
+  targetSection: expecting-a-register-to-show-its
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 7.1 Expecting a register to show its new value in the same cycle
+  targetChapter: registers-and-step
+  targetSection: expecting-a-register-to-show-its
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 7.2 Giving a reset value no width
+  targetChapter: registers-and-step
+  targetSection: giving-a-reset-value-no-width
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 7.3 Expecting a counter to stop at `max` without a wrap
+  targetChapter: registers-and-step
+  targetSection: expecting-a-counter-to-stop-at
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 7.4 Expecting reset to act the moment you poke it
+  targetChapter: conditional-update-and-reset
+  targetSection: reset-acts-only-at-an-edge
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 8. Summary
+  targetChapter: registers-and-step
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 9. Check your understanding
+  targetChapter: registers-and-step
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: 10. Practice and next chapter
+  targetChapter: registers-and-step
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/sequential-circuits
+  sourceSection: Reference
+  targetChapter: registers-and-step
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 1. The shape of a testbench
+  targetChapter: registers-and-step
+  targetSection: test-and-the-dut-handle
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 1.1 `test` and the `dut` handle
+  targetChapter: registers-and-step
+  targetSection: test-and-the-dut-handle
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 1.2 What happens before your code runs
+  targetChapter: testbench-techniques
+  targetSection: what-happens-before-your-code-runs
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 2. Driving and reading ports
+  targetChapter: registers-and-step
+  targetSection: poke-driving-an-input
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: '2.1 `poke`: driving an input'
+  targetChapter: registers-and-step
+  targetSection: poke-driving-an-input
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: '2.2 `peek`: reading a port'
+  targetChapter: registers-and-step
+  targetSection: peek-reading-a-port
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: '2.3 `expect`: checking a port'
+  targetChapter: registers-and-step
+  targetSection: expect-checking-a-port
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: '2.4 `clock.step`: advancing time'
+  targetChapter: registers-and-step
+  targetSection: clock-step-advancing-time
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: '2.5 Example: driving and observing an accumulator'
+  targetChapter: registers-and-step
+  targetSection: poke-sets-peek-reads-now-step
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/testbench#poke-peek-expect
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 3. Reading a failed expectation
+  targetChapter: testbench-techniques
+  targetSection: reading-a-failed-expectation
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/testbench#expect-failure
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 4. Waiting for an event
+  targetChapter: testbench-techniques
+  targetSection: wait-loops
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 4.1 Wait loops
+  targetChapter: testbench-techniques
+  targetSection: wait-loops
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 4.2 The idle-cycle timeout
+  targetChapter: testbench-techniques
+  targetSection: the-idle-cycle-timeout
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: '4.3 Example: a wait loop that never ends'
+  targetChapter: testbench-techniques
+  targetSection: example-a-wait-loop-that-never-ends
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - chisel/testbench#timeout
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 5. Common mistakes
+  targetChapter: registers-and-step
+  targetSection: comparing-a-peeked-literal-with-a
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 5.1 Comparing a peeked literal with a Scala number
+  targetChapter: registers-and-step
+  targetSection: comparing-a-peeked-literal-with-a
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 5.2 Checking a register before stepping
+  targetChapter: registers-and-step
+  targetSection: checking-a-register-before-stepping
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 5.3 Forgetting that pokes persist
+  targetChapter: registers-and-step
+  targetSection: forgetting-that-pokes-persist
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 5.4 A wait loop without `step`
+  targetChapter: testbench-techniques
+  targetSection: a-wait-loop-without-step
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 5.5 Poking an output
+  targetChapter: registers-and-step
+  targetSection: poking-an-output
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 6. Summary
+  targetChapter: testbench-techniques
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 7. Check your understanding
+  targetChapter: testbench-techniques
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: 8. Practice and next chapter
+  targetChapter: registers-and-step
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/testbench
+  sourceSection: Reference
+  targetChapter: registers-and-step
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 1. What a VCD file records
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: declarations-and-change-log
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 1.1 Declarations and a change log
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: declarations-and-change-log
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 1.2 Which signals are recorded
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: which-signals-are-recorded
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 2. Recording a VCD with chiseltest
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: writevcdannotation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 2.1 `WriteVcdAnnotation`
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: writevcdannotation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 2.2 Handing the file to the lab
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: handing-the-file-to-the-lab
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: '2.3 Example: recording a blinker'
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: example-blinker-waveform
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 3. Common mistakes
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: copying-inside-the-test-body
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 3.1 Copying the VCD inside the test body
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: copying-inside-the-test-body
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 3.2 Leaving out the test name
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: leaving-out-the-test-name
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 3.3 Expecting an unnamed expression in the waveform
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: unnamed-expression-in-waveform
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 3.4 Reading a poke as a register change
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: reading-a-poke-as-a-register-change
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 3.5 Copying without checking
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: copying-without-checking
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 4. Summary
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 5. Check your understanding
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: 6. Practice and where to go next
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: apply-edges-and-waveforms
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/chisel/waveform
+  sourceSection: Reference
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 1. Aggregates
+  targetChapter: bundles-and-vecs
+  targetSection: aggregates
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 2. `Bundle`
+  targetChapter: bundles-and-vecs
+  targetSection: defining-a-bundle
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 2.1 Defining a `Bundle`
+  targetChapter: bundles-and-vecs
+  targetSection: defining-a-bundle
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 2.2 Using a `Bundle` as a port or wire
+  targetChapter: bundles-and-vecs
+  targetSection: bundle-as-port-or-wire
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 2.3 Packing and unpacking
+  targetChapter: bundles-and-vecs
+  targetSection: packing-and-unpacking
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: '3. Example: a `Bundle` and its bit layout'
+  targetChapter: bundles-and-vecs
+  targetSection: example-bundle-layout
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/bundles-and-vecs#bundle
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 4. `Vec`
+  targetChapter: bundles-and-vecs
+  targetSection: vec-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 4.1 `Vec` types
+  targetChapter: bundles-and-vecs
+  targetSection: vec-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: '4.2 `VecInit`: a `Vec` of hardware values'
+  targetChapter: bundles-and-vecs
+  targetSection: vecinit
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 4.3 Scala indices and hardware indices
+  targetChapter: bundles-and-vecs
+  targetSection: scala-and-hardware-indices
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: '5. Example: `Vec`, `VecInit`, and indexing'
+  targetChapter: bundles-and-vecs
+  targetSection: example-vec-indexing
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/bundles-and-vecs#vec
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 6. Port directions and `Flipped`
+  targetChapter: bundles-and-vecs
+  targetSection: directions-on-fields
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 6.1 Directions on fields
+  targetChapter: bundles-and-vecs
+  targetSection: directions-on-fields
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 6.2 `Flipped`
+  targetChapter: bundles-and-vecs
+  targetSection: flipped
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 6.3 What a module may drive
+  targetChapter: bundles-and-vecs
+  targetSection: what-a-module-may-drive
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: '7. Example: `Flipped` and port directions'
+  targetChapter: bundles-and-vecs
+  targetSection: example-flipped
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/bundles-and-vecs#flipped
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 8. Common mistakes
+  targetChapter: bundles-and-vecs
+  targetSection: forgetting-new
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 8.1 Forgetting `new` for a user-defined `Bundle`
+  targetChapter: bundles-and-vecs
+  targetSection: forgetting-new
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 8.2 Declaring fields in the wrong order
+  targetChapter: bundles-and-vecs
+  targetSection: fields-in-the-wrong-order
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 8.3 Expecting a `Vec` to pack like a `Bundle`
+  targetChapter: bundles-and-vecs
+  targetSection: vec-packs-unlike-bundle
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 8.4 Using a selector that is too wide
+  targetChapter: bundles-and-vecs
+  targetSection: selector-too-wide
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 8.5 Missing `Flipped` on the receiving side
+  targetChapter: bundles-and-vecs
+  targetSection: missing-flipped
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 9. Summary
+  targetChapter: bundles-and-vecs
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 10. Check your understanding
+  targetChapter: bundles-and-vecs
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: 11. Practice and next chapter
+  targetChapter: bundles-and-vecs
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/bundles-and-vecs
+  sourceSection: Reference
+  targetChapter: bundles-and-vecs
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 1. Defining a module
+  targetChapter: child-modules-and-generators
+  targetSection: the-module-class
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 1.1 The module class
+  targetChapter: child-modules-and-generators
+  targetSection: the-module-class
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 1.2 The implicit clock and reset
+  targetChapter: child-modules-and-generators
+  targetSection: implicit-clock-and-reset
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 1.3 Class, instance, and module definition
+  targetChapter: child-modules-and-generators
+  targetSection: class-instance-definition
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 2. Instantiating children and wiring ports
+  targetChapter: child-modules-and-generators
+  targetSection: module-new
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 2.1 `Module(new ...)`
+  targetChapter: child-modules-and-generators
+  targetSection: module-new
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 2.2 Port directions as the parent sees them
+  targetChapter: child-modules-and-generators
+  targetSection: port-directions-from-the-parent
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: '2.3 Example: a 4-way multiplexer from three 2-way ones'
+  targetChapter: child-modules-and-generators
+  targetSection: example-mux4
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/modules#hierarchy
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 3. Parameterized modules
+  targetChapter: child-modules-and-generators
+  targetSection: constructor-parameters
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 3.1 Constructor parameters
+  targetChapter: child-modules-and-generators
+  targetSection: constructor-parameters
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 3.2 Checking parameters with `require`
+  targetChapter: child-modules-and-generators
+  targetSection: require
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 3.3 Naming definitions with `desiredName`
+  targetChapter: child-modules-and-generators
+  targetSection: desiredname
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: '3.4 Example: saturating adders of two widths'
+  targetChapter: child-modules-and-generators
+  targetSection: example-satadd
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/modules#parameterized
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 4. Functional module creation
+  targetChapter: child-modules-and-generators
+  targetSection: companion-apply
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 4.1 A module you can call
+  targetChapter: child-modules-and-generators
+  targetSection: companion-apply
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: '4.2 Example: a tree of maximum units'
+  targetChapter: child-modules-and-generators
+  targetSection: example-max4
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/modules#functional-creation
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 4.3 Child module, Scala function, or companion `apply`
+  targetChapter: child-modules-and-generators
+  targetSection: child-function-or-apply
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 5. Common mistakes
+  targetChapter: child-modules-and-generators
+  targetSection: new-without-module
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 5.1 Using `new` without `Module(...)`
+  targetChapter: child-modules-and-generators
+  targetSection: new-without-module
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 5.2 Leaving a child input undriven
+  targetChapter: child-modules-and-generators
+  targetSection: undriven-child-input
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 5.3 Expecting two identical `apply` calls to share one instance
+  targetChapter: child-modules-and-generators
+  targetSection: two-apply-calls
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 5.4 Leaving parameterized definitions unnamed
+  targetChapter: child-modules-and-generators
+  targetSection: unnamed-definitions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 6. Summary
+  targetChapter: child-modules-and-generators
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 7. Check your understanding
+  targetChapter: child-modules-and-generators
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: 8. Practice and next chapter
+  targetChapter: child-modules-and-generators
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/modules
+  sourceSection: Reference
+  targetChapter: child-modules-and-generators
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 1. Declaring an enumeration
+  targetChapter: enums-and-state-machines
+  targetSection: chiselenum-and-value
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 1.1 `ChiselEnum` and `Value`
+  targetChapter: enums-and-state-machines
+  targetSection: chiselenum-and-value
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 1.2 How Chisel numbers values and picks the width
+  targetChapter: enums-and-state-machines
+  targetSection: how-chisel-numbers-values-and-picks
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 1.3 Explicit encodings
+  targetChapter: enums-and-state-machines
+  targetSection: explicit-encodings
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 2. Using enum values in hardware
+  targetChapter: enums-and-state-machines
+  targetSection: enum-types-for-ports-wires-and
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 2.1 Enum types for ports, wires, and registers
+  targetChapter: enums-and-state-machines
+  targetSection: enum-types-for-ports-wires-and
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 2.2 Comparing enum values
+  targetChapter: enums-and-state-machines
+  targetSection: comparing-enum-values
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 2.3 Branching with `switch` and `is`
+  targetChapter: enums-and-state-machines
+  targetSection: branching-with-switch-and-is
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: '2.4 Example: a timer state machine'
+  targetChapter: enums-and-state-machines
+  targetSection: example-a-timer-state-machine
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/enumerations#fsm
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 3. Converting between enums and bits
+  targetChapter: enums-and-state-machines
+  targetSection: from-enum-to-bits-asuint
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: '3.1 From enum to bits: `asUInt`'
+  targetChapter: enums-and-state-machines
+  targetSection: from-enum-to-bits-asuint
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: '3.2 From bits to enum: plain cast and `safe`'
+  targetChapter: enums-and-state-machines
+  targetSection: from-bits-to-enum-plain-cast
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: '3.3 Example: decoding opcodes with `safe`'
+  targetChapter: enums-and-state-machines
+  targetSection: example-decoding-opcodes-with-safe
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/enumerations#enum-cast
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 4. Common mistakes
+  targetChapter: enums-and-state-machines
+  targetSection: comparing-an-enum-with-a-number
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 4.1 Comparing an enum with a number
+  targetChapter: enums-and-state-machines
+  targetSection: comparing-an-enum-with-a-number
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 4.2 Forgetting `chisel3.util` for `switch`
+  targetChapter: enums-and-state-machines
+  targetSection: forgetting-chisel3-util-for-switch
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 4.3 Casting raw bits without `safe`
+  targetChapter: enums-and-state-machines
+  targetSection: casting-raw-bits-without-safe
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 4.4 Explicit encodings out of order
+  targetChapter: enums-and-state-machines
+  targetSection: explicit-encodings-out-of-order
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 4.5 A wire that some `switch` branch never assigns
+  targetChapter: enums-and-state-machines
+  targetSection: a-wire-that-some-switch-branch
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 5. Summary
+  targetChapter: enums-and-state-machines
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 6. Check your understanding
+  targetChapter: enums-and-state-machines
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: 7. Practice and next chapter
+  targetChapter: enums-and-state-machines
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/enumerations
+  sourceSection: Reference
+  targetChapter: enums-and-state-machines
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 1. Read latency is the whole difference
+  targetChapter: memories
+  targetSection: read-latency-is-the-difference
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 2. Read-only memories with `VecInit`
+  targetChapter: memories
+  targetSection: table-of-literals
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 2.1 A table of literals
+  targetChapter: memories
+  targetSection: table-of-literals
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 2.2 `Counter`
+  targetChapter: memories
+  targetSection: counter
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: '2.3 Example: walking a table of primes'
+  targetChapter: memories
+  targetSection: example-prime-rom
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/memories#rom
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 3. The combinational-read memory `Mem`
+  targetChapter: memories
+  targetSection: mem-declare-write-read
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 3.1 Declaring, writing, and reading
+  targetChapter: memories
+  targetSection: mem-declare-write-read
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 4. The synchronous-read memory `SyncReadMem`
+  targetChapter: memories
+  targetSection: syncreadmem-read-latency
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 4.1 Declaration and read latency
+  targetChapter: memories
+  targetSection: syncreadmem-read-latency
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 4.2 When read data is undefined
+  targetChapter: memories
+  targetSection: undefined-read-data
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: '4.3 Example: the same addresses from both memories'
+  targetChapter: memories
+  targetSection: example-read-latency
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/memories#read-latency
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 5. Ports, masks, and the `SRAM` API
+  targetChapter: memories
+  targetSection: write-masks
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 5.1 Write masks
+  targetChapter: memories
+  targetSection: write-masks
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 5.2 Single-ported memories and `SRAM`
+  targetChapter: memories
+  targetSection: single-port-and-sram
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 6. Choosing a memory
+  targetChapter: memories
+  targetSection: choosing-a-memory
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 7. Common mistakes
+  targetChapter: memories
+  targetSection: writing-without-when
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 7.1 Writing without a `when`
+  targetChapter: memories
+  targetSection: writing-without-when
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 7.2 Reading and writing one `SyncReadMem` address at the same time
+  targetChapter: memories
+  targetSection: read-during-write
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 7.3 Sending ROM values through a narrow port
+  targetChapter: memories
+  targetSection: narrow-output-port
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 7.4 Declaring a large memory as `Mem`
+  targetChapter: memories
+  targetSection: large-memory-as-mem
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 8. Summary
+  targetChapter: memories
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 9. Check your understanding
+  targetChapter: memories
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: 10. Practice and next chapter
+  targetChapter: memories
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/memories
+  sourceSection: Reference
+  targetChapter: memories
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 1. Interfaces as `Bundle` types
+  targetChapter: interfaces-and-connections
+  targetSection: an-interface-class
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 1.1 An interface class
+  targetChapter: interfaces-and-connections
+  targetSection: an-interface-class
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 1.2 Adding fields by inheritance
+  targetChapter: interfaces-and-connections
+  targetSection: adding-fields-by-inheritance
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 1.3 Reversing directions with `Flipped`
+  targetChapter: interfaces-and-connections
+  targetSection: reversing-directions-with-flipped
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 1.4 A `Vec` of interfaces
+  targetChapter: interfaces-and-connections
+  targetSection: a-vec-of-interfaces
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 2. Bulk connection with `<>`
+  targetChapter: interfaces-and-connections
+  targetSection: what-does
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 2.1 What `<>` does
+  targetChapter: interfaces-and-connections
+  targetSection: what-does
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 2.2 Connection rules
+  targetChapter: interfaces-and-connections
+  targetSection: connection-rules
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: '2.3 Example: an interface family connected in a chain'
+  targetChapter: interfaces-and-connections
+  targetSection: example-an-interface-family-connected-in
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/interfaces-and-connections#bundle-inheritance
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 3. A field with no partner
+  targetChapter: interfaces-and-connections
+  targetSection: example-two-interfaces-with-different-fields
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: '3.1 Example: two interfaces with different fields'
+  targetChapter: interfaces-and-connections
+  targetSection: example-two-interfaces-with-different-fields
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/interfaces-and-connections#bulk-mismatch
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 4. Ready-valid with `Decoupled`
+  targetChapter: interfaces-and-connections
+  targetSection: the-decoupled-interface
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 4.1 The `Decoupled` interface
+  targetChapter: interfaces-and-connections
+  targetSection: the-decoupled-interface
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 4.2 `Queue`
+  targetChapter: interfaces-and-connections
+  targetSection: queue
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: '4.3 Example: ready-valid through a queue'
+  targetChapter: interfaces-and-connections
+  targetSection: example-ready-valid-through-a-queue
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/interfaces-and-connections#decoupled-queue
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 5. Choosing a connection operator
+  targetChapter: interfaces-and-connections
+  targetSection: choosing-a-connection-operator
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 6. Common mistakes
+  targetChapter: interfaces-and-connections
+  targetSection: connecting-a-ready-valid-link-with
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 6.1 Connecting a ready-valid link with `:=`
+  targetChapter: interfaces-and-connections
+  targetSection: connecting-a-ready-valid-link-with
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 6.2 Forgetting `Flipped` on the consumer side
+  targetChapter: interfaces-and-connections
+  targetSection: forgetting-flipped-on-the-consumer-side
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 6.3 Using `:=` between interfaces with different fields
+  targetChapter: interfaces-and-connections
+  targetSection: using-between-interfaces-with-different-fields
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 6.4 Advancing on `valid` instead of `fire`
+  targetChapter: interfaces-and-connections
+  targetSection: advancing-on-valid-instead-of-fire
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 7. Summary
+  targetChapter: interfaces-and-connections
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 8. Check your understanding
+  targetChapter: interfaces-and-connections
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: 9. Practice and next chapter
+  targetChapter: interfaces-and-connections
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/interfaces-and-connections
+  sourceSection: Reference
+  targetChapter: interfaces-and-connections
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 1. Two kinds of parameter
+  targetChapter: polymorphism-and-parameterization
+  targetSection: two-kinds-of-parameter
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 2. Type parameters
+  targetChapter: polymorphism-and-parameterization
+  targetSection: generic-functions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 2.1 Generic functions
+  targetChapter: polymorphism-and-parameterization
+  targetSection: generic-functions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 2.2 Upper bounds
+  targetChapter: polymorphism-and-parameterization
+  targetSection: upper-bounds
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 2.3 Generic modules and the `gen` template
+  targetChapter: polymorphism-and-parameterization
+  targetSection: generic-modules-and-the-gen-template
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: '2.4 Example: one class, two payload types'
+  targetChapter: polymorphism-and-parameterization
+  targetSection: example-one-class-two-payload-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/polymorphism-and-parameterization#type-parameter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 3. Value parameters
+  targetChapter: polymorphism-and-parameterization
+  targetSection: constructor-arguments-and-scala-if
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 3.1 Constructor arguments and Scala `if`
+  targetChapter: polymorphism-and-parameterization
+  targetSection: constructor-arguments-and-scala-if
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 3.2 Grouping parameters in a `case class`
+  targetChapter: polymorphism-and-parameterization
+  targetSection: grouping-parameters-in-a-case-class
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 3.3 Optional ports with `Option`
+  targetChapter: polymorphism-and-parameterization
+  targetSection: optional-ports-with-option
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: '3.4 Example: a configuration object and an optional port'
+  targetChapter: polymorphism-and-parameterization
+  targetSection: example-a-configuration-object-and-an
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/polymorphism-and-parameterization#scala-parameters
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 4. Passing a module as a parameter
+  targetChapter: polymorphism-and-parameterization
+  targetSection: passing-a-module-as-a-parameter
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 5. Common mistakes
+  targetChapter: polymorphism-and-parameterization
+  targetSection: passing-hardware-as-gen
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 5.1 Passing hardware as `gen`
+  targetChapter: polymorphism-and-parameterization
+  targetSection: passing-hardware-as-gen
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 5.2 A bound too loose for the body
+  targetChapter: polymorphism-and-parameterization
+  targetSection: a-bound-too-loose-for-the
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 5.3 Branching on hardware with Scala `if`
+  targetChapter: polymorphism-and-parameterization
+  targetSection: branching-on-hardware-with-scala-if
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 5.4 Calling `.get` on an optional port
+  targetChapter: polymorphism-and-parameterization
+  targetSection: calling-get-on-an-optional-port
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 6. Summary
+  targetChapter: polymorphism-and-parameterization
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 7. Check your understanding
+  targetChapter: polymorphism-and-parameterization
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: 8. Practice and next chapter
+  targetChapter: polymorphism-and-parameterization
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/polymorphism-and-parameterization
+  sourceSection: Reference
+  targetChapter: polymorphism-and-parameterization
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 1. `printf` inside a module
+  targetChapter: printing
+  targetSection: a-print-statement-is-hardware
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 1.1 A print statement is hardware
+  targetChapter: printing
+  targetSection: a-print-statement-is-hardware
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 1.2 When a `printf` fires
+  targetChapter: printing
+  targetSection: when-a-printf-fires
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 1.3 Reading hardware, not Scala variables
+  targetChapter: printing
+  targetSection: reading-hardware-not-scala-variables
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 2. Formatting values
+  targetChapter: printing
+  targetSection: the-cf-interpolator
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 2.1 The `cf` interpolator
+  targetChapter: printing
+  targetSection: the-cf-interpolator
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 2.2 Format specifiers
+  targetChapter: printing
+  targetSection: format-specifiers
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 2.3 Printing `Vec`s and Bundles
+  targetChapter: printing
+  targetSection: printing-vecs-and-bundles
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 2.4 C-style `printf`
+  targetChapter: printing
+  targetSection: c-style-printf
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: '2.5 Example: tracing a module from inside'
+  targetChapter: printing
+  targetSection: example-tracing-a-module-from-inside
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/printing#printf
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 3. `println` and `printf`
+  targetChapter: printing
+  targetSection: two-phases-two-print-calls
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 3.1 Two phases, two print calls
+  targetChapter: printing
+  targetSection: two-phases-two-print-calls
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: '3.2 Example: `s"..."` inside `printf`'
+  targetChapter: printing
+  targetSection: example-s-inside-printf
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - chisel/printing#s-interpolator
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 4. How signals get their names
+  targetChapter: printing
+  targetSection: val-names-become-signal-names
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 4.1 `val` names become signal names
+  targetChapter: printing
+  targetSection: val-names-become-signal-names
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 4.2 `suggestName`
+  targetChapter: printing
+  targetSection: suggestname
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 5. Common mistakes
+  targetChapter: printing
+  targetSection: using-s-instead-of-cf
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 5.1 Using `s"..."` instead of `cf"..."`
+  targetChapter: printing
+  targetSection: using-s-instead-of-cf
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 5.2 Forgetting `\n`
+  targetChapter: printing
+  targetSection: forgetting-n
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 5.3 Expecting the value after the edge
+  targetChapter: printing
+  targetSection: expecting-the-value-after-the-edge
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 5.4 Printing hardware with `println`
+  targetChapter: printing
+  targetSection: printing-hardware-with-println
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 5.5 Looking for output during reset
+  targetChapter: printing
+  targetSection: looking-for-output-during-reset
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 6. Summary
+  targetChapter: printing
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 7. Check your understanding
+  targetChapter: printing
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: 8. Practice and next chapter
+  targetChapter: printing
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/chisel/printing
+  sourceSection: Reference
+  targetChapter: printing
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: lesson
+  sourcePath: learn/chisel/01-module-io-and-connect
+  sourceSection: 1. A Chisel module is a Scala program that builds a circuit
+  targetChapter: module-io-and-connect
+  targetSection: program-that-builds-a-circuit
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/01-module-io-and-connect
+  sourceSection: 2. `:=` is a wire; `=` is only a name
+  targetChapter: module-io-and-connect
+  targetSection: connection-operator
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/introduction#generator
+- sourceType: lesson
+  sourcePath: learn/chisel/01-module-io-and-connect
+  sourceSection: 3. The testbench drives inputs and reads outputs
+  targetChapter: module-io-and-connect
+  targetSection: example-one-generator-two-phases
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/introduction#generator
+- sourceType: lesson
+  sourcePath: learn/chisel/01-module-io-and-connect
+  sourceSection: 4. Change one parameter
+  targetChapter: module-io-and-connect
+  targetSection: generator-parameters
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/01-module-io-and-connect
+  sourceSection: 5. Summary
+  targetChapter: module-io-and-connect
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/02-bool-uint-and-bit-operators
+  sourceSection: 1. Bool is one bit; UInt is a row of bits
+  targetChapter: bool-uint-and-operators
+  targetSection: bool-and-uint
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/02-bool-uint-and-bit-operators
+  sourceSection: 2. Operators build gates bit by bit
+  targetChapter: bool-uint-and-operators
+  targetSection: bit-fields
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/02-bool-uint-and-bit-operators
+  sourceSection: 3. Work one row by hand, then run
+  targetChapter: bool-uint-and-operators
+  targetSection: example-operator-set
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/combinational-circuits#operators
+- sourceType: lesson
+  sourcePath: learn/chisel/02-bool-uint-and-bit-operators
+  sourceSection: 4. Change the order of Cat
+  targetChapter: bool-uint-and-operators
+  targetSection: change-the-order-of-cat
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/02-bool-uint-and-bit-operators
+  sourceSection: '5. Apply it: a frame with a parity bit'
+  targetChapter: bool-uint-and-operators
+  targetSection: apply-parity-frame
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/02-bool-uint-and-bit-operators
+  sourceSection: 6. Summary
+  targetChapter: bool-uint-and-operators
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/03-widths-sint-and-expanding-add
+  sourceSection: 1. A width is a Scala number turned into a Chisel width with .W
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: widths-with-w
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/03-widths-sint-and-expanding-add
+  sourceSection: 2. A literal gets the smallest width that holds it
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: example-literal-widths
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/data-types#literal-widths
+- sourceType: lesson
+  sourcePath: learn/chisel/03-widths-sint-and-expanding-add
+  sourceSection: 3. A connection extends or truncates; a cast only changes the reading
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: example-literal-widths
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/03-widths-sint-and-expanding-add
+  sourceSection: 4. `+` keeps the operand width; `+&` keeps the carry
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: example-expanding-add
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/data-types#expanding-add
+- sourceType: lesson
+  sourcePath: learn/chisel/03-widths-sint-and-expanding-add
+  sourceSection: 5. Change one operator
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: example-expanding-add
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/03-widths-sint-and-expanding-add
+  sourceSection: '6. Apply it: keep a carry'
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: apply-keep-a-carry
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/03-widths-sint-and-expanding-add
+  sourceSection: 7. Summary
+  targetChapter: widths-sint-and-arithmetic
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/04-mux-when-and-defaults
+  sourceSection: 1. Mux is a multiplexer written as an expression
+  targetChapter: mux-when-and-wires
+  targetSection: mux-expression
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/04-mux-when-and-defaults
+  sourceSection: 2. when attaches a condition to connections
+  targetChapter: mux-when-and-wires
+  targetSection: last-connection-wins
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/04-mux-when-and-defaults
+  sourceSection: 3. Every path must be driven
+  targetChapter: mux-when-and-wires
+  targetSection: every-path-must-be-driven
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/combinational-circuits#wire-when
+- sourceType: lesson
+  sourcePath: learn/chisel/04-mux-when-and-defaults
+  sourceSection: 4. Move one block
+  targetChapter: mux-when-and-wires
+  targetSection: example-wire-when
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/04-mux-when-and-defaults
+  sourceSection: 5. Five ways to write one choice
+  targetChapter: selection-utilities
+  targetSection: example-five-ways-to-say-the
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/muxes-and-input-selection#mux-family
+- sourceType: lesson
+  sourcePath: learn/chisel/04-mux-when-and-defaults
+  sourceSection: '6. Apply it: an override that fails to override'
+  targetChapter: mux-when-and-wires
+  targetSection: apply-fan-override
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/04-mux-when-and-defaults
+  sourceSection: 7. Summary
+  targetChapter: mux-when-and-wires
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/05-reg-reginit-and-step
+  sourceSection: 1. A register has a current value and a next value
+  targetChapter: registers-and-step
+  targetSection: a-register-has-a-current-value
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/05-reg-reginit-and-step
+  sourceSection: 2. poke sets, peek reads now, step advances one edge
+  targetChapter: registers-and-step
+  targetSection: poke-sets-peek-reads-now-step
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/testbench#poke-peek-expect
+- sourceType: lesson
+  sourcePath: learn/chisel/05-reg-reginit-and-step
+  sourceSection: 3. A counter is two lines
+  targetChapter: registers-and-step
+  targetSection: a-counter-is-two-lines
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/sequential-circuits#counter
+- sourceType: lesson
+  sourcePath: learn/chisel/05-reg-reginit-and-step
+  sourceSection: 4. Delete one poke
+  targetChapter: registers-and-step
+  targetSection: delete-one-poke
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/05-reg-reginit-and-step
+  sourceSection: '5. Apply it: a countdown that never finishes'
+  targetChapter: registers-and-step
+  targetSection: apply-it-a-countdown-that-never
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/05-reg-reginit-and-step
+  sourceSection: 6. Summary
+  targetChapter: registers-and-step
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/06-conditional-update-and-reset
+  sourceSection: 1. A register updated under when holds in every other cycle
+  targetChapter: conditional-update-and-reset
+  targetSection: when-update-holds
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/06-conditional-update-and-reset
+  sourceSection: 2. Reset changes only registers that declare a reset value
+  targetChapter: conditional-update-and-reset
+  targetSection: reset-scope
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/06-conditional-update-and-reset
+  sourceSection: 3. Priority is written as source order
+  targetChapter: conditional-update-and-reset
+  targetSection: priority-is-source-order
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/06-conditional-update-and-reset
+  sourceSection: 4. Four registers through one reset
+  targetChapter: conditional-update-and-reset
+  targetSection: example-reset-demo
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/sequential-circuits#reset-behavior
+- sourceType: lesson
+  sourcePath: learn/chisel/06-conditional-update-and-reset
+  sourceSection: 5. Take away one reset value
+  targetChapter: conditional-update-and-reset
+  targetSection: remove-a-reset-value
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/06-conditional-update-and-reset
+  sourceSection: '6. Apply it: a flag that survives reset'
+  targetChapter: conditional-update-and-reset
+  targetSection: apply-sticky-flag
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/06-conditional-update-and-reset
+  sourceSection: 7. Summary
+  targetChapter: conditional-update-and-reset
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/07-regnext-and-delays
+  sourceSection: 1. RegNext is a register whose next value is its argument
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: regnext-one-edge-delay
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/07-regnext-and-delays
+  sourceSection: 2. A rising edge is "1 now, 0 one edge ago"
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: rising-edge-detection
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/sequential-circuits#regnext
+- sourceType: lesson
+  sourcePath: learn/chisel/07-regnext-and-delays
+  sourceSection: 3. Change the comparison
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: change-the-comparison
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/07-regnext-and-delays
+  sourceSection: 4. The same story as a waveform
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: example-blinker-waveform
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/waveform#vcd
+- sourceType: lesson
+  sourcePath: learn/chisel/07-regnext-and-delays
+  sourceSection: '5. Apply it: count edges, not high cycles'
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: apply-edges-and-waveforms
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/07-regnext-and-delays
+  sourceSection: 6. Summary
+  targetChapter: regnext-delays-and-waveforms
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/08-child-modules-and-bundles
+  sourceSection: 1. Module(new Child) places one instance
+  targetChapter: child-modules-and-generators
+  targetSection: port-directions-from-the-parent
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/08-child-modules-and-bundles
+  sourceSection: 2. A four-way multiplexer from three two-way ones
+  targetChapter: child-modules-and-generators
+  targetSection: example-mux4
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/modules#hierarchy
+- sourceType: lesson
+  sourcePath: learn/chisel/08-child-modules-and-bundles
+  sourceSection: 3. A Bundle names the parts of one value
+  targetChapter: bundles-and-vecs
+  targetSection: example-bundle-layout
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/bundles-and-vecs#bundle
+- sourceType: lesson
+  sourcePath: learn/chisel/08-child-modules-and-bundles
+  sourceSection: '4. Reading a generator: for and def'
+  targetChapter: child-modules-and-generators
+  targetSection: reading-a-generator
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/08-child-modules-and-bundles
+  sourceSection: '5. Apply it: finish a sorting network'
+  targetChapter: child-modules-and-generators
+  targetSection: apply-sorting-network
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/08-child-modules-and-bundles
+  sourceSection: 6. Summary
+  targetChapter: child-modules-and-generators
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/09-chiselenum-state-machines
+  sourceSection: 1. ChiselEnum gives each state a name, a number, and a type
+  targetChapter: enums-and-state-machines
+  targetSection: chiselenum-and-value
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/09-chiselenum-state-machines
+  sourceSection: 2. The state register and switch/is
+  targetChapter: enums-and-state-machines
+  targetSection: forgetting-chisel3-util-for-switch
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/09-chiselenum-state-machines
+  sourceSection: 3. A timer from its state table
+  targetChapter: enums-and-state-machines
+  targetSection: example-a-timer-state-machine
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - chisel/enumerations#fsm
+- sourceType: lesson
+  sourcePath: learn/chisel/09-chiselenum-state-machines
+  sourceSection: 4. Remove one branch, then add two states
+  targetChapter: enums-and-state-machines
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/09-chiselenum-state-machines
+  sourceSection: '5. Apply it: a yellow phase'
+  targetChapter: enums-and-state-machines
+  targetSection: apply-it
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/09-chiselenum-state-machines
+  sourceSection: 6. Summary
+  targetChapter: enums-and-state-machines
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 1. Read the requirement into ports first
+  targetChapter: design-from-a-requirement
+  targetSection: requirement-into-ports
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 2. Priority is the order of the chain
+  targetChapter: design-from-a-requirement
+  targetSection: priority-is-the-chain-order
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 3. Wrapping is the width, written as +%
+  targetChapter: design-from-a-requirement
+  targetSection: wrapping-is-the-width
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 4. clear is a port; reset is the module's implicit signal
+  targetChapter: design-from-a-requirement
+  targetSection: clear-is-a-port-reset-is-implicit
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 5. Predict the design before you write it
+  targetChapter: design-from-a-requirement
+  targetSection: predict-the-design
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 6. A testbench plan from the boundaries
+  targetChapter: design-from-a-requirement
+  targetSection: a-testbench-plan
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 7. Two problems, one method
+  targetChapter: design-from-a-requirement
+  targetSection: two-problems-one-method
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/chisel/10-design-from-a-requirement
+  sourceSection: 8. Summary
+  targetChapter: design-from-a-requirement
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id

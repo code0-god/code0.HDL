@@ -64,6 +64,19 @@ export async function generateMetadata({ params }: ChapterPageProps): Promise<Me
   };
 }
 
+/**
+ * The fixed headings an old lesson page carried, by the id this page gives the
+ * same block. The redirect from a lesson address keeps the fragment, and the
+ * server never sees it, so the browser maps it once the targets exist.
+ */
+const LEGACY_LESSON_HASHES: Record<string, string> = {
+  "lesson-checkpoint": "chapter-checkpoint",
+  "lesson-reference": "chapter-related",
+  "lesson-remediation": "chapter-remediation",
+  "lesson-provenance": "chapter-provenance",
+};
+const legacyHashScript = `(function(){try{var m=${JSON.stringify(LEGACY_LESSON_HASHES)};var h=location.hash.slice(1);if(h&&Object.prototype.hasOwnProperty.call(m,h)&&!document.getElementById(h)){location.replace("#"+m[h])}}catch(e){}})()`;
+
 const quietLink =
   "rounded-sm text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -323,6 +336,7 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
           </nav>
         </div>
       </div>
+      <script dangerouslySetInnerHTML={{ __html: legacyHashScript }} />
       <SiteFooter locale={known} />
     </>
   );

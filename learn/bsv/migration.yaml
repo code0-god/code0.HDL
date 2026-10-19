@@ -1,0 +1,4342 @@
+# Where every section of the old lessons and reference chapters went.
+# Generated once at the merge from the old sources; the sources are gone, so
+# this is the record. tests/learn-content.test.mjs checks every target exists.
+sections:
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 1. The shape of a BSV file
+  targetChapter: a-module-and-its-interface
+  targetSection: package-and-module
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 1.1 Packages and modules
+  targetChapter: a-module-and-its-interface
+  targetSection: package-and-module
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 1.2 Declaring a register
+  targetChapter: registers-and-one-rule
+  targetSection: declaring-a-register
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 1.3 Reading and writing a register
+  targetChapter: registers-and-one-rule
+  targetSection: write-sets-next-value
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 2. Rules and when they fire
+  targetChapter: registers-and-one-rule
+  targetSection: rule-declarations
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 2.1 Rule declarations and explicit conditions
+  targetChapter: registers-and-one-rule
+  targetSection: rule-declarations
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 2.2 Implicit conditions of methods
+  targetChapter: readiness-and-module-boundaries
+  targetSection: implicit-conditions
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 2.3 Atomicity
+  targetChapter: rules-sharing-state
+  targetSection: atomic-transition
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 2.4 What happens in one cycle
+  targetChapter: registers-and-one-rule
+  targetSection: what-happens-in-one-cycle
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: '2.5 Example: a hand-off across the clock edge'
+  targetChapter: registers-and-one-rule
+  targetSection: predict-and-run-two-rules
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/introduction#cycle-boundary
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 3. Finding a gap between conditions
+  targetChapter: guards-hold-and-stop
+  targetSection: matching-boundaries
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 3.1 Matching two boundaries
+  targetChapter: guards-hold-and-stop
+  targetSection: matching-boundaries
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: '3.2 Example: an unreachable condition'
+  targetChapter: guards-hold-and-stop
+  targetSection: guard-gap-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/introduction#guard-gap
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 4. Rules that share a cycle
+  targetChapter: rules-sharing-state
+  targetSection: overlapping-conditions-allowed
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 4.1 Overlapping conditions are allowed
+  targetChapter: rules-sharing-state
+  targetSection: overlapping-conditions-allowed
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: '4.2 Example: independent writes and a conflicting write'
+  targetChapter: rules-sharing-state
+  targetSection: conflict-needs-read-write-cycle
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/introduction#overlap-scheduling
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 5. Types and elaboration
+  targetChapter: a-module-and-its-interface
+  targetSection: types-and-elaboration
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 6. Common mistakes
+  targetChapter: registers-and-one-rule
+  targetSection: writing-a-register-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 6.1 Writing a register with `=`
+  targetChapter: registers-and-one-rule
+  targetSection: writing-a-register-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 6.2 Expecting a write to be visible in the same cycle
+  targetChapter: registers-and-one-rule
+  targetSection: expecting-same-cycle-visibility
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 6.3 Leaving a gap between hand-off conditions
+  targetChapter: guards-hold-and-stop
+  targetSection: gap-between-hand-off-conditions
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 6.4 Relying on source order for priority
+  targetChapter: rules-sharing-state
+  targetSection: source-order-priority
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 7. Summary
+  targetChapter: registers-and-one-rule
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 8. Check your understanding
+  targetChapter: guards-hold-and-stop
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: 9. Practice and next chapter
+  targetChapter: a-module-and-its-interface
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/introduction
+  sourceSection: Reference
+  targetChapter: a-module-and-its-interface
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 1. Module instantiation and state
+  targetChapter: a-module-and-its-interface
+  targetSection: instantiation-and-binding
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 1.1 State only comes from module instances
+  targetChapter: a-module-and-its-interface
+  targetSection: instantiation-and-binding
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 1.2 Definitions versus instances
+  targetChapter: a-module-and-its-interface
+  targetSection: definitions-versus-instances
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 2. Interface declarations
+  targetChapter: a-module-and-its-interface
+  targetSection: declaring-an-interface
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 2.1 Declaring an interface
+  targetChapter: a-module-and-its-interface
+  targetSection: declaring-an-interface
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 2.2 The three kinds of method
+  targetChapter: a-module-and-its-interface
+  targetSection: three-kinds-of-method
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 2.3 Interfaces with type parameters
+  targetChapter: methods-value-action-actionvalue
+  targetSection: interfaces-with-type-parameters
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 2.4 Subinterfaces and `Empty`
+  targetChapter: methods-value-action-actionvalue
+  targetSection: subinterfaces-and-empty
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 3. Module definitions
+  targetChapter: readiness-and-module-boundaries
+  targetSection: defining-a-module
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 3.1 Defining a module
+  targetChapter: readiness-and-module-boundaries
+  targetSection: defining-a-module
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 3.2 Parameters, arguments, and provisos
+  targetChapter: readiness-and-module-boundaries
+  targetSection: parameters-arguments-provisos
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 3.3 Passing values at instantiation
+  targetChapter: readiness-and-module-boundaries
+  targetSection: passing-values-at-instantiation
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 4. Method definitions
+  targetChapter: methods-value-action-actionvalue
+  targetSection: result-type-decides-kind
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 4.1 Defining each kind of method
+  targetChapter: methods-value-action-actionvalue
+  targetSection: result-type-decides-kind
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: '4.2 Example: reading state with a value method'
+  targetChapter: a-module-and-its-interface
+  targetSection: testbench-reads-method
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+  examples:
+  - bsv/modules-and-interfaces#value-method
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: '4.3 Example: an Action method and the next state'
+  targetChapter: methods-value-action-actionvalue
+  targetSection: method-call-part-of-firing
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/modules-and-interfaces#action-method
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: '4.4 Example: an ActionValue method and `<-`'
+  targetChapter: methods-value-action-actionvalue
+  targetSection: actionvalue-and-bind
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/modules-and-interfaces#actionvalue-method
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 5. Implicit conditions
+  targetChapter: readiness-and-module-boundaries
+  targetSection: implicit-conditions
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 5.1 Writing a readiness condition
+  targetChapter: readiness-and-module-boundaries
+  targetSection: implicit-conditions
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 5.2 A header `if` versus a body `if`
+  targetChapter: readiness-and-module-boundaries
+  targetSection: header-if-vs-body-if
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 5.3 Ready, enabled, fired
+  targetChapter: readiness-and-module-boundaries
+  targetSection: ready-enabled-fired
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: '5.4 Example: readiness reaches the caller'
+  targetChapter: readiness-and-module-boundaries
+  targetSection: implicit-condition-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/modules-and-interfaces#implicit-condition
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 6. Rules inside modules
+  targetChapter: methods-value-action-actionvalue
+  targetSection: rules-inside-modules
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: '7. Putting it together: a stack'
+  targetChapter: readiness-and-module-boundaries
+  targetSection: reading-the-stack
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 7.1 Reading the code
+  targetChapter: readiness-and-module-boundaries
+  targetSection: reading-the-stack
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/modules-and-interfaces#summary
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 7.2 Tracing the cycles
+  targetChapter: readiness-and-module-boundaries
+  targetSection: tracing-the-stack
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 8. Synthesizing modules
+  targetChapter: readiness-and-module-boundaries
+  targetSection: marking-a-synthesis-boundary
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 8.1 Marking a synthesis boundary
+  targetChapter: readiness-and-module-boundaries
+  targetSection: marking-a-synthesis-boundary
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 8.2 When an interface can become wires
+  targetChapter: readiness-and-module-boundaries
+  targetSection: interface-to-wires
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 8.3 Other module types
+  targetChapter: readiness-and-module-boundaries
+  targetSection: other-module-types
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 9. Common mistakes
+  targetChapter: methods-value-action-actionvalue
+  targetSection: bind-actionvalue-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 9.1 Binding an ActionValue result with `=`
+  targetChapter: methods-value-action-actionvalue
+  targetSection: bind-actionvalue-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 9.2 Instantiating a module with `=`
+  targetChapter: a-module-and-its-interface
+  targetSection: change-one-thing
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 9.3 Writing readiness as an `if` in the body
+  targetChapter: readiness-and-module-boundaries
+  targetSection: readiness-in-body
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 9.4 Mentioning a method argument in its readiness condition
+  targetChapter: readiness-and-module-boundaries
+  targetSection: argument-in-readiness
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 9.5 Updating only part of the state in `pop`
+  targetChapter: methods-value-action-actionvalue
+  targetSection: partial-state-update
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 10. Summary
+  targetChapter: methods-value-action-actionvalue
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 11. Check your understanding
+  targetChapter: readiness-and-module-boundaries
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: 12. Practice and next chapter
+  targetChapter: a-module-and-its-interface
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/modules-and-interfaces
+  sourceSection: Reference
+  targetChapter: a-module-and-its-interface
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 1. An expression's type decides its role
+  targetChapter: bool-bit-and-functions
+  targetSection: expression-type-decides-role
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 2. Value expressions
+  targetChapter: bool-bit-and-functions
+  targetSection: operators-and-result-types
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 2.1 Arithmetic, comparison, and logic operators
+  targetChapter: bool-bit-and-functions
+  targetSection: operators-and-result-types
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 2.2 The conditional operator
+  targetChapter: bool-bit-and-functions
+  targetSection: conditional-operator
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 2.3 Bit selection
+  targetChapter: bool-bit-and-functions
+  targetSection: bit-selection
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 2.4 Concatenation
+  targetChapter: bool-bit-and-functions
+  targetSection: concatenation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 2.5 Reduction operators
+  targetChapter: bool-bit-and-functions
+  targetSection: reduction-operators
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: '2.6 Example: compose and decode a parity frame'
+  targetChapter: bool-bit-and-functions
+  targetSection: parity-frame-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/expressions#bit-composition
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 3. Conversions and type assertions
+  targetChapter: types-widths-and-conversion
+  targetSection: conversion-table
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 3.1 Converting between types
+  targetChapter: types-widths-and-conversion
+  targetSection: conversion-table
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 3.2 A static type assertion is not a conversion
+  targetChapter: types-widths-and-conversion
+  targetSection: type-assertion-is-not-conversion
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 4. Block expressions and the don't-care value
+  targetChapter: selection-and-dont-care
+  targetSection: begin-end-expression
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 4.1 `begin`/`end` expressions
+  targetChapter: selection-and-dont-care
+  targetSection: begin-end-expression
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 4.2 The don't-care value `?`
+  targetChapter: selection-and-dont-care
+  targetSection: what-dont-care-means
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 5. `Action` expressions
+  targetChapter: methods-value-action-actionvalue
+  targetSection: action-blocks
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 5.1 Describing work with `action ... endaction`
+  targetChapter: methods-value-action-actionvalue
+  targetSection: action-blocks
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 5.2 Rules of an atomic action
+  targetChapter: methods-value-action-actionvalue
+  targetSection: action-blocks
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 6. `ActionValue` expressions
+  targetChapter: methods-value-action-actionvalue
+  targetSection: actionvalue-and-bind
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 6.1 Work plus a result
+  targetChapter: methods-value-action-actionvalue
+  targetSection: actionvalue-and-bind
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: '6.2 Example: issue the current ticket'
+  targetChapter: methods-value-action-actionvalue
+  targetSection: ticket-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/expressions#action-value
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 7. Function calls and method calls
+  targetChapter: bool-bit-and-functions
+  targetSection: calling-functions-and-methods
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 8. `Rules` expressions
+  targetChapter: rules-as-values
+  targetSection: rules-is-a-value
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 8.1 Building rules as a value
+  targetChapter: rules-as-values
+  targetSection: rules-is-a-value
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: '8.2 Example: install an incrementing rule'
+  targetChapter: rules-as-values
+  targetSection: install-an-incrementing-rule
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/expressions#rule-expression
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 9. Common mistakes
+  targetChapter: methods-value-action-actionvalue
+  targetSection: bind-actionvalue-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 9.1 Binding an `ActionValue` with `=`
+  targetChapter: methods-value-action-actionvalue
+  targetSection: bind-actionvalue-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 9.2 Using a type assertion as a conversion
+  targetChapter: types-widths-and-conversion
+  targetSection: type-assertion-as-conversion
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 9.3 A concatenation that does not fill the declared width
+  targetChapter: bool-bit-and-functions
+  targetSection: concatenation-width-mismatch
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 9.4 Returning the scheduled value instead of the current one
+  targetChapter: methods-value-action-actionvalue
+  targetSection: return-scheduled-value
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 9.5 Building rules without installing them
+  targetChapter: rules-as-values
+  targetSection: building-rules-without-installing
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 10. Summary
+  targetChapter: bool-bit-and-functions
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 11. Check your understanding
+  targetChapter: rules-as-values
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: 12. Practice and next chapter
+  targetChapter: bool-bit-and-functions
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/expressions
+  sourceSection: Reference
+  targetChapter: bool-bit-and-functions
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 1. Declaring variables
+  targetChapter: variables-loops-and-literal-context
+  targetSection: declarations-and-initial-values
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 1.1 Declarations and initial values
+  targetChapter: variables-loops-and-literal-context
+  targetSection: declarations-and-initial-values
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 1.2 Variables are values, not storage
+  targetChapter: variables-loops-and-literal-context
+  targetSection: variables-are-values
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 1.3 Arrays
+  targetChapter: variables-loops-and-literal-context
+  targetSection: arrays
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 2. A declared type supplies expression context
+  targetChapter: variables-loops-and-literal-context
+  targetSection: left-side-chooses-literal
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 2.1 The left side chooses the literal's meaning
+  targetChapter: variables-loops-and-literal-context
+  targetSection: left-side-chooses-literal
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: '2.2 Example: a literal with a domain meaning'
+  targetChapter: variables-loops-and-literal-context
+  targetSection: example-overloaded-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/variable-declarations-and-statements#overloaded-literals
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 3. Three assignment forms
+  targetChapter: registers-and-one-rule
+  targetSection: bind-instantiate-write
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 3.1 `=`, `<-`, and `<=`
+  targetChapter: registers-and-one-rule
+  targetSection: bind-instantiate-write
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 3.2 Reads in a rule see the entry state
+  targetChapter: registers-and-one-rule
+  targetSection: write-sets-next-value
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 3.3 Type inference with `let`
+  targetChapter: registers-and-one-rule
+  targetSection: type-inference-with-let
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 4. Register reads and writes
+  targetChapter: registers-and-one-rule
+  targetSection: selected-write-is-read-modify-write
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 4.1 Reading and writing a register
+  targetChapter: registers-and-one-rule
+  targetSection: selected-write-is-read-modify-write
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: '4.2 Example: replace the low byte'
+  targetChapter: registers-and-one-rule
+  targetSection: register-selection-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/variable-declarations-and-statements#register-selection
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 5. Blocks and conditional statements
+  targetChapter: selection-and-dont-care
+  targetSection: begin-and-end
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 5.1 `begin` and `end`
+  targetChapter: selection-and-dont-care
+  targetSection: begin-and-end
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 5.2 `if` and `else`
+  targetChapter: selection-and-dont-care
+  targetSection: if-and-else
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 5.3 `case`
+  targetChapter: selection-and-dont-care
+  targetSection: case-statement
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 6. Loops describe finite structure
+  targetChapter: variables-loops-and-literal-context
+  targetSection: for-and-while
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 6.1 `for` and `while`
+  targetChapter: variables-loops-and-literal-context
+  targetSection: for-and-while
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: '6.2 Example: count the set bits'
+  targetChapter: variables-loops-and-literal-context
+  targetSection: example-control-flow-function
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/variable-declarations-and-statements#control-flow-function
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 7. Functions
+  targetChapter: bool-bit-and-functions
+  targetSection: defining-a-function
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 7.1 Defining a function
+  targetChapter: bool-bit-and-functions
+  targetSection: defining-a-function
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 8. Common mistakes
+  targetChapter: registers-and-one-rule
+  targetSection: writing-a-register-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 8.1 Writing a register with `=`
+  targetChapter: registers-and-one-rule
+  targetSection: writing-a-register-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 8.2 Using `<=` on a local variable
+  targetChapter: registers-and-one-rule
+  targetSection: writing-a-local-with-arrow
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 8.3 Instantiating a module with `=`
+  targetChapter: variables-loops-and-literal-context
+  targetSection: mistake-module-with-equals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 8.4 Leaving a path unassigned
+  targetChapter: variables-loops-and-literal-context
+  targetSection: mistake-unassigned-path
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 8.5 Expecting a write to be visible in the same rule
+  targetChapter: registers-and-one-rule
+  targetSection: expecting-same-cycle-visibility
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 9. Summary
+  targetChapter: variables-loops-and-literal-context
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 10. Check your understanding
+  targetChapter: variables-loops-and-literal-context
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: 11. Practice and next chapter
+  targetChapter: bool-bit-and-functions
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/variable-declarations-and-statements
+  sourceSection: Reference
+  targetChapter: bool-bit-and-functions
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 1. What type checking checks
+  targetChapter: types-widths-and-conversion
+  targetSection: when-type-checking-happens
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 1.1 When type checking happens
+  targetChapter: types-widths-and-conversion
+  targetSection: when-type-checking-happens
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 1.2 Four questions to ask of a type
+  targetChapter: types-widths-and-conversion
+  targetSection: four-questions-of-a-type
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 2. Widths and type parameters
+  targetChapter: types-widths-and-conversion
+  targetSection: parameterized-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 2.1 Parameterized types
+  targetChapter: types-widths-and-conversion
+  targetSection: parameterized-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 2.2 Width changes must be explicit
+  targetChapter: types-widths-and-conversion
+  targetSection: width-changes-explicit
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: '2.3 Example: implicit narrowing'
+  targetChapter: types-widths-and-conversion
+  targetSection: narrowing-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/types#narrowing
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: '2.4 Example: the width of a concatenation'
+  targetChapter: types-widths-and-conversion
+  targetSection: concatenation-width
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+  examples:
+  - bsv/types#bit-width
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 3. Same bits, different meaning
+  targetChapter: types-widths-and-conversion
+  targetSection: same-bits-two-readings
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 3.1 `Bit`, `UInt`, and `Int`
+  targetChapter: types-widths-and-conversion
+  targetSection: same-bits-two-readings
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 3.2 `pack` and `unpack`
+  targetChapter: types-widths-and-conversion
+  targetSection: pack-and-unpack
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: '3.3 Example: one pattern, two types'
+  targetChapter: types-widths-and-conversion
+  targetSection: signedness-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/types#signedness
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 3.4 Widening a signed value
+  targetChapter: types-widths-and-conversion
+  targetSection: widening-a-signed-value
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 4. A map of common types
+  targetChapter: types-widths-and-conversion
+  targetSection: map-of-common-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 5. Polymorphic types and provisos
+  targetChapter: typeclasses-and-provisos
+  targetSection: type-variables
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 5.1 Type variables
+  targetChapter: typeclasses-and-provisos
+  targetSection: type-variables
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 5.2 Typeclass provisos
+  targetChapter: typeclasses-and-provisos
+  targetSection: proviso-syntax
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: '5.3 Example: one function, many types'
+  targetChapter: typeclasses-and-provisos
+  targetSection: example-polymorphism
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/types#polymorphism
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 6. Size-relationship provisos
+  targetChapter: typeclasses-and-provisos
+  targetSection: width-relations
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 6.1 Relating widths
+  targetChapter: typeclasses-and-provisos
+  targetSection: width-relations
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: '6.2 Example: a result width that follows the argument'
+  targetChapter: typeclasses-and-provisos
+  targetSection: example-pad0101
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/types#width-proviso
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 7. Turning numeric types into values
+  targetChapter: typeclasses-and-provisos
+  targetSection: sizeof-and-valueof
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 7.1 `SizeOf` and `valueOf`
+  targetChapter: typeclasses-and-provisos
+  targetSection: sizeof-and-valueof
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: '7.2 Example: printing type widths'
+  targetChapter: typeclasses-and-provisos
+  targetSection: example-sizeof-valueof
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/types#sizeof-valueof
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 8. Generating instances with `deriving`
+  targetChapter: typeclasses-and-provisos
+  targetSection: derivable-instances
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 9. Common mistakes
+  targetChapter: types-widths-and-conversion
+  targetSection: assigning-across-widths
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 9.1 Assigning across widths
+  targetChapter: types-widths-and-conversion
+  targetSection: assigning-across-widths
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 9.2 Zero-extending a signed value
+  targetChapter: types-widths-and-conversion
+  targetSection: zero-extending-a-signed-value
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 9.3 Using `pack` without a proviso
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-missing-proviso
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 9.4 Using a numeric type without `valueOf`
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-numeric-type-without-valueof
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 9.5 Expecting a declaration to set an expression's width
+  targetChapter: types-widths-and-conversion
+  targetSection: declaration-does-not-set-width
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 10. Summary
+  targetChapter: types-widths-and-conversion
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 11. Check your understanding
+  targetChapter: types-widths-and-conversion
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: 12. Practice and next chapter
+  targetChapter: types-widths-and-conversion
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/types
+  sourceSection: Reference
+  targetChapter: types-widths-and-conversion
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 1. Bit vectors and numeric types
+  targetChapter: types-widths-and-conversion
+  targetSection: numeric-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 1.1 Four ways to hold a number
+  targetChapter: types-widths-and-conversion
+  targetSection: numeric-types
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 1.2 Changing a width explicitly
+  targetChapter: types-widths-and-conversion
+  targetSection: width-conversion-functions
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 2. `split` and tuples
+  targetChapter: important-primitives
+  targetSection: split-boundary-from-result-type
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 2.1 `split` takes its boundary from the result type
+  targetChapter: important-primitives
+  targetSection: split-boundary-from-result-type
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 2.2 Tuples group a few values by position
+  targetChapter: important-primitives
+  targetSection: tuples-group-values-by-position
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: '2.3 Example: splitting a 12-bit frame'
+  targetChapter: important-primitives
+  targetSection: example-splitting-a-12-bit-frame
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/important-primitives#split-vector
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 3. Registers
+  targetChapter: registers-and-one-rule
+  targetSection: mkreg-and-mkregu
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 3.1 `mkReg` and `mkRegU`
+  targetChapter: registers-and-one-rule
+  targetSection: mkreg-and-mkregu
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 3.2 Reads see the start of the cycle
+  targetChapter: registers-and-one-rule
+  targetSection: write-sets-next-value
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: '4. `FIFO`: order and implicit conditions'
+  targetChapter: important-primitives
+  targetSection: the-four-methods
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 4.1 The four methods
+  targetChapter: important-primitives
+  targetSection: the-four-methods
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 4.2 `first` and `deq` in the same rule
+  targetChapter: important-primitives
+  targetSection: first-and-deq-in-the-same-rule
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 4.3 Implicit conditions make callers wait
+  targetChapter: important-primitives
+  targetSection: implicit-conditions-make-callers-wait
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: '4.4 Example: two values leave in arrival order'
+  targetChapter: important-primitives
+  targetSection: example-two-values-leave-in-arrival-order
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/important-primitives#fifo-order
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: '5. `FIFOF`: readiness as values'
+  targetChapter: important-primitives
+  targetSection: notfull-and-notempty
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 5.1 `notFull` and `notEmpty`
+  targetChapter: important-primitives
+  targetSection: notfull-and-notempty
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: '5.2 Example: two flags across fill levels'
+  targetChapter: important-primitives
+  targetSection: example-two-flags-across-fill-levels
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/important-primitives#fifof-status
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 5.3 Implicit conditions or flags?
+  targetChapter: important-primitives
+  targetSection: implicit-conditions-or-flags
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 6. System tasks
+  targetChapter: important-primitives
+  targetSection: tasks-for-the-simulator
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 6.1 Tasks for the simulator
+  targetChapter: important-primitives
+  targetSection: tasks-for-the-simulator
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 6.2 System tasks are not hardware
+  targetChapter: important-primitives
+  targetSection: system-tasks-are-not-hardware
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 7. Common mistakes
+  targetChapter: types-widths-and-conversion
+  targetSection: assigning-across-widths
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 7.1 Assigning between widths without a conversion
+  targetChapter: types-widths-and-conversion
+  targetSection: assigning-across-widths
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 7.2 `split` result widths that do not add up
+  targetChapter: important-primitives
+  targetSection: split-widths-that-do-not-add-up
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 7.3 Guarding a producer with `notEmpty`
+  targetChapter: important-primitives
+  targetSection: guarding-a-producer-with-notempty
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 7.4 Reading an `mkRegU` register before writing it
+  targetChapter: registers-and-one-rule
+  targetSection: reading-mkregu-before-writing
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 7.5 Expecting `deq` to change `first` inside the same rule
+  targetChapter: important-primitives
+  targetSection: expecting-deq-to-change-first
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 8. Summary
+  targetChapter: important-primitives
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 9. Check your understanding
+  targetChapter: important-primitives
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: 10. Practice and next chapter
+  targetChapter: types-widths-and-conversion
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/important-primitives
+  sourceSection: Reference
+  targetChapter: types-widths-and-conversion
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 1. Identifiers and keywords
+  targetChapter: lexical-elements
+  targetSection: identifier-rules
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 1.1 Identifier rules
+  targetChapter: lexical-elements
+  targetSection: identifier-rules
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 1.2 What the first letter means
+  targetChapter: lexical-elements
+  targetSection: first-letter-case
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 1.3 Keywords
+  targetChapter: lexical-elements
+  targetSection: keywords
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '1.4 Example: a keyword used as a variable name'
+  targetChapter: lexical-elements
+  targetSection: example-keyword-as-identifier
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#keyword-as-identifier
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 2. Whitespace and comments
+  targetChapter: lexical-elements
+  targetSection: whitespace
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 2.1 Whitespace
+  targetChapter: lexical-elements
+  targetSection: whitespace
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 2.2 Line and block comments
+  targetChapter: lexical-elements
+  targetSection: line-and-block-comments
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '2.3 Example: an identifier split by a comment'
+  targetChapter: lexical-elements
+  targetSection: example-token-comment-split
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#token-comment-split
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 3. Integer literals
+  targetChapter: lexical-elements
+  targetSection: sized-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 3.1 Sized literals
+  targetChapter: lexical-elements
+  targetSection: sized-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 3.2 Unsized literals
+  targetChapter: lexical-elements
+  targetSection: unsized-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 3.3 Fill literals
+  targetChapter: lexical-elements
+  targetSection: fill-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 3.4 Values too large for the width
+  targetChapter: lexical-elements
+  targetSection: oversized-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '3.5 Example: printing integer literals'
+  targetChapter: lexical-elements
+  targetSection: example-integer-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#integer-literals
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 4. Real literals
+  targetChapter: lexical-elements
+  targetSection: real-literal-spelling
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 4.1 Spelling
+  targetChapter: lexical-elements
+  targetSection: real-literal-spelling
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 4.2 Rounding to binary64
+  targetChapter: lexical-elements
+  targetSection: binary64-rounding
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '4.3 Example: two spellings of one value'
+  targetChapter: lexical-elements
+  targetSection: example-real-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#real-literals
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 5. String literals
+  targetChapter: lexical-elements
+  targetSection: string-escapes
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 5.1 Spelling and escapes
+  targetChapter: lexical-elements
+  targetSection: string-escapes
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '5.2 Example: decoding escapes'
+  targetChapter: lexical-elements
+  targetSection: example-string-literals
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#string-literals
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '5.3 Example: a short octal escape'
+  targetChapter: lexical-elements
+  targetSection: example-short-octal-escape
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#short-octal-escape
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '5.4 Example: a short hexadecimal escape'
+  targetChapter: lexical-elements
+  targetSection: example-short-hex-escape
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#short-hex-escape
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 6. Don't-care values
+  targetChapter: selection-and-dont-care
+  targetSection: what-dont-care-means
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 6.1 What `?` means
+  targetChapter: selection-and-dont-care
+  targetSection: what-dont-care-means
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '6.2 Example: an unreachable default branch'
+  targetChapter: selection-and-dont-care
+  targetSection: unreachable-default-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/lexical-elements#dont-care
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 7. Compiler directives
+  targetChapter: lexical-elements
+  targetSection: compiler-directives
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 7.1 Including files and adjusting locations
+  targetChapter: lexical-elements
+  targetSection: include-and-line
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 7.2 Defining and removing macros
+  targetChapter: lexical-elements
+  targetSection: define-and-undef
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 7.3 Conditional compilation
+  targetChapter: lexical-elements
+  targetSection: conditional-compilation
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: '7.4 Example: macro substitution and a conditional branch'
+  targetChapter: lexical-elements
+  targetSection: example-directives
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/lexical-elements#directives
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 8. Common mistakes
+  targetChapter: lexical-elements
+  targetSection: mistake-uppercase-or-keyword-names
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 8.1 Uppercase or keyword variable names
+  targetChapter: lexical-elements
+  targetSection: mistake-uppercase-or-keyword-names
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 8.2 Nesting block comments
+  targetChapter: lexical-elements
+  targetSection: mistake-nested-block-comments
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 8.3 A literal too large for its width
+  targetChapter: lexical-elements
+  targetSection: mistake-oversized-literal
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 8.4 A macro without parentheses
+  targetChapter: lexical-elements
+  targetSection: mistake-macro-without-parentheses
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 8.5 `?` in a reachable branch
+  targetChapter: selection-and-dont-care
+  targetSection: dont-care-in-reachable-branch
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 9. Summary
+  targetChapter: lexical-elements
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 10. Check your understanding
+  targetChapter: lexical-elements
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: 11. Practice and next chapter
+  targetChapter: selection-and-dont-care
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/lexical-elements
+  sourceSection: Reference
+  targetChapter: selection-and-dont-care
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 1. Three phases of interpretation
+  targetChapter: static-and-dynamic-semantics
+  targetSection: what-each-phase-decides
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 1.1 What each phase decides
+  targetChapter: static-and-dynamic-semantics
+  targetSection: what-each-phase-decides
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 1.2 Static checking and elaboration
+  targetChapter: static-and-dynamic-semantics
+  targetSection: static-checking-and-elaboration
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 1.3 Scheduling analysis
+  targetChapter: static-and-dynamic-semantics
+  targetSection: scheduling-analysis
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 1.4 Runtime
+  targetChapter: static-and-dynamic-semantics
+  targetSection: runtime
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 2. When a rule is enabled
+  targetChapter: guards-hold-and-stop
+  targetSection: explicit-condition
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 2.1 The explicit condition
+  targetChapter: guards-hold-and-stop
+  targetSection: explicit-condition
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 2.2 The composite condition
+  targetChapter: guards-hold-and-stop
+  targetSection: composite-condition
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 3. Atomic execution
+  targetChapter: rules-sharing-state
+  targetSection: write-schedules-next-state
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 3.1 `<=` schedules the next state
+  targetChapter: rules-sharing-state
+  targetSection: write-schedules-next-state
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 3.2 The sequential reference semantics
+  targetChapter: rules-sharing-state
+  targetSection: sequential-reference-semantics
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: '3.3 Example: swapping two registers in one rule'
+  targetChapter: rules-sharing-state
+  targetSection: atomic-update-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/static-and-dynamic-semantics#atomic-update
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 4. Parallel execution and rule conflicts
+  targetChapter: rules-sharing-state
+  targetSection: enabled-is-not-fired
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 4.1 Enabled is not the same as fired
+  targetChapter: rules-sharing-state
+  targetSection: enabled-is-not-fired
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 4.2 Writing one register twice in one rule
+  targetChapter: rules-sharing-state
+  targetSection: double-write-in-one-rule
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: '4.3 Example: two rules writing the same registers'
+  targetChapter: rules-sharing-state
+  targetSection: rule-conflict-example
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/static-and-dynamic-semantics#rule-conflict
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 4.4 Resolving a conflict warning
+  targetChapter: rules-sharing-state
+  targetSection: resolving-a-conflict
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 5. Expressing order with phase state
+  targetChapter: state-machines
+  targetSection: phase-register-pattern
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 5.1 The phase-register pattern
+  targetChapter: state-machines
+  targetSection: phase-register-pattern
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: '5.2 Example: ordering two transitions'
+  targetChapter: state-machines
+  targetSection: ordering-two-transitions
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+  examples:
+  - bsv/static-and-dynamic-semantics#ordered-rule-transitions
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 6. Method scheduling relations
+  targetChapter: static-and-dynamic-semantics
+  targetSection: the-relations
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 6.1 The relations
+  targetChapter: static-and-dynamic-semantics
+  targetSection: the-relations
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 6.2 Register relations
+  targetChapter: static-and-dynamic-semantics
+  targetSection: register-relations
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 7. Common mistakes
+  targetChapter: rules-sharing-state
+  targetSection: read-after-write
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 7.1 Expecting to read the new value after `<=`
+  targetChapter: rules-sharing-state
+  targetSection: read-after-write
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 7.2 Writing one register twice in one rule
+  targetChapter: rules-sharing-state
+  targetSection: double-write-mistake
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 7.3 Ignoring a conflict warning
+  targetChapter: rules-sharing-state
+  targetSection: ignoring-conflict-warning
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 7.4 Copying a method's readiness into its callers
+  targetChapter: readiness-and-module-boundaries
+  targetSection: readiness-copied-to-callers
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 7.5 Using priority to impose order
+  targetChapter: rules-sharing-state
+  targetSection: priority-is-not-order
+  migrationAction: relocate
+  reason: placed in the chapter that first teaches the concept, so the rule appears where it is learned
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 8. Summary
+  targetChapter: static-and-dynamic-semantics
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 9. Check your understanding
+  targetChapter: rules-sharing-state
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: 10. Practice and next chapter
+  targetChapter: guards-hold-and-stop
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/static-and-dynamic-semantics
+  sourceSection: Reference
+  targetChapter: guards-hold-and-stop
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 1. Ground rules for `typedef`
+  targetChapter: user-defined-types
+  targetSection: where-a-typedef-goes
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 1.1 Where a typedef goes
+  targetChapter: user-defined-types
+  targetSection: where-a-typedef-goes
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 1.2 Each typedef makes a new type
+  targetChapter: user-defined-types
+  targetSection: each-typedef-new-type
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 1.3 Capitalization
+  targetChapter: user-defined-types
+  targetSection: capitalization
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 2. Type synonyms
+  targetChapter: user-defined-types
+  targetSection: declaring-a-synonym
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 2.1 Declaring a synonym
+  targetChapter: user-defined-types
+  targetSection: declaring-a-synonym
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 2.2 Synonyms with parameters
+  targetChapter: user-defined-types
+  targetSection: synonyms-with-parameters
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: '2.3 Example: a synonym only renames'
+  targetChapter: user-defined-types
+  targetSection: type-synonym-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/user-defined-types#type-synonym
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 3. Enums
+  targetChapter: user-defined-types
+  targetSection: declaring-an-enum
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 3.1 Declaring an enum
+  targetChapter: user-defined-types
+  targetSection: declaring-an-enum
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 3.2 What `deriving` gives you
+  targetChapter: user-defined-types
+  targetSection: what-deriving-gives
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 3.3 Encodings
+  targetChapter: user-defined-types
+  targetSection: encodings
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: '3.4 Example: names versus encodings'
+  targetChapter: user-defined-types
+  targetSection: enum-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/user-defined-types#enum
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 4. Structs
+  targetChapter: user-defined-types
+  targetSection: declaring-a-struct
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 4.1 Declaring a struct
+  targetChapter: user-defined-types
+  targetSection: declaring-a-struct
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 4.2 Building a value and reading fields
+  targetChapter: user-defined-types
+  targetSection: building-and-reading-fields
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 4.3 Bit layout
+  targetChapter: user-defined-types
+  targetSection: bit-layout
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: '4.4 Example: reading fields by name'
+  targetChapter: user-defined-types
+  targetSection: struct-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/user-defined-types#struct
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 5. Tagged unions
+  targetChapter: user-defined-types
+  targetSection: declaring-a-tagged-union
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 5.1 Declaring a tagged union
+  targetChapter: user-defined-types
+  targetSection: declaring-a-tagged-union
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 5.2 Building a value
+  targetChapter: user-defined-types
+  targetSection: building-a-tagged-value
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 5.3 How this differs from a C union
+  targetChapter: user-defined-types
+  targetSection: tagged-vs-c-union
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: '5.4 Example: two values, two alternatives'
+  targetChapter: user-defined-types
+  targetSection: tagged-union-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/user-defined-types#tagged-union
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 6. Computing packed widths
+  targetChapter: user-defined-types
+  targetSection: width-rules
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 6.1 Width rules
+  targetChapter: user-defined-types
+  targetSection: width-rules
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: '6.2 Example: three widths'
+  targetChapter: user-defined-types
+  targetSection: widths-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/user-defined-types#widths
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 7. Reading a tagged union with pattern matching
+  targetChapter: user-defined-types
+  targetSection: case-matches
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 7.1 `case ... matches`
+  targetChapter: user-defined-types
+  targetSection: case-matches
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 7.2 Covering every alternative
+  targetChapter: user-defined-types
+  targetSection: covering-every-alternative
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: '7.3 Example: taking out the value by tag'
+  targetChapter: user-defined-types
+  targetSection: pattern-matching-example
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/user-defined-types#pattern-matching
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 8. Putting it together
+  targetChapter: user-defined-types
+  targetSection: putting-it-together
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/user-defined-types#summary
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 9. Common mistakes
+  targetChapter: user-defined-types
+  targetSection: same-shaped-structs
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 9.1 Assigning between two same-shaped structs
+  targetChapter: user-defined-types
+  targetSection: same-shaped-structs
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 9.2 Doing arithmetic on enum values
+  targetChapter: user-defined-types
+  targetSection: enum-arithmetic
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 9.3 Extracting a struct field by bit position
+  targetChapter: user-defined-types
+  targetSection: field-by-bit-position
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 9.4 Reading a member without checking the tag
+  targetChapter: user-defined-types
+  targetSection: member-without-tag-check
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 9.5 Not deriving an instance you use
+  targetChapter: user-defined-types
+  targetSection: missing-deriving
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 10. Summary
+  targetChapter: user-defined-types
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 11. Check your understanding
+  targetChapter: user-defined-types
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: 12. Practice and next chapter
+  targetChapter: user-defined-types
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/user-defined-types
+  sourceSection: Reference
+  targetChapter: user-defined-types
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 1. Declaring a package
+  targetChapter: packages
+  targetSection: package-basic-form
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 1.1 The basic form
+  targetChapter: packages
+  targetSection: package-basic-form
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 1.2 Package name and file name
+  targetChapter: packages
+  targetSection: package-name-and-file-name
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 1.3 Order of definitions
+  targetChapter: packages
+  targetSection: order-of-definitions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: '2. `export`: choosing public names'
+  targetChapter: packages
+  targetSection: export-default-rule
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 2.1 The default rule
+  targetChapter: packages
+  targetSection: export-default-rule
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 2.2 The `export` form and `(..)`
+  targetChapter: packages
+  targetSection: export-form
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 2.3 Re-exporting
+  targetChapter: packages
+  targetSection: re-exporting
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: '3. `import`: bringing names in'
+  targetChapter: packages
+  targetSection: import
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 4. Scope, clashes, and qualified names
+  targetChapter: packages
+  targetSection: lexical-scope
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 4.1 Lexical scope
+  targetChapter: packages
+  targetSection: lexical-scope
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 4.2 Qualified names
+  targetChapter: packages
+  targetSection: qualified-names
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 5. The Standard Prelude
+  targetChapter: packages
+  targetSection: standard-prelude
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: '6. Example: a design in two files'
+  targetChapter: packages
+  targetSection: read-the-code
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 6.1 Read the code
+  targetChapter: packages
+  targetSection: read-the-code
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 6.2 Predict before you run
+  targetChapter: packages
+  targetSection: predict-before-you-run
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 6.3 Check the result
+  targetChapter: packages
+  targetSection: check-the-result
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 6.4 Try it yourself
+  targetChapter: packages
+  targetSection: try-it-yourself
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 7. Common mistakes
+  targetChapter: packages
+  targetSection: mistake-package-name
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 7.1 A package name that differs from the file name
+  targetChapter: packages
+  targetSection: mistake-package-name
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 7.2 `import` without `::*`
+  targetChapter: packages
+  targetSection: mistake-import-without-star
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 7.3 Using a name that was never published
+  targetChapter: packages
+  targetSection: mistake-unpublished-name
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 7.4 Exporting an interface without `(..)`
+  targetChapter: packages
+  targetSection: mistake-interface-without-suffix
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 8. Summary
+  targetChapter: packages
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 9. Check your understanding
+  targetChapter: packages
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: 10. Practice and next chapter
+  targetChapter: packages
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/packages
+  sourceSection: Reference
+  targetChapter: packages
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 1. Overloading and typeclasses
+  targetChapter: typeclasses-and-provisos
+  targetSection: polymorphism-versus-overloading
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 1.1 Polymorphism versus overloading
+  targetChapter: typeclasses-and-provisos
+  targetSection: polymorphism-versus-overloading
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 1.2 What happens at compile time
+  targetChapter: typeclasses-and-provisos
+  targetSection: compile-time-resolution
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 2. Declaring a typeclass
+  targetChapter: typeclasses-and-provisos
+  targetSection: typeclass-syntax
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 2.1 Typeclass syntax
+  targetChapter: typeclasses-and-provisos
+  targetSection: typeclass-syntax
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 2.2 Superclass requirements
+  targetChapter: typeclasses-and-provisos
+  targetSection: superclass-requirements
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 3. Declaring instances
+  targetChapter: typeclasses-and-provisos
+  targetSection: instance-syntax
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 3.1 Instance syntax
+  targetChapter: typeclasses-and-provisos
+  targetSection: instance-syntax
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 3.2 Defining operator members
+  targetChapter: typeclasses-and-provisos
+  targetSection: operator-members
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 4. Constraining polymorphic functions with provisos
+  targetChapter: typeclasses-and-provisos
+  targetSection: proviso-syntax
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 4.1 Proviso syntax
+  targetChapter: typeclasses-and-provisos
+  targetSection: proviso-syntax
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: '4.2 Example: the argument type picks the instance'
+  targetChapter: typeclasses-and-provisos
+  targetSection: example-priority-instance
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/typeclasses-and-provisos#priority-instance
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 5. Width-relation provisos
+  targetChapter: typeclasses-and-provisos
+  targetSection: width-relations
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 5.1 Stating relations between widths
+  targetChapter: typeclasses-and-provisos
+  targetSection: width-relations
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: '5.2 Example: `Add#(n, 4, m)`'
+  targetChapter: typeclasses-and-provisos
+  targetSection: example-append-tag
+  migrationAction: rewrite
+  reason: merged with the overlapping lesson text and reworded into one explanation
+  examples:
+  - bsv/typeclasses-and-provisos#width-proviso
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 6. Reading typeclass diagnostics
+  targetChapter: typeclasses-and-provisos
+  targetSection: diagnostic-versus-missing-fact
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 6.1 Diagnostic versus missing fact
+  targetChapter: typeclasses-and-provisos
+  targetSection: diagnostic-versus-missing-fact
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 6.2 Same name, different cause
+  targetChapter: typeclasses-and-provisos
+  targetSection: same-name-different-cause
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 7. Hand-written `Bits` instances
+  targetChapter: typeclasses-and-provisos
+  targetSection: bits-typeclass
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 7.1 The `Bits` typeclass
+  targetChapter: typeclasses-and-provisos
+  targetSection: bits-typeclass
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 7.2 When to write one yourself
+  targetChapter: typeclasses-and-provisos
+  targetSection: when-to-write-bits
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: '7.3 Example: a protocol encoding'
+  targetChapter: typeclasses-and-provisos
+  targetSection: example-custom-bits
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/typeclasses-and-provisos#custom-bits
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 8. `deriving` and isomorphic wrappers
+  targetChapter: typeclasses-and-provisos
+  targetSection: derivable-instances
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 8.1 Instances you can derive
+  targetChapter: typeclasses-and-provisos
+  targetSection: derivable-instances
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 8.2 Isomorphic wrappers
+  targetChapter: typeclasses-and-provisos
+  targetSection: isomorphic-wrappers
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: '8.3 Example: integers with a unit'
+  targetChapter: typeclasses-and-provisos
+  targetSection: example-isomorphic-wrapper
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/typeclasses-and-provisos#isomorphic-wrapper
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 9. Choosing an implementation strategy
+  targetChapter: typeclasses-and-provisos
+  targetSection: implementation-strategy
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 10. Common mistakes
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-missing-proviso
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 10.1 Leaving a proviso off a polymorphic function
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-missing-proviso
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 10.2 Changing only the result width
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-result-width-only
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 10.3 Passing a type that has no instance
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-no-instance
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 10.4 Misspelling an operator member
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-operator-member
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 10.5 Assigning the inner type to an isomorphic wrapper
+  targetChapter: typeclasses-and-provisos
+  targetSection: mistake-wrapper-assignment
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 11. Summary
+  targetChapter: typeclasses-and-provisos
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 12. Check your understanding
+  targetChapter: typeclasses-and-provisos
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: 13. Practice and next chapter
+  targetChapter: typeclasses-and-provisos
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/typeclasses-and-provisos
+  sourceSection: Reference
+  targetChapter: typeclasses-and-provisos
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 1. Pattern building blocks
+  targetChapter: pattern-matching
+  targetSection: three-kinds-of-leaves
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 1.1 Three kinds of leaves
+  targetChapter: pattern-matching
+  targetSection: three-kinds-of-leaves
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 1.2 Rules for pattern variables
+  targetChapter: pattern-matching
+  targetSection: rules-for-pattern-variables
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 1.3 Literal patterns with `?` digits
+  targetChapter: pattern-matching
+  targetSection: literal-patterns-with-digits
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 2. Struct and tagged-union patterns
+  targetChapter: pattern-matching
+  targetSection: tagged-union-patterns
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 2.1 Tagged-union patterns
+  targetChapter: pattern-matching
+  targetSection: tagged-union-patterns
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 2.2 Struct patterns
+  targetChapter: pattern-matching
+  targetSection: struct-patterns
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: '2.3 Example: from the outer tag to the inner field'
+  targetChapter: pattern-matching
+  targetSection: example-from-the-outer-tag-to
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/pattern-matching#nested-pattern
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 3. Pattern-matching `case`
+  targetChapter: pattern-matching
+  targetSection: case-matches-and-the-first-match
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 3.1 `case ... matches` and the first match
+  targetChapter: pattern-matching
+  targetSection: case-matches-and-the-first-match
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 3.2 Filters with `&&&`
+  targetChapter: pattern-matching
+  targetSection: filters-with
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: '3.3 Example: pattern success versus filter failure'
+  targetChapter: pattern-matching
+  targetSection: example-pattern-success-versus-filter-failure
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/pattern-matching#filtered-case
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 3.4 `case` expressions
+  targetChapter: pattern-matching
+  targetSection: case-expressions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 4. Pattern tests in conditions
+  targetChapter: pattern-matching
+  targetSection: matches-in-if-and-in-rule
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 4.1 `matches` in `if` and in rule guards
+  targetChapter: pattern-matching
+  targetSection: matches-in-if-and-in-rule
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 4.2 Why `&&` cannot replace `&&&`
+  targetChapter: pattern-matching
+  targetSection: why-cannot-replace
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 5. `match` declarations
+  targetChapter: pattern-matching
+  targetSection: taking-apart-a-value-whose-shape
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 5.1 Taking apart a value whose shape is known
+  targetChapter: pattern-matching
+  targetSection: taking-apart-a-value-whose-shape
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: '5.2 Example: binding by position'
+  targetChapter: pattern-matching
+  targetSection: example-binding-by-position
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/pattern-matching#match-assignment
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 6. Common mistakes
+  targetChapter: pattern-matching
+  targetSection: a-broad-item-above-a-specific
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 6.1 A broad item above a specific one
+  targetChapter: pattern-matching
+  targetSection: a-broad-item-above-a-specific
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 6.2 Missing a fallback item
+  targetChapter: pattern-matching
+  targetSection: missing-a-fallback-item
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 6.3 Using `&&` after a pattern
+  targetChapter: pattern-matching
+  targetSection: using-after-a-pattern
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 6.4 Using a bound name in `else`
+  targetChapter: pattern-matching
+  targetSection: using-a-bound-name-in-else
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 6.5 Reusing a name in one pattern
+  targetChapter: pattern-matching
+  targetSection: reusing-a-name-in-one-pattern
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 7. Summary
+  targetChapter: pattern-matching
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 8. Check your understanding
+  targetChapter: pattern-matching
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: 9. Practice and next chapter
+  targetChapter: pattern-matching
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/pattern-matching
+  sourceSection: Reference
+  targetChapter: pattern-matching
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 1. Describing and running a process
+  targetChapter: finite-state-machines
+  targetSection: stmt-and-mkfsm
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 1.1 `Stmt` and `mkFSM`
+  targetChapter: finite-state-machines
+  targetSection: stmt-and-mkfsm
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 1.2 The `FSM` interface
+  targetChapter: finite-state-machines
+  targetSection: the-fsm-interface
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 1.3 Starting and observing completion
+  targetChapter: finite-state-machines
+  targetSection: starting-and-observing-completion
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 2. Sequential steps with `seq`
+  targetChapter: finite-state-machines
+  targetSection: one-step-per-action
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 2.1 One step per action
+  targetChapter: finite-state-machines
+  targetSection: one-step-per-action
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: '2.2 Example: two dependent steps'
+  targetChapter: finite-state-machines
+  targetSection: example-two-dependent-steps
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/finite-state-machines#sequential-actions
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 3. Repetition and conditions
+  targetChapter: finite-state-machines
+  targetSection: repeat-while-and-for
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 3.1 `repeat`, `while`, and `for`
+  targetChapter: finite-state-machines
+  targetSection: repeat-while-and-for
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: '3.2 Example: increment four times'
+  targetChapter: finite-state-machines
+  targetSection: example-increment-four-times
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/finite-state-machines#repeat-loop
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 3.3 `if` inside a `Stmt`
+  targetChapter: finite-state-machines
+  targetSection: if-inside-a-stmt
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 4. Waiting with `await`
+  targetChapter: finite-state-machines
+  targetSection: holding-one-control-point
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 4.1 Holding one control point
+  targetChapter: finite-state-machines
+  targetSection: holding-one-control-point
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: '4.2 Example: wait for readiness, then write the result'
+  targetChapter: finite-state-machines
+  targetSection: example-await-then-write
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/finite-state-machines#await-completion
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 5. Parallel branches with `par`
+  targetChapter: finite-state-machines
+  targetSection: par-endpar
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 5.1 `par ... endpar`
+  targetChapter: finite-state-machines
+  targetSection: par-endpar
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 5.2 `par` follows normal scheduling
+  targetChapter: finite-state-machines
+  targetSection: par-follows-normal-scheduling
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 6. Common mistakes
+  targetChapter: finite-state-machines
+  targetSection: finishing-on-done-without-having-started
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 6.1 Finishing on `done` without having started
+  targetChapter: finite-state-machines
+  targetSection: finishing-on-done-without-having-started
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 6.2 Putting dependent writes in one step
+  targetChapter: finite-state-machines
+  targetSection: putting-dependent-writes-in-one-step
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 6.3 Declaring a `Stmt` and never running it
+  targetChapter: finite-state-machines
+  targetSection: declaring-a-stmt-and-never-running-it
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 6.4 Choosing `repeat` when the contract is a target state
+  targetChapter: finite-state-machines
+  targetSection: choosing-repeat-for-a-target-state
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 6.5 Writing one register from two `par` branches
+  targetChapter: finite-state-machines
+  targetSection: writing-one-register-from-two-par-branches
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 7. When to use `StmtFSM`
+  targetChapter: finite-state-machines
+  targetSection: when-to-use-stmtfsm
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 8. Summary
+  targetChapter: finite-state-machines
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 9. Check your understanding
+  targetChapter: finite-state-machines
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: 10. Practice and next chapter
+  targetChapter: finite-state-machines
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/finite-state-machines
+  sourceSection: Reference
+  targetChapter: finite-state-machines
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 1. Attribute syntax
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: writing-an-attribute
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 1.1 Writing an attribute
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: writing-an-attribute
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 1.2 Four kinds of attribute
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: four-kinds-of-attribute
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 2. Module and function boundaries
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: synthesize-keeps-a-module-separate
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 2.1 `synthesize` keeps a module separate
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: synthesize-keeps-a-module-separate
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 2.2 `noinline` does the same for a function
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: noinline-for-a-function
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: '2.3 Example: an incrementer behind a boundary'
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: example-incrementer-behind-a-boundary
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/guiding-the-compiler-with-attributes#module-boundary
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 3. Port naming and protocol attributes
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: ready-and-enable
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 3.1 Ready and Enable
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: ready-and-enable
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 3.2 Renaming generated ports
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: renaming-generated-ports
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 3.3 `always_ready` and `always_enabled`
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: always-ready-and-always-enabled
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: '3.4 Example: a counter with renamed ports'
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: example-counter-with-renamed-ports
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/guiding-the-compiler-with-attributes#port-protocol
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 4. Scheduling attributes
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: how-one-cycle-is-scheduled
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 4.1 How one cycle is scheduled
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: how-one-cycle-is-scheduled
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 4.2 `descending_urgency`
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: descending-urgency
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 4.3 `execution_order` and `preempts`
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: execution-order-and-preempts
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: '4.4 Rule assertions: `fire_when_enabled` and `no_implicit_conditions`'
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: rule-assertions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: '4.5 Trusted assertions: `mutually_exclusive` and `conflict_free`'
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: trusted-assertions
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: '4.6 Example: urgency between two conflicting rules'
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: example-urgency-between-conflicting-rules
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/guiding-the-compiler-with-attributes#rule-priority
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 5. `split` and `nosplit`
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: split-and-nosplit
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 6. Clock, reset, argument, and `doc` attributes
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: clock-reset-argument-and-doc-attributes
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 7. Common mistakes
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: always-ready-on-a-guarded-method
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 7.1 `always_ready` on a guarded method
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: always-ready-on-a-guarded-method
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 7.2 `no_implicit_conditions` on a rule that uses a FIFO
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: no-implicit-conditions-on-a-fifo-rule
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 7.3 Urgency in the wrong order
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: urgency-in-the-wrong-order
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 7.4 `fire_when_enabled` on a rule that can lose a conflict
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: fire-when-enabled-on-a-losing-rule
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 7.5 Adding a trusted assertion to silence a warning
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: trusted-assertion-to-silence-a-warning
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 8. Summary
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 9. Check your understanding
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: 10. Practice and next chapter
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/guiding-the-compiler-with-attributes
+  sourceSection: Reference
+  targetChapter: guiding-the-compiler-with-attributes
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 1. The BVI declaration
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: boundary-with-three-phases
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 1.1 A boundary with three phases
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: boundary-with-three-phases
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 1.2 Declaration form
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: declaration-form
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 2. Value methods
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: mapping-a-value-method
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 2.1 Mapping a value method
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: mapping-a-value-method
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 2.2 Blocks without a clock
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: blocks-without-a-clock
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: '2.3 Example: an external adder'
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: example-external-adder
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/embedding-rtl-in-bsv#combinational-method
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 3. `Action` methods and clocked RTL
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: mapping-an-action-method
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 3.1 Mapping an `Action` method
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: mapping-an-action-method
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 3.2 Clock and reset
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: clock-and-reset
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: '3.3 Example: writing and reading an external register'
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: example-external-register
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/embedding-rtl-in-bsv#clocked-method
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 4. `schedule` declarations
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: relating-method-pairs
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 4.1 Relating method pairs
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: relating-method-pairs
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 4.2 Reading the register's schedule
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: reading-the-register-schedule
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 5. Static parameters
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: forwarding-a-parameter
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 5.1 Forwarding a parameter
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: forwarding-a-parameter
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: '5.2 Example: a fixed clamping limit'
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: example-fixed-clamping-limit
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/embedding-rtl-in-bsv#parameter-mapping
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 6. Other boundary statements
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: standalone-ports-clocks-and-resets
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 6.1 Standalone ports, clocks, and resets
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: standalone-ports-clocks-and-resets
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 6.2 Combinational paths, subinterfaces, and `inout`
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: paths-subinterfaces-and-inout
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 7. Diagnose the phase before changing the wrapper
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: diagnose-the-phase-first
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 8. Common mistakes
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: port-name-not-in-the-rtl
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 8.1 A port name that does not exist in the RTL
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: port-name-not-in-the-rtl
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 8.2 A register value as an RTL parameter
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: register-value-as-an-rtl-parameter
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 8.3 Omitting `ready` when the RTL has a ready output
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: omitting-ready
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 8.4 A schedule that contradicts the RTL timing
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: schedule-that-contradicts-the-rtl
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 8.5 Leaving a method pair without a relation
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: method-pair-without-a-relation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 9. Summary
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 10. Check your understanding
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: 11. Practice and next chapter
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-rtl-in-bsv
+  sourceSection: Reference
+  targetChapter: embedding-rtl-in-bsv
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 1. The BDPI declaration
+  targetChapter: embedding-c-in-bsv
+  targetSection: declaring-an-imported-function
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 1.1 Declaring an imported function
+  targetChapter: embedding-c-in-bsv
+  targetSection: declaring-an-imported-function
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 1.2 Build steps
+  targetChapter: embedding-c-in-bsv
+  targetSection: build-steps
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: '1.3 Example: a differently named C function'
+  targetChapter: embedding-c-in-bsv
+  targetSection: example-a-differently-named-c-function
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/embedding-c-in-bsv#scalar-link
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 2. C carrier types
+  targetChapter: embedding-c-in-bsv
+  targetSection: the-width-selects-the-carrier
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 2.1 The width selects the carrier
+  targetChapter: embedding-c-in-bsv
+  targetSection: the-width-selects-the-carrier
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 2.2 `String` is input only
+  targetChapter: embedding-c-in-bsv
+  targetSection: string-is-input-only
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 3. Packed types cross as bits
+  targetChapter: embedding-c-in-bsv
+  targetSection: bits-decides-the-representation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 3.1 `Bits` decides the representation
+  targetChapter: embedding-c-in-bsv
+  targetSection: bits-decides-the-representation
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: '3.2 Example: a signed comparison in C'
+  targetChapter: embedding-c-in-bsv
+  targetSection: example-a-signed-comparison-in-c
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/embedding-c-in-bsv#packed-signed
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 4. Wide values
+  targetChapter: embedding-c-in-bsv
+  targetSection: arrays-of-32-bit-words
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 4.1 Arrays of 32-bit words
+  targetChapter: embedding-c-in-bsv
+  targetSection: arrays-of-32-bit-words
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 4.2 Wide results
+  targetChapter: embedding-c-in-bsv
+  targetSection: wide-results
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 5. Polymorphic imports
+  targetChapter: embedding-c-in-bsv
+  targetSection: polymorphic-widths-always-use-a-pointer
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 5.1 Polymorphic widths always use a pointer
+  targetChapter: embedding-c-in-bsv
+  targetSection: polymorphic-widths-always-use-a-pointer
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: '5.2 Example: a mask with an explicit width'
+  targetChapter: embedding-c-in-bsv
+  targetSection: example-a-mask-with-an-explicit
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+  examples:
+  - bsv/embedding-c-in-bsv#width-wrapper
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 6. Return shapes
+  targetChapter: embedding-c-in-bsv
+  targetSection: value-action-and-actionvalue
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 6.1 Value, `Action`, and `ActionValue`
+  targetChapter: embedding-c-in-bsv
+  targetSection: value-action-and-actionvalue
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 6.2 Shared C resources
+  targetChapter: embedding-c-in-bsv
+  targetSection: shared-c-resources
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 7. Diagnose boundary failures
+  targetChapter: embedding-c-in-bsv
+  targetSection: diagnose-boundary-failures
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 8. Common mistakes
+  targetChapter: embedding-c-in-bsv
+  targetSection: a-link-name-that-does-not
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 8.1 A link name that does not match the C symbol
+  targetChapter: embedding-c-in-bsv
+  targetSection: a-link-name-that-does-not
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 8.2 A scalar C parameter for a polymorphic import
+  targetChapter: embedding-c-in-bsv
+  targetSection: a-scalar-c-parameter-for-a
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 8.3 Returning a `String`
+  targetChapter: embedding-c-in-bsv
+  targetSection: returning-a-string
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 8.4 Unsigned types for signed intent
+  targetChapter: embedding-c-in-bsv
+  targetSection: unsigned-types-for-signed-intent
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 8.5 A stateful C function declared as a value
+  targetChapter: embedding-c-in-bsv
+  targetSection: a-stateful-c-function-declared-as
+  migrationAction: keep
+  reason: kept with its rules, examples and caveats; numbering and id now from the unified chapter
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 9. Summary
+  targetChapter: embedding-c-in-bsv
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 10. Check your understanding
+  targetChapter: embedding-c-in-bsv
+  targetSection: check-your-understanding
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: 11. Practice and next steps
+  targetChapter: embedding-c-in-bsv
+  targetSection: null
+  migrationAction: dedupe
+  reason: replaced by the chapter page Practice list and previous/next chapter navigation derived from course.yaml
+- sourceType: docs
+  sourcePath: docs/bsv/embedding-c-in-bsv
+  sourceSection: Reference
+  targetChapter: embedding-c-in-bsv
+  targetSection: null
+  migrationAction: merge
+  reason: source citation moved to chapter.yaml provenance and the chapter page source note
+- sourceType: lesson
+  sourcePath: learn/bsv/01-a-module-and-its-interface
+  sourceSection: 1. A BSV file is a package of modules
+  targetChapter: a-module-and-its-interface
+  targetSection: package-and-module
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/01-a-module-and-its-interface
+  sourceSection: 2. An interface says what a module offers
+  targetChapter: a-module-and-its-interface
+  targetSection: declaring-an-interface
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/01-a-module-and-its-interface
+  sourceSection: 3. The module keeps state and defines the method
+  targetChapter: a-module-and-its-interface
+  targetSection: module-body-state-and-wiring
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/modules-and-interfaces#value-method
+- sourceType: lesson
+  sourcePath: learn/bsv/01-a-module-and-its-interface
+  sourceSection: 4. The testbench instantiates the module and reads the method
+  targetChapter: a-module-and-its-interface
+  targetSection: testbench-reads-method
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/01-a-module-and-its-interface
+  sourceSection: 5. Change one thing
+  targetChapter: a-module-and-its-interface
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/01-a-module-and-its-interface
+  sourceSection: '6. Apply it: a value method must report the state'
+  targetChapter: a-module-and-its-interface
+  targetSection: apply-value-method-reports-state
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/01-a-module-and-its-interface
+  sourceSection: 7. Summary
+  targetChapter: a-module-and-its-interface
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/02-bool-bit-and-functions
+  sourceSection: 1. Bool is a truth value, Bit#(n) is n wires
+  targetChapter: bool-bit-and-functions
+  targetSection: bool-versus-bit
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/02-bool-bit-and-functions
+  sourceSection: 2. Vectors are built with braces and taken apart with brackets
+  targetChapter: bool-bit-and-functions
+  targetSection: concatenation-selection-reduction
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/02-bool-bit-and-functions
+  sourceSection: 3. A function is logic built where it is called
+  targetChapter: bool-bit-and-functions
+  targetSection: defining-a-function
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/expressions#bit-composition
+- sourceType: lesson
+  sourcePath: learn/bsv/02-bool-bit-and-functions
+  sourceSection: 4. Predict the frame, then run
+  targetChapter: bool-bit-and-functions
+  targetSection: parity-frame-example
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/02-bool-bit-and-functions
+  sourceSection: 5. Change one thing
+  targetChapter: bool-bit-and-functions
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/02-bool-bit-and-functions
+  sourceSection: '6. Apply it: finish the parity frame'
+  targetChapter: bool-bit-and-functions
+  targetSection: apply-parity-frame-and-select-op
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/02-bool-bit-and-functions
+  sourceSection: 7. Summary
+  targetChapter: bool-bit-and-functions
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/03-type-width-and-conversion
+  sourceSection: 1. The width is part of the type
+  targetChapter: types-widths-and-conversion
+  targetSection: width-is-part-of-type
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/types#narrowing
+- sourceType: lesson
+  sourcePath: learn/bsv/03-type-width-and-conversion
+  sourceSection: 2. An unsized literal takes the width of its target
+  targetChapter: types-widths-and-conversion
+  targetSection: unsized-literal-takes-target-width
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/03-type-width-and-conversion
+  sourceSection: 3. Widths add in a concatenation; the declaration only checks
+  targetChapter: types-widths-and-conversion
+  targetSection: concatenation-width
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/types#bit-width
+- sourceType: lesson
+  sourcePath: learn/bsv/03-type-width-and-conversion
+  sourceSection: 4. Changing a width is a function call
+  targetChapter: types-widths-and-conversion
+  targetSection: width-conversion-functions
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/03-type-width-and-conversion
+  sourceSection: 5. The same bits, read two ways
+  targetChapter: types-widths-and-conversion
+  targetSection: same-bits-two-readings
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/types#signedness
+- sourceType: lesson
+  sourcePath: learn/bsv/03-type-width-and-conversion
+  sourceSection: '6. Apply it: make the narrowing explicit'
+  targetChapter: types-widths-and-conversion
+  targetSection: apply-explicit-conversion
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/03-type-width-and-conversion
+  sourceSection: 7. Summary
+  targetChapter: types-widths-and-conversion
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/04-selection-with-conditionals
+  sourceSection: 1. A conditional expression is a multiplexer
+  targetChapter: selection-and-dont-care
+  targetSection: conditional-is-a-multiplexer
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/04-selection-with-conditionals
+  sourceSection: 2. case compares one value against several
+  targetChapter: selection-and-dont-care
+  targetSection: case-statement
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/04-selection-with-conditionals
+  sourceSection: 3. The don't-care value says the value does not matter
+  targetChapter: selection-and-dont-care
+  targetSection: unreachable-default-example
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/lexical-elements#dont-care
+- sourceType: lesson
+  sourcePath: learn/bsv/04-selection-with-conditionals
+  sourceSection: 4. Change one thing
+  targetChapter: selection-and-dont-care
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/04-selection-with-conditionals
+  sourceSection: 5. A flag can make a value unobservable
+  targetChapter: selection-and-dont-care
+  targetSection: flag-makes-value-unobservable
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/04-selection-with-conditionals
+  sourceSection: '6. Apply it: mark the illegal codes invalid'
+  targetChapter: selection-and-dont-care
+  targetSection: apply-mark-illegal-codes-invalid
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/04-selection-with-conditionals
+  sourceSection: 7. Summary
+  targetChapter: selection-and-dont-care
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/05-registers-and-one-rule
+  sourceSection: 1. A register is a module instance that remembers
+  targetChapter: registers-and-one-rule
+  targetSection: declaring-a-register
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/05-registers-and-one-rule
+  sourceSection: 2. The write operator `<=` sets the next value
+  targetChapter: registers-and-one-rule
+  targetSection: write-sets-next-value
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/05-registers-and-one-rule
+  sourceSection: 3. A rule says when the write happens
+  targetChapter: registers-and-one-rule
+  targetSection: rule-declarations
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/05-registers-and-one-rule
+  sourceSection: 4. Predict two rules, then run
+  targetChapter: registers-and-one-rule
+  targetSection: predict-and-run-two-rules
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/introduction#cycle-boundary
+- sourceType: lesson
+  sourcePath: learn/bsv/05-registers-and-one-rule
+  sourceSection: 5. Change one thing
+  targetChapter: registers-and-one-rule
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/05-registers-and-one-rule
+  sourceSection: '6. Apply it: make the counter move'
+  targetChapter: registers-and-one-rule
+  targetSection: apply-counter-and-byte-patch
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/05-registers-and-one-rule
+  sourceSection: 7. Summary
+  targetChapter: registers-and-one-rule
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/06-guards-hold-and-stop
+  sourceSection: 1. A guard chooses the cycles in which a rule may fire
+  targetChapter: guards-hold-and-stop
+  targetSection: rule-stops-itself
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/06-guards-hold-and-stop
+  sourceSection: 2. A rule that writes what its guard tests stops itself
+  targetChapter: guards-hold-and-stop
+  targetSection: rule-stops-itself
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/06-guards-hold-and-stop
+  sourceSection: 3. A gap between two conditions stops everything silently
+  targetChapter: guards-hold-and-stop
+  targetSection: guard-gap-example
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/introduction#guard-gap
+- sourceType: lesson
+  sourcePath: learn/bsv/06-guards-hold-and-stop
+  sourceSection: 4. Change one thing
+  targetChapter: guards-hold-and-stop
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/06-guards-hold-and-stop
+  sourceSection: '5. Apply it: stop exactly at the limit'
+  targetChapter: guards-hold-and-stop
+  targetSection: apply-stop-at-limit
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/06-guards-hold-and-stop
+  sourceSection: 6. Summary
+  targetChapter: guards-hold-and-stop
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/07-two-rules-and-shared-state
+  sourceSection: 1. Rules on different state fire together
+  targetChapter: rules-sharing-state
+  targetSection: independent-writes-share-a-cycle
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/introduction#overlap-scheduling
+- sourceType: lesson
+  sourcePath: learn/bsv/07-two-rules-and-shared-state
+  sourceSection: 2. Two writes to one register are not a conflict by themselves
+  targetChapter: rules-sharing-state
+  targetSection: two-writes-shadowing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/07-two-rules-and-shared-state
+  sourceSection: 3. A conflict needs a read/write cycle
+  targetChapter: rules-sharing-state
+  targetSection: conflict-needs-read-write-cycle
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/07-two-rules-and-shared-state
+  sourceSection: 4. Change one thing
+  targetChapter: rules-sharing-state
+  targetSection: change-one-thing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/07-two-rules-and-shared-state
+  sourceSection: 5. A firing is one atomic transition
+  targetChapter: rules-sharing-state
+  targetSection: atomic-transition
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/static-and-dynamic-semantics#atomic-update
+- sourceType: lesson
+  sourcePath: learn/bsv/07-two-rules-and-shared-state
+  sourceSection: '6. Apply it: separate the rules, then swap'
+  targetChapter: rules-sharing-state
+  targetSection: apply-it
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/07-two-rules-and-shared-state
+  sourceSection: 7. Summary
+  targetChapter: rules-sharing-state
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/08-methods-value-action-actionvalue
+  sourceSection: 1. The result type decides the kind of method
+  targetChapter: methods-value-action-actionvalue
+  targetSection: result-type-decides-kind
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/08-methods-value-action-actionvalue
+  sourceSection: 2. A method called from a rule is part of that firing
+  targetChapter: methods-value-action-actionvalue
+  targetSection: method-call-part-of-firing
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/modules-and-interfaces#action-method
+- sourceType: lesson
+  sourcePath: learn/bsv/08-methods-value-action-actionvalue
+  sourceSection: 3. An ActionValue returns the entry value and schedules the next
+  targetChapter: methods-value-action-actionvalue
+  targetSection: actionvalue-returns-entry-value
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/modules-and-interfaces#actionvalue-method
+- sourceType: lesson
+  sourcePath: learn/bsv/08-methods-value-action-actionvalue
+  sourceSection: '4. A method can refuse: the implicit condition'
+  targetChapter: readiness-and-module-boundaries
+  targetSection: implicit-condition-example
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/modules-and-interfaces#implicit-condition
+- sourceType: lesson
+  sourcePath: learn/bsv/08-methods-value-action-actionvalue
+  sourceSection: 5. Ready is not fired
+  targetChapter: methods-value-action-actionvalue
+  targetSection: implicit-condition
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/08-methods-value-action-actionvalue
+  sourceSection: '6. Apply it: one transition per call'
+  targetChapter: methods-value-action-actionvalue
+  targetSection: apply-it
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/08-methods-value-action-actionvalue
+  sourceSection: 7. Summary
+  targetChapter: methods-value-action-actionvalue
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/09-a-small-state-machine
+  sourceSection: 1. States are an enum
+  targetChapter: user-defined-types
+  targetSection: enum-example
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/user-defined-types#enum
+- sourceType: lesson
+  sourcePath: learn/bsv/09-a-small-state-machine
+  sourceSection: 2. One rule per state
+  targetChapter: state-machines
+  targetSection: one-rule-per-state
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/09-a-small-state-machine
+  sourceSection: 3. From a state table to rules
+  targetChapter: state-machines
+  targetSection: state-table-to-rules
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/09-a-small-state-machine
+  sourceSection: 4. Predict a two-state machine
+  targetChapter: state-machines
+  targetSection: predict-a-two-state-machine
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/09-a-small-state-machine
+  sourceSection: '5. A later option: sequential statements'
+  targetChapter: finite-state-machines
+  targetSection: example-two-dependent-steps
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+  examples:
+  - bsv/finite-state-machines#sequential-actions
+- sourceType: lesson
+  sourcePath: learn/bsv/09-a-small-state-machine
+  sourceSection: '6. Apply it: advance by label'
+  targetChapter: state-machines
+  targetSection: apply-it
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/09-a-small-state-machine
+  sourceSection: 7. Summary
+  targetChapter: state-machines
+  targetSection: summary
+  migrationAction: merge
+  reason: folded into the target chapter's summary and checks; KO/EN share the section id
+- sourceType: lesson
+  sourcePath: learn/bsv/10-design-from-a-requirement
+  sourceSection: 1. Read the requirement into an interface
+  targetChapter: design-from-a-requirement
+  targetSection: requirement-into-interface
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/10-design-from-a-requirement
+  sourceSection: 2. One register is the whole state
+  targetChapter: design-from-a-requirement
+  targetSection: one-register-is-the-state
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/10-design-from-a-requirement
+  sourceSection: 3. Priority is exclusive branches in one action
+  targetChapter: design-from-a-requirement
+  targetSection: priority-as-exclusive-branches
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/10-design-from-a-requirement
+  sourceSection: 4. Predict the counter before you build it
+  targetChapter: design-from-a-requirement
+  targetSection: predict-the-counter
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/10-design-from-a-requirement
+  sourceSection: 5. Choose the test cases from the requirement
+  targetChapter: design-from-a-requirement
+  targetSection: choose-the-test-cases
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/10-design-from-a-requirement
+  sourceSection: '6. Apply it: two problems'
+  targetChapter: design-from-a-requirement
+  targetSection: apply-it
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section
+- sourceType: lesson
+  sourcePath: learn/bsv/10-design-from-a-requirement
+  sourceSection: 7. The design path
+  targetChapter: design-from-a-requirement
+  targetSection: the-design-path
+  migrationAction: merge
+  reason: lesson prose (goal, prediction, activity) merged with the reference chapter's rules into one chapter section

@@ -1,0 +1,396 @@
+# Where every section of the old fundamentals lessons and the primer page went.
+# Generated once at the merge from the old sources; the sources are gone, so
+# this is the record. tests/learn-content.test.mjs checks every target exists.
+sections:
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f01-bits-and-numbers
+  sourceSection: 1. A bit is the only value hardware has
+  targetChapter: bits-and-numbers
+  targetSection: bit-value-hardware-has
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f01-bits-and-numbers
+  sourceSection: 2. Each bit position is worth a power of two
+  targetChapter: bits-and-numbers
+  targetSection: each-bit-position-worth-power
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f01-bits-and-numbers
+  sourceSection: 3. One hexadecimal digit names four bits
+  targetChapter: bits-and-numbers
+  targetSection: hexadecimal-digit-names-four-bits
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f01-bits-and-numbers
+  sourceSection: 4. Width fixes the range
+  targetChapter: bits-and-numbers
+  targetSection: width-fixes-range
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f01-bits-and-numbers
+  sourceSection: '5. Variation: eight bits, read three ways'
+  targetChapter: bits-and-numbers
+  targetSection: variation-eight-bits-read-three
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f01-bits-and-numbers
+  sourceSection: 6. Summary
+  targetChapter: bits-and-numbers
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f02-logic-and-truth-tables
+  sourceSection: 1. A gate is a rule from input bits to an output bit
+  targetChapter: logic-and-truth-tables
+  targetSection: gate-rule-input-bits-output
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f02-logic-and-truth-tables
+  sourceSection: 2. A truth table states the whole rule
+  targetChapter: logic-and-truth-tables
+  targetSection: truth-table-states-whole-rule
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f02-logic-and-truth-tables
+  sourceSection: 3. From a condition in words to a logic expression
+  targetChapter: logic-and-truth-tables
+  targetSection: condition-words-logic-expression
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f02-logic-and-truth-tables
+  sourceSection: '4. Variation: a three-input majority'
+  targetChapter: logic-and-truth-tables
+  targetSection: variation-three-input-majority
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f02-logic-and-truth-tables
+  sourceSection: 5. The same gates in each language
+  targetChapter: logic-and-truth-tables
+  targetSection: same-gates-each-language
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f02-logic-and-truth-tables
+  sourceSection: 6. Summary
+  targetChapter: logic-and-truth-tables
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f03-wiring-and-combinational-circuits
+  sourceSection: 1. Selecting and joining bits is wiring
+  targetChapter: wiring-and-combinational-circuits
+  targetSection: selecting-joining-bits-wiring
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f03-wiring-and-combinational-circuits
+  sourceSection: 2. A multiplexer chooses one of its inputs
+  targetChapter: wiring-and-combinational-circuits
+  targetSection: multiplexer-chooses-inputs
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f03-wiring-and-combinational-circuits
+  sourceSection: 3. A decoder turns a number into a position
+  targetChapter: wiring-and-combinational-circuits
+  targetSection: decoder-turns-number-position
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f03-wiring-and-combinational-circuits
+  sourceSection: 4. An adder is XOR for the sum and a majority for the carry
+  targetChapter: wiring-and-combinational-circuits
+  targetSection: adder-xor-sum-majority-carry
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f03-wiring-and-combinational-circuits
+  sourceSection: 5. Wiring costs nothing; an operation costs gates
+  targetChapter: wiring-and-combinational-circuits
+  targetSection: wiring-costs-nothing-operation-costs
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f03-wiring-and-combinational-circuits
+  sourceSection: '6. Variation: a 4-bit ripple adder'
+  targetChapter: wiring-and-combinational-circuits
+  targetSection: variation-4-bit-ripple-adder
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f03-wiring-and-combinational-circuits
+  sourceSection: 7. Summary
+  targetChapter: wiring-and-combinational-circuits
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f04-width-and-sign
+  sourceSection: 1. Two's complement gives the top bit a negative place value
+  targetChapter: width-and-sign
+  targetSection: twos-complement-gives-top-bit
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f04-width-and-sign
+  sourceSection: 2. One pattern, two numbers
+  targetChapter: width-and-sign
+  targetSection: pattern-two-numbers
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f04-width-and-sign
+  sourceSection: 3. Widening keeps the value only if the new bits fit the reading
+  targetChapter: width-and-sign
+  targetSection: widening-keeps-value-if-new
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f04-width-and-sign
+  sourceSection: 4. A lost carry and an overflow are different failures
+  targetChapter: width-and-sign
+  targetSection: lost-carry-overflow-different-failures
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f04-width-and-sign
+  sourceSection: '5. Variation: a width for a signed range'
+  targetChapter: width-and-sign
+  targetSection: variation-width-signed-range
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f04-width-and-sign
+  sourceSection: 6. Summary
+  targetChapter: width-and-sign
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f05-state-and-registers
+  sourceSection: 1. A combinational circuit cannot remember
+  targetChapter: state-and-registers
+  targetSection: combinational-circuit-cannot-remember
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f05-state-and-registers
+  sourceSection: 2. A register copies D to Q at the edge
+  targetChapter: state-and-registers
+  targetSection: register-copies-d-q-edge
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f05-state-and-registers
+  sourceSection: 3. The current value and the next value are two values
+  targetChapter: state-and-registers
+  targetSection: current-value-next-value-two
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f05-state-and-registers
+  sourceSection: 4. Fill in the state table
+  targetChapter: state-and-registers
+  targetSection: fill-state-table
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f05-state-and-registers
+  sourceSection: '5. Variation: two registers in a row'
+  targetChapter: state-and-registers
+  targetSection: variation-two-registers-row
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f05-state-and-registers
+  sourceSection: 6. Summary
+  targetChapter: state-and-registers
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f06-clock-reset-enable
+  sourceSection: 1. The clock repeats, and a register moves only at the rising edge
+  targetChapter: clock-reset-enable
+  targetSection: clock-repeats-register-moves-rising
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f06-clock-reset-enable
+  sourceSection: 2. Enable chooses between updating and holding
+  targetChapter: clock-reset-enable
+  targetSection: enable-chooses-between-updating-holding
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f06-clock-reset-enable
+  sourceSection: 3. A reset returns a register to a chosen value
+  targetChapter: clock-reset-enable
+  targetSection: reset-returns-register-chosen-value
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f06-clock-reset-enable
+  sourceSection: 4. Fill in the state table
+  targetChapter: clock-reset-enable
+  targetSection: fill-state-table
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f06-clock-reset-enable
+  sourceSection: '5. Variation: a register that captures and keeps a value'
+  targetChapter: clock-reset-enable
+  targetSection: variation-register-captures-keeps-value
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f06-clock-reset-enable
+  sourceSection: 6. Summary
+  targetChapter: clock-reset-enable
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f07-waveforms-and-time
+  sourceSection: 1. A waveform draws each signal on one row along a time axis
+  targetChapter: waveforms-and-time
+  targetSection: waveform-draws-each-signal-row
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f07-waveforms-and-time
+  sourceSection: 2. Inputs are driven in the cycle, sampled at the edge, observed after it
+  targetChapter: waveforms-and-time
+  targetSection: inputs-driven-cycle-sampled-edge
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f07-waveforms-and-time
+  sourceSection: 3. One register stage delays by one cycle, two stages by two
+  targetChapter: waveforms-and-time
+  targetSection: register-stage-delays-cycle-two
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f07-waveforms-and-time
+  sourceSection: 4. Find the first cycle where two waveforms differ
+  targetChapter: waveforms-and-time
+  targetSection: find-first-cycle-two-waveforms
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f07-waveforms-and-time
+  sourceSection: '5. Variation: a rising-edge detector'
+  targetChapter: waveforms-and-time
+  targetSection: variation-rising-edge-detector
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f07-waveforms-and-time
+  sourceSection: 6. Summary
+  targetChapter: waveforms-and-time
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f08-design-and-verification
+  sourceSection: 1. The requirement comes first; the design implements it and the testbench checks it
+  targetChapter: design-and-verification
+  targetSection: requirement-comes-first-design-implements
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f08-design-and-verification
+  sourceSection: 2. The toolchain has four stages, and this site runs up to simulation
+  targetChapter: design-and-verification
+  targetSection: toolchain-has-four-stages-site
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f08-design-and-verification
+  sourceSection: '3. Cases come in three kinds: normal, boundary and reset'
+  targetChapter: design-and-verification
+  targetSection: cases-come-three-kinds-normal
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f08-design-and-verification
+  sourceSection: 4. A weak test is strengthened by adding boundary cases
+  targetChapter: design-and-verification
+  targetSection: weak-test-strengthened-adding-boundary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f08-design-and-verification
+  sourceSection: 5. From the first mismatch to a likely cause
+  targetChapter: design-and-verification
+  targetSection: first-mismatch-likely-cause
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f08-design-and-verification
+  sourceSection: '6. Variation: cases from the requirement of a rising-edge detector'
+  targetChapter: design-and-verification
+  targetSection: variation-cases-requirement-rising-edge-detector
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: lesson
+  sourcePath: learn/fundamentals/f08-design-and-verification
+  sourceSection: 7. Summary
+  targetChapter: design-and-verification
+  targetSection: summary
+  migrationAction: keep
+  reason: the lesson became the chapter of the same name; its experiments, prediction tables and checks keep their ids
+- sourceType: docs
+  sourcePath: content/site/fundamentals
+  sourceSection: Bits and width
+  targetChapter: width-and-sign
+  targetSection: variation-width-signed-range
+  migrationAction: dedupe
+  reason: the summary primer repeated the fundamentals chapters; its address redirects to the fundamentals course and the chapter teaches the full version
+- sourceType: docs
+  sourcePath: content/site/fundamentals
+  sourceSection: Combinational and sequential circuits
+  targetChapter: state-and-registers
+  targetSection: combinational-circuit-cannot-remember
+  migrationAction: dedupe
+  reason: the summary primer repeated the fundamentals chapters; its address redirects to the fundamentals course and the chapter teaches the full version
+- sourceType: docs
+  sourcePath: content/site/fundamentals
+  sourceSection: Clock and reset
+  targetChapter: clock-reset-enable
+  targetSection: clock-repeats-register-moves-rising
+  migrationAction: dedupe
+  reason: the summary primer repeated the fundamentals chapters; its address redirects to the fundamentals course and the chapter teaches the full version
+- sourceType: docs
+  sourcePath: content/site/fundamentals
+  sourceSection: Reading a waveform
+  targetChapter: waveforms-and-time
+  targetSection: waveform-draws-each-signal-row
+  migrationAction: dedupe
+  reason: the summary primer repeated the fundamentals chapters; its address redirects to the fundamentals course and the chapter teaches the full version
+- sourceType: docs
+  sourcePath: content/site/fundamentals
+  sourceSection: The role of a testbench
+  targetChapter: design-and-verification
+  targetSection: weak-test-strengthened-adding-boundary
+  migrationAction: dedupe
+  reason: the summary primer repeated the fundamentals chapters; its address redirects to the fundamentals course and the chapter teaches the full version
+- sourceType: docs
+  sourcePath: content/site/fundamentals
+  sourceSection: Starting a track
+  targetChapter: bits-and-numbers
+  targetSection: null
+  migrationAction: dedupe
+  reason: each course overview now states its prerequisites and links the fundamentals chapters it builds on

@@ -150,6 +150,64 @@ test("every old docs topic lands on chapters, and its anchors stay on this site"
   }
 });
 
+test("every section of the old lessons and reference chapters has a destination in the textbook", () => {
+  const ACTIONS = ["keep", "merge", "relocate", "rewrite", "dedupe"];
+  for (const course of courses()) {
+    const path = join("learn", course, "migration.yaml");
+    assert.ok(existsSync(path), `${course}: no migration.yaml`);
+    const rows = parse(readFileSync(path, "utf-8")).sections;
+    assert.ok(rows.length > 0, `${course}: migration.yaml maps no section`);
+    const chapters = new Map(chaptersFor(course).map((chapter) => [chapter.id, chapter]));
+    const sectionIds = new Map();
+    for (const row of rows) {
+      const where = `${course}: ${row.sourcePath} "${row.sourceSection}"`;
+      assert.ok(["lesson", "docs"].includes(row.sourceType), `${where}: sourceType`);
+      assert.ok(ACTIONS.includes(row.migrationAction), `${where}: migrationAction ${row.migrationAction}`);
+      assert.ok(row.reason?.length > 0, `${where}: no reason`);
+      const chapter = chapters.get(row.targetChapter);
+      assert.ok(chapter, `${where}: target chapter ${row.targetChapter} does not exist`);
+      if (row.targetSection !== null) {
+        if (!sectionIds.has(row.targetChapter)) sectionIds.set(row.targetChapter, new Set(sectionsOf(readChapter(course, row.targetChapter, "en").source).map((section) => section.id)));
+        assert.ok(sectionIds.get(row.targetChapter).has(row.targetSection), `${where}: ${row.targetChapter}#${row.targetSection} is not a section`);
+      } else {
+        assert.ok(["merge", "dedupe"].includes(row.migrationAction), `${where}: only merged or deduplicated material may land on a chapter as a whole`);
+      }
+      for (const key of row.examples ?? []) {
+        assert.ok(chapter.meta.examples.includes(key), `${where}: example ${key} is not shown by ${row.targetChapter}`);
+      }
+    }
+    // Every old lesson and every old docs topic contributed sections, so nothing was mapped by address alone.
+    const mapped = new Set(rows.map((row) => row.sourcePath));
+    for (const lesson of Object.keys(legacyFor(course).lessons)) assert.ok(mapped.has(`learn/${course}/${lesson}`), `${course}: lesson ${lesson} has no section map`);
+    for (const topic of Object.keys(legacyFor(course).docs)) assert.ok(mapped.has(`docs/${course}/${topic}`), `${course}: docs topic ${topic} has no section map`);
+  }
+});
+
+test("every cross-reference in the prose names a chapter and section that exist", () => {
+  const sectionsByChapter = new Map();
+  const sectionsFor = (course, id) => {
+    const key = `${course}/${id}`;
+    if (!sectionsByChapter.has(key)) sectionsByChapter.set(key, new Set(sectionsOf(readChapter(course, id, "en").source).map((section) => section.id)));
+    return sectionsByChapter.get(key);
+  };
+  for (const course of courses()) {
+    for (const summary of chaptersFor(course)) {
+      for (const locale of LOCALES) {
+        const chapter = readChapter(course, summary.id, locale);
+        const where = `${course}/${summary.id}/${locale}`;
+        for (const [, attributes] of chapter.source.matchAll(/<Ref\b([^>]*)>/g)) {
+          const target = /\bdocs="([^"]+)"/.exec(attributes)?.[1];
+          const section = /\bsection="([^"]+)"/.exec(attributes)?.[1];
+          assert.ok(target, `${where}: <Ref> without docs`);
+          const [targetCourse, targetChapter] = target.split("/");
+          assert.ok(COURSES.includes(targetCourse) && chaptersFor(targetCourse).some((candidate) => candidate.id === targetChapter), `${where}: <Ref docs="${target}"> is not a chapter`);
+          if (section) assert.ok(sectionsFor(targetCourse, targetChapter).has(section), `${where}: <Ref docs="${target}" section="${section}"> names no section`);
+        }
+      }
+    }
+  }
+});
+
 test("the courses are the fundamentals and one per HDL", () => {
   assert.deepEqual(courses(), [...COURSES]);
 });
