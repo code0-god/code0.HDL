@@ -4,6 +4,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { problemHome } from "./lab-helpers.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 3500 + Math.floor(Math.random() * 300);
@@ -127,13 +128,21 @@ for (const locale of ["en", "ko"]) {
   });
 }
 
-test("docs link matching public practice problems", async () => {
-  for (const [topic, problemIds] of Object.entries(CHAPTER_PROBLEMS)) {
-    const html = await (await fetch(`${BASE}/docs/en/bsv/${topic}`)).text();
+test("each problem's home chapter links it, and carries its anchor", async () => {
+  // The reference chapters these problems hung off are now textbook chapters;
+  // a problem's callout sits in the first chapter of the course that lists it.
+  const byChapter = new Map();
+  for (const id of IDS) {
+    const home = problemHome("bsv", id);
+    assert.ok(home, `${id} has no home chapter`);
+    byChapter.set(home.id, [...(byChapter.get(home.id) ?? []), id]);
+  }
+  for (const [chapter, problemIds] of byChapter) {
+    const html = await (await fetch(`${BASE}/learn/en/bsv/${chapter}`)).text();
 
     for (const id of problemIds) {
-      assert.match(html, new RegExp(`href="/practice/en/bsv/${id}"`));
-      assert.match(html, new RegExp(`id="practice-${id.replaceAll("/", "-")}"`));
+      assert.match(html, new RegExp(`href="/practice/en/bsv/${id}(?:\\?from=chapter)?"`), `${chapter} does not link ${id}`);
+      assert.match(html, new RegExp(`id="practice-${id.replaceAll("/", "-")}"`), `${chapter} has no anchor for ${id}`);
     }
     assert.doesNotMatch(html, PRIVATE_GRADER_DATA);
   }
