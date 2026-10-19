@@ -7,7 +7,7 @@ import ContinueLink from "@/components/learn/ContinueLink";
 import { LEARN_COPY } from "@/components/learn/copy";
 import { formatCurriculumNumber } from "@/lib/curriculum";
 import { LANGUAGE_LABEL, LOCALES, UI, asLocale } from "@/lib/i18n";
-import { asCourse, chapterIdsByCourse, chaptersFor, courseLanguage, courseMeta, courses, countChecks, legacyLessonsByCourse, readChapter } from "@/lib/learn";
+import { asCourse, chapterIdsByCourse, chaptersFor, courseLanguage, courseMeta, courses, checkIds, legacyLessonsByCourse, readChapter } from "@/lib/learn";
 import { practiceLanguages, practiceStorageId } from "@/lib/practice";
 import { localeAlternates } from "@/lib/seo";
 
@@ -70,7 +70,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       ...chapter,
       title: full.title,
       summary: full.summary,
-      totalChecks: countChecks(full.source),
+      checkIds: checkIds(full.source),
       gradeStorageId: language && gradeProblem ? practiceStorageId(language, gradeProblem) : undefined,
     };
   });
@@ -143,7 +143,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
                     <div className="col-start-2 min-w-0 text-xs text-slate-500 md:col-start-3 dark:text-slate-400">
                       <p>{copy.checkpoint}: {copy.checkpointKind[row.meta.checkpoint.kind]}</p>
                       <div className="mt-1">
-                        <ChapterProgress chapterKey={`${knownCourse}/${row.id}`} totalChecks={row.totalChecks} gradeStorageId={row.gradeStorageId} locale={known} compact />
+                        <ChapterProgress chapterKey={`${knownCourse}/${row.id}`} checkIds={row.checkIds} gradeStorageId={row.gradeStorageId} locale={known} compact />
                       </div>
                     </div>
                   </li>

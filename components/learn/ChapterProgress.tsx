@@ -17,7 +17,7 @@ import { STATUS_OK } from "./lab-styles";
  */
 export default function ChapterProgress({
   chapterKey,
-  totalChecks,
+  checkIds,
   gradeStorageId,
   locale,
   recordVisit,
@@ -25,7 +25,8 @@ export default function ChapterProgress({
   compact = false,
 }: {
   chapterKey: string;
-  totalChecks: number;
+  /** The chapter's current check ids; answers stored under any other id do not count. */
+  checkIds: readonly string[];
   gradeStorageId?: string;
   locale: Locale;
   /** Set on the chapter page itself, so the course page can offer to continue here. */
@@ -38,11 +39,14 @@ export default function ChapterProgress({
   const copy = LEARN_COPY[locale];
   const [correct, setCorrect] = useState<number | null>(null);
   const [passed, setPassed] = useState<boolean | null>(null);
+  // A stable dependency for the effect: the ids themselves, not the array's identity.
+  const checkKey = checkIds.join(" ");
 
   useEffect(() => {
     if (migration) migrateLearnStorage(migration.legacy, migration.chapters);
     const read = () => {
-      setCorrect(Object.values(readLearnChecks()[chapterKey] ?? {}).filter((entry) => entry.correct).length);
+      const answered = readLearnChecks()[chapterKey] ?? {};
+      setCorrect(checkKey.split(" ").filter((id) => id && answered[id]?.correct === true).length);
       if (gradeStorageId) setPassed(readPracticeProgress()[gradeStorageId]?.status === "solved");
     };
     read();
@@ -57,9 +61,10 @@ export default function ChapterProgress({
       window.removeEventListener(PRACTICE_PROGRESS_EVENT, read);
       window.removeEventListener("storage", read);
     };
-  }, [chapterKey, gradeStorageId, recordVisit, migration]);
+  }, [chapterKey, checkKey, gradeStorageId, recordVisit, migration]);
 
   if (correct === null) return <span data-learn-progress className="block min-h-5" />;
+  const totalChecks = checkIds.length;
   const allChecks = totalChecks > 0 && correct === totalChecks;
   if (compact) {
     const started = correct > 0 || passed === true;

@@ -19,7 +19,7 @@ import {
   chapterTeaching,
   chaptersFor,
   conceptLabel,
-  countChecks,
+  checkIds,
   courseLanguage,
   courseMeta,
   courses,
@@ -248,7 +248,7 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
             <div className="mt-3">
               <ChapterProgress
                 chapterKey={chapterKey}
-                totalChecks={countChecks(chapter.source)}
+                checkIds={checkIds(chapter.source)}
                 gradeStorageId={language && gradeProblem ? practiceStorageId(language, gradeProblem) : undefined}
                 locale={known}
                 recordVisit={{ course: knownCourse, chapterId: chapter.id }}

@@ -245,9 +245,19 @@ export function unanchoredHeadings(source: string): string[] {
   return [...source.matchAll(/^## (.+?)$/gm)].map((match) => match[1]).filter((title) => !SECTION_ID_RE.test(title));
 }
 
-/** How many judged activities a chapter's prose carries; progress is counted against this. */
+/** How many judged activities a chapter's prose carries. */
 export function countChecks(source: string): number {
   return (source.match(/<(?:Check|PredictTable)\b/g) ?? []).length;
+}
+
+/**
+ * The ids of a chapter's judged activities, in reading order. Progress counts
+ * only these: an answer stored under an id the chapter no longer asks (a check
+ * of a former lesson, or one that was replaced) stays in storage but does not
+ * count towards the chapter.
+ */
+export function checkIds(source: string): string[] {
+  return [...source.matchAll(/<(?:Check|PredictTable)\b[^>]*?\bid="([^"]+)"/g)].map((match) => match[1]);
 }
 
 export function readChapter(course: Course, id: string, locale: Locale): Chapter {
@@ -382,6 +392,8 @@ export function validateTextbook(): string[] {
         const ko = sectionsOf(sources.ko).map((section) => `${section.level}:${section.id}`);
         if (en.join(" ") !== ko.join(" ")) errors.push(`${where}: ko and en section ids differ (en: ${en.join(" ")}; ko: ${ko.join(" ")})`);
         if (countChecks(sources.en) !== countChecks(sources.ko)) errors.push(`${where}: ko and en have a different number of checks`);
+        if (checkIds(sources.en).join(" ") !== checkIds(sources.ko).join(" ")) errors.push(`${where}: ko and en check ids differ`);
+        if (checkIds(sources.en).length !== countChecks(sources.en)) errors.push(`${where}: every check needs an id`);
         for (const [, attributes] of sources.en.matchAll(/<Example\b([^>]*)\/>/g)) {
           const id = /\bid="([^"]+)"/.exec(attributes)?.[1];
           const file = /\bfile="([^"]+)"/.exec(attributes)?.[1];

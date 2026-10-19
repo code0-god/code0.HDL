@@ -77,7 +77,7 @@ test("deploy smokes the candidate and the live build through their own APIs, not
 });
 
 test("deploy keeps the checkout on the commit the live build was made from", () => {
-  // Given: the server reads docs/, practice/, and content/ off the checkout at
+  // Given: the server reads learn/, examples/, practice/, and content/ off the checkout at
   // request time, and deploy.yml resets that checkout before deploy.sh runs
   const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
 
