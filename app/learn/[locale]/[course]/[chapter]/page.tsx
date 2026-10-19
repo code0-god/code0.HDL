@@ -29,6 +29,7 @@ import {
   sectionsOf,
 } from "@/lib/learn";
 import remarkSectionIds from "@/lib/learn/remark-section-ids";
+import { escapeSectionIds } from "@/lib/learn/section-ids";
 import { listPracticeProblems, practiceStorageId } from "@/lib/practice";
 import { localeAlternates } from "@/lib/seo";
 
@@ -235,7 +236,7 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
                 strips every JSX expression and would silently turn a choice into
                 a typed answer. Dangerous calls stay blocked. */}
             <MDXRemote
-              source={chapter.source}
+              source={escapeSectionIds(chapter.source)}
               options={{ parseFrontmatter: true, blockJS: false, blockDangerousJS: true, mdxOptions: { remarkPlugins: [remarkGfm, remarkSectionIds] } }}
               components={ChapterMdx({ chapter, locale: known, loaded, problems, practice })}
             />
