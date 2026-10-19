@@ -90,19 +90,20 @@ export function extractWaveform(stdout) {
 }
 
 /**
- * One copy of the runnable code, shared by every translation — the same file
- * lib/docs.ts reads, in the two shapes it accepts: `examples/<id>/` for a
- * chapter with several, or a flat `example.yaml` beside `example/` for one.
+ * One copy of the runnable code, shared by every translation — the same files
+ * lib/docs.ts reads: `examples/<hdl>/<set>/<id>/example.yaml` beside the files
+ * it names. The set is the former chapter directory, so the `hdl/set#id` key a
+ * chapter, a lesson, or a Practice problem names has not moved.
  *
  * Parsed with the yaml package now. The regex reader this replaced was
  * justified by example.yaml being three keys, which stopped being true.
  */
-export function readDocExamples(language, topic) {
-  const dir = join(process.cwd(), "docs", language, topic);
-  const multiDir = join(dir, "examples");
+export function readDocExamples(language, set) {
+  const dir = join(process.cwd(), "examples", language, set);
+  if (!existsSync(dir)) return [];
 
-  const load = (id, metaDir, filesDir) => {
-    const meta = parse(readFileSync(join(metaDir, "example.yaml"), "utf-8"));
+  const load = (id, exampleDir) => {
+    const meta = parse(readFileSync(join(exampleDir, "example.yaml"), "utf-8"));
     return {
       id,
       order: meta.order ?? Number.MAX_SAFE_INTEGER,
@@ -113,25 +114,28 @@ export function readDocExamples(language, topic) {
       provenance: meta.provenance,
       files: (meta.files ?? []).map((name) => ({
         name,
-        content: readFileSync(join(filesDir, name), "utf-8"),
+        content: readFileSync(join(exampleDir, name), "utf-8"),
       })),
     };
   };
 
-  if (!existsSync(multiDir)) {
-    return [load("default", dir, join(dir, "example"))];
-  }
-
-  return readdirSync(multiDir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(multiDir, e.name, "example.yaml")))
-    .map((e) => load(e.name, join(multiDir, e.name), join(multiDir, e.name)))
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
+    .map((e) => load(e.name, join(dir, e.name)))
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
+/** Every example set an HDL ships, in name order. */
+export function exampleSetsFor(language) {
+  const dir = join(process.cwd(), "examples", language);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 }
 
 /** Every example in the tree, flattened, for the suites that run each one. */
 export function allExamples() {
-  return allDocs().flatMap(({ language, topic }) =>
-    readDocExamples(language, topic).map((example) => ({ language, topic, example }))
+  return LANGUAGES.flatMap((language) =>
+    exampleSetsFor(language).flatMap((topic) => readDocExamples(language, topic).map((example) => ({ language, topic, example })))
   );
 }
 

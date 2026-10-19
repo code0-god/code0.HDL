@@ -19,6 +19,7 @@ import { listPracticeProblems } from "./practice.ts";
  */
 const LEARN_DIR = join(process.cwd(), "learn");
 const DOCS_DIR = join(process.cwd(), "docs");
+const EXAMPLES_DIR = join(process.cwd(), "examples");
 
 export const TRACKS = ["fundamentals", ...LANGUAGES] as const;
 export type Track = (typeof TRACKS)[number];
@@ -156,17 +157,10 @@ export function lessonTeaching(concept: string, track: Track): LessonSummary | n
   return lessonsFor(track).find((lesson) => lesson.meta.provides.includes(concept)) ?? null;
 }
 
-/**
- * Mirrors the two example shapes lib/docs.ts accepts without loading the
- * files: `examples/<id>/example.yaml`, or one flat `example.yaml` whose id is
- * `default`.
- */
-export function exampleExists(docs: string, id: string): boolean {
-  const [language, topic] = docs.split("/");
-  const dir = join(DOCS_DIR, language, topic);
-  if (!existsSync(join(dir, `${DEFAULT_LOCALE}.mdx`))) return false;
-  if (existsSync(join(dir, "examples"))) return existsSync(join(dir, "examples", id, "example.yaml"));
-  return id === "default" && existsSync(join(dir, "example.yaml"));
+/** Mirrors the one example shape lib/docs.ts reads: `examples/<hdl>/<set>/<id>/example.yaml`. */
+export function exampleExists(set: string, id: string): boolean {
+  const [language, name] = set.split("/");
+  return existsSync(join(EXAMPLES_DIR, language, name, id, "example.yaml"));
 }
 
 function resolveExamples(meta: LessonMeta): LessonExampleRef[] {

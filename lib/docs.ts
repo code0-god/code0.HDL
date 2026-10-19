@@ -24,6 +24,12 @@ export type { Locale, Language } from "@/lib/i18n";
 import { LANGUAGES, DEFAULT_LOCALE, type Locale, type Language } from "@/lib/i18n";
 
 const DOCS_DIR = join(process.cwd(), "docs");
+/**
+ * Runnable examples live apart from any prose: one set per former chapter,
+ * one directory per example, so the textbook chapters and the Practice
+ * problems that reuse an example all read the same copy.
+ */
+const EXAMPLES_DIR = join(process.cwd(), "examples");
 
 /**
  * Topics are read off disk rather than declared, because BSV follows the BSV
@@ -142,8 +148,8 @@ export interface Doc {
  * whole chapter to a 404 before this was here — the suite catches the file, but
  * a reader should never lose the page over it.
  *
- * One overlay covers the whole chapter, so a comment repeated across two of its
- * examples is translated once.
+ * One overlay covers a whole example set, so a comment repeated across two of
+ * its examples is translated once.
  */
 function readOverlay(dir: string, locale: Locale): Record<string, string> | null {
   const path = join(dir, `comments.${locale}.yaml`);
@@ -156,19 +162,14 @@ function readOverlay(dir: string, locale: Locale): Record<string, string> | null
   }
 }
 
-function loadExample(
-  id: string,
-  dir: string,
-  filesDir: string,
-  overlay: Record<string, string> | null
-): DocExample & { order: number } {
+function loadExample(id: string, dir: string, overlay: Record<string, string> | null): DocExample & { order: number } {
   // A build input, so a malformed one fails the build naming its path rather
   // than yielding an example with no command that only breaks in the suite.
   const path = join(dir, "example.yaml");
 
   // Two failures, both naming the file: YAML that does not parse, and YAML that
   // parses into the wrong shape. Letting parse() throw on its own would report
-  // the first without saying which of thirty example.yaml files it came from.
+  // the first without saying which of a hundred example.yaml files it came from.
   let raw: unknown;
   try {
     raw = parse(readFileSync(path, "utf-8"));
@@ -191,51 +192,39 @@ function loadExample(
     provenance: meta.provenance,
     files: meta.files.map((name) => ({
       name,
-      content: localiseComments(readFileSync(join(filesDir, name), "utf-8"), overlay),
+      content: localiseComments(readFileSync(join(dir, name), "utf-8"), overlay),
     })),
   };
 }
 
+/** The example sets an HDL ships, in name order. */
+export function exampleSetsFor(language: string): string[] {
+  const dir = join(EXAMPLES_DIR, language);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+}
+
 /**
- * A chapter's runnable examples, in reading order.
- *
- * Two shapes are accepted. `examples/<id>/` gives a chapter several examples,
- * each in its own directory so two of them may hold a file of the same name — a
- * `Top.bsv` per example is the normal case, not an edge one. A chapter with a
- * single example keeps the flat `example.yaml` beside `example/`, and its id is
- * `default`.
- *
- * Carrying both is an error rather than a merge: which one a bare
- * `<Example file="…" />` means would be a coin toss, and a chapter that wants a
- * combined example can put it in `examples/summary/`.
+ * One set's runnable examples, in reading order: `examples/<hdl>/<set>/<id>/`,
+ * each example in its own directory so two of them may hold a file of the same
+ * name — a `Top.bsv` per example is the normal case, not an edge one. The set is
+ * the former chapter directory, which keeps every `hdl/set#id` key stable.
  */
 export function readExamples(
   language: string,
-  topic: string,
+  set: string,
   locale: Locale = DEFAULT_LOCALE
 ): DocExample[] {
-  const dir = join(DOCS_DIR, language, topic);
-  const multiDir = join(dir, "examples");
-  const hasMulti = existsSync(multiDir);
-  const hasSingle = existsSync(join(dir, "example.yaml"));
-
-  if (hasMulti && hasSingle) {
-    throw new Error(
-      `${language}/${topic} has both example.yaml and examples/. Move the single ` +
-        `example into examples/ (summary/ if it is the combined one).`
-    );
-  }
-
+  const dir = join(EXAMPLES_DIR, language, set);
+  if (!existsSync(dir)) throw new Error(`${language}/${set} has no example set under examples/`);
   const overlay = readOverlay(dir, locale);
 
-  if (!hasMulti) {
-    const [example] = [loadExample("default", dir, join(dir, "example"), overlay)];
-    return [example];
-  }
-
-  return readdirSync(multiDir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(multiDir, e.name, "example.yaml")))
-    .map((e) => loadExample(e.name, join(multiDir, e.name), join(multiDir, e.name), overlay))
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "example.yaml")))
+    .map((e) => loadExample(e.name, join(dir, e.name), overlay))
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }
 

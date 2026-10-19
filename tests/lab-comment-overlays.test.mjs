@@ -55,7 +55,7 @@ const translated = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 
 for (const { language, topic } of allDocs()) {
   for (const locale of translated) {
-    const path = join("docs", language, topic, `comments.${locale}.yaml`);
+    const path = join("examples", language, topic, `comments.${locale}.yaml`);
     if (!existsSync(path)) continue;
 
     test(`${language}/${topic} ${locale} overlay is valid YAML`, async () => {
