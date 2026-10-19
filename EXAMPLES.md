@@ -1,6 +1,6 @@
 # 실행 예제 규약
 
-문서에 붙는 실행 예제를 어떻게 나누고 어떻게 선언하는지 정한다. 단계형 Learn·Practice
+교재 장이 실행하는 예제를 어떻게 나누고 어떻게 선언하는지 정한다. 단계형 Learn·Practice
 서술은 `AUTHORING.md`, 한국어 산문 규약은 `STYLE-ko.md`가 정한다. 이 문서는 실행
 예제의 분할, metadata, MDX 선언을 정한다.
 
@@ -38,52 +38,39 @@ BSV 장은 *BSV Language Reference Guide*의 주제 순서를 참고한다. 참�
 
 ## 2. 디렉터리
 
-예제가 여럿인 장:
+예제는 산문과 떨어져 `examples/` 아래에 한 번만 저장된다. 교재 장과 Practice 문제는
+모두 이 사본을 참조한다.
 
 ```text
-docs/bsv/types/
-├── en.mdx
-├── ko.mdx
-├── comments.ko.yaml
-└── examples/
-    ├── bit-width/
-    │   ├── example.yaml
-    │   └── BitWidth.bsv
-    ├── polymorphism/
-    │   ├── example.yaml
-    │   └── Polymorphism.bsv
-    └── summary/
-        ├── example.yaml
-        └── Types.bsv
+examples/bsv/types/            예제 묶음(set). 예전 장 디렉터리 이름을 그대로 쓴다
+├── comments.ko.yaml           묶음 전체의 주석 번역
+├── bit-width/
+│   ├── example.yaml
+│   └── BitWidth.bsv
+├── polymorphism/
+│   ├── example.yaml
+│   └── Polymorphism.bsv
+└── summary/
+    ├── example.yaml
+    └── Types.bsv
 ```
 
-예제가 하나인 장은 지금 형태를 유지한다.
+| 규칙 | 내용 |
+|---|---|
+| 예제 키 | `<language>/<set>#<id>`. 예: `bsv/types#bit-width` |
+| `id` | 예제 디렉터리 이름. 묶음 안에서 유일하다 |
+| 파일명 | 예제 안에서만 유일하면 된다. 여러 예제가 각자 `Top.bsv`를 가질 수 있다 |
+| 묶음 이름 | 예전 `docs/<language>/<topic>` 이름을 유지해 예제 키와 공유 링크가 바뀌지 않는다 |
+| 장과의 연결 | `chapter.yaml`의 `examples:`에 키를 적는다. 과정 순서에서 처음 적은 장이 그 예제의 home이다 |
 
-```text
-docs/bsv/packages/
-├── en.mdx
-├── ko.mdx
-├── comments.ko.yaml
-├── example.yaml
-└── example/
-    ├── Tally.bsv
-    └── Top.bsv
-```
-
-로더 규칙:
-
-1. `examples/*/example.yaml`이 있으면 복수 예제로 읽는다.
-2. 없으면 `example.yaml`을 예제 하나로 읽는다. 이때 `id`는 `default`다.
-3. **둘이 함께 있으면 빌드 에러다.** 종합 예제가 필요하면 루트에 남기지 말고
-   `examples/summary/`로 옮긴다.
-
-디렉터리 이름이 예제의 `id`다. 파일명은 예제 안에서만 유일하면 되므로 여러 예제가
-`Top.bsv`를 각자 가질 수 있다.
+home 장은 예제의 모든 파일을 `<Example>`로 보여 주어야 하며, `#example-<id>` 앵커가
+그 장에 생긴다. 다른 장도 같은 예제를 다시 보여 줄 수 있다. 모든 예제에 home이 있어야
+하고, `validateTextbook()`이 이를 검사한다.
 
 ## 3. `example.yaml`
 
 ```yaml
-order: 3                    # 장 안의 배치 순서. 없으면 디렉터리 이름 순
+order: 3                    # 묶음 안의 순서. 없으면 디렉터리 이름 순
 runtime: bsv
 command: "bsc -verilog -g mkTop BitWidth.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
 files:
@@ -202,7 +189,7 @@ CommonMark는 구두점과 글자 사이에 낀 `**`를 닫는 표시로 인정�
 패널이 "지금 들고 있는 것"을 판별하는 키는 다음과 같다.
 
 ```text
-<language>/<topic>#<example-id>
+<language>/<set>#<example-id>
 ```
 
 **파일명은 키에 들어가지 않는다.** 한 예제의 파일들은 패널 안에서 탭으로 열리며,
@@ -215,18 +202,18 @@ CommonMark는 구두점과 글자 사이에 낀 `**`를 닫는 표시로 인정�
 
 ## 7. 주석 번역
 
-`comments.<locale>.yaml`은 장 하나에 하나이며, 그 장의 **모든 예제**를 함께 덮는다.
-키는 영어 주석 텍스트다.
+`comments.<locale>.yaml`은 예제 묶음 하나에 하나이며, 그 묶음의 **모든 예제**를 함께
+덮는다. 키는 영어 주석 텍스트다.
 
 작은 예제로 쪼개면 짧은 주석이 예제 사이에서 겹칠 수 있다. 같은 텍스트는 같은
-번역을 받으므로 문제가 아니다. 검사는 장 전체를 합집합으로 훑는다.
+번역을 받으므로 문제가 아니다. 검사는 묶음 전체를 합집합으로 훑는다.
 
 ## 8. 출처 표시
 
 **페이지의 참고 자료와 예제의 출처는 별도로 관리한다.**
 
-- 페이지 — `en.mdx`/`ko.mdx` frontmatter의 `reference:`. BSV 장은 기본값이 붙으므로
-  대개 아무것도 쓰지 않는다. 페이지 하단 `SourceNote`가 이것을 렌더한다.
+- 장 — `chapter.yaml`의 `provenance:`. 장 페이지 하단의 출처 절이 이것을 렌더하고
+  라이선스 페이지로 연결한다.
 - 예제 — `example.yaml`의 `provenance:`. **예제는 기본적으로 code0.HDL이 독립적으로
   작성한다.** 공식 예제를 실제로 옮기거나 고쳐 쓴 예제에만 붙인다.
 
@@ -262,56 +249,54 @@ Scala 컴파일, `elaboration`, treadle 시뮬레이션을 모두 거치므로 �
 스위트에서 Chisel이 차지하는 시간은 약 4분으로 추정된다.
 
 Chisel 예제의 `command`는 모두 같은 한 줄이다. `build.sh`를 예제마다 복사하지 않고,
-컴파일 과정은 `docs/chisel/introduction`이 한 번 설명한다.
+컴파일 과정은 Chisel 과정의 첫 장(`learn/chisel/module-io-and-connect`)이 한 번 설명한다.
 
 `expect`가 없는 예제는 종료 코드 0을 요구한다. `expect.code: nonzero`인 예제는
 `expect.stderr` 없이는 검사가 성립하지 않으므로 테스트가 그 자리에서 실패한다.
 `waveform: true`인 예제는 파싱 가능한 VCD를 추가로 요구한다.
 
-## 10. 장별 방침
+## 10. 묶음별 방침
 
-| 장 | 방침 |
+| 묶음 | 방침 |
 |---|---|
-| 소개 | **분리 완료.** 3개 — `cycle-boundary`, `guard-gap`, `overlap-scheduling` |
-| 어휘 요소 | **분리 완료.** 9개 — 키워드 오용(오류), 토큰-주석 분할(오류), 정수·실수·문자열 리터럴, 짧은 팔진·16진 이스케이프(오류), 무관심 값, 지시어 |
-| 패키지 | 하나 유지. 여러 파일의 `import`/`export`가 주제 자체다 |
-| 타입 | **분리 완료.** 6개 — 폭 불일치(오류), 비트 폭, 부호 해석, 다형성, 크기 프로비소, `SizeOf` |
-| 모듈과 인터페이스 | **분리 완료.** 5개 — 값·액션·액션값 메서드, 암묵 조건, 종합 |
-| 사용자 정의 타입 | **분리 완료.** 7개 — 동의어, 열거, 구조체, 태그 유니온, 패턴 매칭, 폭, 종합 |
+| `bsv/introduction` | **분리 완료.** 3개 — `cycle-boundary`, `guard-gap`, `overlap-scheduling` |
+| `bsv/lexical-elements` | **분리 완료.** 9개 — 키워드 오용(오류), 토큰-주석 분할(오류), 정수·실수·문자열 리터럴, 짧은 팔진·16진 이스케이프(오류), 무관심 값, 지시어 |
+| `bsv/packages` | 하나 유지. 여러 파일의 `import`/`export`가 주제 자체다 |
+| `bsv/types` | **분리 완료.** 6개 — 폭 불일치(오류), 비트 폭, 부호 해석, 다형성, 크기 프로비소, `SizeOf` |
+| `bsv/modules-and-interfaces` | **분리 완료.** 5개 — 값·액션·액션값 메서드, 암묵 조건, 종합 |
+| `bsv/user-defined-types` | **분리 완료.** 7개 — 동의어, 열거, 구조체, 태그 유니온, 패턴 매칭, 폭, 종합 |
 
-Verilog 네 장도 `examples/<id>/` 형식이며 장당 예제는 3~4개, 모두 13개다. 의도한 실패는
-`iverilog` 컴파일 오류만 쓴다. Icarus는 `$fatal` 보고를 stdout에 쓰므로 실행 중 실패는
-`expect.stderr`로 고정할 수 없다.
+Verilog 네 묶음은 묶음당 예제 3~4개, 모두 13개다. 의도한 실패는 `iverilog` 컴파일 오류만
+쓴다. Icarus는 `$fatal` 보고를 stdout에 쓰므로 실행 중 실패는 `expect.stderr`로 고정할 수
+없다.
 
-Chisel은 공식 Chisel v6.7.0 *Explanations*의 추천 읽기 순서를 따르는 14장이다. 모든 장이
-`examples/<id>/` 형식을 쓰며 장당 예제는 1~4개다. 의도한 실패는 Scala 컴파일 오류나
-`elaboration` 예외 하나마다 별도 예제로 두고, `expect.stderr`가 예외 클래스와 메시지를
-함께 확인한다. 페이지 참고 자료는 각 `en.mdx`의 `reference:`가 공식 문서의 해당 페이지와
-Apache-2.0 라이선스를 밝힌다.
+Chisel 14개 묶음은 묶음당 예제 1~4개다. 의도한 실패는 Scala 컴파일 오류나 `elaboration`
+예외 하나마다 별도 예제로 두고, `expect.stderr`가 예외 클래스와 메시지를 함께 확인한다.
+공식 Chisel 문서와 Apache-2.0 라이선스는 해당 장의 `provenance:`가 밝힌다.
 
 ## 11. 장의 순서
 
-장의 순서는 `<기본 로케일>.mdx` frontmatter의 `order:`가 정한다. `example.yaml`이
-아니다. 순서는 장의 성질이고 장은 예제를 여럿 가질 수 있다.
+장의 순서는 `learn/<course>/course.yaml` 하나가 정한다. 예제 묶음, `example.yaml`,
+장 frontmatter는 순서를 정하지 않는다.
 
 ```yaml
----
-title: "BSV — 타입"
-order: 3
----
+parts:
+  - id: basics
+    title: { en: Basics, ko: 기초 }
+    chapters:
+      - a-module-and-its-interface
+      - bool-bit-and-functions
 ```
 
-기본 로케일 파일 하나만 읽는다. 번역본에 적어도 무시되므로 적지 않는다.
-
-`order`가 없는 장은 이름 순으로 뒤에 붙는다. Verilog 네 장은 `order` 0~3으로 기본 문법,
-모듈, 테스트벤치, 파형 순서를 고정한다. Chisel은 공식 문서 순서를 따르므로 모든 장에
-`order`가 있다.
+장 번호, 이전·다음 장, 과정 개요, 진행 상태, 실습의 관련 장 표시는 모두 이 목록에서
+파생한다. URL에는 번호가 아니라 장 id가 들어가므로 순서를 바꿔도 링크와 저장된 진도가
+유지된다.
 
 ## 12. 홈 화면의 데모
 
 홈은 문서 색인이 아니라 **작동하는 첫 화면**이다. 예제 하나를 세 언어로 쓴 것을
-코드·출력·파형과 함께 보여 준다. 자산은 `content/home/`에 있으며 `docs/`의 장
-구조와 별개다.
+코드·출력·파형과 함께 보여 준다. 자산은 `content/home/`에 있으며 `examples/`의
+예제 묶음과 별개다.
 
 ```text
 content/home/
@@ -341,19 +326,13 @@ node scripts/generate-home-preview.mjs   # preview.json 재생성
 
 ## 13. 현재 구현 상태
 
-복수 예제 형식은 다음 BSV 장에 적용되어 있다.
+| HDL | 예제 묶음 | 예제 |
+|---|---:|---:|
+| BSV | 16 | 62 |
+| Verilog | 4 | 13 |
+| Chisel | 14 | 37 |
 
-| 장 | 예제 수 |
-|---|---|
-| 소개 | 3 |
-| 어휘 요소 | 9 |
-| 타입 | 6 |
-| 모듈과 인터페이스 | 5 |
-| 사용자 정의 타입 | 7 |
-
-소개는 `cycle-boundary`, `guard-gap`, `overlap-scheduling` 세 예제로 나뉘었고, 패키지는 종합 예제 하나를 유지한다. Verilog는 4장에 예제 13개를 둔다.
-Chisel은 14장 모두 복수 예제 형식이며 예제는 37개다.
-전체 실행 예제는 112개다. BSV 62개, Verilog 13개, Chisel 37개다.
+전체 실행 예제는 112개다. 모든 예제는 교재의 home 장을 하나씩 가진다.
 
 아직 구현하지 않은 것:
 

@@ -142,6 +142,7 @@ test("the course page offers to continue at the last chapter, and the locale swi
   assert.equal(await harness.evaluate(`JSON.parse(localStorage.getItem("code0hdl:learn-visited:v2")).fundamentals`), "state-and-registers");
   await harness.navigate("/learn/ko/fundamentals", { width: 1440, locale: "ko", ready: `document.querySelector("[data-learn-continue]") !== null` });
   assert.match(await harness.evaluate(`document.querySelector("[data-learn-continue]").getAttribute("href")`), /\/learn\/ko\/fundamentals\/state-and-registers$/);
+  assert.equal(await harness.evaluate(`document.querySelector("[data-learn-start]") === null`), true, "Start and Continue are never offered together");
   assert.equal(await harness.evaluate(`document.querySelector("header nav[aria-label] a[aria-current='location']")?.textContent`), "학습");
   await harness.navigate("/learn/ko/fundamentals/logic-and-truth-tables", { width: 1440, locale: "ko", ready: `document.querySelector("[data-chapter-checkpoint]") !== null` });
   await harness.evaluate(`document.querySelector("header button[aria-haspopup]").click()`);

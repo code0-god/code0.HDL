@@ -85,13 +85,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{meta.title[known]}</h1>
           <p className="mt-3 text-lg leading-relaxed text-slate-600 dark:text-slate-400">{meta.summary[known]}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={hrefFor(chapters[0].id)} data-learn-start className={primaryLink}>{copy.startCourse}</Link>
             <ContinueLink
               track={knownCourse}
               lessons={rows.map(({ id, title }) => ({ id, title }))}
               hrefBase={`/learn/${known}/${knownCourse}`}
               label={copy.continueCourse}
-              className={secondaryLink}
+              startLabel={copy.startCourse}
+              className={primaryLink}
               migration={migration}
             />
             {hasPractice && language && (

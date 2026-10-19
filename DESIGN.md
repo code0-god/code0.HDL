@@ -108,10 +108,11 @@ The header contains, in source and focus order:
 2. An HDL selector: three equal segmented tabs, BSV, Verilog, and Chisel, labelled as the hardware language navigation.
 3. `Learn` or `학습`, linking to the current HDL's course overview, or to the Learn chooser when none is current.
 4. `Practice` or `실습`, linking to the current HDL's grouped Practice index, or to the Practice chooser when none is current.
-5. Theme control.
-6. Locale control.
+5. `Search` or `검색`, linking to the textbook search (`/learn/{locale}/search`).
+6. Theme control.
+7. Locale control.
 
-The current HDL is the one named by a docs or Practice path; on any other page it is the reader's last choice, remembered in a cookie so the server renders the same HDL. When no choice exists there is no current HDL: no tab is marked, and Learn and Practice lead to the language choosers (`/docs/{locale}`, `/practice/{locale}`). The current tab uses accent text on the raised segment and `aria-current`. Selecting a tab keeps the reader in the section they are in: from Practice it opens that HDL's Practice index, elsewhere that HDL's course overview (`/docs/{locale}/{hdl}`). Learn opens the current HDL's course overview. Chapter lists live in the docs rail and compact chapter disclosure, not in a header menu.
+The current HDL is the one named by a textbook or Practice path; on any other page it is the reader's last choice, remembered in a cookie so the server renders the same HDL. When no choice exists there is no current HDL: no tab is marked, and Learn and Practice lead to the language choosers (`/learn/{locale}`, `/practice/{locale}`). The current tab uses accent text on the raised segment and `aria-current`. Selecting a tab keeps the reader in the section they are in: from Practice it opens that HDL's Practice index, elsewhere that HDL's course overview (`/learn/{locale}/{hdl}`). Learn opens the current HDL's course overview. Chapter lists live in the chapter rail and compact chapter disclosure, not in a header menu.
 
 There is no GitHub, source, repository, CI, or internal-quality link in the public header or footer.
 
@@ -125,7 +126,7 @@ Home presents the three HDLs equally and selects none of them for a first-time v
 
 ### First viewport
 
-- Title block, full content width and no card: the two-line title (`코드로 회로를 만들고, / 파형으로 이해하세요.` / `Build circuits in code. / Understand them through waveforms.`) at 30px, 36px from 640px and 48px from 1024px; one explanation naming all three HDLs; and two actions of fixed destination: the primary action scrolls to the course cards (`#home-tracks`), the secondary opens the fundamentals primer (`/{locale}/fundamentals`). Neither action follows a chosen HDL. From 1024px the explanation and the actions share one row under the title, so the block stays about 170–210px tall. No blueprint grid, accent edge, or editor chrome around the copy; the panel below is the only framed surface.
+- Title block, full content width and no card: the two-line title (`코드로 회로를 만들고, / 파형으로 이해하세요.` / `Build circuits in code. / Understand them through waveforms.`) at 30px, 36px from 640px and 48px from 1024px; one explanation naming all three HDLs; and two actions of fixed destination: the primary action scrolls to the course cards (`#home-tracks`), the secondary opens the fundamentals course (`/learn/{locale}/fundamentals`). Neither action follows a chosen HDL. From 1024px the explanation and the actions share one row under the title, so the block stays about 170–210px tall. No blueprint grid, accent edge, or editor chrome around the copy; the panel below is the only framed surface.
 - Execution panel, full content width, in the established dark editor and result shell: one toolbar with the three equal language tabs, the status word, Reset and Run; then the source and the result. From 1024px they sit side by side, source 3/5 and result 2/5 (at least 560px and 320px at the narrowest), sharing one top edge; the source is headed by its file name and `click to edit`, the result by the `waveform` and `output` tabs. Below 1024px the panes are tabs, one shown at a time: the file name, `waveform`, `output`. The source opens first; a run opens `output`, then `waveform` once one arrives. Nothing repeats the language name outside the toolbar tabs.
 - With no remembered choice no language tab is open: the left cell asks the reader to choose and carries the semantics caveat, the right cell states the shared behaviour (width, reset value, step, wrap, when the new value is observed) with the cycle table, labelled as a behaviour preview. A tab the reader opens, or a choice carried in the `hdl` cookie, shows that language's source and recorded preview; choosing a tab records it as the current HDL. Each tab keeps its own edits and last run.
 - Title emphasis never comes out of the panel: at every width the panel keeps the whole content width, and the title block shrinks before the code or the waveform does.
@@ -138,9 +139,9 @@ Below the demo, the section `#home-tracks` shows the three courses in one format
 
 ### Choosers and course overview
 
-- `/docs/{locale}` and `/practice/{locale}` are the Learn and Practice entries when no HDL is current. They show the same course cards; the Practice chooser lists only courses that ship problems and does not show the others as disabled.
-- `/docs/{locale}/{hdl}` is a course overview: course label and HDL, title, summary, `Start the first chapter` and `Open the Practice index`, what the course builds, what it assumes with a link to the fundamentals primer, and every chapter in reading order with the number of Practice problems that follow it. It is where `View the course`, the header's Learn, and the HDL tabs land.
-- `/{locale}/fundamentals` is an optional primer on bits and width, combinational and sequential circuits, clock and reset, reading a waveform, and the role of a testbench. It is not a prerequisite and names no HDL as the first one.
+- `/learn/{locale}` and `/practice/{locale}` are the Learn and Practice entries when no HDL is current. They show the same course cards, and Learn adds the fundamentals course; the Practice chooser lists only courses that ship problems and does not show the others as disabled.
+- `/learn/{locale}/{course}` is the course overview and the course's one table of contents: course label and HDL, title, summary, one primary action (`Start` at the first chapter, replaced by `Continue: <chapter>` once this browser has opened one; never both), `Open the Practice index`, what the course builds, what it assumes with links to the fundamentals, and every chapter in reading order under its part heading (basics, applied, advanced) with its number, one-line goal, checkpoint and progress. There is no separate lesson list or reference list. It is where `View the course`, the header's Learn, and the HDL tabs land.
+- `/learn/{locale}/fundamentals` is the fundamentals course in the same shape. It is optional, not a prerequisite, and names no HDL as the first one. The former primer at `/{locale}/fundamentals` and the former `/docs/...` addresses redirect into the textbook.
 
 ## 6. Learn and Practice Loop
 
@@ -148,7 +149,7 @@ Below the demo, the section `#home-tracks` shows the three courses in one format
 
 Place one related Practice callout after the runnable example that teaches the needed concept. It contains a short sentence, problem title, and `Practice` or `실습` action. Use a quiet site surface, 1px border, 8px radius, and accent link. It must read as the next learning step, not an advertisement.
 
-Number Learn chapters and Practice problems with zero-padded two-digit labels. A chapter keeps its reading-order number in the Docs rail and article heading. A Practice problem keeps its launch-order number on the index, related Learn callout, problem rail, problem heading, and previous or next navigation.
+Number Learn chapters and Practice problems with zero-padded two-digit labels. A chapter keeps its reading-order number, derived from `course.yaml`, in the chapter rail and article heading. A Practice problem keeps its launch-order number on the index, related Learn callout, problem rail, problem heading, and previous or next navigation.
 
 ### Chapter navigation
 
