@@ -26,8 +26,7 @@ const LOCALES = ["en", "ko"];
 
 /** The files an example declares, read the way lib/docs.ts reads them. */
 function exampleFiles(ref) {
-  const [hdl, set] = ref.set.split("/");
-  return parse(readFileSync(join("examples", hdl, set, ref.id, "example.yaml"), "utf-8")).files;
+  return parse(readFileSync(join("examples", ref.language, ref.set, ref.id, "example.yaml"), "utf-8")).files;
 }
 
 test("the textbook is sound", () => {
