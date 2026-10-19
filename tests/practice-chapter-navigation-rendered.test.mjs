@@ -50,7 +50,8 @@ test("the chapter locale boundary rejects an unknown locale and renders localize
 
   // Then
   assert.equal(localized.lang, "ko");
-  assert.equal(localized.internalHrefs.every((href) => href.startsWith("/learn/ko/")), true);
+  // Every textbook link stays in Korean: the course chooser itself (/learn/ko) or a page under it.
+  assert.deepEqual(localized.internalHrefs.filter((href) => !/^\/learn\/ko(?:[/?#]|$)/.test(href)), []);
   assert.equal(localized.footerLinks.every((href) => href.startsWith("/ko/")), true);
   assert.equal(invalidStatus, 404);
 });
