@@ -1,5 +1,6 @@
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join } from "path";
+import { parse } from "yaml";
 import type { Locale } from "./i18n.ts";
 import { DEFAULT_LOCALE } from "./i18n.ts";
 import { chaptersFor, conceptLabel, courses, sectionsOf, type Course } from "./learn.ts";
@@ -27,6 +28,21 @@ export interface SearchEntry {
 }
 
 const LEARN_DIR = join(process.cwd(), "learn");
+
+/** Query word → other spellings that also count as a match, from learn/search-aliases.yaml. */
+export type SearchAliases = Readonly<Record<string, readonly string[]>>;
+
+export function searchAliases(): SearchAliases {
+  const path = join(LEARN_DIR, "search-aliases.yaml");
+  if (!existsSync(path)) return {};
+  const raw = parse(readFileSync(path, "utf-8")) as Record<string, unknown> | null;
+  const aliases: Record<string, string[]> = {};
+  for (const [key, value] of Object.entries(raw ?? {})) {
+    if (!Array.isArray(value)) throw new Error(`${path}: ${key} must list its alternatives`);
+    aliases[key.toLowerCase()] = value.map((alternative) => String(alternative).toLowerCase());
+  }
+  return aliases;
+}
 
 function codeTokens(source: string): string {
   return [...new Set([...source.matchAll(/`([^`\n]+)`/g)].map((match) => match[1].trim()))].join(" ");
@@ -103,25 +119,34 @@ export interface SearchHit {
 }
 
 /**
- * Every query word must appear somewhere in the entry; where it appears sets
- * the rank: a heading beats inline code, which beats the running text. Ties
- * keep course and chapter order. Pure, so it is testable without a page.
+ * Every query word, or one of its aliases, must appear somewhere in the entry;
+ * where it appears sets the rank: a heading beats inline code, which beats the
+ * running text. Ties keep course and chapter order. Pure, so it is testable
+ * without a page.
  */
-export function searchTextbook(index: readonly SearchEntry[], query: string, limit = 40): SearchHit[] {
+export function searchTextbook(index: readonly SearchEntry[], query: string, limit = 40, aliases: SearchAliases = {}): SearchHit[] {
   const words = query.toLowerCase().split(/\s+/).map((word) => word.trim()).filter((word) => word.length >= 2);
   if (words.length === 0) return [];
+  // A word matches as itself or as any spelling the alias table gives it; the best place any of them appears counts.
+  const spellings = words.map((word) => [word, ...(aliases[word] ?? [])]);
+  // The strongest place a spelling appears; a section inherits its chapter's title, which must not outrank its own heading.
+  const place = (entry: SearchEntry, spelling: string): number =>
+    Math.max(
+      entry.title.includes(spelling) ? (entry.section ? 3 : 8) : 0,
+      entry.heading.includes(spelling) ? 6 : 0,
+      entry.code.includes(spelling) ? 4 : 0,
+      entry.body.includes(spelling) ? 1 : 0
+    );
   const hits: SearchHit[] = [];
   for (const entry of index) {
     let score = 0;
-    for (const word of words) {
-      if (entry.title.includes(word)) score += entry.section ? 3 : 8;
-      else if (entry.heading.includes(word)) score += 6;
-      else if (entry.code.includes(word)) score += 4;
-      else if (entry.body.includes(word)) score += 1;
-      else {
+    for (const options of spellings) {
+      const best = Math.max(...options.map((spelling) => place(entry, spelling)));
+      if (best === 0) {
         score = 0;
         break;
       }
+      score += best;
     }
     if (score > 0) hits.push({ entry, score });
   }

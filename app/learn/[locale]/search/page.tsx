@@ -5,7 +5,7 @@ import SiteFooter from "@/components/chrome/SiteFooter";
 import { LEARN_COPY } from "@/components/learn/copy";
 import { LANGUAGE_LABEL, LOCALES, asLocale } from "@/lib/i18n";
 import { courseLanguage } from "@/lib/learn";
-import { buildSearchIndex, searchTextbook } from "@/lib/search";
+import { buildSearchIndex, searchAliases, searchTextbook } from "@/lib/search";
 import { localeAlternates } from "@/lib/seo";
 
 /**
@@ -42,7 +42,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   const query = (Array.isArray(raw) ? raw[0] : raw ?? "").trim().slice(0, 100);
   const copy = LEARN_COPY[known];
   const keepAll = known === "ko" ? "text-pretty [word-break:keep-all]" : "";
-  const hits = query.length >= 2 ? searchTextbook(buildSearchIndex(known), query) : [];
+  const hits = query.length >= 2 ? searchTextbook(buildSearchIndex(known), query, 40, searchAliases()) : [];
 
   return (
     <>

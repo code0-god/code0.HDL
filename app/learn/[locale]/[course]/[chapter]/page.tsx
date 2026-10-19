@@ -310,7 +310,7 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
                 {chapter.meta.provenance.map((source) => (
                   <li key={`${source.title}${source.section ?? ""}`}>
                     {source.url ? <a href={source.url} rel="noreferrer" className={quietLink}>{source.title}</a> : source.title}
-                    {source.section ? ` §${source.section}` : ""}{source.license ? ` · ${source.license}` : ""}{source.note ? ` — ${source.note}` : ""}
+                    {/* Sections are written as the source numbers them ("§5 Modules…" or a page name), so nothing is prefixed. */}{source.section ? ` · ${source.section}` : ""}{source.license ? ` · ${source.license}` : ""}{source.note ? ` — ${source.note}` : ""}
                   </li>
                 ))}
               </ul>
