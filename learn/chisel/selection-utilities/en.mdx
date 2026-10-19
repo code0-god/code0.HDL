@@ -1,5 +1,3 @@
-# Chisel — Muxes and Input Selection
-
 Almost every datapath ends in a choice: which register feeds the ALU, which
 requester gets the bus, which table entry an index names. Chisel has one two-way
 primitive, `Mux`, and a family of `chisel3.util` functions that build wider
@@ -9,19 +7,13 @@ or that exactly one selector is true. This chapter follows the *Muxes and Input
 Selection* explanation of the official Chisel documentation and makes those
 assumptions visible in simulation.
 
-**What you'll learn**
-
-- `Mux` and how its result type and width are decided
-- `MuxCase` and `MuxLookup` for condition lists and lookup tables
-- `PriorityMux` and `Mux1H` for selector vectors
-- `Vec` indexing as a dense lookup table
-- What each form outputs when several selectors are true, or none is
-
-**Before you start.** You need `Mux(cond, a, b)`, `===`, and the comparison
-operators from [Combinational Circuits](/learn/en/chisel/bool-uint-and-operators),
-`Vec` from [Bundles and Vecs](/learn/en/chisel/bundles-and-vecs), and enum values from
-[Enumerations](/learn/en/chisel/enums-and-state-machines). You also need Scala sequences of pairs,
-written `Seq(key -> value, ...)`; `a -> b` is simply the pair `(a, b)`.
+**Before you start.** You need `===` and the comparison operators from
+<Ref docs="chisel/bool-uint-and-operators" section="arithmetic-and-comparison">Bool, UInt, and operators</Ref>
+and `Mux(cond, a, b)` from
+<Ref docs="chisel/mux-when-and-wires" section="mux-expression">Mux, when, and Wire</Ref>.
+The chapter also uses Scala sequences of pairs, written `Seq(key -> value, ...)`;
+`a -> b` is simply the pair `(a, b)`. The one hardware table type it needs, `Vec`, is
+introduced in section 2.3 just far enough to index it.
 
 Every function in this chapter runs during elaboration. A call executes once while
 the module is built and leaves behind a tree of ordinary two-way multiplexers or
@@ -60,8 +52,9 @@ For example, `Mux(c, 3.U(2.W), 200.U(8.W))` is 8 bits wide and returns 3 or 200.
 mixes `UInt` and `SInt` and stops elaboration with
 `java.lang.AssertionError: can't create Mux with heterogeneous types class
 chisel3.UInt and class chisel3.SInt`. Convert one side explicitly, for example with
-`asSInt`. Bundles and Vecs work as branches too, as long as both sides have the
-same type.
+`asSInt`. The aggregates of
+<Ref docs="chisel/bundles-and-vecs" section="aggregates">Bundles and Vecs</Ref>
+work as branches too, as long as both sides have the same type.
 
 ### 1.2 Nesting `Mux` for more inputs {#nesting-mux-for-more-inputs}
 
@@ -142,7 +135,9 @@ val result = MuxLookup(op, 0.U)(Seq(
 | `0.U -> (a + b)` | When `op === 0.U`, the result is `a + b` |
 | Key with no entry | `op = 3` returns the default, 0 |
 
-The key can also be a `ChiselEnum` value, with enum values as table keys:
+Once you have met enumerations in
+<Ref docs="chisel/enums-and-state-machines" section="declaring-an-enumeration">ChiselEnum and state machines</Ref>,
+the key can also be an enum value, with enum values as table keys:
 `MuxLookup(color, 0.U)(Seq(Color.red -> 10.U, Color.green -> 20.U))` returns 0 for
 `Color.blue`.
 
@@ -151,22 +146,52 @@ three-argument form `MuxLookup(op, 0.U, Seq(...))` no longer compiles.
 
 ### 2.3 `Vec` indexing as a lookup table {#vec-indexing-as-a-lookup-table}
 
-When the keys are exactly 0, 1, 2, ... and every index has an entry, a `Vec`
-indexed by the key says the same thing more directly.
+When the keys are exactly 0, 1, 2, ... and every index has an entry, indexing a
+table by the key says the same thing more directly. The table cannot be a Scala
+`Seq`, though. A `Seq` such as `values = Seq(11.U, 22.U, 33.U, 44.U)` exists only
+while the generator runs: Scala resolves `values(2)` by handing back the third
+element, and no hardware is built for the choice. Scala needs an `Int` for that, so
+`values(io.sel)` does not compile: `type mismatch; found: chisel3.UInt, required:
+Int`.
+
+A `Vec` is the hardware counterpart: a fixed number of elements of one Chisel type,
+which the circuit itself can index. `VecInit` builds one from hardware values.
 
 **Syntax**
 
 ```scala
-VecInit(value0, value1, value2, value3)(index)
+VecInit(value0, value1, value2, value3)   // a Vec wire driven by the values
+table(i)      // i is a Scala Int: one fixed element
+table(sel)    // sel is a hardware UInt: a multiplexer
 ```
 
 ```scala
 val table = VecInit(11.U, 22.U, 33.U, 44.U)
-val y = table(sel)   // sel = 2 gives 33
+val y = table(io.sel)   // sel = 2 gives 33
+val z = table(2)        // always 33
 ```
 
+| Part | Meaning |
+|---|---|
+| `VecInit(11.U, ...)` | A wire with four elements; the element type takes the widest value, here 6 bits |
+| `table(2)` | Static index: decided during elaboration, a plain connection to element 2 |
+| `table(io.sel)` | Dynamic index: decided while the circuit runs, so a multiplexer is built |
+
+The emitted CHIRRTL shows the difference: `table[2]` names one element, while `table[io.sel]` is an access that later lowering turns into a
+multiplexer over all four elements.
+
+<Check
+  id="vec-dynamic-index"
+  question="values = Seq(1.U, 2.U, 3.U) and table = VecInit(1.U, 2.U, 3.U). Which line builds a multiplexer in the circuit?"
+  options={["values(1)", "table(1)", "table(io.sel)", "values(io.sel)"]}
+  answer="table(io.sel)"
+  explanation="values(1) and table(1) use a Scala Int, so the element is fixed during elaboration and only a connection is left. values(io.sel) does not compile, because a Scala Seq can only be indexed by an Int. table(io.sel) indexes a hardware Vec with a hardware UInt, and that dynamic index becomes a multiplexer."
+/>
+
 Use `MuxLookup` when the table is sparse or needs a default, and `Vec` indexing when
-the index covers a dense range.
+the index covers a dense range. `Vec` ports, `Vec(n, type)`, and the full rules for
+Scala and hardware indices are in
+<Ref docs="chisel/bundles-and-vecs" section="vec">Bundles and Vecs</Ref>.
 
 ## 3. Selecting with a vector of selectors {#selecting-with-a-vector-of-selectors}
 
@@ -235,6 +260,22 @@ nor the simulator warns you.
 | `MuxLookup(key, default)(pairs)` | one key, constant table | cannot happen with distinct keys | `default` |
 | `PriorityMux(sels, values)` | priority-ordered `Bool`s | lowest index wins | last value |
 | `Mux1H(sels, values)` | one-hot `Bool`s | **undefined** | undefined; this version gives 0 |
+
+<Check
+  id="pick-for-state"
+  question="A state register is kept one-hot: exactly one of its four bits is 1 in every cycle, and each bit selects one output value. Which form fits best?"
+  options={["Mux1H(state, values)", "PriorityMux(state, values)", "MuxLookup(state, 0.U)(...)", "nested Mux"]}
+  answer="Mux1H(state, values)"
+  explanation="Exclusivity is guaranteed by construction, which is the one condition Mux1H needs, and it then builds the shallow AND-OR structure. PriorityMux and a nested Mux would give the same values through a needless priority chain, and MuxLookup would compare the whole 4-bit state with constant keys."
+/>
+
+<Check
+  id="pick-for-idle-zero"
+  question="Four requesters share a bus. Requester 0 is the most urgent, and when nobody requests the output must be 0. Which form says that in one call?"
+  options={["PriorityMux(req, values)", "MuxCase(0.U, pairs listed from requester 0 to 3)", "Mux1H(req, values)", "MuxCase(0.U, pairs listed from requester 3 to 0)"]}
+  answer="MuxCase(0.U, pairs listed from requester 0 to 3)"
+  explanation="Requests can overlap, so Mux1H is out. PriorityMux has the right priority but no default: with no request it falls through to the last value. MuxCase takes the default 0 and gives priority by list order, so the list must start at requester 0; listing 3 first would make requester 3 the most urgent."
+/>
 
 ## 4. Example: five ways to say the same thing {#example-five-ways-to-say-the}
 
@@ -344,6 +385,14 @@ and another input type or Chisel version may generate a different structure.
    `onehot` column then equals `low` on every line, including 44 for `0000`, because
    `PriorityEncoder` of zero also falls through to the last index.
 
+<Check
+  id="overlap-new-values"
+  question="Change values in Pick.scala to Seq(5.U, 6.U, 9.U, 12.U) and drive req = 0101. What do low and onehot show?"
+  options={["low=5 onehot=13", "low=9 onehot=13", "low=5 onehot=5", "low=5 onehot=14"]}
+  answer="low=5 onehot=13"
+  explanation="Requesters 0 and 2 are active. PriorityMux takes the lowest index, value 5. Mux1H ORs the two selected values: 5 is 0101 and 9 is 1001, giving 1101, which is 13 and belongs to no requester."
+/>
+
 ## 6. Common mistakes {#common-mistakes}
 
 ### 6.1 Branches of different types {#branches-of-different-types}
@@ -414,8 +463,11 @@ val y = if (useA) a else b
 The wrong line fails with `type mismatch; found: Boolean(true), required:
 chisel3.Bool`. `Mux` builds a multiplexer that switches while the circuit runs. A
 choice that is already fixed while the generator runs is a Scala `if`, and it
-produces no multiplexer at all; the next chapter uses that pattern for
-configuration parameters.
+produces no multiplexer at all. You met that pattern in
+<Ref docs="chisel/module-io-and-connect" section="generator-parameters">generator parameters</Ref>,
+and
+<Ref docs="chisel/polymorphism-and-parameterization" section="constructor-arguments-and-scala-if">Polymorphism and parameterization</Ref>
+builds whole configurations on it.
 
 ## 7. Summary {#summary}
 
@@ -424,7 +476,7 @@ configuration parameters.
 | `Mux(c, a, b)` | Two inputs | Both branches the same `Data` kind; width is the wider branch |
 | `MuxCase(d, pairs)` | Conditions with a deliberate order | First true condition wins; `d` when none |
 | `MuxLookup(k, d)(pairs)` | A sparse table keyed by a `UInt` or enum | Second argument list; duplicate keys: the last one wins |
-| `VecInit(...)(i)` | A dense table indexed from 0 | The index selects the element directly |
+| `VecInit(...)(i)` | A dense table indexed from 0 | A hardware index builds a multiplexer; a Scala `Seq` cannot take one |
 | `PriorityMux(sels, values)` | A priority-ordered request vector | Lowest index wins; no default, falls to the last value |
 | `Mux1H(sels, values)` | A selector that is one-hot by construction | AND-OR, smallest and shallowest; undefined if the promise breaks |
 

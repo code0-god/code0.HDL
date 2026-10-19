@@ -1,5 +1,3 @@
-# Chisel — 다형성과 매개변수화
-
 지금까지의 생성기는 모양이 고정되어 있었습니다. 8비트 카운터, 항목 네 개짜리 표, `UInt`만
 고르는 멀티플렉서처럼 폭과 타입이 소스에 적혀 있었습니다. 실제 설계에서는 같은 구조가 여러
 payload와 크기로 반복됩니다. 파이프라인 레지스터는 1바이트를 싣든 패킷 헤더를 싣든 구조가
@@ -7,19 +5,13 @@ payload와 크기로 반복됩니다. 파이프라인 레지스터는 1바이트
 *Explanations*의 "Polymorphism and Parameterization"을 다루며, Scala 타입 매개변수와
 생성자 인자로 클래스 하나가 회로 여러 개를 생성하는 방법을 배웁니다.
 
-**이 장에서 배울 내용**
-
-- 타입 매개변수 `T <: Data`를 받는 제네릭 함수와 모듈
-- `Data`, `Bits` 같은 상한과 각 상한이 허용하는 연산
-- 템플릿으로 쓰는 Chisel 타입 인자 `gen`
-- `require`로 검사하는 설정 `case class`
-- `Option`으로 만드는 선택적 포트와 모듈을 매개변수로 받는 방법
-
-**먼저 알아 두면 좋은 것.** [Bundle과 Vec](/learn/ko/chisel/bundles-and-vecs) 장의
-`Bundle`, [모듈](/learn/ko/chisel/child-modules-and-generators) 장의 모듈 인스턴스화,
-[순차 회로](/learn/ko/chisel/registers-and-step) 장의 `RegInit`,
-[데이터 타입](/learn/ko/chisel/widths-sint-and-arithmetic) 장의 폭을 늘리는 덧셈 `+&`, 바로 앞 장인
-[멀티플렉서와 입력 선택](/learn/ko/chisel/selection-utilities)의 `Mux`를 사용합니다.
+**먼저 알아 두면 좋은 것.** <Ref docs="chisel/bundles-and-vecs" section="bundle">Bundle과 Vec</Ref> 장의
+`Bundle`, <Ref docs="chisel/child-modules-and-generators" section="module-new">하위 모듈과 생성기</Ref> 장의
+모듈 인스턴스화,
+<Ref docs="chisel/registers-and-step" section="the-register-constructors">레지스터와 step</Ref> 장의
+`RegInit`과 `RegNext`, <Ref docs="chisel/widths-sint-and-arithmetic">폭·SInt·산술</Ref> 장의 폭을 늘리는
+덧셈 `+&`, <Ref docs="chisel/mux-when-and-wires" section="mux-expression">Mux·when·Wire</Ref> 장의
+`Mux`를 사용합니다.
 
 이 장의 내용은 모두 `elaboration` 중에 결정됩니다. 타입 매개변수는 회로가 생기기 전에
 Scala 컴파일러가 확정하고, 생성자 인자는 생성기가 실행되는 동안 읽힙니다. 시뮬레이션되는
@@ -38,6 +30,14 @@ Chisel 클래스를 매개변수화하는 방법은 두 가지이며, 각각 잘
 
 타입 매개변수는 "이 회로는 어떤 타입 계열의 payload에도 동작한다"는 뜻입니다. 값
 매개변수는 생성기가 읽는 일반 Scala 값으로, 폭, 기능 스위치, 상수 목록 같은 것입니다.
+
+<Check
+  id="parameter-or-port"
+  question="FIFO 생성기에 설정 네 가지가 필요합니다. 생성자 인자가 아니라 하드웨어 입력 포트여야 하는 것은 무엇일까요?"
+  options={["데이터 폭", "항목 수", "디버그용 count 포트의 유무", "동작 중에 제어기가 올리는 flush 요청"]}
+  answer="동작 중에 제어기가 올리는 flush 요청"
+  explanation="폭, 깊이, 포트의 유무는 회로가 생기기 전에 정해지므로 생성기가 Scala 값으로 읽고 값마다 다른 하드웨어를 만듭니다. flush 요청은 회로가 동작하는 동안 사이클마다 바뀌므로 신호여야 합니다. Input(Bool())로 선언하고 when이나 Mux로 읽습니다."
+/>
 
 ## 2. 타입 매개변수 {#type-parameters}
 
@@ -102,6 +102,14 @@ def lsb[T <: Bits](x: T): Bool = x(0)
 
 **참고.** 상한은 본문에 실제로 필요한 만큼만 좁히세요. 필요 이상으로 좁은 상한은 쓸 수 있는
 payload를 컴파일 단계에서 막고, 필요보다 넓은 상한은 본문이 컴파일되지 않습니다.
+
+<Check
+  id="loosest-bound"
+  question="def msb[T <: ???](x: T): Bool = x(x.getWidth - 1)에서 컴파일되는 가장 넓은 상한은 무엇일까요?"
+  options={["Data", "Bits", "UInt", "Bundle"]}
+  answer="Bits"
+  explanation="본문이 x를 인덱싱하므로 상한이 비트 추출을 보장해야 합니다. Data는 이를 보장하지 않아 T does not take parameters로 실패하고, Bundle도 인덱싱할 비트가 없습니다. UInt는 컴파일되지만 SInt와 Bool을 이유 없이 막습니다. x(i)를 보장하는 가장 넓은 상한은 Bits입니다."
+/>
 
 ### 2.3 제네릭 모듈과 `gen` 템플릿 {#generic-modules-and-the-gen-template}
 
@@ -226,6 +234,14 @@ class Delay(width: Int, stages: Int) extends Module {
 `new Delay(8, 3)`은 8비트 레지스터 세 개를 직렬로 만들고, `new Delay(16, 1)`은 16비트
 레지스터 하나를 만듭니다. `width`와 `stages`는 회로 안에 존재하지 않습니다. 생성기가 무엇을
 만들지 결정하는 데만 쓰입니다.
+
+<Check
+  id="zero-stage-delay"
+  question="new Delay(4, 0)은 무엇을 만들까요?"
+  options={["레지스터 없음. out이 같은 사이클에 in을 따라감", "foldLeft가 적어도 한 번은 실행되므로 레지스터 하나", "범위가 비어 있어 elaboration 오류", "출력이 항상 0인 레지스터"]}
+  answer="레지스터 없음. out이 같은 사이클에 in을 따라감"
+  explanation="0 until 0은 비어 있으므로 foldLeft는 RegNext를 한 번도 부르지 않고 시작값 io.in을 그대로 돌려줍니다. 생성된 CHIRRTL은 connect io.out, io.in 한 줄이고, 9를 인가하면 clock step 없이 바로 9가 읽힙니다."
+/>
 
 ### 3.2 `case class`로 매개변수 묶기 {#grouping-parameters-in-a-case-class}
 

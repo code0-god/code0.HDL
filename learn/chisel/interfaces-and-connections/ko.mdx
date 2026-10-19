@@ -1,22 +1,15 @@
-# Chisel — 인터페이스와 연결
-
 포트를 필드 하나씩 나열하는 방식은 모듈 하나에서는 충분합니다. 하지만 같은 신호 묶음이 모듈
 경계 다섯 개를 지나가면, 필드 하나를 바꿀 때마다 모든 경계를 함께 고쳐야 합니다. Chisel은
 인터페이스를 타입으로 다룹니다. 신호 묶음을 `Bundle` 클래스로 한 번 정의하고, 상속으로 확장하고,
 같은 모양의 인터페이스끼리 한 문장으로 연결합니다.
 
-**이 장에서 배울 내용**
-
-- `Bundle` 클래스로 정의하는 인터페이스, 상속, `Flipped`
-- 일괄 연결 연산자 `<>`가 필드를 짝짓고 방향을 정하는 규칙
-- 필드 이름이 맞지 않을 때 발생하는 `elaboration` 오류
-- 표준 ready-valid 인터페이스 `Decoupled`, `fire`, `Queue`
-- 연결 연산자 `:=`, `<>`, `:<>=`를 고르는 기준
-
-**먼저 알아 두면 좋은 것.** [Bundle과 Vec](/learn/ko/chisel/bundles-and-vecs) 장의 `Bundle`,
-`Flipped`, `Output` 방향과 [모듈](/learn/ko/chisel/child-modules-and-generators) 장의 `Module(new ...)`
-인스턴스화를 사용합니다. ready-valid 예제의 생산자는 [순차 회로](/learn/ko/chisel/registers-and-step)
-장의 `RegInit` 카운터이고, 앞 장 [메모리](/learn/ko/chisel/memories)까지 다룬 데이터 경로에 흐름
+**먼저 알아 두면 좋은 것.**
+<Ref docs="chisel/bundles-and-vecs" section="port-directions-and-flipped">Bundle과 Vec</Ref> 장의 `Bundle`,
+`Flipped`, `Output` 방향과
+<Ref docs="chisel/child-modules-and-generators" section="module-new">하위 모듈과 생성기</Ref> 장의
+`Module(new ...)` 인스턴스화를 사용합니다. ready-valid 예제의 생산자는
+<Ref docs="chisel/registers-and-step" section="reginit-state-with-a-reset-value">레지스터와 step</Ref> 장의
+`RegInit` 카운터이고, 앞 장 <Ref docs="chisel/memories">메모리</Ref>까지 다룬 데이터 경로에 흐름
 제어를 더하는 내용입니다.
 
 인터페이스 클래스와 일괄 연결은 모두 `elaboration` 단계에서 처리됩니다. `<>`는 Scala 코드로 두
@@ -96,6 +89,14 @@ class PassIO extends Bundle {
 |---|---|
 | `in.addr`, `in.valid`, `in.id` | `Flipped`로 뒤집혀 모두 입력입니다 |
 | `out.addr`, `out.valid`, `out.id` | 클래스에 선언한 그대로 모두 출력입니다 |
+
+<Check
+  id="nested-flip-direction"
+  question="class Resp extends Bundle { val data = Output(UInt(8.W)) }, class Port extends Bundle { val addr = Output(UInt(8.W)); val resp = Flipped(new Resp) }입니다. 어떤 모듈이 io = IO(Flipped(new Port))를 선언하면 그 모듈의 입력은 무엇일까요?"
+  options={["addr만", "resp.data만", "addr과 resp.data 모두", "없음"]}
+  answer="addr만"
+  explanation="바깥쪽 Flipped가 모든 leaf를 뒤집으므로 addr는 입력이 됩니다. resp.data는 Port 안에서 이미 한 번 뒤집혔고, 두 번째 뒤집기가 이를 상쇄하므로 다시 출력입니다. 이 모듈은 addr를 받고 응답을 내보내는 쪽입니다."
+/>
 
 ### 1.4 인터페이스의 `Vec` {#a-vec-of-interfaces}
 
@@ -351,6 +352,14 @@ io.out <> Queue(io.in, 2)
 `IrrevocableIO`는 `valid`가 1이 된 뒤 전송될 때까지 `bits`를 유지한다는 규약을 따릅니다. 이
 규약은 관례일 뿐이며 Chisel은 검사 회로를 생성하지 않습니다.
 
+<Check
+  id="always-ready-last-value"
+  question="Tb.scala를 고쳐 소비자가 사이클 0부터 ready를 계속 1로 두면, 마지막 값 14는 몇 번째 사이클에 파이프라인을 나갈까요?"
+  options={["사이클 4", "사이클 5", "사이클 6", "사이클 7"]}
+  answer="사이클 5"
+  explanation="큐가 한 번도 차지 않으므로 생산자는 매 사이클 값을 하나씩 넘깁니다. 사이클 0에 10, 사이클 4에 14가 들어갑니다. 기본 Queue는 들어온 값을 한 사이클 뒤에 출력에 보여 주므로 10은 사이클 1에, 14는 사이클 5에 나갑니다. 점유 수는 사이클 1부터 5까지 1입니다."
+/>
+
 ## 5. 연결 연산자 선택 {#choosing-a-connection-operator}
 
 새 코드에는 *Connectable* 문서가 권장하는 연산자 계열을 사용합니다. 기호마다 뜻이 정해져
@@ -359,7 +368,7 @@ io.out <> Queue(io.in, 2)
 
 | 연산자 | 구동 대상 | 사용하는 경우 |
 |---|---|---|
-| `c := p` | `c`의 모든 leaf를 `p`에서 구동합니다. 뒤집힌 leaf는 허용하지 않습니다 | 단일 값, 한 방향 `Bundle` |
+| `c := p` | 뒤집힌 leaf를 포함해 `c`의 모든 leaf를 `p`에서 구동합니다. 하위 모듈의 `ready`처럼 이쪽에서 구동할 수 없는 leaf가 있으면 실패합니다 | 단일 값, 한 방향 `Bundle` |
 | `c <> p` | leaf마다 구동할 수 있는 쪽에서 구동합니다 | 기존 코드, 모듈 포트 연결 |
 | `c :<>= p` | `c`의 정렬된 leaf는 `p`에서, `p`의 뒤집힌 leaf는 `c`에서 구동합니다 | 새 코드의 ready-valid 같은 혼합 방향 링크 |
 | `c :<= p` / `c :>= p` | 정렬된 leaf만 / 뒤집힌 leaf만 구동합니다 | 혼합 방향 링크를 절반씩 연결 |
@@ -368,6 +377,14 @@ io.out <> Queue(io.in, 2)
 `:<>=`는 양쪽 구조가 같아야 하며 일부는 Scala 컴파일 단계에서 검사합니다. 3절의 불일치 변형이
 `elaboration` 전에 실패한 이유가 이 검사입니다. 의도적으로 모양이 다른 인터페이스를 연결하는
 waiver와 squeeze 기능도 *Connectable* 문서에 있지만, 이 트랙에서는 사용하지 않습니다.
+
+<Check
+  id="monitor-operator"
+  question="모니터가 관찰하는 Decoupled 포트의 모든 leaf를 ready까지 포함해 Wire에 담으려 합니다. 모든 leaf는 포트 쪽에서 구동되어야 합니다. 인터페이스 전체를 복사하는 연산자는 무엇일까요?"
+  options={["mon :<= port", "mon <> port", "mon :<>= port", "mon :#= port"]}
+  answer="mon :#= port"
+  explanation="모니터는 ready를 복사할 뿐 구동하면 안 됩니다. :#=는 방향을 무시하고 wire의 모든 leaf를 포트에서 구동하므로 CHIRRTL에 connect mon.ready, io.in.ready가 남습니다. :<=는 정렬된 leaf만 복사해 mon.ready가 구동되지 않습니다. <>와 :<>=는 뒤집힌 방향을 따르므로 wire가 포트의 ready를 구동하게 되어 관찰자가 구동자가 됩니다."
+/>
 
 ## 6. 자주 하는 실수 {#common-mistakes}
 

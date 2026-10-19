@@ -1,5 +1,3 @@
-# Chisel — 멀티플렉서와 입력 선택
-
 데이터 경로의 많은 부분은 선택입니다. ALU에 어느 레지스터를 넣을지, 버스를 어느
 요청자에게 줄지, 인덱스가 표의 어느 항목을 가리키는지 모두 멀티플렉서가 정합니다.
 Chisel의 기본 요소는 2입력 `Mux` 하나이고, `chisel3.util`의 함수들이 이를 조합해 더 넓은
@@ -7,19 +5,12 @@ Chisel의 기본 요소는 2입력 `Mux` 하나이고, `chisel3.util`의 함수�
 장은 공식 Chisel 문서 *Explanations*의 "Muxes and Input Selection"을 다루며, 각 함수의
 전제를 시뮬레이션 결과로 확인합니다.
 
-**이 장에서 배울 내용**
-
-- `Mux`와 결과 타입, 결과 폭이 정해지는 규칙
-- 조건 목록과 조회 표를 위한 `MuxCase`, `MuxLookup`
-- 선택자 벡터를 받는 `PriorityMux`, `Mux1H`
-- 빈틈없는 조회 표로 쓰는 `Vec` 인덱싱
-- 선택자가 여러 개 참이거나 하나도 참이 아닐 때 각 함수의 출력
-
-**먼저 알아 두면 좋은 것.** [조합 회로](/learn/ko/chisel/bool-uint-and-operators) 장의
-`Mux(cond, a, b)`, `===`와 비교 연산자, [Bundle과 Vec](/learn/ko/chisel/bundles-and-vecs) 장의
-`Vec`, [열거형](/learn/ko/chisel/enums-and-state-machines) 장의 열거형 값을 사용합니다. Scala의 쌍
-목록 `Seq(키 -> 값, ...)`도 자주 나옵니다. `a -> b`는 쌍 `(a, b)`를 만드는 Scala
-표기입니다.
+**먼저 알아 두면 좋은 것.**
+<Ref docs="chisel/bool-uint-and-operators" section="arithmetic-and-comparison">Bool·UInt와 연산자</Ref> 장의
+`===`와 비교 연산자, <Ref docs="chisel/mux-when-and-wires" section="mux-expression">Mux·when·Wire</Ref> 장의
+`Mux(cond, a, b)`를 사용합니다. Scala의 쌍 목록 `Seq(키 -> 값, ...)`도 자주 나옵니다.
+`a -> b`는 쌍 `(a, b)`를 만드는 Scala 표기입니다. 하드웨어 표 타입인 `Vec`은 2.3절에서
+인덱싱하는 데 필요한 만큼만 먼저 소개합니다.
 
 이 장의 함수는 모두 `elaboration` 중에 실행됩니다. 모듈을 생성할 때 한 번 호출되고, 그
 결과로 2입력 멀티플렉서의 트리나 AND-OR 게이트가 회로에 남습니다. 회로 안에 "`MuxCase`
@@ -56,8 +47,9 @@ val max = Mux(a > b, a, b)
 **주의.** 두 분기는 같은 종류의 `Data`여야 합니다. `Mux(c, 1.U, -1.S)`처럼 `UInt`와
 `SInt`를 섞으면 `java.lang.AssertionError: can't create Mux with heterogeneous types
 class chisel3.UInt and class chisel3.SInt` 메시지와 함께 `elaboration`이 중단됩니다.
-`asSInt` 같은 변환으로 한쪽을 명시적으로 맞추세요. 두 분기의 타입이 같다면 `Bundle`과
-`Vec`도 분기로 쓸 수 있습니다.
+`asSInt` 같은 변환으로 한쪽을 명시적으로 맞추세요. 두 분기의 타입이 같다면
+<Ref docs="chisel/bundles-and-vecs" section="aggregates">Bundle과 Vec</Ref> 장의 집합 타입도 분기로 쓸
+수 있습니다.
 
 ### 1.2 `Mux` 중첩하기 {#nesting-mux-for-more-inputs}
 
@@ -136,7 +128,8 @@ val result = MuxLookup(op, 0.U)(Seq(
 | `0.U -> (a + b)` | `op === 0.U`이면 결과는 `a + b`입니다 |
 | 표에 없는 키 | `op`가 3이면 기본값 0을 반환합니다 |
 
-키로 `ChiselEnum` 값을 쓰고 표의 키도 열거형 값으로 쓸 수 있습니다.
+<Ref docs="chisel/enums-and-state-machines" section="declaring-an-enumeration">ChiselEnum과 상태 머신</Ref>
+장에서 열거형을 배우고 나면, 키와 표의 키를 열거형 값으로 쓸 수도 있습니다.
 `MuxLookup(color, 0.U)(Seq(Color.red -> 10.U, Color.green -> 20.U))`는 `Color.blue`에서
 0을 반환합니다.
 
@@ -145,22 +138,50 @@ val result = MuxLookup(op, 0.U)(Seq(
 
 ### 2.3 조회 표로 쓰는 `Vec` 인덱싱 {#vec-indexing-as-a-lookup-table}
 
-키가 정확히 0, 1, 2, ...이고 모든 인덱스에 항목이 있다면 키로 인덱싱하는 `Vec`이 같은
-선택을 더 직접적으로 표현합니다.
+키가 정확히 0, 1, 2, ...이고 모든 인덱스에 항목이 있다면 표를 키로 인덱싱하는 편이 더
+직접적입니다. 단, 이 표는 Scala `Seq`로 만들 수 없습니다. `values = Seq(11.U, 22.U, 33.U,
+44.U)` 같은 `Seq`는 생성기가 실행되는 동안에만 있는 Scala 값입니다. `values(2)`는
+Scala가 세 번째 원소를 꺼내 주는 것으로 끝나고, 선택을 위한 하드웨어는 생기지 않습니다.
+인덱스도 Scala `Int`여야 하므로 `values(io.sel)`은 `type mismatch; found: chisel3.UInt,
+required: Int`와 함께 컴파일되지 않습니다.
+
+회로가 직접 인덱싱할 수 있는 표는 `Vec`입니다. `Vec`은 같은 Chisel 타입의 원소를 정해진
+개수만큼 묶은 하드웨어이고, `VecInit`은 하드웨어 값들로 `Vec`을 만듭니다.
 
 **형식**
 
 ```scala
-VecInit(값0, 값1, 값2, 값3)(인덱스)
+VecInit(값0, 값1, 값2, 값3)   // 값들이 구동하는 Vec wire
+table(i)      // i가 Scala Int: 정해진 원소 하나
+table(sel)    // sel이 하드웨어 UInt: 멀티플렉서
 ```
 
 ```scala
 val table = VecInit(11.U, 22.U, 33.U, 44.U)
-val y = table(sel)   // sel이 2이면 33
+val y = table(io.sel)   // sel이 2이면 33
+val z = table(2)        // 항상 33
 ```
 
+| 구성 요소 | 의미 |
+|---|---|
+| `VecInit(11.U, ...)` | 원소 네 개짜리 wire입니다. 원소 타입은 가장 넓은 값을 따라 6비트가 됩니다 |
+| `table(2)` | 정적 인덱스입니다. `elaboration` 중에 정해져 원소 2에 대한 연결만 남습니다 |
+| `table(io.sel)` | 동적 인덱스입니다. 회로가 동작하는 동안 고르므로 멀티플렉서가 생깁니다 |
+
+출력한 CHIRRTL에서도 차이가 보입니다. `table[2]`는 원소 하나를 가리키고, `table[io.sel]`은
+뒤 단계의 변환에서 원소 네 개 전체를 고르는 멀티플렉서로 바뀝니다.
+
+<Check
+  id="vec-dynamic-index"
+  question="values = Seq(1.U, 2.U, 3.U), table = VecInit(1.U, 2.U, 3.U)일 때 회로에 멀티플렉서를 만드는 줄은 어느 것일까요?"
+  options={["values(1)", "table(1)", "table(io.sel)", "values(io.sel)"]}
+  answer="table(io.sel)"
+  explanation="values(1)과 table(1)은 Scala Int로 인덱싱하므로 elaboration 중에 원소가 정해지고 연결만 남습니다. values(io.sel)은 Scala Seq를 Int로만 인덱싱할 수 있어 컴파일되지 않습니다. table(io.sel)은 하드웨어 Vec을 하드웨어 UInt로 인덱싱하므로 동적 인덱스가 멀티플렉서가 됩니다."
+/>
+
 표에 빈 키가 있거나 기본값이 필요하면 `MuxLookup`을, 인덱스가 빈틈없는 범위를 덮으면
-`Vec` 인덱싱을 쓰세요.
+`Vec` 인덱싱을 쓰세요. `Vec` 포트, `Vec(n, 타입)`, Scala 인덱스와 하드웨어 인덱스의 전체
+규칙은 <Ref docs="chisel/bundles-and-vecs" section="vec">Bundle과 Vec</Ref> 장에서 다맑니다.
 
 ## 3. 선택자 벡터로 선택하기 {#selecting-with-a-vector-of-selectors}
 
@@ -227,6 +248,22 @@ AND-OR 구조는 우선순위 연쇄보다 얕고 작습니다. 그 대가로 �
 | `MuxLookup(키, 기본값)(쌍)` | 키 하나와 상수 표 | 키가 서로 다르면 일어나지 않음 | 기본값 |
 | `PriorityMux(선택자, 값)` | 우선순위 순서의 `Bool` | 인덱스가 가장 작은 쪽 | 마지막 값 |
 | `Mux1H(선택자, 값)` | one-hot `Bool` | **정의되지 않음** | 정의되지 않음. 현재 버전은 0 |
+
+<Check
+  id="pick-for-state"
+  question="상태 레지스터를 one-hot으로 관리합니다. 매 사이클 네 비트 가운데 정확히 하나만 1이고, 각 비트가 출력값 하나를 고릅니다. 가장 알맞은 구문은 무엇일까요?"
+  options={["Mux1H(state, values)", "PriorityMux(state, values)", "MuxLookup(state, 0.U)(...)", "중첩 Mux"]}
+  answer="Mux1H(state, values)"
+  explanation="배타성이 구조적으로 보장되므로 Mux1H가 요구하는 조건이 성립하고, 얕은 AND-OR 구조로 끝납니다. PriorityMux와 중첩 Mux는 같은 값을 내지만 필요 없는 우선순위 연쇄를 만들고, MuxLookup은 4비트 상태 전체를 상수 키와 비교합니다."
+/>
+
+<Check
+  id="pick-for-idle-zero"
+  question="요청자 네 명이 버스 하나를 공유합니다. 요청자 0이 가장 급하고, 아무도 요청하지 않으면 출력이 0이어야 합니다. 호출 한 번으로 이를 표현하는 구문은 무엇일까요?"
+  options={["PriorityMux(req, values)", "요청자 0부터 3 순서로 쌍을 쓴 MuxCase(0.U, ...)", "Mux1H(req, values)", "요청자 3부터 0 순서로 쌍을 쓴 MuxCase(0.U, ...)"]}
+  answer="요청자 0부터 3 순서로 쌍을 쓴 MuxCase(0.U, ...)"
+  explanation="요청은 겹칠 수 있으므로 Mux1H는 쓸 수 없습니다. PriorityMux는 우선순위는 맞지만 기본값이 없어 요청이 없으면 마지막 값이 나옵니다. MuxCase는 기본값 0을 받고 목록 순서로 우선순위를 정하므로 요청자 0부터 써야 합니다. 3부터 쓰면 요청자 3이 가장 급한 요청자가 됩니다."
+/>
 
 ## 4. 예제: 같은 선택을 다섯 가지로 쓰기 {#example-five-ways-to-say-the}
 
@@ -332,6 +369,14 @@ AND-OR 구조는 우선순위 연쇄보다 얕고 작습니다. 그 대가로 �
    벡터로 만듭니다. `onehot` 열이 모든 줄에서 `low`와 같아지고, `0000`에서도 44가 됩니다.
    `PriorityEncoder`도 입력이 0이면 마지막 인덱스를 반환합니다.
 
+<Check
+  id="overlap-new-values"
+  question="Pick.scala의 values를 Seq(5.U, 6.U, 9.U, 12.U)로 바꾸고 req = 0101을 인가하면 low와 onehot은 무엇일까요?"
+  options={["low=5 onehot=13", "low=9 onehot=13", "low=5 onehot=5", "low=5 onehot=14"]}
+  answer="low=5 onehot=13"
+  explanation="요청자 0과 2가 요청합니다. PriorityMux는 인덱스가 가장 작은 쪽인 5를 고릅니다. Mux1H는 선택된 두 값을 OR합니다. 5는 0101, 9는 1001이므로 결과는 1101, 곧 13이며 어느 요청자의 값도 아닙니다."
+/>
+
 ## 6. 자주 하는 실수 {#common-mistakes}
 
 ### 6.1 분기의 타입이 다름 {#branches-of-different-types}
@@ -401,8 +446,11 @@ val y = if (useA) a else b
 
 잘못된 코드는 `type mismatch; found: Boolean(true), required: chisel3.Bool` 컴파일
 오류가 발생합니다. `Mux`는 회로가 동작하는 동안 전환되는 멀티플렉서를 만듭니다. 생성기가
-실행될 때 이미 정해지는 선택은 Scala `if`로 쓰며, 이때는 멀티플렉서가 생기지 않습니다. 다음
-장에서 이 방법으로 설정 매개변수를 다룹니다.
+실행될 때 이미 정해지는 선택은 Scala `if`로 쓰며, 이때는 멀티플렉서가 생기지 않습니다.
+<Ref docs="chisel/module-io-and-connect" section="generator-parameters">생성기 매개변수</Ref>에서 이미 이
+방법을 썼고,
+<Ref docs="chisel/polymorphism-and-parameterization" section="constructor-arguments-and-scala-if">다형성과 매개변수화</Ref>
+장에서는 이 방법으로 설정 전체를 구성합니다.
 
 ## 7. 정리 {#summary}
 
@@ -411,7 +459,7 @@ val y = if (useA) a else b
 | `Mux(c, a, b)` | 입력 두 개 | 두 분기는 같은 종류의 `Data`. 폭은 넓은 분기를 따름 |
 | `MuxCase(d, 쌍)` | 순서가 의도된 조건 목록 | 처음 참인 조건이 선택됨. 없으면 `d` |
 | `MuxLookup(k, d)(쌍)` | `UInt`나 열거형 키로 찾는 빈틈 있는 표 | 두 번째 인자 목록. 중복 키는 마지막 항목이 이김 |
-| `VecInit(...)(i)` | 0부터 빈틈없는 표 | 인덱스가 원소를 직접 선택함 |
+| `VecInit(...)(i)` | 0부터 빈틈없는 표 | 하드웨어 인덱스는 멀티플렉서를 만듦. Scala `Seq`는 하드웨어 인덱스를 받지 못함 |
 | `PriorityMux(선택자, 값)` | 우선순위 순서의 요청 벡터 | 인덱스가 가장 작은 쪽. 기본값 없이 마지막 값으로 감 |
 | `Mux1H(선택자, 값)` | 구조적으로 one-hot인 선택자 | AND-OR로 가장 작고 얕음. 전제가 깨지면 정의되지 않음 |
 

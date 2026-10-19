@@ -1,25 +1,15 @@
-# Chisel — printf 출력
-
 테스트벤치는 모듈을 포트로만 관찰합니다. 모듈 안쪽 레지스터의 값이 틀렸을 때 디버그
 포트를 새로 만들지 않고 그 값을 확인하려면 회로가 직접 값을 출력해야 합니다. Chisel의
 `printf`는 시뮬레이션 회로에 들어가는 출력문입니다. 이 장은 공식 Chisel 문서
 *Explanations*의 "Printing"과, 생성된 회로의 신호 이름을 정하는 "Naming"의 일부를
 다룹니다.
 
-**이 장에서 배울 내용**
-
-- 하드웨어 노드로서의 `printf`와 출력이 일어나는 사이클
-- `cf` interpolator와 형식 지정자 `%d`, `%x`, `%b`, `%c`
-- `Vec`와 `Bundle`의 기본 출력 형식과 `toPrintable`
-- `elaboration` 시점의 `println`과 시뮬레이션 시점의 `printf`
-- `val` 이름과 `suggestName`으로 정해지는 신호 이름
-
 **먼저 알아 두면 좋은 것.** 이 장은
-[다형성과 매개변수화](/learn/ko/chisel/polymorphism-and-parameterization) 다음
-장입니다. 예제는 [순차 회로](/learn/ko/chisel/registers-and-step)의 레지스터와
-`RegNext`, [Bundle과 Vec](/learn/ko/chisel/bundles-and-vecs)의 `Bundle`과
-`VecInit`, 그리고 `when` 블록을 사용합니다. 지금까지 모든 `Tb.scala`에서 써 온
-`println`이 `printf`와 어떻게 다른지도 이 장에서 설명합니다.
+<Ref docs="chisel/polymorphism-and-parameterization">다형성과 매개변수화</Ref> 다음 장입니다.
+예제는 <Ref docs="chisel/registers-and-step" section="the-register-constructors">레지스터와 step</Ref>
+장의 레지스터와 `RegNext`, <Ref docs="chisel/bundles-and-vecs" section="vecinit">Bundle과 Vec</Ref>
+장의 `Bundle`과 `VecInit`, 그리고 `when` 블록을 사용합니다. 지금까지 모든 `Tb.scala`에서 써
+온 `println`이 `printf`와 어떻게 다른지도 이 장에서 설명합니다.
 
 ## 1. 모듈 안의 `printf` {#printf-inside-a-module}
 
@@ -59,6 +49,14 @@ class Ticker extends Module {
 에지에서 출력되는 값은 그 에지가 레지스터를 갱신하기 **직전**의 값입니다. `Ticker`의
 첫 메시지는 `count=0`이고, 메시지가 출력된 뒤에 `count`가 1이 됩니다.
 
+<Check
+  id="ticker-third-line"
+  question="Tb.scala가 in = 3을 인가하고 리셋 뒤에 Ticker를 세 번 step합니다. 세 번째 메시지에 나오는 count 값은 무엇일까요?"
+  options={["0", "1", "2", "3"]}
+  answer="2"
+  explanation="각 메시지는 그 에지 직전의 값을 보여 줍니다. 레지스터는 리셋에서 0으로 나오므로 세 메시지의 count는 0, 1, 2입니다. 세 번째 에지가 기록한 3은 네 번째 메시지에서야 보입니다. 4비트 %d 필드로 채워지므로 실제 줄은 count=  2 in=  3입니다."
+/>
+
 **참고.** `printf`는 시뮬레이션용 디버깅 수단입니다. 칩의 논리로 만들어지지 않으며 회로가
 계산하는 값에도 영향을 주지 않습니다.
 
@@ -95,6 +93,14 @@ when (io.valid && io.ready) {
 | `reset`이 0, 감싸는 `when` 없음 | 출력합니다 |
 | `reset`이 0, 감싸는 `when` 조건이 거짓 | 출력하지 않습니다 |
 | `reset`이 0, 감싸는 `when` 조건이 참 | 출력합니다 |
+
+<Check
+  id="guarded-printf-lines"
+  question="위의 accepted printf가 모듈 안에 있습니다. 테스트벤치가 리셋을 두 step 동안 1로 두고, valid를 1로 올린 뒤 ready를 1, 0, 1, 1로 바꾸며 네 번 step합니다. accepted 줄은 몇 번 나올까요?"
+  options={["2", "3", "4", "6"]}
+  answer="3"
+  explanation="리셋 중인 두 step에서는 valid와 ready가 무엇이든 출력이 없습니다. 이후 네 에지 가운데 감싸는 when 조건 valid && ready가 거짓인 것은 두 번째뿐이므로 세 줄이 나옵니다."
+/>
 
 ### 1.3 출력할 수 있는 값 {#reading-hardware-not-scala-variables}
 
@@ -145,6 +151,14 @@ cf"load=$pct%%"            // 값 뒤에 % 문자
 **주의.** `%c`는 문자 코드를 그대로 출력합니다. 32보다 작은 값은 제어 문자이므로 화면에
 보이지 않습니다. 예를 들어 7은 보이지 않는 벨 문자입니다. `%c`는 출력 가능한 ASCII 코드를
 담은 신호에 사용하세요.
+
+<Check
+  id="field-widths"
+  question="x는 10을 담은 UInt(4.W)입니다. 형식이 cf 뒤의 [$x%x|$x%b|$x]일 때 printf는 무엇을 출력할까요?"
+  options={["[a|1010| 10]", "[0a|1010|10]", "[a|  1010|  10]", "[A|1010|10]"]}
+  answer="[a|1010| 10]"
+  explanation="4비트 신호의 필드 폭은 %x가 1자리, %b가 4칸, %d가 3칸입니다. 10은 16진수 소문자로 a, 2진수로 1010이라 네 칸을 모두 채우고, 10진수로는 세 칸 가운데 두 칸을 쓰므로 앞에 공백 하나가 붙습니다."
+/>
 
 ### 2.3 `Vec`와 `Bundle` 출력 {#printing-vecs-and-bundles}
 
@@ -296,6 +310,14 @@ class Widths extends Module {
 
 두 번째 `println`은 `Widths.io.a: IO[UInt<8>]` 같은 객체 설명을 출력합니다.
 `elaboration` 중의 포트에는 타입과 폭은 있지만 아직 값이 없습니다.
+
+<Check
+  id="println-printf-count"
+  question="Ticker 본문에 ELAB Ticker를 쓰는 println과 조건 없는 printf가 하나씩 있습니다. 테스트벤치가 모듈을 한 번 만들고 리셋을 두 step 동안 유지한 뒤 네 번 더 step합니다. ELAB 줄과 printf 줄은 각각 몇 개일까요?"
+  options={["1개와 4개", "1개와 6개", "6개와 6개", "4개와 4개"]}
+  answer="1개와 4개"
+  explanation="모듈 본문은 회로를 만들 때 한 번 실행되므로 println은 테스트벤치 표시보다 먼저 한 줄을 씁니다. printf는 하드웨어 노드이므로 리셋이 아닌 모든 에지에서 출력합니다. 리셋 중인 두 step이 아니라 그 뒤의 네 step에서 출력됩니다."
+/>
 
 ### 3.2 예제: `printf` 안의 `s"..."` {#example-s-inside-printf}
 

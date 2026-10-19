@@ -9,10 +9,14 @@ objectives:
     - "Write a module with a type parameter and supply the evidence its operations need"
     - "Use value parameters to build a family of definitions from one class"
     - "Pass a module as a parameter and read what elaboration built"
+    - "Pick the loosest upper bound a generic body needs, and pass gen as a Chisel type rather than hardware"
+    - "Group parameters in a case class checked with require, and make a port optional with Option"
   ko:
     - "타입 매개변수를 가진 모듈을 쓰고 연산에 필요한 증거를 제공할 수 있습니다"
     - "값 매개변수로 클래스 하나에서 여러 정의를 만들 수 있습니다"
     - "모듈을 매개변수로 넘기고 elaboration이 만든 결과를 읽을 수 있습니다"
+    - "제네릭 본문에 필요한 가장 넓은 상한을 고르고, gen에 하드웨어가 아닌 Chisel 타입을 넘길 수 있습니다"
+    - "require로 검사하는 case class에 매개변수를 묶고, Option으로 포트를 선택 사항으로 만들 수 있습니다"
 provides:
   - chisel/polymorphism-and-parameterization
 requires:
