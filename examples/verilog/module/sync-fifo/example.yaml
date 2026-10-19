@@ -1,0 +1,10 @@
+order: 6
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp RegFile.v Fifo.v Tb.v && vvp sim.vvp"
+files:
+  - RegFile.v
+  - Fifo.v
+  - Tb.v
+waveform: true
+expect:
+  stdout: "RF   c=0 we=1 waddr=0 wdata=11 raddr=0 \\| async=xx sync=xx\\nRF   c=1 we=1 waddr=1 wdata=22 raddr=0 \\| async=11 sync=xx\\nRF   c=2 we=0 waddr=0 wdata=00 raddr=1 \\| async=22 sync=11\\nRF   c=3 we=0 waddr=0 wdata=00 raddr=1 \\| async=22 sync=22\\nFIFO c=0 push=1 din=a1 pop=0 \\| count=0 full=0 empty=1 dout=xx\\nFIFO c=1 push=1 din=a2 pop=0 \\| count=1 full=0 empty=0 dout=a1\\nFIFO c=2 push=1 din=a3 pop=0 \\| count=2 full=0 empty=0 dout=a1\\nFIFO c=3 push=1 din=a4 pop=0 \\| count=3 full=0 empty=0 dout=a1\\nFIFO c=4 push=1 din=a5 pop=0 \\| count=4 full=1 empty=0 dout=a1\\nFIFO c=5 push=1 din=a6 pop=1 \\| count=4 full=1 empty=0 dout=a1\\nFIFO c=6 push=1 din=b1 pop=1 \\| count=3 full=0 empty=0 dout=a2\\nFIFO c=7 push=0 din=00 pop=1 \\| count=3 full=0 empty=0 dout=a3\\nFIFO c=8 push=0 din=00 pop=1 \\| count=2 full=0 empty=0 dout=a4\\nFIFO c=9 push=0 din=00 pop=1 \\| count=1 full=0 empty=0 dout=b1\\nFIFO c=10 push=0 din=00 pop=1 \\| count=0 full=0 empty=1 dout=a2\\nFIFO c=11 push=0 din=00 pop=0 \\| count=0 full=0 empty=1 dout=a2"

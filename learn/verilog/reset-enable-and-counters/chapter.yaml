@@ -10,11 +10,13 @@ objectives:
     - Add an enable as a branch that assigns nothing when it is low, and explain why a missing branch means hold here but a latch in a combinational block
     - Order an if/else chain so that reset wins over enable, and trace the nested version that silently ignores reset
     - Make a counter wrap at a value the requirement sets and predict the trace when the comparison is off by one
+    - State a counter as one transition table (reset, wrap, increment, hold), check each row in a run, and explain why the value read at an edge differs from the value $strobe prints after it
   ko:
     - 클록 블록 안에 동기 리셋을 쓰고 어느 에지에서 효과가 나는지 말할 수 있습니다
     - enable이 0일 때 아무것도 대입하지 않는 분기로 enable을 추가하고, 빠진 분기가 여기서는 유지를, 조합 블록에서는 래치를 뜻하는 이유를 설명할 수 있습니다
     - 리셋이 enable을 이기도록 if/else 연쇄의 순서를 정하고, 리셋을 조용히 무시하는 중첩한 판을 추적할 수 있습니다
     - 요구사항이 정한 값에서 카운터가 되돌아가게 하고, 비교값이 하나 어긋났을 때의 추적을 예측할 수 있습니다
+    - 카운터를 리셋·되돌림·증가·유지의 전이 표 하나로 적고, 실행으로 행마다 확인하고, 에지에서 읽은 값과 $strobe가 에지 뒤에 출력하는 값이 다른 이유를 설명할 수 있습니다
 provides:
   - verilog/reset-enable
 requires:
@@ -25,6 +27,7 @@ requires:
   - verilog/register-nonblocking
 examples:
   - verilog/testbench#counter-trace
+  - verilog/testbench#contract-counter
 problems:
   - testbench/decade-counter
 checkpoint:

@@ -13,8 +13,8 @@ switches at once. Operate the two-input version below until the rule is obvious.
   explanation="With sel = 1 the output follows b, and b is 1. The value of a does not matter while sel is 1."
 />
 
-This chapter writes that multiplexer twice in Verilog, as an `assign` and as a procedural block. The
-two forms assign different kinds of signal, so the kinds come first.
+This chapter writes that multiplexer in Verilog as an `assign` and as procedural blocks, then runs
+all three forms side by side. The forms assign different kinds of signal, so the kinds come first.
 
 ## 2. Nets and variables are two kinds of signal {#nets-and-variables}
 
@@ -121,15 +121,107 @@ course uses. SystemVerilog adds `always_comb` for the same purpose; it is not us
   explanation="The case compares sel with each label in turn and takes the branch 2'd2, which assigns c. The default branch is taken only for a value no label matches, here 2'd3."
 />
 
-## 6. Every path through the block must assign the output {#every-path-assigns}
+## 6. Three ways, one multiplexer, compared by simulation {#three-ways-compared}
+
+A third legal form is an `if`/`else if` chain inside `always @*`. `Mux4.v` writes the same 4-to-1
+multiplexer of 1-bit inputs all three ways: `mux4_assign` with nested `?:`, `mux4_if` with an
+`if`/`else` chain and `mux4_case` with a `case` and a `default`. There is no clock anywhere in the
+file, yet two of the three outputs are declared `output reg`.
+
+<Example id="mux-three-ways" file="Mux4.v" note="the same multiplexer as assign, if/else and case" />
+
+<Check
+  id="reg-not-register"
+  question="Mux4.v declares y as output reg in mux4_if and mux4_case. How many flip-flops does the whole file describe?"
+  options={["0", "1", "2", "3"]}
+  answer="0"
+  explanation="A flip-flop needs a clock edge to update on, and nothing in Mux4.v waits for one. Both always @* blocks recompute y whenever an input changes, so all three outputs are combinational. reg only says that y is a variable assigned in a procedural block."
+/>
+
+`Tb.v` places all three modules on the same inputs. It first holds `a=0 b=1 c=1 d=0` and steps
+`sel` from 0 to 3, printing one `SEL` line per value with the three outputs side by side. Then it
+runs through all 64 combinations of `sel` and the four data bits, compares `mux4_if` and
+`mux4_case` against `mux4_assign` with `!==`, and prints how many combinations disagreed.
+
+<Example id="mux-three-ways" file="Tb.v" />
+
+**Predict before you run.** For each `SEL` line, which input is selected and what is its value? Do
+the three columns ever differ?
+
+<Check
+  id="three-ways-sel3"
+  question="With a=0 b=1 c=1 d=0, what does the SEL 3 line print?"
+  options={["assign=0 if=0 case=0", "assign=1 if=1 case=1", "assign=0 if=0 case=1", "assign=x if=x case=x"]}
+  answer="assign=0 if=0 case=0"
+  explanation="sel = 3 selects d in all three forms: the last ?: alternative, the final else and the default branch. d is 0."
+/>
+
+**Check the result.** The `SEL` lines read `0`, `1`, `1`, `0`, the values of `a`, `b`, `c`, `d`, and
+the three columns agree on every line. The last line is `COMPARED 64 combinations mismatches=0`: over
+every possible input, the three descriptions are the same circuit.
+
+**Change one thing.** In `mux4_case`, delete the line `default: y = d;` and run again. Predict the
+`SEL 3` line first.
+
+<Check
+  id="no-default-sel3"
+  question="Without the default, what does the SEL 3 line print?"
+  options={["assign=0 if=0 case=0", "assign=0 if=0 case=1", "assign=0 if=0 case=x", "a compile error"]}
+  answer="assign=0 if=0 case=1"
+  explanation="For sel = 3 no branch of the case matches, so nothing assigns y and it keeps the value from SEL 2, which was c = 1. It still compiles: a missing branch is legal Verilog."
+/>
+
+The run now ends with `mismatches=8`. During the 16 combinations with `sel = 3`, `mux4_case` keeps
+the 1 it had for the last `sel = 2` combination, so it is wrong exactly where `d` is 0. Put the
+`default` back before you go on. Why a held value is a problem is the next section.
+
+## 7. Every path through the block must assign the output {#every-path-assigns}
 
 Suppose the `case` in `mux4` had only the `2'd0` and `2'd1` branches and no `default`. For `sel` equal
 to 2 or 3, nothing in the block assigns `y`. In simulation `y` then keeps whatever it had before,
 which means the description now needs memory of a previous value, and a combinational block was not
 supposed to have any. A synthesis tool reads it the same way and has to build a storage element, a
 latch, to hold the old value; most tools warn about it, and the circuit is not the multiplexer you
-meant. Checked in Icarus: with branches for 0 and 1 only, `y` stays at its last value while `sel`
-is 2 or 3.
+meant. Icarus itself prints no warning; the only sign is the held value in the output.
+
+`LatchMux.v` is a 4-to-1 multiplexer whose `case` has branches for 0, 1 and 2 but none for 3 and
+no `default`. `Tb.v` prints the multiplexer's `y` next to `full`, the value a complete multiplexer
+would give, after each of five input changes.
+
+<Example id="incomplete-case" file="LatchMux.v" note="no branch for sel = 3: watch y hold its old value" />
+
+<Example id="incomplete-case" file="Tb.v" />
+
+| Step | Inputs set | A complete mux gives |
+|---|---|---|
+| 1 | `sel=3`, `d=1` | 1 |
+| 2 | `sel=0`, `a=1` | 1 |
+| 3 | `sel=3`, `d=0` | 0 |
+| 4 | `a=0`, still `sel=3` | 0 |
+| 5 | `sel=1`, `b=0` | 0 |
+
+**Predict before you run.** Write the `y` column yourself. At step 1 nothing has ever assigned `y`;
+at steps 3 and 4 the block runs again, because an input it reads changed, but no branch matches.
+
+<Check
+  id="held-value"
+  question="At STEP 3, sel is 3 again and d is 0. What does y print?"
+  options={["0, the value of d", "1, the value from STEP 2", "x", "z"]}
+  answer="1, the value from STEP 2"
+  explanation="No branch matches sel = 3, so the block assigns nothing and y keeps the 1 that sel = 0 gave it at STEP 2. At STEP 4, a changes; the block runs again, still assigns nothing, and y stays 1."
+/>
+
+**Check the result.**
+
+| Line | `y` | `full` | What it shows |
+|---|---|---|---|
+| `STEP 1` | `x` | 1 | `y` has never been assigned, so it holds its starting value `x` |
+| `STEP 2` | 1 | 1 | A matching branch: `y` follows `a` |
+| `STEP 3`, `STEP 4` | 1 | 0 | The held value: `y` remembers STEP 2 although `d` and `a` are 0 |
+| `STEP 5` | 0 | 0 | A matching branch again |
+
+**Fix it.** Add `default: y = d;` after the `2'd2` branch and run again. Every `y` now equals
+`full`, `STEP 1` included: no path leaves `y` unassigned, so nothing has to be remembered.
 
 The rule is simple to apply. Either give the `case` a `default` branch, or assign the output once
 before the `case` so that every path has a value. The same applies to `if` without `else`.
@@ -142,7 +234,7 @@ before the `case` so that every path has a value. The same applies to `if` witho
   explanation="For sel equal to 2 or 3 no statement assigns y, so y has to keep its previous value, and keeping a value is storage. The other three assign y on every path: the assign always does, the default covers the missing labels, and the first assignment before the if gives every path a value."
 />
 
-## 7. Blocking = is the assignment for combinational blocks {#blocking-assignment-combinational}
+## 8. Blocking = is the assignment for combinational blocks {#blocking-assignment-combinational}
 
 Inside a combinational block use the blocking assignment `=`. It updates its target at once, so the
 next statement in the block already reads the new value. That is what a chain of combinational steps
@@ -166,7 +258,7 @@ and nonblocking assignment</Ref> draws the line.
   explanation="tmp = a & b makes tmp 1 immediately, and the next line reads that new tmp: 1 | 0 = 1. With a blocking assignment the order of the two statements is the order of the computation."
 />
 
-## 8. Run a block that fails on purpose {#net-assigned-in-always}
+## 9. Run a block that fails on purpose {#net-assigned-in-always}
 
 The next example **fails to compile on purpose.** `Majority.v` is a majority circuit: its output is 1
 when at least two of its three inputs are 1. It is written as an `always @*` block, but its output `y`
@@ -201,9 +293,9 @@ the block and write the same expression after `assign`. Both fixes produce the s
 circuit. For logic that is a single expression, as here, `assign` is easier to read. For logic with
 several branches, a `reg` target in an `always @*` block is usually clearer.
 
-## 9. Common mistakes {#common-mistakes}
+## 10. Common mistakes {#common-mistakes}
 
-### 9.1 Assigning a net from procedural code {#assigning-net-from-procedural-code}
+### 10.1 Assigning a net from procedural code {#assigning-net-from-procedural-code}
 
 ```verilog
 // Wrong: y is a wire
@@ -222,7 +314,7 @@ assign y = a & b;
 Anything you assign inside `always` or `initial` must be a variable: `reg`, `integer`, or, with
 `-g2012`, `logic`. The error message for this mistake is `... is not a valid l-value`.
 
-### 9.2 Reading a variable before assigning it {#reading-variable-before-assigning}
+### 10.2 Reading a variable before assigning it {#reading-variable-before-assigning}
 
 ```verilog
 reg [7:0] total;
@@ -232,7 +324,7 @@ initial $display("%d", total);   // prints x, not 0
 A variable starts as `x`, not 0. When you see `x` in the output, check whether the variable was
 assigned before it was used, and whether any input of the calculation contains `x` or `z`.
 
-### 9.3 Reading an output right after changing an input {#reading-output-right-after-input-change}
+### 10.3 Reading an output right after changing an input {#reading-output-right-after-input-change}
 
 ```verilog
 data = 8'hFF;
@@ -245,19 +337,20 @@ At the instant an input changes, the `assign` statements that read it may not ha
 yet. In a testbench, change the input, wait one time unit with something like `#1`, and then read
 the output.
 
-## 10. Summary {#summary}
+## 11. Summary {#summary}
 
 | Element | Meaning |
 |---|---|
 | net (`wire`) and variable (`reg`, `integer`) | a net is driven by `assign` and keeps nothing; a variable is assigned in procedural blocks and keeps its value |
 | `assign y = sel ? b : a;` | a continuous assignment: a two-way multiplexer as a wire |
 | `always @* … case` | combinational logic as procedural code; the target is `reg` |
+| `?:`, `if`/`else`, `case` with `default` | three legal forms of the same multiplexer; an exhaustive comparison finds 0 mismatches |
 | `reg` | a variable, not storage; the assignment style decides |
 | every path assigns | otherwise the old value must be kept, and that is a latch |
 | `=` in `always @*` | blocking: the next statement sees the new value |
 | `y = …` on a net | a compile error: `not a valid l-value` |
 
-## 11. Check your understanding {#check-your-understanding}
+## 12. Check your understanding {#check-your-understanding}
 
 1. Why must the target of an assignment inside an `always` block be a variable?
 

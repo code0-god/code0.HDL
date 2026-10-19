@@ -1,0 +1,12 @@
+title:
+  en: "Design a three-state detector from its contract"
+  ko: "계약에서 세 상태 검출기 설계하기"
+description:
+  en: "Write the state table, then the state register, next-state logic and Moore output of a machine that raises seen after two 1s in a row."
+  ko: "1이 두 번 연속 들어온 뒤 seen을 올리는 기계의 상태표를 쓰고, 상태 레지스터와 다음 상태 논리, Moore 출력을 직접 작성합니다."
+kind: implementation
+order: 12
+relatedExample: verilog/waveform#rise-fsm
+runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
+waveform: true
+graderTop: "two_ones"

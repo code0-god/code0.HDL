@@ -7,11 +7,13 @@ summary:
 objectives:
   en:
     - Declare a module with ANSI-style ports and say what direction, kind and width each port has
+    - Derive the half adder from its truth table, sum as XOR and carry as AND, and name the printed columns that confirm it
     - Explain why assign is a permanent connection rather than a statement that runs once
     - Read a testbench with an initial block, named port connections and $display, and predict its output before running
     - Name the two Icarus steps a Run performs and what a printed line does and does not prove
   ko:
     - ANSI 형식으로 포트를 선언한 모듈을 쓰고, 각 포트의 방향·종류·폭을 말할 수 있습니다
+    - 진리표에서 반가산기를 이끌어 내 sum은 XOR, carry는 AND임을 보이고, 이를 확인할 출력 열을 짚을 수 있습니다
     - assign이 한 번 실행되는 문장이 아니라 영구적인 연결인 이유를 설명할 수 있습니다
     - initial 블록, 이름 포트 연결, $display로 이루어진 테스트벤치를 읽고 실행 전에 출력을 예측할 수 있습니다
     - 실행이 거치는 Icarus의 두 단계와, 출력 한 줄이 증명하는 것과 증명하지 않는 것을 말할 수 있습니다

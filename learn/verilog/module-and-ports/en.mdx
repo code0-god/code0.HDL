@@ -124,9 +124,42 @@ the time. When an input on the right changes, the left follows at once. It is no
 runs once, like an assignment in software; it is a wire laid down in the circuit for good. In the
 expression, `^` is XOR and `&` is AND.
 
-`HalfAdder.v` is the half adder from the fundamentals, written in Verilog: two 1-bit inputs and two
-1-bit outputs. `sum` is the XOR of the inputs and `carry` is their AND. Four ports and two `assign`
-lines are the whole design. Keep the declaration order in mind: `a`, `b`, `sum`, `carry`.
+### 3.1 From one AND gate to a half adder {#from-and-to-half-adder}
+
+The `and_gate` of section 1 is a single `assign`. A half adder needs only one more. Adding two 1-bit
+numbers gives 0, 1 or 2, and 2 needs two bits: `carry`, worth 2, and `sum`, worth 1. Copy the table
+and fill in the last two columns before you read on.
+
+| `a` | `b` | `a + b` | `carry` | `sum` |
+|---|---|---|---|---|
+| 0 | 0 | 0 | ? | ? |
+| 0 | 1 | 1 | ? | ? |
+| 1 | 0 | 1 | ? | ? |
+| 1 | 1 | 2 | ? | ? |
+
+Now read each column you wrote as the truth table of a gate.
+
+<Check
+  id="carry-column-gate"
+  question="Which two-input gate has exactly the truth table of your carry column?"
+  options={["AND", "OR", "XOR", "NAND"]}
+  answer="AND"
+  explanation="carry is 1 only when a + b is 2, that is, only when both inputs are 1. That is AND, so the and_gate of section 1 already computes the carry."
+/>
+
+<Check
+  id="sum-column-gate"
+  question="Which two-input gate has exactly the truth table of your sum column?"
+  options={["AND", "OR", "XOR", "NAND"]}
+  answer="XOR"
+  explanation="sum is 1 when a + b is 1, that is, when exactly one input is 1. For 1 + 1 the value 2 goes into carry and sum is 0. 'Exactly one input is 1' is XOR; OR would also give 1 in the last row."
+/>
+
+So the half adder is the `and_gate` with its output renamed `carry`, plus one XOR line for `sum`.
+
+`HalfAdder.v` is that half adder, written in Verilog: two 1-bit inputs and two 1-bit outputs. `sum`
+is the XOR of the inputs and `carry` is their AND. Four ports and two `assign` lines are the whole
+design. Keep the declaration order in mind: `a`, `b`, `sum`, `carry`.
 
 <Example id="half-adder" file="HalfAdder.v" note="sum and carry for all four input pairs" />
 
@@ -178,14 +211,25 @@ Every example runs on Icarus Verilog. `iverilog` compiles the source files into 
 
 ### 4.2 Reading Tb.v {#reading-the-testbench}
 
-`Tb.v` declares variables `a` and `b` for the inputs, nets `sum` and `carry` for the outputs, places
-one instance called `dut`, and loops an integer `i` from 0 to 3. Two details are worth noticing:
+You do not need every line of `Tb.v` to use it. Three lines matter in this chapter:
 
-- In `{a, b} = i;` a concatenation is the *target* of an assignment. The low two bits of `i` land in
-  `a` and `b`, from left to right.
-- The connection list names `.carry` before `.sum`, the opposite of the declaration order.
+| Line in `Tb.v` | What it does for you |
+|---|---|
+| `half_adder dut (.a(a), .b(b), .carry(carry), .sum(sum));` | Places the half adder and ties each port to the testbench signal of the same name |
+| `{a, b} = i;` | Sets the inputs to the next row of your table: `00`, `01`, `10`, `11`. The low two bits of `i` land in `a` and `b`, left to right |
+| `#1 $display("HA a=%b b=%b -> carry=%b sum=%b", ...);` | Waits one time unit so the `assign` outputs have followed the new inputs, then prints one row |
+
+The rest, the `reg` and `wire` declarations, the `integer i` loop and the `#1` delay, is the machinery
+that drives a design through time. You can use it without writing it yet;
+<Ref docs="verilog/testbench-techniques">Testbench techniques</Ref> explains each piece. One more
+detail: the connection list names `.carry` before `.sum`, the opposite of the declaration order.
 
 <Example id="half-adder" file="Tb.v" />
+
+**Where to look.** Each printed line is one row of your table. `a=` and `b=` are the inputs the
+testbench chose, so they only tell you which row you are on. The two columns to check are `carry=`
+and `sum=`: compare them with the last two columns you filled in for
+<Ref docs="verilog/module-and-ports" section="from-and-to-half-adder">From one AND gate to a half adder</Ref>.
 
 **Predict before you run.** There will be four lines. For `a`, `b` equal to `0 0`, `0 1`, `1 0` and
 `1 1`, write down `carry` and `sum` from the half-adder truth table in the fundamentals.
@@ -233,7 +277,18 @@ again. Before you do, write down which line will change.
   explanation="XOR and OR differ only in the row where both inputs are 1: 1 ^ 1 = 0 but 1 | 1 = 1. So only the last line's sum becomes 1; the other three stay the same."
 />
 
-The edited code stays in the lab. To return to the original, change `|` back to `^`, or press the
+Now the other output. Restore `^` in `sum`, change `assign carry = a & b;` to
+`assign carry = a | b;`, and predict again before you run.
+
+<Check
+  id="carry-or"
+  question="With carry = a | b and sum = a ^ b, which printed lines show carry=1?"
+  options={["only a=1 b=1", "a=0 b=1, a=1 b=0 and a=1 b=1", "a=0 b=1 and a=1 b=0 only", "none"]}
+  answer="a=0 b=1, a=1 b=0 and a=1 b=1"
+  explanation="OR is 1 whenever at least one input is 1, so three of the four lines now show carry=1. The middle two lines now claim 0 + 1 = 3 (carry 1, sum 1), which is how a wrong gate shows up in the printed columns."
+/>
+
+The edited code stays in the lab. To return to the original, change `|` back to `&`, or press the
 page's `Run` to load the example afresh.
 
 A second change touches the testbench instead of the design. Replace the connection list with the

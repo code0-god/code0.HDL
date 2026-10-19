@@ -43,45 +43,17 @@ it must have a row for every combination before you write code.
 
 ## 3. The code follows the table part by part {#code-follows-the-table}
 
-This listing is chapter prose, not a chapter example, so it has no Run button. It simulates in
-Icarus as written; the structure is what to study.
+The table becomes three blocks of `RiseFsm.v`. Read it next to the table, one part at a time.
 
-```verilog
-module rise_fsm (
-  input      clock,
-  input      reset,
-  input      level,
-  output     rise,
-  output reg pulse
-);
-  localparam LOW = 1'b0, HIGH = 1'b1;   // state encoding
-  reg state, next;
+<Example id="rise-fsm" file="RiseFsm.v" note="state register, next-state case, Mealy output, registered copy" />
 
-  // next-state logic: one case branch per current state
-  always @* begin
-    case (state)
-      LOW:     next = level ? HIGH : LOW;
-      HIGH:    next = level ? HIGH : LOW;
-      default: next = LOW;
-    endcase
-  end
-
-  // state register: the only place the state changes
-  always @(posedge clock) begin
-    if (reset) state <= LOW;
-    else       state <= next;
-  end
-
-  // output logic: Mealy, reads the input
-  assign rise = (state == LOW) & level;
-
-  // the same output registered: one edge later, one period wide
-  always @(posedge clock) begin
-    if (reset) pulse <= 1'b0;
-    else       pulse <= rise;
-  end
-endmodule
-```
+| Lines | Part | What to check against the table |
+|---|---|---|
+| `localparam LOW = 1'b0, HIGH = 1'b1;` | state encoding | one name per state; two states fit in one bit |
+| `always @* case (state)` | next-state logic | one branch per state, each branch covers both values of `level`, plus a `default` |
+| `always @(posedge clock)` writing `state` | state register | the only block that writes `state`; reset first |
+| `assign rise = (state == LOW) & level;` | output logic | the `rise` column: 1 only in the row `LOW`, `level` 1 |
+| second `always @(posedge clock)` | registered output | `pulse` is `rise` one edge later |
 
 `localparam` gives the states names; two states fit in one bit, three or four states need two bits,
 and so on. The `case` has one branch per state and a `default`, so `next` is assigned on every path,
@@ -90,7 +62,8 @@ required. The state register is the only clocked block that touches `state`, and
 machine into a known state. Without reset, `state` is `x` at the start, `case (state)` matches no
 named state and takes the `default` branch, and everything computed from `state` is `x` until an
 edge makes it known. The output `rise` is wired from state and input; `pulse` registers it, which
-is the version the Practice problem `rise-pulse` asked for.
+is the version the Practice problem `rise-pulse` asked for. `state` is also a port here only so
+that the testbench can print it; a machine normally keeps its state inside.
 
 <Check
   id="bits-5-states"
@@ -111,7 +84,52 @@ Now fill in the table: `prev` after the edge that ends each cycle, and `rise` du
 
 <PredictTable id="rise-table" model="rise-detect" cycles="1; 1; 0; 1; 0; 0" columns={["prev", "rise"]} />
 
-## 5. The waveform must show three different kinds of signal {#three-kinds-of-signal}
+## 5. Run the machine and compare it with your table {#run-and-compare}
+
+The testbench drives the pattern `0111010011` into `level`, one value per cycle, after a reset
+that spans two rising edges. It changes `level` on a falling edge and prints one time unit later,
+so every line shows, for one cycle:
+
+| Column | Meaning at the moment of printing |
+|---|---|
+| `level` | the input applied in this cycle, which the next rising edge will sample |
+| `state` | the state at the start of the cycle, before that edge |
+| `rise` | the Mealy output during the cycle, from `state` and `level` |
+| `pulse` | the registered output, set by the previous edge |
+
+Predict from the table before you run: write the `state`, `rise` and `pulse` columns for the
+ten cycles. The pattern contains a run of three 1s, so a level that stays high must not count as a
+new rise.
+
+<Check
+  id="rise-count"
+  question="For level = 0 1 1 1 0 1 0 0 1 1, in how many of the ten cycles is rise 1?"
+  answer="3"
+  explanation="rise is 1 only in a cycle whose level is 1 while the state is LOW, that is, after a 0. That happens in cycles 1, 5 and 8. Cycles 2, 3 and 9 have level 1 too, but the state is already HIGH."
+/>
+
+<Check
+  id="first-pulse"
+  question="In which cycle does the printed pulse first become 1?"
+  answer="2"
+  explanation="rise is 1 during cycle 1. The rising edge at the end of cycle 1 stores it in pulse, so pulse is 1 during cycle 2, one cycle after rise and for exactly one cycle."
+/>
+
+<Example id="rise-fsm" file="Tb.v" note="reset, then the pattern 0111010011, one line per cycle" />
+
+Press `Run` and compare every line with your columns. The last line, `DONE rises=3`, is the
+testbench adding up `rise` over the ten cycles. Then open the waveform:
+
+- `tb.dut.state` changes only at rising edges, and after each edge it equals the `level` that
+  edge sampled;
+- `tb.rise` goes high in the middle of a cycle, at the falling edge where `level` rises, and
+  falls at the next rising edge when the state becomes `HIGH`;
+- `tb.pulse` is `rise` shifted to the following rising edge, one full period wide.
+
+If a printed line disagrees with your table, find that cycle in the waveform first and ask which
+of the three parts produced the wrong value: the state, the next-state logic, or the output logic.
+
+## 6. The waveform must show three different kinds of signal {#three-kinds-of-signal}
 
 Checking a state machine in a waveform means knowing in advance how each signal is allowed to
 move.
@@ -134,7 +152,62 @@ register it when the output must be stable for a whole cycle.
   explanation="rise is an assign from state and level. When level moves between edges, rise moves with it. state and pulse are registers and change only at rising edges."
 />
 
-## 6. Variation: a toggle as a two-state Moore machine {#toggle-moore-machine}
+## 7. Break one transition, then verify again {#repair-a-transition}
+
+A state machine is only as correct as every row of its table. Make these edits in the lab one at a
+time, predict, run, and restore the original before the next.
+
+| Edit | Predict first |
+|---|---|
+| `HIGH: next = level ? HIGH : LOW;` to `HIGH: next = level ? HIGH : HIGH;` | how many rises the trace reports, and from which cycle on `state` stops changing |
+| `pattern = 10'b01110_10011` to `10'b11111_00000` | whether a level that is already 1 in the first cycle after reset counts as a rise |
+
+<Check
+  id="stuck-high-rises"
+  question="With the HIGH branch changed to level ? HIGH : HIGH, what does the last line print?"
+  options={["DONE rises=3", "DONE rises=1", "DONE rises=0", "DONE rises=5"]}
+  answer="DONE rises=1"
+  explanation="The first rise in cycle 1 still happens: the state is LOW and level is 1. The edge after it moves the state to HIGH, and the broken branch never leaves HIGH again, so rise stays 0 for the rest of the run. The symptom shows up in rise, but the cause is a missing HIGH-to-LOW row."
+/>
+
+<Check
+  id="rise-after-reset"
+  question="With the pattern 1111100000, in which cycle is rise 1?"
+  answer="0"
+  explanation="Reset puts the machine in LOW, so the first cycle after reset compares level 1 with a remembered 0 and reports a rise in cycle 0. The next four 1s keep the state HIGH and report nothing."
+/>
+
+The first edit is the error the Practice problem below hides in its starter. The second shows why
+the reset value of the state is part of the contract: it decides what the first cycle after reset
+compares against.
+
+## 8. Moore and Mealy in the same trace {#moore-versus-mealy-in-the-trace}
+
+`rise` and `pulse` in the trace you just ran mark the same event at two different moments.
+
+| Output | Reads | When it shows a rise of `level` | Kind |
+|---|---|---|---|
+| `rise` | state and input | in the cycle where `level` is 1 after a 0, before the edge | Mealy |
+| `pulse` | registers only | in the following cycle, from edge to edge | Moore-timed |
+
+A machine whose output reads the state alone needs a state that means "a rise was just sampled".
+Give the detector three states, `LOW`, `ROSE` and `HIGH`: `LOW` with `level` 1 goes to `ROSE`,
+`ROSE` goes to `HIGH` on 1 and back to `LOW` on 0, and the Moore output is 1 in `ROSE`. That
+output can only change at an edge, one cycle after the Mealy `rise`.
+
+<Check
+  id="moore-column"
+  question="Which column of the trace does the Moore output of the three-state LOW/ROSE/HIGH detector match cycle for cycle?"
+  options={["level", "state", "rise", "pulse"]}
+  answer="pulse"
+  explanation="The machine enters ROSE at the edge that samples the rise, so its output is 1 during the next cycle, exactly like pulse. The Mealy rise reacts inside the cycle; the Moore output waits for the edge."
+/>
+
+Choose by what the receiver needs: a Mealy output answers in the same cycle but follows any glitch
+on the input; a Moore output is stable for whole cycles and costs one cycle of latency, and here
+one extra state.
+
+## 9. Variation: a toggle as a two-state Moore machine {#toggle-moore-machine}
 
 Change the table and the same three parts build a different machine. A toggle has states `OFF` and
 `ON` and input `t`: with `t` 1 the next state is the other one, with `t` 0 it is the same one. The
@@ -143,7 +216,20 @@ the `case` branches and the `assign` change. Predict `q` after each edge.
 
 <PredictTable id="toggle-table" model="toggle" cycles="1; 1; 0; 1; 0" />
 
-## 7. Summary {#summary}
+## 10. Apply it: repair a machine, then design one {#apply-state-machines}
+
+Two Practice problems close the chapter, with less help in the second.
+
+- **Find the broken transition.** The starter is this chapter's detector with one wrong branch.
+  The trace shows the symptom; you compare the `case` with the table, find the row that is
+  missing, and fix it.
+- **Design a three-state detector from its contract.** Only the ports and the contract are given:
+  `seen` is 1 while the last two sampled values of `din` were 1, as a Moore output. Write the
+  state table first, then the state register, the next-state `case` and the output logic.
+  Grading accepts any encoding that meets the contract and reports the first failing cycle,
+  whether the check was before or after the edge, and the expected and actual value.
+
+## 11. Summary {#summary}
 
 | Element | Meaning |
 |---|---|
@@ -151,7 +237,8 @@ the `case` branches and the `assign` change. Predict `q` after each edge.
 | `localparam LOW = …` | named state encoding; n bits name up to 2ⁿ states |
 | `always @* case (state)` with `default` | next-state logic, every path assigned |
 | `always @(posedge clock)` with reset | the state register, the only writer of `state` |
-| Moore / Mealy | outputs from state only / from state and inputs |
+| Moore / Mealy | outputs from state only, change at edges / from state and inputs, change inside a cycle |
+| first wrong line of a trace | a symptom; trace it back to the state, the next-state branch, or the output logic |
 
 The testbench techniques for driving such a machine are in
 <Ref docs="verilog/testbench-techniques">Testbench techniques</Ref>, and recording its signals in a

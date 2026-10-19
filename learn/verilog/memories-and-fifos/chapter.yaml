@@ -1,0 +1,46 @@
+title:
+  en: Memories and FIFOs
+  ko: 메모리와 FIFO
+summary:
+  en: Declare a memory as an array of registers, write it at the edge and read it asynchronously or through a register with one cycle of latency, then build a parameterized synchronous FIFO whose count, full and empty decide which pushes and pops take effect.
+  ko: 메모리를 레지스터 배열로 선언하고, 에지에서 쓰고 비동기로 또는 한 사이클 지연이 있는 레지스터를 거쳐 읽은 뒤, count·full·empty가 어떤 push와 pop을 적용할지 정하는 파라미터화된 동기 FIFO를 만듭니다.
+objectives:
+  en:
+    - Declare a memory with reg [7:0] mem [0:N-1], write one word per rising edge and read a word by address
+    - Predict the cycle in which data appears for an asynchronous read and for a registered read, and explain the one-cycle latency
+    - State a FIFO contract with count, full and empty, including ignored pushes when full, ignored pops when empty and a simultaneous push and pop
+    - Run a FIFO trace, predict it cycle by cycle, change DEPTH and predict when full rises
+  ko:
+    - reg [7:0] mem [0:N-1]로 메모리를 선언하고, 상승 에지마다 워드 하나를 쓰고 주소로 워드를 읽을 수 있습니다
+    - 비동기 읽기와 레지스터를 거친 읽기에서 데이터가 나타나는 사이클을 예측하고 한 사이클 지연을 설명할 수 있습니다
+    - 가득 찼을 때 무시되는 push, 비었을 때 무시되는 pop, 동시에 오는 push와 pop을 포함해 count·full·empty로 FIFO 계약을 말할 수 있습니다
+    - FIFO 출력을 사이클 단위로 예측하고 실행한 뒤, DEPTH를 바꾸면 full이 언제 올라가는지 예측할 수 있습니다
+provides:
+  - verilog/memory
+requires:
+  - register
+  - enable
+  - clock-cycle
+  - verilog/vectors-operators
+  - verilog/register-nonblocking
+  - verilog/reset-enable
+  - verilog/observation
+  - verilog/instances
+examples:
+  - verilog/module#sync-fifo
+problems:
+  - module/fifo-flags
+checkpoint:
+  kind: grade
+  problem: module/fifo-flags
+remediation:
+  - state-and-registers
+  - clock-reset-enable
+related:
+  - verilog/instances-hierarchy-and-parameters#overriding-a-parameter
+  - verilog/reset-enable-and-counters#contract-run
+provenance:
+  - title: "IEEE Std 1364-2005 / IEEE Std 1800"
+    section: "Arrays and memories, procedural assignments, parameters"
+    url: "https://standards.ieee.org/ieee/1364/3641/"
+    mode: reference

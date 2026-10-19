@@ -1,0 +1,220 @@
+## 1. A memory is an array of registers {#memory-array}
+
+A register holds one value. A memory holds many values of the same width, picked by an address. In
+Verilog it is declared as an array of `reg` vectors: the range before the name is the width of one
+word, the range after it is the number of words.
+
+**Form**
+
+```verilog
+reg [word_msb:0] name [0:words-1];
+```
+
+```verilog
+reg [7:0] mem [0:3];        // four words of 8 bits
+mem[2] <= 8'h5a;            // write word 2 at a clock edge
+assign rdata = mem[raddr];  // read the word at raddr
+```
+
+| Part | Meaning |
+|---|---|
+| `[7:0]` before the name | The width of one word, like any vector |
+| `[0:3]` after the name | Four words, addresses 0 to 3 |
+| `mem[2]` | One whole word. An address picks a word, not a bit |
+| `mem[raddr]` | The address may be a signal; reading it is a multiplexer over the words |
+
+A memory has no value of its own to assign at once: you write one word at a time, and a word that
+has never been written reads as `x`. Like any other register, a word is written with `<=` inside
+`always @(posedge clock)`, so a write happens only at a rising edge.
+
+## 2. Write at the edge, read in two ways {#write-and-read}
+
+`RegFile.v` is a register file of four 8-bit words with one write port and one read address. The
+same address is read two ways:
+
+| Read | Code | When the data is visible |
+|---|---|---|
+| Asynchronous | `assign rdata_async = mem[raddr];` | In the same cycle as the address, as soon as `raddr` or the word changes |
+| Registered (synchronous) | `rdata_sync <= mem[raddr];` inside the clocked block | One cycle later: the word is captured at the edge that ends the cycle |
+
+<Example id="sync-fifo" file="RegFile.v" note="one write port, one address read asynchronously and through a register" />
+
+The testbench changes inputs on falling edges and prints each cycle before the rising edge that ends
+it. So an `RF` line shows the inputs driven during that cycle and what the outputs show during it.
+The four cycles are:
+
+| Cycle | Write | `raddr` |
+|---|---|---|
+| 0 | `11` to address 0 | 0 |
+| 1 | `22` to address 1 | 0 |
+| 2 | none | 1 |
+| 3 | none | 1 |
+
+**Predict before you run.** A write lands at the edge that ends its cycle. The asynchronous read
+shows the word at `raddr` now; the registered read shows what was at `raddr` one edge ago.
+
+<Check
+  id="rf-write-visible"
+  question="11 is written to address 0 in cycle 0 and raddr is 0. In which cycle does async first show 11?"
+  answer="1"
+  explanation="The write happens at the rising edge that ends cycle 0. During cycle 0 the word is still x; from cycle 1 on, the asynchronous read shows 11."
+/>
+
+<Check
+  id="rf-sync-latency"
+  question="In which cycle does sync first show 11?"
+  answer="2"
+  explanation="The register captures mem[0] at the edge that ends cycle 0, before the write of that same edge lands, so it holds x during cycle 1. At the edge that ends cycle 1 it captures 11, visible in cycle 2. A registered read is one cycle behind the asynchronous one."
+/>
+
+**Check the result.** The four `RF` lines are the first lines of the run below:
+
+| Line | `async` | `sync` | What it shows |
+|---|---|---|---|
+| `c=0` | `xx` | `xx` | Nothing has been written yet |
+| `c=1` | `11` | `xx` | The write is visible to the asynchronous read; the register captured the old word |
+| `c=2` | `22` | `11` | `raddr` moved to 1: `async` follows at once, `sync` still shows address 0 |
+| `c=3` | `22` | `22` | The registered read has caught up |
+
+A registered read costs a cycle but gives a clean register output. Many FPGA block memories only
+offer a registered read; an asynchronous read is built from flip-flops or small distributed memory.
+Whichever you choose, the rest of the design has to expect the data in the right cycle.
+
+## 3. A FIFO keeps words in arrival order {#fifo-contract}
+
+A FIFO (first in, first out) is a memory used as a queue: words leave in the order they arrived.
+`Fifo.v` stores up to `DEPTH` words of `WIDTH` bits. The rule for every rising edge:
+
+| Input at the edge | Condition | Effect |
+|---|---|---|
+| `push` | not `full` | `din` is written at `wr_ptr`, which moves on; `count` + 1 |
+| `push` | `full` | Ignored: nothing is written |
+| `pop` | not `empty` | `rd_ptr` moves on, removing the oldest word; `count` - 1 |
+| `pop` | `empty` | Ignored |
+| `push` and `pop` | both allowed | One word in, one out: `count` unchanged |
+| `reset` | | Pointers and `count` back to 0 |
+
+`full` is `count == DEPTH` and `empty` is `count == 0`, both read from the `count` register, so they
+change only at rising edges. `dout` is an asynchronous read at `rd_ptr`: the oldest word is always
+waiting there, and a pop just moves the pointer.
+
+<Example id="sync-fifo" file="Fifo.v" note="a WIDTH x DEPTH FIFO with pointers, count, full and empty" />
+
+Three details of the code:
+
+- `do_push` and `do_pop` are the pushes and pops that are allowed. Everything that changes state uses
+  them, so an ignored push cannot write and an ignored pop cannot move the pointer.
+- `count <= count + do_push - do_pop;` covers all four combinations in one line.
+- The pointers wrap with a comparison against `DEPTH - 1`, not by overflowing, so `DEPTH` may be any
+  value up to 16, not only a power of two. `WIDTH` and `DEPTH` are parameters, set per instance as in
+  <Ref docs="verilog/instances-hierarchy-and-parameters" section="overriding-a-parameter">Instances, hierarchy and parameters</Ref>.
+
+## 4. Predict and run the FIFO trace {#fifo-trace}
+
+`Tb.v` drives the register file first, then releases the FIFO's reset and counts its cycles from 0.
+The `FIFO` lines follow the same convention as the `RF` lines: inputs during the cycle, outputs
+before the edge that ends it.
+
+<Example id="sync-fifo" file="Tb.v" />
+
+| Cycle | 0 to 4 | 5 | 6 | 7 to 10 | 11 |
+|---|---|---|---|---|---|
+| Inputs | push `a1` to `a5` | push `a6`, pop | push `b1`, pop | pop | nothing |
+
+**Predict before you run.** Write `count`, `full` and `empty` for every cycle, then answer:
+
+<Check
+  id="fifo-full-cycle"
+  question="In which FIFO cycle does full first read 1?"
+  answer="4"
+  explanation="Cycles 0 to 3 push a1 to a4, and each push shows up in the count of the next cycle: count is 4 in cycle 4, and full is count == 4. The push of a5 in cycle 4 is therefore ignored."
+/>
+
+<Check
+  id="fifo-full-push-pop"
+  question="In cycle 5 the FIFO is full and both push (a6) and pop are 1. What is count in cycle 6?"
+  answer="3"
+  explanation="The pop is allowed and removes a1. The push is not: full was 1 at that edge, and the rule ignores a push while full even when a pop comes with it. 4 - 1 = 3, and a6 is lost."
+/>
+
+<Check
+  id="fifo-order"
+  question="Which words does dout show in cycles 5, 6, 7, 8 and 9, the cycles that pop a word?"
+  options={["a1 a2 a3 a4 b1", "a1 a2 a3 a4 a5", "a2 a3 a4 a5 a6", "a1 a2 a3 a4 a6"]}
+  answer="a1 a2 a3 a4 b1"
+  explanation="a5 and a6 were pushed while full and never stored. b1 was pushed in cycle 6 together with a pop, which was allowed because the FIFO was no longer full, so it comes out after a4."
+/>
+
+**Check the result.**
+
+| Lines | What to see |
+|---|---|
+| `c=0` | `count=0 empty=1`, and `dout=xx`: nothing is stored |
+| `c=1` to `c=4` | `count` 1 to 4, `full=1` in `c=4`; `dout` stays `a1`, the oldest word |
+| `c=5` | Still `count=4`: the push of `a5` in `c=4` was ignored |
+| `c=6`, `c=7` | `count=3` twice: in `c=6` one word went in and one came out |
+| `c=10` | `count=0 empty=1`; `dout=a2` is an old word left in memory, meaningless while empty |
+| `c=11` | Still `count=0`: the pop in `c=10` was ignored |
+
+Open the waveform and compare `fifo.count`, `fifo.full` and `fifo.empty`: all three change only at
+rising edges, at the same edges.
+
+## 5. Change one thing: a shallower FIFO {#change-depth}
+
+In `Tb.v`, change `.DEPTH(4)` to `.DEPTH(2)` and run again. Nothing else changes.
+
+<Check
+  id="depth2-full"
+  question="With DEPTH 2, in which FIFO cycle does full first read 1?"
+  answer="2"
+  explanation="Two pushes fill it: count is 2 in cycle 2 and full is count == DEPTH. The pushes of a3 to a6 are ignored, so only a1, a2 and then b1 ever come out."
+/>
+
+The trace now shows `full=1` from `c=2` to `c=5`, and `dout` shows `a1`, `a2`, `b1` while popping.
+Because the flags compare with the parameter, no other line of `Fifo.v` had to change. Put `DEPTH`
+back to 4.
+
+## 6. Practice: make a FIFO track how full it is {#practice-fifo-flags}
+
+The checkpoint is the Practice problem `fifo-flags`. Its FIFO has the storage, the pointers and
+`do_push`/`do_pop`, but `count` never changes and `full` and `empty` are tied to 0, so its public
+trace shows pops from an empty FIFO and pushes that overwrite stored words. Predict the correct trace
+first, then write the `count` update and the two flags. The grader also runs other `WIDTH` and
+`DEPTH` values, so nothing may assume 4.
+
+## 7. Summary {#summary}
+
+| Element | Meaning |
+|---|---|
+| `reg [7:0] mem [0:N-1];` | N words of 8 bits; `mem[addr]` is one word |
+| `mem[waddr] <= wdata;` in `always @(posedge clock)` | a synchronous write: one word per edge |
+| `assign rdata = mem[raddr];` | asynchronous read: data in the same cycle as the address |
+| `rdata <= mem[raddr];` in the clocked block | registered read: data one cycle later |
+| `do_push = push && !full`, `do_pop = pop && !empty` | ignored pushes and pops never change state |
+| `count <= count + do_push - do_pop;` | one line for push, pop, both and neither |
+| `full = (count == DEPTH)`, `empty = (count == 0)` | flags from the count, so they change only at edges |
+
+## 8. Check your understanding {#check-your-understanding}
+
+1. A design reads a memory through a register and uses the data in the cycle it sets the address.
+   What does it see?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The word from the address of the previous cycle. A registered read captures the word at the edge
+   that ends the address cycle, so the data is valid one cycle later; the design has to wait a cycle
+   or use an asynchronous read.
+
+   </details>
+
+2. Why can the FIFO not use `full = (wr_ptr == rd_ptr)`?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The pointers are equal both when the FIFO is empty and when it is full: after `DEPTH` pushes the
+   write pointer has wrapped around to the read pointer. Something else has to tell the two apart,
+   here the `count` register; another common way is one extra bit on each pointer.
+
+   </details>

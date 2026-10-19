@@ -1,0 +1,12 @@
+title:
+  en: "Make a FIFO track how full it is"
+  ko: "FIFO가 채워진 정도를 추적하게 하기"
+description:
+  en: "Give a synchronous FIFO a correct count, full and empty, so that pushes when full and pops when empty are ignored for any WIDTH and DEPTH."
+  ko: "동기 FIFO에 올바른 count, full, empty를 만들어, WIDTH와 DEPTH가 무엇이든 가득 찼을 때의 push와 비었을 때의 pop이 무시되게 합니다."
+kind: implementation
+order: 13
+relatedExample: verilog/module#sync-fifo
+runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
+waveform: true
+graderTop: "sync_fifo"

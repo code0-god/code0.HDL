@@ -1,0 +1,8 @@
+order: 5
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp LatchMux.v Tb.v && vvp sim.vvp"
+files:
+  - LatchMux.v
+  - Tb.v
+expect:
+  stdout: "STEP 1 sel=3 a=0 d=1 -> y=x full=1\\nSTEP 2 sel=0 a=1 d=1 -> y=1 full=1\\nSTEP 3 sel=3 a=1 d=0 -> y=1 full=0\\nSTEP 4 sel=3 a=0 d=0 -> y=1 full=0\\nSTEP 5 sel=1 a=0 d=0 -> y=0 full=0"

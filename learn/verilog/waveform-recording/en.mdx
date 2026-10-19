@@ -112,6 +112,13 @@ repeat (2) @(posedge clock);
 `$dumpvars` records from the moment it runs. Call it late and the most useful part for debugging,
 the initial `x` values and the reset sequence, is missing from the file.
 
+<Check
+  id="late-start-time"
+  question="The clock is always #5 clock = ~clock starting at 0, and the wrong version above calls $dumpvars after repeat (2) @(posedge clock). At what time does the recording start?"
+  answer="15"
+  explanation="Rising edges come at 5, 15, 25 and so on. The second one is at 15, so $dumpvars runs at 15 and the reset edges at 5 and 15 are not in the file as changes; the waveform begins with the values at 15."
+/>
+
 ### 2.3 A depth too small to reach the signal {#mistake-depth-too-small}
 
 ```verilog
@@ -124,6 +131,13 @@ $dumpvars(0, tb);
 
 If a signal you need is missing from the waveform, check that its scope is inside the selection and
 that the depth reaches that level.
+
+<Check
+  id="depth-for-phase"
+  question="In the Blinker example, phase is declared in tb.dut.div. What is the smallest depth d for which a single $dumpvars(d, tb) records it?"
+  answer="3"
+  explanation="Depth 1 is tb itself, depth 2 adds its children such as tb.dut, and depth 3 adds their children such as tb.dut.div. Depth 0 would also work, because it means every level."
+/>
 
 ### 2.4 Fractional delays without `` `timescale `` {#mistake-fraction-without-timescale}
 

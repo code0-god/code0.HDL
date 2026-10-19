@@ -1,0 +1,12 @@
+title:
+  en: "Find the broken transition in a state machine"
+  ko: "상태 기계에서 잘못된 전이 찾기"
+description:
+  en: "A two-state rise detector reports only the first rise. Compare its trace with the state table, find the wrong transition, and fix it."
+  ko: "두 상태 상승 검출기가 첫 번째 상승만 보고합니다. 출력과 상태표를 비교해 잘못된 전이를 찾아 고칩니다."
+kind: verification
+order: 11
+relatedExample: verilog/waveform#rise-fsm
+runCommand: "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp"
+waveform: true
+graderTop: "rise_fsm"
