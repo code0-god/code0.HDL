@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 import { parse } from "yaml";
 import { z } from "zod";
@@ -141,7 +141,27 @@ export interface Chapter extends ChapterSummary {
 
 const CONCEPTS_PATH = join(LEARN_DIR, "concepts.yaml");
 
+/**
+ * Parsed metadata by path, kept while the file is unchanged. A Practice page
+ * asks for the home chapter of every problem, and each answer walks the whole
+ * table of contents; without this every walk re-read and re-validated every
+ * chapter.yaml, which made one page take over a minute to build. The key
+ * includes the file's mtime and size, so an edit in development is read
+ * again on the next request.
+ */
+const yamlCache = new Map<string, { stamp: string; value: unknown }>();
+
 function readYaml<T>(path: string, schema: z.ZodType<T>, what: string): T {
+  const stats = statSync(path);
+  const stamp = `${stats.mtimeMs}:${stats.size}`;
+  const cached = yamlCache.get(path);
+  if (cached && cached.stamp === stamp) return cached.value as T;
+  const value = parseYaml(path, schema, what);
+  yamlCache.set(path, { stamp, value });
+  return value;
+}
+
+function parseYaml<T>(path: string, schema: z.ZodType<T>, what: string): T {
   let raw: unknown;
   try {
     raw = parse(readFileSync(path, "utf-8"));

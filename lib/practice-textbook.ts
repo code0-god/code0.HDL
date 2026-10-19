@@ -16,10 +16,16 @@ export type PracticeChapterGroup = Readonly<{
 
 export function groupPracticeProblemsByChapter(locale: Locale, language: PracticeLanguage): readonly PracticeChapterGroup[] {
   const problems = listPracticeProblems(locale, language);
-  return chaptersFor(language)
+  const chapters = chaptersFor(language);
+  // One pass over the table of contents: the first chapter that lists a problem is its home, as problemHome decides.
+  const home = new Map<string, string>();
+  for (const chapter of chapters) {
+    for (const id of chapter.meta.problems) if (!home.has(id)) home.set(id, chapter.id);
+  }
+  return chapters
     .map((chapter) => ({
       chapter,
-      problems: problems.filter((problem) => problemHome(language, problem.id)?.id === chapter.id),
+      problems: problems.filter((problem) => home.get(problem.id) === chapter.id),
     }))
     .filter((group) => group.problems.length > 0);
 }
