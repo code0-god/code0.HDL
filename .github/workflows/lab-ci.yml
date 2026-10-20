@@ -107,7 +107,7 @@ jobs:
         run: node --test tests/lab-practice-pages.test.mjs
 
       - name: Learning flow per HDL in a browser against Piston
-        run: node --test tests/lab-learning-flow.test.mjs
+        run: npm run test:e2e
 
       - name: Practice trusted Verilog
         run: bash scripts/regenerate-practice-trusted-verilog.sh --check

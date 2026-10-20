@@ -7,8 +7,11 @@
  * on to the next chapter. Each course is walked on its own; one passing
  * language says nothing about the others.
  *
- * Requires Piston (./bootstrap.sh); the harness builds and starts its own app,
- * pointed at PISTON_PUBLIC_URL / PISTON_GRADING_URL (default localhost:2000).
+ * Requires Chrome and Piston (./bootstrap.sh); the harness builds and starts its
+ * own app, pointed at PISTON_PUBLIC_URL / PISTON_GRADING_URL (default
+ * localhost:2000). Run with `npm run test:e2e`. It is not a lab-* suite on
+ * purpose: `npm test` is the production deploy gate, and a browser walk that
+ * needs Chrome and an executor on that port does not belong in it.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
