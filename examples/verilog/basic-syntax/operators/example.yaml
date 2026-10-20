@@ -1,0 +1,7 @@
+order: 3
+runtime: iverilog
+command: "iverilog -g2012 -o sim.vvp Operators.v && vvp sim.vvp"
+files:
+  - Operators.v
+expect:
+  stdout: "ARITH sum4=1 sum5=17 diff=9 pow=25\\nDIV a/b=2 a%b=2 a/4=3 a%4=0 a/0=x\\nSHIFT u>>2=00100101 u>>>2=00100101 s>>2=00100101 s>>>2=11100101\\nSHIFTN n=3 u<<n=10110000 u>>n=00010010\\nCOMPARE signed=1 mixed=0\\nEQUAL q==10x1:x q===10x1:1 q==0000:0\\nPREC-AND 0000 1\\nPREC-SHIFT 34 22\\nPREC-NOT 0 1\\nSELF a\\+b=1"

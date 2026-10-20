@@ -10,11 +10,13 @@ objectives:
     - Compute the width of a concatenation, a bit selection and a reduction, and predict their values
     - Write a pure function and explain why calling it builds logic rather than state
     - Use the operator table to choose the right bitwise or logical operator for a contract
+    - Predict how the operand type changes wrap-around, shifts, comparison and division, and add parentheses where precedence differs from intent
   ko:
     - 식을 타입으로 분류하고 Bool과 Bit#(n)을 구분합니다
     - 연결·비트 선택·축약 연산의 폭을 계산하고 값을 예측합니다
     - 순수 함수를 작성하고, 호출이 상태가 아니라 논리를 만드는 이유를 설명합니다
     - 연산자 표에서 계약에 맞는 비트 연산자와 논리 연산자를 고릅니다
+    - 피연산자 타입에 따라 오버플로·시프트·비교·나눗셈 결과가 어떻게 달라지는지 예측하고, 우선순위가 의도와 다른 곳에 괄호를 씁니다
 provides:
   - bsv/bool-bit-functions
 requires:
@@ -27,6 +29,7 @@ requires:
   - bsv/module-interface
 examples:
   - bsv/expressions#bit-composition
+  - bsv/expressions#operators
 problems:
   - expressions/parity-frame
   - expressions/select-op

@@ -263,7 +263,7 @@ raw.asSInt               // 같은 8비트를 -59로 읽음
 | `x * y` | `w(x) + w(y)` |
 | `x & y`, `x \| y`, `x ^ y` | `max(w(x), w(y))` |
 | Scala `Int` `n`에 대한 `x << n` | `w(x) + n` |
-| Scala `Int` `n`에 대한 `x >> n` | `max(w(x) - n, 1)` |
+| Scala `Int` `n`에 대한 `x >> n` | `max(w(x) - n, 0)`. `n >= w(x)`이면 0 |
 | `x === y`, `x < y` 등 비교 | 1 |
 | `Cat(x, y)` | `w(x) + w(y)` |
 

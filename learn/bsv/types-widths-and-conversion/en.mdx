@@ -188,7 +188,7 @@ part of the type, so a width mistake is a type error rather than a silent change
 **Form**
 
 ```bsv
-Bit#(width)   name = value;   // raw bits, no arithmetic meaning
+Bit#(width)   name = value;   // raw bits; arithmetic and comparison treat them as unsigned
 UInt#(width)  name = value;   // unsigned number
 Int#(width)   name = value;   // two's-complement signed number
 Integer       name = value;   // unbounded, elaboration time only
@@ -210,7 +210,9 @@ Integer  depth  = 16;
 | `Integer` | none | a mathematical integer used while the design is elaborated | no |
 
 Pick `Bit#(n)` when you care where each bit sits, such as fields in a frame, and `UInt#(n)` or
-`Int#(n)` when you care what the number means.
+`Int#(n)` when you care what the number means. How each type changes the result of `>>`, `<`,
+`/` and `%` is shown with a runnable example in
+<Ref docs="bsv/bool-bit-and-functions" section="operators-and-result-types">Bool, Bit and pure functions</Ref>.
 
 **Note.** `Integer` values are used for loop bounds, depths and other parameters. They are gone
 by the time hardware is generated, so an `Integer` can never be stored in a register.

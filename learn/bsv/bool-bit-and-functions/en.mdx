@@ -25,6 +25,8 @@ call `pack`, which turns `True` into `1'b1` and `False` into `1'b0`. The reverse
 ### 1.2 Operators and their result types {#operators-and-result-types}
 
 BSV has the usual C-like binary operators. The operand types decide width and interpretation.
+The table is the map; the subsections after it say what each group builds in hardware and what
+bsc 2026.01 does when you use an operator on the wrong type.
 
 **Form**
 
@@ -32,13 +34,13 @@ BSV has the usual C-like binary operators. The operand types decide width and in
 operand1 operator operand2
 ```
 
-| Group | Operators | Result |
-|---|---|---|
-| Arithmetic | `+`, `-`, `*` | same type as the operands |
-| Comparison | `==`, `!=`, `<`, `<=`, `>`, `>=` | `Bool` |
-| Logical | `&&`, `\|\|`, `!` | `Bool`, on `Bool` operands |
-| Bitwise | `&`, `\|`, `^`, `~` | same width as the operands |
-| Shift | `<<`, `>>` | same type as the left operand |
+| Group | Operators | Operand types | Result |
+|---|---|---|---|
+| Arithmetic | `+`, `-`, `*`, `/`, `%` | `Bit#(n)`, `UInt#(n)`, `Int#(n)` | same type as the operands |
+| Comparison | `==`, `!=`, `<`, `<=`, `>`, `>=` | two operands of one type | `Bool` |
+| Logical | `&&`, `\|\|`, `!` | `Bool` only | `Bool` |
+| Bitwise | `&`, `\|`, `^`, `~` | bit types, never `Bool` | same width as the operands |
+| Shift | `<<`, `>>` | a bit type on the left, an amount on the right | same type as the left operand |
 
 ```bsv
 UInt#(8) a = 200;
@@ -57,9 +59,208 @@ type, not the bit pattern, decides which one applies. The next chapter,
 <Ref docs="bsv/types-widths-and-conversion">Types, widths and explicit conversion</Ref>, is
 about reading one pattern under each of the three types.
 
-**Caution.** Both operands of a binary operator must have the same type. Adding a `UInt#(8)` to
-a `UInt#(16)` is a type error; extend the narrower one first with the conversion functions of
-the next chapter.
+### 1.3 Bitwise or logical: `~` is n inverters, `!` is one {#bitwise-versus-logical}
+
+The two families look alike and build different circuits.
+
+| Operator | Operand | Hardware |
+|---|---|---|
+| `~v` | `Bit#(n)` | `n` inverters, one per wire; the result is `n` bits |
+| `a & b`, `a \| b`, `a ^ b` | two `Bit#(n)` | `n` gates side by side, bit 0 with bit 0, bit 1 with bit 1 |
+| `!c` | `Bool` | one inverter on a condition |
+| `c && d`, `c \|\| d` | two `Bool` | one gate that combines two conditions |
+
+bsc does not convert between them. A bitwise operator on a `Bool` stops with `T0061`:
+
+```text
+Bitwise operators are not defined for Boolean values. Consider using the
+Boolean operators && and || instead.
+```
+
+A logical operator on a bit vector fails the other way. `Bit#(8) y = bx && 8'h0f;` and
+`Bit#(8) y = !bx;` both stop with `T0080`, because `&&` and `!` can only produce a `Bool`:
+
+```text
+Type error at the use of the following function:
+  (&&)
+
+The expected return type of the function:
+  Bit#(8)
+
+The return type according to the use:
+  Bool
+```
+
+To ask a condition of a vector, write the comparison that states it: `v != 0` for "any bit
+set", `(v & mask) == mask` for "all masked bits set". Each yields a `Bool` that `&&`, `||` and
+`!` accept.
+
+### 1.4 Arithmetic keeps the operand width {#arithmetic-wraps}
+
+`+`, `-` and `*` produce a result of the operands' own type, so an 8-bit sum or product is an
+8-bit adder or multiplier whose carry out of bit 7 is dropped. Nothing is reported at compile
+time or at run time; the value simply wraps modulo `2^n`.
+
+| Expression, all `UInt#(8)` | Printed | Why |
+|---|---|---|
+| `200 + 100` | 44 | 300 does not fit in 8 bits; the ninth bit is dropped |
+| `0 - 1` | 255 | unsigned subtraction below zero wraps to the top |
+| `200 * 100` | 32 | only the low 8 bits of 20000 survive |
+| `unsignedMul(200, 100)` | 20000 | the product is a `UInt#(16)`, wide enough for every result |
+
+`unsignedMul` and `signedMul` take two `n`-bit operands and return the full `2n`-bit product,
+`UInt#(16)` or `Int#(16)` for 8-bit inputs. `signedMul(-16, 7)` gives -112. When the full
+result matters, use them, or widen the operands first with the conversion functions of the
+next chapter.
+
+Both operands must have the same type. Adding a `UInt#(16)` to a `UInt#(8)` stops with
+`T0020`:
+
+```text
+Type error at:
+  w
+
+Expected type:
+  UInt#(8)
+
+Inferred type:
+  UInt#(16)
+```
+
+`Bit#(n)` takes the same arithmetic and treats its bits as unsigned: `8'hf0 + 8'h20` is
+`8'h10`. Prefer `UInt#(n)` when the value is a number, so that the type says so.
+
+### 1.5 Division and remainder {#division-and-remainder}
+
+`/` and `%` are defined for `Bit#(n)`, `UInt#(n)` and `Int#(n)`. `/` truncates toward zero and
+`%` takes the sign of the dividend, so for `Int#(8)` the expressions `-16 / 7` and `-16 % 7` are
+-2 and -2.
+
+bsc 2026.01 accepts a division whose operands are both registers. With `ra` and `rb` as
+`Reg#(UInt#(8))` it emits Verilog that leaves the operator to the synthesis tool:
+
+```text
+assign ra_QUOT_rb___d3 = ra / rb ;
+assign ra_REM_rb___d5 = ra % rb ;
+```
+
+That line is a complete divider that must settle within one clock cycle. It is large and slow
+compared with an adder, so in a design you choose it on purpose. Dividing by a power of two
+needs no divider: `x / 8` on a `UInt` is `x >> 3`, which is wiring.
+
+### 1.6 Shifts {#shift-operators}
+
+`<<` moves bits toward the top and fills the bottom with zeros. What `>>` fills the top with
+depends on the type of the left operand.
+
+| Left operand | `>>` fills with | `8'hf0 >> 2` read as that type |
+|---|---|---|
+| `Bit#(8)` | zeros (logical shift) | `00111100` |
+| `UInt#(8)` | zeros (logical shift) | 60 |
+| `Int#(8)` | copies of the sign bit (arithmetic shift) | -4, from -16 |
+
+The result has the left operand's type and width; bits shifted out are lost, so `UInt#(8)` 240
+shifted left by 2 is 192. The shift amount does not need the same type or width as the value:
+bsc accepts an `Integer`, a `Bit#(2)`, a `UInt#(3)` or a `UInt#(8)` there.
+
+A constant amount is only wiring, since every output bit is connected to a fixed input bit or to
+a constant. An amount that comes from a register or an input is a shifter, a layer of
+multiplexers that chooses the connection every cycle. Both give the same results; the example
+below shifts by a register.
+
+The left operand must be a bit type. `1 << 2 + 1` with no declared width is an `Integer`
+expression, and bsc rejects it with `T0062`, "Bitwise operators are not defined for the type:
+Integer". Give the value a type, for example `UInt#(8) one = 1;`, before shifting it.
+
+### 1.7 Comparisons follow the type {#comparisons-follow-type}
+
+A comparison returns a `Bool`, and the operand type decides how the bits are read: unsigned for
+`Bit#(n)` and `UInt#(n)`, two's-complement signed for `Int#(n)`. The bits `8'hf0` are 240 as a
+`UInt#(8)` and -16 as an `Int#(8)`, so `u > 100` is `True` while `s > 100` is `False`.
+
+Comparing two different types is a type error, even when both are eight bits. `ra < rm` with a
+`UInt#(8)` and an `Int#(8)` stops with `T0020`:
+
+```text
+Type error at:
+  rm
+
+Expected type:
+  UInt#(8)
+
+Inferred type:
+  Int#(8)
+```
+
+Decide which reading you mean and convert one side explicitly, as described in
+<Ref docs="bsv/types-widths-and-conversion" section="same-bits-two-readings">The same bits, read two ways</Ref>.
+
+### 1.8 Precedence {#operator-precedence}
+
+BSV binds operators in the Verilog and C order. From tightest to loosest:
+
+| Level | Operators |
+|---|---|
+| 1 | unary `!`, `~`, unary `-`, reduction `&`, `\|`, `^` |
+| 2 | `*`, `/`, `%` |
+| 3 | `+`, `-` |
+| 4 | `<<`, `>>` |
+| 5 | `<`, `<=`, `>`, `>=` |
+| 6 | `==`, `!=` |
+| 7 | `&` |
+| 8 | `^` |
+| 9 | `\|` |
+| 10 | `&&` |
+| 11 | `\|\|` |
+
+Runs with bsc 2026.01 confirm each step: `2 + 3 * 4` is 14, `4 + 3 % 2` is 5, `one << 2 < 5` is
+`(one << 2) < 5`, `~x & y` complements `x` alone, `a | b ^ c` is `a | (b ^ c)`,
+`a ^ b & c` is `a ^ (b & c)`, and `t || f && f` is `t || (f && f)`.
+
+<Check
+  id="mask-test-precedence"
+  question="You want to test whether the low four bits of a Bit#(8) bx are all zero and write Bool y = bx & 8'h0f == 0;. What does bsc do?"
+  options={["It compiles and tests the low four bits", "It stops with a type error, because == binds before & and leaves bx & Bool", "It compiles but tests whether bx is zero"]}
+  answer="It stops with a type error, because == binds before & and leaves bx & Bool"
+  explanation="== is level 6 and & is level 7, so the line parses as bx & (8'h0f == 0). The right side is a Bool, and bsc reports T0020 at bx: expected type Bool, inferred type Bit#(8). Writing (bx & 8'h0f) == 0 compiles and does what was meant."
+/>
+
+The traps are the places where the C order differs from how the line reads:
+
+| Written | Parsed as | Write instead |
+|---|---|---|
+| `v & mask == 0` | `v & (mask == 0)`, a type error | `(v & mask) == 0` |
+| `a + b << 1` | `(a + b) << 1` | `a + (b << 1)` if the shift was meant for `b` |
+| `x << n + 1` | `x << (n + 1)` | `(x << n) + 1` if the add comes after the shift |
+| `a \| b ^ c` | `a \| (b ^ c)` | `(a \| b) ^ c` if the OR comes first |
+
+The first trap is caught by the type checker. The other three compile and give a different
+number, so put parentheses around any mix of shift, arithmetic and bitwise operators, even
+where the default order happens to be the one you want.
+
+### 1.9 Example: the operators on registers {#operators-example}
+
+`Operators.bsv` keeps its operands in registers, so bsc builds every operator as logic and
+Icarus computes the values. Before you run, decide for each line which way it will go: will
+`s>>k` print a negative number, will `u>100` and `s>100` agree, and which of the two `prec`
+values is the sum that wrapped before the shift?
+
+<Example id="operators" file="Operators.bsv" note="wrap-around, shifts, comparison, division and precedence on 8-bit registers" />
+
+Press `Run` and read the five lines.
+
+| Line | What to look at | What it shows |
+|---|---|---|
+| `wrap` | `a+b=44`, `0-1=255`, `a*b=32` next to `unsignedMul=20000` | 8-bit arithmetic drops the carry; only the widening multiply keeps the full product |
+| `shift` | `u>>k=60` against `s>>k=-4` | the same bits shift in zeros as `UInt` and the sign bit as `Int` |
+| `cmp` | `u>100=1` against `s>100=0` | one bit pattern, one literal, two answers decided by the type |
+| `divide` | `s/7=-2` and `s%7=-2` | signed division truncates toward zero and the remainder keeps the dividend's sign |
+| `prec` | `a+b<<1=88` against `a+(b<<1)=144` | without parentheses the wrapped sum 44 is shifted; with them `b` is shifted first |
+
+Then change one thing at a time in the lab. Make `pattern` `8'h70`: with the top bit clear, `u`
+and `s` both print 112, and `>>`, `>100` and `/7` give the same answers for both. Only `s<<k`
+still differs, at -64 against 192, because the shift moves a 1 into the sign bit. Or remove the
+parentheses from the second `prec` expression and see both values become 88.
 
 ## 2. The conditional operator {#conditional-operator}
 
@@ -330,7 +531,7 @@ every input, and bit 0 is 1 exactly when the body has an odd number of ones.
 The second problem is a pure function `selectOp` that must return the AND, OR, XOR or NOR of two
 4-bit operands according to a 2-bit selector, and currently returns `?`. Choose among four
 expressions with a `case` on the selector or a chain of conditional operators, build each arm
-from the operator table in section 2, and remember that there is no single NOR operator: it is
+from the operator table in section 1.2, and remember that there is no single NOR operator: it is
 the complement `~` of the whole OR.
 
 ## 9. Common mistakes {#common-mistakes}
@@ -356,6 +557,9 @@ mismatch.
 | `Bool`, `True`, `False` | a truth value; `&&`, `\|\|`, `!` |
 | `Bit#(n)` | `n` raw bits; `&`, `\|`, `^`, `~` |
 | operators | operands share one type; the type decides signed or unsigned behaviour and width |
+| `+ - *` | wrap at the operand width; `unsignedMul`, `signedMul` keep the full product |
+| `>>` | logical on `Bit` and `UInt`, arithmetic on `Int` |
+| precedence | Verilog and C order; parenthesize mixes of shift, arithmetic and bitwise operators |
 | `pack(b)` | a `Bool` as one bit |
 | `c ? a : b` | selects one of two values of the same type |
 | `{ a, b }` | concatenation, widths add, first operand on top; a mismatch with the declaration is `T0060` |
