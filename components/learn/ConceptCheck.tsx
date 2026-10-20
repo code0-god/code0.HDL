@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { readLearnChecks, recordLearnCheck } from "@/lib/learn-storage";
 import type { Locale } from "@/lib/i18n";
 import { LEARN_COPY } from "./copy";
-import { BUTTON, BUTTON_SECONDARY, INPUT, LAB_LABEL, LAB_SHELL, STATUS_OK, STATUS_WARN } from "./lab-styles";
+import { ANSWER_INPUT, BUTTON, BUTTON_SECONDARY, LAB_LABEL, LAB_SHELL, STATUS_OK, STATUS_WARN } from "./lab-styles";
 
 /**
  * One question with an answer the page can judge: a choice among options or a
@@ -92,7 +92,7 @@ export default function ConceptCheck({
           <label htmlFor={`${groupId}-in`} className="text-sm text-slate-600 dark:text-slate-400">{copy.yourAnswer}</label>
           <input
             id={`${groupId}-in`}
-            className={INPUT}
+            className={ANSWER_INPUT}
             value={value}
             placeholder={placeholder ?? copy.answerPlaceholder}
             disabled={result === "correct"}

@@ -19,3 +19,7 @@ export const STATUS_OK = "text-accent";
 export const STATUS_WARN = "text-amber-700 dark:text-amber-300";
 export const INPUT =
   "min-h-11 w-16 rounded-md border border-slate-300 bg-white px-2 text-center font-mono text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+
+/** A check's free answer: wide enough for its placeholder and a short answer, never wider than the line. */
+export const ANSWER_INPUT =
+  "min-h-11 w-48 max-w-full rounded-md border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
