@@ -1,0 +1,8 @@
+order: 5
+runtime: chisel
+command: "CP=$(printf '%s:' $CHISEL_JARS/*.jar) && mkdir -p classes && java -cp \"$CP\" scala.tools.nsc.Main -classpath \"$CP\" -Xplugin:$(ls $CHISEL_JARS/chisel-plugin*.jar) -language:reflectiveCalls -d classes *.scala && java -cp \"$CP:classes\" Main"
+files:
+  - ShiftArith.scala
+  - Tb.scala
+expect:
+  stdout: "WIDTH x<<3=11 x>>3=5 x<<n=15 x>>n=8 s>>2=6 s>>n=8\\nWIDTH x\\+y=8 x\\+&y=9 x-y=8 x-&y=9 x\\*y=16 x/y=8 x%y=8 x<y=1\\nSIMULATE shift x=197 n=2 x<<3=1576 x>>3=24 x<<n=788 x>>n=49\\nSIMULATE sint x\\.asSInt=-59 n=2 s>>2=-15 s>>n=-15\\nSIMULATE divide x=197 y=3 x/y=65 x%y=2 x/4=49 x>>n=49\\nSIMULATE add x=200 y=100 x\\+y=44 x\\+&y=300 x\\*y=20000\\nSIMULATE sub x=0 y=1 x-y=255 x-&y=511\\nSIMULATE compare x=f8 y=0f x<y=0 x\\.asSInt<y\\.asSInt=1"

@@ -161,7 +161,142 @@ With `a = 4'b1010` and `b = 4'b0101`: `a & b` is `0000`, because no bit position
   explanation="Bitwise AND compares position by position, and no position has a 1 in both operands, so the result is 0000. Logical AND asks whether both whole values are non-zero; 1010 and 0101 both are, so the result is 1."
 />
 
-## 5. Change one thing {#change-one-thing}
+## 5. Arithmetic operators build adders, and wrap at the width {#arithmetic-operators}
+
+| Operator | Meaning | Hardware |
+|---|---|---|
+| `a + b`, `a - b` | addition, subtraction | an adder; subtraction adds the two's complement |
+| `a * b` | multiplication | a multiplier array, much larger than an adder |
+| `a / b`, `a % b` | quotient, remainder | by a constant power of two: a shift and a select, no gates; by anything else: a large divider |
+| `a ** b` | power | meant for constants, such as `2 ** W` in a parameter |
+
+An arithmetic result has no width of its own. It is computed at the width of the widest operand
+**and** the assignment target, and whatever does not fit is dropped, again without a warning. So
+12 + 5 is 17 in a 5-bit target, but in a 4-bit target the carry is lost and 1 remains. Unsigned
+subtraction wraps the same way: 5 - 12 in four bits is not -7 but 16 - 7 = 9. That is not a bug in
+the simulator; it is what a 4-bit subtractor without a borrow output does. If you need the carry or
+the borrow, make the target one bit wider. The full width rules are in <Ref
+docs="verilog/literals-width-and-sign" section="context-and-self-determined">Literals, signed values
+and expression width</Ref>.
+
+Division is where the hardware cost shows. `a / 4` and `a % 4` are free: dividing by 4 drops the
+low two bits, and the remainder is exactly those two bits. `a / b` with a variable `b` describes a
+complete divider in one clock cycle, which synthesis builds as a large, slow circuit or refuses; real
+designs use a shift or a multi-cycle divider instead. In simulation, dividing by zero gives `x`, not
+an error and not 0.
+
+## 6. Shifts move bits; only >>> on a signed value copies the sign {#shift-operators}
+
+| Operator | Name | Bits shifted in |
+|---|---|---|
+| `a << n` | logical left shift | 0 at the bottom |
+| `a >> n` | logical right shift | 0 at the top |
+| `a <<< n` | arithmetic left shift | 0 at the bottom, the same as `<<` |
+| `a >>> n` | arithmetic right shift | copies of the sign bit if `a` is `signed`; otherwise 0 |
+
+A shift result is as wide as the left operand; bits pushed past either end are gone. The trap is
+`>>>`. It copies the sign bit only when the operand is declared `signed`. On an ordinary vector it is
+exactly `>>`, so `8'b1001_0110 >>> 2` is `0010_0101`, and only a `reg signed [7:0]` holding the same
+bits gives `1110_0101`, which keeps the value negative: dividing -106 by 4 and rounding down gives
+-27.
+
+Shifting by a constant builds no gates; it is the same wiring as a concatenation, `a << 2` being
+`{a[5:0], 2'b00}` for an 8-bit `a`. Shifting by a variable amount, `a << n`, builds a barrel shifter:
+a stack of multiplexers that choose, for every output bit, which input bit arrives there.
+
+## 7. Comparisons give one bit; == and === differ on x {#relational-and-equality}
+
+| Operator | Question | Result |
+|---|---|---|
+| `<`, `<=`, `>`, `>=` | is one value smaller or larger | 1 bit, or `x` if an operand has an `x` or `z` bit |
+| `==`, `!=` | are the values equal | 1 bit, or `x` if an `x` or `z` bit decides the answer |
+| `===`, `!==` | are the bit patterns identical, `x` and `z` included | always 0 or 1 |
+
+A relational comparison is signed only when **both** operands are signed. If one of them is an
+ordinary vector, both are read as unsigned. A `signed` variable holding -1 is then the bit pattern
+`1111_1111`, which is 255, so `s < 8'd1` is 0 while `s < 8'sd1` is 1. The rule is the same one that
+makes a whole expression unsigned, from <Ref docs="verilog/literals-width-and-sign"
+section="signed-declaration">Literals, signed values and expression width</Ref>.
+
+`==` compares values the way hardware can. If a known bit already differs, the answer is 0; if the
+only doubt is an `x` bit, the answer is `x`, because a real circuit could see either level there.
+`===` treats `x` and `z` as values of their own and asks whether the patterns match symbol for
+symbol. A real wire is never `x`, so `===` has no gate to become: use `==` in a design, and `===`
+in a testbench when you want to check that an output really is `x`, or really is not.
+
+## 8. The conditional operator chooses between two values {#conditional-operator}
+
+`cond ? x : y` is `x` when `cond` is non-zero and `y` otherwise: a two-way multiplexer written as an
+expression. Its result is as wide as the wider of `x` and `y`. It is taught, with nested choices and
+the `case` alternative, in <Ref docs="verilog/nets-variables-and-combinational-always"
+section="assign-with-conditional-operator">Nets, variables and the combinational always</Ref>.
+
+## 9. Precedence: when in doubt, add parentheses {#operator-precedence}
+
+From highest to lowest, as in IEEE 1364-2005. Operators on the same row bind equally and group from
+left to right, except `?:`, which groups from right to left.
+
+| Level | Operators |
+|---|---|
+| 1 | unary `+ - ! ~`, reduction `& ~& \| ~\| ^ ~^` |
+| 2 | `**` |
+| 3 | `* / %` |
+| 4 | binary `+ -` |
+| 5 | `<< >> <<< >>>` |
+| 6 | `< <= > >=` |
+| 7 | `== != === !==` |
+| 8 | binary `&` |
+| 9 | binary `^ ~^` |
+| 10 | binary `\|` |
+| 11 | `&&` |
+| 12 | `\|\|` |
+| 13 | `?:` |
+
+Three places where the table disagrees with how the expression reads:
+
+| Written | Read by Verilog as | Usually meant |
+|---|---|---|
+| `a & b == c` | `a & (b == c)`: a 1-bit comparison, then a bitwise AND | `(a & b) == c` |
+| `a + b << 1` | `(a + b) << 1`: the sum doubled | `a + (b << 1)` |
+| `!a == b` | `(!a) == b`: the one-bit NOT of `a`, compared with `b` | `!(a == b)`, or `a != b` |
+
+The bitwise operators sit below the comparisons, which is the opposite of what most people expect.
+Parentheses cost nothing in hardware; write them whenever a bitwise operator meets a comparison.
+
+## 10. Run: every family in one testbench {#operators-example}
+
+`Operators.v` declares `a = 12` and `b = 5` as 4-bit vectors, plus an 8-bit pattern `1001_0110`
+stored twice, once in a plain vector `u` and once in a `reg signed` called `s`. Each `$display` line
+is labelled with the family it shows.
+
+<Example id="operators" file="Operators.v" note="one labelled line per operator family" />
+
+<Check
+  id="predict-mixed-compare"
+  question="s is a signed 8-bit variable holding -1. What does s < 8'd1, the mixed comparison on the COMPARE line, print?"
+  options={["0", "1", "x"]}
+  answer="0"
+  explanation="8'd1 is unsigned, so the comparison is unsigned. The bits of -1 are 1111_1111, read as 255, and 255 < 1 is false. Only s < 8'sd1, with both operands signed, compares -1 with 1 and gives 1."
+/>
+
+Press `Run` and read the output line by line.
+
+| Line | What to look at |
+|---|---|
+| `ARITH` | `sum4=1` lost the carry of 17, `sum5=17` kept it; `diff=9` is 5 - 12 wrapped in four bits |
+| `DIV` | `a/4=3` and `a%4=0` are the upper and lower bits of 12; `a/0=x` |
+| `SHIFT` | three results are `00100101`; only `s>>>2`, the arithmetic shift of a signed value, fills with 1 |
+| `SHIFTN` | a shift by the variable `n = 3`; bits pushed past the end are gone |
+| `COMPARE` | the same -1 is below 1 when both sides are signed, and above it as soon as one is not |
+| `EQUAL` | `==` answers `x` when only the `x` bit is in doubt, and 0 when a known bit differs; `===` answers 1 |
+| `PREC-AND`, `PREC-SHIFT`, `PREC-NOT` | each pair is the expression as written, then with the parentheses most people meant |
+| `SELF` | `a + b` inside `$display` has no target to widen it, so it is 4 bits wide and prints 1 |
+
+**Change one thing.** Delete `signed` from the declaration of `s` and run again. Decide first which
+entries of `SHIFT` and `COMPARE` change: `s>>>2` becomes `00100101`, and `signed` turns from 1 to
+0, because -1 is now just 255 on both sides.
+
+## 11. Change one thing {#change-one-thing}
 
 In the lab, change the concatenation in `BitFields.v` to `{data, 2'b10, 1'b0}` and run again. The
 width is still 11 bits, but `data` has moved to the top. Decide what the last three bits of `framed`
@@ -183,7 +318,7 @@ mistake, and the `#1` that fixes it, is listed under the common mistakes of
 <Ref docs="verilog/nets-variables-and-combinational-always">Nets, variables and the combinational
 always</Ref>.
 
-## 6. Practice: route a byte {#practice-route-a-byte}
+## 12. Practice: route a byte {#practice-route-a-byte}
 
 The checkpoint is the Practice problem `nibble-swap`: an 8-bit input whose two halves must trade
 places on the output. Everything you need is in this chapter. Name the two halves with range selects,
@@ -197,7 +332,7 @@ the three wrong rows by hand from the declared widths before you change anything
 you to complete a small module that works on bytes: you rearrange bits with range selects and
 concatenation, and see for yourself how a vector's width affects the result.
 
-## 7. Summary {#summary}
+## 13. Summary {#summary}
 
 | Element | Meaning |
 |---|---|
@@ -206,8 +341,12 @@ concatenation, and see for yourself how a vector's width affects the result.
 | `{a, b}`, `{n{a}}` | concatenation and replication, first item most significant; the width is the sum, or `n` times the width of `a` |
 | narrower or wider target | upper bits dropped, or filled with 0 for an unsigned value; Icarus warns about neither |
 | `&` versus `&&` versus `&a` | bitwise, logical, reduction |
+| `+ - * / %` | computed at the width of the operands and target; the excess wraps; `/` by a variable is a large divider, by zero `x` |
+| `<< >> <<< >>>` | as wide as the left operand; `>>>` copies the sign bit only for a `signed` operand |
+| `< == ===` | one bit; unsigned unless both sides are signed; `==` can give `x`, `===` cannot |
+| precedence | bitwise operators bind more loosely than comparisons; `+` before `<<` |
 
-## 8. Check your understanding {#check-your-understanding}
+## 14. Check your understanding {#check-your-understanding}
 
 1. What is the width of `{4'hF, 1'b0, data[2:0]}`, and what is its most significant bit?
 

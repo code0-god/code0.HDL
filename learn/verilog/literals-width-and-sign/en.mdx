@@ -134,8 +134,10 @@ Two rules follow the declaration into every expression.
 
 So `s` assigned to an 8-bit target becomes `1111_1111`, keeping the value −1, while `u` assigned to
 the same target becomes `0000_1111`, keeping 15. Mixing `s + u` drops the sign reading entirely.
-Every runnable example in this course is unsigned; these two rules are all the signed arithmetic you
-need to read them.
+You have already run both rules: in <Ref docs="verilog/vectors-and-operators"
+section="operators-example">the operators example</Ref>, the same bits in a plain and in a `signed`
+vector gave different results for `>>>` and for `<`. Every other runnable example in this course is
+unsigned; these two rules are all the signed arithmetic you need to read them.
 
 <Check
   id="signed-read"

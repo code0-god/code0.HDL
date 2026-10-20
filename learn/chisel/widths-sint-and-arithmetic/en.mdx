@@ -261,7 +261,7 @@ Every operator has a fixed rule for its result width, applied during elaboration
 | `x * y` | `w(x) + w(y)` |
 | `x & y`, `x \| y`, `x ^ y` | `max(w(x), w(y))` |
 | `x << n` with a Scala `Int` `n` | `w(x) + n` |
-| `x >> n` with a Scala `Int` `n` | `max(w(x) - n, 1)` |
+| `x >> n` with a Scala `Int` `n` | `max(w(x) - n, 0)`; 0 once `n >= w(x)` |
 | `x === y`, `x < y`, other comparisons | 1 |
 | `Cat(x, y)` | `w(x) + w(y)` |
 

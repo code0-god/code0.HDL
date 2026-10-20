@@ -28,3 +28,19 @@
   이 case에는 sel = 3 분기도 default도 없다.
 "What a complete multiplexer would output, for comparison.": |
   비교용으로, 빠진 분기가 없는 멀티플렉서라면 낼 출력.
+"A 4-bit target keeps the low four bits of 17; a 5-bit target keeps the carry.": |
+  4비트 대상에는 17의 하위 4비트만 남고, 5비트 대상에는 자리올림까지 남는다.
+"Unsigned 5 - 12 wraps around modulo 16.": |
+  부호 없는 5 - 12는 16을 법으로 한 바퀴 돌아간다.
+"Dividing by a power of two is a shift; dividing by zero gives x.": |
+  2의 거듭제곱으로 나누기는 시프트와 같고, 0으로 나누면 x가 나온다.
+"The same bits, unsigned and signed: only >>> on the signed copy repeats the sign bit.": |
+  같은 비트를 부호 없는 값과 signed 값으로 둔다. 부호 비트를 복사하는 것은 signed 쪽의 >>>뿐이다.
+"One unsigned operand makes the comparison unsigned: -1 is read as 255.": |
+  피연산자 하나가 부호 없는 값이면 비교 전체가 부호 없는 비교가 되어 -1을 255로 읽는다.
+"== cannot decide when a bit is x; === compares x as a value.": |
+  ==는 x 비트가 있으면 판정하지 못하고, ===는 x도 하나의 값으로 비교한다.
+"Each pair: as written, then with the parentheses the writer meant.": |
+  각 쌍은 쓴 그대로의 식, 그다음 작성자가 의도한 괄호를 친 식이다.
+"A $display argument has no target, so a + b stays 4 bits wide.": |
+  $display 인자에는 대입 대상이 없으므로 a + b는 4비트 폭 그대로 계산된다.

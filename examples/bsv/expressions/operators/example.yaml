@@ -1,0 +1,7 @@
+order: 4
+runtime: bsv
+command: "bsc -verilog -g mkTop Operators.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out"
+files:
+  - Operators.bsv
+expect:
+  stdout: "wrap:   a\\+b=44  0-1=255  a\\*b=32  unsignedMul=20000\\nshift:  u=240 u>>k=60 u<<k=192  s=-16 s>>k=-4 s<<k=-64\\ncmp:    u>100=1  s>100=0  s<0=1\\ndivide: u/7=34 u%7=2  s/7=-2 s%7=-2\\nprec:   a\\+b<<1=88  a\\+\\(b<<1\\)=144"
