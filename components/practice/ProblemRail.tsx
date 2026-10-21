@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatCurriculumNumber } from "@/lib/curriculum";
 import type { Language, Locale } from "@/lib/i18n";
 import {
@@ -69,7 +69,7 @@ export function ProblemRail({
     <nav
       ref={railRef}
       aria-label={label}
-      className="no-scrollbar text-sm [overflow-anchor:none] min-[1440px]:max-h-[calc(100dvh-7.5rem)] min-[1440px]:overflow-y-auto min-[1440px]:overscroll-contain min-[1440px]:pr-2"
+      className={`no-scrollbar text-sm [overflow-anchor:none] min-[1440px]:max-h-[calc(100dvh-7.5rem)] min-[1440px]:overflow-y-auto min-[1440px]:overscroll-contain min-[1440px]:pr-2 ${locale === "ko" ? "text-pretty [word-break:keep-all]" : ""}`}
     >
       <h2 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {label}
@@ -78,7 +78,9 @@ export function ProblemRail({
         {groups.filter((group) => group.problems.length > 0).map((group) => (
           <section key={group.id} aria-labelledby={`rail-${group.id}`}>
             <h3 id={`rail-${group.id}`} className="mb-1 px-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-              {group.label}
+              {group.label.split("·").map((part, index) => (
+                <Fragment key={index}>{index > 0 && <>·<wbr /></>}{part}</Fragment>
+              ))}
             </h3>
             <ul className="space-y-px">
               {group.problems.map((problem) => {

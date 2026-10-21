@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatCurriculumNumber } from "@/lib/curriculum";
 import type { Locale } from "@/lib/i18n";
 import { LEARN_COPY } from "./copy";
@@ -42,6 +42,7 @@ export default function ChapterToc({
   next: TocChapter | null;
 }) {
   const copy = LEARN_COPY[locale];
+  const keepAll = locale === "ko" ? "text-pretty [word-break:keep-all]" : "";
   const pathname = usePathname();
   const navId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -132,7 +133,11 @@ export default function ChapterToc({
                     }`}
                   >
                     <span aria-hidden className="pt-px font-mono text-[11px] text-slate-500 dark:text-slate-400">{formatCurriculumNumber(chapter.number)}</span>
-                    <span className="min-w-0 text-pretty [word-break:keep-all]">{chapter.title}</span>
+                    <span className="min-w-0 text-pretty [word-break:keep-all]">
+                      {chapter.title.split("·").map((part, index) => (
+                        <Fragment key={index}>{index > 0 && <>·<wbr /></>}{part}</Fragment>
+                      ))}
+                    </span>
                   </Link>
                   {isCurrent && sections.length > 0 && (
                     <ol data-toc-sections className="mb-1 ml-[2.25rem] mt-1 space-y-px border-l border-slate-200 pl-2 dark:border-slate-800">
@@ -147,7 +152,9 @@ export default function ChapterToc({
                                 active ? "font-medium text-accent" : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                               }`}
                             >
-                              {section.title}
+                              {section.title.split("·").map((part, index) => (
+                                <Fragment key={index}>{index > 0 && <>·<wbr /></>}{part}</Fragment>
+                              ))}
                             </a>
                           </li>
                         );
@@ -165,7 +172,7 @@ export default function ChapterToc({
 
   if (variant === "rail") {
     return (
-      <aside data-chapter-toc data-toc-state={open ? "open" : "closed"} className={`hidden lg:block ${open ? "w-56" : "w-10"}`} onKeyDown={onKeyDown}>
+      <aside data-chapter-toc data-toc-state={open ? "open" : "closed"} className={`hidden lg:block ${open ? "w-56" : "w-10"} ${keepAll}`} onKeyDown={onKeyDown}>
         <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
           <button
             ref={triggerRef}
@@ -189,7 +196,7 @@ export default function ChapterToc({
   }
 
   return (
-    <div data-chapter-disclosure className="mb-10 border-b border-slate-200 pb-6 lg:hidden dark:border-slate-800" onKeyDown={onKeyDown}>
+    <div data-chapter-disclosure className={`mb-10 border-b border-slate-200 pb-6 lg:hidden dark:border-slate-800 ${keepAll}`} onKeyDown={onKeyDown}>
       <button
         ref={triggerRef}
         type="button"

@@ -126,6 +126,20 @@ export interface ExampleRef {
   id: string;
 }
 
+/** An id is unique within a set, not necessarily within a merged chapter. */
+export function resolveExampleRef(examples: readonly ExampleRef[], id?: string, set?: string): ExampleRef | undefined {
+  const matches = examples.filter((ref) => (!id || ref.id === id) && (!set || `${ref.language}/${ref.set}` === set));
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+/** Keep the original anchor for the first id and qualify later collisions. */
+export function exampleAnchor(examples: readonly ExampleRef[], key: string): string {
+  const [set, id] = key.split("#");
+  return examples.find((ref) => ref.id === id)?.key === key
+    ? `example-${id}`
+    : `example-${set.split("/")[1]}-${id}`;
+}
+
 export interface Chapter extends ChapterSummary {
   title: string;
   summary: string;
@@ -332,8 +346,9 @@ export function legacyDocsAnchors(language: Language, topic: string, locale: Loc
   const setDir = join(EXAMPLES_DIR, language, topic);
   const ids = existsSync(setDir) ? readdirSync(setDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
   for (const id of ids) {
-    const home = exampleHome(language, `${language}/${topic}#${id}`);
-    if (home) anchors[`example-${id}`] = `/learn/${locale}/${language}/${home.id}#example-${id}`;
+    const key = `${language}/${topic}#${id}`;
+    const home = exampleHome(language, key);
+    if (home) anchors[`example-${id}`] = `/learn/${locale}/${language}/${home.id}#${exampleAnchor(home.meta.examples.map(exampleRef), key)}`;
   }
   for (const problem of listPracticeProblems(DEFAULT_LOCALE, language)) {
     if (problem.metadata.relatedExample.split("#")[0] !== `${language}/${topic}`) continue;
@@ -395,6 +410,7 @@ export function validateTextbook(): string[] {
 
     chapters.forEach((chapter, index) => {
       const where = `${course}/${chapter.id}`;
+      const refs = chapter.meta.examples.map(exampleRef);
       const sources: Partial<Record<Locale, string>> = {};
       for (const locale of LOCALES) {
         const path = join(LEARN_DIR, course, chapter.id, `${locale}.mdx`);
@@ -416,15 +432,14 @@ export function validateTextbook(): string[] {
         if (checkIds(sources.en).length !== countChecks(sources.en)) errors.push(`${where}: every check needs an id`);
         for (const [, attributes] of sources.en.matchAll(/<Example\b([^>]*)\/>/g)) {
           const id = /\bid="([^"]+)"/.exec(attributes)?.[1];
+          const set = /\bset="([^"]+)"/.exec(attributes)?.[1];
           const file = /\bfile="([^"]+)"/.exec(attributes)?.[1];
-          const ref = id ? chapter.meta.examples.find((key) => key.endsWith(`#${id}`)) : chapter.meta.examples.length === 1 ? chapter.meta.examples[0] : undefined;
-          if (!ref) errors.push(`${where}: <Example id=${id}> is not one of ${chapter.meta.examples.join(", ")}`);
+          const ref = resolveExampleRef(refs, id, set);
+          if (!ref) errors.push(`${where}: <Example id=${id} set=${set}> must identify one of ${chapter.meta.examples.join(", ")}`);
           else if (file) {
-            const [set, exampleId] = ref.split("#");
-            const [hdl, name] = set.split("/");
-            const yaml = join(EXAMPLES_DIR, hdl, name, exampleId, "example.yaml");
+            const yaml = join(EXAMPLES_DIR, ref.language, ref.set, ref.id, "example.yaml");
             const files = (parse(readFileSync(yaml, "utf-8")) as { files: string[] }).files;
-            if (!files.includes(file)) errors.push(`${where}: ${file} is not a file of ${ref}`);
+            if (!files.includes(file)) errors.push(`${where}: ${file} is not a file of ${ref.key}`);
           }
         }
       }
@@ -451,7 +466,8 @@ export function validateTextbook(): string[] {
           for (const file of files) {
             const shown = [...sources.en.matchAll(/<Example\b([^>]*)\/>/g)].some(([, attributes]) => {
               const tagId = /\bid="([^"]+)"/.exec(attributes)?.[1] ?? (chapter.meta.examples.length === 1 ? id : undefined);
-              return tagId === id && /\bfile="([^"]+)"/.exec(attributes)?.[1] === file;
+              const tagSet = /\bset="([^"]+)"/.exec(attributes)?.[1];
+              return resolveExampleRef(refs, tagId, tagSet)?.key === key && /\bfile="([^"]+)"/.exec(attributes)?.[1] === file;
             });
             if (!shown) errors.push(`${where}: home chapter of ${key} never shows ${file}`);
           }

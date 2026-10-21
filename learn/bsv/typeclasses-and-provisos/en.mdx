@@ -208,7 +208,7 @@ available". Leave it out and nothing justifies `pack(x)`: compilation fails with
 | `Arith#(t)` | arithmetic |
 | `Literal#(t)` | integer literals through `fromInteger` |
 | `Bounded#(t)` | `minBound` and `maxBound` |
-| `BitExtend#(t)` | extension and truncation |
+| `BitExtend#(n, m, f)` | extension from `f#(n)` to `f#(m)` and truncation in the reverse direction |
 
 ### 4.2 Example: one function, many types {#example-polymorphism}
 
@@ -354,7 +354,7 @@ result does `0101` land?
   explanation="The argument fixes n = 2, and Add#(2, 4, m) fixes m = 6. The argument takes the high bits and 0101 the low four, so the six-bit result is 110101. No proviso pads or truncates."
 />
 
-<Example id="width-proviso" file="WidthProviso.bsv" note="m follows n: 8 bits, then 6 bits" />
+<Example set="bsv/types" id="width-proviso" file="WidthProviso.bsv" note="m follows n: 8 bits, then 6 bits" />
 
 **Check the result.**
 
@@ -395,7 +395,7 @@ then the receiving declaration `Bit#(7) result` in `show`.
   explanation="The first argument fixes n = 3, the receiving declaration fixes m = 7, and Add#(3, 4, 7) holds. The concatenation puts value above tag: 101 followed by 1010 is 1011010, which %h prints as 5a."
 />
 
-<Example id="width-proviso" file="WidthProviso.bsv" note="n = 3, m = 7: Add#(3, 4, 7) holds" />
+<Example set="bsv/typeclasses-and-provisos" id="width-proviso" file="WidthProviso.bsv" note="n = 3, m = 7: Add#(3, 4, 7) holds" />
 
 **Check the result.**
 

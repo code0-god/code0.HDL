@@ -1,6 +1,7 @@
 import RunExample from "@/components/lab/RunExample";
 import type { LabLoad } from "@/components/lab/LabPanel";
 import type { DocExample } from "@/lib/docs";
+import type { Locale } from "@/lib/i18n";
 import { SYNTAX, MONO } from "@/lib/syntax";
 import { grammarFor, highlight } from "@/lib/highlight";
 
@@ -16,18 +17,26 @@ export default async function Example({
   example,
   load,
   label,
+  locale,
+  anchorId,
 }: {
   file: string;
   example: DocExample;
   load: LabLoad;
   label: string;
+  locale: Locale;
+  anchorId?: string;
 }) {
   const source = example.files.find((f) => f.name === file);
 
   if (!source) {
     return (
       <p className="not-prose my-6 rounded-lg border border-red-300/70 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
-        No file named <code>{file}</code> in this example. Check example.yaml.
+        {locale === "ko" ? (
+          <>이 예제에 <code>{file}</code> 파일이 없습니다. example.yaml의 파일 목록을 확인하세요.</>
+        ) : (
+          <>This example has no file named <code>{file}</code>. Check the file list in example.yaml.</>
+        )}
       </p>
     );
   }
@@ -38,7 +47,7 @@ export default async function Example({
 
   return (
     <figure
-      id={file === example.files[0]?.name ? `example-${example.id}` : undefined}
+      id={file === example.files[0]?.name ? anchorId ?? `example-${example.id}` : undefined}
       data-wide
       className="not-prose my-6 scroll-mt-20 overflow-hidden rounded-lg border border-slate-800/60"
       style={{ background: SYNTAX.bg }}

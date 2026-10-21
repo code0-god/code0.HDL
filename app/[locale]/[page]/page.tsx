@@ -66,7 +66,7 @@ export default async function SiteContentPage({ params }: SitePageProps) {
   return (
     <>
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
-        <article className="prose prose-slate dark:prose-invert">
+        <article className={`prose prose-slate dark:prose-invert ${known === 'ko' ? 'text-pretty [word-break:keep-all]' : ''}`}>
           <MDXRemote
             source={doc.source}
             options={{

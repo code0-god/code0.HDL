@@ -197,7 +197,7 @@ endfunction
 | `Arith#(t)` | 산술 연산 |
 | `Literal#(t)` | `fromInteger`를 통한 정수 리터럴 |
 | `Bounded#(t)` | `minBound`, `maxBound` |
-| `BitExtend#(t)` | 폭 확장과 절단 |
+| `BitExtend#(n, m, f)` | `f#(n)`에서 `f#(m)`으로의 폭 확장과 반대 방향의 절단 |
 
 ### 4.2 예제: 여러 타입에 쓰는 함수 하나 {#example-polymorphism}
 
@@ -339,7 +339,7 @@ endfunction
   explanation="인자가 n = 2를 정하고 Add#(2, 4, m)이 m = 6을 정합니다. 인자가 상위 비트, 0101이 하위 4비트를 차지하므로 6비트 결과는 110101입니다. proviso는 비트를 채우거나 잘라 내지 않습니다."
 />
 
-<Example id="width-proviso" file="WidthProviso.bsv" note="m은 n을 따라갑니다: 8비트, 그다음 6비트" />
+<Example set="bsv/types" id="width-proviso" file="WidthProviso.bsv" note="m은 n을 따라갑니다: 8비트, 그다음 6비트" />
 
 **결과 확인.**
 
@@ -380,7 +380,7 @@ endfunction
   explanation="첫 인자가 n = 3을, 결과 선언이 m = 7을 정하고 Add#(3, 4, 7)이 성립합니다. 연결식은 value를 tag 위에 놓으므로 101 다음에 1010이 이어진 1011010이 되고, %h는 이를 5a로 출력합니다."
 />
 
-<Example id="width-proviso" file="WidthProviso.bsv" note="n = 3, m = 7: Add#(3, 4, 7) 성립" />
+<Example set="bsv/typeclasses-and-provisos" id="width-proviso" file="WidthProviso.bsv" note="n = 3, m = 7: Add#(3, 4, 7) 성립" />
 
 **결과 확인.**
 

@@ -403,7 +403,7 @@ export default function LabPanel() {
           {/* A different example would carry the reader's edits away with it. */}
           {pending && (
             <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[#4a3a1c] bg-[#251f14] px-4 py-2.5 text-xs">
-              <span className="text-[#d7a65b]">
+              <span className={`text-[#d7a65b] ${locale === "ko" ? "text-pretty [word-break:keep-all]" : ""}`}>
                 {copy.pendingEditWarning(pending.label)}
               </span>
               <div className="ml-auto flex gap-2">

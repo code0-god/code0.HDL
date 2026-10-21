@@ -3,10 +3,10 @@ import CodeBlock from "@/components/docs/CodeBlock";
 import Example from "@/components/docs/Example";
 import { RelatedPracticeProblems } from "@/components/docs/RelatedPracticeProblems";
 import type { LabLoad } from "@/components/lab/LabPanel";
-import { pickExample, type DocExample } from "@/lib/docs";
+import type { DocExample } from "@/lib/docs";
 import type { Locale } from "@/lib/i18n";
 import { isCircuitName, isSequentialName } from "@/lib/learn/circuits";
-import type { Chapter, ExampleRef } from "@/lib/learn";
+import { exampleAnchor, resolveExampleRef, type Chapter, type ExampleRef } from "@/lib/learn";
 import BitLab from "./BitLab";
 import ConceptCheck from "./ConceptCheck";
 import { LEARN_COPY } from "./copy";
@@ -43,8 +43,9 @@ export function calloutPlacement(source: string, examples: readonly ExampleRef[]
   const placement = new Map<string, string>();
   for (const [, attributes] of source.matchAll(/<Example\b([^>]*)\/>/g)) {
     const id = /\bid="([^"]+)"/.exec(attributes)?.[1];
+    const set = /\bset="([^"]+)"/.exec(attributes)?.[1];
     const file = /\bfile="([^"]+)"/.exec(attributes)?.[1];
-    const ref = id ? examples.find((candidate) => candidate.id === id) : examples.length === 1 ? examples[0] : undefined;
+    const ref = resolveExampleRef(examples, id, set);
     if (ref && file) placement.set(ref.key, file);
   }
   return placement;
@@ -82,10 +83,13 @@ export function ChapterMdx({
      * stays visible while the prose is behind the dialog. After the last tag
      * the prose gives an example, the Practice problems that apply it follow.
      */
-    Example: ({ id, file, note }: { id?: string; file: string; note?: string }) => {
-      const example = pickExample(loaded.map((entry) => entry.example), id);
-      const entry = loaded.find((candidate) => candidate.example === example)!;
+    Example: ({ id, set, file, note }: { id?: string; set?: string; file: string; note?: string }) => {
+      const ref = resolveExampleRef(chapter.examples, id, set);
+      const entry = loaded.find((candidate) => candidate.ref.key === ref?.key);
+      if (!entry) throw new Error(`${chapterKey}: Example id=${id} set=${set} does not identify one loaded example`);
+      const example = entry.example;
       const language = entry.ref.language;
+      const anchorId = exampleAnchor(chapter.examples, entry.ref.key);
       const load: LabLoad = {
         id: entry.ref.key,
         label: note ? `${chapter.title} — ${note}` : chapter.title,
@@ -96,7 +100,7 @@ export function ChapterMdx({
       const applied = problems.filter((problem) => problem.relatedExample === entry.ref.key);
       return (
         <>
-          <Example file={file} example={example} load={load} label={runLabel} />
+          <Example file={file} example={example} load={load} label={runLabel} locale={locale} anchorId={anchorId} />
           {practice && applied.length > 0 && file === placement.get(entry.ref.key) && (
             <RelatedPracticeProblems
               locale={locale}

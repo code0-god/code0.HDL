@@ -155,3 +155,73 @@ test("the course page offers to continue at the last chapter, and the locale swi
   assert.equal(await harness.evaluate(`document.documentElement.lang`), "en");
   assert.equal(await harness.evaluate(`document.querySelector("[data-chapter-header] h1")?.textContent.includes("Logic and truth tables")`), true);
 });
+
+test("same-named examples render their own source and keep the original anchor", { timeout: 300_000 }, async () => {
+  for (const locale of ["en", "ko"]) {
+    await harness.navigate(`/learn/${locale}/bsv/typeclasses-and-provisos`, {
+      width: 375,
+      locale,
+      ready: `document.querySelector("#example-width-proviso") !== null`,
+    });
+    assert.equal(await harness.evaluate(`document.querySelector("#example-width-proviso").textContent.includes("pad0101")`), true);
+    assert.equal(await harness.evaluate(`document.querySelector("#example-typeclasses-and-provisos-width-proviso").textContent.includes("appendTag")`), true);
+    assert.equal(await harness.evaluate(`document.querySelectorAll("#example-width-proviso").length`), 1);
+    assert.equal(await overflow(), false);
+  }
+});
+
+test("Korean navigation keeps identifiers whole and prose keeps word boundaries", { timeout: 300_000 }, async () => {
+  await harness.navigate("/learn/ko/bsv", { width: 1440, locale: "ko", ready: `document.querySelector("[data-learn-chapter]") !== null` });
+  await harness.evaluate(`localStorage.setItem("code0hdl:learn-toc:v1", "open")`);
+  for (const [path, selector, ready] of [
+    ["/learn/ko/bsv/typeclasses-and-provisos", "[data-chapter-toc] [data-toc-chapter] > span:last-child", `document.querySelector("[data-chapter-toc] [data-toc-chapter]") !== null`],
+    ["/practice/ko/chisel/data-types/carry-adder", "aside nav h3", `document.querySelector("[data-practice-workspace] .cm-content") !== null`],
+  ]) {
+    await harness.navigate(path, { width: 1440, locale: "ko", ready });
+    const words = await harness.evaluate(`(async () => {
+      await document.fonts.ready;
+      const canvas = document.createElement("canvas").getContext("2d");
+      const broken = [];
+      let checked = 0;
+      for (const element of document.querySelectorAll(${JSON.stringify(selector)})) {
+        const style = getComputedStyle(element);
+        const room = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        canvas.font = style.font;
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of node.data.matchAll(/[A-Za-z][A-Za-z0-9_]{5,}/g)) {
+            if (canvas.measureText(match[0]).width > room) continue;
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const lines = new Set([...range.getClientRects()].filter(rect => rect.width).map(rect => Math.round(rect.top)));
+            if (lines.size > 1) broken.push(match[0]);
+            checked++;
+          }
+        }
+      }
+      return { checked, broken };
+    })()`);
+    assert.ok(words.checked > 0, `${path}: no identifiers measured`);
+    assert.deepEqual(words.broken, [], `${path}: a fitting identifier broke across lines`);
+    assert.equal(await overflow(), false);
+  }
+  await harness.navigate("/ko/licenses", { width: 375, locale: "ko", ready: `document.querySelector("article p") !== null` });
+  assert.equal(await harness.evaluate(`getComputedStyle(document.querySelector("article")).wordBreak`), "keep-all");
+  assert.equal(await overflow(), false);
+
+  await harness.navigate("/learn/ko/bsv/typeclasses-and-provisos", { width: 375, locale: "ko", ready: `(document.querySelector("[data-chapter-checkpoint] [data-learn-progress]")?.textContent ?? "").length > 0` });
+  await harness.evaluate(`document.querySelector("#example-width-proviso button").click()`);
+  await harness.waitFor(`document.querySelector("[role=dialog] .cm-content") !== null && document.querySelector("[role=dialog] > div:first-child button")?.disabled === false`);
+  await harness.evaluate(`(() => {
+    document.querySelector("[role=dialog] .cm-content").focus();
+    document.execCommand("insertText", false, "// temporary browser draft\\n");
+  })()`);
+  await harness.waitFor(`document.querySelectorAll("[role=dialog] > div:first-child > span").length === 5`);
+  await harness.evaluate(`document.querySelector("[role=dialog] > div:first-child button[aria-label]").click()`);
+  await harness.waitFor(`document.querySelector("[role=dialog]") === null`);
+  await harness.evaluate(`document.querySelector("#example-typeclasses-and-provisos-width-proviso button").click()`);
+  await harness.waitFor(`document.querySelector("[role=dialog] > div:nth-child(2) > span") !== null`);
+  assert.equal(await harness.evaluate(`getComputedStyle(document.querySelector("[role=dialog] > div:nth-child(2) > span")).wordBreak`), "keep-all");
+  assert.equal(await overflow(), false);
+});

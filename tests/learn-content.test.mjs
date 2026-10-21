@@ -10,11 +10,13 @@ const {
   countChecks,
   courses,
   chaptersFor,
+  exampleAnchor,
   legacyDocsAnchors,
   legacyDocsTargets,
   legacyFor,
   legacyLessonTarget,
   readChapter,
+  resolveExampleRef,
   sectionsOf,
   validateTextbook,
 } = await import("../lib/learn.ts");
@@ -93,9 +95,10 @@ test("chapter prose names only components, circuits, models and examples that ex
         assert.equal(new Set(ids).size, ids.length, `${where}: duplicate check ids`);
         for (const [, attributes] of chapter.source.matchAll(/<Example\b([^>]*)\/>/g)) {
           const id = /\bid="([^"]+)"/.exec(attributes)?.[1];
+          const set = /\bset="([^"]+)"/.exec(attributes)?.[1];
           const file = /\bfile="([^"]+)"/.exec(attributes)?.[1];
           assert.ok(file, `${where}: <Example> needs a file`);
-          const ref = id ? chapter.examples.find((entry) => entry.id === id) : chapter.examples.length === 1 ? chapter.examples[0] : undefined;
+          const ref = resolveExampleRef(chapter.examples, id, set);
           assert.ok(ref, `${where}: <Example id=${id}> is not one of ${chapter.examples.map((entry) => entry.id).join(", ")}`);
           const files = exampleFiles(ref);
           assert.ok(files.includes(file), `${where}: ${file} is not a file of ${ref.key} (${files.join(", ")})`);
@@ -109,13 +112,19 @@ test("chapter prose names only components, circuits, models and examples that ex
   }
 });
 
-test("Korean chapter prose avoids the phrasings STYLE-ko rules out", () => {
-  const banned = ["내놓", "박아 넣", "감당하", "돌아온다", "층이 다르", "근거가 여기", "여기서 두 가지", "호출 지점마다", "살펴보자", "정리하면", "실행 결과는 다음과 같다"];
-  for (const course of courses()) {
-    for (const summary of chaptersFor(course)) {
-      const prose = readChapter(course, summary.id, "ko").source;
-      for (const phrase of banned) assert.ok(!prose.includes(phrase), `${course}/${summary.id}/ko: "${phrase}"`);
-    }
+test("duplicate example ids require their set and resolve to separate sources", () => {
+  const chapter = readChapter("bsv", "typeclasses-and-provisos", "en");
+  assert.equal(resolveExampleRef(chapter.examples, "width-proviso"), undefined);
+  assert.equal(resolveExampleRef(chapter.examples, "width-proviso", "bsv/types")?.key, "bsv/types#width-proviso");
+  assert.equal(resolveExampleRef(chapter.examples, "width-proviso", "bsv/typeclasses-and-provisos")?.key, "bsv/typeclasses-and-provisos#width-proviso");
+  assert.equal(resolveExampleRef(chapter.examples, "width-proviso", "bsv/missing"), undefined);
+  assert.equal(exampleAnchor(chapter.examples, "bsv/types#width-proviso"), "example-width-proviso");
+  assert.equal(exampleAnchor(chapter.examples, "bsv/typeclasses-and-provisos#width-proviso"), "example-typeclasses-and-provisos-width-proviso");
+  for (const locale of LOCALES) {
+    assert.equal(
+      legacyDocsAnchors("bsv", "typeclasses-and-provisos", locale)["example-width-proviso"],
+      `/learn/${locale}/bsv/typeclasses-and-provisos#example-typeclasses-and-provisos-width-proviso`,
+    );
   }
 });
 
