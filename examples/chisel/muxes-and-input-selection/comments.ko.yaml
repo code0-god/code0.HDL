@@ -6,5 +6,5 @@
   PriorityMux: 참인 선택자 가운데 번호가 가장 작은 쪽이 선택된다.
 "MuxCase: the first listed true condition wins, so list order is priority.": |
   MuxCase: 목록에서 처음 참인 조건이 선택되므로 목록 순서가 우선순위다.
-"Mux1H assumes at most one true selector; with more, the result is undefined.": |
-  Mux1H는 참인 선택자가 많아야 하나라고 가정한다. 둘 이상이면 결과는 정의되지 않는다.
+"Mux1H requires exactly one true selector; zero or multiple selections are undefined.": |
+  Mux1H는 참인 선택자가 정확히 하나여야 한다. 없거나 둘 이상이면 결과는 정의되지 않는다.

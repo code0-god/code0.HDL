@@ -41,7 +41,7 @@ hardware would agree with each other but not with the specification.
 
 ## Completion check
 
-- For any input pattern, `dout` after each rising edge equals the `din`
+- Without reset, `dout` after each rising edge equals the `din`
   sampled at the previous rising edge.
 - `dout` changes only at rising edges.
 - A reset in the middle of a run clears both stages, so the value that was in

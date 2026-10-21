@@ -44,11 +44,12 @@ A cycle contains three distinct moments.
 | Sample | the register | stores the inputs present at the edge that ends the cycle |
 | Observe | the testbench | reads the outputs after the edge and compares them with the expectation |
 
-Read a register right after the edge and you see the new value; read it earlier in the same cycle,
-before the edge, and you still see the old one. That is the rule of an edge-triggered register. A
-wire follows its input immediately, so the same rule does not apply to it.
+After the simulator has processed the register updates scheduled for an edge, Q shows the new value.
+Before the edge it still shows the old value. A testbench that reads in the same simulation instant
+must respect that event ordering; merely detecting the edge does not guarantee the update is done.
+Combinational connections do not wait for a clock edge.
 
-**Caution.** In a waveform drawn by a simulator, a register output changes at the same instant as the
+**Caution.** In a zero-delay RTL simulation, a register output can change at the same timestamp as the
 edge, with no visible gap. Real hardware has a clock-to-Q delay: a short time after the edge before Q
 settles. The order in which a simulator processes events within one instant is not a model of that
 physical delay, so do not read a zero-width change in a waveform as "hardware that switches instantly".
@@ -104,8 +105,8 @@ registers start at 0 in cycle 0.
 ## 4. Find the first cycle where two waveforms differ {#find-first-cycle-two-waveforms}
 
 To compare waveforms, find the first cycle that differs and then look at how the rest differs. The two
-tables below show `s2` of `delay2` for the same `in`. The left one is the expectation computed from the
-requirement; the right one was observed by simulating some design. Both list values after the edge.
+tables below show `s2` of `delay2` for the same `in`. The first is the expectation computed from the
+requirement; the second was observed by simulating some design. Both list values after the edge.
 
 | Cycle | `in` | Expected `s2` |
 |---|---|---|
@@ -131,11 +132,12 @@ requirement; the right one was observed by simulating some design. Both list val
   id="first-diverge"
   question="In which cycle do the expected and observed values first differ?"
   answer="2"
-  explanation="In cycle 2 the expectation is 0 and the observation is 1. From there on the observed values are in delayed by exactly one cycle, one cycle ahead of the expectation. The delay that should be two stages is one: the second register is missing, or it reads in instead of s1."
+  explanation="In cycle 2 the expectation is 0 and the observation is 1. Each observed value after the edge matches that row's in, as a single register would. With two stages, s2 should instead receive the previous s1. Check whether the second register is missing or reads in instead of s1."
 />
 
 ## 5. Variation: a rising-edge detector {#variation-rising-edge-detector}
 
+In the cycle-by-cycle model, inputs are held constant throughout each cycle. Under that assumption,
 `rise-detect` turns a 0-to-1 change of the input into a pulse one cycle long. The register `prev`
 remembers last cycle's `in`, and the output `rise` is 1 when `in` is 1 and `prev` is 0.
 
@@ -147,7 +149,8 @@ remembers last cycle's `in`, and the output `rise` is 1 when `in` is 1 and `prev
 Because `rise` is not a register, it does not wait for an edge. It becomes 1 in the very cycle `in`
 goes to 1, and when the next edge updates `prev` to 1 it falls back to 0 for the same `in`. In the lab
 table the `rise` column is the value during the cycle, not a value after the edge. Raise `in` to 1 and
-press several edges: `rise` is 1 in the first of those cycles only.
+press several edges: `rise` is 1 in the first of those cycles only. If a physical input changes partway
+through a cycle, this combinational pulse need not last a full period.
 
 <StepLab model="rise-detect" maxCycles={8} />
 
@@ -171,5 +174,5 @@ press several edges: `rise` is 1 in the first of those cycles only.
 - n register stages raise the latency to n cycles and leave the throughput unchanged.
 - Compare two waveforms from the first cycle that differs.
 
-The next unit takes a requirement apart into test cases, separates the roles of the design and its
+The next chapter takes a requirement apart into test cases, separates the roles of the design and its
 testbench, and reasons from a first mismatch to a likely cause.

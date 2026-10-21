@@ -22,9 +22,10 @@ The testbench presents one request per cycle, `(data, valid, tag)` =
 shows the request presented in that cycle on the left and `out` on the right.
 Cycle 0 is not printed because the register has no reset value.
 
-For a correct stage, predict the right side of every line: it is the left side
-of the line above. Then run the starter and compare the `tag` column with the
-`data` column on each line.
+For a correct stage, predict the right side of every line from the previous
+cycle's input. The first printed line, cycle 1, must contain cycle 0's
+`(10,1,1)`, even though cycle 0 has no printed line. Then run the starter and
+compare the `tag` column with the `data` column on each line.
 
 ## Diagnose
 
@@ -35,8 +36,8 @@ its right side that the left side does not have? The patch that drives
 
 ## Run and explain
 
-Run the repaired stage. On every line, the right side must now equal the left
-side of the line above, and each `tag` must arrive with the `data` it was sent
+Run the repaired stage. On every line, the right side must now equal the
+previous cycle's input, and each `tag` must arrive with the `data` it was sent
 with. Explain why changing the register's type, rather than the line that
 drives `out.tag`, is what made the tag travel with its request.
 

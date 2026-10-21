@@ -31,7 +31,7 @@ module operators;
     s = -1;
     $display("COMPARE signed=%b mixed=%b", s < 8'sd1, s < 8'd1);
 
-    // == cannot decide when a bit is x; === compares x as a value.
+    // == returns x only when equality is undecidable; === compares x as a value.
     q = 4'b10x1;
     $display("EQUAL q==10x1:%b q===10x1:%b q==0000:%b", q == 4'b10x1, q === 4'b10x1, q == 4'b0000);
 

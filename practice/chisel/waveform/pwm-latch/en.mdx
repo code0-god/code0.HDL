@@ -4,8 +4,8 @@
 
 **Intended behavior.** `PwmLatch` produces a pulse-width modulated signal
 with a period of eight cycles. `count` runs 0 to 7 and wraps, and `pwm` is
-high while `count < level`. `level` is therefore the number of high cycles in
-a period, and any value of 8 or more keeps `pwm` high for the whole period.
+high while `count < level`. For `level` from 0 to 8, `level` is the number of
+high cycles in a period; any larger value also keeps `pwm` high for all eight cycles.
 `level` must not follow `duty` directly. It loads `duty` only at the edge that
 ends a period, where `count` goes from 7 back to 0, so a change of `duty` in
 the middle of a period takes effect from the next period. Reset clears both
@@ -29,14 +29,16 @@ Then run the starter and open the waveform.
 
 ## Read the waveform
 
-Find `count`, `last`, `level`, `io_duty`, and `io_pwm`. Each one is recorded
-because it is a port or bound to a `val`. Check three points:
+Look for `count`, `last`, `level`, `io_duty`, and `io_pwm`. Ports and retained
+internal signals appear in the VCD; a Scala `val` alone does not guarantee that
+a separate signal survives optimization. Check three points:
 
 - `io_duty` changes between rising edges, at the time of the poke, in the
   middle of period 3.
 - `level` may change only at the rising edge where `count` returns to 0, the
   edge that ends the cycle in which `last` is high.
-- `io_pwm` falls at the edge where `count` reaches `level`.
+- For `level` from 1 to 7, `io_pwm` falls at the edge where `count` reaches
+  `level`. At 0 it stays low; at 8 or above it stays high for the whole period.
 
 In the starter, `level` is a flat line at 0. After your fix, compare where it
 moves with where `io_duty` moves.

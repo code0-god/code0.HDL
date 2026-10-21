@@ -4,8 +4,8 @@
 
 The `Bool` expression in parentheses after a rule's name is its **explicit condition**, usually
 called its guard. It becomes combinational logic over the start-of-cycle state, evaluated every
-cycle. In a cycle where it is true the rule is ready; in a cycle where it is false the rule does
-nothing, and every register it would have written holds its value.
+cycle. When it is true, the rule may be ready, subject to the method conditions in section 3.
+When it is false, the rule does nothing; a register holds its value unless another rule writes it.
 
 **Form**
 
@@ -29,7 +29,7 @@ endrule
 |---|---|
 | What the guard may read | Any state and value in scope: registers, other values, method results |
 | When it is evaluated | Every cycle, against the values held at the start of that cycle |
-| If you leave it out | The condition is `True`; the rule is ready in every cycle |
+| If you leave it out | The explicit condition is `True`; called methods may still prevent readiness |
 | What it decides | Whether the rule may fire in this cycle; never which value it writes |
 
 A guard is an ordinary `Bool` expression, so the operators of
@@ -56,7 +56,7 @@ still holds 5 many cycles later; only another rule's write, or a reset, changes 
 
 ### 1.3 Ready and fired {#ready-and-fired}
 
-Two words in this course stay apart: a rule is **ready** when its guard is true, and it
+Two words in this course stay apart: a rule is **ready** when its explicit and implicit conditions are true, and it
 **fires** when it actually runs in that cycle. In a design with one rule, or with rules whose
 guards are never true together, the two coincide. Readiness is a fact about the current state;
 firing is a decision the scheduler makes among the ready rules. The case where a ready rule does
@@ -241,8 +241,9 @@ rejected before anything runs.
 ## 6. Apply it: stop exactly at the limit {#apply-stop-at-limit}
 
 The graded problem below is a counter with a `limit` register and the guard
-`count <= limit`. It runs one step past every limit, and because `atLimit` compares against a
-value the counter has already passed, the flag is true for one cycle and then false for good.
+`count <= limit`. For the limits 5 and 2 used here, it runs one step past the limit:
+`atLimit` is true for one cycle, then false until the counter is reset. At the maximum
+4-bit limit, 15, the counter instead wraps to 0 and keeps counting.
 Change only the comparison in the guard. Before running, use the table in section 2 to write
 down the last value the rule reads and the value the register settles at, for the default limit
 5 and for the limit 2 that the testbench sets later.
@@ -308,7 +309,7 @@ A testbench that waits for a condition should bound the wait itself.
 |---|---|
 | guard | combinational condition over start-of-cycle state; chooses the cycles the rule may fire; omitted means `True` |
 | hold | a register written by no firing rule keeps its value; a false guard is an `enable` of 0 |
-| ready vs fired | a true guard makes a rule ready; firing is a separate decision of the scheduler |
+| ready vs fired | true explicit and implicit conditions make a rule ready; firing is a separate decision of the scheduler |
 | stop | a rule that writes what its guard tests stops at the first value that makes the guard false |
 | off by one | `<` stops at the limit, `<=` one past it |
 | composite condition | explicit condition and the implicit condition of every called method; a method that is not ready blocks the whole rule |

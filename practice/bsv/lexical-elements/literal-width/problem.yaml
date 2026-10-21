@@ -2,8 +2,8 @@ title:
   en: "Size the mask literal"
   ko: "마스크 리터럴의 폭 맞추기"
 description:
-  en: "Find the fill literal that widened to the whole context and give the mask its intended width."
-  ko: "문맥 전체 폭으로 채워진 리터럴을 찾아 의도한 폭의 마스크로 고칩니다."
+  en: "Replace the all-ones fill literal with an eight-bit mask that keeps only the low four bits."
+  ko: "모든 비트를 1로 채우는 리터럴을 하위 4비트만 남기는 8비트 마스크로 고칩니다."
 kind: verification
 order: 5
 relatedExample: bsv/lexical-elements#integer-literals

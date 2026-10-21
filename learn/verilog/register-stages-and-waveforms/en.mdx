@@ -22,8 +22,8 @@ end
 ## 2. Decide where you are looking before you compare numbers {#observation-time-table}
 
 A clocked design has one value before the edge and another after it, and a testbench can look at
-either. Every disagreement between a trace and a prediction in this course comes down to which one
-was printed.
+either. If a trace disagrees with your prediction, check which value was printed before deciding
+that the design is wrong.
 
 | How the testbench looks | What it sees | Why |
 |---|---|---|
@@ -321,8 +321,8 @@ The time unit falls back to Icarus's default and the precision to one whole unit
 | VCD `$timescale` | `1s` |
 | The dip on `y_comb` | Still there, but exactly one unit long |
 
-**Note.** Without a `` `timescale ``, the numbers in a waveform have no physical unit, and
-fractional delays silently move to other times.
+**Note.** Without an explicit `` `timescale ``, these examples use Icarus's default unit and
+precision, recorded as `1s` in the VCD. Fractional delays can therefore round to different times.
 
 ## 6. A rising-edge detector compares two samples {#rise-detector-compares-two-samples}
 
@@ -348,7 +348,8 @@ after that edge and stays 1 until the next edge: exactly one period. The model b
 ## 7. Practice: one pulse per rise {#practice-one-pulse-per-rise}
 
 The checkpoint is the Practice problem `rise-pulse`. The starter's `pulse` copies `level`, so a
-level high for three cycles prints three pulses. Its testbench changes `level` on falling edges and
+level high for three cycles produces a three-cycle high output rather than a one-cycle pulse.
+Its testbench changes `level` on falling edges and
 prints on the following falling edge, so each line is the after-edge view. Write the expected
 `pulse` column first, change the one line under the `TODO`, and then check the waveform, not only
 the text: every pulse must span one rising edge to the next, and `pulse` must never move between

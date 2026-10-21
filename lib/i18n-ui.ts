@@ -188,7 +188,7 @@ export const UI: Record<Locale, UiStrings> = {
     darkMode: "다크 모드",
     theme: "테마",
     language: "언어",
-    localeScope: "사이트 전체에 적용된다.",
+    localeScope: "사이트 전체에 적용됩니다.",
     siteNavigation: "사이트 탐색",
     practice: "실습",
     search: "검색",
@@ -211,7 +211,7 @@ export const UI: Record<Locale, UiStrings> = {
     homeDemoLanguages: "카운터 언어",
     homeDemoChoose: "언어를 선택하면 같은 카운터를 그 언어로 작성한 코드를 봅니다.",
     homeDemoShared:
-      "공통 동작: 2비트 카운터가 리셋 뒤 0에서 시작해 클록 에지마다 1씩 더하며 0, 1, 2, 3, 0으로 순환합니다. 새 값은 그 값을 쓴 에지 다음에 관찰됩니다.",
+      "공통 동작: 2비트 카운터가 리셋 뒤 0에서 시작해 클록 에지마다 1씩 더하며 0, 1, 2, 3, 0으로 순환합니다. 새 값은 레지스터를 갱신한 클록 에지 직후에 관찰됩니다.",
     homeDemoCaveat: "세 언어의 실행 결과는 같은 수열을 출력합니다. 내부 구조나 언어 의미까지 같다는 뜻은 아닙니다.",
 
     chooseLearnTitle: "학습 언어 선택",
@@ -234,7 +234,7 @@ export const UI: Record<Locale, UiStrings> = {
     demoWaveform: "파형",
     demoResults: "카운터 결과",
     demoEditHint: "눌러서 수정",
-    demoNoWaveform: "이번 실행은 파형을 만들지 않았다.",
+    demoNoWaveform: "이번 실행에서는 파형이 생성되지 않았습니다.",
     demoStatusPreview: "동작 미리보기",
     demoStatusRunning: "실행 중",
     demoStatusPassed: "성공",

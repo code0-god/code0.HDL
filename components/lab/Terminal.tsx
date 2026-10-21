@@ -28,10 +28,10 @@ export interface TerminalLabels {
 }
 
 const DEFAULT_LABELS: TerminalLabels = {
-  instructions: "명령을 입력해 빌드하고 실행합니다. 동작하는 명령이 미리 채워져 있습니다.",
-  historyHint: "Enter 실행 · ↑ ↓ 이전 명령",
+  instructions: "Enter a command to build and run. A working command is prefilled.",
+  historyHint: "Enter to run · ↑ ↓ command history",
   running: "running…",
-  placeholder: "명령 입력…",
+  placeholder: "enter a command…",
   inputLabel: "terminal command",
   clear: "clear",
 };

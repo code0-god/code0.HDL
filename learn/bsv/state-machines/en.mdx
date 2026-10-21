@@ -153,7 +153,7 @@ state held throughout cycle 1. This example compiles without warnings.
 
 ## 6. Predict a two-state machine {#predict-a-two-state-machine}
 
-The smallest machine has two states and one input. A toggle holds `q`, 0 or 1, and an input
+A simple machine has two states and one input. A toggle holds `q`, 0 or 1, and an input
 `t`: when `t` is 1 the next state is the other one, when `t` is 0 the machine holds. As rules
 that is one rule guarded by `t` writing `q <= ~q`; a false guard is the hold.
 
@@ -187,13 +187,12 @@ want it, including `start`, `done` and the `started` flag its testbench needs.
 
 ## 8. Apply it: replace a conflict with two transitions {#apply-it}
 
-The Practice problem below the example starts from two rules that both read and write the same
-registers in the same cycle, which is the conflict of
+The Practice problem below the example starts from two rules enabled in `AddReady` that both
+read and write the same registers, which is the conflict of
 <Ref docs="bsv/rules-sharing-state">rules that share state</Ref>. Your job is to turn it into
-the machine of section 4: add a phase enum, give each operation its own rule guarded by its
-phase, and write the next phase at the end of each rule. Work in this order: name the phases,
-pick the reset phase, move each operation into its own rule, then check that the printed result
-could only come from the required order.
+the machine of section 4 using the supplied `Phase` enum. Inspect the reset state and the
+transition made by `start`, then correct the next phase after addition and the guard on
+doubling. Check that the printed result could only come from the required order.
 
 <Check
   id="phase-order-evidence"

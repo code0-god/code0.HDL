@@ -38,13 +38,13 @@ Home presents the three courses equally and selects none for a new visitor.
 
 ### Learn
 
-Learn is one textbook per course, with one table of contents, one reading order and one record of progress. There is no separate lesson list or reference shelf: reading in order and looking a rule up are two ways into the same prose.
+Learn is one textbook per course, with one table of contents, one reading order and one record of progress. Reading in order and looking a rule up are two ways into the same prose.
 
+- **Current inventory** (2026-10-21): 8 Fundamentals chapters; 24 BSV chapters and 52 BSV Practice problems; 13 Verilog chapters and 13 Verilog Practice problems; 17 Chisel chapters and 30 Chisel Practice problems.
 - **Structure**: course → chapter → section. `learn/{course}/course.yaml` is the only source of chapter order and part headings (basics, applied, advanced); chapter numbers, previous/next, the overview and progress derive from it. URLs carry chapter ids, never numbers: `/learn/{locale}/{course}/{chapter}#{section}`.
 - **Fundamentals** (`/learn/{locale}/fundamentals`): eight language-neutral chapters (bits and numbers; logic and truth tables; wiring and combinational circuits; width and sign; state and registers; clock, reset and enable; waveforms and time; design and verification), with worked examples, browser experiments labelled as concept experiments, judged checks, and a variation. They are optional and never lock a course; a language chapter links the exact fundamentals section it assumes.
 - **Language courses** (`/learn/{locale}/{hdl}`): one overview (outcomes, prerequisites, a single `Start` or `Continue`, every chapter with its one-line goal and progress, the Practice index) and the chapters in order, from a first module to the language's advanced rules. A chapter states its objectives and what it assumes, explains the idea, shows the code and asks for a prediction, runs it, interprets output and waveform, gives the exact rules and caveats, and ends in checks and Practice. Detailed rules (BSV CF/SB/SBR and the scheduling semantics, Verilog event regions, X/Z and literal rules, Chisel width and elaboration rules) live in the chapters that first teach them or in advanced chapters of the same table of contents.
 - **Search** (`/learn/{locale}/search`): indexes the chapters themselves — titles, summaries, section headings, syntax names and concept terms in both locales — and opens the exact section. A search visit does not move the continue position.
-- Old lesson and reference addresses resolve to the chapter and section that absorbed them; nothing is indexed under them.
 
 ### Practice
 

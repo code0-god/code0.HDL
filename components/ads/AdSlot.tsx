@@ -1,8 +1,8 @@
 /**
  * A place an ad could go. It renders nothing.
  *
- * No advertising script is loaded anywhere in this project, and this component
- * is the only thing that would ever place one. It stays inert until
+ * The root layout loads the advertising script, but this component is the only
+ * thing that would place an ad unit. It stays inert until
  * NEXT_PUBLIC_ADS_ENABLED is set *and* something is written in the branch below,
  * so a slot can be positioned and reviewed in the layout long before there is
  * anything to fill it — and so turning ads on is one deliberate edit rather than

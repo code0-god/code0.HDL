@@ -268,5 +268,5 @@ and the example of section 4 would print the compiler's choice for four of the e
 | `if (c) … else …` | a runtime condition becomes a multiplexer; in an action, the writes in a branch happen only when it is true |
 | `case (x) … default: … endcase` | compare against constants; first match wins; a decoder followed by a multiplexer |
 | every path assigns | otherwise `P0042` (for `if`) and error `G0028` once the value is used; no latch is created |
-| `?` | don't-care: the compiler's choice, legal only where unobservable; never in visible state, never `mkReg(?)` |
+| `?` | don't-care: the compiler's choice, safe only where unobservable; do not use it for a required reset value |
 | `Type { field: value }`, `v.field` | build and read a struct; a `valid` flag can make a `payload` unobservable by protocol |

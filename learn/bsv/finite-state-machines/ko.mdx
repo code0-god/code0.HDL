@@ -57,12 +57,13 @@ FSM controller <- mkFSM(process);
 
 ### 1.2 `FSM` 인터페이스 {#the-fsm-interface}
 
-`mkFSM`이 반환하는 인터페이스에는 method가 세 개 있습니다.
+`mkFSM`이 반환하는 인터페이스에는 method가 네 개 있습니다.
 
 | method | 동작 |
 |---|---|
 | `start` | 새 실행을 시작합니다. 컨트롤러가 유휴 상태일 때만 호출할 수 있습니다 |
 | `done` | 컨트롤러가 유휴 상태이면 `True`, 실행 중이면 `False`입니다 |
+| `waitTillDone` | 상태를 바꾸지 않는 `Action`이며 컨트롤러가 완료된 때만 준비됩니다. 실행을 시작한 뒤에 사용합니다 |
 | `abort` | 남은 문장을 수행하지 않고 실행을 중단합니다 |
 
 `done`은 첫 `start` 전에도 `True`이고, 마지막 문장이 끝난 뒤 다시 `True`가 됩니다.
@@ -458,7 +459,7 @@ endseq
 | 주제 | 핵심 |
 |---|---|
 | `Stmt` | 제어 흐름의 기술입니다. `mkFSM`에 전달하기 전에는 아무 일도 하지 않습니다 |
-| `mkFSM` | 컨트롤러 상태와 `rule`을 만들고 `start`, `done`, `abort`를 제공합니다 |
+| `mkFSM` | 컨트롤러 상태와 `rule`을 만들고 `start`, `done`, `waitTillDone`, `abort`를 제공합니다 |
 | `done` | 첫 `start` 전을 포함해 유휴 상태이면 항상 참입니다 |
 | `seq` | Action 하나가 단계 하나이며, 다음 단계는 반영된 값을 읽습니다 |
 | `action ... endaction` | 쓰기를 한 단계로 묶습니다. 읽기는 시작 시점의 상태를 봅니다 |

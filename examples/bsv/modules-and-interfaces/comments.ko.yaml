@@ -1,41 +1,40 @@
 "An interface is a type: a named collection of methods. The parameter makes it work for any element type that can be stored in hardware.": |
   인터페이스는 타입이다. 이름 붙은 메서드의 모음이다.
-  매개변수 덕에 하드웨어에 담을 수 있는 모든 원소 타입에 쓰인다.
+  매개변수로 하드웨어에 저장할 수 있는 원소 타입을 지정한다.
 "A module is parameterised the same way. Provisos state what the compiler must know about the type for this body to be legal — here, that the element can be represented as bits.": |
-  모듈도 같은 방식으로 매개변수를 받는다. provisos는 이 본문이
-  유효하려면 컴파일러가 타입에 대해 알아야 하는 것을 명시한다.
-  여기서는 원소가 비트로 표현 가능하다는 것이다.
+  모듈도 같은 방식으로 매개변수를 받는다. proviso는 본문에 필요한
+  타입 제약을 명시한다. 여기서는 원소를 비트로 표현할 수 있어야 한다.
 "An implicit condition. Callers cannot push a full stack; the compiler makes any rule that tries wait instead.": |
-  암묵 조건. 가득 찬 스택에는 push할 수 없다.
-  시도하는 rule은 컴파일러가 기다리게 만든다.
+  implicit condition. 가득 찬 스택에는 push할 수 없다.
+  push가 준비되지 않으면 호출하는 rule도 실행되지 않는다.
 "An ActionValue method does both: it changes state and returns a value. Shifting toward index 0 is what makes the next element the new top; decrementing depth alone would leave top returning the same value.": |
-  액션값 메서드는 둘 다 한다. 상태를 바꾸면서 값을 반환한다.
+  ActionValue method는 상태를 바꾸면서 값을 반환한다.
   인덱스 0 쪽으로 밀어야 다음 원소가 새 top이 된다.
   깊이만 줄이면 top이 계속 같은 값을 반환한다.
 "Instantiation binds a module to an interface with <-. The element type is inferred from how the stack is used.": |
-  <- 는 모듈을 인터페이스에 결합하는 인스턴스화다.
+  <-로 모듈을 인스턴스화하고 인터페이스를 이름에 연결한다.
   원소 타입은 스택이 쓰이는 방식에서 추론된다.
 "<- runs the ActionValue method and binds its result, the same arrow that instantiates a module.": |
-  <- 는 액션값 메서드를 실행하고 반환값을 결합한다. 모듈 인스턴스화와 같은 화살표다.
-  여기서 =는 컴파일되지 않는다.
+  <-는 ActionValue method를 실행하고 반환값을 이름에 결합한다.
+  모듈 인스턴스화와 같은 기호다.
 "An interface declares what a module offers. A value method reads state and returns a result without changing anything.": |
-  인터페이스는 모듈이 제공하는 것을 선언한다. 값 메서드는 상태를 읽어 결과를
+  인터페이스는 모듈이 제공하는 것을 선언한다. value method는 상태를 읽어 결과를
   반환하며 아무것도 변경하지 않는다.
 "The module is instantiated with <-, and the result is its interface.": 모듈은 <-로 인스턴스화하며, 그 결과가 인터페이스다.
-"An Action method changes state and returns nothing.": 액션 메서드는 상태를 변경하고 아무 값도 반환하지 않는다.
+"An Action method changes state and returns nothing.": Action method는 상태를 변경하고 아무 값도 반환하지 않는다.
 "The value method observes the state at the start of the rule, so this prints the count before bump takes effect.": |
-  값 메서드는 규칙이 시작될 때의 상태를 읽는다. 따라서 bump가 반영되기 전의
+  value method는 rule이 시작될 때의 상태를 읽는다. 따라서 bump가 반영되기 전의
   값을 출력한다.
-"An ActionValue method does both: it changes state and returns a value.": 액션값 메서드는 상태를 변경하고 값도 반환한다.
+"An ActionValue method does both: it changes state and returns a value.": ActionValue method는 상태를 변경하고 값도 반환한다.
 "Binding the result of an ActionValue method uses <-, the same operator module instantiation uses.": |
-  액션값 메서드의 결과는 <-로 받는다. 모듈 인스턴스화와 같은 연산자다.
+  ActionValue method의 결과는 <-로 받는다. 모듈 인스턴스화와 같은 연산자다.
 "The interface declares the method without its condition. The if clause belongs to the definition below.": |
   인터페이스는 조건 없이 메서드를 선언한다. if 절은 아래 정의에 붙는다.
 "The if clause is an implicit condition. When it is false the method is not ready, and every rule calling it is blocked.": |
-  if 절이 암묵 조건이다. 조건이 거짓이면 메서드가 준비되지 않으며, 그 메서드를
-  호출하는 모든 규칙이 막힌다.
+  if 절이 implicit condition이다. 조건이 거짓이면 method가 준비되지 않으며,
+  호출하는 rule도 실행되지 않는다.
 "No condition here mentions depth. The rule stops firing because push stops being ready.": |
-  이 규칙에는 depth를 검사하는 조건이 없다. push가 준비되지 않으면서 규칙이
-  멈춘다.
+  이 rule에는 depth를 검사하는 조건이 없다. push가 준비되지 않으면 rule도
+  실행되지 않는다.
 "A rule with no condition: it is ready in every clock cycle.": |
   조건이 없는 rule: 매 클록 사이클 준비된다.

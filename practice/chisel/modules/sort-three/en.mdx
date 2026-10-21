@@ -66,12 +66,12 @@ have the names you need for `min` and `mid`.
 
 A hierarchy is wiring between instances. Each `Module(...)` call places one more
 copy of a child, and the parent decides what that copy sees by driving its
-inputs. A sorting network is correct only if every pair that might be out of
-order meets in some comparator.
+inputs. In this three-input network, the two remaining candidates must be
+compared before they can be assigned to `min` and `mid`.
 </details>
 
 ## Transfer experiment
 
-Predict how many `Sort2` instances a four-input sorter needs, and which pairs
-the last comparator must order. Count the instances the same way the modules
-chapter counts `ELABORATE` lines.
+Sketch a four-input sorting network built from `Sort2` instances. Identify the
+values each comparator receives and count the instances in your design, the
+same way the modules chapter counts `ELABORATE` lines.

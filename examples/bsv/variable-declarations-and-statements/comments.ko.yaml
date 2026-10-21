@@ -1,7 +1,8 @@
 "The declared Percent type selects this Literal instance for an unsized integer literal.": |
   선언된 Percent 타입이 크기 미지정 정수 리터럴에 쓸 이 Literal 인스턴스를 선택한다.
-"The representation stores ten basis points for each whole percentage.": |
-  저장 표현은 1퍼센트마다 10 basis point를 기록한다.
+"Store tenths of a percentage point; basisPoints is a legacy name.": |
+  정수로 주어진 퍼센트 값에 10을 곱해 저장한다.
+  필드 이름과 달리 저장 단위는 basis point가 아니라 0.1퍼센트포인트다.
 "The semantic range is narrower than every value the ten-bit field can represent.": |
   의미상 허용 범위는 10비트 필드로 표현할 수 있는 범위보다 좁다.
 "A slice write preserves bits outside the selected range.": |

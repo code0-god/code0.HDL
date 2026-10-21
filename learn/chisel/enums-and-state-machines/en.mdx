@@ -263,8 +263,8 @@ Work it out with this trace:
 
 ### 3.1 From enum to bits: `asUInt` {#from-enum-to-bits-asuint}
 
-`asUInt` returns the value's number as a `UInt` of the enum's width. It always
-succeeds, because every enum value is a declared bit pattern.
+`asUInt` returns the enum's bits as a `UInt` of the same width. It does not
+check whether those bits are a declared value; use the flag from `safe` when decoding raw input.
 
 **Syntax**
 

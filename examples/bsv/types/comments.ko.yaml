@@ -1,9 +1,9 @@
-"Five bits into a four-bit variable: rejected before any circuit exists.": 5비트를 4비트 변수에 대입한다. 회로가 만들어지기 전에 거부된다.
+"Five bits into a four-bit variable: rejected before any circuit exists.": 5비트를 4비트 변수에 대입하므로 회로가 생성되기 전에 컴파일 오류가 발생한다.
 "The number in Bit#(n) is the width, and it is part of the type.": Bit#(n)의 수는 폭이며 타입의 일부다.
 "Concatenation adds the widths: 4 + 8 fixes this type, not the declaration.": 결합은 폭을 더한다. 이 타입은 선언이 아니라 4 + 8이 정한다.
 "The same four bits under two types. unpack reinterprets, it moves no wires.": 같은 네 비트를 두 타입으로 읽는다. unpack은 해석만 바꾼다.
-"No concrete type here. The proviso supplies pack and names the width n.": 구체적인 타입이 없다. 프로비소가 pack을 제공하고 폭 n에 이름을 붙인다.
-"Each call site settles t on its own, and the width follows from it.": 호출 지점마다 t가 따로 확정되고 폭이 그것을 따른다.
-"The proviso pins m to n + 4, so the return width comes from the argument.": 프로비소가 m을 n + 4로 고정한다. 반환 폭은 인자에서 나온다.
+"No concrete type here. The proviso supplies pack and names the width n.": 구체적인 타입은 아직 정해지지 않았다. proviso는 pack을 요구하고 타입의 비트 폭을 n과 연결한다.
+"Each call site settles t on its own, and the width follows from it.": 각 호출에서 t가 따로 결정되고, 그 타입에 따라 폭이 정해진다.
+"The proviso pins m to n + 4, so the return width comes from the argument.": proviso가 m을 n + 4로 제약한다. 반환 폭은 인자 폭에 따라 정해진다.
 "n is 4 on the first call and 2 on the second, so m is 8 and then 6.": 첫 호출에서 n은 4, 둘째에서 2다. 따라서 m은 8, 그다음 6이다.
-"SizeOf#(T) is a type, not a number. valueOf brings it down to an Integer.": SizeOf#(T)는 수가 아니라 타입이다. valueOf가 Integer로 내린다.
+"SizeOf#(T) is a type, not a number. valueOf brings it down to an Integer.": SizeOf#(T)는 값이 아니라 numeric type이다. valueOf로 Integer 값으로 변환한다.

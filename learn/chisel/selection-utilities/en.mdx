@@ -225,7 +225,7 @@ requester asked".
 
 ### 3.2 `Mux1H`: exactly one selector is true {#mux1h-exactly-one-selector-is-true}
 
-`Mux1H` assumes the selectors are one-hot: at most one of them is 1. With that
+`Mux1H` assumes the selectors are one-hot: exactly one of them is 1. With that
 promise it needs no chain at all. It ANDs every value with its selector and ORs the
 results together.
 
@@ -244,10 +244,10 @@ val y = Mux1H(grant, values)   // grant: UInt(4.W), one-hot
 | `grant` | True selectors | `y` |
 |---|---|---|
 | `0100` | 2 | 33 |
-| `0000` | none | 0, since every value is ANDed with 0 |
+| `0000` | none | undefined by the contract; this UInt implementation returns 0 |
 | `0110` | 1 and 2 | undefined by the contract; this version returns 22 OR 33 = 55 |
 
-The AND-OR structure is shallower and smaller than a priority chain. The price is
+The AND-OR structure can reduce selection depth; final area and timing depend on the payload and synthesis. The price is
 that a broken promise produces a value that belongs to no input, and neither Chisel
 nor the simulator warns you.
 
@@ -341,7 +341,7 @@ choose among them:
 |---|---|---|
 | `lowFirst` | `PriorityMux` | The lowest-numbered request wins |
 | `highFirst` | `MuxCase` listing requester 3 down to 0, default 0 | The highest-numbered request wins |
-| `oneHot` | `Mux1H` | Assumes at most one request |
+| `oneHot` | `Mux1H` | Requires exactly one request |
 
 <Example id="priority" file="Pick.scala" />
 
@@ -478,7 +478,7 @@ builds whole configurations on it.
 | `MuxLookup(k, d)(pairs)` | A sparse table keyed by a `UInt` or enum | Second argument list; duplicate keys: the last one wins |
 | `VecInit(...)(i)` | A dense table indexed from 0 | A hardware index builds a multiplexer; a Scala `Seq` cannot take one |
 | `PriorityMux(sels, values)` | A priority-ordered request vector | Lowest index wins; no default, falls to the last value |
-| `Mux1H(sels, values)` | A selector that is one-hot by construction | AND-OR, smallest and shallowest; undefined if the promise breaks |
+| `Mux1H(sels, values)` | A selector that is one-hot by construction | AND-OR; final size and depth depend on synthesis; undefined if the promise breaks |
 
 ## 8. Check your understanding {#check-your-understanding}
 
@@ -521,8 +521,8 @@ builds whole configurations on it.
 
    `PriorityMux` builds a chain of two-way multiplexers, N - 1 levels deep for N
    inputs before synthesis restructures it. `Mux1H` builds AND gates feeding one OR,
-   which is shallower and smaller but only correct when at most one selector is
-   true.
+   which can be shallower than a priority chain; its result is guaranteed only when
+   exactly one selector is true.
 
    </details>
 

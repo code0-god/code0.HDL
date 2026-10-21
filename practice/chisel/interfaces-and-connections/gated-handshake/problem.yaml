@@ -3,7 +3,7 @@ title:
   ko: "ready-valid 밸브를 양방향으로 닫기"
 description:
   en: "Drive the backward ready signal of a gated Decoupled stage so that producer and consumer agree on every transfer."
-  ko: "게이트가 달린 Decoupled 단의 역방향 ready를 구동해 생산자와 소비자가 모든 전송에 합의하게 합니다."
+  ko: "통과 조건이 있는 Decoupled 단에서 역방향 ready를 구동해 생산자와 소비자가 같은 전송을 인식하게 합니다."
 kind: implementation
 order: 17
 relatedExample: chisel/interfaces-and-connections#decoupled-queue

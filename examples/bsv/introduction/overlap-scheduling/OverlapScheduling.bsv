@@ -18,7 +18,7 @@ module mkTop(Empty);
     right <= 2;
   endrule
 
-  // Both rules are ready in phase 1 but conflict on the write to winner.
+  // Both rules read and write winner in phase 1, creating a read/write cycle.
   // bsc makes a deterministic choice for this build; source order and
   // fairness are not language guarantees.
   rule chooseOne (phase == 1 && winner == 0);

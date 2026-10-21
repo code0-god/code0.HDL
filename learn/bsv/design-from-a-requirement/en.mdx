@@ -103,7 +103,7 @@ cases the grader is likely to check and what each should show.
 | reset | after clear, then enable | counting resumes from 0 |
 
 The design is finished when every row behaves, not when the sample output looks right. A fixed
-constant, a missing `else`, or a priority the wrong way round each fails exactly one row.
+constant, an unintended write in the hold case, or reversed priority can fail different rows.
 
 ## 6. Apply it: two problems {#apply-it}
 
@@ -116,8 +116,8 @@ its own and is the complement of the OR.
 
 The graded problem, `modules-and-interfaces/clear-enable-counter`, is the counter of this
 chapter. Work in this order: read the interface the problem declares, instantiate the register,
-write the action with the priority from section 3, and read any value method straight from the
-register as <Ref docs="bsv/a-module-and-its-interface">the first chapter</Ref> required. Run,
+write the action with the priority from section 3, and make this problem's `value` method report
+the register unchanged, as in <Ref docs="bsv/a-module-and-its-interface">the first chapter</Ref>. Run,
 compare with your table from section 4, then submit for grading. Grading checks the rows of
 section 5 against your module.
 

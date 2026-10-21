@@ -43,8 +43,13 @@ of the fix. Explain from your width table why it now works.
   on the next enabled cycle.
 - Counters hold their values while `en` is low.
 - Reset returns all three to 0.
-- The fix lives in the configuration, so any limit works, not only these three.
-  A fixed width that happens to fit one limit is not a repair.
+- Derive the width from the configuration rather than choosing a fixed width
+  that happens to fit the three supplied limits.
+
+For additional configurations, keep `limit` positive and `limit + 1` within
+Scala's `Int` range. The bank's unchanged 8-bit count outputs must also be able
+to represent the chosen limits; they are separate from the internal register
+width.
 
 ## Progressive hints
 

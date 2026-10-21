@@ -18,8 +18,8 @@ the interface, the adapter, the foreign-function declaration, and `mkTop`.
 2. Follow the result through `encode` into `foreignEchoByte`. In the default
    Run, the `else` branch defines a BSV stand-in with the same signature that
    returns its argument, so the display shows exactly what would cross the C
-   boundary. With a real C file the import branch is used instead; the typed
-   contract is the same.
+   boundary. Defining `PRACTICE_REAL_BDPI` selects the import branch instead;
+   the build must also link the C implementation. The typed contract is the same.
 3. Before pressing **Run**, predict the starter's output, then predict the
    output after a correct repair for `32'h1234`. Which byte survives, and which
    bits are discarded?

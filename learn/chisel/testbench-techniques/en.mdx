@@ -94,7 +94,7 @@ If the design never raises the signal, the loop never ends on its own.
 ### 3.2 The idle-cycle timeout {#the-idle-cycle-timeout}
 
 chiseltest guards each clock with an **idle-cycle timeout**. Every `step`
-counts one idle cycle. Every poke of any input sets the count back to 0.
+counts one idle cycle. A poke that changes an input value sets the count back to 0; poking the same value does not.
 `peek` and `expect` do not change it. When the count reaches the limit, the
 test fails with a `TimeoutException`.
 
@@ -108,7 +108,7 @@ dut.clock.setTimeout(0)        // disables the check
 | Call between steps | Effect on the idle count |
 |---|---|
 | `step()` | Adds one |
-| `poke` of any input | Resets to 0 |
+| `poke` that changes an input value | Resets to 0; the same value leaves it unchanged |
 | `peek`, `expect` | None |
 
 A wait loop only peeks, so its steps keep adding up until the limit stops it.
@@ -207,7 +207,7 @@ clock, so `done` cannot change and the timeout never triggers.
    <details>
    <summary>Show answer</summary>
 
-   Only pokes reset the count; reading a signal does not change the design's inputs. If polling
+   Only pokes that change an input value reset the count; reading a signal does not change the design's inputs. If polling
    reset the count, a wait loop for a signal that never arrives would never time out.
 
    </details>

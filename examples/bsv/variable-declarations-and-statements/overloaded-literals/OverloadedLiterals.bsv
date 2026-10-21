@@ -6,8 +6,7 @@ typedef struct {
 
 instance Literal#(Percent);
   function Percent fromInteger(Integer value);
-    // The representation stores ten basis points for each whole
-    // percentage.
+    // Store tenths of a percentage point; basisPoints is a legacy name.
     return Percent { basisPoints: fromInteger(value * 10) };
   endfunction
 

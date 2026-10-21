@@ -76,7 +76,7 @@ information; it does not physically hide `payload`.
 
 ## Extension experiment
 
-After the required repair, replace the invalid payload with two different
-concrete constants in separate runs. Compare the raw payload display with the
-caller's valid/invalid decision. Explain why the payload may change while the
-protocol result must not.
+On paper, replace the invalid payload with two different concrete constants.
+Predict the caller's valid/invalid decision in each case without reading or
+printing the invalid payload. Explain why changing those bits must not change
+the protocol result. Keep the fixed `mkTop` unchanged.

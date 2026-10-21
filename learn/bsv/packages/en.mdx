@@ -12,9 +12,10 @@ and <Ref docs="bsv/readiness-and-module-boundaries">Readiness, module arguments,
 
 ### 1.1 The basic form {#package-basic-form}
 
-A package starts with `package` and ends with `endpackage`. Inside, `export`
-declarations come first, then `import` declarations, then the top-level
-definitions.
+A package starts with `package` and ends with `endpackage`. The form below puts
+`export` before `import`, but the compiler also accepts an `import` followed by
+an `export`, as in the re-export example. This is not a required ordering
+between the two declarations.
 
 **Syntax**
 
@@ -268,7 +269,7 @@ boundaries come from `(* synthesize *)`, not from packages.
 
 | Change | Expected result |
 |---|---|
-| Set `limit` in `Tally.bsv` to 7 | Same output: `stop` ends the run in the cycle where `count` is 5 |
+| Set `limit` in `Tally.bsv` to 7 | On the supplied toolchain, the output is unchanged: `stop` ends the run at `count` = 5, even though `increment` is still ready there |
 | Set `limit` in `Tally.bsv` to 3 | `count` stops at 3, `stop` never becomes ready, and the simulation never ends |
 | Remove `mkTally` from the `export` list | Compiling `Top.bsv` fails with ``T0004 Unbound variable `mkTally'`` |
 

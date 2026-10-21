@@ -65,9 +65,8 @@ that edge.
   explanation="The contract counts modulo 16, and a 4-bit register does exactly that: 15 + 1 is 16, whose low four bits are 0000. No extra branch is needed for this wrap, unlike the decade counter."
 />
 
-The boundary cases in the table are the ones to carry into the problem: the clear while enabled,
-the hold with both inputs low, and the wrap from 15. Add a reset in the middle of a count if the
-problem's testbench has one.
+Carry the table's clear-while-enabled and hold cases into the problem. Also check the wrap from
+15 to 0: the short input sequence above never reaches 15, so the table does not test that boundary.
 
 ## 4. Read the testbench before you read the trace {#read-the-testbench-first}
 
@@ -90,7 +89,7 @@ before you run.
 ## 5. Check the way the grader checks {#check-like-the-grader}
 
 The public testbench prints a few rows. The grader drives more patterns and compares every one, so
-the rows you can see are a start, not a proof. Before you press grade, walk your code by hand through
+the rows you can see are a start, not a proof. Before you press `Submit`, walk your code by hand through
 the boundary cases from section 1: the largest value, the wrap, both inputs active at once, and the
 first edge after reset. Each should be one line of reasoning, not a guess. If a row disagrees with
 your prediction, decide first whether the design or your reading of the sampling time is wrong; the

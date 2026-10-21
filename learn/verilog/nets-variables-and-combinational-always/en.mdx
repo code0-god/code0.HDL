@@ -58,9 +58,9 @@ The opposite case, `assign` to a variable, depends on the language version.
 
 The examples in this course are compiled with `-g2012`.
 
-**Tip.** SystemVerilog's `logic` type was introduced to blur the `wire`/`reg` distinction. This
-course sticks with `wire` and `reg` so that the difference between nets and variables stays visible
-in the code.
+**Tip.** SystemVerilog's `logic` is a four-state data type, not a replacement for the net/variable
+distinction: `logic y;` declares a variable, while `wire logic y;` declares a net. This course uses
+`wire` and `reg` to keep that distinction visible.
 
 ## 4. The first way: assign with ?: {#assign-with-conditional-operator}
 
@@ -158,7 +158,8 @@ the three columns ever differ?
 
 **Check the result.** The `SEL` lines read `0`, `1`, `1`, `0`, the values of `a`, `b`, `c`, `d`, and
 the three columns agree on every line. The last line is `COMPARED 64 combinations mismatches=0`: over
-every possible input, the three descriptions are the same circuit.
+all 64 binary input combinations, the three descriptions agree. This comparison does not test
+select values containing `x` or `z`.
 
 **Change one thing.** In `mux4_case`, delete the line `default: y = d;` and run again. Predict the
 `SEL 3` line first.

@@ -145,8 +145,10 @@ the `SizedLiteral` typeclass instead of `Literal`.
 ### 2.2 Example: a literal with a domain meaning {#example-overloaded-literals}
 
 A user-defined type can give a literal its own meaning. In
-`OverloadedLiterals.bsv`, a `Percent` stores ten basis points per percent in a
-ten-bit field. Read the struct first, then the two instance functions:
+`OverloadedLiterals.bsv`, a `Percent` stores each whole percentage multiplied by
+ten in a ten-bit field. Despite the name `basisPoints` and the printed unit, this
+scale represents tenths of a percentage point, not basis points. Read the struct
+first, then the two instance functions:
 `fromInteger` converts a source integer into the stored unit, and
 `inLiteralRange` answers whether a source integer belongs to the type's
 domain.
@@ -164,7 +166,7 @@ domain.
   question="Percent utilization = 37; — what does basisPoints hold afterwards?"
   options={["37: the literal is copied into the field", "370: the declared type selected Literal#(Percent), whose fromInteger multiplies by ten", "Nothing: a struct cannot be assigned an integer literal, T0051"]}
   answer="370: the declared type selected Literal#(Percent), whose fromInteger multiplies by ten"
-  explanation="The token 37 has no type of its own. The declaration Percent supplies the type, so fromInteger(37) of the Literal#(Percent) instance runs and stores 37 * 10 = 370 basis points."
+  explanation="The token 37 has no type of its own. The declaration Percent supplies the type, so fromInteger(37) of the Literal#(Percent) instance runs and stores 37 * 10 = 370 in basisPoints."
 />
 
 <Example id="overloaded-literals" file="OverloadedLiterals.bsv" note="the declared type, not the token, picks fromInteger" />
@@ -181,7 +183,7 @@ domain.
 **Try it yourself.**
 
 1. Change `Percent full = 100;` to `Percent full = 101;`. Unlike `UInt#(8)`,
-   the build still succeeds, and the second line reports 1010 basis points.
+   the build still succeeds, and the second line prints the stored value 1010.
    Current `bsc` does not call a user-defined `inLiteralRange` automatically;
    the function documents the domain and can be called explicitly, but it does
    not stop a bad literal by itself. Restore 100 afterwards.
@@ -365,7 +367,7 @@ Initialize the variable before the `if`, or assign it in every branch.
    <details>
    <summary>Show answer</summary>
 
-   `Percent full = 101;` compiles and stores 1010 basis points, because `bsc`
+   `Percent full = 101;` compiles and stores 1010 in `basisPoints`, because `bsc`
    does not call a user-defined `inLiteralRange` automatically.
    `UInt#(8) c = 300;` stops during elaboration with `T0051`, because built-in
    types check their literal range.
@@ -373,6 +375,6 @@ Initialize the variable before the `if`, or assign it in every branch.
    </details>
 
 The Practice problems of this chapter follow the two examples. Below the percent
-example, a `Percent` instance stores the wrong number of basis points and accepts
+example, a `Percent` instance applies the wrong scaling factor and accepts
 values outside its domain. Below the bit-count example, you build a counting
 function that currently ignores its input.

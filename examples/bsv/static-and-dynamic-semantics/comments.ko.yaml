@@ -1,12 +1,12 @@
-"Both rules are enabled together and both write the same state. The compiler must choose one and report the conflict.": |
-  두 rule이 함께 활성화되고 같은 상태에 값을 쓴다. 컴파일러는 하나를 선택하고
+"Both rules read and write phase, so neither can precede the other. The compiler must choose one and report the conflict.": |
+  두 rule이 phase를 읽고 쓰므로 어느 쪽도 다른 쪽보다 먼저 실행될 수 없다. 컴파일러는 하나를 선택하고
   충돌을 보고해야 한다.
 "Correct behavior cannot depend on which rule wins this arbitrary priority choice.": |
   올바른 동작은 임의적인 우선순위 선택에서 어떤 rule이 이기는지에 의존하면 안 된다.
 "Both right-hand sides read the same rule-entry state before either register changes.": |
   두 우변은 어느 레지스터도 바뀌기 전의 같은 rule 진입 상태를 읽는다.
 "The two writes commit together as one atomic state transition.": |
-  두 쓰기는 하나의 원자적 상태 전이로 함께 commit된다.
+  두 쓰기는 하나의 원자적 상태 전이로 함께 반영된다.
 "Each phase enables exactly one rule, so scheduling does not need an arbitrary priority.": |
   각 phase에서는 정확히 한 rule만 활성화되므로 scheduling에 임의적인 우선순위가
   필요하지 않다.

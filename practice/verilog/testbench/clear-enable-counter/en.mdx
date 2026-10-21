@@ -20,7 +20,7 @@ Hidden grading starts the same way.
 No finished code is given: the starter's `always` block only keeps `q` as it is. Keep the ports and
 the public testbench below the marker; design the inside of the block.
 
-**Note.** The earlier intro-counter problem has a different contract, stopping at 5. This counter
+**Note.** The BSV track's intro-counter problem has a different contract, stopping at 5. This counter
 never stops; it wraps every 16.
 
 ## 2. Reading the public testbench
@@ -38,8 +38,8 @@ the `AFTER` lines of the counter-trace example in the Testbench chapter.
 | 10 | `clear = 1`: back to 0 |
 | 11 | `clear = 0`: counting resumes |
 
-Before editing, write `q` for cycles 0 to 13. Because inputs change on the falling edge, the
-`enable = 0` of cycle 6 first shows its effect on the line for cycle 7.
+Before editing, write `q` for cycles 0 to 13. The falling edge before the cycle 6 rising edge
+sets `enable = 0`, so the cycle 6 line already shows the held value.
 
 ## 3. Completion conditions
 

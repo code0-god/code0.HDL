@@ -7,13 +7,13 @@ summary:
 objectives:
   en:
     - Read a BSV file as a package of modules and name the interface each module provides
-    - Run a one-rule program, predict its output, and explain why a rule with no condition fires in every cycle
+    - Run a one-rule program, predict its output, and explain why its unguarded rule can fire in every cycle
     - Recognise a value method by its return type and treat it as an observation
     - Instantiate a module with <- and read its value method from a testbench rule
     - Predict what a design prints before running it, and tell elaboration from execution
   ko:
     - BSV 파일을 모듈을 담은 패키지로 읽고, 각 모듈이 제공하는 인터페이스를 찾습니다
-    - rule 하나짜리 프로그램을 실행해 출력을 예측하고, 조건 없는 rule이 매 사이클 실행되는 이유를 설명합니다
+    - rule 하나짜리 프로그램을 실행해 출력을 예측하고, 이 프로그램의 조건 없는 rule이 매 사이클 실행될 수 있는 이유를 설명합니다
     - 반환 타입으로 value method를 알아보고 관찰로 다룹니다
     - 모듈을 <-로 인스턴스화하고 테스트벤치 rule에서 value method를 읽습니다
     - 실행 전에 출력을 예측하고, elaboration과 실행을 구분합니다

@@ -201,7 +201,8 @@ lines that test a single row.
 | `t=95`, `t=105` | 1 | 0 on both edges, with `enable` 1 and then 0 |
 | `t=115` | 3 | 1, counting again from 0 |
 
-On every line `prev` and `count` differ unless the contract says hold or the register was already 0.
+On every increment or wrap line, `prev` and `count` differ. They agree on a hold line or when
+reset writes 0 to a register that was already 0.
 That is the edge itself: the chain reads the old value, and the new value exists only after the
 nonblocking updates of the time step.
 

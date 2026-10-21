@@ -218,8 +218,8 @@ is running; the simulator writes it when the test ends. A copy placed inside the
 to copy.
 
 **Caution.** Check that the file exists before copying, and throw an exception if it does not.
-Without that check, a missing annotation or a wrong path ends in a run that succeeds and simply shows
-no waveform.
+`Files.copy` also throws if the source is missing; the explicit check supplies a clearer message
+with the expected VCD path when the annotation is missing or the test name is wrong.
 
 ## 7. Example: the same story as a waveform {#example-blinker-waveform}
 

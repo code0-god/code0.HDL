@@ -9,7 +9,7 @@
 "A range selects bits; the result is as wide as the range.": |
   범위는 비트를 선택하며 결과 폭은 범위의 폭과 같다.
 "Braces join pieces left to right, most significant first.": |
-  중괄호는 왼쪽부터 잇는다. 첫 항목이 최상위 비트다.
+  중괄호는 왼쪽부터 비트를 잇는다. 첫 항목이 최상위 쪽에 놓인다.
 "A wider value loses its top bits; a narrower one is zero-extended.": |
   넓은 값은 상위 비트를 잃고, 좁은 값은 0으로 확장된다.
 "Give continuous assignments a time step to settle before printing.": |
@@ -31,15 +31,15 @@
 "A 4-bit target keeps the low four bits of 17; a 5-bit target keeps the carry.": |
   4비트 대상에는 17의 하위 4비트만 남고, 5비트 대상에는 자리올림까지 남는다.
 "Unsigned 5 - 12 wraps around modulo 16.": |
-  부호 없는 5 - 12는 16을 법으로 한 바퀴 돌아간다.
+  4비트 부호 없는 뺄셈 5 - 12의 결과는 16을 더한 9다.
 "Dividing by a power of two is a shift; dividing by zero gives x.": |
   2의 거듭제곱으로 나누기는 시프트와 같고, 0으로 나누면 x가 나온다.
 "The same bits, unsigned and signed: only >>> on the signed copy repeats the sign bit.": |
   같은 비트를 부호 없는 값과 signed 값으로 둔다. 부호 비트를 복사하는 것은 signed 쪽의 >>>뿐이다.
 "One unsigned operand makes the comparison unsigned: -1 is read as 255.": |
   피연산자 하나가 부호 없는 값이면 비교 전체가 부호 없는 비교가 되어 -1을 255로 읽는다.
-"== cannot decide when a bit is x; === compares x as a value.": |
-  ==는 x 비트가 있으면 판정하지 못하고, ===는 x도 하나의 값으로 비교한다.
+"== returns x only when equality is undecidable; === compares x as a value.": |
+  ==는 x 비트 때문에 같고 다름을 정할 수 없으면 x이고, ===는 x도 하나의 값으로 비교한다.
 "Each pair: as written, then with the parentheses the writer meant.": |
   각 쌍은 쓴 그대로의 식, 그다음 작성자가 의도한 괄호를 친 식이다.
 "A $display argument has no target, so a + b stays 4 bits wide.": |

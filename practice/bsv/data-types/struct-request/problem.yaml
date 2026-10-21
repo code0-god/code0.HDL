@@ -3,7 +3,7 @@ title:
   ko: "요청 필드 읽기"
 description:
   en: "Find a packed-bit shortcut that reads the wrong part of a request struct."
-  ko: "요청 구조체의 잘못된 부분을 읽는 비트 묶음 우회 코드를 찾아 고칩니다."
+  ko: "요청 구조체를 비트로 변환한 뒤 잘못된 구간을 읽는 코드를 찾아 고칩니다."
 kind: verification
 order: 23
 relatedExample: bsv/user-defined-types#struct

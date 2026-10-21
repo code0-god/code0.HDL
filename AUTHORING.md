@@ -21,7 +21,15 @@ Learn과 Practice를 짧은 reference 요약이 아니라 단계형 학습 자�
 
 ## 2. 현재 기준선과 문제
 
-2026-08-16 기준 BSV curriculum은 Learn 16장과 Practice 50개다.
+2026-10-21 디스크 기준 현재 curriculum은 다음과 같다.
+
+- Fundamentals Learn 8장
+- BSV Learn 24장, Practice 52개
+- Verilog Learn 13장, Practice 13개
+- Chisel Learn 17장, Practice 30개
+
+아래 수치는 2026-08-16 기준 BSV Learn 16장과 Practice 50개를 측정해
+2026-08-17에 기록한 개선 전 기준선이다.
 
 - Learn 영문 본문은 장당 평균 약 747 words, 범위는 220–1,524 words다.
 - Practice 영문 본문은 문제당 평균 약 166 words다.

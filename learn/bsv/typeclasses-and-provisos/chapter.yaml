@@ -11,10 +11,10 @@ objectives:
     - Read width-relation provisos such as Add#(n, 4, m) as equations, and turn a numeric type into a value with valueOf
     - Diagnose T0030, T0031 and T0035 by naming the missing fact, and choose between deriving and a hand-written Bits instance
   ko:
-    - 이스케이프 식별자로 쓰는 연산자 멤버를 포함해 타입클래스와 인스턴스를 선언한다
-    - 최소한의 정확한 proviso로 다형 함수를 작성하고 각 호출이 선택하는 인스턴스를 예측한다
-    - Add#(n, 4, m) 같은 크기 관계 proviso를 등식으로 읽고 numeric type을 valueOf로 값으로 바꾼다
-    - T0030, T0031, T0035에서 빠진 사실을 짚어 진단하고 deriving과 직접 작성한 Bits 인스턴스 가운데 하나를 고른다
+    - 이스케이프 식별자로 쓰는 연산자 멤버를 포함해 타입클래스와 인스턴스를 선언합니다
+    - 최소한의 정확한 proviso로 다형 함수를 작성하고 각 호출이 선택하는 인스턴스를 예측합니다
+    - Add#(n, 4, m) 같은 크기 관계 proviso를 등식으로 읽고 numeric type을 valueOf로 값으로 바꿉니다
+    - T0030, T0031, T0035에서 빠진 사실을 짚어 진단하고 deriving과 직접 작성한 Bits 인스턴스 가운데 하나를 고릅니다
 provides:
   - bsv/typeclasses-and-provisos
 requires:

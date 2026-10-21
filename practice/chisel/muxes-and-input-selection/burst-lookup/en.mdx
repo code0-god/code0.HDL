@@ -60,8 +60,8 @@ key that is listed twice.
 <summary>Concept</summary>
 
 `MuxLookup` turns its list into a chain of comparisons. Keys are expected to be
-distinct, and Chisel does not check that they are. A duplicated key lets the
-entry nearest the output of the chain override the other one silently, and the
+distinct, and Chisel does not check that they are. In this implementation, the
+last-listed entry for a duplicated key overrides the earlier one silently, and the
 code that should have owned that entry falls through to the default.
 </details>
 

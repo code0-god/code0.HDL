@@ -56,12 +56,13 @@ other registers can keep changing while an FSM waits.
 
 ### 1.2 The `FSM` interface {#the-fsm-interface}
 
-`mkFSM` returns an interface with three methods.
+`mkFSM` returns an interface with four methods.
 
 | Method | What it does |
 |---|---|
 | `start` | starts a new run; it can be called only while the controller is idle |
 | `done` | `True` whenever the controller is idle, `False` while a run is active |
+| `waitTillDone` | an `Action` with no state update, ready only when the controller is done; use it after starting the run |
 | `abort` | stops an active run without performing its remaining statements |
 
 `done` is already `True` before the first `start`, and it becomes `True` again
@@ -472,7 +473,7 @@ cycles.
 | Topic | Key point |
 |---|---|
 | `Stmt` | a description of control flow; does nothing until given to `mkFSM` |
-| `mkFSM` | builds the controller state and rules; returns `start`, `done`, `abort` |
+| `mkFSM` | builds the controller state and rules; returns `start`, `done`, `waitTillDone`, `abort` |
 | `done` | true whenever idle, including before the first `start` |
 | `seq` | one step per action; the next step reads committed values |
 | `action ... endaction` | groups writes into one step; reads see the entry state |

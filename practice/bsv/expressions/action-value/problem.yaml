@@ -3,7 +3,7 @@ title:
   ko: "현재 번호표 반환하기"
 description:
   en: "Find why an ActionValue expression returns the next ticket instead of the state it advances."
-  ko: "ActionValue 식이 갱신하는 현재 상태 대신 다음 티켓을 반환하는 원인을 찾아 고칩니다."
+  ko: "ActionValue 식이 현재 번호표 대신 다음 번호표를 반환하는 원인을 찾아 고칩니다."
 kind: verification
 order: 33
 relatedExample: bsv/expressions#action-value

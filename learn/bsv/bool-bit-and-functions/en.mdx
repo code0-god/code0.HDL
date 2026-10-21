@@ -289,7 +289,7 @@ as hardware, and how `case` and functions build larger selections on it, is the 
 
 ## 3. Vectors are built with braces and taken apart with brackets {#concatenation-selection-reduction}
 
-Three operators move bits around without computing anything.
+Concatenation and selection rearrange bits; reduction combines their values.
 
 | Form | Meaning | Width of the result |
 |---|---|---|
@@ -297,7 +297,7 @@ Three operators move bits around without computing anything.
 | `v[6:4]` | bit selection; both ends included | `6 - 4 + 1 = 3` |
 | `^v` | reduction: XOR of all bits of `v`; `&v` and `\|v` likewise | 1 |
 
-Nothing here is a gate on its own: concatenation and selection are wiring, and a reduction is a
+Concatenation and constant-index selection are wiring. A reduction computes a result with a
 tree of gates over one vector.
 
 ### 3.1 Bit selection {#bit-selection}
@@ -366,7 +366,7 @@ Bit#(8) payload = 8'b0010_0110;
 
 ### 4.1 Defining a function {#defining-a-function}
 
-A `function` takes arguments, has a result type, and computes its result in a statement body. It
+A pure value-returning `function` takes arguments, has a result type, and computes its result in a statement body. It
 has no state and no clock. Calling it in a rule or a method places a copy of its logic at that
 point in the circuit, evaluated in the same cycle as its caller.
 
@@ -402,7 +402,8 @@ type is checked: an eight-bit function must return exactly eight bits. Calling a
 logic at the call; it does not create state. A function can be passed to another function as an
 argument, and it can carry provisos, the type constraints of
 <Ref docs="bsv/typeclasses-and-provisos">Typeclasses and provisos</Ref>. Work that writes
-registers belongs in an `Action`, an `ActionValue`, a method or a rule, not in a function.
+registers belongs in an `Action` or `ActionValue`, executed by a rule or method. A function may
+return such an action description, but the pure value-returning functions here do not.
 
 ### 4.2 Function calls and method calls {#calling-functions-and-methods}
 
@@ -443,10 +444,10 @@ clock edge.
 
 <Check
   id="function-no-state"
-  question="You want increment(x) to also add one to a counter register every time it is called. Can a function do that?"
+  question="You want the pure UInt#(8)-returning function increment(x) to also add one to a counter register every time it is called. Can this function do that?"
   options={["Yes: write count <= count + 1 inside the function", "No: a function computes a value; writing a register is an Action, which belongs in a rule or an Action method", "Only if the function returns Bit#(n)"]}
   answer="No: a function computes a value; writing a register is an Action, which belongs in a rule or an Action method"
-  explanation="A function has no state and no clock. Its call is replaced by combinational logic. A register write is an Action: it happens when a rule fires, at a clock edge. bsc rejects the write with P0066: assignment with <= is forbidden in an expression block."
+  explanation="This pure value-returning function has no state or clock; its call becomes combinational logic. A register write is an Action, executed when a rule fires and committed at a clock edge. Writing <= directly in this function's expression block is rejected with P0066. A function returning an Action description is a different case."
 />
 
 This chapter stays with the first kind. `Action` and `ActionValue` expressions are the subject

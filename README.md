@@ -54,13 +54,17 @@ opt-in, and push-to-deploy workflow are documented in
 
 ## What the site covers
 
+Current inventory on 2026-10-21: eight Fundamentals chapters; 24 BSV, 13
+Verilog, and 17 Chisel chapters; and 52 BSV, 13 Verilog, and 30 Chisel Practice
+problems.
+
 One textbook per course, each a single table of contents of chapters:
 
 - **Fundamentals** (`/learn/<locale>/fundamentals`): eight language-neutral
   chapters on bits, logic, combinational circuits, width and sign, registers,
   clock and reset, waveforms, and verification, with browser experiments and
   checks.
-- **BSV, Verilog, Chisel** (`/learn/<locale>/<language>`): a course overview and
+- **BSV, Verilog, Chisel** (`/learn/<locale>/<language>`): course overviews and
   every chapter in order, from a first module to the language's advanced rules
   (BSV scheduling and the reference guide's semantics; Verilog testbenches,
   event scheduling and waveforms; Chisel generators, memories and

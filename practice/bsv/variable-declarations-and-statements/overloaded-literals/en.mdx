@@ -2,8 +2,8 @@
 
 ## Situation and starter reading
 
-`Percent` stores basis points in a ten-bit field, while a source literal denotes
-whole percent. The starter implements the `Literal#(Percent)` interface, but it
+`Percent` stores tenths of a percentage point in a ten-bit field, while a source
+literal denotes whole percent. The starter implements the `Literal#(Percent)` interface, but it
 copies the source integer unchanged and treats the entire representation range
 as the semantic domain.
 
@@ -13,9 +13,14 @@ are legal. Finally read `show`, where `Percent sample = 37` supplies the type
 context. Change only the two method bodies; preserve the struct, instance, and
 observation module.
 
+Despite the existing field name `basisPoints` and the runner's output label,
+this exercise uses ten stored units per percentage point. Standard basis points
+use one hundred units per percentage point. Preserve the supplied names and
+runner; implement the exercise's ten-to-one scale, not a basis-point conversion.
+
 ## Predict before editing
 
-The starter compiles and Run reports 37 basis points for 37 percent. That is a
+The starter compiles and Run reports a stored value of 37 for 37 percent. That is a
 unit-conversion error, not a width error. Its range predicate would also accept
 101 and 1023 even though neither is a valid whole-percent literal for this
 domain.
@@ -26,18 +31,18 @@ belongs to the percentage domain. bsc does not call a user-defined
 `inLiteralRange` while compiling literals, so the predicate is a contract that
 code calls explicitly, not an automatic compile-time check.
 
-The ten-bit field has enough room for 1000 basis points, but its maximum bit
+The ten-bit field has enough room for 1000 stored units, but its maximum bit
 pattern must not define the percentage limit.
 
 ## Required change and observable completion
 
-- Store ten basis points for each whole percentage.
+- Store ten units for each whole percentage point.
 - Make `inLiteralRange` return `True` for the inclusive range 0 through 100
   and `False` for the values just outside either boundary.
 - Keep the explicit `Literal#(Percent)` instance and ordinary unsized literal
   syntax.
 
-Run is observably correct when the sample declaration reports 370 basis points.
+Run is observably correct when the sample declaration reports a stored value of 370.
 Completion also requires correct boundary behavior and conversion throughout
 the domain, not a special case for 37.
 
@@ -54,7 +59,7 @@ answer. Do not mix unit conversion into the predicate.
 <summary>Hint 2: follow the units</summary>
 
 `fromInteger` receives whole percent as an elaboration-time `Integer`. Apply the
-whole-percent-to-basis-point scale before converting into the field type.
+ten-to-one scale before converting into the field type.
 </details>
 
 <details>
@@ -69,8 +74,8 @@ not.
 
 After the valid implementation runs, add a temporary typed declaration at the
 upper boundary and predict its stored field. Then move that literal one above
-the boundary and predict again. The build still succeeds and stores 1010 basis
-points, because bsc does not apply your `inLiteralRange` to the literal. Add a
+the boundary and predict again. The build still succeeds and stores 1010 units,
+because bsc does not apply your `inLiteralRange` to the literal. Add a
 temporary `$display` that calls `inLiteralRange` directly with 100 and 101 to
 see the predicate itself reject the second value. Restore the original `mkTop`
 afterward.

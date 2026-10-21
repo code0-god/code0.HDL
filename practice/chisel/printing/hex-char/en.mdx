@@ -72,9 +72,9 @@ the letter range, digit 10 has to land exactly on the code of `'a'`.
 <summary>Concept</summary>
 
 `%c` turns a number into a character only when it is printed. The hardware
-carries plain 8-bit codes. Printing `%x` next to `%c` makes the circuit check
-itself on every edge, which is quicker than working out each expected code by
-hand.
+carries plain 8-bit codes. Printing `%x` next to `%c` lets you compare the
+symbols on every non-reset edge without working out each expected code by
+hand. The trace does not assert that they match; you must inspect it.
 </details>
 
 ## Variation

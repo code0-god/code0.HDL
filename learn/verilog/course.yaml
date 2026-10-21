@@ -3,14 +3,14 @@ title:
   ko: 신호와 클록으로 배우는 RTL 설계
 summary:
   en: Design combinational and sequential circuits with signals and RTL.
-  ko: 신호와 RTL로 조합·순차회로를 설계합니다.
+  ko: 신호와 RTL로 조합 회로와 순차 회로를 설계합니다.
 outcomes:
   en:
     - Combinational blocks from continuous assignments and vectors
     - Clocked registers and state machines with reset
     - Testbenches that drive inputs, print results, and dump a waveform
   ko:
-    - 연속 할당과 벡터로 만드는 조합 논리 블록
+    - 연속 대입과 벡터로 만드는 조합 논리 블록
     - 리셋이 있는 클록 레지스터와 상태 기계
     - 입력을 인가하고 결과를 출력하며 파형을 남기는 테스트벤치
 prerequisites:

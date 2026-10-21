@@ -139,8 +139,9 @@ Int#(16) delta = -4;   // Literal#(Int#(16)): 16비트 값 -4
 ### 2.2 예제: 도메인 의미를 가진 리터럴 {#example-overloaded-literals}
 
 사용자 정의 타입은 리터럴에 고유한 의미를 줄 수 있습니다. `OverloadedLiterals.bsv`의
-`Percent`는 1퍼센트를 10 basis point로 바꾸어 10비트 필드에 저장합니다. 구조체를 먼저
-읽고, 인스턴스의 두 함수를 구분하세요. `fromInteger`는 소스의 정수를 저장 단위로
+`Percent`는 정수로 주어진 퍼센트 값에 10을 곱해 10비트 필드에 저장합니다. 필드 이름과
+출력 단위는 `basisPoints`이지만, 실제 저장 단위는 basis point가 아니라 0.1퍼센트포인트입니다.
+구조체를 먼저 읽고, 인스턴스의 두 함수를 구분하세요. `fromInteger`는 소스의 정수를 저장 단위로
 변환하고, `inLiteralRange`는 소스의 정수가 이 타입의 도메인에 속하는지 판정합니다.
 
 **실행하기 전에 예측해 보세요.**
@@ -157,7 +158,7 @@ Int#(16) delta = -4;   // Literal#(Int#(16)): 16비트 값 -4
   question="Percent utilization = 37; 뒤에 basisPoints에는 무엇이 들어 있을까요?"
   options={["37. 리터럴이 필드에 그대로 복사됩니다", "370. 선언된 타입이 Literal#(Percent)를 선택하고, 그 fromInteger가 10을 곱합니다", "아무것도 없습니다. 구조체에 정수 리터럴을 대입하면 T0051 오류입니다"]}
   answer="370. 선언된 타입이 Literal#(Percent)를 선택하고, 그 fromInteger가 10을 곱합니다"
-  explanation="토큰 37에는 타입이 없습니다. 선언 Percent가 타입을 제공하므로 Literal#(Percent) 인스턴스의 fromInteger(37)이 실행되어 37 * 10 = 370 basis point를 저장합니다."
+  explanation="토큰 37에는 타입이 없습니다. 선언 Percent가 타입을 제공하므로 Literal#(Percent) 인스턴스의 fromInteger(37)이 실행되어 basisPoints에 37 * 10 = 370을 저장합니다."
 />
 
 <Example id="overloaded-literals" file="OverloadedLiterals.bsv" note="fromInteger를 고르는 것은 토큰이 아니라 선언된 타입" />
@@ -174,7 +175,7 @@ Int#(16) delta = -4;   // Literal#(Int#(16)): 16비트 값 -4
 **직접 바꿔 보세요.**
 
 1. `Percent full = 100;`을 `Percent full = 101;`로 바꾸어 보세요. `UInt#(8)`과 달리
-   빌드가 성공하고 두 번째 줄에 1010 basis point가 출력됩니다. 현재 `bsc`는 사용자
+   빌드가 성공하고 두 번째 줄에 저장된 값 1010이 출력됩니다. 현재 `bsc`는 사용자
    정의 `inLiteralRange`를 자동으로 호출하지 않습니다. 이 함수는 도메인을 문서로
    남기고 직접 호출할 수 있게 할 뿐, 잘못된 리터럴을 스스로 막지 않습니다. 실험이
    끝나면 100으로 되돌리세요.
@@ -351,12 +352,12 @@ return result;
    <details>
    <summary>정답 보기</summary>
 
-   `Percent full = 101;`은 컴파일되고 1010 basis point를 저장합니다. `bsc`가 사용자
+   `Percent full = 101;`은 컴파일되고 `basisPoints`에 1010을 저장합니다. `bsc`가 사용자
    정의 `inLiteralRange`를 자동으로 호출하지 않기 때문입니다. `UInt#(8) c = 300;`은
    내장 타입의 리터럴 범위 검사에 걸려 `elaboration` 중에 `T0051`로 중단됩니다.
 
    </details>
 
 이 장의 실습 문제는 두 예제를 이어 갑니다. 퍼센트 예제 아래의 문제에서는 `Percent`
-인스턴스가 basis point를 잘못 저장하고 도메인 밖의 값까지 허용합니다. 비트 세기 예제
+인스턴스가 잘못된 배율로 값을 저장하고 도메인 밖의 값까지 허용합니다. 비트 세기 예제
 아래의 문제에서는 지금은 입력을 무시하는 개수 세기 함수를 완성합니다.

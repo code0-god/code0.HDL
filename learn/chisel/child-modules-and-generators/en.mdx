@@ -554,8 +554,9 @@ boundary at all and adds its logic directly to the calling module.
 | Scala function returning hardware | A small expression where a module boundary would only add names |
 | Companion `apply` | You want the boundary but expression syntax at the call; works best for a module with one output |
 
-The boundary survives into downstream tools: it is a module in the generated Verilog, a scope in
-waveforms, and a unit that physical design can place.
+The elaborated hierarchy gives downstream tools module boundaries and waveform scopes. Later
+optimization or flattening may remove boundaries; a Chisel module is not automatically a physical
+placement unit.
 
 ## 9. Common mistakes {#common-mistakes}
 

@@ -22,10 +22,11 @@ A few more rules let you read any literal precisely.
   `8'b1100_0101`.
 - `x` and `z` are allowed as digits. `4'b10x1` is a 4-bit value whose bit 1 is unknown.
 - A literal without a width, such as `12` or `'hA5`, is an unsized literal. The standard says it is
-  at least 32 bits wide; the exact width is the implementation's choice, and Icarus uses 32.
+  at least 32 bits wide. Icarus uses 32 for these small values but expands larger unsized constants
+  as needed to preserve their value.
 
 **Note.** Inside an expression an unsized literal is extended to the width the context needs, and its
-own 32 bits take part in deciding the width of the result. That is why one careless `+ 1` can widen
+own width of at least 32 bits takes part in deciding the result width. That is why one careless `+ 1` can widen
 a whole calculation (section 6). In circuit code, make a habit of writing the width, as in `8'd7`.
 
 ## 2. Every bit is 0, 1, x or z {#four-state-values}
@@ -98,12 +99,12 @@ it. As you read the code, look for three things:
 | `PAD` | The largest 8-bit value, 255, has three digits, so `%d` reserves three columns and prints `  7`. `%0d` prints just `7` |
 | `FOUR-STATE` | The `x` is printed in bit 1, exactly where it was written |
 | `UNSET` | A variable nobody assigned is not 0; it is eight `x` characters |
-| `X-ADD` | Addition passes carries upward, so all four result bits become `x` |
+| `X-ADD` | Verilog addition produces an all-`x` result if either operand contains `x` or `z` |
 | `SIZES` | `$bits` returns a width: 8 for `8'hA5`, 32 for the unsized `'hA5` |
 
-Besides the two lines you predicted, read `UNSET`: a variable nobody has assigned is `x` in every
-bit, not 0. And read `X-ADD`: one unknown bit in a 4-bit operand makes the whole sum unknown, because
-the carry out of that bit is unknown too.
+Also read `UNSET`: an unassigned variable is `x` in every bit, not 0. On `X-ADD`, one unknown
+operand bit makes the entire sum unknown. This is Verilog's arithmetic rule, not a bit-by-bit
+analysis of which sum bits a circuit could determine.
 
 **Try it yourself.**
 
@@ -129,7 +130,7 @@ Two rules follow the declaration into every expression.
 
 | Rule | Effect |
 |---|---|
-| An expression is signed only if every operand is signed | one unsigned operand makes the whole expression unsigned |
+| A binary addition is signed only if both operands are signed | one unsigned operand makes the addition unsigned |
 | A wider target extends the right-hand side | an unsigned value is zero-extended; a signed value is sign-extended |
 
 So `s` assigned to an 8-bit target becomes `1111_1111`, keeping the value −1, while `u` assigned to
@@ -197,7 +198,7 @@ bits for the same reason: an item inside braces is self-determined.
 | Expression | Addition width | Why |
 |---|---|---|
 | `{1'b0, a} + b` | 9 bits | One 9-bit operand widens the whole expression |
-| `a + b + 0` | 32 bits | The unsized literal `0` is at least 32 bits, 32 in Icarus |
+| `a + b + 0` | At least 32 bits | The unsized `0` widens the addition; Icarus can further expand unsized expressions |
 | `{a + b}` | 8 bits | An item inside braces is self-determined |
 
 **Note.** A sum written inside braces is computed at its operands' width, however wide the
@@ -278,7 +279,7 @@ unsized `0` does to the width of the addition.
 
 | Change | What happens |
 |---|---|
-| `avg_short` to `(a + b + 0) >> 1` | The unsized `0` widens the addition to 32 bits, and the second-pair `short` values become 150 and 11 |
+| `avg_short` to `(a + b + 0) >> 1` | The unsized `0` widens the addition to at least 32 bits, and the second-pair `short` values become 150 and 11 |
 | `avg_full` to `{a + b} >> 1` | The braced sum is evaluated at `W` bits, so `full` drops to 22 and 3, the same as `short` |
 
 ## 8. Common mistakes {#common-mistakes}
@@ -324,10 +325,10 @@ and 15 + 15 prints 30.
 | Element | Meaning |
 |---|---|
 | `8'hA5` | a sized literal: width, radix (`b`, `o`, `d`, `h`), digits; `_` is ignored, `x` and `z` are digits |
-| `12`, `'hA5` | unsized: at least 32 bits, 32 in Icarus, extended to the context and taking part in its width |
+| `12`, `'hA5` | unsized: 32 bits for these values in Icarus; larger constants can need more, and the width participates in the expression |
 | `0`, `1`, `x`, `z` | the four values of a bit; a variable that was never assigned is `x`, and an `x` input spreads to every result bit it can reach |
 | `%b`, `%h`, `%d`, `%0d` | how the same bits are printed; `%d` pads to the widest decimal the width can need |
-| `reg signed [3:0]` | the same bits read as two's complement; signed only if every operand is signed |
+| `reg signed [3:0]` | the same bits read as two's complement; a binary addition is signed only if both operands are signed |
 | narrower or wider target | truncates the upper bits, or extends with 0 for an unsigned value and with the sign bit for a signed one; Icarus warns about neither by default, lint and synthesis tools usually do |
 | `total = a + b` into a wider `total` | the widest of the operands and the target sets the width: the target widens the addition and keeps the carry |
 | `{a + b}`, a shift amount, a comparison | self-determined: items inside braces keep their own width, so the carry is lost |
@@ -339,8 +340,9 @@ and 15 + 15 prints 30.
    <details>
    <summary>Show answer</summary>
 
-   In addition, the carry from each bit moves into the bit above. If bit 1 is unknown, both the sum
-   at bit 1 and the carry going upward are unknown, so no result bit can be decided.
+   Verilog defines the entire addition result as `x` if any operand bit is `x` or `z`. This
+   conservative simulation rule also marks bits unknown that a bit-by-bit circuit analysis could
+   determine; unknown carry propagation alone does not explain the lowest result bit becoming `x`.
 
    </details>
 

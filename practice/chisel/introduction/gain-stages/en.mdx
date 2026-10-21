@@ -8,7 +8,7 @@ from a chain of adders. `x4p3` is `gain(in, 2, 3)`, that is `4 * in + 3`, and
 `x2p1` is `gain(in, 1, 1)`, that is `2 * in + 1`. Both wrap modulo 256.
 
 **Current behavior.** The starter compiles and runs. `x2p1` is right for
-every input, but `x4p3` comes out too large.
+every input, but `x4p3` is wrong for the nonzero inputs in the public run.
 
 **Your task.** Find out why one call of the same method builds the wrong
 circuit, and fix `gain` itself. Keep the ports and both calls, with their
@@ -17,8 +17,8 @@ arguments, unchanged.
 ## Read and predict
 
 `gain` prints one `ELABORATE` line for each doubling adder it builds and one
-more for the bias adder. Those lines are a count of the hardware the
-generator produced.
+more for the bias adder. Those lines count the adder expressions the
+generator builds, before any later optimization.
 
 Before running, write down how many doubling lines each call should print,
 and both outputs for inputs 1 and 5. Then run the starter and compare, first

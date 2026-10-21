@@ -206,10 +206,10 @@ each 4-bit port for each stage.
 
 <Check
   id="unconnected"
-  question="If the .cin(c2) item were deleted from bit2's list, what would bit2's cin be?"
+  question="If .cin(c2) is deleted from bit2's list and a[2] differs from b[2], what happens to bit2's cin and outputs?"
   options={["0", "x", "z, and bit2's outputs become x", "a compile error"]}
   answer="z, and bit2's outputs become x"
-  explanation="A port left out of the list is unconnected. Nothing drives it, so it floats at z, and arithmetic on z gives x. Named connection catches a misspelled name but does not check that every input is connected."
+  explanation="The unconnected cin floats at z. XOR makes sum x, and with a[2] different from b[2], the carry expression also depends on cin and becomes x. If the two data bits were equal, cout would be known. Named connections do not require every input to be connected."
 />
 
 `Tb.v` prints two directed cases, then compares all 512 combinations of the two 4-bit inputs and
@@ -256,7 +256,7 @@ read by nobody. Decide what 9 + 5 becomes before you look.
   question="With bit2 reading c1 instead of c2, what does RIPPLE 9+5+0 show?"
   options={["cout=0 sum=14", "cout=1 sum=2", "cout=0 sum=10", "cout=1 sum=14"]}
   answer="cout=1 sum=2"
-  explanation="c1 is 1 for 9 + 5, so bit2 now adds 0 + 1 + 1: sum 0 and c3 = 1. bit3 adds 1 + 0 + 1: sum 0 and cout 1. The bits read cout=1, sum=0010, that is 18 instead of 14. The exhaustive count rises from 0 to 128, because the fault shows only when bit0 carries and bit1 does not."
+  explanation="c1 is 1 for 9 + 5, so bit2 now adds 0 + 1 + 1: sum 0 and c3 = 1. bit3 adds 1 + 0 + 1: sum 0 and cout 1. The bits read cout=1, sum=0010, that is 18 instead of 14. The exhaustive count rises from 0 to 128: the fault appears whenever c1 and c2 differ, in either direction."
 />
 
 A miswired internal net is the kind of defect no compiler reports: it compiles cleanly and fails on
@@ -325,9 +325,9 @@ full_adder u0 (.a(a), .b(b), .sum(s), .cout(co));
 full_adder u0 (.a(a), .b(b), .cin(c), .sum(s), .cout(co));
 ```
 
-A missing input becomes `z` without any error, and every output that depends on it becomes `x`. If
-you set the inputs and an output is still `x`, look for a missing `.port(...)` in the connection
-list.
+A missing `cin` becomes `z` without any error. Here `sum` is always `x`, but `cout` is `x` only
+when `a` and `b` differ; equal data bits determine the carry without `cin`. If an output remains
+`x` after you set the inputs, look for a missing `.port(...)` in the connection list.
 
 ### 6.3 Connecting a name that was never declared {#mistake-undeclared-name}
 
@@ -383,7 +383,7 @@ of ones among the inputs.
 | named connection | matches by name, order irrelevant; an unknown port name is an elaboration error |
 | positional connection | follows the definition's order; a wrong order goes undetected |
 | `wire c1, c2, c3;` | internal nets carry one instance's output to another instance's input |
-| unconnected input | floats at `z`; outputs that depend on it become `x` |
+| unconnected input | floats at `z`; an output becomes `x` if the other inputs do not determine it |
 | `parameter` | declared with `#(parameter W = 8)`, overridden per instance with `#(.W(4))`; a `localparam` cannot be overridden |
 | `{cout, sum} !== a + b + cin` | a 5-bit comparison that keeps the carry |
 

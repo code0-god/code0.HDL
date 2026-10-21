@@ -1,7 +1,7 @@
 ## 1. A register updated under `when` holds in every other cycle {#when-update-holds}
 
-Put a register's connection inside a `when` and it captures a new value only at edges where the
-condition holds. In every other cycle the register receives no connection and keeps its current
+Outside reset, put a register's connection inside a `when` and it captures a new value only at edges
+where the condition holds. In every other cycle the register receives no connection and keeps its current
 value. That is the enable from the fundamentals, and it is the one place where a missing path is not
 an error: a wire with no driver on some path is rejected before simulation, but a register simply
 holds, so it never needs a default or an `.otherwise`. The unconnected-wire check that

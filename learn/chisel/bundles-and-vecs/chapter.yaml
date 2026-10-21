@@ -8,12 +8,12 @@ objectives:
   en:
     - Declare a Bundle and use it, with new, as a port or wire type
     - Predict the packed value of a Bundle or a Vec from its declaration order and read bits back with asTypeOf
-    - Tell what a Scala Int index and a hardware UInt index each build, and size a selector to log2(n) bits
+    - Tell what a Scala Int index and a hardware UInt index each build, and size a selector to log2Ceil(n) bits for n > 1
     - Put directions on Bundle fields, swap them with Flipped, and say which fields a module may drive
   ko:
     - Bundle을 선언하고 new를 붙여 포트나 wire 타입으로 씁니다
     - 선언 순서에서 Bundle과 Vec의 변환 값을 예측하고 asTypeOf로 비트를 다시 읽습니다
-    - Scala Int 인덱스와 하드웨어 UInt 인덱스가 각각 만드는 회로를 구분하고, 선택 신호 폭을 log2(n)비트로 정합니다
+    - Scala Int 인덱스와 하드웨어 UInt 인덱스가 각각 만드는 회로를 구분하고, n > 1일 때 선택 신호 폭을 log2Ceil(n)비트로 정합니다
     - Bundle 필드에 방향을 붙이고 Flipped로 뒤집으며, 모듈이 구동할 수 있는 필드를 가려냅니다
 provides:
   - chisel/bundles-vecs

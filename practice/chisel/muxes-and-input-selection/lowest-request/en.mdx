@@ -27,8 +27,8 @@ true.
 
 The public run sets `data` to 11, 22, 33, 44 and prints `req` with the most
 significant bit first. Predict `out` for `0100`, `0110`, `1010`, `1000`,
-and `0000` before running your change. Two rows separate a correct design
-from two tempting wrong ones; find them.
+and `0000` before running your change. Choose one row with overlapping requests
+and the idle row to distinguish a correct design from two tempting wrong ones.
 
 ## Run and explain
 
@@ -72,8 +72,9 @@ The condition list can be built during elaboration with `Seq.tabulate`, pairing
 <summary>Concept</summary>
 
 Selection utilities differ in their assumptions, not in their values on easy
-inputs. `Mux1H` assumes exclusive selectors and ORs data when two are true.
-`PriorityMux` resolves overlaps but falls through to its last value when
+inputs. `Mux1H` requires exactly one true selector; other cases have unspecified
+results. Its current multi-input `UInt` implementation ORs the selected data,
+which does not implement priority. `PriorityMux` resolves overlaps but falls through to its last value when
 nothing is selected. `MuxCase` resolves overlaps by list order and returns an
 explicit default, which matches both rules here.
 </details>

@@ -9,8 +9,8 @@ producer. While `open` is low, nothing passes. In every cycle the producer
 and the consumer must agree: a value leaves the producer exactly when the
 consumer receives it.
 
-**Current state.** The forward half is written. `out.valid` and `out.bits`
-follow the producer and are gated by `open`. The backward half is a
+**Current state.** The forward half is written. `out.bits` follows the producer
+directly, while `out.valid` is gated by `open`. The backward half is a
 placeholder that holds `in.ready` low, so the producer never sees a transfer
 and keeps offering the same value.
 

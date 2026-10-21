@@ -8,6 +8,7 @@ code0.HDL is a restrained bilingual technical workspace for learning three hardw
 - Editors, terminals, waveforms, the home Counter, and Practice execution panes stay dark in both themes.
 - Practice extends current lab patterns. It does not introduce gamified chrome, a new palette, or promotional styling.
 - BSV, Verilog, and Chisel are equal tracks. No HDL is visually primary or treated as a quieter reference; the site order BSV, Verilog, Chisel is only a stable sequence. Navigation groups and order come from the shipped content inventory rather than a duplicated fixed list.
+- The 2026-10-21 content inventory used for this contract is 8 Fundamentals chapters; 24 BSV chapters and 52 BSV Practice problems; 13 Verilog chapters and 13 Verilog Practice problems; and 17 Chisel chapters and 30 Chisel Practice problems. UI counts and lists still derive from disk rather than these dated figures.
 
 ## 2. Existing Tokens
 
@@ -140,7 +141,7 @@ Below the demo, the section `#home-tracks` shows the three courses in one format
 ### Choosers and course overview
 
 - `/learn/{locale}` and `/practice/{locale}` are the Learn and Practice entries when no HDL is current. They show the same course cards, and Learn adds the fundamentals course; the Practice chooser lists only courses that ship problems and does not show the others as disabled.
-- `/learn/{locale}/{course}` is the course overview and the course's one table of contents: course label and HDL, title, summary, one primary action (`Start` at the first chapter, replaced by `Continue: <chapter>` once this browser has opened one; never both), `Open the Practice index`, what the course builds, what it assumes with links to the fundamentals, and every chapter in reading order under its part heading (basics, applied, advanced) with its number, one-line goal, checkpoint and progress. There is no separate lesson list or reference list. It is where `View the course`, the header's Learn, and the HDL tabs land.
+- `/learn/{locale}/{course}` is the course overview and the course's one table of contents: course label and HDL, title, summary, one primary action (`Start` at the first chapter, replaced by `Continue: <chapter>` once this browser has opened one; never both), `Open the Practice index`, what the course builds, what it assumes with links to the fundamentals, and every chapter in reading order under its part heading (basics, applied, advanced) with its number, one-line goal, checkpoint and progress. It is where `View the course`, the header's Learn, and the HDL tabs land.
 - `/learn/{locale}/fundamentals` is the fundamentals course in the same shape. It is optional, not a prerequisite, and names no HDL as the first one. The former primer at `/{locale}/fundamentals` and the former `/docs/...` addresses redirect into the textbook.
 
 ## 6. Learn and Practice Loop
@@ -167,7 +168,7 @@ After problem feedback and again at the page end when the workspace is long, pro
 
 ## 7. Practice Index
 
-Each HDL has its own Practice index whose title and intro name that HDL. Derive group boundaries, names, order, and problem order from the same shipped documentation and Practice inventory used by Learn. Omit chapters without Practice problems; do not maintain a second fixed group list or current total in this contract.
+Each HDL has its own Practice index whose title and intro name that HDL. Derive group boundaries, names, order, and problem order from the same shipped documentation and Practice inventory used by Learn. Omit chapters without Practice problems; do not hard-code a second fixed group list or total in the UI.
 
 A solved progress record takes precedence over attempted progress or any draft. Attempted progress, or the existence of a draft key even when its value is empty, is `In progress` or `진행 중`; all other known problems are untouched. Status is always text-backed, with the solved accent check as supporting structure rather than the only signal. Malformed stored progress or drafts produce the untouched state.
 

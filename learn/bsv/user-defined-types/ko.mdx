@@ -7,7 +7,7 @@
 
 이 장의 예제는 대부분 `rule` 하나에서 값을 만들고 `$display`로 출력한 뒤 끝납니다. 타입 선언이
 주제이므로 사이클 추적보다 출력되는 값과 폭에 주목하세요. 폭을 출력하는 줄은
-`valueOf(SizeOf#(T))`를 씁니다. `SizeOf#(T)`는 `T`의 폭을 나타내는 숫자 타입이고, `valueOf`가 그
+`valueOf(SizeOf#(T))`를 씁니다. `SizeOf#(T)`는 `T`의 폭을 나타내는 `numeric type`이고, `valueOf`가 그
 타입을 출력할 수 있는 정수로 바꿉니다. 비트 폭 자체는
 <Ref docs="bsv/types-widths-and-conversion">타입 장</Ref>에서 다루었습니다.
 
@@ -197,7 +197,7 @@ typedef enum { Idle = 0, Busy = 4, Done } State deriving (Bits, Eq);
 `EnumType.bsv`는 `Stage` 값 하나를 네 가지 방식으로 출력합니다. `deriving` 절보다 `enum label`
 목록을 먼저 읽으세요. `fshow`는 이름을, `pack`은 비트를 보여 줍니다.
 
-**실행하기 전에 예측해 보세요.** `is Decode` 줄은 무엇을 출력할까요? `Stage`의 폭은 몇일까요?
+**실행하기 전에 예측해 보세요.** `is Decode` 줄은 무엇을 출력할까요? `Stage`의 폭은 몇 비트일까요?
 
 <Check
   id="decode-encoding"
@@ -286,7 +286,7 @@ req.write = False;     // req의 write 필드만 바꿉니다
 
 <Check
   id="request-width"
-  question="Request는 8비트 addr와 Bool write로 이루어집니다. Request의 폭은 몇입니까?"
+  question="Request는 8비트 addr와 Bool write로 이루어집니다. Request의 폭은 몇 비트입니까?"
   answer="9"
   explanation="구조체의 폭은 필드 폭의 합입니다. addr 8비트와 Bool write 1비트를 더해 width 줄은 9를 출력합니다."
 />

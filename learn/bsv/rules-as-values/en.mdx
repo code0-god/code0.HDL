@@ -34,7 +34,7 @@ happens once; the rule it returned is part of the module from then on.
   question="A function returns a Rules value and the module calls addRules on it. How many times does the function run?"
   options={["Once per clock cycle", "Once, during elaboration", "Once per firing of the rule it returned"]}
   answer="Once, during elaboration"
-  explanation="Building the Rules value is elaboration-time work. The rule it carries is installed once and then fires on every cycle its guard allows."
+  explanation="Building the Rules value is elaboration-time work. The rule it carries is installed once and can then fire when its guard, method readiness, and scheduling allow."
 />
 
 ## 2. Installing an incrementing rule {#install-an-incrementing-rule}
@@ -128,7 +128,7 @@ stays still, check the guard, the readiness of called methods, and whether `addR
 | What is the type of `rules ... endrules`? | `Rules` |
 | What installs it? | `addRules(rulesExpression)`, in the module being elaborated |
 | When does the function that builds it run? | Once, during elaboration |
-| When do the rules it carries fire? | During simulation, on every cycle their guard allows |
+| When do the rules it carries fire? | During simulation, when their guards, method readiness, and scheduling allow |
 | What happens without `addRules`? | The value is discarded; the design compiles and the rule never exists |
 
 ## 5. Check your understanding {#check-your-understanding}

@@ -1,9 +1,10 @@
 import { asLanguage, type Language } from "./i18n";
 
 /**
- * The HDL the reader is currently working in. A docs or Practice path names it;
- * everywhere else the last choice does, kept in a cookie so the home page can
- * render the matching demo tab on the server instead of correcting itself.
+ * The HDL the reader is currently working in. A Learn, legacy docs, or Practice
+ * path names it; everywhere else the last choice does, kept in a cookie so the
+ * home page can render the matching demo tab on the server instead of correcting
+ * itself.
  */
 export const HDL_COOKIE = "hdl";
 export const HDL_CHANGE_EVENT = "code0hdl:hdl";

@@ -2,9 +2,9 @@
 
 ## Read the starter
 
-A package publishes an interface and keeps everything else to itself. `Tally`
-is the public surface here: `increment` and `value` are the only names a caller
-can reach. The `count` register inside `mkTally` is private, so no caller can
+This package explicitly exports `Tally(..)` and `mkTally`. A caller can
+instantiate `mkTally` and use the `increment` and `value` methods of its `Tally`
+interface. The `count` register inside `mkTally` is private, so no caller can
 read it directly.
 
 Complete the `value` method at the `TODO` so the private register reaches the

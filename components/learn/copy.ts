@@ -1,13 +1,12 @@
 import type { Locale } from "@/lib/i18n";
 
 /**
- * Every string the lesson pages and their interactive labs show. Complete per
+ * Every string the chapter pages and their interactive labs show. Complete per
  * locale, typed, threaded in from the server like the other domain copy
  * modules, so a label added for one language cannot render as `undefined` in
  * the other.
  */
 export type LearnCopy = Readonly<{
-  pathLabel: string;
   fundamentalsLabel: string;
   /** The textbook. */
   learnTitle: string;
@@ -50,17 +49,7 @@ export type LearnCopy = Readonly<{
   /** The Run control on an example figure, and the licences note under the sources. */
   run: string;
   licensesNote: string;
-  fundamentalsTitle: string;
-  fundamentalsLead: string;
-  pathTitle: (hdl: string) => string;
-  pathLead: string;
-  referenceLead: string;
-  openReference: string;
   openPractice: string;
-  lessons: string;
-  lessonLabel: string;
-  startPath: string;
-  continuePath: string;
   teaches: string;
   needsFirst: string;
   needsNothing: string;
@@ -71,11 +60,7 @@ export type LearnCopy = Readonly<{
   checksProgress: (correct: number, total: number) => string;
   gradePassed: string;
   gradeNotYet: string;
-  previousLesson: string;
-  nextLesson: string;
-  lessonNavigation: string;
   remediation: string;
-  readMore: string;
   problemsHeading: string;
   openProblem: string;
   fellBack: string;
@@ -124,7 +109,6 @@ export type LearnCopy = Readonly<{
 
 export const LEARN_COPY: Record<Locale, LearnCopy> = {
   en: {
-    pathLabel: "Learning path",
     fundamentalsLabel: "Fundamentals",
     learnTitle: "Learn",
     learnLead: "One textbook per language, read from the first chapter or opened at the section you need. The fundamentals are shared by all three.",
@@ -135,13 +119,13 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     tocOpen: "Show the table of contents",
     tocClose: "Hide the table of contents",
     inThisChapter: "In this chapter",
-    objectives: "After this chapter you can",
+    objectives: "In this chapter",
     startCourse: "Start the first chapter",
     continueCourse: "Continue where you left off",
     chaptersCount: (n) => (n === 1 ? "1 chapter" : `${n} chapters`),
     progressNone: "Not started",
     progressStarted: "In progress",
-    progressChecksDone: "All checks answered",
+    progressChecksDone: "All checks answered correctly",
     previousChapter: "Previous chapter",
     nextChapter: "Next chapter",
     chapterNavigation: "Chapter navigation",
@@ -162,26 +146,14 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     openedFromChapter: (chapter) => `Opened from ${chapter}`,
     run: "Run",
     licensesNote: "Licences and notices for the sources this site follows",
-    fundamentalsTitle: "Hardware fundamentals, step by step",
-    fundamentalsLead:
-      "Eight short units on bits, logic, state and time, with experiments you can operate in the page. No HDL is needed yet; each unit says which language lessons use it.",
-    pathTitle: (hdl) => `${hdl} learning path`,
-    pathLead:
-      "The recommended order from a first module to a small design you write from a requirement. Each lesson runs real examples from the chapters and ends in a check, a run, or a graded problem.",
-    referenceLead: "The chapters are the full reference for this language. The path reads only the sections each lesson needs.",
-    openReference: "Open the chapter reference",
     openPractice: "Open the Practice index",
-    lessons: "Lessons",
-    lessonLabel: "Lesson",
-    startPath: "Start the first lesson",
-    continuePath: "Continue where you left off",
-    teaches: "This lesson teaches",
-    needsFirst: "Before this lesson",
+    teaches: "Concepts in this chapter",
+    needsFirst: "Prerequisite concepts",
     needsNothing: "No earlier concepts are needed.",
     taughtIn: "taught in",
     checkpoint: "Checkpoint",
     checkpointKind: {
-      concept: "Answer the checks in this lesson",
+      concept: "Answer the checks in this chapter",
       run: "Run the example and compare it with your prediction",
       grade: "Submit the Practice problem for grading",
     },
@@ -189,14 +161,10 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     checksProgress: (correct, total) => `${correct} of ${total} checks answered correctly`,
     gradePassed: "Graded problem passed",
     gradeNotYet: "Graded problem not passed yet",
-    previousLesson: "Previous lesson",
-    nextLesson: "Next lesson",
-    lessonNavigation: "Lesson navigation",
     remediation: "If this felt too fast",
-    readMore: "Read the full rule in the chapter",
     problemsHeading: "Practice",
     openProblem: "Open the problem",
-    fellBack: "This lesson has no Korean text yet; the English lesson is shown.",
+    fellBack: "This chapter has no Korean text yet; the English chapter is shown.",
     provenanceHeading: "Sources",
     conceptExperiment: "Concept experiment",
     conceptExperimentNote: "A browser model of the circuit, not a compiled design. The real toolchain runs in the examples.",
@@ -225,7 +193,7 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     incorrect: "Not yet.",
     tryAgain: "Try again",
     yourAnswer: "Your answer",
-    answerPlaceholder: "Type a number",
+    answerPlaceholder: "Type your answer",
     explanation: "Why",
     predictTable: "Predict, then compare",
     predictHint: "Fill in each cell before comparing. Empty cells count as a mismatch.",
@@ -239,10 +207,9 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     checkResult: "Check result",
   },
   ko: {
-    pathLabel: "학습 경로",
     fundamentalsLabel: "공통 기초",
     learnTitle: "학습",
-    learnLead: "언어마다 교재 하나입니다. 첫 장부터 읽어도 되고, 필요한 절을 바로 열어도 됩니다. 공통 기초는 세 언어가 함께 씁니다.",
+    learnLead: "각 언어의 교재를 첫 장부터 읽거나 필요한 절부터 읽을 수 있습니다. 공통 기초는 세 언어에 모두 적용됩니다.",
     courseLabel: "과정",
     chapterLabel: "장",
     chapterNumber: (n) => `${n}장`,
@@ -250,7 +217,7 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     tocOpen: "목차 펼치기",
     tocClose: "목차 접기",
     inThisChapter: "이 장의 절",
-    objectives: "이 장을 읽고 나면",
+    objectives: "이 장에서 배울 내용",
     startCourse: "첫 장 시작",
     continueCourse: "이어서 학습",
     chaptersCount: (n) => `${n}개 장`,
@@ -277,26 +244,14 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     openedFromChapter: (chapter) => `${chapter}에서 열었습니다`,
     run: "실행",
     licensesNote: "참고한 자료의 라이선스와 고지",
-    fundamentalsTitle: "하드웨어 기초, 단계별로",
-    fundamentalsLead:
-      "비트·논리·상태·시간을 다루는 여덟 단원입니다. 페이지 안에서 직접 조작하는 실험이 있고, 아직 HDL은 필요하지 않습니다. 각 단원은 어느 언어 수업이 그 개념을 쓰는지 밝힙니다.",
-    pathTitle: (hdl) => `${hdl} 학습 경로`,
-    pathLead:
-      "첫 모듈에서 요구사항만 보고 작은 회로를 설계하는 단계까지 이어지는 추천 순서입니다. 각 수업은 장의 실제 예제를 실행하고, 확인 문제·실행·채점 문제 가운데 하나로 마무리합니다.",
-    referenceLead: "장 목록은 이 언어의 전체 레퍼런스입니다. 학습 경로는 각 수업에 필요한 절만 읽습니다.",
-    openReference: "장 레퍼런스 보기",
     openPractice: "실습 문제 보기",
-    lessons: "수업",
-    lessonLabel: "수업",
-    startPath: "첫 수업 시작",
-    continuePath: "이어서 학습",
-    teaches: "이 수업에서 배우는 개념",
+    teaches: "이 장에서 배우는 개념",
     needsFirst: "먼저 알아야 할 개념",
     needsNothing: "먼저 알아야 할 개념이 없습니다.",
     taughtIn: "배우는 곳",
     checkpoint: "확인 지점",
     checkpointKind: {
-      concept: "이 수업의 확인 문제에 답합니다",
+      concept: "이 장의 확인 문제에 답하세요",
       run: "예제를 실행해 예측과 비교합니다",
       grade: "실습 문제를 제출해 채점을 받습니다",
     },
@@ -304,14 +259,10 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     checksProgress: (correct, total) => `확인 문제 ${total}개 중 ${correct}개 정답`,
     gradePassed: "채점 문제 통과",
     gradeNotYet: "채점 문제 아직 통과하지 않음",
-    previousLesson: "이전 수업",
-    nextLesson: "다음 수업",
-    lessonNavigation: "수업 탐색",
     remediation: "너무 빠르게 느껴졌다면",
-    readMore: "장에서 전체 규칙 읽기",
     problemsHeading: "실습",
     openProblem: "문제 열기",
-    fellBack: "이 수업은 아직 한국어판이 없어 영어 수업을 표시합니다.",
+    fellBack: "이 장은 아직 한국어판이 없어 영어판을 표시합니다.",
     provenanceHeading: "참고 자료",
     conceptExperiment: "개념 실험",
     conceptExperimentNote: "컴파일한 설계가 아니라 브라우저 안의 회로 모델입니다. 실제 도구 체인은 예제에서 실행됩니다.",
@@ -340,10 +291,10 @@ export const LEARN_COPY: Record<Locale, LearnCopy> = {
     incorrect: "아직 아닙니다.",
     tryAgain: "다시 시도",
     yourAnswer: "답",
-    answerPlaceholder: "숫자를 입력하세요",
+    answerPlaceholder: "답을 입력하세요",
     explanation: "이유",
     predictTable: "예측한 뒤 비교",
-    predictHint: "비교하기 전에 모든 칸을 채우세요. 빈 칸은 불일치로 셉니다.",
+    predictHint: "비교하기 전에 모든 칸을 채우세요. 빈칸도 불일치로 처리합니다.",
     compare: "모델과 비교",
     allMatch: "모든 칸이 모델과 일치합니다.",
     firstMismatch: (cycle, column, expected, actual) =>

@@ -10,8 +10,8 @@
 "Rule guards are explicit conditions; these Reg methods add no state-dependent implicit readiness condition. Both rules are ready in phase 0 and update disjoint ordinary Reg state.": |
   rule guard가 명시 조건이다. 이 Reg method에는 상태에 따른 implicit condition이
   없다. phase 값이 0이면 두 rule이 준비되고 서로 다른 일반 Reg를 갱신한다.
-"Both rules are ready in phase 1 but conflict on the write to winner. bsc makes a deterministic choice for this build; source order and fairness are not language guarantees.": |
-  phase 값이 1이면 두 rule이 준비되지만 winner 쓰기가 충돌한다. 이 빌드에서 bsc의
+"Both rules read and write winner in phase 1, creating a read/write cycle. bsc makes a deterministic choice for this build; source order and fairness are not language guarantees.": |
+  phase 값이 1이면 두 rule이 winner를 읽고 써서 읽기·쓰기 순서에 순환이 생긴다. 이 빌드에서 bsc의
   선택은 결정적이지만 소스 순서와 fairness는 언어가 보장하지 않는다.
 "Reads of an ordinary Reg are ordered before its write, so the ready phase-specific rules can share a legal subset with this advance rule.": |
   일반 Reg 읽기는 쓰기보다 먼저 scheduling된다. 따라서 phase 값에 따라 준비된

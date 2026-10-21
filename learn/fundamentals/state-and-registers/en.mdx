@@ -5,7 +5,7 @@ and when an input changes the output changes with it. A counter, which "adds one
 value", cannot be built that way. The previous value has to live somewhere, and a combinational
 circuit has nowhere to keep it.
 
-The element that holds a value until the next moment is a register. The values held in a circuit's
+In the synchronous circuits here, a register holds a value between clock edges. The values held in a circuit's
 registers are its state, and a circuit with state is a sequential circuit.
 
 | Kind | Output depends on | Storage | Examples |
@@ -25,8 +25,8 @@ only after the edge, and then it shows what `d` was.
 <StepLab model="dff" maxCycles="8" />
 
 Each row of the table is one edge. The "before the edge" column is `q` before that edge happened; the
-"after the edge" column is `q` once the edge has copied D. The gap between those two columns is all a
-register does.
+"after the edge" column is `q` once the edge has copied D. Comparing the columns shows the state
+update caused by that edge.
 
 **Note.** This unit covers one register on one clock, updated on the rising edge. Registers that act
 on the falling edge, and asynchronous resets that change a value with no edge at all, are introduced
@@ -50,7 +50,8 @@ where the next unit and the language lessons need them.
 
 ## 3. The current value and the next value are two values {#current-value-next-value-two}
 
-Designing a sequential circuit means keeping two values apart.
+Designing a sequential circuit means distinguishing two roles. The current and next values can be
+equal, as they are when a register holds its value.
 
 | Name | Meaning | Where it is |
 |---|---|---|
@@ -98,5 +99,5 @@ the current value of `s1`, not `in`.
   The two are one edge apart.
 - Registers in a row delay a value by one edge each.
 
-The next unit covers the clock's period and cycles, the reset that returns a register to a known
+The next chapter covers the clock's period and cycles, the reset that returns a register to a known
 value, and the enable that lets it hold.

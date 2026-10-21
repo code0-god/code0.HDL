@@ -37,7 +37,7 @@ write happens every time its rule fires.
 
 ### 1.2 mkReg and mkRegU {#mkreg-and-mkregu}
 
-The library provides two register constructors that differ only in the value after reset.
+`mkReg` provides a register with a reset value; `mkRegU` provides one without reset logic.
 
 **Form**
 
@@ -256,11 +256,11 @@ Press `Run` and compare the lines with your trace.
 | 4 | `step` | 4 | `count` is 5 |
 | 5 | `finish` | 5 | `done` is `True`; simulation ends |
 
-The `count =` lines run from 0 to 4. `step` displays after it writes, but the write is stored at
-the edge, so the display shows the old value; the written values 1 to 5 are never printed by
-`step`, because each is visible only from the following cycle, and by then `step` has either
-fired again or stopped. The 5 on the `done at count =` line is the value that `finish` reads in
-the cycle after `step`'s fifth write was stored.
+The `count =` lines run from 0 to 4. `step` displays after it requests a write, but that write
+is stored at the edge, so the display shows the old value. Values 1 to 4 are printed by `step`
+in the cycles after they were stored. The written value 5 is not printed by `step`, because
+its guard is then false. Instead, `finish` reads 5 in the cycle after `step`'s fifth write
+was stored and prints it on the `done at count =` line.
 
 ## 5. Change one thing {#change-one-thing}
 
@@ -439,7 +439,7 @@ total reads itself in the very first cycle.
 | `r <= expr;` | the next value, stored at the edge that ends the cycle; the `_write` method |
 | `=`, `<-`, `<=` | bind a value; bind a module or `ActionValue` result; schedule a register write |
 | `let` | infers the type from the initializer; an undetermined type is error `T0033` |
-| `rule name (cond); … endrule` | fires in cycles where `cond` is true; its writes land together; no condition means always |
+| `rule name (cond); … endrule` | may fire when `cond` is true and readiness and scheduling allow; its writes land together; no written condition means `True` |
 | one cycle | conditions read start-of-cycle state, the scheduler picks ready rules, the edge stores their writes |
 | `r[hi:lo] <= v;` | a selected write copies the unselected bits and still writes the whole register |
 | `$display` inside a rule | prints start-of-cycle values |

@@ -5,7 +5,7 @@
 A polymorphic BDPI import would receive its vector through a pointer and get no
 automatic width, so this design keeps the C function concrete:
 `foreignWidth` takes one 8-bit width. The polymorphic BSV helper `vectorWidth`
-must supply that width for any `Bit#(n)` argument. The starter returns zero for
+must supply that width for each `Bit#(n)` type used by the adapter. The starter returns zero for
 every type, so the public run prints `width = 0` for a 17-bit value.
 
 Change only the body of `vectorWidth`. Keep its signature, the interface with
@@ -29,7 +29,7 @@ reason through the other two instantiations without running them.
 
 ## Completion contract
 
-- `vectorWidth` returns `n` as an 8-bit value for every `Bit#(n)` it is used at.
+- `vectorWidth` returns `n` as an 8-bit value for the adapter's widths 5, 17, and 31.
 - All values of one type produce the same width, whatever their bits.
 - The three adapter methods report 5, 17, and 31.
 - Returning `17` as a constant matches only the public sample.

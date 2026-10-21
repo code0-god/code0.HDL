@@ -45,8 +45,9 @@ For a request with seed 10 and increment 3, Run should agree with this trace:
 Completion requires the entry state, intermediate state, and final state to be
 observable in that order on every request. Repeated requests must begin only
 from `Idle`. Both addition and doubling use eight-bit arithmetic, so overflow
-wraps at each transition; computing a wider combined expression and truncating
-once is not equivalent.
+wraps at each transition. A wider combined expression truncated once can produce
+the same final eight-bit value, but it does not by itself preserve the separate
+observable `DoubleReady` state and its eight-bit intermediate value.
 
 ## Progressive hints
 

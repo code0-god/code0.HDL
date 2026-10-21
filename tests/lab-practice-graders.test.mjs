@@ -755,7 +755,7 @@ const rejectedSolutions = [
       "} Percent deriving (Bits, Eq);\n\n" +
       "instance Literal#(Percent);\n" +
       "  function Percent fromInteger(Integer value);\n" +
-      "    // TODO: convert a whole percentage to basis points.\n" +
+      "    // TODO: scale whole percent by 10 (tenths of a percentage point).\n" +
       "    return Percent { basisPoints: fromInteger(value) };\n" +
       "  endfunction\n\n" +
       "  function Bool inLiteralRange(Percent target, Integer value);\n" +

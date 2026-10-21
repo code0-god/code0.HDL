@@ -59,8 +59,8 @@ joined above a 7-bit value is exactly 8 bits wide.
 <details>
 <summary>Concept</summary>
 
-Reductions turn a vector into one `Bool`, and `Cat` lays values side by side in
-argument order. Both cost only wiring and XOR gates, and the result width of
+`xorR` reduces the data bits to one `Bool` using XOR logic, and `Cat` lays
+values side by side using wiring in argument order. The result width of
 `Cat` is the sum of its argument widths, so the frame fits the port exactly.
 </details>
 

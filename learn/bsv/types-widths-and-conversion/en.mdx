@@ -7,7 +7,7 @@ fill and no silent dropping of high bits; the compiler stops with `T0020` (expec
 inferred another) or `T0060` (bit-size mismatch), and no circuit is built.
 
 This is the opposite of Verilog, where an expression is extended or truncated to fit its
-context. Keep the two rules apart: in BSV every width change is a function call you can see.
+context. Keep the two rules apart: in BSV width changes must be explicit.
 
 ### 1.1 When type checking happens {#when-type-checking-happens}
 
@@ -467,7 +467,7 @@ Bit#(13) joined = { nibble5, octet };
 | sized literal | its width must equal the target's, else `T0060` or `T0020` |
 | unsized literal | takes the target width; out of range is `T0051` |
 | concatenation | width is the sum of the operands; the declaration only checks |
-| `zeroExtend`, `signExtend`, `truncate`, `extend` | the only ways to change a width; target width from context |
+| `zeroExtend`, `signExtend`, `truncate`, `extend` | standard width-conversion functions; target width from context |
 | `pack`, `unpack` | change interpretation, not bits; `Bit`, `UInt` and `Int` read the same bits differently |
 | sign extension | interpret as `Int` first, then `signExtend` |
 | `T'(e)` | asserts a type for an overloaded expression such as a literal; it converts nothing |

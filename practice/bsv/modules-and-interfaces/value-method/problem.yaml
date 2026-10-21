@@ -3,7 +3,7 @@ title:
   ko: "카운터 현재 값 읽기"
 description:
   en: "Find why the value method reports the wrong state and correct it."
-  ko: "값을 돌려주는 method가 잘못된 상태를 보고하는 원인을 찾아 고칩니다."
+  ko: "value method가 저장된 상태와 다른 값을 반환하는 원인을 찾아 고칩니다."
 kind: verification
 order: 14
 relatedExample: bsv/modules-and-interfaces#value-method

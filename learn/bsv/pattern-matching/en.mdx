@@ -152,7 +152,7 @@ items of `payloadOrZero`.
 
 1. Change the first pattern to `Request { channel: 1, payload: .value }`. The
    request still has `channel: 2`, so the `Data` packet now matches neither
-   item. The printed byte is not 0: the function reaches the end of a `case`
+   item. The printed byte is not guaranteed to be 0: the function reaches the end of a `case`
    with no matching item, `bsc` compiles this without an error, and the result
    is whatever the generated hardware happens to produce. Adding a
    `default: return 0;` item makes the result defined.

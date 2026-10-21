@@ -133,7 +133,7 @@ $dumpvars(0, tb);
 
 <Check
   id="depth-for-phase"
-  question="Blinker 예제에서 phase는 tb.dut.div에 선언되어 있습니다. $dumpvars(d, tb) 한 번으로 phase를 기록하려면 깊이 d는 최소 얼마여야 합니까?"
+  question="Blinker 예제에서 phase는 tb.dut.div에 선언되어 있습니다. $dumpvars(d, tb) 한 번으로 phase를 기록하려면 양수인 깊이 d는 최소 얼마여야 합니까?"
   answer="3"
   explanation="깊이 1은 tb 자신, 깊이 2는 tb.dut 같은 자식까지, 깊이 3은 tb.dut.div 같은 손자까지 기록합니다. 모든 계층을 뜻하는 깊이 0도 phase를 기록합니다."
 />

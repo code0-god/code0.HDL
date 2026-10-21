@@ -134,7 +134,7 @@ that the depth reaches that level.
 
 <Check
   id="depth-for-phase"
-  question="In the Blinker example, phase is declared in tb.dut.div. What is the smallest depth d for which a single $dumpvars(d, tb) records it?"
+  question="In the Blinker example, phase is declared in tb.dut.div. What is the smallest positive depth d for which a single $dumpvars(d, tb) records it?"
   answer="3"
   explanation="Depth 1 is tb itself, depth 2 adds its children such as tb.dut, and depth 3 adds their children such as tb.dut.div. Depth 0 would also work, because it means every level."
 />

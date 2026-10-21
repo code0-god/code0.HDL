@@ -36,7 +36,7 @@ Then run the starter and read the `FAILED` line.
 ## Diagnose
 
 The message has the shape you saw in the testbench chapter: the step number,
-the port as `io_out`, the actual and expected values, and the case message.
+the port name, the actual and expected values, and the case message.
 The step number counts clock steps from the start of the test body, so it
 points to one row of your table. After you write the update, run again. If the
 failure moves to a later step, the scenarios before it pass, and the new
@@ -50,7 +50,8 @@ message names what is still wrong, for example the retrigger.
   cycles were left.
 - A trigger held high for several cycles keeps `out` high, and three high
   cycles follow its last edge.
-- `count` never wraps below 0, and reset ends a pulse at once.
+- `count` never wraps below 0, and the synchronous reset ends a pulse at the
+  next rising edge.
 
 ## Hints
 

@@ -3,7 +3,7 @@
 Every port and wire in Chisel carries a value of a Chisel type. The two types this chapter needs are
 `Bool()`, a single bit whose literals are `true.B` and `false.B`, and `UInt(n.W)`, an unsigned number
 `n` bits wide whose literals are written `5.U` or `"hc5".U`. A `Bool` is also a 1-bit `UInt`, so it can
-drive a `UInt` sink. Both types describe hardware that carries a value only during simulation; the
+drive a `UInt` sink. Both types describe hardware signals whose values are modeled during simulation; the
 Scala `Boolean` and `Int` that steer elaboration are different things, as
 <Ref docs="chisel/module-io-and-connect" section="scala-values-and-chisel-values">the first chapter</Ref>
 showed.
@@ -127,8 +127,8 @@ bits.
 
 **`*`, `/` and `%` are large circuits.** Each is one character in the source, but a multiplier is an
 array of partial-product adders, and a divider whose divisor is a signal is far larger and slower than
-an adder. Use them where the design needs them, not as shorthand. A constant power-of-two divisor
-needs no divider at all: `x / 4.U` has the same value as `x >> 2`, which is only wiring, so write the
+an adder. Use them where the design needs them, not as shorthand. For an unsigned `x`, a constant power-of-two divisor
+needs no divider: `x / 4.U` has the same value as `x >> 2`, which is only wiring, so write the
 shift. A divisor such as 3 has no shift equivalent.
 
 The <Ref docs="chisel/widths-sint-and-arithmetic" section="operator-result-widths">next chapter</Ref>

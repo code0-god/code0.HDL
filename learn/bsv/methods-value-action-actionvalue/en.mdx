@@ -232,8 +232,8 @@ result with `let issued <- t.take;`.
 | 3rd | 3 | 4 |
 
 Three `issued` lines reading 1, 2, and 3 confirm that `take` returns the value from before its
-update. Because returning and reserving happen in one method call, two clients can never
-receive the same number.
+update. Returning and reserving in one method call prevents clients from receiving the same
+number before the 8-bit counter wraps. After 256 accepted calls, numbers repeat.
 
 **Try it yourself.**
 

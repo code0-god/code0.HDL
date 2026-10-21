@@ -5,7 +5,7 @@
 **Intended behavior.** `Hold[T <: Data](gen)` is a register for any payload
 type. On every clock edge where `en` is high it captures `in`; on other edges
 it keeps what it has. `out` always shows the most recently captured value, so
-a capture appears on `out` one cycle after the edge that took it. Before the
+a capture appears on `out` immediately after the edge that took it. Before the
 first capture the output is unspecified. `PixelHold` is the same generator
 fixed to a three-field `Pixel`.
 
@@ -18,8 +18,8 @@ class names, the type parameter, and the ports.
 
 ## Read the starter
 
-Find where `gen` is used. It shapes the three ports and is never connected to
-anything. Ask what the body knows about `T` and what it does not: it cannot
+Find where `gen` is used. It shapes `in` and `out`; `en` is always a `Bool`.
+The template itself is never connected to anything. Ask what the body knows about `T` and what it does not: it cannot
 name a width or a field, only use what `gen` describes.
 
 ## Predict before running
@@ -31,8 +31,8 @@ starter's output, where every row simply repeats its input.
 
 ## Run and explain
 
-Run your change. The `UInt` rows must change only after the rows where `en` is
-true, and each `Pixel` row must hold all three fields together. Explain how one
+Run your change. In the `UInt` trace, `out` may change only on rows where `en` is
+true, because each row is printed after its edge. Each `Pixel` row must hold all three fields together. Explain how one
 body built an 8-bit register for one instance and a three-field register for
 the other without naming either type.
 

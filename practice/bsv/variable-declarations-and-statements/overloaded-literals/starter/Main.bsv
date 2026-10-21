@@ -6,7 +6,7 @@ typedef struct {
 
 instance Literal#(Percent);
   function Percent fromInteger(Integer value);
-    // TODO: convert a whole percentage to basis points.
+    // TODO: scale whole percent by 10 (tenths of a percentage point).
     return Percent { basisPoints: fromInteger(value) };
   endfunction
 

@@ -33,12 +33,12 @@ module sync_fifo #(
       end
       if (do_pop)
         rd_ptr <= (rd_ptr == DEPTH - 1) ? 4'd0 : rd_ptr + 4'd1;
-      // Both at once: one word in, one word out, count unchanged.
+      // Both accepted at once: one word in, one word out, count unchanged.
       count <= count + do_push - do_pop;
     end
   end
 
-  // The oldest word is always visible at dout, read asynchronously.
+  // While nonempty, the oldest word is visible at dout through an asynchronous read.
   assign dout  = mem[rd_ptr];
   assign full  = (count == DEPTH);
   assign empty = (count == 5'd0);

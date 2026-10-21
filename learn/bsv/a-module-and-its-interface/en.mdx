@@ -320,8 +320,8 @@ model precise.
 
 In the Practice problem below, `mkCounter` has a second method, `set`, which writes the
 register, and `value` is defined as `count + 1`. The testbench loads `8'h2a` and reads back 43
-instead of 42. A value method is an observation: its expression should denote the stored state
-itself, not a transformed copy. Repair `value` so that every representable count is reported
+instead of 42. A value method observes without changing state; it may compute a result from that
+state. This problem specifically requires the stored count unchanged. Repair `value` so that every representable count is reported
 unchanged, then run.
 
 The checkpoint for this chapter is running the example and comparing the printed value with
@@ -333,7 +333,7 @@ your prediction; the Practice problem is the first exercise of the course.
 |---|---|
 | `package` … `endpackage` | one file, one package, same name |
 | `interface` … `endinterface` | a type listing method prototypes; implementations live in modules |
-| `rule name; … endrule` | what happens in a clock cycle; with no condition it fires in every cycle |
+| `rule name; … endrule` | what happens in a clock cycle; with no explicit condition it may fire every cycle, subject to method readiness and scheduling |
 | value method | a method returning a value type; it only observes. `Action` and `ActionValue` methods come later |
 | `module mkName(Ifc);` … `endmodule` | a definition providing interface `Ifc`; a recipe, not hardware |
 | `Reg#(t) r <- mkReg(init);` | a register instance holding a `t`, starting at `init`; state exists only through instances |

@@ -74,9 +74,10 @@ combinational read.
 <summary>Concept</summary>
 
 A memory type is a timing contract, not only a storage choice. A
-synchronous-read memory maps to SRAM but delays data by one cycle, so logic
-that consumes the data in the same cycle needs a combinational-read memory,
-which for a small register file costs only a few flip-flops.
+synchronous-read memory can map to SRAM but delays data by one cycle, so logic
+that consumes the data in the same cycle needs a combinational-read memory.
+This register file stores 64 bits and needs read-selection logic; its physical
+implementation depends on the synthesis target.
 </details>
 
 ## Variation

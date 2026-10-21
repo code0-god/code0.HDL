@@ -63,7 +63,8 @@ unsigned at the end.
 <details>
 <summary>Concept</summary>
 
-Casts reinterpret bits and never extend them. When a cast and a width change
+`asUInt` and `asSInt` reinterpret bits without extending them. When one of
+these conversions and a width change
 meet in one expression, their order decides the value, as the data types
 chapter showed with `widebits`.
 </details>

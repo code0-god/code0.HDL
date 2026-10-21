@@ -3,7 +3,7 @@ title:
   ko: "생성기 루프로 상수 곱셈기 만들기"
 description:
   en: "Use a Scala if on the factor parameter so the elaboration loop builds only the adders that in * factor needs."
-  ko: "factor 매개변수에 Scala if를 적용해 엘라보레이션 루프가 in * factor에 필요한 덧셈기만 만들게 합니다."
+  ko: "Scala if로 factor의 비트를 검사해 생성기 루프가 in * factor에 필요한 덧셈기만 만들게 합니다."
 kind: implementation
 order: 1
 relatedExample: chisel/introduction#generator

@@ -2,7 +2,8 @@
 
 An 8-bit bus is eight wires under one name, and some of those wires can be named on their own. Bit 7
 of `x` is a 1-bit signal, the top wire; bits 7 to 4 of `x` are a 4-bit signal, the top four wires.
-Nothing is copied or computed: the same wires carry a second label.
+With these fixed bit positions, no logic operation is needed: the same connections carry a second
+label. Selecting a position that changes with an input is different; it needs selection logic.
 
 Joining goes the other way. Put the four wires of `a` above the four wires of `b` and the result is an
 8-bit bus with `a` in bits 7 to 4 and `b` in bits 3 to 0. With `a` = 1011 and `b` = 0010 it reads
@@ -46,8 +47,9 @@ reads `a1` `a0` as a number, `a1` being the more significant bit, and drives `y3
 which is two, makes `y2` 1. Each output is one AND of the inputs or their inversions: `y2` = `a1` AND
 NOT `a0`.
 
-Press `a1` and `a0` through all four values and watch the single 1 move. A decoder is the opposite of
-a MUX: one value goes to one of many positions instead of one of many inputs coming to one output.
+Press `a1` and `a0` through all four values and watch the single 1 move. Unlike a MUX, which selects
+a data input, this decoder converts an input code into one-hot output enables. Routing a separate
+data input to one of several outputs is the job of a demultiplexer.
 
 <LogicLab circuit="decoder2" />
 
@@ -74,15 +76,17 @@ the count is three, 11, so `cout` = 1 and `sum` = 1. Confirm it, then try the ro
   explanation="Two of the three inputs are 1. Two is 10 in binary: cout = 1, sum = 0."
 />
 
-## 5. Wiring costs nothing; an operation costs gates {#wiring-costs-nothing-operation-costs}
+## 5. Fixed bit connections need no selection logic {#wiring-costs-nothing-operation-costs}
 
-Selecting, joining and reordering name wires: no gate stands between input and output, and nothing is
-computed. A MUX, a decoder and an adder are operations: gates stand between the inputs and the output,
+Selecting fixed positions, joining and reordering bits are wiring operations: they do not themselves
+require logic gates. Physical wires still occupy routing resources and have delay. A MUX, a decoder
+and an adder generally require logic between the inputs and the output,
 and the output is what they compute. In code each may be one short line; the difference is in what
 gets built.
 
-**Caution.** Choosing between two buses with a select bit looks like wiring, since no bit changes. It
-is not: which bits move depends on `sel`, and only a gate can decide that.
+**Caution.** Choosing between two distinct buses with a changing select bit needs a MUX, because the
+connection depends on `sel`. The comparison here assumes general inputs; synthesis can remove logic
+when its inputs are identical or constants.
 
 <Check
   id="wiring-or-gate"
@@ -117,10 +121,11 @@ Here is 5 + 6, which is 0101 + 0110.
 
 ## 7. Summary {#summary}
 
-- Selecting, joining and reordering bits is wiring: existing wires get a name, and no gate is built.
+- Selecting fixed bit positions, joining and reordering bits need no logic operation.
 - A MUX chooses one of 2^k inputs with k select bits; a decoder turns an n-bit number into one 1
   among 2^n outputs; a full adder adds three bits, `sum` their XOR and `cout` their majority.
-- Wiring costs nothing; an operation puts gates between input and output.
+- Wiring uses physical routing resources; data-dependent selection and arithmetic generally need
+  logic as well.
 
-The next unit asks what an adder's result means when the carry does not fit, and how one pattern
+The next chapter asks what an adder's result means when the carry does not fit, and how one pattern
 reads as positive or negative.

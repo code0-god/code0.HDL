@@ -1,9 +1,9 @@
 ## 1. The clock repeats, and a register moves only at the rising edge {#clock-repeats-register-moves-rising}
 
 A clock is a signal that alternates between 0 and 1 at a fixed rate. The moment it goes from 0 to 1
-is a rising edge, and the time from one rising edge to the next is the period. Because the registers
-in this unit store their input only at a rising edge, time inside the circuit advances one period at
-a time. One such step is a cycle.
+is a rising edge, and the time from one rising edge to the next is the period. One period is a clock
+cycle. The registers in this chapter update at rising edges, so we track their state one edge at a
+time; combinational signals can still change between edges.
 
 | Term | Meaning | Example |
 |---|---|---|
@@ -12,9 +12,9 @@ a time. One such step is a cycle.
 | Frequency | periods per second | a 10 ns period is 100 MHz |
 | Cycle | what the circuit does during one period | the interval that one edge ends |
 
-With a 10 ns period, three cycles take 30 ns. To a register, though, the exact instant inside a
-cycle does not matter; only the number of edges that have passed decides its state. That is why
-sequential circuits are predicted in edges, not in nanoseconds.
+With a 10 ns period, three cycles take 30 ns. In the ideal model, an initial state and the inputs at
+each edge determine the register's state. Physical inputs must also satisfy setup and hold timing
+around the edge. The experiments assume that timing is met and predict state by counting edges.
 
 The experiments in this unit number cycles from 0. Cycle 0 begins with the register holding its
 initial value and ends with edge 0. Each row of a table is one cycle: the column "inputs sampled at
@@ -41,8 +41,8 @@ at the edge reaches `q`. Then lower `en` to 0, change `d` and press more edges. 
 
 <StepLab model="dff-enable" maxCycles={8} />
 
-**Caution.** With `en` = 0, the value on `d` is irrelevant. It is still sampled at the edge, but it
-is not stored. Holding is not "blocking the input"; it is choosing the current value as the next one.
+**Caution.** With `en` = 0, changing `d` does not affect the stored value. In a feedback-MUX
+implementation, the register's next value is its current `q`, rather than the external `d`.
 
 <Check
   id="sampled-value"
@@ -54,15 +54,16 @@ is not stored. Holding is not "blocking the input"; it is choosing the current v
 
 ## 3. A reset returns a register to a chosen value {#reset-returns-register-chosen-value}
 
-A reset is an input that returns a register to the initial value the designer chose. Without one, a
-register's value at the start of a simulation is undefined, and many simulators show it as `x`.
-Resets are classified along three axes.
+A reset makes a register take a value chosen by the designer when the reset condition applies.
+A register without reset or explicit initialization typically starts as `x` in a four-state RTL
+simulation. A reset input alone does not initialize it until that reset is applied. When reading a
+reset circuit, check its timing, polarity and priority relative to other updates.
 
 | Axis | Choices | Meaning |
 |---|---|---|
 | Kind | synchronous / asynchronous | a synchronous reset acts at the next rising edge; an asynchronous reset acts the moment the reset signal becomes active, without waiting for an edge |
 | Polarity | active-high / active-low | active-high resets when the signal is 1, active-low when it is 0; active-low signals often end in `_n` |
-| Priority | reset before enable | when reset and enable are both 1, reset wins: the register is returned before anyone asks whether to update |
+| Priority | reset before enable in this counter | when clear and enable are both 1, clear selects 0 rather than the incremented value |
 
 In this unit's counter, `counter4`, the `clear` input is a synchronous, active-high functional clear.
 When `clear` is 1 at an edge, `q` becomes 0 whatever `enable` says; only when `clear` is 0 does
@@ -140,5 +141,5 @@ In the table, `d` is the sensor and `en` marks the capture moments. Write `q` af
   priority (before enable). The `clear` of `counter4` is synchronous, active-high and wins over `enable`.
 - Default resets differ by language; follow each language path's description.
 
-The next unit draws these tables along a time axis as waveforms and separates the moment inputs are
+The next chapter draws these tables along a time axis as waveforms and separates the moment inputs are
 driven from the moment outputs are observed.

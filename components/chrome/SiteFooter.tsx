@@ -56,7 +56,7 @@ export default function SiteFooter({
           </p>
           {/* The one fact worth repeating on a page where Run is reachable.
               Everything else the footer used to list — the request limits, how
-              examples are verified, how the two languages relate — is on the
+              examples are verified, how the three languages relate — is on the
               pages the links below point at, and was word for word what the home
               page already says above it. */}
           <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">

@@ -1,10 +1,10 @@
 ## 1. A gate is a rule from input bits to an output bit {#gate-rule-input-bits-output}
 
-A logic gate is the smallest circuit there is: one or two input bits in, one output bit out. A gate
-remembers nothing. Its output is decided by the inputs it has right now, and when an input changes
-the output changes with it.
+A logic gate is a basic combinational element that computes an output bit from its inputs. The gates
+introduced here have one or two inputs and no stored state. In the ideal model, the output follows
+the current inputs; physical gates take a propagation delay to respond.
 
-There are four basic gates.
+We start with four gate functions.
 
 | Gate | Output is 1 when | Read it as |
 |---|---|---|
@@ -23,8 +23,9 @@ makes `y` 1. The row of the table that matches the current inputs is marked as y
 A truth table lists every possible combination of the inputs, one per row, and the output for each.
 With n inputs there are 2^n rows: four for two inputs, eight for three.
 
-One truth table describes a combinational circuit completely. Two circuits with the same truth table
-cannot be told apart from outside, whatever gates they are built from.
+A truth table describes the stable binary input-output function of a combinational circuit. Two
+circuits with the same table give the same settled output for each input, though their delay, area
+and power use can differ.
 
 Build the XOR table yourself: press through all four combinations, read `y`, and confirm in the table
 that exactly two rows give 1.
@@ -99,7 +100,7 @@ A three-input circuit reads the same way. Below is a full adder; its `cout` is a
 ## 5. The same gates in each language {#same-gates-each-language}
 
 The three languages spell the same gates differently. Nothing here needs memorising; each language's
-lessons introduce the operators when they are used.
+chapters introduce the operators when they are used.
 
 | Gate | Verilog | BSV | Chisel |
 |---|---|---|---|
@@ -108,14 +109,15 @@ lessons introduce the operators when they are used.
 | OR | `a \| b`, `a \|\| b` | `a \| b`, `a \|\| b` | `a \| b`, `a \|\| b` |
 | XOR | `a ^ b` | `a ^ b` | `a ^ b` |
 
-**Note.** Why there are separate bitwise and logical operators is a question about width, which the
-next units answer. On a single bit the two give the same result.
+**Note.** Later chapters distinguish bitwise and logical operators. For known one-bit values, the
+corresponding operations give the same 0 or 1, but each language has its own operand and result types.
 
 ## 6. Summary {#summary}
 
 - A gate does not remember. Its output is a function of the present inputs.
-- A truth table has one row per input combination and describes a combinational circuit completely.
+- A truth table has one row per binary input combination and describes the circuit's settled logic
+  function, not its physical timing.
 - "and" becomes AND, "or" becomes OR, "not" becomes NOT, "differ" becomes XOR.
 - After writing an expression, check every row of its table.
 
-The next unit joins gates into circuits that select and add bits.
+The next chapter joins gates into circuits that select and add bits.

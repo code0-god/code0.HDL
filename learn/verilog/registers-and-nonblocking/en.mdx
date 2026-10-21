@@ -240,9 +240,11 @@ button names the first cycle that differs from the model.
 
 <PredictTable id="delay2-table" model="delay2" cycles="1; 0; 1; 1; 0; 0" />
 
-Had the second stage been written `s2 = s1` with the first stage above it, `s2` would read the value
-`s1` had just received and the two stages would print the same value on every line, as if there were
-one register. <Ref docs="verilog/register-stages-and-waveforms">Register stages, observation and
+Had both stages been written with blocking assignments, `s1 = in; s2 = s1;`, `s2` would read the
+new `s1`, and the two stages would print the same value on every line, as if there were one
+register. Changing only the second assignment to `=` would still read the old `s1`, because the
+first assignment's `<=` update has not happened yet.
+<Ref docs="verilog/register-stages-and-waveforms">Register stages, observation and
 waveforms</Ref> looks at such stages in a waveform, and the Practice problem `delay-line` of
 <Ref docs="verilog/waveform-recording">Recording waveforms</Ref> asks you to repair exactly this
 defect.

@@ -182,9 +182,10 @@ val v = VecInit(io.b, io.b + 1.U)
 printf(cf"p=$p v=$v\n")
 ```
 
-With `io.b` equal to 5, this prints `p=` followed by `Pkt(kind -> ...,
-len -> ...)` holding 1 and 5, and `v=` followed by `Vec(...)` holding 5 and 6,
-each number padded like a `%d` field.
+The snippet shows formatting, not a complete circuit: `p.kind` and `p.len` still need
+drivers. If they are driven with `1.U` and `io.b`, then with `io.b` equal to 5,
+`p=` shows `Pkt(kind -> ..., len -> ...)` holding 1 and 5, and `v=` shows
+`Vec(...)` holding 5 and 6, each number padded like a `%d` field.
 
 A Bundle class can choose its own format by overriding `toPrintable`.
 

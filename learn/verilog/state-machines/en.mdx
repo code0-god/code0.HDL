@@ -60,8 +60,9 @@ and so on. The `case` has one branch per state and a `default`, so `next` is ass
 as <Ref docs="verilog/nets-variables-and-combinational-always">Nets, variables and the combinational always</Ref>
 required. The state register is the only clocked block that touches `state`, and reset puts the
 machine into a known state. Without reset, `state` is `x` at the start, `case (state)` matches no
-named state and takes the `default` branch, and everything computed from `state` is `x` until an
-edge makes it known. The output `rise` is wired from state and input; `pulse` registers it, which
+named state and takes the `default` branch, which sets `next` to `LOW`. The output `rise` can still
+be known when `level` is 0, because `x & 0` is 0; when `level` is 1 it remains `x` until the state
+becomes known. The output `rise` is wired from state and input; `pulse` registers it, which
 is the version the Practice problem `rise-pulse` asked for. `state` is also a port here only so
 that the testbench can print it; a machine normally keeps its state inside.
 
@@ -140,7 +141,9 @@ move.
 | `rise` | Mealy output, combinational | whenever `level` or `state` changes, also between edges |
 | `pulse` | registered output | only at rising edges, one edge after `rise` |
 
-If `state` moves between edges, a blocking assignment or a wrong sensitivity list crept in. If `rise`
+If `state` moves between rising edges, check for a wrong sensitivity list or an assignment outside
+its clocked block. Blocking `=` inside `always @(posedge clock)` can create a race, but does not
+by itself make that block run between edges. If `rise`
 flickers between edges while `level` is noisy, that is correct for a Mealy output, and the reason to
 register it when the output must be stable for a whole cycle.
 

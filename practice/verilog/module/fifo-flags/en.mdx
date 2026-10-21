@@ -38,8 +38,9 @@ and `empty` for all thirteen cycles of a correct FIFO with `DEPTH = 4`:
 ## Fix, run, and check
 
 Run your version and compare it with your table line by line. Then open the
-waveform: `count` should change only at rising edges, and `full` and `empty`
-should change at exactly the same edges as `count`. `dout` may show an old
+waveform: `count` should change only at rising edges. `full` and `empty`
+should reflect the updated `count` without an extra cycle of delay; a flag changes
+only when `count` enters or leaves the corresponding full or empty condition. `dout` may show an old
 value while `empty` is 1; nothing may rely on it then.
 
 ## Completion check
@@ -49,8 +50,9 @@ value while `empty` is 1; nothing may rely on it then.
 - `full` and `empty` follow `count` in the same cycle.
 - `dout` returns the words in the order they were pushed, and no word is lost
   or repeated.
-- The design works for other `WIDTH` and `DEPTH` values, including a depth
-  that is not a power of two. Nothing in your logic may assume 4.
+- The design works for positive `WIDTH` values and `DEPTH` values from 1 to 16,
+  including depths that are not powers of two. The existing 4-bit pointers limit
+  the depth to 16; your added logic must not assume a depth of 4.
 - Reset empties the FIFO, even when it was full.
 
 ## Progressive hints

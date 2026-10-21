@@ -23,8 +23,8 @@ assign rdata = mem[raddr];  // read the word at raddr
 | `mem[2]` | One whole word. An address picks a word, not a bit |
 | `mem[raddr]` | The address may be a signal; reading it is a multiplexer over the words |
 
-A memory has no value of its own to assign at once: you write one word at a time, and a word that
-has never been written reads as `x`. Like any other register, a word is written with `<=` inside
+The examples access this memory one word at a time, and a word that has never been written reads
+as `x`. Here a word is written with `<=` inside
 `always @(posedge clock)`, so a write happens only at a rising edge.
 
 ## 2. Write at the edge, read in two ways {#write-and-read}
@@ -95,8 +95,8 @@ A FIFO (first in, first out) is a memory used as a queue: words leave in the ord
 | `reset` | | Pointers and `count` back to 0 |
 
 `full` is `count == DEPTH` and `empty` is `count == 0`, both read from the `count` register, so they
-change only at rising edges. `dout` is an asynchronous read at `rd_ptr`: the oldest word is always
-waiting there, and a pop just moves the pointer.
+change only at rising edges. `dout` is an asynchronous read at `rd_ptr`: while the FIFO is not
+empty, it shows the oldest word, and a pop moves the pointer. While empty, `dout` is not valid.
 
 <Example id="sync-fifo" file="Fifo.v" note="a WIDTH x DEPTH FIFO with pointers, count, full and empty" />
 

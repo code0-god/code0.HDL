@@ -77,8 +77,8 @@ machine go?
 <details>
 <summary>Hint 3</summary>
 
-If `seen` is computed from the state and `din`, it becomes a Mealy output
-and rises one cycle too early. Compare the "before edge" and "after edge"
+If `seen` uses `din` as the second 1 before it is sampled, it becomes a
+Mealy output and rises before the required edge. Compare the "before edge" and "after edge"
 checks in the grading message.
 </details>
 

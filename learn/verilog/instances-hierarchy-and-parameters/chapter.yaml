@@ -9,12 +9,12 @@ objectives:
     - Place an instance of a module and connect its ports by name in any order
     - Declare a parameter with a default value and override it for one instance
     - Join instances with internal nets and trace a carry through four full-adder stages
-    - Tell what elaboration reports for an unknown port from what it stays silent about, an unconnected input, an undeclared name or a width mismatch
+    - Distinguish an unknown-port elaboration error from an unconnected input, an implicit net or a port-width warning
   ko:
     - 모듈의 인스턴스를 놓고 포트를 이름으로 어느 순서로든 연결할 수 있습니다
     - 기본값이 있는 parameter를 선언하고 인스턴스 하나에서 재정의할 수 있습니다
     - 인스턴스를 내부 net으로 잇고 자리올림이 전가산기 네 단을 지나는 과정을 추적할 수 있습니다
-    - 없는 포트에 대해 elaboration이 보고하는 것과, 연결하지 않은 입력·선언하지 않은 이름·폭 불일치에 대해 보고하지 않는 것을 구분할 수 있습니다
+    - 없는 포트 이름의 elaboration 오류를 연결하지 않은 입력, 암시적 net, 포트 폭 경고와 구분할 수 있습니다
 provides:
   - verilog/instances
 requires:

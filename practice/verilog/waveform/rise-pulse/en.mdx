@@ -12,8 +12,8 @@ makes the remembered previous level 0.
 
 **Current behavior.** The starter compiles, runs, and writes a waveform, but
 `pulse` simply copies `level`. In the public output, `pulse` is 1 on every line
-where `level` is 1, so the three-cycle high run at cycles 1 to 3 shows three
-pulses instead of one.
+where `level` is 1, so the high run at cycles 1 to 3 produces one three-cycle
+high interval instead of a one-cycle pulse.
 
 **Your task.** Edit the line under the `TODO` so that `pulse` marks only rising
 transitions of `level`. Keep `prev`, the reset branch, the ports, and the public
@@ -21,15 +21,16 @@ testbench as they are.
 
 ## Read the starter and the trace
 
-`prev` already stores the `level` sampled at each edge, so after an edge it
-holds the value from one cycle earlier. The testbench changes `level` on
+Just before a rising edge, `prev` holds the `level` sampled at the previous
+rising edge. After the nonblocking updates, it holds the sample from the
+current edge. The testbench changes `level` on
 falling edges and prints on the following falling edge, so each line shows the
 `level` a rising edge sampled and the `pulse` that same edge produced.
 
 Before editing, write the expected `pulse` column for the twelve cycles. Then
-open the waveform below the output and find `tb.dut.prev`: it is `level`
-delayed by one cycle, and the cycles where `level` is 1 while `prev` is still 0
-are exactly where the pulses belong.
+open the waveform below the output and find `tb.dut.prev`. At each rising edge, compare `level` and `prev` just before the
+edge with `pulse` just after it. If the former values are 1 and 0, the edge
+starts a pulse even though `prev` also becomes 1 after that edge.
 
 ## Fix, run, and confirm in the waveform
 
@@ -40,7 +41,8 @@ text:
 - every pulse is high for one full clock period, from one rising edge to the
   next;
 - `pulse` never changes between rising edges, even when `level` does;
-- no pulse appears while `level` falls.
+- a falling transition of `level` does not start a new pulse; an existing
+  pulse still lasts until the next rising clock edge.
 
 Finally, explain in one sentence why `pulse` lags the rise of `level` by up to a
 cycle, using the combinational-versus-registered comparison from the Waveform
@@ -48,11 +50,12 @@ chapter.
 
 ## Completion check
 
-- Every 0-to-1 change of `level` produces exactly one high cycle of `pulse`,
+- Every 0-to-1 transition between rising-edge samples of `level` produces exactly one high cycle of `pulse`,
   for any pattern, including alternating values and long runs of 1.
 - `pulse` is a register output: it changes only at rising edges.
 - After reset the previous level counts as 0, so a `level` already high on the
-  first edge after reset produces one pulse. While reset is high, `pulse` is 0.
+  first edge after reset produces one pulse. A rising edge with reset high
+  clears `pulse` to 0; asserting reset between edges does not clear it immediately.
 
 ## Progressive hints
 
@@ -81,8 +84,9 @@ assigned just above it.
 
 ## Transfer experiment
 
-Move the computation out of the clocked block into a separate `always @*` that
-assigns `pulse` from the same two names. Predict the printed column first: the
+Move all assignments to `pulse`, including its reset assignment, out of the
+clocked block. In a separate `always @*`, compute `pulse` from the same two
+names so that only this block drives it; keep `prev` clocked. Predict the printed column first: the
 testbench samples on the falling edge, after `prev` has caught up, so every
 line may read 0. Then look at the waveform and find the pulses that the text
 missed, starting at falling edges and ending at rising edges. Explain which

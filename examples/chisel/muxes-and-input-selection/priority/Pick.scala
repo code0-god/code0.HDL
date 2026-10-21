@@ -15,6 +15,6 @@ class Pick extends Module {
   io.lowFirst  := PriorityMux(req, values)
   // MuxCase: the first listed true condition wins, so list order is priority.
   io.highFirst := MuxCase(0.U, Seq(req(3) -> values(3), req(2) -> values(2), req(1) -> values(1), req(0) -> values(0)))
-  // Mux1H assumes at most one true selector; with more, the result is undefined.
+  // Mux1H requires exactly one true selector; zero or multiple selections are undefined.
   io.oneHot    := Mux1H(req, values)
 }

@@ -3,7 +3,7 @@ title:
   ko: "가져온 RTL에서 읽은 값 연결하기"
 description:
   en: "Find why an editable result mapping hides values from immutable imported RTL."
-  ko: "수정할 수 있는 결과 연결이 고정된 가져온 RTL 값을 숨기는 원인을 찾아 수정합니다."
+  ko: "가져온 RTL의 읽기 결과를 전달하는 함수에서 값이 사라지는 원인을 찾아 고칩니다."
 kind: verification
 order: 48
 relatedExample: bsv/embedding-rtl-in-bsv#clocked-method

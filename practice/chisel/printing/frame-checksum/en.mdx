@@ -70,10 +70,11 @@ all. Inside it, let `start` choose between the two possible new values.
 <details>
 <summary>Concept</summary>
 
-A `printf` is part of the circuit. It sees each register as it stands before
-the edge and fires only while its `when` condition holds. Gating it on `valid`
-gives one line per accepted byte, so each pair of consecutive lines describes
-exactly one update of the register.
+A `printf` is part of the circuit. Outside reset, it sees each register as it
+stands before the edge and fires only while its `when` condition holds. Gating
+it on `valid` gives one line per accepted byte. In the corrected design,
+consecutive trace lines with no reset between them show the sum before and
+after one accepted-byte update, even if bubbles separate them.
 </details>
 
 ## Variation

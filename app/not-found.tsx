@@ -23,7 +23,7 @@ export default function NotFound() {
         or Chisel in the header to open that language&rsquo;s chapters.
       </p>
       <p lang="ko" className="mt-2 text-slate-600 [word-break:keep-all] dark:text-slate-400">
-        페이지 주소가 바뀜거나 잘못 입력되었을 수 있습니다. 상단에서 BSV, Verilog, Chisel 가운데
+        페이지 주소가 바뀌었거나 잘못 입력되었을 수 있습니다. 상단에서 BSV, Verilog, Chisel 가운데
         하나를 고르면 해당 언어의 장 목록으로 이동합니다.
       </p>
       <Link

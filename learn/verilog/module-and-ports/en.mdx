@@ -48,7 +48,7 @@ of <Ref docs="verilog/vectors-and-operators">Vectors, bit selects and operators<
 | Case | Significant | `Data` and `data` are different names |
 | Line comment | From `//` to the end of the line | `// output port` |
 | Block comment | From `/*` to `*/` | `/* description */` |
-| End of statement | Every statement ends with `;` | `assign y = a;` |
+| End of statement | Simple statements end with `;`; a `begin`/`end` block ends with `end` | `assign y = a;` |
 | Grouping | Where the syntax expects one statement, `begin` and `end` group several | `initial begin ... end` |
 
 ## 2. Ports: direction, kind and width {#port-declarations}
@@ -200,7 +200,8 @@ endmodule
 | `$display(...)` | Prints text and values as one line, much like C's `printf` |
 | `$finish;` | Ends the simulation |
 
-Names that start with `$` are system tasks. They are services of the simulator; most of them have no
+Names that start with `$` identify system tasks or system functions. Tasks such as `$display`
+perform an action; functions such as `$clog2` return a value. Many of these services have no
 hardware meaning and synthesis tools ignore or reject them, though a few (`$clog2`, `$readmemh`) are
 accepted by synthesis. The `always` block, which repeats instead of running once, is covered in
 <Ref docs="verilog/testbench-techniques">Testbench techniques</Ref>; its clocked form is the subject
@@ -259,7 +260,8 @@ with your prediction one by one. They come in the same order as the rows of the 
 The four lines are the half-adder truth table, and the order of `.carry` and `.sum` made no
 difference, because named connections match by name.
 
-**Caution.** Output appearing means the code works in simulation. Whether the circuit can be
+**Caution.** Output appearing means the simulation ran, not that the design is correct. Compare the
+values with the truth table to check its behavior. Whether the circuit can be
 synthesized into a chip is a separate question; a combinational circuit written with `assign` alone
 is the typical shape synthesis tools accept. The testbench's `$display` and `#1` exist only in
 simulation.

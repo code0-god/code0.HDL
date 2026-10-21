@@ -1,8 +1,8 @@
 ## 1. The requirement comes first; the design implements it and the testbench checks it {#requirement-comes-first-design-implements}
 
-Hardware work is three pieces of writing: a requirement in words, a design that describes that
-requirement as a circuit, and a testbench that feeds the design inputs and checks its outputs. The
-design being checked is the DUT, the design under test.
+Hardware design and verification connect three things: requirements that specify the behavior, design
+code that implements it as a circuit, and a testbench that drives inputs and compares outputs with
+expected values. The circuit being checked is the DUT, the design under test.
 
 | Role | What it does | The question it answers |
 |---|---|---|
@@ -18,10 +18,10 @@ In Verilog it is a module of `initial` blocks and system tasks; in BSV, testbenc
 inputs and print results; in Chisel, a Scala test that sets inputs with `poke`, advances an edge with
 `step` and reads outputs with `peek` or `expect`. This unit covers the roles only, without syntax.
 
-## 2. The toolchain has four stages, and this site runs up to simulation {#toolchain-has-four-stages-site}
+## 2. Distinguish compilation, elaboration, simulation and synthesis {#toolchain-has-four-stages-site}
 
-A design file goes through four stages on its way to a result, and each stage exposes a different kind
-of problem.
+These four tasks expose different kinds of problems. Tools may combine compilation and elaboration,
+and synthesis is a separate path to a hardware implementation, not a mandatory step after simulation.
 
 | Stage | What it does | What surfaces here |
 |---|---|---|
@@ -31,18 +31,19 @@ of problem.
 | Synthesize | maps the circuit onto gates or FPGA resources | constructs that cannot be synthesized, timing |
 
 This site runs simulation and nothing beyond it: Verilog with Icarus Verilog 11, BSV with bsc 2026.01,
-Chisel with Chisel 6.7.0, chiseltest 6.0.0 and firtool 1.154.0. Synthesis is not run. "The run
-succeeded" therefore means "the simulation behaved as required", and whether the design synthesizes is
-a separate question.
+Chisel with Chisel 6.7.0, chiseltest 6.0.0 and firtool 1.154.0. Gate-level or FPGA technology mapping
+is not run. A successful execution means that the requested command completed; it does not prove that
+every requirement was checked. Read the assertions and observations to see what was tested. Whether
+the design can be synthesized is a separate question.
 
-What appears after pressing Run falls into four outcomes, and they are read differently.
+When an execution does not give the expected result, distinguish these four kinds of problem.
 
 | Outcome | Meaning | Where to look first |
 |---|---|---|
 | Compile error | the compile or elaborate stage stopped; no simulation started | the file and line in the message |
 | Run-time error | the simulation started but did not finish normally | the simulator's last output |
 | Test mismatch | the simulation finished and an output differs from the expectation | the first differing cycle |
-| Result not received | the request did not reach the execution environment, or no answer came back | nothing in the design; run it again |
+| Result not received | the request failed or the response could not be received | check the displayed service or connection error before retrying |
 
 <Check
   id="type-error-stage"
@@ -102,8 +103,9 @@ finish
 A design can pass all three checks and still violate the requirement. This test never takes `q` past
 3 and never has an edge with `clear` and `enable` both 1, so a counter that stops at 15 passes, and so
 does one that lets `enable` win over `clear`. Strengthening the test means putting the boundary cases
-from the table into the sequence: sixteen cycles of `enable` followed by a check for `q` == 0, and an
-edge with both inputs at 1 followed by another check for `q` == 0.
+from the table into the sequence: clear to 0, then apply sixteen cycles with `clear` = 0 and
+`enable` = 1 before checking `q` == 0. Also add an edge with both inputs at 1 followed by a check for
+`q` == 0.
 
 Play the testbench yourself on the model below. First press the five edges of the weak test exactly
 as written and confirm that `q` is 3. Then leave only `enable` at 1 and press sixteen more edges to find
@@ -145,7 +147,8 @@ the DUT's port.
 
 ## 6. Variation: cases from the requirement of a rising-edge detector {#variation-cases-requirement-rising-edge-detector}
 
-The same method applies to `rise-detect` from the previous unit. Its requirement: "Each time `in` goes
+The same method applies to the cycle-based `rise-detect` model from the previous chapter, with inputs
+held constant during each cycle. Its requirement: "Each time `in` goes
 from 0 to 1, `rise` is 1 for exactly one cycle, and otherwise 0."
 
 | Case | Kind | Inputs | Expected `rise` |
@@ -168,13 +171,13 @@ A test without the "held high" case passes a design that wires `rise` straight t
 
 - The requirement comes first. The DUT implements it, and the testbench checks the DUT against
   expectations computed from the requirement.
-- The toolchain is compile, elaborate, simulate and synthesize; this site runs up to simulation. Type
-  errors are reported by the compile stage.
-- A run ends in one of four outcomes: compile error, run-time error, test mismatch, or result not
-  received.
+- Compilation, elaboration, simulation and synthesis have different purposes. This site runs compile
+  and simulation commands, not gate-level or FPGA technology mapping.
+- When a result is wrong or missing, distinguish compile errors, run-time errors, test mismatches and
+  service or connection failures. Normal completion alone does not prove correctness.
 - Cases are sorted into normal, boundary and reset, and a weak test gains boundary cases.
 - A mismatch is traced from the first differing cycle: confirm the inputs at the DUT's port, then cross
   out causes.
 
-This ends the fundamentals. Pick one of the BSV, Verilog or Chisel paths and start its first lesson;
-each path's first lesson shows the DUT and testbench of this unit as real code.
+This ends the fundamentals. Choose BSV, Verilog or Chisel and start the first chapter of that course.
+Each course introduces the DUT and testbench with executable code.

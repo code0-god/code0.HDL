@@ -205,9 +205,9 @@ field plus the whole `Bundle` packed into one `UInt`.
 | `ELABORATE Pick of Pixel, 24 bits` | The same class built a second, different circuit with 24-bit `Bundle` ports |
 | `PICK Pixel sel=0`, `sel=1` | All three fields switch together; `packed` is `0x10203`, then `0xa141e`, with `r` on top |
 
-Each `ELABORATE` line appears right before that test's simulation lines. The type
-parameter is resolved once per instance, during elaboration, and the two resulting
-circuits are as different as two hand-written modules. Nothing generic survives into
+Each `ELABORATE` line appears right before that test's simulation lines. Scala resolves the type
+parameter at compile time; during elaboration, `gen` supplies each instance's hardware shape.
+The two resulting circuits are as different as two hand-written modules. Nothing generic survives into
 simulation.
 
 **Try it yourself.**

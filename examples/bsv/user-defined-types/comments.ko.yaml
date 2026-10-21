@@ -10,7 +10,7 @@
 "A field is read with dot notation.": 필드는 점 표기로 읽는다.
 "The width is the sum of the field widths: 8 + 1.": 폭은 필드 폭의 합인 8 + 1이다.
 "A tagged union holds exactly one of its alternatives, and remembers which. Tag names start uppercase. The two alternatives have deliberately different widths.": |
-  태그 유니온은 대안 중 정확히 하나를 담고 어느 것인지 함께 기억한다. 태그
+  tagged union은 대안 중 정확히 하나를 담고 어느 것인지 함께 기억한다. 태그
   이름은 대문자로 시작한다. 두 대안의 폭을 일부러 다르게 두었다.
 "1 tag bit plus the largest member, which is Immediate at 8 bits.": 태그 1비트에 가장 큰 멤버인 8비트 Immediate를 더한다.
 "The pattern introduces .value and .number; each is visible only in its own arm.": 패턴이 .value와 .number를 도입한다. 각각 자기 분기 안에서만 보인다.
@@ -18,11 +18,11 @@
 "A struct is the sum of its fields.": 구조체는 필드 폭의 합이다.
 "A union is its tag plus its largest member, not the one it holds.": 유니온은 담고 있는 멤버가 아니라 태그와 가장 큰 멤버를 더한 값이다.
 "A tagged union holds exactly one of its alternatives, and remembers which. Tag names start uppercase. The two alternatives have deliberately different widths: the union is as wide as its tag plus its *largest* member, not the member currently in it.": |
-  태그 유니온은 대안 중 정확히 하나를 담고 어느 것인지 함께 기억한다. 태그
+  tagged union은 대안 중 정확히 하나를 담고 어느 것인지 함께 기억한다. 태그
   이름은 대문자로 시작한다. 두 대안의 폭을 일부러 다르게 두었다. 유니온의 폭은
   지금 담고 있는 멤버가 아니라 태그와 가장 큰 멤버를 더한 값이다.
-"A tagged union is read by matching on the tag.": 태그 유니온은 태그를 대조해 읽는다.
+"A tagged union is read by matching on the tag.": tagged union은 태그를 대조해 읽는다.
 "SizeOf#(T) is a numeric *type*; valueOf turns it into an integer. This is how a width becomes something you can print.": |
-  SizeOf#(T)는 수치 타입이며 valueOf가 이를 정수로 변환한다. 폭을 출력할 수
-  있게 되는 경로다.
+  SizeOf#(T)는 numeric type이며 valueOf가 이를 Integer 값으로 변환한다.
+  이 값으로 타입의 폭을 출력할 수 있다.
 "1 tag bit + 8 for Immediate, the larger member. Register needs 3.": 태그 1비트에 더 큰 멤버인 Immediate의 8비트를 더한다. Register는 3비트를 쓴다.

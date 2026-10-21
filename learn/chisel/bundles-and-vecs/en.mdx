@@ -222,8 +222,9 @@ io.out0 := io.regs(0)        // wiring only
 io.outS := io.regs(io.sel)   // a 4-way multiplexer; sel should be 2 bits
 ```
 
-A hardware index should be exactly log<sub>2</sub>(n) bits wide. If it is wider, Chisel prints a
-warning and uses only the low bits.
+For `n > 1`, use `log2Ceil(n)` bits for a hardware index: round log<sub>2</sub>(n) up to an
+integer. A wider index produces a warning and is truncated to that width. If `n` is not a power of
+two, some remaining bit patterns still name no element; keep the index below `n`.
 
 ## 5. Example: `Vec`, `VecInit`, and indexing {#example-vec-indexing}
 

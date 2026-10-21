@@ -12,11 +12,11 @@ objectives:
     - Derive the register rules, reads see the old value and a double write in one rule is an error, from the register's relations
     - Predict the state after a cycle in which several rules fire, by running them one at a time in schedule order
   ko:
-    - 컴파일 오류, scheduling 경고, 멈춘 설계를 각각 그것을 만든 단계에 배치할 수 있다
-    - elaboration이 한 번 고정하는 것과 매 사이클 다시 평가되는 것을 설명할 수 있다
-    - C·CF·SB·SBR 관계를 읽고 두 method 호출이 같은 사이클이나 같은 rule에 있을 수 있는지 판단할 수 있다
-    - 읽기가 이전 값을 보고 한 rule 안의 이중 쓰기가 오류인 까닭을 레지스터의 관계에서 끌어낼 수 있다
-    - 여러 rule이 실행된 사이클의 결과를, 스케줄 순서대로 하나씩 실행했다고 보고 예측할 수 있다
+    - 컴파일 오류, scheduling 경고, 멈춘 설계를 각각 그것을 만든 단계에 배치할 수 있습니다
+    - elaboration이 한 번 고정하는 것과 매 사이클 다시 평가되는 것을 설명할 수 있습니다
+    - C·CF·SB·SBR 관계를 읽고 두 method 호출이 같은 사이클이나 같은 rule에 있을 수 있는지 판단할 수 있습니다
+    - 읽기가 이전 값을 보고 한 rule 안의 이중 쓰기가 오류인 까닭을 레지스터의 관계에서 설명할 수 있습니다
+    - 여러 rule이 실행된 사이클의 결과를, 스케줄 순서대로 하나씩 실행했다고 보고 예측할 수 있습니다
 provides:
   - bsv/static-and-dynamic-semantics
 requires:

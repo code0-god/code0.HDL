@@ -14,7 +14,8 @@ operation is applied:
 | 3 | `~(a \| b)` (NOR) |
 
 All four selector values are defined; there is no unused case. The starter
-returns `?`, so `mkTop` prints the same arbitrary pattern on every line.
+returns `?`, so its output is chosen by the compiler rather than defined by
+the required operation table.
 
 Edit only the body of `selectOp` at the `TODO`. Keep its signature and `mkTop`
 unchanged.
@@ -26,7 +27,8 @@ value, then once more with both operands zero and `sel = 3`. Before running,
 write the five expected results by hand: AND keeps the bits set in both
 operands, OR keeps the bits set in either, XOR keeps the bits that differ, and
 NOR sets exactly the bits that OR clears. Run the unchanged starter once and
-confirm that no line matches the prediction.
+compare each line with the prediction. An accidental match does not show that
+the operation was implemented.
 
 ## Implementation path
 

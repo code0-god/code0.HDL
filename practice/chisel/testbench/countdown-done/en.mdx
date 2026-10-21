@@ -28,8 +28,9 @@ number on its `DONE` line. Then run the starter and compare.
 
 ## Diagnose
 
-The timeout message only says that 20 cycles passed without a poke. It does
-not say why. The `WAIT` lines do: find the first line where `left` stops
+The timeout message only says that 20 cycles passed without an input-changing
+poke. Peeking at outputs or poking the same input value does not restart that
+count. It does not say why the countdown stalled. The `WAIT` lines do: find the first line where `left` stops
 changing, and note the value it is stuck at. Then evaluate the condition that
 guards the decrement at that value.
 

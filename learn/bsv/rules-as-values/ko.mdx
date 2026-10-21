@@ -34,7 +34,7 @@ addRules(Rules_식);
   question="함수가 Rules 값을 반환하고 모듈이 그 값으로 addRules를 호출합니다. 이 함수는 몇 번 실행될까요?"
   options={["클록 사이클마다 한 번", "elaboration 중에 한 번", "반환된 rule이 실행될 때마다 한 번"]}
   answer="elaboration 중에 한 번"
-  explanation="Rules 값을 만드는 일은 elaboration 시점의 작업입니다. 그 안의 rule은 한 번 추가된 뒤 조건이 허락하는 사이클마다 실행됩니다."
+  explanation="Rules 값을 만드는 일은 elaboration 시점의 작업입니다. 그 안의 rule은 한 번 추가된 뒤 guard, method의 준비 조건, 스케줄링이 허용할 때 실행될 수 있습니다."
 />
 
 ## 2. 증가 `rule` 추가하기 {#install-an-incrementing-rule}
@@ -130,7 +130,7 @@ addRules(incrementRules(count));
 | `rules ... endrules`의 타입은 무엇인가요? | `Rules` |
 | 무엇이 모듈에 추가하나요? | `elaboration` 중인 모듈에서 호출한 `addRules(Rules_식)` |
 | `Rules`를 만드는 함수는 언제 실행되나요? | `elaboration` 중에 한 번 |
-| 그 안의 `rule`은 언제 실행되나요? | 시뮬레이션에서 조건이 참인 사이클마다 |
+| 그 안의 `rule`은 언제 실행되나요? | 시뮬레이션에서 guard, method의 준비 조건, 스케줄링이 허용할 때 |
 | `addRules`를 빠뜨리면 어떻게 되나요? | 값이 버려집니다. 컴파일은 되지만 그 `rule`은 존재하지 않습니다 |
 
 ## 5. 확인 문제 {#check-your-understanding}

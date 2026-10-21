@@ -139,6 +139,16 @@ provenance:                 # 원 자료에서 가져온 예제만
 
 한 예제의 파일 여러 개를 각각 보여 줄 때는 `id`가 같고 `file`만 다르다.
 
+하나의 장에서 서로 다른 묶음의 같은 `id`를 함께 보여 주면 `set`으로 구분한다.
+예제 ID와 기존 home 장의 앵커는 그대로 유지한다.
+
+```mdx
+<Example set="bsv/types" id="width-proviso" file="WidthProviso.bsv" />
+<Example set="bsv/typeclasses-and-provisos" id="width-proviso" file="WidthProviso.bsv" />
+```
+
+묶음을 생략해 예제를 하나로 특정할 수 없으면 콘텐츠 검사에서 오류로 처리한다.
+
 ### 출력을 본문에 붙이지 않는다
 
 실행 결과는 패널이 보여 준다. 같은 출력을 본문에도 적으면 사본이 둘이 되고, CI가
@@ -228,7 +238,7 @@ BSD-3-Clause이고, 원문을 그대로 재배포하면 저작권 고지 유지 
 
 예제 하나가 실행 하나다. 스위트는 직렬로 돈다.
 
-BSV 네 장을 쪼갠 뒤 실측한 값이다.
+2026-08-06에 BSV 네 장을 쪼갠 뒤 실측한 값이다.
 
 | 예제 | 1건당 |
 |---|---|
@@ -242,7 +252,7 @@ BSV 네 장을 쪼갠 뒤 실측한 값이다.
 **BSV와 Verilog는 분리에 따른 CI 비용이 낮다. Chisel은 건당 비용이 커서 예제를 늘리기 전에
 다시 측정한다.**
 
-Chisel 트랙을 14장 37개 예제로 다시 쓴 뒤 로컬 Piston에서 잰 값이다. 성공하는 예제는
+2026-10-16에 Chisel 트랙을 14장 37개 예제로 다시 쓴 뒤 로컬 Piston에서 잰 값이다. 성공하는 예제는
 Scala 컴파일, `elaboration`, treadle 시뮬레이션을 모두 거치므로 단독 실행 기준 약 7~8초가
 걸린다. Scala 컴파일 단계에서 의도적으로 실패하는 예제는 약 3.5초다. 8건을 동시에
 실행하면 건당 10~14초가 되며 37건 전체는 약 67초다. 단독 실행 시간을 합하면 직렬
@@ -263,14 +273,14 @@ Chisel 예제의 `command`는 모두 같은 한 줄이다. `build.sh`를 예제�
 | `bsv/lexical-elements` | **분리 완료.** 9개 — 키워드 오용(오류), 토큰-주석 분할(오류), 정수·실수·문자열 리터럴, 짧은 팔진·16진 이스케이프(오류), 무관심 값, 지시어 |
 | `bsv/packages` | 하나 유지. 여러 파일의 `import`/`export`가 주제 자체다 |
 | `bsv/types` | **분리 완료.** 6개 — 폭 불일치(오류), 비트 폭, 부호 해석, 다형성, 크기 프로비소, `SizeOf` |
-| `bsv/modules-and-interfaces` | **분리 완료.** 5개 — 값·액션·액션값 메서드, 암묵 조건, 종합 |
+| `bsv/modules-and-interfaces` | **분리 완료.** 6개 — 값·액션·액션값 메서드, 암묵 조건, 오류 예제, 종합 |
 | `bsv/user-defined-types` | **분리 완료.** 7개 — 동의어, 열거, 구조체, 태그 유니온, 패턴 매칭, 폭, 종합 |
 
-Verilog 네 묶음은 묶음당 예제 3~4개, 모두 13개다. 의도한 실패는 `iverilog` 컴파일 오류만
+Verilog 네 묶음은 묶음당 예제 4~6개, 모두 20개다. 의도한 실패는 `iverilog` 컴파일 오류만
 쓴다. Icarus는 `$fatal` 보고를 stdout에 쓰므로 실행 중 실패는 `expect.stderr`로 고정할 수
 없다.
 
-Chisel 14개 묶음은 묶음당 예제 1~4개다. 의도한 실패는 Scala 컴파일 오류나 `elaboration`
+Chisel 14개 묶음은 묶음당 예제 1~5개, 모두 38개다. 의도한 실패는 Scala 컴파일 오류나 `elaboration`
 예외 하나마다 별도 예제로 두고, `expect.stderr`가 예외 클래스와 메시지를 함께 확인한다.
 공식 Chisel 문서와 Apache-2.0 라이선스는 해당 장의 `provenance:`가 밝힌다.
 
@@ -326,13 +336,16 @@ node scripts/generate-home-preview.mjs   # preview.json 재생성
 
 ## 13. 현재 구현 상태
 
+2026-10-21 디스크 기준 Learn은 Fundamentals 8장, BSV 24장, Verilog 13장,
+Chisel 17장이다. Practice는 BSV 52개, Verilog 13개, Chisel 30개다.
+
 | HDL | 예제 묶음 | 예제 |
 |---|---:|---:|
-| BSV | 16 | 62 |
-| Verilog | 4 | 13 |
-| Chisel | 14 | 37 |
+| BSV | 16 | 66 |
+| Verilog | 4 | 20 |
+| Chisel | 14 | 38 |
 
-전체 실행 예제는 112개다. 모든 예제는 교재의 home 장을 하나씩 가진다.
+전체 실행 예제는 124개다. 모든 예제는 교재의 home 장을 하나씩 가진다.
 
 아직 구현하지 않은 것:
 

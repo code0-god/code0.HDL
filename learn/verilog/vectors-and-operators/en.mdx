@@ -179,7 +179,8 @@ the borrow, make the target one bit wider. The full width rules are in <Ref
 docs="verilog/literals-width-and-sign" section="context-and-self-determined">Literals, signed values
 and expression width</Ref>.
 
-Division is where the hardware cost shows. `a / 4` and `a % 4` are free: dividing by 4 drops the
+Division is where the hardware cost shows. For the unsigned `a` used here, `a / 4` and `a % 4`
+need only wiring: dividing by 4 drops the
 low two bits, and the remainder is exactly those two bits. `a / b` with a variable `b` describes a
 complete divider in one clock cycle, which synthesis builds as a large, slow circuit or refuses; real
 designs use a shift or a multi-cycle divider instead. In simulation, dividing by zero gives `x`, not
@@ -194,7 +195,8 @@ an error and not 0.
 | `a <<< n` | arithmetic left shift | 0 at the bottom, the same as `<<` |
 | `a >>> n` | arithmetic right shift | copies of the sign bit if `a` is `signed`; otherwise 0 |
 
-A shift result is as wide as the left operand; bits pushed past either end are gone. The trap is
+A shift's width comes from its left operand and, in an assignment, any wider target context.
+The shift amount does not widen the result; bits pushed past either end are gone. The trap is
 `>>>`. It copies the sign bit only when the operand is declared `signed`. On an ordinary vector it is
 exactly `>>`, so `8'b1001_0110 >>> 2` is `0010_0101`, and only a `reg signed [7:0]` holding the same
 bits gives `1110_0101`, which keeps the value negative: dividing -106 by 4 and rounding down gives
@@ -227,7 +229,8 @@ in a testbench when you want to check that an output really is `x`, or really is
 ## 8. The conditional operator chooses between two values {#conditional-operator}
 
 `cond ? x : y` is `x` when `cond` is non-zero and `y` otherwise: a two-way multiplexer written as an
-expression. Its result is as wide as the wider of `x` and `y`. It is taught, with nested choices and
+expression. Its result width comes from the wider of `x` and `y` and any wider assignment context.
+It is taught, with nested choices and
 the `case` alternative, in <Ref docs="verilog/nets-variables-and-combinational-always"
 section="assign-with-conditional-operator">Nets, variables and the combinational always</Ref>.
 
@@ -328,7 +331,8 @@ the public testbench prints.
 
 The second problem, `byte-merge`, is the other side of section 3. Its `assign` lines are right and
 one declared width is wrong, so bits disappear before the final `assign` can combine them. Predict
-the three wrong rows by hand from the declared widths before you change anything. Both problems ask
+all three rows from the declared widths: the first is correct, but the other two lose selected
+upper bits. Both problems ask
 you to complete a small module that works on bytes: you rearrange bits with range selects and
 concatenation, and see for yourself how a vector's width affects the result.
 
@@ -342,7 +346,7 @@ concatenation, and see for yourself how a vector's width affects the result.
 | narrower or wider target | upper bits dropped, or filled with 0 for an unsigned value; Icarus warns about neither |
 | `&` versus `&&` versus `&a` | bitwise, logical, reduction |
 | `+ - * / %` | computed at the width of the operands and target; the excess wraps; `/` by a variable is a large divider, by zero `x` |
-| `<< >> <<< >>>` | as wide as the left operand; `>>>` copies the sign bit only for a `signed` operand |
+| `<< >> <<< >>>` | width from the left operand and assignment context, not the shift amount; `>>>` copies the sign bit only for a `signed` operand |
 | `< == ===` | one bit; unsigned unless both sides are signed; `==` can give `x`, `===` cannot |
 | precedence | bitwise operators bind more loosely than comparisons; `+` before `<<` |
 

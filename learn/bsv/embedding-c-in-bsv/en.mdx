@@ -424,7 +424,7 @@ The failing step narrows the cause.
 |---|---|
 | BSV type error | the declaration or wrapper is inconsistent before C takes part |
 | undefined symbol when `vvp` starts, exit code 127 | the link name and the C symbol differ, or the object was left out; the build itself succeeded |
-| runs, but values are corrupted | a carrier width or pointer shape does not match the C prototype |
+| incorrect values or an abnormal termination during a C call | check the carrier widths and pointer shapes against the C prototype; a mismatch has no guaranteed result |
 | right bits, wrong order or repeated effects | a stateful C call was declared as a pure value function |
 
 <Check
@@ -432,7 +432,7 @@ The failing step narrows the cause.
   question="bsc, gcc and the simulator link all succeed. vvp then reports an undefined symbol c_mix and exits with code 127. What do you check first?"
   options={["the link name in the import against the C function name, and that the object was passed to the link step", "the carrier widths in the C prototype", "whether the import should be an ActionValue", "the BSV types, because a type error surfaces at load time"]}
   answer="the link name in the import against the C function name, and that the object was passed to the link step"
-  explanation="Nothing before vvp loads the library looks for the symbol, so a mismatched name or a missing object shows up only here. A wrong carrier width still loads and runs with corrupted values, and a BSV type error stops the first step."
+  explanation="In this load-time failure, compare the imported symbol with the C definition and link inputs. A carrier or pointer mismatch is a separate ABI error and has no guaranteed runtime result; it need not merely produce a wrong value. A BSV type error is detected before simulation."
 />
 
 A reliable BDPI integration records five facts: the BSV function type, the

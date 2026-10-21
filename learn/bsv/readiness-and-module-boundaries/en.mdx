@@ -142,7 +142,7 @@ method Bit#(8) first if (count > 0) = items[0];
 |---|---|
 | What the condition may mention | State and names inside the module |
 | What it may not mention | The method's own arguments; doing so gives `T0004 Unbound variable` |
-| If you leave it out | The condition is `True`; the method is always ready |
+| If you leave it out | The header condition is `True`; called methods can still add readiness conditions |
 | Where it goes | On the method definition in the module, not in the interface declaration |
 
 Implicit conditions keep invariants such as "never enqueue into a full queue" or "never dequeue
@@ -223,8 +223,9 @@ at the start of the cycle.
 
 **Try it yourself.**
 
-1. Change only the condition on `push` to `depth < 3`. The output stays the same: when `depth`
-   reaches 2, `full` becomes true and `report` ends the simulation in that same cycle.
+1. Change only the condition on `push` to `depth < 3`. At `depth == 2`, `push` is still ready,
+   but `full` is already true and `report` ends the simulation. This change alone does not
+   make a consistent three-entry capacity: readiness and the status method disagree.
 2. Now change the condition to `depth < 3` *and* `full` to `depth == 3`. A
    `pushed 12, top now 11` line appears and the last line reports `top = 12`. Changing capacity
    means the readiness condition and the status method must describe the same limit.

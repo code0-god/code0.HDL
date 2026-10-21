@@ -66,9 +66,9 @@ method.
 <details>
 <summary>Hint 3: order inside the body</summary>
 
-Call the removal as an action statement and return the observed head. Because
-removal commits after the method, the order of the two lines does not change
-which value is returned.
+Call the removal as an action statement, then return the observed head. Even
+though the removal is written first, the return reads the head from before
+the clock edge.
 </details>
 
 ## Transfer experiment

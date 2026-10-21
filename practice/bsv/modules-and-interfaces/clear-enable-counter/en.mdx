@@ -78,6 +78,9 @@ contract.
 
 ## Transfer experiment
 
-Change `q` and `value` to `Bit#(3)` together and rerun the public driver. The
-sequence should wrap after 7 instead of 15 with no change to `step`. Restore
+Change `q` and `value` to `Bit#(3)` together and rerun the public driver to check
+clear priority and holding. This driver clears the count before it reaches 7,
+so it does not demonstrate wraparound. In scratch code, apply eight consecutive
+`step(False, True)` calls from state 0 and predict the state after each call.
+The count should wrap after 7 instead of 15 with no change to `step`. Restore
 `Bit#(4)` before submitting.

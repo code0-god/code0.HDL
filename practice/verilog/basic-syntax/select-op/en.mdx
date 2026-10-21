@@ -32,7 +32,8 @@ XOR gives `0000` and NOR gives `1010`.
 - For all 1,024 combinations of `sel`, `a` and `b`, `y` matches the table.
 - Moving from any combination to any other, `y` is decided by the new inputs alone. A storage
   element that keeps the value of the previous combination does not satisfy this.
-- With `a` and `b` fixed, changing only `sel` changes `y`.
+- With `a` and `b` fixed, changing only `sel` selects the corresponding operation; different
+  operations can produce the same `y` for those inputs.
 
 ## 4. Hints, in order
 

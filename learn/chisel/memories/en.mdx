@@ -93,7 +93,7 @@ that condition holds.
 element width. `Counter(table.length)` generates addresses, and `inc()` is
 called once, unconditionally, so the counter advances every cycle.
 
-<Example id="rom" file="PrimeRom.scala" note="ELABORATE reports the table; inc() runs every cycle" />
+<Example id="rom" file="PrimeRom.scala" note="ELABORATE reports the table; the generated counter advances every cycle" />
 
 The testbench prints address, data, and wrap flag for eight cycles.
 
@@ -107,7 +107,7 @@ The testbench prints address, data, and wrap flag for eight cycles.
 
 <Check
   id="rom-wrap-cycle"
-  question="The table has six entries and inc() is called every cycle. In which cycle of the trace is wrap high, and what address does cycle 6 show?"
+  question="The table has six entries and the counter advances every cycle. In which cycle of the trace is wrap high, and what address does cycle 6 show?"
   options={["wrap in cycle 5; cycle 6 shows address 0", "wrap in cycle 6; cycle 6 shows address 0", "wrap in cycle 5; cycle 6 shows address 6", "wrap in cycle 0; cycle 6 shows address 6"]}
   answer="wrap in cycle 5; cycle 6 shows address 0"
   explanation="inc() returns true in the cycle where the count is n - 1 = 5, the cycle before the counter returns to 0 at the next edge. The address runs 0 to 5 and starts over, so cycle 6 is address 0 with data 2."
@@ -249,8 +249,8 @@ cycles 2 to 4.
 | `syncmem` | The `mem` column shifted down one line: `--`, 33, 11, 44, 22 |
 | Cycle 4 | The address repeats cycle 3's, so both columns show 22 |
 
-Holding an address steady is the only situation in which the latency is
-invisible.
+Here the repeated address makes the two columns agree. Different addresses
+can also return equal data, so equal outputs alone do not prove equal read latency.
 
 **Try it yourself.** Make the `Mem` read synchronous by hand: change its output
 to `io.asyncOut := RegNext(comb.read(io.raddr))`, and predict the `mem` column.

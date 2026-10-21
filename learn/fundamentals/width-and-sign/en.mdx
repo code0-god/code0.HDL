@@ -17,7 +17,9 @@ and confirm that the two's complement readout is the sum under the 1s.
 <BitLab width={4} signed initial={15} />
 
 To negate a number, invert every bit and add 1. Take 5 = 0101: inverting gives 1010, adding 1 gives
-1011, and 1011 reads −8 + 2 + 1 = −5. The same two steps turn −5 back into 5.
+1011, and 1011 reads −8 + 2 + 1 = −5. The same two steps turn −5 back into 5. The most negative
+value is the exception: in four bits, negating 1000 leaves 1000 because +8 is outside the signed range.
+Widen first if the positive result must be represented.
 
 Two's complement is used because the previous unit's adder needs no change for it: 1111 + 0001 is
 10000, and without the fifth bit that is 0000, as −1 + 1 should be.
@@ -37,13 +39,17 @@ reads it. In a signed reading the top bit tells the sign, 1 for negative. Patter
 
 Where the readings disagree, comparisons disagree too: unsigned, 1000 is larger than 0111; signed,
 −8 is smaller than 7. Which reading a signal gets is not stored on the bus; it is part of the
-signal's declaration, and each language marks it in its own way.
+signal's type or declaration and any explicit conversions, which each language expresses in its own
+way.
 
 ## 3. Widening keeps the value only if the new bits fit the reading {#widening-keeps-value-if-new}
 
 Moving a 4-bit value onto an 8-bit bus adds four bits on the left, and they have to be given values.
 Zero extension fills them with 0 and preserves the unsigned reading. Sign extension fills them with
 copies of the old top bit and preserves the two's complement reading.
+
+When the old top bit is 0, both extensions produce the same pattern and preserve both readings. The
+table shows a top bit of 1, where the results differ.
 
 | 4-bit pattern | Zero-extended | Sign-extended |
 |---|---|---|
@@ -76,11 +82,13 @@ that language's rule, taught in its path.
 
 ## 4. A lost carry and an overflow are different failures {#lost-carry-overflow-different-failures}
 
-A carry is the unsigned failure. 9 + 8 is 1001 + 1000 = 10001; the fifth bit is the last stage's
+A carry-out shows that an unsigned sum needs an extra bit; it is not itself an error. 9 + 8 is
+1001 + 1000 = 10001; the fifth bit is the last stage's
 `cout` from the previous unit. Kept in four bits the result is 0001, which is 1, and the 16 the carry
 stood for is lost.
 
-An overflow is the signed failure. 7 + 1 is 0111 + 0001 = 1000 with `cout` = 0, and read signed 1000
+Signed overflow means that the true sum is outside the signed result range. 7 + 1 is
+0111 + 0001 = 1000 with `cout` = 0, and read signed 1000
 is −8: 8 is outside −8 to 7, so two positives summed to a negative. `cout` says nothing here; signed
 overflow shows in the signs, both operands one sign and the result the other.
 
@@ -109,8 +117,9 @@ for unsigned, or sign-extending both operands by one bit before adding for signe
 
 ## 5. Variation: a width for a signed range {#variation-width-signed-range}
 
-A signal must hold every value from −20 to 20. Signed n bits reach down to −2^(n−1), so 2^(n−1) has
-to be at least 20. Five bits give −16 to 15 and miss −20; six bits give −32 to 31. Unsigned, 0 to 20
+A signal must hold every value from −20 to 20. Both endpoints must fit: −2^(n−1) must be at most −20,
+and 2^(n−1) − 1 must be at least 20. Five bits give −16 to 15 and miss both endpoints; six bits give
+−32 to 31. Unsigned, 0 to 20
 would fit in five bits; the sign costs one bit.
 
 <Check
@@ -123,12 +132,13 @@ would fit in five bits; the sign costs one bit.
 ## 6. Summary {#summary}
 
 - In two's complement the top bit is worth −2^(n−1). n bits hold −2^(n−1) to 2^(n−1) − 1.
-- The bus stores the pattern; signed or unsigned is a reading, fixed by the declaration.
+- The bus stores the pattern; signed or unsigned interpretation comes from types, declarations and
+  explicit conversions.
 - Zero extension preserves the unsigned value, sign extension the signed value. Truncation drops the
   top bits silently.
-- A lost carry is the unsigned failure and shows on `cout`; overflow is the signed failure and shows
-  as a flipped sign. One extra result bit prevents both. What a language does when widths differ is
-  that language's rule.
+- For addition, `cout` shows an unsigned sum outside the original width. Signed overflow occurs when
+  same-sign operands produce the opposite sign. An extra result bit preserves the full sum when the
+  operands are extended appropriately before adding.
 
-Every circuit so far forgets its inputs the moment they change. The next unit introduces the register,
+Every circuit so far has no stored state. The next chapter introduces the register,
 which holds a value from one clock edge to the next.

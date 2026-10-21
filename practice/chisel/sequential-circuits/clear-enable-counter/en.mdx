@@ -18,7 +18,7 @@ module to its starting state; `clear` is what the surrounding logic uses to
 restart the count during normal operation, so it must work while `reset` is
 low.
 
-This contract differs from the earlier problems in this chapter. `EdgeCounter`
+This contract differs from the other problems in this chapter. `EdgeCounter`
 counted events and only reset could zero it; `ErrorMonitor` had a flag that
 only reset cleared. Here a functional input zeroes the register, and it takes
 priority over counting.
@@ -34,8 +34,8 @@ value goes. Keep the ports and `Main` unchanged.
 ## Read the starter
 
 `RegInit(0.U(4.W))` already fixes two parts of the contract: the reset value
-and the width. A 4-bit register cannot hold 16, so the wrap from 15 to 0 comes
-from the width, as long as the addition does not widen the value first. The
+and the width. A 4-bit register cannot hold 16: it stores only the low four
+bits of the assigned sum, so 15 wraps to 0. The
 three rows of the table are three mutually exclusive cases with a fixed
 priority.
 
@@ -60,7 +60,8 @@ both inputs are high.
 - With `reset` low, twenty enabled cycles from 0 pass 15 and continue from 0;
   16 never appears.
 - `clear` high gives 0 at the next edge, whatever `enable` and `q` are.
-- `enable` low keeps `q` unchanged for as many cycles as it stays low.
+- With `reset` and `clear` low, `enable` low keeps `q` unchanged for as many
+  cycles as it stays low.
 - While `reset` is high, `q` is 0 at every edge even with `enable` high.
 - Any interleaving of `clear` and `enable` follows the table, not only the
   public sequence.
@@ -93,7 +94,8 @@ explicit comparison because its maximum is not one less than a power of two.
 
 ## Variation
 
-Change the register to 3 bits and predict the public output: where does the
-first wrap now land? Then try 5 bits and explain why `io.q` would show only
-part of the count. Finally, give `clear` the lower priority and find the one
-public line that changes.
+Change the register to 3 bits and predict whether the public sequence reaches
+the first wrap. How many consecutive enabled edges from 0, with `clear` low,
+would reach it? Then try 5 bits and explain which bits of the count `io.q`
+shows and whether this public sequence reveals the truncation. Finally, give
+`clear` the lower priority and find every public line that changes.

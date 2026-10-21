@@ -24,7 +24,7 @@ adder: { en: "Half and full adder", ko: "반가산기와 전가산기" }
 wiring-vs-operation: { en: "Wiring versus operation", ko: "배선과 연산의 구분" }
 # F04
 twos-complement: { en: "Two's complement", ko: "2의 보수" }
-signed-vs-unsigned: { en: "Signed and unsigned reading of one pattern", ko: "같은 패턴의 부호 있는·없는 해석" }
+signed-vs-unsigned: { en: "Signed and unsigned reading of one pattern", ko: "같은 비트 패턴의 부호 있는 해석과 부호 없는 해석" }
 extension-truncation: { en: "Extension and truncation", ko: "확장과 절단" }
 carry-overflow: { en: "Carry and overflow", ko: "자리올림과 오버플로" }
 # F05
@@ -40,7 +40,7 @@ sampling-observation: { en: "Driving, sampling, observing", ko: "입력 구동·
 pipeline-delay: { en: "One- and two-stage delay", ko: "한 단계·두 단계 지연" }
 # F08
 dut-testbench: { en: "Requirements, DUT, testbench", ko: "요구사항·DUT·테스트벤치" }
-toolchain-stages: { en: "Compile, elaborate, simulate, synthesize", ko: "컴파일·생성·시뮬레이션·합성" }
+toolchain-stages: { en: "Compile, elaborate, simulate, synthesize", ko: "컴파일·elaboration·시뮬레이션·합성" }
 boundary-tests: { en: "Normal, boundary and reset cases", ko: "정상·경계·리셋 사례" }
 
 # Verilog
@@ -76,7 +76,7 @@ chisel/mux-when: { en: "Mux, when, default connection", ko: "Mux·when·기본 �
 chisel/reg-step: { en: "Reg, RegInit, step", ko: "Reg·RegInit·step" }
 chisel/when-update: { en: "Conditional update and reset with when", ko: "when을 이용한 갱신·리셋" }
 chisel/regnext-delay: { en: "RegNext, one- and two-stage delay", ko: "RegNext·한 단계와 두 단계 지연" }
-chisel/submodules: { en: "Child modules and Bundles", ko: "하위 Module·Bundle" }
+chisel/submodules: { en: "Child modules and Bundles", ko: "하위 모듈과 Bundle" }
 chisel/enum-fsm: { en: "ChiselEnum, state register, branches", ko: "ChiselEnum·상태 레지스터·분기" }
 chisel/independent-design: { en: "A parameterisable design from a requirement", ko: "요구사항으로 매개변수화 가능한 설계" }
 

@@ -5,8 +5,8 @@
 **Intended behavior.** `Scalers` has one 8-bit input `in` and two 8-bit
 outputs. `x10` carries `in * 10` and `x7` carries `in * 7`, both modulo 256.
 Both come from one Scala method, `scale(in, factor)`, which builds the product
-from adders only. Inside its loop, `term` refers to the node for
-`in * 2^bit`: it starts as `in` and is doubled on every iteration. For each
+from adders only. Inside its loop, `term` refers to the 8-bit node for
+`in * 2^bit` modulo 256: it starts as `in` and is doubled on every iteration. For each
 bit of `factor` that is 1, the matching `term` must be added into `total`. For
 10, binary 1010, that means the terms for bits 1 and 3, or `in*2 + in*8`.
 
@@ -21,8 +21,8 @@ line, and the two calls unchanged.
 
 Read `scale` as a program that runs while the circuit is being built, not as
 hardware that loops at run time. `factor` and `bit` are Scala `Int`s whose
-values are known during elaboration. `in`, `term`, and `total` are hardware
-nodes whose values exist only in simulation.
+values are known during elaboration. `in`, `term`, and `total` refer to hardware
+nodes whose signal values can change during simulation or circuit operation.
 
 Before running, answer three questions:
 

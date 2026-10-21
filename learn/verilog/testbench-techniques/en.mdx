@@ -61,7 +61,8 @@ endmodule
 ### 2.1 The `#` delay {#hash-delay}
 
 `#` followed by a number lets that much simulation time pass before the next statement runs. Delays
-are allowed only inside procedural blocks.
+in this form are procedural delay controls. Verilog also supports delays on continuous assignments
+and gates; those forms are not used here.
 
 **Syntax**
 
@@ -202,8 +203,8 @@ The `#1` inside the task lets time pass on every call, so after two calls the ti
 
 | Operator | When `x` or `z` is involved | Result inside `if` |
 |---|---|---|
-| `!=` | The result is `x` | `x` counts as false, so the mismatch is missed |
-| `!==` | Compares all four states bit by bit and returns 0 or 1 | An `x` output is reported as a mismatch |
+| `!=` | May return `x` if unknown bits prevent a decision; a known differing bit still gives 1 | An `x` condition counts as false, so a mismatch can be missed |
+| `!==` | Compares all four states bit by bit and returns 0 or 1 | An `x` output differs from a known expected value |
 
 ```verilog
 reg [7:0] acc, model;   // acc has never been assigned, so it is x
@@ -236,7 +237,7 @@ initial begin
 end
 ```
 
-If the main `initial` block reaches `$finish` normally, the watchdog never fires. If the main block
+If the main `initial` block reaches `$finish` normally, the watchdog's `$fatal` never runs. If the main block
 hangs waiting for something that never happens, the watchdog ends the run at time 1000.
 
 **Note.** `$fatal` is a SystemVerilog system task (IEEE 1800); Verilog-2005 does not define it.
@@ -470,8 +471,10 @@ the observation table in
    <details>
    <summary>Show answer</summary>
 
-   `!=` returns `x` when either side contains `x`, and `if` treats `x` as false, so an `x` output
-   would not be counted as a mismatch. `!==` compares `x` exactly and reports it as a mismatch.
+   If unknown bits prevent `!=` from deciding equality, it returns `x`, which `if` treats as
+   false. In the example, the entirely unknown `acc` therefore escapes the check. A known differing
+   bit can still make `!=` return 1. `!==` always returns 0 or 1 and detects an unknown actual
+   value when the expected value is known.
 
    </details>
 

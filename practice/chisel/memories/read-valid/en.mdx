@@ -26,6 +26,9 @@ Run the starter first. Its `rdata` column claims to answer each request in the
 same cycle. Check the printed words against the addresses: which lines show a
 word that belongs to an earlier request, or to no request at all?
 
+Do not rely on a particular value when no read was enabled at the preceding
+edge: `SyncReadMem` leaves that read data undefined.
+
 Then predict the corrected trace. The value for address 2 should appear one
 line after the request, and the two back-to-back requests should produce two
 consecutive valid lines with 11 and then 44.
@@ -76,6 +79,10 @@ Synchronous-read memories return data one cycle after the request, so any
 signal that describes that data has to be pipelined alongside it. A valid bit
 is control state and needs a reset value. The memory contents, by contrast,
 need none.
+
+Write a location before reading it; resetting the valid flag does not initialize
+the stored bytes. Simultaneous reads and writes to the same address have
+undefined read data and are outside this exercise's data guarantee.
 </details>
 
 ## Variation
