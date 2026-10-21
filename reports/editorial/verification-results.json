@@ -1,0 +1,249 @@
+{
+  "date": "2026-10-21",
+  "snapshot": "Editorial review completion, before subsequent approved commits and main publication",
+  "baseline": "b28dfbc98b359ceda495e4db124984899eda0d71",
+  "branch": "editorial/full-site-copyedit",
+  "buildId": "nGSTer9R13rZonjCExyqi",
+  "inventory": {
+    "primary": 752,
+    "additionalCommentSources": 7,
+    "total": 759,
+    "reviewed": 759,
+    "mdx": 320,
+    "changed": 305,
+    "retained": 454,
+    "unreviewed": 0,
+    "verified": 759,
+    "uniquePaths": 759
+  },
+  "passed": [
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "afterKoreanWrappingFix": true,
+      "afterGeneratedPathRestore": true
+    },
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "practiceTests": 69,
+      "learnTests": 40,
+      "staticTests": 138,
+      "containsCommands": [
+        "npm run typecheck",
+        "npm run test:practice",
+        "npm run test:learn",
+        "npm run check:editorial",
+        "related static Node suites"
+      ]
+    },
+    {
+      "command": "npm run test:ui",
+      "exitCode": 0,
+      "tests": 63,
+      "afterKoreanWrappingFix": true,
+      "afterReplacementWarningFix": true
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "staticPages": 423,
+      "afterKoreanWrappingFix": true
+    },
+    {
+      "command": "node --test tests/lab-comment-overlays.test.mjs",
+      "exitCode": 0,
+      "tests": 102
+    },
+    {
+      "command": "node --experimental-strip-types --test tests/learn-editorial.test.mjs",
+      "exitCode": 0,
+      "tests": 5
+    },
+    {
+      "command": "npm run check:editorial",
+      "exitCode": 0,
+      "structuralErrors": 0,
+      "advisoryCandidates": 1134,
+      "crossLocaleActivityPairs": 308
+    },
+    {
+      "command": "node --experimental-strip-types reports/editorial/protected-checks.mjs",
+      "exitCode": 0,
+      "changedMdx": 239,
+      "changedMetadata": 23,
+      "commentOnlySources": 7,
+      "storageAndGraders": "unchanged"
+    },
+    {
+      "command": "node --experimental-strip-types reports/editorial/technical-checks.mjs --piston",
+      "exitCode": 0,
+      "pinnedRuntimeProbes": 11,
+      "finiteModels": true
+    },
+    {
+      "command": "node --test --test-name-pattern=\"^chisel/bundles-and-vecs#bundle example executes$\" tests/lab-doc-examples.test.mjs",
+      "exitCode": 0,
+      "tests": 1
+    },
+    {
+      "command": "node --test --test-concurrency=1 --test-name-pattern=\"^chisel/(bundles-and-vecs#(vec|flipped)|combinational-circuits#(operators|wire-when|shift-arith)|data-types#(literal-widths|expanding-add|literal-too-narrow|bare-chisel-type)|enumerations#fsm|interfaces-and-connections#bundle-inheritance|introduction#generator) example executes$\" tests/lab-doc-examples.test.mjs",
+      "exitCode": 0,
+      "tests": 12
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/lab-practice-pages.test.mjs tests/lab-shutdown.test.mjs",
+      "exitCode": 0,
+      "tests": 14
+    },
+    {
+      "command": "LAB_BASE_URL=http://127.0.0.1:3410 bun reports/editorial/browser-check.mjs",
+      "exitCode": 0,
+      "routes": 346,
+      "states": 1384,
+      "pngs": 2768,
+      "failures": 0,
+      "evidenceDirectory": "/tmp/code0-editorial-evidence",
+      "repairedEvidenceStates": 0,
+      "buildId": "nGSTer9R13rZonjCExyqi",
+      "captureContract": 2,
+      "focusedPngs": 16,
+      "practiceCaptureReadiness": "MutationObserver awaits real .cm-line and positive editor width",
+      "courseStart": "disposable visited keys reset before each course index"
+    },
+    {
+      "command": "Manual browser state scenarios documented in /tmp/code0-editorial-state-evidence/state-results.json",
+      "exitCode": 0,
+      "buildId": "nGSTer9R13rZonjCExyqi",
+      "cases": 8,
+      "pngs": 32,
+      "methods": {
+        "notPassed": "Actual public compilation plus private grading, using an edited but incorrect Verilog solution.",
+        "replacement": "Actual example Run, native editor input, park, different qualified example, real header locale switch; edited source retained. Mobile confirmation captures were retaken after CSSAnimation.finished; final opacity, transform, center and 327x640 bounds are recorded.",
+        "allChecks": "Disposable progress fixture seeded from five actual rendered question IDs; answer judgement separately exercised by rendered UI tests.",
+        "continue": "Actual chapter visit and shared last-visited record across locale navigation.",
+        "missingFileNotice": "Source-confirmed only: valid inventory and structural checks exclude the missing-file authoring input."
+      }
+    },
+    {
+      "command": "GIT_MASTER=1 git --no-pager diff --check",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:practice",
+      "exitCode": 0,
+      "tests": 69,
+      "afterFinalKoreanWrappingFix": true
+    }
+  ],
+  "notCleanAsOneRun": [
+    {
+      "command": "npm test",
+      "sequence": "npm run check && npm run test:ui && LAB_BASE_URL=http://127.0.0.1:3410 PISTON_URL=http://127.0.0.1:2000 npm test",
+      "status": "timed_out",
+      "exitCode": 1,
+      "deadlineSeconds": 1800,
+      "observedInitialChiselFailures": 13,
+      "followUp": "All 13 observed Chisel failures passed in isolated reruns; the final two lab files passed 14 tests. The original whole npm test did not finish with exit 0. No deterministic root cause was established."
+    },
+    {
+      "command": "npm run typecheck && node --experimental-strip-types reports/editorial/protected-checks.mjs && npm run check:editorial && GIT_MASTER=1 git diff --check",
+      "status": "final-pager-timeout",
+      "cause": "The three checks completed, then Git opened less and remained at (END).",
+      "resolution": "GIT_MASTER=1 git --no-pager diff --check",
+      "resolutionExitCode": 0
+    }
+  ],
+  "limits": [
+    "Individual targeted-pass counts are overlapping runs, not a unique grand test total.",
+    "The initial whole npm test was not cleanly completed and is not reported as such.",
+    "Not every existing inline compiler-version mutation or optimized VCD alias was independently rerun.",
+    "YAML and JSON language servers were unavailable; parsing, schemas, overlay checks and core TypeScript LSP diagnostics were used.",
+    "Production deployment, push, merge, commit and PR publication were not performed."
+  ],
+  "qa": {
+    "functional": {
+      "verdict": "PASS",
+      "recordsAudited": 1384,
+      "pngIntegrityAudited": 2768,
+      "uniquePngHashes": 2660,
+      "imagesVisuallyInspected": 4,
+      "chapterLocaleAnchorSetsAudited": 124,
+      "blockers": [],
+      "initialBuildId": "w1Z9wVOK62epTUkkAXtmt"
+    },
+    "visual": {
+      "verdict": "PASS",
+      "buildId": "nGSTer9R13rZonjCExyqi",
+      "routes": 346,
+      "states": 1384,
+      "readyPracticeStates": 760,
+      "desktopReadyPracticeStates": 380,
+      "cleanCourseStartStates": 32,
+      "pngsIntegrityChecked": 2816,
+      "imagesPersonallyViewed": 48,
+      "distinctViewedPaths": 44,
+      "initialEvidenceVerdict": "REVISE: four mobile dialog frames in opening animation",
+      "retakeResolution": "Four independently verified opaque centered final frames; no product code change",
+      "report": "reports/editorial/qa-visual.md",
+      "blockers": []
+    },
+    "stateful": {
+      "buildId": "nGSTer9R13rZonjCExyqi",
+      "cases": 8,
+      "captures": 32,
+      "report": "/tmp/code0-editorial-state-evidence/state-results.json",
+      "actualGradeLocales": [
+        "en",
+        "ko"
+      ],
+      "draftPreserved": true,
+      "allChecksSetup": "seeded disposable progress; judgement separately tested",
+      "missingFileNotice": "source-only, invalid authoring input excluded by structural checks",
+      "mobileDialogRetakes": {
+        "count": 4,
+        "buildId": "nGSTer9R13rZonjCExyqi",
+        "animation": "lab-grow",
+        "completion": "CSSAnimation.finished; no fixed sleeps",
+        "paths": [
+          "/tmp/code0-editorial-state-evidence/replace-confirm-en-375-light.png",
+          "/tmp/code0-editorial-state-evidence/replace-confirm-en-375-dark.png",
+          "/tmp/code0-editorial-state-evidence/replace-confirm-ko-375-light.png",
+          "/tmp/code0-editorial-state-evidence/replace-confirm-ko-375-dark.png"
+        ]
+      }
+    }
+  },
+  "repository": {
+    "head": "b28dfbc98b359ceda495e4db124984899eda0d71",
+    "branch": "editorial/full-site-copyedit",
+    "changedFiles": 341,
+    "changedEditorialTargets": 305,
+    "supportAndReports": 36,
+    "newCommits": 0,
+    "prCreated": false,
+    "pushed": false,
+    "merged": false,
+    "deployed": false
+  },
+  "completionCriteriaEvidence": {
+    "scope": "reports/editorial/inventory.json: 752 auto-discovered targets plus 7 paired executable-comment sources; 759 reviewed, 320 MDX",
+    "fileAudit": "reports/editorial/review-results.csv: 759 unique rows, reviewed/verified true, content-specific evidence, 305 changed and 454 retained",
+    "namedGuides": [
+      "STYLE-ko.md",
+      "AUTHORING.md",
+      "EXAMPLES.md",
+      "PRODUCT.md",
+      "README.md",
+      "DESIGN.md"
+    ],
+    "styleAndTerms": "reports/editorial/terminology-audit.md and updated STYLE-ko.md; natural independent KO/EN, preserved depth and syntax identifiers",
+    "cases": "reports/editorial/editorial-cases.md: 17 actual baseline/final comparisons, exceeding requested 15",
+    "technical": "reports/editorial/technical-issues.md plus 11 pinned-runtime probes and finite models; protected comparison passed for 239 MDX, 23 metadata and 7 comment-only sources",
+    "crossLocale": "308 activity pairs reviewed; question/option/answer/observation meaning compared without sentence-aligned translation",
+    "tests": "All named commands executed directly or through npm run check. Latest typecheck, UI 63, Practice 69 and 423-page build pass. Initial full npm test timeout and isolated follow-ups remain explicitly reported, not converted into a clean whole-run pass.",
+    "browser": "346 route/locale entries, 1384 states, 2816 current PNG paths; final independent visual PASS after four CSSAnimation.finished retakes",
+    "report": "reports/editorial/editorial-summary.md covers category totals/changes/retained/residuals, examples, terms, technical evidence, tests, limits and repository state; changed-files.md lists all 341 paths",
+    "boundaries": "Separate editorial/full-site-copyedit branch, baseline/HEAD b28dfbc98b359ceda495e4db124984899eda0d71; no project commit, PR, push, merge or deployment"
+  }
+}

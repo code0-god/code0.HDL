@@ -1,0 +1,1377 @@
+{
+  "reviewer": "practice-verilog-1",
+  "files": [
+    {
+      "path": "practice/verilog/basic-syntax/byte-merge/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained Reviewed mask definition, current three rows, width diagnosis, all completion bullets, all three hints, and narrowed-kept transfer. Starter declares taken[3:0]; reference changes only taken to [7:0]. Public starter results are FF,00,05 versus intended FF,F0,55; if kept is narrowed, only the first of these rows fails. Shared vectors/BitFields.v assigns data to narrow and demonstrates upper-bit truncation.",
+      "verified": false,
+      "reviewEvidence": "Reviewed mask definition, current three rows, width diagnosis, all completion bullets, all three hints, and narrowed-kept transfer. Starter declares taken[3:0]; reference changes only taken to [7:0]. Public starter results are FF,00,05 versus intended FF,F0,55; if kept is narrowed, only the first of these rows fails. Shared vectors/BitFields.v assigns data to narrow and demonstrates upper-bit truncation. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both locales specify the same per-bit old/new mask selection, declaration-only repair, and no changes to three assign statements."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/byte-merge/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed mask definition, current three rows, width diagnosis, all completion bullets, all three hints, and narrowed-kept transfer. Starter declares taken[3:0]; reference changes only taken to [7:0]. Public starter results are FF,00,05 versus intended FF,F0,55; if kept is narrowed, only the first of these rows fails. Shared vectors/BitFields.v assigns data to narrow and demonstrates upper-bit truncation. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both locales specify the same per-bit old/new mask selection, declaration-only repair, and no changes to three assign statements."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/byte-merge/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Bilingual title and repair description correctly identify new-byte upper-bit loss. Retained verification, order 2, vectors link, run command, waveform false, and byte_merge top.",
+      "verified": false,
+      "reviewEvidence": "Bilingual title and repair description correctly identify new-byte upper-bit loss. Retained verification, order 2, vectors link, run command, waveform false, and byte_merge top.",
+      "crossLocale": "Both locales specify the same per-bit old/new mask selection, declaration-only repair, and no changes to three assign statements."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "The prediction concerns swapped output, not the unchanged input column."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "The prediction concerns swapped output, not the unchanged input column.",
+      "verified": false,
+      "reviewEvidence": "Reviewed bit-range explanation, all three predictions, single-RHS repair, no-gates routing explanation, 256-input completion condition, all hints, and 16-bit byte-swap transfer. Starter copies value; reference concatenates value[3:0] then value[7:4]. A5/0F/3C must become 5A/F0/C3. Replaced the misleading left-column prediction instruction. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO/EN agree on 8-bit ports, nibble placement, unchanged public testbench, and comparing predicted swapped outputs rather than original inputs."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "예측 대상인 swapped와 실제 출력을 직접 비교하도록 안내합니다."
+      ],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "예측 대상인 swapped와 실제 출력을 직접 비교하도록 안내합니다. STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed bit-range explanation, all three predictions, single-RHS repair, no-gates routing explanation, 256-input completion condition, all hints, and 16-bit byte-swap transfer. Starter copies value; reference concatenates value[3:0] then value[7:4]. A5/0F/3C must become 5A/F0/C3. Replaced the misleading left-column prediction instruction. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO/EN agree on 8-bit ports, nibble placement, unchanged public testbench, and comparing predicted swapped outputs rather than original inputs."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Bilingual title/description correctly describe high/low 4-bit routing. Retained implementation, order 1, vectors link, run command, waveform false, and nibble_swap top.",
+      "verified": false,
+      "reviewEvidence": "Bilingual title/description correctly describe high/low 4-bit routing. Retained implementation, order 1, vectors link, run command, waveform false, and nibble_swap top.",
+      "crossLocale": "KO/EN agree on 8-bit ports, nibble placement, unchanged public testbench, and comparing predicted swapped outputs rather than original inputs."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "AND and OR both produce 0101 for equal inputs, so selection need not change output."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "AND and OR both produce 0101 for equal inputs, so selection need not change output.",
+      "verified": false,
+      "reviewEvidence": "Reviewed four-operation table, two public input groups, latch warning, NOR precedence hint, completion conditions, and continuous-assignment transfer. Public predictions are 1000,1110,0110,0001 and 0101,0101,0000,1010. Equal inputs demonstrate AND/OR equality, disproving mandatory output change on every sel change. 4*16*16=1024 combinations. Reference case matches the table; shared Majority.v supplies procedural-net context. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both tables have identical operation order. Both completion conditions now require selection semantics, not distinct output values. No Check components or machine answers occur."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [
+        "같은 입력에서 AND와 OR의 결과가 같을 수 있으므로 출력 변화 자체를 요구하지 않습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "같은 입력에서 AND와 OR의 결과가 같을 수 있으므로 출력 변화 자체를 요구하지 않습니다. STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed four-operation table, two public input groups, latch warning, NOR precedence hint, completion conditions, and continuous-assignment transfer. Public predictions are 1000,1110,0110,0001 and 0101,0101,0000,1010. Equal inputs demonstrate AND/OR equality, disproving mandatory output change on every sel change. 4*16*16=1024 combinations. Reference case matches the table; shared Majority.v supplies procedural-net context. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both tables have identical operation order. Both completion conditions now require selection semantics, not distinct output values. No Check components or machine answers occur."
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Bilingual title/description correctly name AND/OR/XOR/NOR selected by two bits. Retained implementation, order 3, net-procedural link, command, waveform false, select_op top.",
+      "verified": false,
+      "reviewEvidence": "Bilingual title/description correctly name AND/OR/XOR/NOR selected by two bits. Retained implementation, order 3, net-procedural link, command, waveform false, select_op top.",
+      "crossLocale": "Both tables have identical operation order. Both completion conditions now require selection semantics, not distinct output values. No Check components or machine answers occur."
+    },
+    {
+      "path": "practice/verilog/module/carry-out/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained Reviewed maximum sum, four-bit concatenation calculation, three-row table/predictions, all hints, 256-pair completion, and carry-port transfer. Starter uses {1'b0, a+b}; reference assigns a+b directly to sum[4:0]. Cases 3+4=7,9+8=17,15+15=30 contrast starter 7,1,14. Shared Average.v separately demonstrates a wider operand and destination preserving carry.",
+      "verified": false,
+      "reviewEvidence": "Reviewed maximum sum, four-bit concatenation calculation, three-row table/predictions, all hints, 256-pair completion, and carry-port transfer. Starter uses {1'b0, a+b}; reference assigns a+b directly to sum[4:0]. Cases 3+4=7,9+8=17,15+15=30 contrast starter 7,1,14. Shared Average.v separately demonstrates a wider operand and destination preserving carry. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO table and EN hand calculation agree on 4-bit self-sized concatenation operand, lost bit-4 weight 16, and five-bit destination repair."
+    },
+    {
+      "path": "practice/verilog/module/carry-out/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed maximum sum, four-bit concatenation calculation, three-row table/predictions, all hints, 256-pair completion, and carry-port transfer. Starter uses {1'b0, a+b}; reference assigns a+b directly to sum[4:0]. Cases 3+4=7,9+8=17,15+15=30 contrast starter 7,1,14. Shared Average.v separately demonstrates a wider operand and destination preserving carry. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO table and EN hand calculation agree on 4-bit self-sized concatenation operand, lost bit-4 weight 16, and five-bit destination repair."
+    },
+    {
+      "path": "practice/verilog/module/carry-out/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Bilingual title/description accurately ask for full five-bit sum. Retained implementation, order 4, expression-width link, command, waveform false, adder4 top.",
+      "verified": false,
+      "reviewEvidence": "Bilingual title/description accurately ask for full five-bit sum. Retained implementation, order 4, expression-width link, command, waveform false, adder4 top.",
+      "crossLocale": "KO table and EN hand calculation agree on 4-bit self-sized concatenation operand, lost bit-4 weight 16, and five-bit destination repair."
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Flags need not toggle on every count update.",
+        "Unchanged 4-bit pointers cannot address depths above 16."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Flags need not toggle on every count update. Unchanged 4-bit pointers cannot address depths above 16.",
+      "verified": false,
+      "reviewEvidence": "Reviewed synchronous reset, queue ordering, independent do_push/do_pop gating, every named public cycle, flag timing, all completion conditions/hints, and pointer-equality experiment. Fixed unsupported arbitrary DEPTH and flag-toggle claims. Main.v and Reference.v use 4-bit wrapping pointers and 5-bit count; shared Fifo.v explicitly limits depth to 16. Public pre-edge counts are 0,0,1,2,3,4,4,3,2,1,0,0,1. Full cycle 6 permits pop only; empty cycle 11 permits push only. Flag comparisons need no extra register. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO/EN now agree on supported depth range and conditional flag transitions while preserving simultaneous full/empty admission rules and read-oldest semantics."
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "count 갱신과 플래그 조건의 경계 변화를 구분합니다.",
+        "고정된 포인터 폭이 지원하는 깊이 범위를 명시합니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "count 갱신과 플래그 조건의 경계 변화를 구분합니다. 고정된 포인터 폭이 지원하는 깊이 범위를 명시합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed synchronous reset, queue ordering, independent do_push/do_pop gating, every named public cycle, flag timing, all completion conditions/hints, and pointer-equality experiment. Fixed unsupported arbitrary DEPTH and flag-toggle claims. Main.v and Reference.v use 4-bit wrapping pointers and 5-bit count; shared Fifo.v explicitly limits depth to 16. Public pre-edge counts are 0,0,1,2,3,4,4,3,2,1,0,0,1. Full cycle 6 permits pop only; empty cycle 11 permits push only. Flag comparisons need no extra register. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO/EN now agree on supported depth range and conditional flag transitions while preserving simultaneous full/empty admission rules and read-oldest semantics."
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Bilingual descriptions must match the supported fixed-pointer parameter range."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Bilingual descriptions must match the supported fixed-pointer parameter range.",
+      "verified": false,
+      "reviewEvidence": "Retained both titles and corrected only bilingual description strings to positive WIDTH and DEPTH 1..16. Retained implementation, order 13, sync-fifo link, command, waveform true, sync_fifo top.",
+      "crossLocale": "KO/EN now agree on supported depth range and conditional flag transitions while preserving simultaneous full/empty admission rules and read-oldest semantics."
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Half-adder inputs are symmetric under XOR and AND; swapping them cannot change result."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Half-adder inputs are symmetric under XOR and AND; swapping them cannot change result.",
+      "verified": false,
+      "reviewEvidence": "Reviewed full-adder composition, public failure examples, named-port tracing, all eight completion cases, three hints, and carry/input permutation experiment. Starter second.a connects a, reference second.a connects s1. Correct sums by input order are 0,1,1,2,1,2,2,3. Half-adder XOR and AND are commutative; cout OR is also commutative. Corrected the false contrast that exchanging either half-adder input pair can change arithmetic. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both languages retain 010 -> 0 and 111 -> 2 starter counterexamples, one-connection repair, and now pose the same mathematically sound permutation experiment."
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [
+        "반가산기의 두 입력 교환도 결과를 보존하므로 잘못된 대비를 고칩니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "반가산기의 두 입력 교환도 결과를 보존하므로 잘못된 대비를 고칩니다. STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed full-adder composition, public failure examples, named-port tracing, all eight completion cases, three hints, and carry/input permutation experiment. Starter second.a connects a, reference second.a connects s1. Correct sums by input order are 0,1,1,2,1,2,2,3. Half-adder XOR and AND are commutative; cout OR is also commutative. Corrected the false contrast that exchanging either half-adder input pair can change arithmetic. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both languages retain 010 -> 0 and 111 -> 2 starter counterexamples, one-connection repair, and now pose the same mathematically sound permutation experiment."
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Both titles and descriptions accurately frame a miswired full-adder input. Retained verification, order 5, ripple-adder link, command, waveform false, full_adder top.",
+      "verified": false,
+      "reviewEvidence": "Both titles and descriptions accurately frame a miswired full-adder input. Retained verification, order 5, ripple-adder link, command, waveform false, full_adder top.",
+      "crossLocale": "Both languages retain 010 -> 0 and 111 -> 2 starter counterexamples, one-connection repair, and now pose the same mathematically sound permutation experiment."
+    },
+    {
+      "path": "practice/verilog/state-machines/rise-fsm-repair/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained Reviewed all four state-table rows, twelve-cycle prediction, symptom/cause trace, state waveform instructions, reset behavior, completion and grading-message claims, three hints, falling-edge transfer. Starter HIGH/0 stays HIGH; reference returns LOW. Public 011011100101 has rises at indices 1,4,9,11; starter reports only first. Trusted testbench confirms before-edge comparison and first-failure inputs/expected/actual reporting. Shared RiseFsm.v has identical Mealy next-state structure.",
+      "verified": false,
+      "reviewEvidence": "Reviewed all four state-table rows, twelve-cycle prediction, symptom/cause trace, state waveform instructions, reset behavior, completion and grading-message claims, three hints, falling-edge transfer. Starter HIGH/0 stays HIGH; reference returns LOW. Public 011011100101 has rises at indices 1,4,9,11; starter reports only first. Trusted testbench confirms before-edge comparison and first-failure inputs/expected/actual reporting. Shared RiseFsm.v has identical Mealy next-state structure. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "State tables, synchronous LOW reset, pre-edge Mealy observation, and fall condition HIGH with level=0 agree. Only Korean starter terminology changed."
+    },
+    {
+      "path": "practice/verilog/state-machines/rise-fsm-repair/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed all four state-table rows, twelve-cycle prediction, symptom/cause trace, state waveform instructions, reset behavior, completion and grading-message claims, three hints, falling-edge transfer. Starter HIGH/0 stays HIGH; reference returns LOW. Public 011011100101 has rises at indices 1,4,9,11; starter reports only first. Trusted testbench confirms before-edge comparison and first-failure inputs/expected/actual reporting. Shared RiseFsm.v has identical Mealy next-state structure. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "State tables, synchronous LOW reset, pre-edge Mealy observation, and fall condition HIGH with level=0 agree. Only Korean starter terminology changed."
+    },
+    {
+      "path": "practice/verilog/state-machines/rise-fsm-repair/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Both title/description pairs accurately state first-rise-only defect. Retained verification, order 11, waveform#rise-fsm link, command, waveform true, rise_fsm top.",
+      "verified": false,
+      "reviewEvidence": "Both title/description pairs accurately state first-rise-only defect. Retained verification, order 11, waveform#rise-fsm link, command, waveform true, rise_fsm top.",
+      "crossLocale": "State tables, synchronous LOW reset, pre-edge Mealy observation, and fall condition HIGH with level=0 agree. Only Korean starter terminology changed."
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Specifies the premature-detection construction rather than asserting any use of din must rise early."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Specifies the premature-detection construction rather than asserting any use of din must rise early.",
+      "verified": false,
+      "reviewEvidence": "Reviewed since-reset Moore contract, blank six-row learner table, state-register/next-state/output instructions, post-edge observation, completion, all hints, and three-ones extension. Reference ZERO/ONE/TWO saturates TWO and returns ZERO on 0; output compares state to TWO. Public post-edge seen is 001001100001. Grader checks before and after edges, matching prose. Hint 3 now identifies premature use of unsampled din rather than claiming all state-and-input expressions rise early. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO/EN agree on overlapping runs, reset restart, output stable between edges, allowed encoding freedom, and hint timing. Question marks in the learner table remain unanswered and unchanged."
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "샘플링 전 din을 두 번째 1로 사용하는 경우를 구체적으로 설명합니다."
+      ],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "샘플링 전 din을 두 번째 1로 사용하는 경우를 구체적으로 설명합니다. STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed since-reset Moore contract, blank six-row learner table, state-register/next-state/output instructions, post-edge observation, completion, all hints, and three-ones extension. Reference ZERO/ONE/TWO saturates TWO and returns ZERO on 0; output compares state to TWO. Public post-edge seen is 001001100001. Grader checks before and after edges, matching prose. Hint 3 now identifies premature use of unsampled din rather than claiming all state-and-input expressions rise early. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO/EN agree on overlapping runs, reset restart, output stable between edges, allowed encoding freedom, and hint timing. Question marks in the learner table remain unanswered and unchanged."
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Both title/description pairs accurately require state table and Moore output after two sampled ones. Retained implementation, order 12, rise-fsm link, command, waveform true, two_ones top.",
+      "verified": false,
+      "reviewEvidence": "Both title/description pairs accurately require state table and Moore output after two sampled ones. Retained implementation, order 12, rise-fsm link, command, waveform true, two_ones top.",
+      "crossLocale": "KO/EN agree on overlapping runs, reset restart, output stable between edges, allowed encoding freedom, and hint timing. Question marks in the learner table remain unanswered and unchanged."
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "intro-counter belongs to the BSV track, not an earlier Verilog problem."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Cycle counter increments after prior print; enable changes before edge 6, whose #1 print sees the hold."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Cycle counter increments after prior print; enable changes before edge 6, whose #1 print sees the hold. intro-counter belongs to the BSV track, not an earlier Verilog problem.",
+      "verified": false,
+      "reviewEvidence": "Reviewed three-priority transition table, undefined startup and two clear edges, public stimulus table, post-edge #1 print, completion, all hints, both variations, and original-contract restore instruction. Reference clear wins over enable, otherwise holds and wraps modulo 16. Public q is 0,0,1,2,3,4,4,4,5,6,0,1,2,3: hold is visible at cycle 6, not 7. Counter-trace Tb.v separates EDGE and AFTER. BSV intro-counter Reference.bsv confirms it stops at 5; clarified its track rather than implying earlier Verilog prerequisite. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both transition tables, initialization, post-update observation, cycle-6 hold correction, and BSV-only comparison now agree. Grading initialization read confirms two clear edges, without disclosing private stimuli in public text."
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "intro-counter belongs to the BSV track, not an earlier Verilog problem."
+      ],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [
+        "에지 뒤 #1에 출력하므로 유지 효과는 7번이 아니라 6번 줄에 나타납니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "에지 뒤 #1에 출력하므로 유지 효과는 7번이 아니라 6번 줄에 나타납니다. STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다. intro-counter belongs to the BSV track, not an earlier Verilog problem.",
+      "verified": false,
+      "reviewEvidence": "Reviewed three-priority transition table, undefined startup and two clear edges, public stimulus table, post-edge #1 print, completion, all hints, both variations, and original-contract restore instruction. Reference clear wins over enable, otherwise holds and wraps modulo 16. Public q is 0,0,1,2,3,4,4,4,5,6,0,1,2,3: hold is visible at cycle 6, not 7. Counter-trace Tb.v separates EDGE and AFTER. BSV intro-counter Reference.bsv confirms it stops at 5; clarified its track rather than implying earlier Verilog prerequisite. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both transition tables, initialization, post-update observation, cycle-6 hold correction, and BSV-only comparison now agree. Grading initialization read confirms two clear edges, without disclosing private stimuli in public text."
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Both titles/descriptions correctly express synchronous clear priority and modulo 16. Retained implementation, order 7, counter-trace link, command, waveform false, clear_enable_counter top.",
+      "verified": false,
+      "reviewEvidence": "Both titles/descriptions correctly express synchronous clear priority and modulo 16. Retained implementation, order 7, counter-trace link, command, waveform false, clear_enable_counter top.",
+      "crossLocale": "Both transition tables, initialization, post-update observation, cycle-6 hold correction, and BSV-only comparison now agree. Grading initialization read confirms two clear edges, without disclosing private stimuli in public text."
+    },
+    {
+      "path": "practice/verilog/testbench/decade-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained Reviewed modulo-10 contract, starter symptom at cycle 10, testbench timing table, prediction, completion, all three hints, and wrap-at-5 transfer. Starter resets then increments naturally modulo 16; reference compares count==9 before increment. Public reset drops at t=12; $display at posedge precedes NBA, giving 0..9,0,1,2 for corrected 13-line trace. wrap-at-5 zero lines are 0,6,12. Shared counter-trace Tb.v documents same EDGE observation.",
+      "verified": false,
+      "reviewEvidence": "Reviewed modulo-10 contract, starter symptom at cycle 10, testbench timing table, prediction, completion, all three hints, and wrap-at-5 transfer. Starter resets then increments naturally modulo 16; reference compares count==9 before increment. Public reset drops at t=12; $display at posedge precedes NBA, giving 0..9,0,1,2 for corrected 13-line trace. wrap-at-5 zero lines are 0,6,12. Shared counter-trace Tb.v documents same EDGE observation. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "EN explanation and KO timing table agree on pre-update display, first bad starter row 10, and reset priority. Technical prose retained; Korean starter terminology standardized."
+    },
+    {
+      "path": "practice/verilog/testbench/decade-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed modulo-10 contract, starter symptom at cycle 10, testbench timing table, prediction, completion, all three hints, and wrap-at-5 transfer. Starter resets then increments naturally modulo 16; reference compares count==9 before increment. Public reset drops at t=12; $display at posedge precedes NBA, giving 0..9,0,1,2 for corrected 13-line trace. wrap-at-5 zero lines are 0,6,12. Shared counter-trace Tb.v documents same EDGE observation. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "EN explanation and KO timing table agree on pre-update display, first bad starter row 10, and reset priority. Technical prose retained; Korean starter terminology standardized."
+    },
+    {
+      "path": "practice/verilog/testbench/decade-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Bilingual title/description correctly specify synchronous reset and wrap after nine. Retained implementation, order 6, counter-trace link, command, waveform false, decade_counter top.",
+      "verified": false,
+      "reviewEvidence": "Bilingual title/description correctly specify synchronous reset and wrap after nine. Retained implementation, order 6, counter-trace link, command, waveform false, decade_counter top.",
+      "crossLocale": "EN explanation and KO timing table agree on pre-update display, first bad starter row 10, and reset priority. Technical prose retained; Korean starter terminology standardized."
+    },
+    {
+      "path": "practice/verilog/testbench/reset-priority/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained Reviewed reset/enable priority, held count 4 symptom, pre-edge trace interpretation, cycles 8..13 exercise, initialization completion, three hints, and enable-low-from-start x experiment. Starter nests reset inside enable; reference tests reset first. Input reset=1 enable=0 at cycle 8 clears on that edge, visible on line 9 because display precedes NBA. Shared Accumulator.v likewise gives clear precedence over add. No reset-sensitivity or code changes made.",
+      "verified": false,
+      "reviewEvidence": "Reviewed reset/enable priority, held count 4 symptom, pre-edge trace interpretation, cycles 8..13 exercise, initialization completion, three hints, and enable-low-from-start x experiment. Starter nests reset inside enable; reference tests reset first. Input reset=1 enable=0 at cycle 8 clears on that edge, visible on line 9 because display precedes NBA. Shared Accumulator.v likewise gives clear precedence over add. No reset-sensitivity or code changes made. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Priority tables/prose, count=4 starter symptom, cycle-9 observed corrected reset, and modulo-16 behavior agree. Only Korean starter terminology changed."
+    },
+    {
+      "path": "practice/verilog/testbench/reset-priority/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed reset/enable priority, held count 4 symptom, pre-edge trace interpretation, cycles 8..13 exercise, initialization completion, three hints, and enable-low-from-start x experiment. Starter nests reset inside enable; reference tests reset first. Input reset=1 enable=0 at cycle 8 clears on that edge, visible on line 9 because display precedes NBA. Shared Accumulator.v likewise gives clear precedence over add. No reset-sensitivity or code changes made. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Priority tables/prose, count=4 starter symptom, cycle-9 observed corrected reset, and modulo-16 behavior agree. Only Korean starter terminology changed."
+    },
+    {
+      "path": "practice/verilog/testbench/reset-priority/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Bilingual title/description accurately describe ignored idle reset. Retained verification, order 8, self-check link, command, waveform false, event_counter top.",
+      "verified": false,
+      "reviewEvidence": "Bilingual title/description accurately describe ignored idle reset. Retained verification, order 8, self-check link, command, waveform false, event_counter top.",
+      "crossLocale": "Priority tables/prose, count=4 starter symptom, cycle-9 observed corrected reset, and modulo-16 behavior agree. Only Korean starter terminology changed."
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "The pipeline relation does not override synchronous reset."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "The pipeline relation does not override synchronous reset.",
+      "verified": false,
+      "reviewEvidence": "Reviewed k/k-1 table, starter collapsing stages, falling-edge print, ten-cycle prediction, waveform exercise, completion/reset, all hints, reverse-blocking-order transfer. Reference updates stage1<=din and dout<=stage1; input sampled at k reaches dout at k+1, not k+2. For din 1001101000 corrected output is 0100110100. Corrected KO latency and stated reset exception in both completion conditions. Shared Swap.v contrasts old-value nonblocking and immediate blocking updates. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO narrative/completion now match EN, existing k/k-1 table and reference: previous rising-edge sample at output, unless reset clears the pipeline."
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [
+        "k에서 첫 단에 샘플링한 값은 k+1에서 출력되며 두 에지 뒤가 아닙니다.",
+        "완료 조건을 k/k−1 표, 영어 계약, nonblocking reference와 일치시킵니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "k에서 첫 단에 샘플링한 값은 k+1에서 출력되며 두 에지 뒤가 아닙니다. 완료 조건을 k/k−1 표, 영어 계약, nonblocking reference와 일치시킵니다. STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed k/k-1 table, starter collapsing stages, falling-edge print, ten-cycle prediction, waveform exercise, completion/reset, all hints, reverse-blocking-order transfer. Reference updates stage1<=din and dout<=stage1; input sampled at k reaches dout at k+1, not k+2. For din 1001101000 corrected output is 0100110100. Corrected KO latency and stated reset exception in both completion conditions. Shared Swap.v contrasts old-value nonblocking and immediate blocking updates. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "KO narrative/completion now match EN, existing k/k-1 table and reference: previous rising-edge sample at output, unless reset clears the pipeline."
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Bilingual title/description accurately identify one-cycle-early output defect. Retained verification, order 10, dump-scope link, command, waveform true, delay2 top.",
+      "verified": false,
+      "reviewEvidence": "Bilingual title/description accurately identify one-cycle-early output defect. Retained verification, order 10, dump-scope link, command, waveform true, delay2 top.",
+      "crossLocale": "KO narrative/completion now match EN, existing k/k-1 table and reference: previous rising-edge sample at output, unless reset clears the pipeline."
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Transfer experiment must not leave pulse driven by both clocked reset and combinational block."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "A sustained high output is not three separate pulses.",
+        "Distinguishes old value used during evaluation from new value visible after NBA updates.",
+        "Marks pre-edge comparison and post-edge registered output instead of simultaneous waveform levels.",
+        "Input can fall halfway through an existing registered pulse.",
+        "Unsampled input glitches are not part of the registered detector contract.",
+        "Synchronous reset requires a clock edge."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "A sustained high output is not three separate pulses. Distinguishes old value used during evaluation from new value visible after NBA updates. Marks pre-edge comparison and post-edge registered output instead of simultaneous waveform levels. Input can fall halfway through an existing registered pulse. Unsampled input glitches are not part of the registered detector contract. Synchronous reset requires a clock edge. Transfer experiment must not leave pulse driven by both clocked reset and combinational block.",
+      "verified": false,
+      "reviewEvidence": "Reviewed sample-pair contract/table, three-cycle starter-high symptom, prev waveform interpretation, pulse-width/stability/falling-input checks, completion/reset, all hints, and combinational transfer. Reference evaluates level & ~prev from pre-edge values, then updates prev to current sample. Public 011101001100 produces pulses 010001001000. Corrected post-edge prev description, continuous-high pulse count, sampled-transition scope, existing pulse persistence on falling input, synchronous-reset timing, and transfer ownership so pulse has only one driver. Shared AndPaths.v contrasts combinational and edge-registered observation. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both locales now separate pre-edge old prev from post-edge new prev and pulse, specify sampled 0-to-1 transitions, preserve a running pulse between edges, and remove all clocked pulse assignments only for the explicitly changed transfer experiment."
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "실험에서 pulse의 다중 구동을 피하도록 범위를 명시합니다."
+      ],
+      "terminologyIssues": [
+        "Korean human-readable starter references standardized to 시작 코드; original heading retained to preserve its anchor."
+      ],
+      "technicalIssues": [
+        "연속된 1을 독립된 펄스 세 개로 표현하지 않습니다.",
+        "prev의 에지 전후 값을 구분합니다.",
+        "파형의 샘플링 직전 조건과 갱신 직후 출력 구간을 구분합니다.",
+        "입력 하강 시 이미 시작된 등록 출력 펄스는 유지됩니다.",
+        "샘플링된 입력 사이의 상승만 검출 대상임을 명시합니다.",
+        "동기 리셋의 적용 시점을 상승 에지로 한정합니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "연속된 1을 독립된 펄스 세 개로 표현하지 않습니다. prev의 에지 전후 값을 구분합니다. 파형의 샘플링 직전 조건과 갱신 직후 출력 구간을 구분합니다. 입력 하강 시 이미 시작된 등록 출력 펄스는 유지됩니다. 샘플링된 입력 사이의 상승만 검출 대상임을 명시합니다. 동기 리셋의 적용 시점을 상승 에지로 한정합니다. 실험에서 pulse의 다중 구동을 피하도록 범위를 명시합니다. STYLE-ko의 시작 코드 용어로 본문·제목을 통일합니다. 파일 경로와 식별자는 유지합니다.",
+      "verified": false,
+      "reviewEvidence": "Reviewed sample-pair contract/table, three-cycle starter-high symptom, prev waveform interpretation, pulse-width/stability/falling-input checks, completion/reset, all hints, and combinational transfer. Reference evaluates level & ~prev from pre-edge values, then updates prev to current sample. Public 011101001100 produces pulses 010001001000. Corrected post-edge prev description, continuous-high pulse count, sampled-transition scope, existing pulse persistence on falling input, synchronous-reset timing, and transfer ownership so pulse has only one driver. Shared AndPaths.v contrasts combinational and edge-registered observation. Compared complete starter/Main.v and grader/Reference.v. No Check options, answer attributes, or executable code blocks are present in this assigned MDX.",
+      "crossLocale": "Both locales now separate pre-edge old prev from post-edge new prev and pulse, specify sampled 0-to-1 transitions, preserve a running pulse between edges, and remove all clocked pulse assignments only for the explicitly changed transfer experiment."
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Both titles and descriptions provide a concise one-cycle registered-rise objective; detailed sampled-edge and synchronous-reset qualifications remain in prose. Retained implementation, order 9, comb-vs-reg link, command, waveform true, rise_pulse top.",
+      "verified": false,
+      "reviewEvidence": "Both titles and descriptions provide a concise one-cycle registered-rise objective; detailed sampled-edge and synchronous-reset qualifications remain in prose. Retained implementation, order 9, comb-vs-reg link, command, waveform true, rise_pulse top.",
+      "crossLocale": "Both locales now separate pre-edge old prev from post-edge new prev and pulse, specify sampled 0-to-1 transitions, preserve a running pulse between edges, and remove all clocked pulse assignments only for the explicitly changed transfer experiment."
+    }
+  ],
+  "cases": [
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/en.mdx",
+      "section": "## Read and predict",
+      "before": "starter and confirm that only the left column matches your prediction.",
+      "after": "starter and compare its unchanged `swapped` values with your predicted outputs.",
+      "reason": "The prediction concerns swapped output, not the unchanged input column.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/ko.mdx",
+      "section": "## 2. 실행 전 예측",
+      "before": "실행하면 `value` 열만 예측과 일치합니다.",
+      "after": "실행한 뒤, 바뀌지 않은 `swapped` 값과 예측한 출력을 비교하세요.",
+      "reason": "예측 대상인 swapped와 실제 출력을 직접 비교하도록 안내합니다.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/en.mdx",
+      "section": "## 3. Completion conditions",
+      "before": "- With `a` and `b` fixed, changing only `sel` changes `y`.",
+      "after": "- With `a` and `b` fixed, changing only `sel` selects the corresponding operation; different\n  operations can produce the same `y` for those inputs.",
+      "reason": "AND and OR both produce 0101 for equal inputs, so selection need not change output.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/ko.mdx",
+      "section": "## 3. 완료 조건",
+      "before": "- `a`와 `b`를 고정한 채 `sel`만 바꿔도 `y`가 바뀝니다.",
+      "after": "- `a`와 `b`를 고정한 채 `sel`만 바꾸면 해당 연산이 선택됩니다. 입력에 따라 서로 다른\n  연산의 `y`가 같을 수도 있습니다.",
+      "reason": "같은 입력에서 AND와 OR의 결과가 같을 수 있으므로 출력 변화 자체를 요구하지 않습니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/en.mdx",
+      "section": "## Fix, run, and check",
+      "before": "waveform: `count` should change only at rising edges, and `full` and `empty`\nshould change at exactly the same edges as `count`.",
+      "after": "waveform: `count` should change only at rising edges. `full` and `empty`\nshould reflect the updated `count` without an extra cycle of delay; a flag changes\nonly when `count` enters or leaves the corresponding full or empty condition.",
+      "reason": "Flags need not toggle on every count update.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/ko.mdx",
+      "section": "## 고치고, 실행하고, 확인하세요",
+      "before": "`count`는 상승 에지에서만 바뀌어야 하고, `full`과 `empty`는 `count`와 정확히 같은\n에지에서 바뀌어야 합니다.",
+      "after": "`count`는 상승 에지에서만 바뀌어야 합니다. `full`과 `empty`는 한 사이클 늦지 않게\n갱신된 `count`를 반영해야 하며, 각각 가득 찬 상태나 빈 상태에 들어가거나 벗어날 때만\n바뀝니다.",
+      "reason": "count 갱신과 플래그 조건의 경계 변화를 구분합니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/en.mdx",
+      "section": "## Completion check",
+      "before": "- The design works for other `WIDTH` and `DEPTH` values, including a depth\n  that is not a power of two. Nothing in your logic may assume 4.",
+      "after": "- The design works for positive `WIDTH` values and `DEPTH` values from 1 to 16,\n  including depths that are not powers of two. The existing 4-bit pointers limit\n  the depth to 16; your added logic must not assume a depth of 4.",
+      "reason": "Unchanged 4-bit pointers cannot address depths above 16.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/ko.mdx",
+      "section": "## 완료 조건",
+      "before": "- 2의 거듭제곱이 아닌 깊이를 포함해 다른 `WIDTH`와 `DEPTH`에서도 동작합니다.\n  논리 어디에서도 4를 가정하면 안 됩니다.",
+      "after": "- 양수인 `WIDTH`와 1부터 16까지의 `DEPTH`에서 동작합니다. 깊이는 2의 거듭제곱이\n  아니어도 됩니다. 기존 4비트 포인터 때문에 깊이는 최대 16이며, 추가하는 논리에서\n  깊이가 4라고 가정하면 안 됩니다.",
+      "reason": "고정된 포인터 폭이 지원하는 깊이 범위를 명시합니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/problem.yaml",
+      "section": "description",
+      "before": "  en: \"Give a synchronous FIFO a correct count, full and empty, so that pushes when full and pops when empty are ignored for any WIDTH and DEPTH.\"\n  ko: \"동기 FIFO에 올바른 count, full, empty를 만들어, WIDTH와 DEPTH가 무엇이든 가득 찼을 때의 push와 비었을 때의 pop이 무시되게 합니다.\"",
+      "after": "  en: \"Give a synchronous FIFO a correct count, full and empty for positive WIDTH and DEPTH from 1 to 16, ignoring pushes when full and pops when empty.\"\n  ko: \"WIDTH가 양수이고 DEPTH가 1부터 16일 때 동기 FIFO의 count, full, empty를 구현해, 가득 찼을 때의 push와 비었을 때의 pop을 무시하게 합니다.\"",
+      "reason": "Bilingual descriptions must match the supported fixed-pointer parameter range.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/en.mdx",
+      "section": "## Transfer experiment",
+      "before": "explain why this particular swap leaves every row unchanged while swapping the\nnets on two inputs of the same instance can change the result.",
+      "after": "explain why this swap leaves every row unchanged. Would exchanging the two\ninput nets of either half adder also leave the result unchanged? Use the\ncommutativity of OR, XOR, and AND to justify your predictions.",
+      "reason": "Half-adder inputs are symmetric under XOR and AND; swapping them cannot change result.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/ko.mdx",
+      "section": "## 6. 추가 실험",
+      "before": "두 인스턴스의 `.carry` 연결을 서로 바꾸면 표가 어떻게 될지 예측해 보세요. 이 교환은 모든\n줄을 그대로 두지만, 같은 인스턴스의 두 입력 net을 바꾸는 실수는 결과를 바꿀 수 있습니다.\n그 이유를 `cout`을 만드는 연산과 연결해 설명해 보세요.",
+      "after": "두 인스턴스의 `.carry` 연결을 서로 바꾸면 표가 어떻게 될지 예측해 보세요. 이 교환이 모든\n줄을 그대로 두는 이유를 설명해 보세요. 각 반가산기의 두 입력 net을 서로 바꿔도 결과가\n같을까요? OR, XOR, AND의 교환 법칙으로 예측의 근거를 설명해 보세요.",
+      "reason": "반가산기의 두 입력 교환도 결과를 보존하므로 잘못된 대비를 고칩니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/en.mdx",
+      "section": "## Progressive hints",
+      "before": "If `seen` is computed from the state and `din`, it becomes a Mealy output\nand rises one cycle too early.",
+      "after": "If `seen` uses `din` as the second 1 before it is sampled, it becomes a\nMealy output and rises before the required edge.",
+      "reason": "Specifies the premature-detection construction rather than asserting any use of din must rise early.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/ko.mdx",
+      "section": "## 6. 단계형 힌트",
+      "before": "`seen`을 상태와 `din`으로 계산하면 Mealy 출력이 되어 한 사이클 일찍 올라갑니다.",
+      "after": "`din`을 샘플링하기 전에 두 번째 1로 사용해 `seen`을 계산하면 Mealy 출력이 되어 필요한\n에지보다 먼저 올라갑니다.",
+      "reason": "샘플링 전 din을 두 번째 1로 사용하는 경우를 구체적으로 설명합니다.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/en.mdx",
+      "section": "## 2. Reading the public testbench",
+      "before": "Before editing, write `q` for cycles 0 to 13. Because inputs change on the falling edge, the\n`enable = 0` of cycle 6 first shows its effect on the line for cycle 7.",
+      "after": "Before editing, write `q` for cycles 0 to 13. The falling edge before the cycle 6 rising edge\nsets `enable = 0`, so the cycle 6 line already shows the held value.",
+      "reason": "Cycle counter increments after prior print; enable changes before edge 6, whose #1 print sees the hold.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/ko.mdx",
+      "section": "## 2. 공개 테스트벤치 읽기",
+      "before": "수정하기 전에 cycle 0부터 13까지 `q`를 적어 보세요. 입력이 하강 에지에서 바뀌므로 cycle 6의\n`enable = 0`은 cycle 7 줄부터 효과가 보입니다.",
+      "after": "수정하기 전에 cycle 0부터 13까지 `q`를 적어 보세요. cycle 6의 상승 에지에 앞선 하강 에지에서\n`enable = 0`이 되므로, cycle 6 줄부터 유지된 값이 보입니다.",
+      "reason": "에지 뒤 #1에 출력하므로 유지 효과는 7번이 아니라 6번 줄에 나타납니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/ko.mdx",
+      "section": "## 1. 요구 동작",
+      "before": "`din`의 값은 샘플링되고 상승 에지 두 번 뒤에 `dout`에 나타납니다.",
+      "after": "`din`의 값은 `stage1`에 샘플링된 다음 상승 에지 뒤에 `dout`에 나타납니다.",
+      "reason": "k에서 첫 단에 샘플링한 값은 k+1에서 출력되며 두 에지 뒤가 아닙니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/ko.mdx",
+      "section": "## 5. 완료 조건",
+      "before": "- 어떤 입력 패턴에서도 각 상승 에지 뒤의 `dout`은 상승 에지 두 번 전에 샘플링한 `din`과\n  같습니다.",
+      "after": "- 리셋이 없을 때 각 상승 에지 뒤의 `dout`은 직전 상승 에지에서 샘플링한 `din`과\n  같습니다.",
+      "reason": "완료 조건을 k/k−1 표, 영어 계약, nonblocking reference와 일치시킵니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/en.mdx",
+      "section": "## Completion check",
+      "before": "- For any input pattern, `dout` after each rising edge equals the `din`\n  sampled at the previous rising edge.",
+      "after": "- Without reset, `dout` after each rising edge equals the `din`\n  sampled at the previous rising edge.",
+      "reason": "The pipeline relation does not override synchronous reset.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "section": "## Problem",
+      "before": "where `level` is 1, so the three-cycle high run at cycles 1 to 3 shows three\npulses instead of one.",
+      "after": "where `level` is 1, so the high run at cycles 1 to 3 produces one three-cycle\nhigh interval instead of a one-cycle pulse.",
+      "reason": "A sustained high output is not three separate pulses.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "section": "## 2. 현재 증상",
+      "before": "이어진 세 사이클의 1은 펄스 하나가 아니라 세 개로 나타납니다.",
+      "after": "이어진 1 구간에서는 한 사이클 펄스 대신 세 사이클 동안 연속으로 1이 출력됩니다.",
+      "reason": "연속된 1을 독립된 펄스 세 개로 표현하지 않습니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "section": "## Read the starter and the trace",
+      "before": "`prev` already stores the `level` sampled at each edge, so after an edge it\nholds the value from one cycle earlier.",
+      "after": "Just before a rising edge, `prev` holds the `level` sampled at the previous\nrising edge. After the nonblocking updates, it holds the sample from the\ncurrent edge.",
+      "reason": "Distinguishes old value used during evaluation from new value visible after NBA updates.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "section": "## 3. starter와 출력 읽기",
+      "before": "`prev`는 에지마다 샘플링한 `level`을 저장하므로, 에지가 지난 뒤에는 한 사이클 전의 값을\n가집니다.",
+      "after": "상승 에지 직전의 `prev`에는 직전 상승 에지에서 샘플링한 `level`이 들어 있습니다.\nnonblocking 갱신이 끝나면 이번 에지에서 샘플링한 값으로 바뀝니다.",
+      "reason": "prev의 에지 전후 값을 구분합니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "section": "## Read the starter and the trace",
+      "before": "`tb.dut.prev`: it is `level`\ndelayed by one cycle, and the cycles where `level` is 1 while `prev` is still 0\nare exactly where the pulses belong.",
+      "after": "`tb.dut.prev`. At each rising edge, compare `level` and `prev` just before the\nedge with `pulse` just after it. If the former values are 1 and 0, the edge\nstarts a pulse even though `prev` also becomes 1 after that edge.",
+      "reason": "Marks pre-edge comparison and post-edge registered output instead of simultaneous waveform levels.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "section": "## 3. starter와 출력 읽기",
+      "before": "`tb.dut.prev`를 찾으세요. `prev`는 `level`을 한 사이클 늦춘 신호이며, `level`이 1이고\n`prev`가 아직 0인 사이클이 펄스가 있어야 할 위치입니다.",
+      "after": "`tb.dut.prev`를 찾으세요. 각 상승 에지 직전의 `level`, `prev`와 에지 직후의 `pulse`를\n비교하세요. 에지 직전 두 값이 각각 1과 0이면 그 에지에서 펄스가 시작됩니다. 갱신 뒤에는\n`prev`도 1이지만 `pulse`는 다음 상승 에지까지 1을 유지합니다.",
+      "reason": "파형의 샘플링 직전 조건과 갱신 직후 출력 구간을 구분합니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "section": "## Fix, run, and confirm in the waveform",
+      "before": "- no pulse appears while `level` falls.",
+      "after": "- a falling transition of `level` does not start a new pulse; an existing\n  pulse still lasts until the next rising clock edge.",
+      "reason": "Input can fall halfway through an existing registered pulse.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "section": "## 4. 수정과 파형 확인",
+      "before": "| 하강 변화 | `level`이 내려갈 때는 펄스가 없습니다 |",
+      "after": "| 하강 변화 | `level`이 내려가도 새 펄스는 시작되지 않습니다. 이미 시작된 펄스는 다음 클록 상승 에지까지 유지됩니다 |",
+      "reason": "입력 하강 시 이미 시작된 등록 출력 펄스는 유지됩니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "section": "## Completion check",
+      "before": "- Every 0-to-1 change of `level` produces exactly one high cycle of `pulse`,",
+      "after": "- Every 0-to-1 transition between rising-edge samples of `level` produces exactly one high cycle of `pulse`,",
+      "reason": "Unsampled input glitches are not part of the registered detector contract.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "section": "## 5. 완료 조건",
+      "before": "- 교대로 바뀌는 값과 긴 1 구간을 포함한 어떤 입력 패턴에서도, `level`의 0→1 변화마다",
+      "after": "- 교대로 바뀌는 값과 긴 1 구간을 포함해, 상승 에지에서 샘플링한 `level`이 0→1로 바뀔 때마다",
+      "reason": "샘플링된 입력 사이의 상승만 검출 대상임을 명시합니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "section": "## Completion check",
+      "before": "first edge after reset produces one pulse. While reset is high, `pulse` is 0.",
+      "after": "first edge after reset produces one pulse. A rising edge with reset high\n  clears `pulse` to 0; asserting reset between edges does not clear it immediately.",
+      "reason": "Synchronous reset requires a clock edge.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "section": "## 5. 완료 조건",
+      "before": "하나를 만듭니다. 리셋이 1인 동안 `pulse`는 0입니다.",
+      "after": "하나를 만듭니다. 상승 에지에서 리셋이 1이면 `pulse`는 0이 됩니다. 에지 사이에서\n  리셋만 올려도 즉시 0이 되는 것은 아닙니다.",
+      "reason": "동기 리셋의 적용 시점을 상승 에지로 한정합니다.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "section": "## Transfer experiment",
+      "before": "Move the computation out of the clocked block into a separate `always @*` that\nassigns `pulse` from the same two names.",
+      "after": "Move all assignments to `pulse`, including its reset assignment, out of the\nclocked block. In a separate `always @*`, compute `pulse` from the same two\nnames so that only this block drives it; keep `prev` clocked.",
+      "reason": "Transfer experiment must not leave pulse driven by both clocked reset and combinational block.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "section": "## 7. 추가 실험",
+      "before": "같은 두 이름으로 `pulse`를 계산하는 부분을 클록 블록에서 꺼내 별도의 `always @*` 블록으로\n옮겨 보세요.",
+      "after": "리셋 분기를 포함해 클록 블록의 모든 `pulse` 대입을 제거하고, 별도의 `always @*` 블록에서\n같은 두 이름으로 `pulse`를 계산해 보세요. `pulse`는 이 블록 하나에서만 구동하고, `prev`는\n클록 블록에서 계속 갱신합니다.",
+      "reason": "실험에서 pulse의 다중 구동을 피하도록 범위를 명시합니다.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/en.mdx",
+      "section": "## 1. Required behaviour",
+      "before": "The earlier intro-counter problem",
+      "after": "The BSV track's intro-counter problem",
+      "reason": "intro-counter belongs to the BSV track, not an earlier Verilog problem.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/ko.mdx",
+      "section": "## 1. 요구 동작",
+      "before": "이전 문제 intro-counter는",
+      "after": "BSV 트랙의 intro-counter 문제는",
+      "reason": "intro-counter belongs to the BSV track, not an earlier Verilog problem.",
+      "technicalMeaningChanged": false
+    }
+  ],
+  "technicalCorrections": [
+    {
+      "paths": [
+        "practice/verilog/basic-syntax/select-op/en.mdx",
+        "practice/verilog/basic-syntax/select-op/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "- With `a` and `b` fixed, changing only `sel` changes `y`.",
+        "- `a`와 `b`를 고정한 채 `sel`만 바꿔도 `y`가 바뀝니다."
+      ],
+      "rule": "Changing sel changes the selected function, not necessarily its numeric output.",
+      "revisedExplanation": "Changing sel changes the selected function, not necessarily its numeric output.",
+      "evidence": "practice/verilog/basic-syntax/select-op/grader/Reference.v: case assigns a&b and a|b; for a=b=0101 both are 0101.",
+      "check": {
+        "name": "Select-op public predictions",
+        "result": "pass",
+        "evidence": [
+          8,
+          14,
+          6,
+          1,
+          5,
+          5,
+          0,
+          10
+        ]
+      },
+      "validationStatus": "Source comparison and deterministic JavaScript arithmetic/transition model only. No HDL simulation, synthesis, or integrated test run; verified remains false."
+    },
+    {
+      "paths": [
+        "practice/verilog/module/fifo-flags/en.mdx",
+        "practice/verilog/module/fifo-flags/ko.mdx",
+        "practice/verilog/module/fifo-flags/problem.yaml"
+      ],
+      "oldAmbiguity": [
+        "waveform: `count` should change only at rising edges, and `full` and `empty`\nshould change at exactly the same edges as `count`.",
+        "`count`는 상승 에지에서만 바뀌어야 하고, `full`과 `empty`는 `count`와 정확히 같은\n에지에서 바뀌어야 합니다.",
+        "- The design works for other `WIDTH` and `DEPTH` values, including a depth\n  that is not a power of two. Nothing in your logic may assume 4.",
+        "- 2의 거듭제곱이 아닌 깊이를 포함해 다른 `WIDTH`와 `DEPTH`에서도 동작합니다.\n  논리 어디에서도 4를 가정하면 안 됩니다.",
+        "  en: \"Give a synchronous FIFO a correct count, full and empty, so that pushes when full and pops when empty are ignored for any WIDTH and DEPTH.\"\n  ko: \"동기 FIFO에 올바른 count, full, empty를 만들어, WIDTH와 DEPTH가 무엇이든 가득 찼을 때의 push와 비었을 때의 pop이 무시되게 합니다.\""
+      ],
+      "rule": "Positive WIDTH and DEPTH 1..16 fit the unchanged pointer representation. Flags change only on crossing count==DEPTH or count==0; combinational comparisons reflect count without another clock.",
+      "revisedExplanation": "Positive WIDTH and DEPTH 1..16 fit the unchanged pointer representation. Flags change only on crossing count==DEPTH or count==0; combinational comparisons reflect count without another clock.",
+      "evidence": "practice/verilog/module/fifo-flags/starter/Main.v and grader/Reference.v: reg [3:0] wr_ptr, rd_ptr; explicit wrap at DEPTH-1; count arithmetic and continuous comparisons. examples/verilog/module/sync-fifo/Fifo.v documents depth up to 16.",
+      "check": {
+        "name": "FIFO pre-edge public count trace",
+        "result": "pass",
+        "evidence": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4,
+          3,
+          2,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "validationStatus": "Source comparison and deterministic JavaScript arithmetic/transition model only. No HDL simulation, synthesis, or integrated test run; verified remains false."
+    },
+    {
+      "paths": [
+        "practice/verilog/module/full-adder-wiring/en.mdx",
+        "practice/verilog/module/full-adder-wiring/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "explain why this particular swap leaves every row unchanged while swapping the\nnets on two inputs of the same instance can change the result.",
+        "두 인스턴스의 `.carry` 연결을 서로 바꾸면 표가 어떻게 될지 예측해 보세요. 이 교환은 모든\n줄을 그대로 두지만, 같은 인스턴스의 두 입력 net을 바꾸는 실수는 결과를 바꿀 수 있습니다.\n그 이유를 `cout`을 만드는 연산과 연결해 설명해 보세요."
+      ],
+      "rule": "Exchanging carry nets is immaterial under OR. Exchanging either half-adder input pair is also immaterial under commutative XOR/AND.",
+      "revisedExplanation": "Exchanging carry nets is immaterial under OR. Exchanging either half-adder input pair is also immaterial under commutative XOR/AND.",
+      "evidence": "practice/verilog/module/full-adder-wiring/starter/Main.v: half_adder sum=a^b, carry=a&b; full_adder cout=c1|c2. Reference corrects only second.a to s1.",
+      "check": {
+        "name": "Full-adder carry and input permutation exhaustive",
+        "result": "pass",
+        "evidence": [
+          0,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      "validationStatus": "Source comparison and deterministic JavaScript arithmetic/transition model only. No HDL simulation, synthesis, or integrated test run; verified remains false."
+    },
+    {
+      "paths": [
+        "practice/verilog/testbench/clear-enable-counter/en.mdx",
+        "practice/verilog/testbench/clear-enable-counter/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "Before editing, write `q` for cycles 0 to 13. Because inputs change on the falling edge, the\n`enable = 0` of cycle 6 first shows its effect on the line for cycle 7.",
+        "수정하기 전에 cycle 0부터 13까지 `q`를 적어 보세요. 입력이 하강 에지에서 바뀌므로 cycle 6의\n`enable = 0`은 cycle 7 줄부터 효과가 보입니다."
+      ],
+      "rule": "The negedge preceding posedge cycle 6 sets enable=0. The post-edge #1 print in that cycle already reports the held value.",
+      "revisedExplanation": "The negedge preceding posedge cycle 6 sets enable=0. The post-edge #1 print in that cycle already reports the held value.",
+      "evidence": "practice/verilog/testbench/clear-enable-counter/starter/Main.v: cycle increments after #1 display; negedge case 6 sets enable=0. Reference prioritizes clear then enable.",
+      "check": {
+        "name": "Clear-enable post-edge public trace",
+        "result": "pass",
+        "evidence": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          5,
+          6,
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "validationStatus": "Source comparison and deterministic JavaScript arithmetic/transition model only. No HDL simulation, synthesis, or integrated test run; verified remains false."
+    },
+    {
+      "paths": [
+        "practice/verilog/waveform/delay-line/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "`din`의 값은 샘플링되고 상승 에지 두 번 뒤에 `dout`에 나타납니다.",
+        "- 어떤 입력 패턴에서도 각 상승 에지 뒤의 `dout`은 상승 에지 두 번 전에 샘플링한 `din`과\n  같습니다."
+      ],
+      "rule": "With no reset, after rising edge k dout equals din sampled at rising edge k-1. Input captured into stage1 at k appears at dout at k+1.",
+      "revisedExplanation": "With no reset, after rising edge k dout equals din sampled at rising edge k-1. Input captured into stage1 at k appears at dout at k+1.",
+      "evidence": "practice/verilog/waveform/delay-line/grader/Reference.v: stage1<=din and dout<=stage1 in same clocked block; reset clears both. Existing KO k/k-1 table and EN narrative already specify this.",
+      "check": {
+        "name": "Delay line post-edge pattern",
+        "result": "pass",
+        "evidence": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "validationStatus": "Source comparison and deterministic JavaScript arithmetic/transition model only. No HDL simulation, synthesis, or integrated test run; verified remains false."
+    },
+    {
+      "paths": [
+        "practice/verilog/waveform/rise-pulse/en.mdx",
+        "practice/verilog/waveform/rise-pulse/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "where `level` is 1, so the three-cycle high run at cycles 1 to 3 shows three\npulses instead of one.",
+        "이어진 세 사이클의 1은 펄스 하나가 아니라 세 개로 나타납니다.",
+        "`prev` already stores the `level` sampled at each edge, so after an edge it\nholds the value from one cycle earlier.",
+        "`prev`는 에지마다 샘플링한 `level`을 저장하므로, 에지가 지난 뒤에는 한 사이클 전의 값을\n가집니다.",
+        "`tb.dut.prev`: it is `level`\ndelayed by one cycle, and the cycles where `level` is 1 while `prev` is still 0\nare exactly where the pulses belong.",
+        "`tb.dut.prev`를 찾으세요. `prev`는 `level`을 한 사이클 늦춘 신호이며, `level`이 1이고\n`prev`가 아직 0인 사이클이 펄스가 있어야 할 위치입니다.",
+        "- no pulse appears while `level` falls.",
+        "| 하강 변화 | `level`이 내려갈 때는 펄스가 없습니다 |",
+        "- Every 0-to-1 change of `level` produces exactly one high cycle of `pulse`,",
+        "- 교대로 바뀌는 값과 긴 1 구간을 포함한 어떤 입력 패턴에서도, `level`의 0→1 변화마다",
+        "first edge after reset produces one pulse. While reset is high, `pulse` is 0.",
+        "하나를 만듭니다. 리셋이 1인 동안 `pulse`는 0입니다."
+      ],
+      "rule": "RHS uses pre-edge prev, but post-edge prev stores current sample. Registered pulse persists for a period even if level falls. Only sampled rises are detected; synchronous reset clears on an edge. Contiguous three-cycle high is one long interval, not three separate pulses.",
+      "revisedExplanation": "RHS uses pre-edge prev, but post-edge prev stores current sample. Registered pulse persists for a period even if level falls. Only sampled rises are detected; synchronous reset clears on an edge. Contiguous three-cycle high is one long interval, not three separate pulses.",
+      "evidence": "practice/verilog/waveform/rise-pulse/grader/Reference.v: prev<=level; pulse<=level&~prev; synchronous reset branch. starter/Main.v drives level on negedges and prints after a sampling edge.",
+      "check": {
+        "name": "Registered pulse post-edge pattern",
+        "result": "pass",
+        "evidence": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "validationStatus": "Source comparison and deterministic JavaScript arithmetic/transition model only. No HDL simulation, synthesis, or integrated test run; verified remains false."
+    }
+  ],
+  "unresolved": [
+    {
+      "paths": [
+        "practice/verilog/module/fifo-flags/problem.yaml"
+      ],
+      "evidence": "apply_patch reported yaml-language-server not installed; no YAML language-server diagnostics were available.",
+      "needsChecking": "Coordinator should run metadata schema/integration validation; no dependency installation is permitted in this review."
+    },
+    {
+      "paths": [
+        "practice/verilog/basic-syntax/byte-merge/en.mdx",
+        "practice/verilog/basic-syntax/byte-merge/ko.mdx",
+        "practice/verilog/basic-syntax/byte-merge/problem.yaml",
+        "practice/verilog/basic-syntax/nibble-swap/en.mdx",
+        "practice/verilog/basic-syntax/nibble-swap/ko.mdx",
+        "practice/verilog/basic-syntax/nibble-swap/problem.yaml",
+        "practice/verilog/basic-syntax/select-op/en.mdx",
+        "practice/verilog/basic-syntax/select-op/ko.mdx",
+        "practice/verilog/basic-syntax/select-op/problem.yaml",
+        "practice/verilog/module/carry-out/en.mdx",
+        "practice/verilog/module/carry-out/ko.mdx",
+        "practice/verilog/module/carry-out/problem.yaml",
+        "practice/verilog/module/fifo-flags/en.mdx",
+        "practice/verilog/module/fifo-flags/ko.mdx",
+        "practice/verilog/module/fifo-flags/problem.yaml",
+        "practice/verilog/module/full-adder-wiring/en.mdx",
+        "practice/verilog/module/full-adder-wiring/ko.mdx",
+        "practice/verilog/module/full-adder-wiring/problem.yaml",
+        "practice/verilog/state-machines/rise-fsm-repair/en.mdx",
+        "practice/verilog/state-machines/rise-fsm-repair/ko.mdx",
+        "practice/verilog/state-machines/rise-fsm-repair/problem.yaml",
+        "practice/verilog/state-machines/two-ones/en.mdx",
+        "practice/verilog/state-machines/two-ones/ko.mdx",
+        "practice/verilog/state-machines/two-ones/problem.yaml",
+        "practice/verilog/testbench/clear-enable-counter/en.mdx",
+        "practice/verilog/testbench/clear-enable-counter/ko.mdx",
+        "practice/verilog/testbench/clear-enable-counter/problem.yaml",
+        "practice/verilog/testbench/decade-counter/en.mdx",
+        "practice/verilog/testbench/decade-counter/ko.mdx",
+        "practice/verilog/testbench/decade-counter/problem.yaml",
+        "practice/verilog/testbench/reset-priority/en.mdx",
+        "practice/verilog/testbench/reset-priority/ko.mdx",
+        "practice/verilog/testbench/reset-priority/problem.yaml",
+        "practice/verilog/waveform/delay-line/en.mdx",
+        "practice/verilog/waveform/delay-line/ko.mdx",
+        "practice/verilog/waveform/delay-line/problem.yaml",
+        "practice/verilog/waveform/rise-pulse/en.mdx",
+        "practice/verilog/waveform/rise-pulse/ko.mdx",
+        "practice/verilog/waveform/rise-pulse/problem.yaml"
+      ],
+      "evidence": "Integration tests, builds, servers, global tests, and live execution were explicitly excluded from this task.",
+      "needsChecking": "Coordinator owns integrated textbook/Practice validation, rendering and HDL behavioral checks. All verified fields remain false."
+    }
+  ],
+  "checks": {
+    "readCoverage": {
+      "assigned": 39,
+      "reviewed": 39,
+      "prose": 26,
+      "metadata": 13,
+      "assignedOverlays": 0
+    },
+    "changedFiles": 22,
+    "retainedFiles": 17,
+    "method": "Complete read-tool reads; full bilingual contextual comparison; repository source/reference inspection; bounded JavaScript arithmetic and trace checks, not HDL or integration execution.",
+    "boundedModels": [
+      {
+        "name": "Masked byte rows, starter and intended",
+        "result": "pass",
+        "evidence": [
+          [
+            255,
+            255
+          ],
+          [
+            0,
+            240
+          ],
+          [
+            5,
+            85
+          ]
+        ]
+      },
+      {
+        "name": "Nibble-swap public predictions",
+        "result": "pass",
+        "evidence": [
+          90,
+          240,
+          195
+        ]
+      },
+      {
+        "name": "Select-op public predictions",
+        "result": "pass",
+        "evidence": [
+          8,
+          14,
+          6,
+          1,
+          5,
+          5,
+          0,
+          10
+        ]
+      },
+      {
+        "name": "Full-adder carry and input permutation exhaustive",
+        "result": "pass",
+        "evidence": [
+          0,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "Clear-enable post-edge public trace",
+        "result": "pass",
+        "evidence": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          5,
+          6,
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "FIFO pre-edge public count trace",
+        "result": "pass",
+        "evidence": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4,
+          3,
+          2,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "FSM pre-edge rise pattern",
+        "result": "pass",
+        "evidence": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Registered pulse post-edge pattern",
+        "result": "pass",
+        "evidence": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Two ones post-edge pattern",
+        "result": "pass",
+        "evidence": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Delay line post-edge pattern",
+        "result": "pass",
+        "evidence": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    ],
+    "executableContracts": "Only prose MDX and bilingual description strings changed. All executable sources, machine metadata, IDs, URLs, answer contracts, storage, privacy/license and grading paths untouched.",
+    "diagnostics": "YAML language server unavailable; no install attempted."
+  }
+}

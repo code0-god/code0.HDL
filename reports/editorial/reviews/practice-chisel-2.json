@@ -1,0 +1,1279 @@
+{
+  "reviewer": "practice-chisel-2",
+  "files": [
+    {
+      "path": "practice/chisel/modules/sort-three/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Scoped the comparison claim to the two remaining candidates and made the four-input transfer task ask for a concrete network rather than an unspecified unique count."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Scoped the comparison claim to the two remaining candidates and made the four-input transfer task ask for a concrete network rather than an unspecified unique count."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Scoped the comparison claim to the two remaining candidates and made the four-input transfer task ask for a concrete network rather than an unspecified unique count.",
+      "verified": false,
+      "reviewEvidence": "Three-input child-module sorting and comparator wiring. starter/Main.scala wires min=first.io.lo and mid=second.io.lo; Reference.scala adds a third Sort2 between those two values while max stays second.io.hi. Public inputs produce starter triples 1,2,3; 2,1,3; 9,4,9; 7,100,200. examples/chisel/modules/hierarchy/Mux4.scala prints ELABORATE per child construction. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve ascending unsigned 8-bit min/mid/max, ties, 0/255, three Sort2 children in the repaired design, and no inline replacement comparator. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/modules/sort-three/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Replaced Starter with 시작 코드, identified lo/hi rather than claiming output names match min/mid, and mirrored the scoped comparator and design-specific transfer explanations."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [
+        "Scoped the comparison claim to the two remaining candidates and made the four-input transfer task ask for a concrete network rather than an unspecified unique count."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced Starter with 시작 코드, identified lo/hi rather than claiming output names match min/mid, and mirrored the scoped comparator and design-specific transfer explanations.",
+      "verified": false,
+      "reviewEvidence": "Three-input child-module sorting and comparator wiring. starter/Main.scala wires min=first.io.lo and mid=second.io.lo; Reference.scala adds a third Sort2 between those two values while max stays second.io.hi. Public inputs produce starter triples 1,2,3; 2,1,3; 9,4,9; 7,100,200. examples/chisel/modules/hierarchy/Mux4.scala prints ELABORATE per child construction. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve ascending unsigned 8-bit min/mid/max, ties, 0/255, three Sort2 children in the repaired design, and no inline replacement comparator. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/modules/sort-three/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Sort three values with child modules / 하위 모듈로 세 값 정렬하기; bilingual descriptions correctly ask for one additional two-input sorter. Retained implementation, order 9, hierarchy link, Sort3 graderTop, command and waveform=false.",
+      "verified": false,
+      "reviewEvidence": "Sort three values with child modules / 하위 모듈로 세 값 정렬하기; bilingual descriptions correctly ask for one additional two-input sorter. Retained implementation, order 9, hierarchy link, Sort3 graderTop, command and waveform=false. starter/Main.scala wires min=first.io.lo and mid=second.io.lo; Reference.scala adds a third Sort2 between those two values while max stays second.io.hi. Public inputs produce starter triples 1,2,3; 2,1,3; 9,4,9; 7,100,200. examples/chisel/modules/hierarchy/Mux4.scala prints ELABORATE per child construction. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve ascending unsigned 8-bit min/mid/max, ties, 0/255, three Sort2 children in the repaired design, and no inline replacement comparator. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/burst-lookup/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Named last-listed duplicate-key precedence explicitly instead of describing proximity in a mux chain."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Named last-listed duplicate-key precedence explicitly instead of describing proximity in a mux chain."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Named last-listed duplicate-key precedence explicitly instead of describing proximity in a mux chain.",
+      "verified": false,
+      "reviewEvidence": "Burst code lookup keys, default and duplicate priority. starter/Main.scala lists key 2 twice, to 4 then 8, and omits key 3; Reference.scala maps 0..4 to 1,2,4,8,16. All eight codes are poked. Official Chisel v6.7.0 MuxLookup.do_apply uses mappingx.foldLeft(defaultx) with each later match outside the previous result; codes 5..7 take default 0. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales give identical 3-bit code table, zero default, reserved codes, one-key defect causing two symptoms, and extension duplicating key 2. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/burst-lookup/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드 and made last-listed duplicate precedence explicit without revealing an additional repair."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [
+        "Named last-listed duplicate-key precedence explicitly instead of describing proximity in a mux chain."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드 and made last-listed duplicate precedence explicit without revealing an additional repair.",
+      "verified": false,
+      "reviewEvidence": "Burst code lookup keys, default and duplicate priority. starter/Main.scala lists key 2 twice, to 4 then 8, and omits key 3; Reference.scala maps 0..4 to 1,2,4,8,16. All eight codes are poked. Official Chisel v6.7.0 MuxLookup.do_apply uses mappingx.foldLeft(defaultx) with each later match outside the previous result; codes 5..7 take default 0. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales give identical 3-bit code table, zero default, reserved codes, one-key defect causing two symptoms, and extension duplicating key 2. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/burst-lookup/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Repair the burst-length table / burst 길이 표 고치기; descriptions both identify two wrong beat counts. Retained verification, order 20, mux-family link, BurstBeats graderTop and command.",
+      "verified": false,
+      "reviewEvidence": "Repair the burst-length table / burst 길이 표 고치기; descriptions both identify two wrong beat counts. Retained verification, order 20, mux-family link, BurstBeats graderTop and command. starter/Main.scala lists key 2 twice, to 4 then 8, and omits key 3; Reference.scala maps 0..4 to 1,2,4,8,16. All eight codes are poked. Official Chisel v6.7.0 MuxLookup.do_apply uses mappingx.foldLeft(defaultx) with each later match outside the previous result; codes 5..7 take default 0. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales give identical 3-bit code table, zero default, reserved codes, one-key defect causing two symptoms, and extension duplicating key 2. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/lowest-request/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Specified one overlap row plus idle row and distinguished Mux1H unspecified API cases from the pinned multi-input UInt OR implementation."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Specified one overlap row plus idle row and distinguished Mux1H unspecified API cases from the pinned multi-input UInt OR implementation."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Specified one overlap row plus idle row and distinguished Mux1H unspecified API cases from the pinned multi-input UInt OR implementation.",
+      "verified": false,
+      "reviewEvidence": "Lowest-numbered request priority and idle default. starter/Main.scala splits io.req.asBools and drives out=0. Reference.scala uses MuxCase(0.U, Seq.tabulate(4)(i => req(i) -> io.data(i))). Data 11,22,33,44 and requests 4,6,10,8,0 imply 33,22,22,44,0; OR on overlap gives 55 or 62, while PriorityMux idle falls through to 44. Official Mux.scala documents Mux1H results unspecified unless exactly one select is high; SeqUtils.do_oneHotMux masks and ORs these UInt inputs and do_priorityMux starts from the last value. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales retain bit i=requester i, lowest-index priority, idle output zero, arbitrary input data, and reversed priority as transfer task. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/lowest-request/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드, disambiguated the two selected rows, and separated the exactly-one selector precondition from implementation-specific OR behavior."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [
+        "Specified one overlap row plus idle row and distinguished Mux1H unspecified API cases from the pinned multi-input UInt OR implementation."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드, disambiguated the two selected rows, and separated the exactly-one selector precondition from implementation-specific OR behavior.",
+      "verified": false,
+      "reviewEvidence": "Lowest-numbered request priority and idle default. starter/Main.scala splits io.req.asBools and drives out=0. Reference.scala uses MuxCase(0.U, Seq.tabulate(4)(i => req(i) -> io.data(i))). Data 11,22,33,44 and requests 4,6,10,8,0 imply 33,22,22,44,0; OR on overlap gives 55 or 62, while PriorityMux idle falls through to 44. Official Mux.scala documents Mux1H results unspecified unless exactly one select is high; SeqUtils.do_oneHotMux masks and ORs these UInt inputs and do_priorityMux starts from the last value. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales retain bit i=requester i, lowest-index priority, idle output zero, arbitrary input data, and reversed priority as transfer task. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/lowest-request/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Grant the lowest request / 가장 낮은 번호의 요청 선택하기; descriptions retain lowest request and explicit idle zero. Retained implementation, order 22, priority link, LowestRequest graderTop and command.",
+      "verified": false,
+      "reviewEvidence": "Grant the lowest request / 가장 낮은 번호의 요청 선택하기; descriptions retain lowest request and explicit idle zero. Retained implementation, order 22, priority link, LowestRequest graderTop and command. starter/Main.scala splits io.req.asBools and drives out=0. Reference.scala uses MuxCase(0.U, Seq.tabulate(4)(i => req(i) -> io.data(i))). Data 11,22,33,44 and requests 4,6,10,8,0 imply 33,22,22,44,0; OR on overlap gives 55 or 62, while PriorityMux idle falls through to 44. Official Mux.scala documents Mux1H results unspecified unless exactly one select is high; SeqUtils.do_oneHotMux masks and ORs these UInt inputs and do_priorityMux starts from the last value. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales retain bit i=requester i, lowest-index priority, idle output zero, arbitrary input data, and reversed priority as transfer task. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/select-op/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Limited the distinct-NOR reasoning to the first two input pairs and asked which operation coincides with NOR for 1111/0000."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Limited the distinct-NOR reasoning to the first two input pairs and asked which operation coincides with NOR for 1111/0000."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Limited the distinct-NOR reasoning to the first two input pairs and asked which operation coincides with NOR for 1111/0000.",
+      "verified": false,
+      "reviewEvidence": "Combinational ALU operation table and discriminating examples. Reference.scala maps sel 0/1/2/3 to AND/OR/XOR/NOR on UInt(4.W). Read-only arithmetic model gives rows 8,14,6,1; 1,7,6,8; 0,15,15,0 for the public pairs. Thus AND and NOR coincide for the third pair. Starter drives y=0; public testbench pokes and peeks without clock steps. There are 4*16*16=1024 combinations. Shared mux-family Select.scala confirms curried MuxLookup shape. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve all four operation meanings, sel ordering, 4-bit widths, same-cycle combinational output, no added register and existing progressive syntax hints. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/select-op/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드 headings and prose; corrected the NOR comparison task to distinguish the first two input pairs from the third."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [
+        "Limited the distinct-NOR reasoning to the first two input pairs and asked which operation coincides with NOR for 1111/0000."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드 headings and prose; corrected the NOR comparison task to distinguish the first two input pairs from the third.",
+      "verified": false,
+      "reviewEvidence": "Combinational ALU operation table and discriminating examples. Reference.scala maps sel 0/1/2/3 to AND/OR/XOR/NOR on UInt(4.W). Read-only arithmetic model gives rows 8,14,6,1; 1,7,6,8; 0,15,15,0 for the public pairs. Thus AND and NOR coincide for the third pair. Starter drives y=0; public testbench pokes and peeks without clock steps. There are 4*16*16=1024 combinations. Shared mux-family Select.scala confirms curried MuxLookup shape. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve all four operation meanings, sel ordering, 4-bit widths, same-cycle combinational output, no added register and existing progressive syntax hints. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/select-op/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Checkpoint A: select one of four operations / 점검 과제 A: 네 연산 가운데 하나 선택하기; descriptions correctly specify a combinational four-operation ALU slice. Retained implementation, order 21, SelectOp and mux-family link.",
+      "verified": false,
+      "reviewEvidence": "Checkpoint A: select one of four operations / 점검 과제 A: 네 연산 가운데 하나 선택하기; descriptions correctly specify a combinational four-operation ALU slice. Retained implementation, order 21, SelectOp and mux-family link. Reference.scala maps sel 0/1/2/3 to AND/OR/XOR/NOR on UInt(4.W). Read-only arithmetic model gives rows 8,14,6,1; 1,7,6,8; 0,15,15,0 for the public pairs. Thus AND and NOR coincide for the third pair. Starter drives y=0; public testbench pokes and peeks without clock steps. There are 4*16*16=1024 combinations. Shared mux-family Select.scala confirms curried MuxLookup shape. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve all four operation meanings, sel ordering, 4-bit widths, same-cycle combinational output, no added register and existing progressive syntax hints. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Removed the extra-cycle implication, corrected gen to shape in/out rather than en, and aligned printed rows with post-edge capture."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Removed the extra-cycle implication, corrected gen to shape in/out rather than en, and aligned printed rows with post-edge capture."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Removed the extra-cycle implication, corrected gen to shape in/out rather than en, and aligned printed rows with post-edge capture.",
+      "verified": false,
+      "reviewEvidence": "Generic enable-held payload register and observation edge. Reference.scala declares held=Reg(gen), updates under when(io.en), and connects out=held. Main steps before peeking: UInt outputs are 7,7,7,10,10; Pixel fields are 1,10,50 then the same held triple then 3,30,150. Pixel has three 8-bit fields. Official Reg.scala requires a Chisel type template, so Reg(io.in) and literal-based gen violate the template distinction; examples/chisel/polymorphism-and-parameterization/type-parameter/Pick.scala uses gen only for data-port shapes. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve uninitialized output before first capture, enable hold behavior, simultaneous Bundle fields, generic T and the template-vs-hardware extension experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드; stated capture is visible immediately after its edge and that gen shapes in/out while en remains Bool."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [
+        "Removed the extra-cycle implication, corrected gen to shape in/out rather than en, and aligned printed rows with post-edge capture."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드; stated capture is visible immediately after its edge and that gen shapes in/out while en remains Bool.",
+      "verified": false,
+      "reviewEvidence": "Generic enable-held payload register and observation edge. Reference.scala declares held=Reg(gen), updates under when(io.en), and connects out=held. Main steps before peeking: UInt outputs are 7,7,7,10,10; Pixel fields are 1,10,50 then the same held triple then 3,30,150. Pixel has three 8-bit fields. Official Reg.scala requires a Chisel type template, so Reg(io.in) and literal-based gen violate the template distinction; examples/chisel/polymorphism-and-parameterization/type-parameter/Pick.scala uses gen only for data-port shapes. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve uninitialized output before first capture, enable hold behavior, simultaneous Bundle fields, generic T and the template-vs-hardware extension experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Build a generic hold register / 범용 hold 레지스터 만들기; descriptions retain a gen-shaped type-parameterized register. Retained implementation, order 23, type-parameter link and PixelHold graderTop.",
+      "verified": false,
+      "reviewEvidence": "Build a generic hold register / 범용 hold 레지스터 만들기; descriptions retain a gen-shaped type-parameterized register. Retained implementation, order 23, type-parameter link and PixelHold graderTop. Reference.scala declares held=Reg(gen), updates under when(io.en), and connects out=held. Main steps before peeking: UInt outputs are 7,7,7,10,10; Pixel fields are 1,10,50 then the same held triple then 3,30,150. Pixel has three 8-bit fields. Official Reg.scala requires a Chisel type template, so Reg(io.in) and literal-based gen violate the template distinction; examples/chisel/polymorphism-and-parameterization/type-parameter/Pick.scala uses gen only for data-port shapes. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve uninitialized output before first capture, enable hold behavior, simultaneous Bundle fields, generic T and the template-vs-hardware extension experiment. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/limit-width/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "The unrestricted any-limit wording has an unresolved Scala Int range boundary; see unresolved entry for limit-width."
+      ],
+      "actions": "기술 검증 필요",
+      "changeSummary": "Retained the inclusive limit, power-of-two off-by-one diagnosis, enabled hold/reset conditions, and explicit admission that eleven rows cannot demonstrate reaching 16.",
+      "verified": false,
+      "reviewEvidence": "Configuration-derived inclusive-limit counter width. WrapConfig in starter uses log2Ceil(limit); reference uses log2Ceil(limit+1). Widths for 5,8,16 are 3,3,4 versus 3,4,5. WrapCounter increments only under en and compares the pre-edge register to cfg.limit. Main prints cycles 0..10 before stepping; cycle 8 exposes limit-8 failure, while limit-16 failure occurs at cycle 16 outside the printed range. Shared scala-parameters Accumulator.scala places require and derived widths at elaboration time. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve values 0 through limit inclusive, atLimit equality, wrap on next enabled edge, reset/hold, and limit=1 extension without guessing a runtime result for zero-width hardware. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/limit-width/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Retained the hand-computed width table and eleven-cycle observation limit; replaced Starter/starter with 시작 코드."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [
+        "The unrestricted any-limit wording has an unresolved Scala Int range boundary; see unresolved entry for limit-width."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Retained the hand-computed width table and eleven-cycle observation limit; replaced Starter/starter with 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Configuration-derived inclusive-limit counter width. WrapConfig in starter uses log2Ceil(limit); reference uses log2Ceil(limit+1). Widths for 5,8,16 are 3,3,4 versus 3,4,5. WrapCounter increments only under en and compares the pre-edge register to cfg.limit. Main prints cycles 0..10 before stepping; cycle 8 exposes limit-8 failure, while limit-16 failure occurs at cycle 16 outside the printed range. Shared scala-parameters Accumulator.scala places require and derived widths at elaboration time. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve values 0 through limit inclusive, atLimit equality, wrap on next enabled edge, reset/hold, and limit=1 extension without guessing a runtime result for zero-width hardware. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/limit-width/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Size the counter for its limit / 한계값에 맞는 카운터 폭 정하기; descriptions identify parameterized-counter limits not reached. Retained verification, order 24, scala-parameters link and CounterBank.",
+      "verified": false,
+      "reviewEvidence": "Size the counter for its limit / 한계값에 맞는 카운터 폭 정하기; descriptions identify parameterized-counter limits not reached. Retained verification, order 24, scala-parameters link and CounterBank. WrapConfig in starter uses log2Ceil(limit); reference uses log2Ceil(limit+1). Widths for 5,8,16 are 3,3,4 versus 3,4,5. WrapCounter increments only under en and compares the pre-edge register to cfg.limit. Main prints cycles 0..10 before stepping; cycle 8 exposes limit-8 failure, while limit-16 failure occurs at cycle 16 outside the printed range. Shared scala-parameters Accumulator.scala places require and derived widths at elaboration time. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve values 0 through limit inclusive, atLimit equality, wrap on next enabled edge, reset/hold, and limit=1 extension without guessing a runtime result for zero-width hardware. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/printing/frame-checksum/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Qualified trace-update pairing to the corrected design with no intervening reset and stated printf reset suppression."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Qualified trace-update pairing to the corrected design with no intervening reset and stated printf reset suppression."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Qualified trace-update pairing to the corrected design with no intervening reset and stated printf reset suppression.",
+      "verified": false,
+      "reviewEvidence": "Valid-gated frame sum, last-connect priority and pre-edge printf. Starter has independent when(start){sum:=0} then when(valid){sum:=sum+data}; the later connection wins for valid start bytes and the first block clears an invalid start bubble. Reference nests the selected new value under valid. Public final sums by arithmetic are corrected 60,11,44 versus starter 60,71,200. TracedFrameSum printf is under valid and prints pre-edge sum. Official Printf.scala gates printfWithReset under !Module.reset.asBool. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve modulo-256 addition, valid start replacement, invalid hold, reset priority, unchanged tracing subclass, and the all-edge tracing variation. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/printing/frame-checksum/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드, 테스트벤치, 레지스터 and 유휴 사이클; qualified consecutive trace interpretation and reset suppression."
+      ],
+      "terminologyIssues": [
+        "starter → 시작 코드; testbench → 테스트벤치; register → 레지스터; bubble → 유휴 사이클."
+      ],
+      "technicalIssues": [
+        "Qualified trace-update pairing to the corrected design with no intervening reset and stated printf reset suppression."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드, 테스트벤치, 레지스터 and 유휴 사이클; qualified consecutive trace interpretation and reset suppression.",
+      "verified": false,
+      "reviewEvidence": "Valid-gated frame sum, last-connect priority and pre-edge printf. Starter has independent when(start){sum:=0} then when(valid){sum:=sum+data}; the later connection wins for valid start bytes and the first block clears an invalid start bubble. Reference nests the selected new value under valid. Public final sums by arithmetic are corrected 60,11,44 versus starter 60,71,200. TracedFrameSum printf is under valid and prints pre-edge sum. Official Printf.scala gates printfWithReset under !Module.reset.asBool. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve modulo-256 addition, valid start replacement, invalid hold, reset priority, unchanged tracing subclass, and the all-edge tracing variation. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/printing/frame-checksum/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Restart a frame checksum on its start byte / start 바이트에서 프레임 체크섬 다시 시작하기; descriptions retain trace-based stale-frame diagnosis. Retained verification, order 26, printf link and FrameSum graderTop.",
+      "verified": false,
+      "reviewEvidence": "Restart a frame checksum on its start byte / start 바이트에서 프레임 체크섬 다시 시작하기; descriptions retain trace-based stale-frame diagnosis. Retained verification, order 26, printf link and FrameSum graderTop. Starter has independent when(start){sum:=0} then when(valid){sum:=sum+data}; the later connection wins for valid start bytes and the first block clears an invalid start bubble. Reference nests the selected new value under valid. Public final sums by arithmetic are corrected 60,11,44 versus starter 60,71,200. TracedFrameSum printf is under valid and prints pre-edge sum. Official Printf.scala gates printfWithReset under !Module.reset.asBool. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve modulo-256 addition, valid start replacement, invalid hold, reset priority, unchanged tracing subclass, and the all-edge tracing variation. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/printing/hex-char/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Replaced the claim that printing checks itself with explicit manual comparison and non-reset-edge qualification."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Replaced the claim that printing checks itself with explicit manual comparison and non-reset-edge qualification."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced the claim that printing checks itself with explicit manual comparison and non-reset-edge qualification.",
+      "verified": false,
+      "reviewEvidence": "ASCII digit/letter mapping and human trace comparison. Starter computes ASCII 48+digit, giving colon at 10; reference selects 48+digit below 10 and 97+(digit-10) above. TracedHexChar only printf-s digit with %x and ascii with %c/%d; there is no expect or assert. Main pokes 0..15 and steps once each. Official Printf.scala suppresses reset output, so the initial chiseltest reset does not add a trace line. Uppercase variation would use codes 65..70 rather than 97..102. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales retain the sixteen mappings, 9/10 boundary, combinational contract, reset-cycle prediction and lowercase/uppercase comparison experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/printing/hex-char/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드 and 테스트벤치, and clarified that side-by-side symbols do not automatically assert equality."
+      ],
+      "terminologyIssues": [
+        "starter → 시작 코드; testbench → 테스트벤치."
+      ],
+      "technicalIssues": [
+        "Replaced the claim that printing checks itself with explicit manual comparison and non-reset-edge qualification."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드 and 테스트벤치, and clarified that side-by-side symbols do not automatically assert equality.",
+      "verified": false,
+      "reviewEvidence": "ASCII digit/letter mapping and human trace comparison. Starter computes ASCII 48+digit, giving colon at 10; reference selects 48+digit below 10 and 97+(digit-10) above. TracedHexChar only printf-s digit with %x and ascii with %c/%d; there is no expect or assert. Main pokes 0..15 and steps once each. Official Printf.scala suppresses reset output, so the initial chiseltest reset does not add a trace line. Uppercase variation would use codes 65..70 rather than 97..102. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales retain the sixteen mappings, 9/10 boundary, combinational contract, reset-cycle prediction and lowercase/uppercase comparison experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/printing/hex-char/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Turn a hex digit into its ASCII character / 16진 숫자를 ASCII 문자로 바꾸기; descriptions retain digit 10..15 conversion and adjacent %x/%c checking. Retained implementation, order 25, printf link and HexChar.",
+      "verified": false,
+      "reviewEvidence": "Turn a hex digit into its ASCII character / 16진 숫자를 ASCII 문자로 바꾸기; descriptions retain digit 10..15 conversion and adjacent %x/%c checking. Retained implementation, order 25, printf link and HexChar. Starter computes ASCII 48+digit, giving colon at 10; reference selects 48+digit below 10 and 97+(digit-10) above. TracedHexChar only printf-s digit with %x and ascii with %c/%d; there is no expect or assert. Main pokes 0..15 and steps once each. Official Printf.scala suppresses reset output, so the initial chiseltest reset does not add a trace line. Uppercase variation would use codes 65..70 rather than 97..102. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales retain the sixteen mappings, 9/10 boundary, combinational contract, reset-cycle prediction and lowercase/uppercase comparison experiment. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Qualified hold with clear/reset low, explained low-four-bit storage, corrected earlier-problem reference, and repaired variation claims about wrap, truncation and changed output rows."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Qualified hold with clear/reset low, explained low-four-bit storage, corrected earlier-problem reference, and repaired variation claims about wrap, truncation and changed output rows."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Qualified hold with clear/reset low, explained low-four-bit storage, corrected earlier-problem reference, and repaired variation claims about wrap, truncation and changed output rows.",
+      "verified": false,
+      "reviewEvidence": "Clear-before-enable counter priority, wrap width and transfer observations. Reference.scala keeps RegInit(0.U(4.W)), when(clear) then elsewhen(enable), and io.q=q. Main prints before each step. Read-only transition model gives 0,1,2,3,4,4,4,0,1 then final 2. Lowering clear priority gives 0,1,2,3,4,4,4,5,6 then final 7: three printed lines change. The public sequence never exceeds 4 with correct priority, so neither 3-bit wrap nor 5-bit-to-4-bit truncation is exposed. All eight consecutive enabled edges are needed for a 3-bit wrap from zero. Metadata orders ErrorMonitor after this problem, not earlier. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve clear priority, synchronous reset, enable hold only absent clear/reset, modulo-16 count, register declaration and public testbench. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드, corrected 거듭제곱 terminology and the arbitrary wrapCounter maximum explanation, and matched the hold and variation corrections."
+      ],
+      "terminologyIssues": [
+        "Starter → 시작 코드; 2의 제곱 → 2의 거듭제곱."
+      ],
+      "technicalIssues": [
+        "Qualified hold with clear/reset low, explained low-four-bit storage, corrected earlier-problem reference, and repaired variation claims about wrap, truncation and changed output rows."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드, corrected 거듭제곱 terminology and the arbitrary wrapCounter maximum explanation, and matched the hold and variation corrections.",
+      "verified": false,
+      "reviewEvidence": "Clear-before-enable counter priority, wrap width and transfer observations. Reference.scala keeps RegInit(0.U(4.W)), when(clear) then elsewhen(enable), and io.q=q. Main prints before each step. Read-only transition model gives 0,1,2,3,4,4,4,0,1 then final 2. Lowering clear priority gives 0,1,2,3,4,4,4,5,6 then final 7: three printed lines change. The public sequence never exceeds 4 with correct priority, so neither 3-bit wrap nor 5-bit-to-4-bit truncation is exposed. All eight consecutive enabled edges are needed for a 3-bit wrap from zero. Metadata orders ErrorMonitor after this problem, not earlier. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve clear priority, synchronous reset, enable hold only absent clear/reset, modulo-16 count, register declaration and public testbench. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Checkpoint B: a counter with clear and enable / 점검 과제 B: clear와 enable이 있는 카운터; descriptions preserve clear priority, enable counting and 15-to-0 wrap. Retained implementation, order 12, counter link and ClearEnableCounter.",
+      "verified": false,
+      "reviewEvidence": "Checkpoint B: a counter with clear and enable / 점검 과제 B: clear와 enable이 있는 카운터; descriptions preserve clear priority, enable counting and 15-to-0 wrap. Retained implementation, order 12, counter link and ClearEnableCounter. Reference.scala keeps RegInit(0.U(4.W)), when(clear) then elsewhen(enable), and io.q=q. Main prints before each step. Read-only transition model gives 0,1,2,3,4,4,4,0,1 then final 2. Lowering clear priority gives 0,1,2,3,4,4,4,5,6 then final 7: three printed lines change. The public sequence never exceeds 4 with correct priority, so neither 3-bit wrap nor 5-bit-to-4-bit truncation is exposed. All eight consecutive enabled edges are needed for a 3-bit wrap from zero. Metadata orders ErrorMonitor after this problem, not earlier. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve clear priority, synchronous reset, enable hold only absent clear/reset, modulo-16 count, register declaration and public testbench. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/edge-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Retained the clear distinction between rise in the current cycle and count updated at its closing edge, with initialized previous-input state."
+      ],
+      "actions": "유지",
+      "changeSummary": "Retained the clear distinction between rise in the current cycle and count updated at its closing edge, with initialized previous-input state.",
+      "verified": false,
+      "reviewEvidence": "Sampled input transition versus count of high cycles. Starter uses rise=io.in; reference uses last=RegNext(io.in,false.B) and rise=io.in && !last. Main prints before stepping for 1,1,0,1,1,1,0,0,1,0. Correct pulses are cycles 0,3,8 and final count=3; starter counts six high cycles. Shared regnext/Edge.scala implements the same initialized delayed input. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve count wrap at 255, first high after reset counting as an edge, single-cycle rise, unchanged counter and falling-edge transfer question. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/edge-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드 and clarified that reset initializes the previous-input register rather than asserting the physical input before reset was zero."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [
+        "Retained the clear distinction between rise in the current cycle and count updated at its closing edge, with initialized previous-input state."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드 and clarified that reset initializes the previous-input register rather than asserting the physical input before reset was zero.",
+      "verified": false,
+      "reviewEvidence": "Sampled input transition versus count of high cycles. Starter uses rise=io.in; reference uses last=RegNext(io.in,false.B) and rise=io.in && !last. Main prints before stepping for 1,1,0,1,1,1,0,0,1,0. Correct pulses are cycles 0,3,8 and final count=3; starter counts six high cycles. Shared regnext/Edge.scala implements the same initialized delayed input. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve count wrap at 255, first high after reset counting as an edge, single-cycle rise, unchanged counter and falling-edge transfer question. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/edge-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Count rising edges, not high cycles / 1인 사이클이 아니라 상승 에지 세기; descriptions preserve delayed-input 0-to-1 detection. Retained implementation, order 11, regnext link and EdgeCounter.",
+      "verified": false,
+      "reviewEvidence": "Count rising edges, not high cycles / 1인 사이클이 아니라 상승 에지 세기; descriptions preserve delayed-input 0-to-1 detection. Retained implementation, order 11, regnext link and EdgeCounter. Starter uses rise=io.in; reference uses last=RegNext(io.in,false.B) and rise=io.in && !last. Main prints before stepping for 1,1,0,1,1,1,0,0,1,0. Correct pulses are cycles 0,3,8 and final count=3; starter counts six high cycles. Shared regnext/Edge.scala implements the same initialized delayed input. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve count wrap at 255, first high after reset counting as an edge, single-cycle rise, unchanged counter and falling-edge transfer question. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/error-monitor/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained the reset diagnosis, undefined start-state warning, modulo-16 counter distinction, and reset-plus-err priority condition.",
+      "verified": false,
+      "reviewEvidence": "Sticky error flag initialization and counter-wrap independence. Starter seen=Reg(Bool()) versus errors=RegInit(0.U(4.W)); reference changes only seen to RegInit(false.B). Both update under err. Public testbench explicitly sets err=false before the reset edge, so uninitialized seen holds its prior true value while errors resets. Correct five phase pairs are 0/0,1/2,0/0,0/0,1/1. Shared ResetDemo.scala shows a Reg without reset still updating when enabled; no starting value is assumed for a counter also changed to Reg in the variation. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve sticky flag through count wrap, reset clearing both even under err, constructor-only repair and the uninitialized-counter thought experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/error-monitor/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Replaced Starter/starter with 시작 코드 while retaining the useful five-phase observation table and sticky-state explanation."
+      ],
+      "terminologyIssues": [
+        "Starter/starter → 시작 코드 where used."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced Starter/starter with 시작 코드 while retaining the useful five-phase observation table and sticky-state explanation.",
+      "verified": false,
+      "reviewEvidence": "Sticky error flag initialization and counter-wrap independence. Starter seen=Reg(Bool()) versus errors=RegInit(0.U(4.W)); reference changes only seen to RegInit(false.B). Both update under err. Public testbench explicitly sets err=false before the reset edge, so uninitialized seen holds its prior true value while errors resets. Correct five phase pairs are 0/0,1/2,0/0,0/0,1/1. Shared ResetDemo.scala shows a Reg without reset still updating when enabled; no starting value is assumed for a counter also changed to Reg in the variation. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve sticky flag through count wrap, reset clearing both even under err, constructor-only repair and the uninitialized-counter thought experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/error-monitor/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Clear a sticky flag on reset / 리셋에서 sticky 플래그 지우기; descriptions identify flag surviving a reset that clears the adjacent counter. Retained verification, order 13, reset-behavior link and ErrorMonitor.",
+      "verified": false,
+      "reviewEvidence": "Clear a sticky flag on reset / 리셋에서 sticky 플래그 지우기; descriptions identify flag surviving a reset that clears the adjacent counter. Retained verification, order 13, reset-behavior link and ErrorMonitor. Starter seen=Reg(Bool()) versus errors=RegInit(0.U(4.W)); reference changes only seen to RegInit(false.B). Both update under err. Public testbench explicitly sets err=false before the reset edge, so uninitialized seen holds its prior true value while errors resets. Correct five phase pairs are 0/0,1/2,0/0,0/0,1/1. Shared ResetDemo.scala shows a Reg without reset still updating when enabled; no starting value is assumed for a counter also changed to Reg in the variation. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve sticky flag through count wrap, reset clearing both even under err, constructor-only repair and the uninitialized-counter thought experiment. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/testbench/countdown-done/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Corrected idle-timeout wording: only a poke changing an input restarts its count; output peeks and repeated-value pokes do not."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Corrected idle-timeout wording: only a poke changing an input restarts its count; output peeks and repeated-value pokes do not."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Corrected idle-timeout wording: only a poke changing an input restarts its count; output peeks and repeated-value pokes do not.",
+      "verified": false,
+      "reviewEvidence": "Countdown termination, idle timeout and input-changing pokes. Starter decrements only while count>1; reference decrements while count!=0. Main loads 5 then prints left after each step: corrected WAIT values 4,3,2,1,0 and DONE after 5 cycles; starter stalls at 1. Official chiseltest v6.0.0 AccessCheck.pokeBits resets idleCycles only when lastPokeValue differs; simulationStep throws when idleCycles equals timeout. Timeout 4 stops the fixed load-5 case before completion. Catching TimeoutException prints TIMEOUT instead of exposing an uncaught error. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve load priority, n-edge completion, zero hold, 255 maximum, reload/held load behavior, unchanged testbench and timeout-4 experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/testbench/countdown-done/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드 and 테스트벤치 and matched the precise timeout rule without changing the diagnostic WAIT instructions."
+      ],
+      "terminologyIssues": [
+        "starter → 시작 코드; testbench → 테스트벤치."
+      ],
+      "technicalIssues": [
+        "Corrected idle-timeout wording: only a poke changing an input restarts its count; output peeks and repeated-value pokes do not."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드 and 테스트벤치 and matched the precise timeout rule without changing the diagnostic WAIT instructions.",
+      "verified": false,
+      "reviewEvidence": "Countdown termination, idle timeout and input-changing pokes. Starter decrements only while count>1; reference decrements while count!=0. Main loads 5 then prints left after each step: corrected WAIT values 4,3,2,1,0 and DONE after 5 cycles; starter stalls at 1. Official chiseltest v6.0.0 AccessCheck.pokeBits resets idleCycles only when lastPokeValue differs; simulationStep throws when idleCycles equals timeout. Timeout 4 stops the fixed load-5 case before completion. Catching TimeoutException prints TIMEOUT instead of exposing an uncaught error. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve load priority, n-edge completion, zero hold, 255 maximum, reload/held load behavior, unchanged testbench and timeout-4 experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/testbench/countdown-done/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Fix a countdown that never reports done / done을 내지 않는 카운트다운 고치기; descriptions identify idle timeout and WAIT-based stall location. Retained verification, order 28, timeout link and Countdown.",
+      "verified": false,
+      "reviewEvidence": "Fix a countdown that never reports done / done을 내지 않는 카운트다운 고치기; descriptions identify idle timeout and WAIT-based stall location. Retained verification, order 28, timeout link and Countdown. Starter decrements only while count>1; reference decrements while count!=0. Main loads 5 then prints left after each step: corrected WAIT values 4,3,2,1,0 and DONE after 5 cycles; starter stalls at 1. Official chiseltest v6.0.0 AccessCheck.pokeBits resets idleCycles only when lastPokeValue differs; simulationStep throws when idleCycles equals timeout. Timeout 4 stops the fixed load-5 case before completion. Catching TimeoutException prints TIMEOUT instead of exposing an uncaught error. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve load priority, n-edge completion, zero hold, 255 maximum, reload/held load behavior, unchanged testbench and timeout-4 experiment. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/testbench/pulse-stretch/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Replaced immediate reset with next-rising-edge reset and removed an unverified exact rendered port spelling from exception explanation."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Replaced immediate reset with next-rising-edge reset and removed an unverified exact rendered port spelling from exception explanation."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced immediate reset with next-rising-edge reset and removed an unverified exact rendered port spelling from exception explanation.",
+      "verified": false,
+      "reviewEvidence": "Retriggerable three-cycle pulse and synchronous reset edge. Reference.scala uses 2-bit RegInit count, trig-priority reload to 3, else decrement only nonzero, and out=count!=0. Main first checks no response before a step, then three high-cycle expects, then a retrigger while count=2 before the trigger edge. The later-trigger variation places the trigger at count=1 and yields six continuous high cycles from first trigger edge; original retrigger yields five. Official SimController.scala formats exception steps from scheduler.getStepCount and performs the initial reset before the user body. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve trigger priority, held-trigger extension, three cycles after last accepted trigger, saturation at zero, first failure reporting and the one-step-later retrigger experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/testbench/pulse-stretch/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드, 테스트벤치 and 레지스터; specified synchronous reset at next rising edge and kept diagnostic port names generic."
+      ],
+      "terminologyIssues": [
+        "starter → 시작 코드; testbench → 테스트벤치; register → 레지스터."
+      ],
+      "technicalIssues": [
+        "Replaced immediate reset with next-rising-edge reset and removed an unverified exact rendered port spelling from exception explanation."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드, 테스트벤치 and 레지스터; specified synchronous reset at next rising edge and kept diagnostic port names generic.",
+      "verified": false,
+      "reviewEvidence": "Retriggerable three-cycle pulse and synchronous reset edge. Reference.scala uses 2-bit RegInit count, trig-priority reload to 3, else decrement only nonzero, and out=count!=0. Main first checks no response before a step, then three high-cycle expects, then a retrigger while count=2 before the trigger edge. The later-trigger variation places the trigger at count=1 and yields six continuous high cycles from first trigger edge; original retrigger yields five. Official SimController.scala formats exception steps from scheduler.getStepCount and performs the initial reset before the user body. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve trigger priority, held-trigger extension, three cycles after last accepted trigger, saturation at zero, first failure reporting and the one-step-later retrigger experiment. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/testbench/pulse-stretch/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Stretch a trigger into a three-cycle pulse / trigger를 3 사이클 펄스로 늘리기; descriptions retain failed-expect step diagnosis. Retained implementation, order 27, expect-failure link and PulseStretch.",
+      "verified": false,
+      "reviewEvidence": "Stretch a trigger into a three-cycle pulse / trigger를 3 사이클 펄스로 늘리기; descriptions retain failed-expect step diagnosis. Retained implementation, order 27, expect-failure link and PulseStretch. Reference.scala uses 2-bit RegInit count, trig-priority reload to 3, else decrement only nonzero, and out=count!=0. Main first checks no response before a step, then three high-cycle expects, then a retrigger while count=2 before the trigger edge. The later-trigger variation places the trigger at count=1 and yields six continuous high cycles from first trigger edge; original retrigger yields five. Official SimController.scala formats exception steps from scheduler.getStepCount and performs the initial reset before the user body. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve trigger priority, held-trigger extension, three cycles after last accepted trigger, saturation at zero, first failure reporting and the one-step-later retrigger experiment. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/waveform/pwm-latch/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Bounded high-cycle interpretation to level 0..8, qualified falling-edge observation to 1..7, and removed the guarantee that every Scala val survives as a separate VCD signal."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Bounded high-cycle interpretation to level 0..8, qualified falling-edge observation to 1..7, and removed the guarantee that every Scala val survives as a separate VCD signal."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Bounded high-cycle interpretation to level 0..8, qualified falling-edge observation to 1..7, and removed the guarantee that every Scala val survives as a separate VCD signal.",
+      "verified": false,
+      "reviewEvidence": "Boundary-loaded PWM level, saturation and waveform observability. Reference.scala uses count=RegInit(0.U(3.W)), last=(count==7), level=RegInit(0.U(4.W)), and level update only under last. Main samples pwm before stepping and changes duty 3 to 6 at period 3 offset 4. Read-only transition model yields starter highs 0,0,0,0; corrected 0,3,3,6; loading at count=0 gives 2,3,3,6. Since count<=7, level>=8 means all eight cycles high. Shared waveform/vcd/Tb.scala uses WriteVcdAnnotation and copies the named VCD to dump.vcd; exact optimized internal names are not runtime-verified here. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve end-of-period capture, first period level=0, no midperiod duty effect, reset, four-period experiment and count=0 alternative. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/waveform/pwm-latch/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드, 테스트벤치 and 레지스터 and matched the saturation, threshold and signal-retention qualifications."
+      ],
+      "terminologyIssues": [
+        "starter → 시작 코드; testbench → 테스트벤치; register → 레지스터."
+      ],
+      "technicalIssues": [
+        "Bounded high-cycle interpretation to level 0..8, qualified falling-edge observation to 1..7, and removed the guarantee that every Scala val survives as a separate VCD signal."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드, 테스트벤치 and 레지스터 and matched the saturation, threshold and signal-retention qualifications.",
+      "verified": false,
+      "reviewEvidence": "Boundary-loaded PWM level, saturation and waveform observability. Reference.scala uses count=RegInit(0.U(3.W)), last=(count==7), level=RegInit(0.U(4.W)), and level update only under last. Main samples pwm before stepping and changes duty 3 to 6 at period 3 offset 4. Read-only transition model yields starter highs 0,0,0,0; corrected 0,3,3,6; loading at count=0 gives 2,3,3,6. Since count<=7, level>=8 means all eight cycles high. Shared waveform/vcd/Tb.scala uses WriteVcdAnnotation and copies the named VCD to dump.vcd; exact optimized internal names are not runtime-verified here. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve end-of-period capture, first period level=0, no midperiod duty effect, reset, four-period experiment and count=0 alternative. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/waveform/pwm-latch/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Latch a PWM duty at the period boundary / PWM duty를 주기 경계에서 래치하기; descriptions retain boundary load and count/level timing comparison. Retained implementation, order 29, waveform=true, vcd link and PwmLatch.",
+      "verified": false,
+      "reviewEvidence": "Latch a PWM duty at the period boundary / PWM duty를 주기 경계에서 래치하기; descriptions retain boundary load and count/level timing comparison. Retained implementation, order 29, waveform=true, vcd link and PwmLatch. Reference.scala uses count=RegInit(0.U(3.W)), last=(count==7), level=RegInit(0.U(4.W)), and level update only under last. Main samples pwm before stepping and changes duty 3 to 6 at period 3 offset 4. Read-only transition model yields starter highs 0,0,0,0; corrected 0,3,3,6; loading at count=0 gives 2,3,3,6. Since count<=7, level>=8 means all eight cycles high. Shared waveform/vcd/Tb.scala uses WriteVcdAnnotation and copies the named VCD to dump.vcd; exact optimized internal names are not runtime-verified here. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve end-of-period capture, first period level=0, no midperiod duty effect, reset, four-period experiment and count=0 alternative. Bilingual title/description independently checked against both MDX statements."
+    },
+    {
+      "path": "practice/chisel/waveform/tick-divider/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Changed alias-signal experiment to inspect whether fire is retained instead of promising a new VCD signal."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Changed alias-signal experiment to inspect whether fire is retained instead of promising a new VCD signal."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Changed alias-signal experiment to inspect whether fire is retained instead of promising a new VCD signal.",
+      "verified": false,
+      "reviewEvidence": "Enabled-cycle phase preservation across pauses. Starter otherwise assigns phase=0 when en=false; reference removes that branch so phase holds. Both keep wrap=(phase==4) and tick=en&&wrap. Main pattern is seven enabled cycles, three disabled, ten enabled, with one-based pre-edge tick print. Read-only state model yields starter ticks 5,15,20 and corrected 5,13,18. Renaming the same expression to fire changes no Boolean behavior; retained VCD aliases require actual waveform inspection. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve fifth-enabled-cycle counting, pause at phase=4, tick suppression while disabled, reset-to-zero phase and behavior-preserving fire alias variation. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/waveform/tick-divider/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Replaced untranslated starter/testbench/register terms where present while preserving topic-specific 합니다체 explanations and learner activities."
+      ],
+      "clarityIssues": [
+        "Used 시작 코드, 테스트벤치 and 레지스터 and matched the conditional alias-retention experiment."
+      ],
+      "terminologyIssues": [
+        "starter → 시작 코드; testbench → 테스트벤치; register → 레지스터."
+      ],
+      "technicalIssues": [
+        "Changed alias-signal experiment to inspect whether fire is retained instead of promising a new VCD signal."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Used 시작 코드, 테스트벤치 and 레지스터 and matched the conditional alias-retention experiment.",
+      "verified": false,
+      "reviewEvidence": "Enabled-cycle phase preservation across pauses. Starter otherwise assigns phase=0 when en=false; reference removes that branch so phase holds. Both keep wrap=(phase==4) and tick=en&&wrap. Main pattern is seven enabled cycles, three disabled, ten enabled, with one-based pre-edge tick print. Read-only state model yields starter ticks 5,15,20 and corrected 5,13,18. Renaming the same expression to fire changes no Boolean behavior; retained VCD aliases require actual waveform inspection. Entire statement, prediction activity, completion criteria, every progressive hint and variation reviewed. No <Check> component, option array or machine answer value occurs in this file.",
+      "crossLocale": "Both locales preserve fifth-enabled-cycle counting, pause at phase=4, tick suppression while disabled, reset-to-zero phase and behavior-preserving fire alias variation. No option/answer ordering was changed; activities and explanations checked contextually against the same implementation."
+    },
+    {
+      "path": "practice/chisel/waveform/tick-divider/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Keep a tick divider's phase across pauses / 일시 정지 동안 tick 분주기의 phase 유지하기; descriptions retain delayed ticks and phase observation. Retained verification, order 30, waveform=true, vcd link and TickDivider.",
+      "verified": false,
+      "reviewEvidence": "Keep a tick divider's phase across pauses / 일시 정지 동안 tick 분주기의 phase 유지하기; descriptions retain delayed ticks and phase observation. Retained verification, order 30, waveform=true, vcd link and TickDivider. Starter otherwise assigns phase=0 when en=false; reference removes that branch so phase holds. Both keep wrap=(phase==4) and tick=en&&wrap. Main pattern is seven enabled cycles, three disabled, ten enabled, with one-based pre-edge tick print. Read-only state model yields starter ticks 5,15,20 and corrected 5,13,18. Renaming the same expression to fire changes no Boolean behavior; retained VCD aliases require actual waveform inspection. Entire problem.yaml compared, including bilingual copy and unchanged machine fields.",
+      "crossLocale": "Both locales preserve fifth-enabled-cycle counting, pause at phase=4, tick suppression while disabled, reset-to-zero phase and behavior-preserving fire alias variation. Bilingual title/description independently checked against both MDX statements."
+    }
+  ],
+  "cases": [
+    {
+      "path": "practice/chisel/modules/sort-three/en.mdx",
+      "section": "Concept",
+      "before": "A sorting network is correct only if every pair that might be out of\norder meets in some comparator.",
+      "after": "In this three-input network, the two remaining candidates must be\ncompared before they can be assigned to `min` and `mid`.",
+      "reason": "Scope the reasoning to the remaining candidates actually wired by Sort3.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/modules/sort-three/ko.mdx",
+      "section": "힌트 2",
+      "before": "그 두 출력의 이름이 `min`과 `mid`에\n필요한 값과 일치합니다.",
+      "after": "`lo`와 `hi`는 각각 `min`과 `mid`에\n필요한 값을 출력합니다.",
+      "reason": "Child port names are lo/hi, not min/mid; identify their values explicitly.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/burst-lookup/en.mdx",
+      "section": "Concept",
+      "before": "A duplicated key lets the\nentry nearest the output of the chain override the other one silently, and the",
+      "after": "In this implementation, the\nlast-listed entry for a duplicated key overrides the earlier one silently, and the",
+      "reason": "Turn an implementation-chain metaphor into a directly inspectable list-order rule.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/lowest-request/en.mdx",
+      "section": "Concept",
+      "before": "`Mux1H` assumes exclusive selectors and ORs data when two are true.",
+      "after": "`Mux1H` requires exactly one true selector; other cases have unspecified\nresults. Its current multi-input `UInt` implementation ORs the selected data,\nwhich does not implement priority.",
+      "reason": "Separate API precondition from an observed implementation so invalid selector cases do not become guaranteed behavior.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/select-op/en.mdx",
+      "section": "Make the change and explain",
+      "before": "Run, compare\nthe twelve lines with your prediction, and explain why the `sel=3` line cannot\nbe produced by any of the other three operations on the same inputs.",
+      "after": "Run, compare\nthe twelve lines with your prediction. For each of the first two input pairs,\nexplain why the `sel=3` result differs from the other three results. For\n`(1111, 0000)`, identify which other operation gives the same result as NOR.",
+      "reason": "AND and NOR both give 0000 for the third public pair; the original question assumed otherwise.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/en.mdx",
+      "section": "Problem",
+      "before": "a capture appears on `out` one cycle after the edge that took it.",
+      "after": "a capture appears on `out` immediately after the edge that took it.",
+      "reason": "A direct register output reflects the capture after that edge, not one additional cycle later.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/ko.mdx",
+      "section": "1. 요구 동작",
+      "before": "저장한 값은 저장이 일어난 에지 다음 사이클부터 `out`에 보입니다.",
+      "after": "저장한 값은 저장이 일어난 에지 직후 `out`에 반영됩니다.",
+      "reason": "Match the post-edge observation in Main without implying another cycle of latency.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/en.mdx",
+      "section": "Read the starter",
+      "before": "It shapes the three ports and is never connected to\nanything.",
+      "after": "It shapes `in` and `out`; `en` is always a `Bool`.\nThe template itself is never connected to anything.",
+      "reason": "Only the payload ports use gen; enable has fixed Bool type.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/printing/frame-checksum/en.mdx",
+      "section": "Concept",
+      "before": "Gating it on `valid`\ngives one line per accepted byte, so each pair of consecutive lines describes\nexactly one update of the register.",
+      "after": "Gating\nit on `valid` gives one line per accepted byte. In the corrected design,\nconsecutive trace lines with no reset between them show the sum before and\nafter one accepted-byte update, even if bubbles separate them.",
+      "reason": "The broken starter can mutate sum on an invalid start bubble; resets also break the pairing assumption.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/printing/hex-char/en.mdx",
+      "section": "Concept",
+      "before": "Printing `%x` next to `%c` makes the circuit check\nitself on every edge, which is quicker than working out each expected code by\nhand.",
+      "after": "Printing `%x` next to `%c` lets you compare the\nsymbols on every non-reset edge without working out each expected code by\nhand. The trace does not assert that they match; you must inspect it.",
+      "reason": "printf produces observation only; this starter has no automatic comparison or assertion.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/en.mdx",
+      "section": "Completion check",
+      "before": "`enable` low keeps `q` unchanged for as many cycles as it stays low.",
+      "after": "With `reset` and `clear` low, `enable` low keeps `q` unchanged for as many\n  cycles as it stays low.",
+      "reason": "Functional clear and reset override a disabled counter.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/en.mdx",
+      "section": "Variation",
+      "before": "Finally, give `clear` the lower priority and find the one\npublic line that changes.",
+      "after": "Finally, give\n`clear` the lower priority and find every public line that changes.",
+      "reason": "The post-clear q=0/q=1 rows and final q=2 all change, not only one printed line.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/edge-counter/ko.mdx",
+      "section": "3. 실행 전 예측",
+      "before": "리셋 직전의 입력을 0으로 정의하므로 사이클 0도 그 세 줄에 포함됩니다.",
+      "after": "리셋으로 이전 입력을 저장하는 레지스터가 0이 되므로 사이클 0도 그\n세 줄에 포함됩니다.",
+      "reason": "Describe the initialized history register, not a constraint on the actual physical input before reset.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/testbench/countdown-done/en.mdx",
+      "section": "Diagnose",
+      "before": "The timeout message only says that 20 cycles passed without a poke.",
+      "after": "The timeout message only says that 20 cycles passed without an input-changing\npoke. Peeking at outputs or poking the same input value does not restart that\ncount.",
+      "reason": "The pinned backend resets idleCycles only if the poke changes the tracked input value.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/testbench/pulse-stretch/en.mdx",
+      "section": "Completion check",
+      "before": "`count` never wraps below 0, and reset ends a pulse at once.",
+      "after": "`count` never wraps below 0, and the synchronous reset ends a pulse at the\n  next rising edge.",
+      "reason": "RegInit in this module uses synchronous reset, so assertion alone does not end the pulse before an edge.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/waveform/pwm-latch/en.mdx",
+      "section": "Read the waveform",
+      "before": "`io_pwm` falls at the edge where `count` reaches `level`.",
+      "after": "For `level` from 1 to 7, `io_pwm` falls at the edge where `count` reaches\n  `level`. At 0 it stays low; at 8 or above it stays high for the whole period.",
+      "reason": "The original unqualified statement fails for zero and saturated duty levels.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/waveform/tick-divider/en.mdx",
+      "section": "Variation",
+      "before": "whether the `TICK` lines change and which new signal appears in the waveform.",
+      "after": "whether the `TICK` lines change, then inspect whether the waveform retains\n`fire` as a separate name or only the equivalent `tick` signal.",
+      "reason": "A Scala alias does not establish a guaranteed distinct VCD signal; ask for observation instead.",
+      "technicalMeaningChanged": true
+    }
+  ],
+  "technicalCorrections": [
+    {
+      "paths": [
+        "practice/chisel/modules/sort-three/en.mdx",
+        "practice/chisel/modules/sort-three/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "A sorting network is correct only if every pair that might be out of\norder meets in some comparator.",
+        "그 두 출력의 이름이 `min`과 `mid`에\n필요한 값과 일치합니다."
+      ],
+      "rule": "Scoped the comparison claim to the two remaining candidates and made the four-input transfer task ask for a concrete network rather than an unspecified unique count.",
+      "evidence": "starter/Main.scala wires min=first.io.lo and mid=second.io.lo; Reference.scala adds a third Sort2 between those two values while max stays second.io.hi. Public inputs produce starter triples 1,2,3; 2,1,3; 9,4,9; 7,100,200. examples/chisel/modules/hierarchy/Mux4.scala prints ELABORATE per child construction.",
+      "sourceOrMinimalCheck": [
+        "Read starter/Main.scala and grader/Reference.scala; the two unsorted remaining candidates are first.io.lo and second.io.lo."
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/muxes-and-input-selection/burst-lookup/en.mdx",
+        "practice/chisel/muxes-and-input-selection/burst-lookup/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "A duplicated key lets the\nentry nearest the output of the chain override the other one silently, and the"
+      ],
+      "rule": "Named last-listed duplicate-key precedence explicitly instead of describing proximity in a mux chain.",
+      "evidence": "starter/Main.scala lists key 2 twice, to 4 then 8, and omits key 3; Reference.scala maps 0..4 to 1,2,4,8,16. All eight codes are poked. Official Chisel v6.7.0 MuxLookup.do_apply uses mappingx.foldLeft(defaultx) with each later match outside the previous result; codes 5..7 take default 0.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/src/main/scala/chisel3/util/Mux.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/muxes-and-input-selection/lowest-request/en.mdx",
+        "practice/chisel/muxes-and-input-selection/lowest-request/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "`Mux1H` assumes exclusive selectors and ORs data when two are true."
+      ],
+      "rule": "Specified one overlap row plus idle row and distinguished Mux1H unspecified API cases from the pinned multi-input UInt OR implementation.",
+      "evidence": "starter/Main.scala splits io.req.asBools and drives out=0. Reference.scala uses MuxCase(0.U, Seq.tabulate(4)(i => req(i) -> io.data(i))). Data 11,22,33,44 and requests 4,6,10,8,0 imply 33,22,22,44,0; OR on overlap gives 55 or 62, while PriorityMux idle falls through to 44. Official Mux.scala documents Mux1H results unspecified unless exactly one select is high; SeqUtils.do_oneHotMux masks and ORs these UInt inputs and do_priorityMux starts from the last value.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/src/main/scala/chisel3/util/Mux.scala",
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/core/src/main/scala/chisel3/SeqUtils.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/muxes-and-input-selection/select-op/en.mdx",
+        "practice/chisel/muxes-and-input-selection/select-op/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "Run, compare\nthe twelve lines with your prediction, and explain why the `sel=3` line cannot\nbe produced by any of the other three operations on the same inputs."
+      ],
+      "rule": "Limited the distinct-NOR reasoning to the first two input pairs and asked which operation coincides with NOR for 1111/0000.",
+      "evidence": "Reference.scala maps sel 0/1/2/3 to AND/OR/XOR/NOR on UInt(4.W). Read-only arithmetic model gives rows 8,14,6,1; 1,7,6,8; 0,15,15,0 for the public pairs. Thus AND and NOR coincide for the third pair. Starter drives y=0; public testbench pokes and peeks without clock steps. There are 4*16*16=1024 combinations. Shared mux-family Select.scala confirms curried MuxLookup shape.",
+      "sourceOrMinimalCheck": [
+        "Read-only JavaScript arithmetic for all three public input pairs; AND and NOR both 0 for a=15,b=0."
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/polymorphism-and-parameterization/generic-hold/en.mdx",
+        "practice/chisel/polymorphism-and-parameterization/generic-hold/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "a capture appears on `out` one cycle after the edge that took it.",
+        "저장한 값은 저장이 일어난 에지 다음 사이클부터 `out`에 보입니다.",
+        "It shapes the three ports and is never connected to\nanything."
+      ],
+      "rule": "Removed the extra-cycle implication, corrected gen to shape in/out rather than en, and aligned printed rows with post-edge capture.",
+      "evidence": "Reference.scala declares held=Reg(gen), updates under when(io.en), and connects out=held. Main steps before peeking: UInt outputs are 7,7,7,10,10; Pixel fields are 1,10,50 then the same held triple then 3,30,150. Pixel has three 8-bit fields. Official Reg.scala requires a Chisel type template, so Reg(io.in) and literal-based gen violate the template distinction; examples/chisel/polymorphism-and-parameterization/type-parameter/Pick.scala uses gen only for data-port shapes.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/core/src/main/scala/chisel3/Reg.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/printing/frame-checksum/en.mdx",
+        "practice/chisel/printing/frame-checksum/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "Gating it on `valid`\ngives one line per accepted byte, so each pair of consecutive lines describes\nexactly one update of the register."
+      ],
+      "rule": "Qualified trace-update pairing to the corrected design with no intervening reset and stated printf reset suppression.",
+      "evidence": "Starter has independent when(start){sum:=0} then when(valid){sum:=sum+data}; the later connection wins for valid start bytes and the first block clears an invalid start bubble. Reference nests the selected new value under valid. Public final sums by arithmetic are corrected 60,11,44 versus starter 60,71,200. TracedFrameSum printf is under valid and prints pre-edge sum. Official Printf.scala gates printfWithReset under !Module.reset.asBool.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/core/src/main/scala/chisel3/Printf.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/printing/hex-char/en.mdx",
+        "practice/chisel/printing/hex-char/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "Printing `%x` next to `%c` makes the circuit check\nitself on every edge, which is quicker than working out each expected code by\nhand."
+      ],
+      "rule": "Replaced the claim that printing checks itself with explicit manual comparison and non-reset-edge qualification.",
+      "evidence": "Starter computes ASCII 48+digit, giving colon at 10; reference selects 48+digit below 10 and 97+(digit-10) above. TracedHexChar only printf-s digit with %x and ascii with %c/%d; there is no expect or assert. Main pokes 0..15 and steps once each. Official Printf.scala suppresses reset output, so the initial chiseltest reset does not add a trace line. Uppercase variation would use codes 65..70 rather than 97..102.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/core/src/main/scala/chisel3/Printf.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/sequential-circuits/clear-enable-counter/en.mdx",
+        "practice/chisel/sequential-circuits/clear-enable-counter/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "`enable` low keeps `q` unchanged for as many cycles as it stays low.",
+        "Finally, give `clear` the lower priority and find the one\npublic line that changes."
+      ],
+      "rule": "Qualified hold with clear/reset low, explained low-four-bit storage, corrected earlier-problem reference, and repaired variation claims about wrap, truncation and changed output rows.",
+      "evidence": "Reference.scala keeps RegInit(0.U(4.W)), when(clear) then elsewhen(enable), and io.q=q. Main prints before each step. Read-only transition model gives 0,1,2,3,4,4,4,0,1 then final 2. Lowering clear priority gives 0,1,2,3,4,4,4,5,6 then final 7: three printed lines change. The public sequence never exceeds 4 with correct priority, so neither 3-bit wrap nor 5-bit-to-4-bit truncation is exposed. All eight consecutive enabled edges are needed for a 3-bit wrap from zero. Metadata orders ErrorMonitor after this problem, not earlier.",
+      "sourceOrMinimalCheck": [
+        "Read-only JavaScript transition model for the exact public clear/enable sequence at widths 3 and 4, and reversed priority."
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/sequential-circuits/edge-counter/en.mdx",
+        "practice/chisel/sequential-circuits/edge-counter/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "리셋 직전의 입력을 0으로 정의하므로 사이클 0도 그 세 줄에 포함됩니다."
+      ],
+      "rule": "Retained the clear distinction between rise in the current cycle and count updated at its closing edge, with initialized previous-input state.",
+      "evidence": "Starter uses rise=io.in; reference uses last=RegNext(io.in,false.B) and rise=io.in && !last. Main prints before stepping for 1,1,0,1,1,1,0,0,1,0. Correct pulses are cycles 0,3,8 and final count=3; starter counts six high cycles. Shared regnext/Edge.scala implements the same initialized delayed input.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/core/src/main/scala/chisel3/Reg.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/testbench/countdown-done/en.mdx",
+        "practice/chisel/testbench/countdown-done/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "The timeout message only says that 20 cycles passed without a poke."
+      ],
+      "rule": "Corrected idle-timeout wording: only a poke changing an input restarts its count; output peeks and repeated-value pokes do not.",
+      "evidence": "Starter decrements only while count>1; reference decrements while count!=0. Main loads 5 then prints left after each step: corrected WAIT values 4,3,2,1,0 and DONE after 5 cycles; starter stalls at 1. Official chiseltest v6.0.0 AccessCheck.pokeBits resets idleCycles only when lastPokeValue differs; simulationStep throws when idleCycles equals timeout. Timeout 4 stops the fixed load-5 case before completion. Catching TimeoutException prints TIMEOUT instead of exposing an uncaught error.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/ucb-bar/chiseltest/blob/v6.0.0/src/main/scala/chiseltest/internal/AccessCheck.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/testbench/pulse-stretch/en.mdx",
+        "practice/chisel/testbench/pulse-stretch/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "`count` never wraps below 0, and reset ends a pulse at once."
+      ],
+      "rule": "Replaced immediate reset with next-rising-edge reset and removed an unverified exact rendered port spelling from exception explanation.",
+      "evidence": "Reference.scala uses 2-bit RegInit count, trig-priority reload to 3, else decrement only nonzero, and out=count!=0. Main first checks no response before a step, then three high-cycle expects, then a retrigger while count=2 before the trigger edge. The later-trigger variation places the trigger at count=1 and yields six continuous high cycles from first trigger edge; original retrigger yields five. Official SimController.scala formats exception steps from scheduler.getStepCount and performs the initial reset before the user body.",
+      "sourceOrMinimalCheck": [
+        "https://github.com/chipsalliance/chisel/blob/v6.7.0/core/src/main/scala/chisel3/Reg.scala",
+        "https://github.com/ucb-bar/chiseltest/blob/v6.0.0/src/main/scala/chiseltest/internal/SimController.scala"
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/waveform/pwm-latch/en.mdx",
+        "practice/chisel/waveform/pwm-latch/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "`io_pwm` falls at the edge where `count` reaches `level`."
+      ],
+      "rule": "Bounded high-cycle interpretation to level 0..8, qualified falling-edge observation to 1..7, and removed the guarantee that every Scala val survives as a separate VCD signal.",
+      "evidence": "Reference.scala uses count=RegInit(0.U(3.W)), last=(count==7), level=RegInit(0.U(4.W)), and level update only under last. Main samples pwm before stepping and changes duty 3 to 6 at period 3 offset 4. Read-only transition model yields starter highs 0,0,0,0; corrected 0,3,3,6; loading at count=0 gives 2,3,3,6. Since count<=7, level>=8 means all eight cycles high. Shared waveform/vcd/Tb.scala uses WriteVcdAnnotation and copies the named VCD to dump.vcd; exact optimized internal names are not runtime-verified here.",
+      "sourceOrMinimalCheck": [
+        "Read-only JavaScript count/level transition model: corrected highs [0,3,3,6], count=0-load variation [2,3,3,6]; all phase values are 0..7."
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    },
+    {
+      "paths": [
+        "practice/chisel/waveform/tick-divider/en.mdx",
+        "practice/chisel/waveform/tick-divider/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "whether the `TICK` lines change and which new signal appears in the waveform."
+      ],
+      "rule": "Changed alias-signal experiment to inspect whether fire is retained instead of promising a new VCD signal.",
+      "evidence": "Starter otherwise assigns phase=0 when en=false; reference removes that branch so phase holds. Both keep wrap=(phase==4) and tick=en&&wrap. Main pattern is seven enabled cycles, three disabled, ten enabled, with one-based pre-edge tick print. Read-only state model yields starter ticks 5,15,20 and corrected 5,13,18. Renaming the same expression to fire changes no Boolean behavior; retained VCD aliases require actual waveform inspection.",
+      "sourceOrMinimalCheck": [
+        "Read-only JavaScript transition model: starter ticks [5,15,20], reference [5,13,18]; alias expression is unchanged."
+      ],
+      "validationStatus": "Source cross-review and, where stated, arithmetic/state-model checks only. No Scala elaboration, simulator, rendered UI, integration tests, global tests, builds or servers run. verified remains false.",
+      "verified": false
+    }
+  ],
+  "unresolved": [
+    {
+      "paths": [
+        "practice/chisel/polymorphism-and-parameterization/limit-width/en.mdx",
+        "practice/chisel/polymorphism-and-parameterization/limit-width/ko.mdx",
+        "practice/chisel/polymorphism-and-parameterization/limit-width/problem.yaml"
+      ],
+      "question": "What upper range is intended for the promise that the configuration fix works for any limit?",
+      "evidence": "The public wording says any limit / 모든 한계값. Both starter and reference WrapConfig use Scala Int and require only limit>=1; the reference derives log2Ceil(limit+1), whose Int argument overflows at Int.MaxValue. CounterBank currently fixes limits to 5,8,16 and exposes each count through 8-bit outputs. Current three configurations are consistent; unrestricted extremes are not demonstrated.",
+      "needsChecking": "Coordinator must decide whether a bounded configuration range should be documented or a separate executable-contract task is required. No code, require, widths, answers or machine metadata were changed. No guessed zero-width or overflow elaboration result is asserted."
+    },
+    {
+      "paths": [
+        "practice/chisel/waveform/pwm-latch/en.mdx",
+        "practice/chisel/waveform/pwm-latch/ko.mdx",
+        "practice/chisel/waveform/tick-divider/en.mdx",
+        "practice/chisel/waveform/tick-divider/ko.mdx"
+      ],
+      "question": "Which optimized internal names and aliases are present in the actual Piston VCDs?",
+      "evidence": "WriteVcdAnnotation and dump.vcd copying were inspected in each starter/reference and shared example, but no simulation was permitted. The revised alias activity asks learners to inspect retention instead of promising a separate fire signal.",
+      "needsChecking": "Integration owner should open actual PwmLatch and TickDivider waveforms and confirm named signals, reset placement and the corrected PERIOD/TICK observations."
+    },
+    {
+      "paths": [
+        "practice/chisel/modules/sort-three/en.mdx",
+        "practice/chisel/modules/sort-three/ko.mdx",
+        "practice/chisel/modules/sort-three/problem.yaml",
+        "practice/chisel/muxes-and-input-selection/burst-lookup/en.mdx",
+        "practice/chisel/muxes-and-input-selection/burst-lookup/ko.mdx",
+        "practice/chisel/muxes-and-input-selection/burst-lookup/problem.yaml",
+        "practice/chisel/muxes-and-input-selection/lowest-request/en.mdx",
+        "practice/chisel/muxes-and-input-selection/lowest-request/ko.mdx",
+        "practice/chisel/muxes-and-input-selection/lowest-request/problem.yaml",
+        "practice/chisel/muxes-and-input-selection/select-op/en.mdx",
+        "practice/chisel/muxes-and-input-selection/select-op/ko.mdx",
+        "practice/chisel/muxes-and-input-selection/select-op/problem.yaml",
+        "practice/chisel/polymorphism-and-parameterization/generic-hold/en.mdx",
+        "practice/chisel/polymorphism-and-parameterization/generic-hold/ko.mdx",
+        "practice/chisel/polymorphism-and-parameterization/generic-hold/problem.yaml",
+        "practice/chisel/polymorphism-and-parameterization/limit-width/en.mdx",
+        "practice/chisel/polymorphism-and-parameterization/limit-width/ko.mdx",
+        "practice/chisel/polymorphism-and-parameterization/limit-width/problem.yaml",
+        "practice/chisel/printing/frame-checksum/en.mdx",
+        "practice/chisel/printing/frame-checksum/ko.mdx",
+        "practice/chisel/printing/frame-checksum/problem.yaml",
+        "practice/chisel/printing/hex-char/en.mdx",
+        "practice/chisel/printing/hex-char/ko.mdx",
+        "practice/chisel/printing/hex-char/problem.yaml",
+        "practice/chisel/sequential-circuits/clear-enable-counter/en.mdx",
+        "practice/chisel/sequential-circuits/clear-enable-counter/ko.mdx",
+        "practice/chisel/sequential-circuits/clear-enable-counter/problem.yaml",
+        "practice/chisel/sequential-circuits/edge-counter/en.mdx",
+        "practice/chisel/sequential-circuits/edge-counter/ko.mdx",
+        "practice/chisel/sequential-circuits/edge-counter/problem.yaml",
+        "practice/chisel/sequential-circuits/error-monitor/en.mdx",
+        "practice/chisel/sequential-circuits/error-monitor/ko.mdx",
+        "practice/chisel/sequential-circuits/error-monitor/problem.yaml",
+        "practice/chisel/testbench/countdown-done/en.mdx",
+        "practice/chisel/testbench/countdown-done/ko.mdx",
+        "practice/chisel/testbench/countdown-done/problem.yaml",
+        "practice/chisel/testbench/pulse-stretch/en.mdx",
+        "practice/chisel/testbench/pulse-stretch/ko.mdx",
+        "practice/chisel/testbench/pulse-stretch/problem.yaml",
+        "practice/chisel/waveform/pwm-latch/en.mdx",
+        "practice/chisel/waveform/pwm-latch/ko.mdx",
+        "practice/chisel/waveform/pwm-latch/problem.yaml",
+        "practice/chisel/waveform/tick-divider/en.mdx",
+        "practice/chisel/waveform/tick-divider/ko.mdx",
+        "practice/chisel/waveform/tick-divider/problem.yaml"
+      ],
+      "question": "Integrated textbook validation remains pending.",
+      "evidence": "45 assigned files read completely, both locales compared against 15 starters and 15 references, and 12 related shared sources inspected. Read-only arithmetic/state models checked selected outputs; protected MDX components/anchors/URLs and all 15 metadata files were compared against initial reads. No Check components or assigned overlays occur. No integration test result is claimed.",
+      "needsChecking": "Coordinator owns integrated tests and rendered execution checks. Keep every verified field false until those tests pass; do not treat arithmetic models as HDL execution."
+    }
+  ]
+}

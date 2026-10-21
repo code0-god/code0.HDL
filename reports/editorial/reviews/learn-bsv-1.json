@@ -1,0 +1,1900 @@
+{
+  "reviewer": "learn-bsv-1",
+  "files": [
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained contextual Korean comment translations for embedding-c-in-bsv.",
+      "verified": false,
+      "reviewEvidence": "Compared all six English keys and Korean values with comments in ScalarBridge.bsv/scalar_bridge.c, PackedSigned.bsv/packed_signed.c and WidthWrapper.bsv/width_wrapper.c. Link symbol, unsigned carriers, signed interpretation, concrete boundary and explicit width meanings agree; retain concise comments.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. Technical conditions and identifiers agree."
+    },
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/packed-signed/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for packed-signed; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "PackedSigned.bsv imports Bool signedGreater(Int#(32),Int#(32)); packed_signed.c uses uint32_t carriers and signed_bits before >. Calls (-1,1) and (7,-3) should be false/true. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/scalar-link/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for scalar-link; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "ScalarBridge.bsv links addBias to c_add_bias and passes37/5; scalar_bridge.c widens uint8_t value then adds uint32_t bias, yielding42. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/width-wrapper/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for width-wrapper; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "WidthWrapper.bsv uses Add#(n,spare,32), valueOf(n), and truncate; width_wrapper.c masks widths0, >=32, and intermediate n. Width5 of3f=>1f; width12 ofabcd=>bcd. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained contextual Korean comment translations for embedding-rtl-in-bsv.",
+      "verified": false,
+      "reviewEvidence": "Compared all three keys/values with BVIAdder.bsv, ClockedRegister.bsv and ParameterizedLimiter.bsv. Argument/result mapping, sequential clock/reset binding and static parameter forwarding agree.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. Technical conditions and identifiers agree."
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/clocked-method/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for clocked-method; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "ClockedRegister.bsv maps write(D_IN) enable(EN), read Q_OUT, read SB write, and clock/reset; ExternalRegister.v updates Q_OUT only on posedge with active-low RST_N, then EN. Step0 writes5a, step1 reads5a. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/combinational-method/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for combinational-method; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "BVIAdder.bsv maps add(A,B) result SUM, no_clock/no_reset; ExternalAdder.v assigns 8-bit SUM=A+B. Call19+23=>42 in one rule. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/parameter-mapping/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for parameter-mapping; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "ParameterizedLimiter.bsv forwards static limit to LIMIT and calls clamp140 with constructor100; ExternalLimiter.v returns LIMIT[7:0] above the threshold. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/expressions/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained contextual Korean comment translations for expressions.",
+      "verified": false,
+      "reviewEvidence": "Compared all twelve key/value pairs with BitComposition.bsv, ActionValueTicket.bsv, RuleExpression.bsv and Operators.bsv. Fields/parity, entry-state return, elaboration/addRules, signedness, wrap, shifts, comparison, division and precedence meanings agree.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. Technical conditions and identifiers agree."
+    },
+    {
+      "path": "examples/bsv/expressions/action-value/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for action-value; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "ActionValueTicket.bsv issue returns next initialized40 and schedules+1; issueTwo prints40 then41 using entry issued to finish on the second call. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/expressions/bit-composition/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for bit-composition; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "BitComposition.bsv concatenates pack(True),101,011 into body1101011, then ^body=1; frame=d7 decodes ready1/code5/count3/parity1. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/expressions/operators/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for operators; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "Operators.bsv keeps operands in registers:200+100=>44,0-1=>255,200*100=>32,unsignedMul=>20000; f0 unsigned240/signed-16 shifted by2; divide by7 gives -2/-2; precedence88/144. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/expressions/rule-expression/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for rule-expression; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "RuleExpression.bsv incrementRules returns a Rules value guarded count<3; addRules installs it during elaboration; finish observes3. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Qualified post-start done semantics; retained all five English lookup keys.",
+      "verified": false,
+      "reviewEvidence": "Compared all five keys/values with SequentialActions.bsv, RepeatLoop.bsv and AwaitCompletion.bsv. Sequential commits, repeat count and await readiness agree. Qualified the done overlay to an already-started run because done is also true in initial idle state; English key unchanged.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. done now explicitly becomes true again after the started run completes."
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/await-completion/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for await-completion; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "AwaitCompletion.bsv advance increments cycle and sets ready at entry cycle3; seq awaits ready then writes2a; finish requires started && controller.done. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/repeat-loop/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for repeat-loop; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "RepeatLoop.bsv count starts0; repeat(4) increments in seq; started gates observing controller.done and final count4. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/sequential-actions/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for sequential-actions; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "SequentialActions.bsv value starts0; seq writes3 then adds4 using the committed3; finish is gated by started and done, observing7. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained contextual Korean comment translations for guiding-the-compiler-with-attributes.",
+      "verified": false,
+      "reviewEvidence": "Compared all three keys/values with ModuleBoundary.bsv, PortProtocol.bsv and RulePriority.bsv. Separate RTL boundary, port renaming versus BSV method identity, and safety priority over conflicting writes agree.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. Technical conditions and identifiers agree."
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/module-boundary/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for module-boundary; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "ModuleBoundary.bsv separately synthesizes mkIncrementer and mkTop; load(2a) stores2b, then step1 reads decimal43. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/port-protocol/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for port-protocol; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "PortProtocol.bsv names value result COUNT with always_ready and load enable LOAD; load3c then next-cycle read yields60. Default load_next/RDY_load names retained in prose. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/rule-priority/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for rule-priority; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "RulePriority.bsv chooseSafety reads pending&&safetyRequested; chooseNormal reads pending; both clear pending and write selected. Safety urgency selectsa5 once. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/important-primitives/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained contextual Korean comment translations for important-primitives.",
+      "verified": false,
+      "reviewEvidence": "Compared all five keys/values with SplitVector.bsv, FIFOOrder.bsv, FIFOFStatus.bsv and FIFOBackpressure.bsv. Result-width split, oldest entry, depth2 fullness, enq blocking and consume explicit guard at cycle3 retain the right conditions.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. Technical conditions and identifiers agree."
+    },
+    {
+      "path": "examples/bsv/important-primitives/fifo-backpressure/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for fifo-backpressure; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "FIFOBackpressure.bsv depth2 receives0,1 before full; consumer starts cycle3; source guards and preserved expect trace place resumed enq2 at4, last deq3 at6, stop9. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/important-primitives/fifo-order/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for fifo-order; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "FIFOOrder.bsv step0/1 enqueues12/34, step2/3 reads queue.first then deq; first returns oldest. Depth1 mutation stalls at enqueueSecond. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/important-primitives/fifof-status/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for fifof-status; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "FIFOFStatus.bsv depth2 prints before enq/deq/clear effects: empty flags1/0, full0/1, one1/1, cleared1/0. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/important-primitives/split-vector/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for split-vector; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "SplitVector.bsv returns split(frame) with result widths4+8=12; match on a5c yields kinda,payload5c. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/introduction/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained contextual Korean comment translations for introduction.",
+      "verified": false,
+      "reviewEvidence": "Compared all nine keys/values with Intro.bsv, GuardGap.bsv and OverlapScheduling.bsv, including grouped multiline comments. Reg interface/module distinction, explicit/implicit/scheduling conditions, disjoint phase0 state, conflicting phase1 winner writes, read-before-write and independent watchdog meanings agree.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. Technical conditions and identifiers agree."
+    },
+    {
+      "path": "examples/bsv/introduction/cycle-boundary/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for cycle-boundary; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "Intro.bsv count Bit#(4) starts0, step fires under count<5 and prints entry count; finish count==5&&!done prints5 and exits. Preserved expect lists0..4 then done5. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/introduction/guard-gap/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for guard-gap; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "GuardGap.bsv step stops at3 while finish waits5; independent cycle reaches8; monitor reports entry count and watchdog prints GUARD_GAP. Preserved expect shows count3 from cycle3 onward. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/introduction/overlap-scheduling/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for overlap-scheduling; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "OverlapScheduling.bsv phase0 updates disjoint left/right; phase1 rules both read winner==0 and write winner, creating a read/write conflict; advance uses ordinary phase Reg. Preserved schedule/output expectations name chooseOne blocking chooseTwo and winner1, not a language fairness guarantee. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained contextual Korean comment translations for lexical-elements.",
+      "verified": false,
+      "reviewEvidence": "Compared all fifteen keys/values with all nine lexical sources. Keyword reservation, sized/unsized/fill values, underscores, constant Real conversion, string line limits and exact escape lengths, unreachable default and preprocessing meanings agree.",
+      "crossLocale": "English source comments and Korean overlay values compared in every listed example. Technical conditions and identifiers agree."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/directives/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for directives; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "Directives.bsv defines DOUBLE(v)=((v)+(v)) and USE_FEATURE; selected takesa5, macro doubles8'd6 to12. Command and stdout regex preserved. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/dont-care/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for dont-care; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "DontCare.bsv decode covers every 2-bit code0..3 before default ?; outputs decode0=3 and decode3=f. Default is unreachable for the input type. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/integer-literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for integer-literals; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "IntegerLiterals.bsv includes sized decimal42, binaryaa, hexBEEF, leading-underscore hexBEEF, octal52, unsized125, and 12-bit fill000/fff; expected decimal48879 retained. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/keyword-as-identifier/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for keyword-as-identifier; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "KeywordAsIdentifier.bsv intentionally declares Bit#(4) rule; command ends at bsc with nonzero/P0005 expectation rather than attempting simulation. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/real-literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for real-literals; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "RealLiterals.bsv uses3.125/3125e-3 and0.005/5e-3; realtobits formatting and expected binary64 hex3f747ae147ae147b preserved; no runtime floating datapath inferred from constants. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/short-hex-escape/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for short-hex-escape; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "ShortHexEscape.bsv contains \\x4, one hex digit; metadata expects nonzero/P0091 bad escape x and no simulation. Prose supplies two-digit repair. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/short-octal-escape/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for short-octal-escape; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "ShortOctalEscape.bsv contains \\10, two octal digits; metadata expects nonzero/P0091 bad escape1 and no simulation. Prose supplies three-digit repair. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/string-literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for string-literals; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "StringLiterals.bsv compares octal102/123/126 and hex42/53/56 asBSV; \\1024 decodes B plus literal4, matching preserved stdout B4. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "examples/bsv/lexical-elements/token-comment-split/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained executable metadata for token-comment-split; no editable human-readable fields.",
+      "verified": false,
+      "reviewEvidence": "TokenCommentSplit.bsv declares val/* gap */ue, leaving separate identifiers; metadata intentionally expects nonzero/P0005 at ue. Command stops at bsc. Entire YAML read: order/runtime/toolchain (where present), command, files and expect fields retained; no bilingual prose fields require editing.",
+      "crossLocale": "One shared source/command for both locales; compared the corresponding Korean overlay and chapter explanation where assigned."
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all ten sections and 6 Checks in KO/EN. FirstRule.bsv has one greet rule with display then finish; ValueMethod.bsv initializes count to 42 and never writes it. Answers 1, same-cycle display ordering, repeated greeting without finish, 42, zero transitions, and compile-time <- versus = agree. The value-method practice starter computes count + 1 after loading 2a; the unchanged-state requirement belongs to that exercise, not all value methods.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "verified": false,
+      "reviewEvidence": "Read all ten sections and 6 Checks in KO/EN. FirstRule.bsv has one greet rule with display then finish; ValueMethod.bsv initializes count to 42 and never writes it. Answers 1, same-cycle display ordering, repeated greeting without finish, 42, zero transitions, and compile-time <- versus = agree. The value-method practice starter computes count + 1 after loading 2a; the unchanged-state requirement belongs to that exercise, not all value methods.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "verified": false,
+      "reviewEvidence": "Read all ten sections and 6 Checks in KO/EN. FirstRule.bsv has one greet rule with display then finish; ValueMethod.bsv initializes count to 42 and never writes it. Answers 1, same-cycle display ordering, repeated greeting without finish, 42, zero transitions, and compile-time <- versus = agree. The value-method practice starter computes count + 1 after loading 2a; the unchanged-state requirement belongs to that exercise, not all value methods.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "리덕션 replaced by 축약 연산."
+      ],
+      "technicalIssues": [
+        "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all eleven sections, operator tables, 5 Checks, and both examples. Operators.bsv uses a=200, b=100, pattern=f0, k=2: 8-bit wrap yields 44 and 32, full product 20000, signed shift -4, and precedence results 88 versus 144. BitComposition.bsv makes body=1101011 and XOR parity=1, frame=d7; moving parity first gives eb and decoded 1/6/5/1. Practice starters append constant zero parity and leave selectOp unspecified. Official Function calls and fifoPop establish that functions can return Action/ActionValue descriptions; the no-state Check is now explicitly about UInt#(8)-returning increment.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "verified": false,
+      "reviewEvidence": "Read all eleven sections, operator tables, 5 Checks, and both examples. Operators.bsv uses a=200, b=100, pattern=f0, k=2: 8-bit wrap yields 44 and 32, full product 20000, signed shift -4, and precedence results 88 versus 144. BitComposition.bsv makes body=1101011 and XOR parity=1, frame=d7; moving parity first gives eb and decoded 1/6/5/1. Practice starters append constant zero parity and leave selectOp unspecified. Official Function calls and fifoPop establish that functions can return Action/ActionValue descriptions; the no-state Check is now explicitly about UInt#(8)-returning increment.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "verified": false,
+      "reviewEvidence": "Read all eleven sections, operator tables, 5 Checks, and both examples. Operators.bsv uses a=200, b=100, pattern=f0, k=2: 8-bit wrap yields 44 and 32, full product 20000, signed shift -4, and precedence results 88 versus 144. BitComposition.bsv makes body=1101011 and XOR parity=1, frame=d7; moving parity first gives eb and decoded 1/6/5/1. Practice starters append constant zero parity and leave selectOp unspecified. Official Function calls and fifoPop establish that functions can return Action/ActionValue descriptions; the no-state Check is now explicitly about UInt#(8)-returning increment.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing design-from-a-requirement; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all seven sections, 3 Checks, counter prediction table, and test-case table in both locales. The starter declares step(clear,enable) and a 4-bit value method. Reference.bsv uses if(clear), else if(enable), with no final else; this implements hold correctly. Wrap answer 0, simultaneous clear/enable answer 0, and double-write G0004 answer agree. PredictTable model/cycles are preserved. selectOp starter maps selectors 0/1/2/3 to AND/OR/XOR/NOR.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean.",
+      "verified": false,
+      "reviewEvidence": "Read all seven sections, 3 Checks, counter prediction table, and test-case table in both locales. The starter declares step(clear,enable) and a 4-bit value method. Reference.bsv uses if(clear), else if(enable), with no final else; this implements hold correctly. Wrap answer 0, simultaneous clear/enable answer 0, and double-write G0004 answer agree. PredictTable model/cycles are preserved. selectOp starter maps selectors 0/1/2/3 to AND/OR/XOR/NOR.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean.",
+      "verified": false,
+      "reviewEvidence": "Read all seven sections, 3 Checks, counter prediction table, and test-case table in both locales. The starter declares step(clear,enable) and a 4-bit value method. Reference.bsv uses if(clear), else if(enable), with no final else; this implements hold correctly. Wrap answer 0, simultaneous clear/enable answer 0, and double-write G0004 answer agree. PredictTable model/cycles are preserved. selectOp starter maps selectors 0/1/2/3 to AND/OR/XOR/NOR.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing embedding-c-in-bsv; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all ten sections, 6 Checks, C prototypes, and BSV/C pairs. ScalarBridge passes 8-bit 37 and 32-bit 5 to c_add_bias, giving 42. PackedSigned passes Int#(32) as raw uint32_t bits; signed_bits interprets negative patterns before comparing (-1,1) and (7,-3). WidthWrapper derives n from its return type, bounds it with Add#(n,spare,32), and passes width explicitly; C masks width 0, >=32, and intermediate widths separately. Carrier Check positions, bit70=>word2/bit6, pointer polymorphism, return-shape choice, and missing-symbol diagnosis agree across locales. All three linked BDPI practice starters were inspected; runtime ABI/loader claims are not newly verified.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained embedding-c-in-bsv explanation, activities, conditions and bilingual technical meaning.",
+      "verified": false,
+      "reviewEvidence": "Read all ten sections, 6 Checks, C prototypes, and BSV/C pairs. ScalarBridge passes 8-bit 37 and 32-bit 5 to c_add_bias, giving 42. PackedSigned passes Int#(32) as raw uint32_t bits; signed_bits interprets negative patterns before comparing (-1,1) and (7,-3). WidthWrapper derives n from its return type, bounds it with Add#(n,spare,32), and passes width explicitly; C masks width 0, >=32, and intermediate widths separately. Carrier Check positions, bit70=>word2/bit6, pointer polymorphism, return-shape choice, and missing-symbol diagnosis agree across locales. All three linked BDPI practice starters were inspected; runtime ABI/loader claims are not newly verified.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained embedding-c-in-bsv explanation, activities, conditions and bilingual technical meaning.",
+      "verified": false,
+      "reviewEvidence": "Read all ten sections, 6 Checks, C prototypes, and BSV/C pairs. ScalarBridge passes 8-bit 37 and 32-bit 5 to c_add_bias, giving 42. PackedSigned passes Int#(32) as raw uint32_t bits; signed_bits interprets negative patterns before comparing (-1,1) and (7,-3). WidthWrapper derives n from its return type, bounds it with Add#(n,spare,32), and passes width explicitly; C masks width 0, >=32, and intermediate widths separately. Carrier Check positions, bit70=>word2/bit6, pointer polymorphism, return-shape choice, and missing-symbol diagnosis agree across locales. All three linked BDPI practice starters were inspected; runtime ABI/loader claims are not newly verified.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/embedding-rtl-in-bsv/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing embedding-rtl-in-bsv; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all ten sections and 8 Checks with BSV/Verilog pairs. ExternalAdder assigns 8-bit SUM=A+B (19+23=42). ExternalRegister samples D_IN at posedge only under EN after active-low reset; BVI maps write(D_IN)/EN and read Q_OUT with read SB write. Limiter maps parameter LIMIT=100 and clamps 140 to 100. Practice starters keep fixed RegN wrappers while mapWrite/mapRead or importedInitialValue are edited. Method options preserve port direction, reset polarity, schedule relations, and parameter timing meaning. Exact warning and synthetic ExtBuffer run claims require coordinator reproduction.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/embedding-rtl-in-bsv/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained embedding-rtl-in-bsv explanation, activities, conditions and bilingual technical meaning.",
+      "verified": false,
+      "reviewEvidence": "Read all ten sections and 8 Checks with BSV/Verilog pairs. ExternalAdder assigns 8-bit SUM=A+B (19+23=42). ExternalRegister samples D_IN at posedge only under EN after active-low reset; BVI maps write(D_IN)/EN and read Q_OUT with read SB write. Limiter maps parameter LIMIT=100 and clamps 140 to 100. Practice starters keep fixed RegN wrappers while mapWrite/mapRead or importedInitialValue are edited. Method options preserve port direction, reset polarity, schedule relations, and parameter timing meaning. Exact warning and synthetic ExtBuffer run claims require coordinator reproduction.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/embedding-rtl-in-bsv/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [
+        "Match the Korean execution instruction to the localized 실행 label; preserve BVI ports, schedules and all activity contracts."
+      ],
+      "clarityIssues": [
+        "Match the Korean execution instruction to the localized 실행 label; preserve BVI ports, schedules and all activity contracts."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Match the Korean execution instruction to the localized 실행 label; preserve BVI ports, schedules and all activity contracts.",
+      "verified": false,
+      "reviewEvidence": "Read all ten sections and 8 Checks with BSV/Verilog pairs. ExternalAdder assigns 8-bit SUM=A+B (19+23=42). ExternalRegister samples D_IN at posedge only under EN after active-low reset; BVI maps write(D_IN)/EN and read Q_OUT with read SB write. Limiter maps parameter LIMIT=100 and clamps 140 to 100. Practice starters keep fixed RegN wrappers while mapWrite/mapRead or importedInitialValue are edited. Method options preserve port direction, reset polarity, schedule relations, and parameter timing meaning. Exact warning and synthetic ExtBuffer run claims require coordinator reproduction.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing finite-state-machines; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all nine sections, 4 Checks, examples, and three practice starters. SequentialActions writes 3 then adds 4 in separate seq steps (7); RepeatLoop performs four increments (4). AwaitCompletion advances cycle independently, sets ready when entry cycle=3, writes 2a after await, and finishes only under started && controller.done. The practice finish-after-await uses a separate premature done register. Official StmtFSM.tex FSM Interfaces and Methods lists start, waitTillDone, done, abort and says done is true after reset; both locales now include the missing fourth method. Existing par warning/result claims remain unexecuted.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections, 4 Checks, examples, and three practice starters. SequentialActions writes 3 then adds 4 in separate seq steps (7); RepeatLoop performs four increments (4). AwaitCompletion advances cycle independently, sets ready when entry cycle=3, writes 2a after await, and finishes only under started && controller.done. The practice finish-after-await uses a separate premature done register. Official StmtFSM.tex FSM Interfaces and Methods lists start, waitTillDone, done, abort and says done is true after reset; both locales now include the missing fourth method. Existing par warning/result claims remain unexecuted.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections, 4 Checks, examples, and three practice starters. SequentialActions writes 3 then adds 4 in separate seq steps (7); RepeatLoop performs four increments (4). AwaitCompletion advances cycle independently, sets ready when entry cycle=3, writes 2a after await, and finishes only under started && controller.done. The practice finish-after-await uses a separate premature done register. Official StmtFSM.tex FSM Interfaces and Methods lists start, waitTillDone, done, abort and says done is true after reset; both locales now include the missing fourth method. Existing par warning/result claims remain unexecuted.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing guards-hold-and-stop; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all nine sections and 5 Checks, guard/trace tables, GuardGap.bsv and guarded-counter starter/reference. GuardGap increments count only below 3, never meets finish==5, while tick reaches 8 and watchdog terminates. Answers count=3, watchdog, held count=3, gap closure, and <=5 settling at6 agree. The practice has count and limit Bit#(4); <=15 is always true and 15+1 wraps to0 rather than stopping. Explicit and implicit conditions now consistently define readiness; one false guard does not inhibit other writers. The count==16 diagnostic and exact display ordering are retained pending integration.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections and 5 Checks, guard/trace tables, GuardGap.bsv and guarded-counter starter/reference. GuardGap increments count only below 3, never meets finish==5, while tick reaches 8 and watchdog terminates. Answers count=3, watchdog, held count=3, gap closure, and <=5 settling at6 agree. The practice has count and limit Bit#(4); <=15 is always true and 15+1 wraps to0 rather than stopping. Explicit and implicit conditions now consistently define readiness; one false guard does not inhibit other writers. The count==16 diagnostic and exact display ordering are retained pending integration.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections and 5 Checks, guard/trace tables, GuardGap.bsv and guarded-counter starter/reference. GuardGap increments count only below 3, never meets finish==5, while tick reaches 8 and watchdog terminates. Answers count=3, watchdog, held count=3, gap closure, and <=5 settling at6 agree. The practice has count and limit Bit#(4); <=15 is always true and 15+1 wraps to0 rather than stopping. Explicit and implicit conditions now consistently define readiness; one false guard does not inhibit other writers. The count==16 diagnostic and exact display ordering are retained pending integration.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/guiding-the-compiler-with-attributes/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing guiding-the-compiler-with-attributes; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all nine sections and 8 Checks, three shared sources, and all three linked starters. ModuleBoundary stores 2a+1=2b and step separates load/read; PortProtocol names COUNT and LOAD while value is always_ready; RulePriority reads pending in both guards and clears it on selection, so the safety urgency selects a5. always-ready-buffer depends on FIFOF enq readiness; implicit-condition-contract asserts no_implicit_conditions despite queue calls; always-enabled-counter starts without the requested attribute. KO Run label corrected to 실행. Check option/answer meaning and ordering preserved; generated-port and warning claims not rerun.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/guiding-the-compiler-with-attributes/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained guiding-the-compiler-with-attributes explanation, activities, conditions and bilingual technical meaning.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections and 8 Checks, three shared sources, and all three linked starters. ModuleBoundary stores 2a+1=2b and step separates load/read; PortProtocol names COUNT and LOAD while value is always_ready; RulePriority reads pending in both guards and clears it on selection, so the safety urgency selects a5. always-ready-buffer depends on FIFOF enq readiness; implicit-condition-contract asserts no_implicit_conditions despite queue calls; always-enabled-counter starts without the requested attribute. KO Run label corrected to 실행. Check option/answer meaning and ordering preserved; generated-port and warning claims not rerun.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/guiding-the-compiler-with-attributes/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [
+        "Match the Korean execution instruction to 실행; preserve assertions and generated-port claims for integrated validation."
+      ],
+      "clarityIssues": [
+        "Match the Korean execution instruction to 실행; preserve assertions and generated-port claims for integrated validation."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Match the Korean execution instruction to 실행; preserve assertions and generated-port claims for integrated validation.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections and 8 Checks, three shared sources, and all three linked starters. ModuleBoundary stores 2a+1=2b and step separates load/read; PortProtocol names COUNT and LOAD while value is always_ready; RulePriority reads pending in both guards and clears it on selection, so the safety urgency selects a5. always-ready-buffer depends on FIFOF enq readiness; implicit-condition-contract asserts no_implicit_conditions despite queue calls; always-enabled-counter starts without the requested attribute. KO Run label corrected to 실행. Check option/answer meaning and ordering preserved; generated-port and warning claims not rerun.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/important-primitives/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing important-primitives; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all seven sections, 7 Checks, four shared sources, and three practice starters. splitFrame result Tuple2#(Bit#(4),Bit#(8)) partitions a5c as a/5c. FIFOOrder enqueues12,34 then reads/removes in order. Backpressure uses depth2, produce sent<4, consume cycle>=3: full at cycles2/3, deq0 at3, resumed enq at4, last deq3 at6, empty7/8, stop9; early consumer variant last deq is4. FIFOFStatus displays occupancy0/2/1/0 as flags10/01/11/10. KO typo and UI label fixed; two-cycle alternative no longer described as two removals in one cycle.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/important-primitives/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [
+        "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle."
+      ],
+      "clarityIssues": [
+        "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle.",
+      "verified": false,
+      "reviewEvidence": "Read all seven sections, 7 Checks, four shared sources, and three practice starters. splitFrame result Tuple2#(Bit#(4),Bit#(8)) partitions a5c as a/5c. FIFOOrder enqueues12,34 then reads/removes in order. Backpressure uses depth2, produce sent<4, consume cycle>=3: full at cycles2/3, deq0 at3, resumed enq at4, last deq3 at6, empty7/8, stop9; early consumer variant last deq is4. FIFOFStatus displays occupancy0/2/1/0 as flags10/01/11/10. KO typo and UI label fixed; two-cycle alternative no longer described as two removals in one cycle.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/important-primitives/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [
+        "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle."
+      ],
+      "clarityIssues": [
+        "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle.",
+      "verified": false,
+      "reviewEvidence": "Read all seven sections, 7 Checks, four shared sources, and three practice starters. splitFrame result Tuple2#(Bit#(4),Bit#(8)) partitions a5c as a/5c. FIFOOrder enqueues12,34 then reads/removes in order. Backpressure uses depth2, produce sent<4, consume cycle>=3: full at cycles2/3, deq0 at3, resumed enq at4, last deq3 at6, empty7/8, stop9; early consumer variant last deq is4. FIFOFStatus displays occupancy0/2/1/0 as flags10/01/11/10. KO typo and UI label fixed; two-cycle alternative no longer described as two removals in one cycle.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/lexical-elements/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing lexical-elements; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all nine sections and 7 Checks, all nine assigned lexical sources, error metadata, and two literal practice starters. KeywordAsIdentifier uses rule as a variable; TokenCommentSplit leaves val and ue. IntegerLiterals includes 16'h_BEEF=48879 and 12-bit fill ones=fff. RealLiterals compares decimal/exponent spellings and realtobits encodings. Strings decode octal102 and hex42 as B, and octal102 followed by4 as two characters B4; short octal/hex files intentionally stop at compile. Directives doubles6 and chooses a5 under USE_FEATURE. Options/answers preserve parsing/type/escape stages; version-specific diagnostic and macro-comma claims await integration.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/lexical-elements/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained lexical-elements explanation, activities, conditions and bilingual technical meaning.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections and 7 Checks, all nine assigned lexical sources, error metadata, and two literal practice starters. KeywordAsIdentifier uses rule as a variable; TokenCommentSplit leaves val and ue. IntegerLiterals includes 16'h_BEEF=48879 and 12-bit fill ones=fff. RealLiterals compares decimal/exponent spellings and realtobits encodings. Strings decode octal102 and hex42 as B, and octal102 followed by4 as two characters B4; short octal/hex files intentionally stop at compile. Directives doubles6 and chooses a5 under USE_FEATURE. Options/answers preserve parsing/type/escape stages; version-specific diagnostic and macro-comma claims await integration.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/lexical-elements/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained lexical-elements explanation, activities, conditions and bilingual technical meaning.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections and 7 Checks, all nine assigned lexical sources, error metadata, and two literal practice starters. KeywordAsIdentifier uses rule as a variable; TokenCommentSplit leaves val and ue. IntegerLiterals includes 16'h_BEEF=48879 and 12-bit fill ones=fff. RealLiterals compares decimal/exponent spellings and realtobits encodings. Strings decode octal102 and hex42 as B, and octal102 followed by4 as two characters B4; short octal/hex files intentionally stop at compile. Directives doubles6 and chooses a5 under USE_FEATURE. Options/answers preserve parsing/type/escape stages; version-specific diagnostic and macro-comma claims await integration.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing methods-value-action-actionvalue; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all thirteen sections and 5 Checks, ActionMethod, ActionValueMethod, ActionValueTicket, and four linked practice starters. Counter drive observes entry0/1/2 while bump schedules1/2/3. Ticket.take starts1 and returns current next while scheduling +1; explicit issue starts40 and prints40,41. Practice ActionValue functions demonstrate that a function can construct an action description. Bit#(8) ticket arithmetic repeats after256 accepted calls; the text now limits uniqueness to before wrap. Check choices and answers (ActionValue,0,Nothing,1,40 then41) agree. <- binding, header readiness, and old/new state meaning retained.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Atomic issue prevents duplicate allocation only until the 8-bit counter wraps; explicitly state repetition after256 accepted calls."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Atomic issue prevents duplicate allocation only until the 8-bit counter wraps; explicitly state repetition after256 accepted calls.",
+      "verified": false,
+      "reviewEvidence": "Read all thirteen sections and 5 Checks, ActionMethod, ActionValueMethod, ActionValueTicket, and four linked practice starters. Counter drive observes entry0/1/2 while bump schedules1/2/3. Ticket.take starts1 and returns current next while scheduling +1; explicit issue starts40 and prints40,41. Practice ActionValue functions demonstrate that a function can construct an action description. Bit#(8) ticket arithmetic repeats after256 accepted calls; the text now limits uniqueness to before wrap. Check choices and answers (ActionValue,0,Nothing,1,40 then41) agree. <- binding, header readiness, and old/new state meaning retained.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Atomic issue prevents duplicate allocation only until the 8-bit counter wraps; explicitly state repetition after256 accepted calls."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Atomic issue prevents duplicate allocation only until the 8-bit counter wraps; explicitly state repetition after256 accepted calls.",
+      "verified": false,
+      "reviewEvidence": "Read all thirteen sections and 5 Checks, ActionMethod, ActionValueMethod, ActionValueTicket, and four linked practice starters. Counter drive observes entry0/1/2 while bump schedules1/2/3. Ticket.take starts1 and returns current next while scheduling +1; explicit issue starts40 and prints40,41. Practice ActionValue functions demonstrate that a function can construct an action description. Bit#(8) ticket arithmetic repeats after256 accepted calls; the text now limits uniqueness to before wrap. Check choices and answers (ActionValue,0,Nothing,1,40 then41) agree. <- binding, header readiness, and old/new state meaning retained.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. No answer value or option ordering changed."
+    },
+    {
+      "path": "learn/bsv/packages/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained metadata describing packages; human copy matches the chapter and referenced starter/source behavior.",
+      "verified": false,
+      "reviewEvidence": "Read complete bilingual title, summary and objectives, plus provides/requires/examples/problems/checkpoint/remediation/related/provenance where present. Read all nine sections, 3 Checks, export/import examples, Tally.bsv/Top.bsv, and three practice starters. Tally exports TallyIfc(..) and mkTally but not limit=5; increment is guarded count<limit; Top prints entry values and stops at5. The Check answers distinguish non-reexported FIFO, five drive firings, and abstract interface methods without(..). Practice defects are value=?, hardcoded seated<6 versus capacity4, and budget=?. KO abstract-type question now matches the generic struct example in its answer. Exact limit7 output and package-order/compiler behavior remain questions rather than guessed corrections.",
+      "crossLocale": "Compared both locale fields against complete KO/EN chapter; all machine fields and source URLs preserved."
+    },
+    {
+      "path": "learn/bsv/packages/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained packages explanation, activities, conditions and bilingual technical meaning.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections, 3 Checks, export/import examples, Tally.bsv/Top.bsv, and three practice starters. Tally exports TallyIfc(..) and mkTally but not limit=5; increment is guarded count<limit; Top prints entry values and stops at5. The Check answers distinguish non-reexported FIFO, five drive firings, and abstract interface methods without(..). Practice defects are value=?, hardcoded seated<6 versus capacity4, and budget=?. KO abstract-type question now matches the generic struct example in its answer. Exact limit7 output and package-order/compiler behavior remain questions rather than guessed corrections.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. Generic abstraction wording aligned; compiler-specific questions recorded unresolved."
+    },
+    {
+      "path": "learn/bsv/packages/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "The abstraction question applies to types generally, matching its struct answer in both locales rather than restricting Korean to interfaces."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "The abstraction question applies to types generally, matching its struct answer in both locales rather than restricting Korean to interfaces.",
+      "verified": false,
+      "reviewEvidence": "Read all nine sections, 3 Checks, export/import examples, Tally.bsv/Top.bsv, and three practice starters. Tally exports TallyIfc(..) and mkTally but not limit=5; increment is guarded count<limit; Top prints entry values and stops at5. The Check answers distinguish non-reexported FIFO, five drive firings, and abstract interface methods without(..). Practice defects are value=?, hardcoded seated<6 versus capacity4, and budget=?. KO abstract-type question now matches the generic struct example in its answer. Exact limit7 output and package-order/compiler behavior remain questions rather than guessed corrections.",
+      "crossLocale": "Compared complete KO/EN chapter, section identifiers, options, correct-answer meaning and explanations. Generic abstraction wording aligned; compiler-specific questions recorded unresolved."
+    },
+    {
+      "path": "learn/bsv/course.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained concurrent-hardware course promise and canonical chapter order.",
+      "verified": false,
+      "reviewEvidence": "Read title, summary, outcomes, prerequisites and all four parts. Basics orders module/function/type/selection/register chapters; rules-and-methods precedes types-and-packages; advanced ends with attributes, RTL then C embedding. Native KO/EN outcomes both describe atomic updates, interface composition and FIFO scheduling.",
+      "crossLocale": "Bilingual prerequisites require registers, edges and combinational circuits without prior HDL experience; outcomes agree."
+    },
+    {
+      "path": "learn/bsv/legacy.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained historical aliases and one-to-many migration routes; no bilingual editable copy.",
+      "verified": false,
+      "reviewEvidence": "Read all ten lesson aliases and all sixteen docs mappings. introduction splits across module/register/guard/shared-state/readiness chapters; expressions splits across values/conversion/selection/methods/rules-as-values. Foreign embedding and packages retain direct chapter targets. All alias IDs and target arrays are machine contracts.",
+      "crossLocale": "Locale-neutral legacy targets resolve the same content identity for KO/EN; no translated fields."
+    },
+    {
+      "path": "learn/bsv/migration.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained complete historical section migration ledger, including null navigation/source-note targets and repeated reasons; no allowed bilingual fields.",
+      "verified": false,
+      "reviewEvidence": "Read all4343 lines through offset continuations. Reviewed sourceType/sourcePath/sourceSection/targetChapter/targetSection/migrationAction/reason and example IDs from introduction through embedding-C, then all ten old lessons. Guard-gap maps to guard-gap-example; action-value to ticket-example; pure functions to defining-a-function; source references move to provenance and old navigation is deduplicated. This historical record includes targets outside this assignment; target existence is owned by integration.",
+      "crossLocale": "Locale-neutral source/target section IDs retained; explicit summary/check reasons record shared KO/EN IDs."
+    }
+  ],
+  "cases": [
+    {
+      "path": "examples/bsv/finite-state-machines/comments.ko.yaml",
+      "section": "done becomes true only after the final action completes.",
+      "before": "  done은 마지막 Action이 끝난 뒤에야 참이 된다.",
+      "after": "  실행을 시작한 뒤에는 마지막 Action이 끝나야 done이 다시 참이 된다.",
+      "reason": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/chapter.yaml",
+      "section": "objectives",
+      "before": "    - Run a one-rule program, predict its output, and explain why a rule with no condition fires in every cycle",
+      "after": "    - Run a one-rule program, predict its output, and explain why its unguarded rule can fire in every cycle",
+      "reason": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/chapter.yaml",
+      "section": "objectives",
+      "before": "    - rule 하나짜리 프로그램을 실행해 출력을 예측하고, 조건 없는 rule이 매 사이클 실행되는 이유를 설명합니다",
+      "after": "    - rule 하나짜리 프로그램을 실행해 출력을 예측하고, 이 프로그램의 조건 없는 rule이 매 사이클 실행될 수 있는 이유를 설명합니다",
+      "reason": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/en.mdx",
+      "section": "## 8. Apply it: a value method must report the state {#apply-value-method-reports-state}",
+      "before": "instead of 42. A value method is an observation: its expression should denote the stored state\nitself, not a transformed copy. Repair `value` so that every representable count is reported",
+      "after": "instead of 42. A value method observes without changing state; it may compute a result from that\nstate. This problem specifically requires the stored count unchanged. Repair `value` so that every representable count is reported",
+      "reason": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/en.mdx",
+      "section": "## 9. Summary {#summary}",
+      "before": "| `rule name; … endrule` | what happens in a clock cycle; with no condition it fires in every cycle |",
+      "after": "| `rule name; … endrule` | what happens in a clock cycle; with no explicit condition it may fire every cycle, subject to method readiness and scheduling |",
+      "reason": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/ko.mdx",
+      "section": "## 8. 적용: value method는 상태를 그대로 보고해야 합니다 {#apply-value-method-reports-state}",
+      "before": "`value method`는 관찰입니다. 그 식은 저장된 상태 자체를 가리켜야 하고, 가공한 값을 가리키면\n안 됩니다. 표현 가능한 모든 값이 그대로 보고되도록 `value`를 고치고 실행하세요.",
+      "after": "`value method`는 상태를 바꾸지 않고 관찰하며, 상태로부터 계산한 값을 반환할 수도 있습니다.\n이 문제에서는 저장된 카운트 자체를 반환해야 합니다. 표현 가능한 모든 값이 그대로 보고되도록\n`value`를 고치고 실행하세요.",
+      "reason": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/ko.mdx",
+      "section": "## 9. 정리 {#summary}",
+      "before": "| `rule 이름; … endrule` | 한 클록 사이클에 하는 일. 조건이 없으면 매 사이클 실행됩니다 |",
+      "after": "| `rule 이름; … endrule` | 한 클록 사이클에 하는 일. 명시 조건이 없으면 method의 준비 조건과 스케줄이 허용하는 한 매 사이클 실행될 수 있습니다 |",
+      "reason": "Separate the exercise-specific unchanged count contract from legal computed value methods; qualify unguarded firing by readiness and scheduling.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/chapter.yaml",
+      "section": "summary.ko",
+      "before": "  ko: Bool과 Bit#(n)을 구분하고, 연결·선택·리덕션으로 비트 벡터를 조립하고 분해하며, 호출한 자리에서 조합 회로가 되는 순수 함수를 작성합니다.",
+      "after": "  ko: Bool과 Bit#(n)을 구분하고, 연결·선택·축약 연산으로 비트 벡터를 조립하고 분해하며, 호출한 자리에서 조합 회로가 되는 순수 함수를 작성합니다.",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "section": "## 3. Vectors are built with braces and taken apart with brackets {#concatenation-selection-reduction}",
+      "before": "Three operators move bits around without computing anything.",
+      "after": "Concatenation and selection rearrange bits; reduction combines their values.",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "section": "## 3. Vectors are built with braces and taken apart with brackets {#concatenation-selection-reduction}",
+      "before": "Nothing here is a gate on its own: concatenation and selection are wiring, and a reduction is a",
+      "after": "Concatenation and constant-index selection are wiring. A reduction computes a result with a",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "section": "### 4.1 Defining a function {#defining-a-function}",
+      "before": "A `function` takes arguments, has a result type, and computes its result in a statement body. It",
+      "after": "A pure value-returning `function` takes arguments, has a result type, and computes its result in a statement body. It",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "section": "### 4.1 Defining a function {#defining-a-function}",
+      "before": "registers belongs in an `Action`, an `ActionValue`, a method or a rule, not in a function.",
+      "after": "registers belongs in an `Action` or `ActionValue`, executed by a rule or method. A function may\nreturn such an action description, but the pure value-returning functions here do not.",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "section": "## 5. An expression's type decides its role {#expression-type-decides-role}",
+      "before": "  question=\"You want increment(x) to also add one to a counter register every time it is called. Can a function do that?\"",
+      "after": "  question=\"You want the pure UInt#(8)-returning function increment(x) to also add one to a counter register every time it is called. Can this function do that?\"",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "section": "## 5. An expression's type decides its role {#expression-type-decides-role}",
+      "before": "  explanation=\"A function has no state and no clock. Its call is replaced by combinational logic. A register write is an Action: it happens when a rule fires, at a clock edge. bsc rejects the write with P0066: assignment with <= is forbidden in an expression block.\"",
+      "after": "  explanation=\"This pure value-returning function has no state or clock; its call becomes combinational logic. A register write is an Action, executed when a rule fires and committed at a clock edge. Writing <= directly in this function's expression block is rejected with P0066. A function returning an Action description is a different case.\"",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "section": "## 3. 벡터는 중괄호로 조립하고 대괄호로 분해합니다 {#concatenation-selection-reduction}",
+      "before": "다음 세 연산자는 계산 없이 비트의 위치만 바꿉니다.",
+      "after": "연결과 선택은 비트의 위치를 바꾸고, 축약 연산은 여러 비트의 값을 결합합니다.",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "section": "## 3. 벡터는 중괄호로 조립하고 대괄호로 분해합니다 {#concatenation-selection-reduction}",
+      "before": "연결과 선택은 배선이고, 축약 연산은 벡터 하나 위에 놓인 게이트 트리입니다.",
+      "after": "연결과 상수 인덱스를 쓰는 선택은 배선이고, 축약 연산은 벡터 하나의 비트들을 결합하는 게이트 트리입니다.",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "section": "### 4.1 함수 정의 {#defining-a-function}",
+      "before": "`function`은 인자를 받고, 결과 타입을 가지며, 문장 본문에서 결과를 계산합니다. 상태도",
+      "after": "일반 값을 반환하는 순수 `function`은 인자를 받고, 결과 타입을 가지며, 문장 본문에서 결과를 계산합니다. 상태도",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "section": "### 4.1 함수 정의 {#defining-a-function}",
+      "before": "수도 있습니다. 레지스터를 쓰는 작업은 함수가 아니라 `Action`, `ActionValue`, method, `rule`에\n둡니다.",
+      "after": "수도 있습니다. 레지스터 쓰기는 `Action`이나 `ActionValue`로 기술하고 `rule`이나 method에서\n실행합니다. 함수가 이런 동작의 기술을 반환할 수도 있지만, 이 장의 순수 값 함수는 일반 값을\n반환합니다.",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "section": "## 5. 식의 타입이 역할을 정합니다 {#expression-type-decides-role}",
+      "before": "  question=\"increment(x)를 호출할 때마다 카운터 레지스터도 하나 올리고 싶습니다. 함수로 할 수 있습니까?\"",
+      "after": "  question=\"UInt#(8)을 반환하는 순수 함수 increment(x)를 호출할 때마다 카운터 레지스터도 하나 올리고 싶습니다. 이 함수로 할 수 있습니까?\"",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "section": "## 5. 식의 타입이 역할을 정합니다 {#expression-type-decides-role}",
+      "before": "  explanation=\"함수에는 상태도 클록도 없고, 호출한 자리가 조합 논리로 바뀔 뿐입니다. 레지스터 쓰기는 Action이며 rule이 실행될 때 클록 에지에서 일어납니다. bsc는 이 쓰기를 P0066 오류로 거부합니다. 식 블록 안에서는 <= 대입을 쓸 수 없다는 뜻입니다.\"",
+      "after": "  explanation=\"일반 값을 반환하는 이 순수 함수에는 상태도 클록도 없고, 호출한 자리가 조합 논리로 바뀝니다. 레지스터 쓰기는 rule이 실행할 Action이며 클록 에지에서 반영됩니다. 이 함수의 식 블록에 <= 대입을 직접 쓰면 P0066 오류가 발생합니다. Action의 기술을 반환하는 함수는 별개의 경우입니다.\"",
+      "reason": "Distinguish XOR reduction from pure wiring and pure value functions from functions returning action descriptions; narrow Check wording without changing choices or answer. Use the established Korean term 축약 연산 in metadata.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/en.mdx",
+      "section": "## 5. Choose the test cases from the requirement {#choose-the-test-cases}",
+      "before": "constant, a missing `else`, or a priority the wrong way round each fails exactly one row.",
+      "after": "constant, an unintended write in the hold case, or reversed priority can fail different rows.",
+      "reason": "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/en.mdx",
+      "section": "## 6. Apply it: two problems {#apply-it}",
+      "before": "write the action with the priority from section 3, and read any value method straight from the\nregister as <Ref docs=\"bsv/a-module-and-its-interface\">the first chapter</Ref> required. Run,",
+      "after": "write the action with the priority from section 3, and make this problem's `value` method report\nthe register unchanged, as in <Ref docs=\"bsv/a-module-and-its-interface\">the first chapter</Ref>. Run,",
+      "reason": "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/ko.mdx",
+      "section": "## 4. 만들기 전에 카운터를 예측하세요 {#predict-the-counter}",
+      "before": "이 표는 요구사항의 브라우저 모델이고 여러분의 BSV가 아닙니다. 설계를 쓰면 채점기가 같은 종류의\n순열을 실제 툴체인으로 실행합니다.",
+      "after": "이 표는 요구사항의 브라우저 모델이고 여러분의 BSV가 아닙니다. 설계를 작성하면 채점기가 같은 종류의\n입력 시퀀스를 실제 툴체인으로 실행합니다.",
+      "reason": "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/ko.mdx",
+      "section": "## 5. 요구사항에서 시험 사례를 고르세요 {#choose-the-test-cases}",
+      "before": "설계는 샘플 출력이 맞아 보일 때가 아니라 모든 행이 동작할 때 끝납니다. 고정 상수, 빠진 `else`,\n뒤바뀐 우선순위는 각각 정확히 한 행에서 실패합니다.",
+      "after": "설계는 샘플 출력이 맞아 보일 때가 아니라 모든 행이 동작할 때 끝납니다. 고정 상수, 유지해야 할 때의\n불필요한 쓰기, 뒤바뀐 우선순위는 서로 다른 행에서 실패할 수 있습니다.",
+      "reason": "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/ko.mdx",
+      "section": "## 6. 적용: 문제 두 개 {#apply-it}",
+      "before": "쓰고, `value method`는 <Ref docs=\"bsv/a-module-and-its-interface\">첫 장</Ref>의 요구대로 레지스터를\n그대로 읽게 하세요. 실행해서 4절의 표와 비교한 뒤 채점을 제출하세요. 채점은 5절의 행들을 모듈에",
+      "after": "쓰고, 이 문제의 `value` method는 <Ref docs=\"bsv/a-module-and-its-interface\">첫 장</Ref>의 예처럼\n레지스터 값을 그대로 반환하게 하세요. 실행해서 4절의 표와 비교한 뒤 `제출`을 누르세요. 채점은 5절의 행들을 모듈에",
+      "reason": "A missing final else implements hold in the reference; replace the false bug example, avoid exactly-one-row claims, scope direct readback to this exercise, and use input sequence/제출 wording in Korean.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/embedding-rtl-in-bsv/ko.mdx",
+      "section": "Introduction",
+      "before": "예제마다 BSV 파일과 Verilog 파일이 하나씩 있습니다. **Run**을 누르면 `bsc`가 BSV를",
+      "after": "예제마다 BSV 파일과 Verilog 파일이 하나씩 있습니다. **실행**을 누르면 `bsc`가 BSV를",
+      "reason": "Match the Korean execution instruction to the localized 실행 label; preserve BVI ports, schedules and all activity contracts.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/en.mdx",
+      "section": "### 1.2 The `FSM` interface {#the-fsm-interface}",
+      "before": "`mkFSM` returns an interface with three methods.",
+      "after": "`mkFSM` returns an interface with four methods.",
+      "reason": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/en.mdx",
+      "section": "### 1.2 The `FSM` interface {#the-fsm-interface}",
+      "before": "",
+      "after": "| `waitTillDone` | an `Action` with no state update, ready only when the controller is done; use it after starting the run |",
+      "reason": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/en.mdx",
+      "section": "## 8. Summary {#summary}",
+      "before": "| `mkFSM` | builds the controller state and rules; returns `start`, `done`, `abort` |",
+      "after": "| `mkFSM` | builds the controller state and rules; returns `start`, `done`, `waitTillDone`, `abort` |",
+      "reason": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/ko.mdx",
+      "section": "### 1.2 `FSM` 인터페이스 {#the-fsm-interface}",
+      "before": "`mkFSM`이 반환하는 인터페이스에는 method가 세 개 있습니다.",
+      "after": "`mkFSM`이 반환하는 인터페이스에는 method가 네 개 있습니다.",
+      "reason": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/ko.mdx",
+      "section": "### 1.2 `FSM` 인터페이스 {#the-fsm-interface}",
+      "before": "",
+      "after": "| `waitTillDone` | 상태를 바꾸지 않는 `Action`이며 컨트롤러가 완료된 때만 준비됩니다. 실행을 시작한 뒤에 사용합니다 |",
+      "reason": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/ko.mdx",
+      "section": "## 8. 정리 {#summary}",
+      "before": "| `mkFSM` | 컨트롤러 상태와 `rule`을 만들고 `start`, `done`, `abort`를 제공합니다 |",
+      "after": "| `mkFSM` | 컨트롤러 상태와 `rule`을 만들고 `start`, `done`, `waitTillDone`, `abort`를 제공합니다 |",
+      "reason": "Official FSM interface has four methods including waitTillDone; restore the omitted method and distinguish post-start completion from initial idle done.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/en.mdx",
+      "section": "### 1.1 The explicit condition {#explicit-condition}",
+      "before": "cycle. In a cycle where it is true the rule is ready; in a cycle where it is false the rule does\nnothing, and every register it would have written holds its value.",
+      "after": "cycle. When it is true, the rule may be ready, subject to the method conditions in section 3.\nWhen it is false, the rule does nothing; a register holds its value unless another rule writes it.",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/en.mdx",
+      "section": "### 1.1 The explicit condition {#explicit-condition}",
+      "before": "| If you leave it out | The condition is `True`; the rule is ready in every cycle |",
+      "after": "| If you leave it out | The explicit condition is `True`; called methods may still prevent readiness |",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/en.mdx",
+      "section": "### 1.3 Ready and fired {#ready-and-fired}",
+      "before": "Two words in this course stay apart: a rule is **ready** when its guard is true, and it",
+      "after": "Two words in this course stay apart: a rule is **ready** when its explicit and implicit conditions are true, and it",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/en.mdx",
+      "section": "## 6. Apply it: stop exactly at the limit {#apply-stop-at-limit}",
+      "before": "`count <= limit`. It runs one step past every limit, and because `atLimit` compares against a\nvalue the counter has already passed, the flag is true for one cycle and then false for good.",
+      "after": "`count <= limit`. For the limits 5 and 2 used here, it runs one step past the limit:\n`atLimit` is true for one cycle, then false until the counter is reset. At the maximum\n4-bit limit, 15, the counter instead wraps to 0 and keeps counting.",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/en.mdx",
+      "section": "## 8. Summary {#summary}",
+      "before": "| ready vs fired | a true guard makes a rule ready; firing is a separate decision of the scheduler |",
+      "after": "| ready vs fired | true explicit and implicit conditions make a rule ready; firing is a separate decision of the scheduler |",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/ko.mdx",
+      "section": "### 1.1 명시 조건 {#explicit-condition}",
+      "before": "시작 상태를 입력으로 하는 조합 논리가 되고 매 사이클 평가됩니다. 참인 사이클에 `rule`은 준비되고,\n거짓인 사이클에 `rule`은 아무 일도 하지 않으며 그 `rule`이 썼을 모든 레지스터는 값을 유지합니다.",
+      "after": "시작 상태를 입력으로 하는 조합 논리가 되고 매 사이클 평가됩니다. 참이면 3절에서 다룰 method의\n준비 조건도 만족해야 `rule`이 준비됩니다. 거짓이면 이 `rule`은 아무 일도 하지 않으며,\n다른 `rule`이 쓰지 않는 레지스터는 값을 유지합니다.",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/ko.mdx",
+      "section": "### 1.1 명시 조건 {#explicit-condition}",
+      "before": "| 생략하면 | 조건은 `True`이고 `rule`은 매 사이클 준비됩니다 |",
+      "after": "| 생략하면 | 명시 조건은 `True`이지만 호출한 method의 준비 조건이 `rule`을 막을 수 있습니다 |",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/ko.mdx",
+      "section": "### 1.3 준비와 실행 {#ready-and-fired}",
+      "before": "이 과정은 두 단어를 구분합니다. guard가 참이면 `rule`이 **준비**된 것이고, 그 사이클에 실제로",
+      "after": "이 과정은 두 단어를 구분합니다. 명시 조건과 `implicit condition`이 모두 참이면 `rule`이 **준비**된 것이고, 그 사이클에 실제로",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/ko.mdx",
+      "section": "## 6. 적용: 한계값에서 정확히 멈추세요 {#apply-stop-at-limit}",
+      "before": "아래 채점 문제는 `limit` 레지스터와 guard `count <= limit`을 가진 카운터입니다. 모든 한계값을 한\n단계 지나치고, `atLimit`이 카운터가 이미 지나친 값과 비교하므로 플래그는 한 사이클만 참이 된 뒤\n계속 거짓입니다. guard의 비교만 바꾸세요. 실행 전에 2절의 표를 써서 기본 한계값 5와 테스트벤치가",
+      "after": "아래 채점 문제는 `limit` 레지스터와 guard `count <= limit`을 가진 카운터입니다. 여기서 쓰는\n한계값 5와 2에서는 한 단계를 지나치므로 `atLimit`은 한 사이클만 참이 되고, 카운터를 리셋할\n때까지 거짓입니다. 4비트 최댓값 15를 한계값으로 쓰면 0으로 되돌아가 계속 셉니다.\nguard의 비교만 바꾸세요. 실행 전에 2절의 표를 써서 기본 한계값 5와 테스트벤치가",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/ko.mdx",
+      "section": "## 8. 정리 {#summary}",
+      "before": "| 준비와 실행 | 참인 guard는 `rule`을 준비시킵니다. 실행은 스케줄러의 별도 결정입니다 |",
+      "after": "| 준비와 실행 | 명시 조건과 `implicit condition`이 모두 참이면 `rule`이 준비됩니다. 실행은 스케줄러의 별도 결정입니다 |",
+      "reason": "Explicit guard truth alone does not establish readiness or inhibit another writer; <= on a 4-bit maximum limit wraps forever, unlike limits5/2.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/guiding-the-compiler-with-attributes/ko.mdx",
+      "section": "Introduction",
+      "before": "**Run**을 누르면 모든 단계가 차례로 실행됩니다.",
+      "after": "**실행**을 누르면 모든 단계가 차례로 실행됩니다.",
+      "reason": "Match the Korean execution instruction to 실행; preserve assertions and generated-port claims for integrated validation.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/bsv/important-primitives/en.mdx",
+      "section": "### 5.3 Expecting `deq` to change `first` inside the same rule {#expecting-deq-to-change-first}",
+      "before": "Taking two entries in one cycle needs a different structure, such as two FIFOs\nor two cycles.",
+      "after": "Taking two entries needs a different structure, such as two FIFOs, or calls\nspread over two cycles.",
+      "reason": "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/bsv/important-primitives/ko.mdx",
+      "section": "Introduction",
+      "before": "**Run**을 누르면 이 세 단계가 차례로 실행됩니다.",
+      "after": "**실행**을 누르면 이 세 단계가 차례로 실행됩니다.",
+      "reason": "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/bsv/important-primitives/ko.mdx",
+      "section": "### 2.5 예제: 가득 찬 큐는 생산자를, 빈 큐는 소비자를 붙잡습니다 {#example-fifo-backpressure}",
+      "before": "겹친 값이 없습니다. 출력이 없는 사이클은 겨보기에 같아도 원인이 다릅니다. 사이클 2에는",
+      "after": "겹친 값이 없습니다. 출력이 없는 사이클은 겉보기에 같아도 원인이 다릅니다. 사이클 2에는",
+      "reason": "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/bsv/important-primitives/ko.mdx",
+      "section": "### 5.3 같은 `rule` 안에서 `deq`가 `first`를 바꾼다고 생각하기 {#expecting-deq-to-change-first}",
+      "before": "두 번의 `first`는 모두 사이클 시작 시점의 상태를 보므로 `a`와 `b`는 같습니다. 한\n사이클에 항목 두 개를 꺼내려면 FIFO를 두 개 쓰거나 두 사이클에 나누는 식으로 구조를",
+      "after": "두 번의 `first`는 모두 사이클 시작 시점의 상태를 보므로 `a`와 `b`는 같습니다.\n항목 두 개를 꺼내려면 FIFO를 두 개 쓰거나 두 사이클에 나누는 식으로 구조를",
+      "reason": "Correct the Korean typo and execution label; remove the contradiction that two cycles can remove two entries in one cycle.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/en.mdx",
+      "section": "## 5. An ActionValue returns the entry value and schedules the next {#actionvalue-returns-entry-value}",
+      "before": "update. Because returning and reserving happen in one method call, two clients can never\nreceive the same number.",
+      "after": "update. Returning and reserving in one method call prevents clients from receiving the same\nnumber before the 8-bit counter wraps. After 256 accepted calls, numbers repeat.",
+      "reason": "Atomic issue prevents duplicate allocation only until the 8-bit counter wraps; explicitly state repetition after256 accepted calls.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/ko.mdx",
+      "section": "## 5. ActionValue는 진입 값을 반환하고 다음 값을 예약합니다 {#actionvalue-returns-entry-value}",
+      "before": "한 method 호출 안에 있으므로 두 클라이언트가 같은 번호를 받을 수 없습니다.",
+      "after": "한 method 호출 안에 있으므로 8비트 카운터가 한 바퀴 돌기 전에는 두 클라이언트가 같은 번호를\n받지 않습니다. 호출이 256번 받아들여지면 번호가 다시 반복됩니다.",
+      "reason": "Atomic issue prevents duplicate allocation only until the 8-bit counter wraps; explicitly state repetition after256 accepted calls.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "learn/bsv/packages/ko.mdx",
+      "section": "## 9. 확인 문제 {#check-your-understanding}",
+      "before": "5. 인터페이스 타입을 `TypeName(..)` 대신 `TypeName`으로만 공개하는 편이 나은 경우는",
+      "after": "5. 타입을 `TypeName(..)` 대신 `TypeName`으로만 공개하는 편이 나은 경우는",
+      "reason": "The abstraction question applies to types generally, matching its struct answer in both locales rather than restricting Korean to interfaces.",
+      "technicalMeaningChanged": false
+    }
+  ],
+  "technicalCorrections": [
+    {
+      "paths": [
+        "learn/bsv/a-module-and-its-interface/en.mdx",
+        "learn/bsv/a-module-and-its-interface/ko.mdx",
+        "learn/bsv/design-from-a-requirement/en.mdx",
+        "learn/bsv/design-from-a-requirement/ko.mdx"
+      ],
+      "oldAmbiguity": "Value methods were said to return only the stored state, never a transformed value.",
+      "rule": "A value method computes a result without an action; a particular interface contract may require identity readback.",
+      "revisedExplanation": "The unchanged count is required by these practice exercises, not the value-method category.",
+      "evidence": "The value-method starter returns count+1, while the BVI value-method example ExternalAdder computes SUM from arguments. The interface separates observations from Action/ActionValue effects.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/BSV_lang.tex",
+      "section": "Method definitions; BVI value methods",
+      "validationStatus": "Source and bilingual contextual review only; no HDL execution; verified=false."
+    },
+    {
+      "paths": [
+        "learn/bsv/a-module-and-its-interface/chapter.yaml",
+        "learn/bsv/a-module-and-its-interface/en.mdx",
+        "learn/bsv/a-module-and-its-interface/ko.mdx",
+        "learn/bsv/guards-hold-and-stop/en.mdx",
+        "learn/bsv/guards-hold-and-stop/ko.mdx"
+      ],
+      "oldAmbiguity": "An unguarded rule or a true explicit guard was described as sufficient for firing/readiness, and a false guard as holding every affected register.",
+      "rule": "Called-method implicit conditions also constrain enabling, and scheduling decides firing; another firing rule can still write a register.",
+      "revisedExplanation": "Qualify unguarded firing and define ready from explicit plus implicit conditions; qualify hold by absence of other writers.",
+      "evidence": "Tally increment carries count<limit even though drive has no guard; GuardGap includes independent tick/monitor/watchdog. BSV_lang.tex says method implicit conditions control the invoking rule.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/BSV_lang.tex",
+      "section": "Method definitions / Dynamic semantics",
+      "validationStatus": "Official reference and source review; no live scheduling validation; verified=false."
+    },
+    {
+      "paths": [
+        "learn/bsv/bool-bit-and-functions/en.mdx",
+        "learn/bsv/bool-bit-and-functions/ko.mdx"
+      ],
+      "oldAmbiguity": "Reduction was grouped with operations that move bits without computing anything.",
+      "rule": "Unary XOR reduction combines input bits into one parity bit; concatenation and constant-index selection are wiring.",
+      "revisedExplanation": "Separate rearrangement from reduction logic, without changing parity exercises or answers.",
+      "evidence": "BitComposition.bsv returns {body,^body}; body1101011 has five ones so parity1 and framed7. Official operator table names unary xor bit reduction.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/BSV_lang.tex",
+      "section": "Expressions / Operators",
+      "validationStatus": "Source inspection and bit arithmetic; example execution deferred; verified=false."
+    },
+    {
+      "paths": [
+        "learn/bsv/bool-bit-and-functions/en.mdx",
+        "learn/bsv/bool-bit-and-functions/ko.mdx"
+      ],
+      "oldAmbiguity": "The chapter and no-state Check broadly denied functions the ability to describe register updates.",
+      "rule": "A pure UInt#(8)-returning function cannot execute a write; a function can return Action or ActionValue describing work later executed in an action context.",
+      "revisedExplanation": "Scope the question to pure increment and distinguish action-returning functions in its explanation; leave options and answer unchanged.",
+      "evidence": "practice/bsv/expressions/action-value/starter/Main.bsv defines function ActionValue#(UInt#(8)) issueTicket(Reg#(UInt#(8)) next). Official fifoPop returns an actionvalue block, and Function calls permits Action-returning calls as statements.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/BSV_lang.tex",
+      "section": "ActionValue expressions / Function calls",
+      "validationStatus": "Official reference and local source agree; P0066 not rerun; verified=false."
+    },
+    {
+      "paths": [
+        "learn/bsv/design-from-a-requirement/en.mdx",
+        "learn/bsv/design-from-a-requirement/ko.mdx"
+      ],
+      "oldAmbiguity": "A missing else was called an implementation bug, despite the chapter teaching omission as hold; each bug was said to fail exactly one test row.",
+      "rule": "No write in the neither-command case is correct hold; a bad implementation may violate multiple contract cases.",
+      "revisedExplanation": "Use an unintended hold-case write as the defect example and remove exactly-one-row wording.",
+      "evidence": "practice/bsv/modules-and-interfaces/clear-enable-counter/grader/Reference.bsv has if(clear) then else if(enable), with no final else, and method value=q. Reference inspected, not edited.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/BSV_lang.tex",
+      "section": "Registers and conditional actions",
+      "validationStatus": "Read starter/reference and derive branch behavior; no grader run; verified=false."
+    },
+    {
+      "paths": [
+        "learn/bsv/finite-state-machines/en.mdx",
+        "learn/bsv/finite-state-machines/ko.mdx",
+        "examples/bsv/finite-state-machines/comments.ko.yaml"
+      ],
+      "oldAmbiguity": "FSM was said to offer only three methods; the Korean done overlay omitted the initial idle exception.",
+      "rule": "FSM has start, waitTillDone, done, abort. done is true after reset; waitTillDone is ready when done and must be used after starting.",
+      "revisedExplanation": "Add the missing method to human-readable tables and summaries; qualify the overlay as done becoming true again after an already-started run.",
+      "evidence": "Official StmtFSM.tex FSM Interfaces and Methods explicitly enumerates four methods and initial done. AwaitCompletion.bsv uses started && controller.done, as do the other two shared FSM examples.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/StmtFSM.tex",
+      "section": "FSM Interfaces and Methods",
+      "validationStatus": "Official reference checked; existing executable code and English overlay key unchanged; verified=false."
+    },
+    {
+      "paths": [
+        "learn/bsv/guards-hold-and-stop/en.mdx",
+        "learn/bsv/guards-hold-and-stop/ko.mdx"
+      ],
+      "oldAmbiguity": "The <= limit bug was said to stop one step beyond every limit and leave atLimit permanently false.",
+      "rule": "With Bit#(4) count and limit15, count<=limit is always true and the update wraps15 to0; limits5/2 instead settle6/3 until reset.",
+      "revisedExplanation": "Scope the overshoot description to the illustrated limits and explicitly describe the maximal-width wrap case.",
+      "evidence": "The guarded-counter starter declares both count and limit Bit#(4), rule count<=limit, and count<=count+1. Reference changes only the guard to <. Finite-domain arithmetic check evaluates all16 counts against15 and verifies (15+1)&15=0.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/BSV_lang.tex",
+      "section": "Sized bit vectors and arithmetic types",
+      "validationStatus": "Source and finite-domain arithmetic checked; HDL integration pending; verified=false."
+    },
+    {
+      "paths": [
+        "learn/bsv/methods-value-action-actionvalue/en.mdx",
+        "learn/bsv/methods-value-action-actionvalue/ko.mdx"
+      ],
+      "oldAmbiguity": "Atomic ticket allocation was said to prevent two clients ever receiving the same number.",
+      "rule": "A Bit#(8) register incremented once per accepted allocation has256 states and repeats after256 accepted calls.",
+      "revisedExplanation": "Limit uniqueness to before wrap and state the repetition period.",
+      "evidence": "ActionValueMethod.bsv next is Bit#(8), starts1, schedules next+1 and returns next. A finite-domain arithmetic check follows256 updates modulo256 and returns to1 with256 unique pre-wrap states.",
+      "source": "https://github.com/B-Lang-org/bsc/blob/main/doc/BSV_ref_guide/BSV_lang.tex",
+      "section": "Sized bit vectors and arithmetic types",
+      "validationStatus": "Source and finite-domain arithmetic checked; HDL integration pending; verified=false."
+    }
+  ],
+  "unresolved": [
+    {
+      "paths": [
+        "learn/bsv/packages/en.mdx",
+        "learn/bsv/packages/ko.mdx"
+      ],
+      "evidence": "Section6.4 says limit=7 gives the same output. Top.bsv drive still has no explicit guard, so both drive and stop can be ready when count=5 if increment remains ready; $display/$finish order is compiler-specific. Section1.1 also presents export-before-import as the order, while the re-export snippet places import first.",
+      "question": "Does the pinned bsc/Icarus build print an extra value=5 line for limit7, and is package import/export ordering required or conventional?",
+      "checkNeeded": "Coordinator should compile/run the exact limit7 and reordered-package variants, preserve source contracts, then amend only the prose supported by those results.",
+      "status": "Unresolved; no output/order claim guessed or changed."
+    },
+    {
+      "paths": [
+        "learn/bsv/embedding-c-in-bsv/en.mdx",
+        "learn/bsv/embedding-c-in-bsv/ko.mdx"
+      ],
+      "evidence": "The prose states char versus unsigned-char carrier sizing, exact loader exit127, and that mismatched C widths still load/run with corrupted values. The shared C sources show intended uint8_t/uint32_t signatures but not generated VPI prototypes or ABI-mismatch experiments.",
+      "question": "Which generated prototypes and loader outcomes hold on the pinned lab runtime, especially for signed char carriers or pointer/width mismatches?",
+      "checkNeeded": "Coordinator should inspect generated vpi_wrapper prototypes and reproduce supported missing-symbol cases; do not promise a deterministic result for an ABI mismatch without evidence.",
+      "status": "Unresolved runtime/ABI claims retained pending integration; no C or executable YAML changes."
+    },
+    {
+      "paths": [
+        "learn/bsv/finite-state-machines/en.mdx",
+        "learn/bsv/finite-state-machines/ko.mdx",
+        "learn/bsv/guiding-the-compiler-with-attributes/en.mdx",
+        "learn/bsv/guiding-the-compiler-with-attributes/ko.mdx",
+        "learn/bsv/embedding-rtl-in-bsv/en.mdx",
+        "learn/bsv/embedding-rtl-in-bsv/ko.mdx",
+        "learn/bsv/lexical-elements/en.mdx",
+        "learn/bsv/lexical-elements/ko.mdx"
+      ],
+      "evidence": "Several Checks describe prior runs of inline variants: par same-register G0036/G0117 and x=2, urgency G0021, false-exclusive R0001, ExtBuffer omitted-ready scheduling, and macro comma P0146. Those complete experimental fixtures are not the shared source examples read here.",
+      "question": "Can the coordinator reproduce each version-specific diagnostic and result with the pinned toolchain and complete fixture?",
+      "checkNeeded": "Run focused integrated textbook diagnostics, shared examples and activity-model checks. Keep existing answers protected until an evidence-backed integration decision.",
+      "status": "Not newly verified; source-level semantics compared across locales, exact diagnostics remain pending."
+    }
+  ],
+  "checks": {
+    "assignedPaths": 79,
+    "reviewedPaths": 79,
+    "changedContentFiles": 20,
+    "retainedContentFiles": 59,
+    "sharedSourceFilesRead": 44,
+    "practiceStartersRead": 28,
+    "practiceReferencesRead": 2,
+    "completeBilingualChapters": 12,
+    "checksPerLocale": 67,
+    "crossLocaleOptionPositions": [
+      {
+        "chapter": "a-module-and-its-interface",
+        "checks": 6,
+        "same": true
+      },
+      {
+        "chapter": "bool-bit-and-functions",
+        "checks": 5,
+        "same": true
+      },
+      {
+        "chapter": "design-from-a-requirement",
+        "checks": 3,
+        "same": true
+      },
+      {
+        "chapter": "embedding-c-in-bsv",
+        "checks": 6,
+        "same": true
+      },
+      {
+        "chapter": "embedding-rtl-in-bsv",
+        "checks": 8,
+        "same": true
+      },
+      {
+        "chapter": "finite-state-machines",
+        "checks": 4,
+        "same": true
+      },
+      {
+        "chapter": "guards-hold-and-stop",
+        "checks": 5,
+        "same": true
+      },
+      {
+        "chapter": "guiding-the-compiler-with-attributes",
+        "checks": 8,
+        "same": true
+      },
+      {
+        "chapter": "important-primitives",
+        "checks": 7,
+        "same": true
+      },
+      {
+        "chapter": "lexical-elements",
+        "checks": 7,
+        "same": true
+      },
+      {
+        "chapter": "methods-value-action-actionvalue",
+        "checks": 5,
+        "same": true
+      },
+      {
+        "chapter": "packages",
+        "checks": 3,
+        "same": true
+      }
+    ],
+    "protectedMdxComparisons": {
+      "count": 102,
+      "allUnchanged": true,
+      "contracts": [
+        "fenced executable code",
+        "heading IDs",
+        "activity IDs",
+        "option arrays and order",
+        "answer values",
+        "URLs, Ref targets and Example file attributes",
+        "PredictTable model and cycles"
+      ]
+    },
+    "yamlMachineFieldsAndOverlayKeys": [
+      {
+        "path": "examples/bsv/finite-state-machines/comments.ko.yaml",
+        "equal": true
+      },
+      {
+        "path": "learn/bsv/a-module-and-its-interface/chapter.yaml",
+        "equal": true
+      },
+      {
+        "path": "learn/bsv/bool-bit-and-functions/chapter.yaml",
+        "equal": true
+      }
+    ],
+    "finiteDomainArithmetic": {
+      "allFourBitCountsAtMost15": true,
+      "fourBitWrap": 0,
+      "ticketPeriod": 1,
+      "ticketUniqueBeforeWrap": 256
+    },
+    "lsp": "YAML diagnostics unavailable: yaml-language-server is not installed. JSON diagnostics unavailable: biome is not installed. Native YAML parsing and JSON serialization checks passed. No dependency install or configuration edit attempted under the assigned-path restriction.",
+    "integration": "Not run by request: no builds, servers, global tests or live suites. Every file row verified=false; coordinator owns integration and unresolved runtime checks."
+  }
+}

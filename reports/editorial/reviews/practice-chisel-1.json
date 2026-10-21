@@ -1,0 +1,1132 @@
+{
+  "reviewer": "practice-chisel-1",
+  "files": [
+    {
+      "path": "practice/chisel/bundles-and-vecs/byte-swap/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained byte-position reasoning, hexadecimal byte grouping, completion conditions, and halfword transfer experiment.",
+      "verified": false,
+      "reviewEvidence": "Compared ByteSwap ports and bytes view with starter/Main.scala and grader/Reference.scala: starter repacks bytes.asUInt; reference reverses Vec elements before packing. Public words 11223344, 000000ff, deadbeef map to 44332211, ff000000, efbeadde. Reviewed single-bit completion condition, Cat versus Vec ordering hints, and 16-bit-half transfer experiment. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales require reversal of four bytes, not hexadecimal digits or 16-bit halves; both retain the bytes declaration and 32-bit ports."
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/byte-swap/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Kept element-zero table (44 at bytes(0), 11 at bytes(3)) and byte-versus-halfword explanation; replaced Starter/starter with 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Compared ByteSwap ports and bytes view with starter/Main.scala and grader/Reference.scala: starter repacks bytes.asUInt; reference reverses Vec elements before packing. Public words 11223344, 000000ff, deadbeef map to 44332211, ff000000, efbeadde. Reviewed single-bit completion condition, Cat versus Vec ordering hints, and 16-bit-half transfer experiment. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales require reversal of four bytes, not hexadecimal digits or 16-bit halves; both retain the bytes declaration and 32-bit ports."
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/byte-swap/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained bilingual byte-Vec packing descriptions; implementation, order 8, vec relatedExample, ByteSwap top, runCommand and waveform unchanged.",
+      "verified": false,
+      "reviewEvidence": "Compared ByteSwap ports and bytes view with starter/Main.scala and grader/Reference.scala: starter repacks bytes.asUInt; reference reverses Vec elements before packing. Public words 11223344, 000000ff, deadbeef map to 44332211, ff000000, efbeadde. Reviewed single-bit completion condition, Cat versus Vec ordering hints, and 16-bit-half transfer experiment. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales require reversal of four bytes, not hexadecimal digits or 16-bit halves; both retain the bytes declaration and 32-bit ports."
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/status-word/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained external-layout table and one-declaration/two-conversions diagnosis; sample bit arithmetic agrees with source.",
+      "verified": false,
+      "reviewEvidence": "Read Status field declarations in both implementations: starter valid/count/channel, reference valid/channel/count. Calculated starter packed 891d and raw a00f -> channel 7, count 401; corrected layout d123 and valid 1/channel 2/count 00f. Reviewed both conversion directions, declaration-order hints and valid-at-bit-zero variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "KO table and EN table specify identical valid/channel/count widths and positions; neither allows a pack-only repair."
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/status-word/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Kept 15/14–12/11–0 layout, both unpack outcomes and declaration-order reasoning; standardized 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Read Status field declarations in both implementations: starter valid/count/channel, reference valid/channel/count. Calculated starter packed 891d and raw a00f -> channel 7, count 401; corrected layout d123 and valid 1/channel 2/count 00f. Reviewed both conversion directions, declaration-order hints and valid-at-bit-zero variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "KO table and EN table specify identical valid/channel/count widths and positions; neither allows a pack-only repair."
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/status-word/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained status-format titles and descriptions of a wrong 16-bit Bundle layout; verification, order 7, bundle link and StatusWord execution fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Read Status field declarations in both implementations: starter valid/count/channel, reference valid/channel/count. Calculated starter packed 891d and raw a00f -> channel 7, count 401; corrected layout d123 and valid 1/channel 2/count 00f. Reviewed both conversion directions, declaration-order hints and valid-at-bit-zero variation. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "KO table and EN table specify identical valid/channel/count widths and positions; neither allows a pack-only repair."
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/fan-override/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained last-applicable-connection diagnosis, exhaustive otherwise explanation, threshold boundaries and fault override hints.",
+      "verified": false,
+      "reviewEvidence": "Compared separate when blocks and reference ordering: starter fault assignment precedes an exhaustive temperature chain; reference fault assignment follows it. Reviewed thresholds 49/50/79/80, public 30/65/90/30 temperatures with false/false/false/true faults, unprinted hot-fault case and boost variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales distinguish first-true branch selection inside a chain from later applicable connections in separate blocks; fault must win for all 256 temperatures."
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/fan-override/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Kept source-order explanation and all temperature/fault conditions; standardized 시작 코드 without changing conditional-priority reasoning.",
+      "verified": false,
+      "reviewEvidence": "Compared separate when blocks and reference ordering: starter fault assignment precedes an exhaustive temperature chain; reference fault assignment follows it. Reviewed thresholds 49/50/79/80, public 30/65/90/30 temperatures with false/false/false/true faults, unprinted hot-fault case and boost variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales distinguish first-true branch selection inside a chain from later applicable connections in separate blocks; fault must win for all 256 temperatures."
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/fan-override/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained full-speed fault descriptions and titles; verification, order 6, wire-when link and FanControl top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Compared separate when blocks and reference ordering: starter fault assignment precedes an exhaustive temperature chain; reference fault assignment follows it. Reviewed thresholds 49/50/79/80, public 30/65/90/30 temperatures with false/false/false/true faults, unprinted hot-fault case and boost variation. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales distinguish first-true branch selection inside a chain from later applicable connections in separate blocks; fault must win for all 256 temperatures."
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/parity-frame/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Named xorR explicitly and separated XOR logic from Cat wiring; retained all parity outcomes and odd-parity activity."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Named xorR explicitly and separated XOR logic from Cat wiring; retained all parity outcomes and odd-parity activity.",
+      "verified": false,
+      "reviewEvidence": "Starter directly drives UInt(7.W) data into UInt(8.W) frame; reference uses Cat(io.data.xorR, io.data). Reviewed 00/01/03/55/7f public cases, 81-versus-03 misplaced-parity diagnostic, 128-value completion, reduction hints and odd-parity variation. Arithmetic model checked even frame parity and unchanged low seven bits for all 128 values. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales put data in bits 6–0, parity in bit 7, and require even total ones; the odd-parity variation requires inversion rather than moving data."
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/parity-frame/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Named xorR explicitly, separated XOR logic from concatenation wiring, and standardized 시작 코드; retained full parity explanation.",
+      "verified": false,
+      "reviewEvidence": "Starter directly drives UInt(7.W) data into UInt(8.W) frame; reference uses Cat(io.data.xorR, io.data). Reviewed 00/01/03/55/7f public cases, 81-versus-03 misplaced-parity diagnostic, 128-value completion, reduction hints and odd-parity variation. Arithmetic model checked even frame parity and unchanged low seven bits for all 128 values. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales put data in bits 6–0, parity in bit 7, and require even total ones; the odd-parity variation requires inversion rather than moving data."
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/parity-frame/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained seven-data-bits-plus-high-parity descriptions; implementation, order 5, operators link and ParityFrame top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter directly drives UInt(7.W) data into UInt(8.W) frame; reference uses Cat(io.data.xorR, io.data). Reviewed 00/01/03/55/7f public cases, 81-versus-03 misplaced-parity diagnostic, 128-value completion, reduction hints and odd-parity variation. Arithmetic model checked even frame parity and unchanged low seven bits for all 128 values. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales put data in bits 6–0, parity in bit 7, and require even total ones; the odd-parity variation requires inversion rather than moving data."
+    },
+    {
+      "path": "practice/chisel/data-types/carry-adder/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Made subtraction experiment explicitly reuse 4-bit inputs to avoid unsized-literal or host-language arithmetic ambiguity; retained addition diagnosis."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Made subtraction experiment explicitly reuse 4-bit inputs to avoid unsized-literal or host-language arithmetic ambiguity; retained addition diagnosis.",
+      "verified": false,
+      "reviewEvidence": "Compared io.a + io.b with reference io.a +& io.b, both UInt(4.W), and UInt(5.W) sum. Public 3+4/9+8/15+15 produce starter 7/1/14 versus intended 7/17/30. Reviewed carry bit 4, sink-padding explanation and subtraction experiment. Pinned Bits.scala defines expanding width max+1 and constant-width subtraction tail(1); fixed-width arithmetic model gives 14 versus 30 for 4-bit a=3,b=5. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "KO and EN both distinguish result-expression width from sink width and now give identical fixed-width subtraction premises."
+    },
+    {
+      "path": "practice/chisel/data-types/carry-adder/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Specified same 4-bit operands in subtraction experiment and standardized 시작 코드; retained 자리올림 and 0-extension explanations.",
+      "verified": false,
+      "reviewEvidence": "Compared io.a + io.b with reference io.a +& io.b, both UInt(4.W), and UInt(5.W) sum. Public 3+4/9+8/15+15 produce starter 7/1/14 versus intended 7/17/30. Reviewed carry bit 4, sink-padding explanation and subtraction experiment. Pinned Bits.scala defines expanding width max+1 and constant-width subtraction tail(1); fixed-width arithmetic model gives 14 versus 30 for 4-bit a=3,b=5. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "KO and EN both distinguish result-expression width from sink width and now give identical fixed-width subtraction premises."
+    },
+    {
+      "path": "practice/chisel/data-types/carry-adder/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained +& title and 4-bit-to-5-bit carry description; implementation, order 4, expanding-add link and CarryAdder top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Compared io.a + io.b with reference io.a +& io.b, both UInt(4.W), and UInt(5.W) sum. Public 3+4/9+8/15+15 produce starter 7/1/14 versus intended 7/17/30. Reviewed carry bit 4, sink-padding explanation and subtraction experiment. Pinned Bits.scala defines expanding width max+1 and constant-width subtraction tail(1); fixed-width arithmetic model gives 14 versus 30 for 4-bit a=3,b=5. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "KO and EN both distinguish result-expression width from sink width and now give identical fixed-width subtraction premises."
+    },
+    {
+      "path": "practice/chisel/data-types/signed-offset/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Scoped no-extension statement to asUInt/asSInt rather than every possible cast; retained signed-extension order and modulo reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Scoped no-extension statement to asUInt/asSInt rather than every possible cast; retained signed-extension order and modulo reasoning.",
+      "verified": false,
+      "reviewEvidence": "Starter adds base + delta.asUInt; reference adds base.asSInt + delta and converts result asUInt. Reviewed signed range −8..7, modulo-256 wrap, starter 103/115/108/1 versus intended 103/99/92/1, sign-bit copies versus zero extension, and base=200 variation. Arithmetic model compared signed reinterpretation with unsigned modular sum for all 4096 base/delta pairs. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales preserve original port types and require modulo-256 behavior for positive and negative offsets; signed reinterpretation of base does not change low eight sum bits."
+    },
+    {
+      "path": "practice/chisel/data-types/signed-offset/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Scoped bit-reinterpretation statements to asUInt/asSInt and standardized 시작 코드; retained four-step −1 trace and wrap conditions.",
+      "verified": false,
+      "reviewEvidence": "Starter adds base + delta.asUInt; reference adds base.asSInt + delta and converts result asUInt. Reviewed signed range −8..7, modulo-256 wrap, starter 103/115/108/1 versus intended 103/99/92/1, sign-bit copies versus zero extension, and base=200 variation. Arithmetic model compared signed reinterpretation with unsigned modular sum for all 4096 base/delta pairs. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales preserve original port types and require modulo-256 behavior for positive and negative offsets; signed reinterpretation of base does not change low eight sum bits."
+    },
+    {
+      "path": "practice/chisel/data-types/signed-offset/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained signed-offset titles and negative-offset diagnosis; verification, order 3, literal-widths link and SignedOffset top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter adds base + delta.asUInt; reference adds base.asSInt + delta and converts result asUInt. Reviewed signed range −8..7, modulo-256 wrap, starter 103/115/108/1 versus intended 103/99/92/1, sign-bit copies versus zero extension, and base=200 variation. Arithmetic model compared signed reinterpretation with unsigned modular sum for all 4096 base/delta pairs. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales preserve original port types and require modulo-256 behavior for positive and negative offsets; signed reinterpretation of base does not change low eight sum bits."
+    },
+    {
+      "path": "practice/chisel/enumerations/opcode-gaps/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained sparse-encoding diagnosis, unintended-0x24 reasoning and declaration-reordering activity; official source resolves its deliberate elaboration-error trap.",
+      "verified": false,
+      "reviewEvidence": "Compared Opcode declarations: bare branch Value follows store=0x23 in starter, while reference explicitly assigns branch=0x63; jal remains 0x6f. Reviewed five legal patterns, illegal 0x05, 123 invalid patterns, memory/control valid gating, bits pass-through and 0x24 variation. Official v6.7.0 ChiselEnum.scala increments id after Value and rejects explicit values below next id, so moving branch 0x63 after jal 0x6f fails enum initialization rather than changing runtime decode. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "KO legal-opcode table and EN prose list agree on all five codes; safe validity flag, memory/control outputs and unchanged bits are equivalent."
+    },
+    {
+      "path": "practice/chisel/enumerations/opcode-gaps/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Kept all opcode values, validity/classification meaning and reordering activity; standardized 시작 코드 only.",
+      "verified": false,
+      "reviewEvidence": "Compared Opcode declarations: bare branch Value follows store=0x23 in starter, while reference explicitly assigns branch=0x63; jal remains 0x6f. Reviewed five legal patterns, illegal 0x05, 123 invalid patterns, memory/control valid gating, bits pass-through and 0x24 variation. Official v6.7.0 ChiselEnum.scala increments id after Value and rejects explicit values below next id, so moving branch 0x63 after jal 0x6f fails enum initialization rather than changing runtime decode. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "KO legal-opcode table and EN prose list agree on all five codes; safe validity flag, memory/control outputs and unchanged bits are equivalent."
+    },
+    {
+      "path": "practice/chisel/enumerations/opcode-gaps/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained bilingual ChiselEnum opcode-decoder descriptions; verification, order 19, enum-cast link and OpcodeDecode top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Compared Opcode declarations: bare branch Value follows store=0x23 in starter, while reference explicitly assigns branch=0x63; jal remains 0x6f. Reviewed five legal patterns, illegal 0x05, 123 invalid patterns, memory/control valid gating, bits pass-through and 0x24 variation. Official v6.7.0 ChiselEnum.scala increments id after Value and rejects explicit values below next id, so moving branch 0x63 after jal 0x6f fails enum initialization rather than changing runtime decode. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "KO legal-opcode table and EN prose list agree on all five codes; safe validity flag, memory/control outputs and unchanged bits are equivalent."
+    },
+    {
+      "path": "practice/chisel/enumerations/traffic-light/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained enum-width growth, tick-to-next-line observation timing, state hold/reset and symbolic comparisons.",
+      "verified": false,
+      "reviewEvidence": "Starter Light has sRed/sGreen, red->green->red, and stop only in red; reference appends sYellow, adds yellow->red, routes green->yellow and tests red/yellow for stop. Public loop peeks before clock.step and ticks on even cycles; model predicts states 0,1,1,2,2,0,0,1 and stop low in cycles 1,2,7. Reviewed hold/reset requirements, missing-yellow-branch hint and fourth-state numbering variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales require red/green/yellow encodings 0/1/2, two-bit enum, tick-qualified transitions and stop in red/yellow only."
+    },
+    {
+      "path": "practice/chisel/enumerations/traffic-light/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Kept table, next-cycle observation instructions and enum-width reasoning; standardized 시작 코드 in prose while preserving heading text and anchors.",
+      "verified": false,
+      "reviewEvidence": "Starter Light has sRed/sGreen, red->green->red, and stop only in red; reference appends sYellow, adds yellow->red, routes green->yellow and tests red/yellow for stop. Public loop peeks before clock.step and ticks on even cycles; model predicts states 0,1,1,2,2,0,0,1 and stop low in cycles 1,2,7. Reviewed hold/reset requirements, missing-yellow-branch hint and fourth-state numbering variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales require red/green/yellow encodings 0/1/2, two-bit enum, tick-qualified transitions and stop in red/yellow only."
+    },
+    {
+      "path": "practice/chisel/enumerations/traffic-light/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained green-to-red yellow-phase descriptions; implementation, order 18, fsm link and TrafficLight top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter Light has sRed/sGreen, red->green->red, and stop only in red; reference appends sYellow, adds yellow->red, routes green->yellow and tests red/yellow for stop. Public loop peeks before clock.step and ticks on even cycles; model predicts states 0,1,1,2,2,0,0,1 and stop low in cycles 1,2,7. Reviewed hold/reset requirements, missing-yellow-branch hint and fourth-state numbering variation. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales require red/green/yellow encodings 0/1/2, two-bit enum, tick-qualified transitions and stop in red/yellow only."
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/gated-handshake/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Corrected claim that both forward signals are gated: only out.valid is gated, out.bits follows input directly."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Corrected claim that both forward signals are gated: only out.valid is gated, out.bits follows input directly.",
+      "verified": false,
+      "reviewEvidence": "Read Valve forward assignments: out.bits := in.bits is ungated, out.valid := in.valid && open; starter in.ready=false, reference out.ready && open. Public in.valid is always true and producer increments only on sent; model transfers values 1,2,3,4 at cycles 0,3,4,7. Reviewed closed-ready cycle 2, fire equivalence, duplication/loss hints and even-value variation (producer begins with odd 1 and would stall). Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "EN now matches KO and executable forward wiring; both require producer and consumer fire equality, not suppression of payload-bit changes while closed."
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/gated-handshake/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Kept already-correct distinction between payload forwarding and valid gating; standardized 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Read Valve forward assignments: out.bits := in.bits is ungated, out.valid := in.valid && open; starter in.ready=false, reference out.ready && open. Public in.valid is always true and producer increments only on sent; model transfers values 1,2,3,4 at cycles 0,3,4,7. Reviewed closed-ready cycle 2, fire equivalence, duplication/loss hints and even-value variation (producer begins with odd 1 and would stall). Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "EN now matches KO and executable forward wiring; both require producer and consumer fire equality, not suppression of payload-bit changes while closed."
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/gated-handshake/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Replaced unnatural 전송에 합의하게 with 같은 전송을 인식하게 in Korean description; all forward/backward handshake conditions and machine fields (implementation/order 17/decoupled-queue/Valve) unchanged."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced unnatural 전송에 합의하게 with 같은 전송을 인식하게 in Korean description; all forward/backward handshake conditions and machine fields (implementation/order 17/decoupled-queue/Valve) unchanged.",
+      "verified": false,
+      "reviewEvidence": "Read Valve forward assignments: out.bits := in.bits is ungated, out.valid := in.valid && open; starter in.ready=false, reference out.ready && open. Public in.valid is always true and producer increments only on sent; model transfers values 1,2,3,4 at cycles 0,3,4,7. Reviewed closed-ready cycle 2, fire equivalence, duplication/loss hints and even-value variation (producer begins with odd 1 and would stall). Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "EN now matches KO and executable forward wiring; both require producer and consumer fire equality, not suppression of payload-bit changes while closed."
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Replaced previous-printed-line wording with previous-cycle input and explicitly handled omitted cycle 0; retained type-loss diagnosis."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced previous-printed-line wording with previous-cycle input and explicitly handled omitted cycle 0; retained type-loss diagnosis.",
+      "verified": false,
+      "reviewEvidence": "Starter stage is Reg(new Link), := receives TaggedLink but retains only data/valid; out.tag is wired directly from input. Reference stage is Reg(new TaggedLink) and drives out as a whole. Public sequence is (10,1,1),(20,1,2),(30,0,3),(40,1,4),(0,0,0); cycle 0 is omitted by if(cycle > 0). Reviewed first printed cycle 1, copying all fields even when valid=0, no separate tag register intent, and :<>= mismatch variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales now specify first printed output (10,1,1), then complete previous-cycle fields; no request-valid condition was added to unconditional register behavior."
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Made first printed cycle 1 refer to unprinted cycle 0 input, corrected later trace wording and standardized 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Starter stage is Reg(new Link), := receives TaggedLink but retains only data/valid; out.tag is wired directly from input. Reference stage is Reg(new TaggedLink) and drives out as a whole. Public sequence is (10,1,1),(20,1,2),(30,0,3),(40,1,4),(0,0,0); cycle 0 is omitted by if(cycle > 0). Reviewed first printed cycle 1, copying all fields even when valid=0, no separate tag register intent, and :<>= mismatch variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales now specify first printed output (10,1,1), then complete previous-cycle fields; no request-valid condition was added to unconditional register behavior."
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained next-request tag symptom and one-cycle delay descriptions; verification, order 16, bundle-inheritance link and Retime top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter stage is Reg(new Link), := receives TaggedLink but retains only data/valid; out.tag is wired directly from input. Reference stage is Reg(new TaggedLink) and drives out as a whole. Public sequence is (10,1,1),(20,1,2),(30,0,3),(40,1,4),(0,0,0); cycle 0 is omitted by if(cycle > 0). Reviewed first printed cycle 1, copying all fields even when valid=0, no separate tag register intent, and :<>= mismatch variation. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales now specify first printed output (10,1,1), then complete previous-cycle fields; no request-valid condition was added to unconditional register behavior."
+    },
+    {
+      "path": "practice/chisel/introduction/constant-scaler/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Made term explicitly eight-bit modulo 256 and removed claim hardware-node values exist only in simulation; retained Scala if versus hardware selection reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Made term explicitly eight-bit modulo 256 and removed claim hardware-node values exist only in simulation; retained Scala if versus hardware selection reasoning.",
+      "verified": false,
+      "reviewEvidence": "Read scale loop and both calls. Starter never updates total; reference tests Scala ((factor >> bit) & 1) then rebinds total before term=term+term. Eight-bit + keeps doubled terms modulo 256. Public inputs 1,2,3,25,30; two elaboration lines precede simulation prints. Model gives input3 -> 30/21 and input30 -> 44/210; variation factor255 selects eight terms and produces 255/254 for input1/2. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales keep one shared scale method, factors 0..255, same two output calls, decision-before-doubling order and modulo-256 results."
+    },
+    {
+      "path": "practice/chisel/introduction/constant-scaler/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Made term table modulo-256 precise, distinguished node references from signal values in simulation/real hardware and standardized 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Read scale loop and both calls. Starter never updates total; reference tests Scala ((factor >> bit) & 1) then rebinds total before term=term+term. Eight-bit + keeps doubled terms modulo 256. Public inputs 1,2,3,25,30; two elaboration lines precede simulation prints. Model gives input3 -> 30/21 and input30 -> 44/210; variation factor255 selects eight terms and produces 255/254 for input1/2. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales keep one shared scale method, factors 0..255, same two output calls, decision-before-doubling order and modulo-256 results."
+    },
+    {
+      "path": "practice/chisel/introduction/constant-scaler/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Replaced 엘라보레이션 phrasing with generator-loop wording and explicit Scala-if bit test in Korean description; implementation, order 1, generator link and Scalers top unchanged."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced 엘라보레이션 phrasing with generator-loop wording and explicit Scala-if bit test in Korean description; implementation, order 1, generator link and Scalers top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Read scale loop and both calls. Starter never updates total; reference tests Scala ((factor >> bit) & 1) then rebinds total before term=term+term. Eight-bit + keeps doubled terms modulo 256. Public inputs 1,2,3,25,30; two elaboration lines precede simulation prints. Model gives input3 -> 30/21 and input30 -> 44/210; variation factor255 selects eight terms and produces 255/254 for input1/2. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales keep one shared scale method, factors 0..255, same two output calls, decision-before-doubling order and modulo-256 results."
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Replaced universally-too-large claim with wrong-for-nonzero-public-inputs statement and clarified elaboration lines count expressions before optimization."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced universally-too-large claim with wrong-for-nonzero-public-inputs statement and clarified elaboration lines count expressions before optimization.",
+      "verified": false,
+      "reviewEvidence": "Starter gain loops 1 to bias, reference loops 1 to doublings; both add bias.U afterward and keep calls (2,3)/(1,1). Public inputs 0,1,5,20 expose extra generated doubling except zero. Arithmetic counterexamples: input0 starter/correct both3; input40 starter67 versus correct163 after modulo256, disproving universally-too-large wording. Reviewed counts per call, matching-arguments masking, fixed-bound anti-fix and (0,7) variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales preserve gain formula, fixed public arguments and modulo256 behavior; output comparison no longer promises ordering under wraparound."
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Matched bounded public-input symptom and expression-before-optimization count; standardized 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Starter gain loops 1 to bias, reference loops 1 to doublings; both add bias.U afterward and keep calls (2,3)/(1,1). Public inputs 0,1,5,20 expose extra generated doubling except zero. Arithmetic counterexamples: input0 starter/correct both3; input40 starter67 versus correct163 after modulo256, disproving universally-too-large wording. Reviewed counts per call, matching-arguments masking, fixed-bound anti-fix and (0,7) variation. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales preserve gain formula, fixed public arguments and modulo256 behavior; output comparison no longer promises ordering under wraparound."
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained count-ELABORATE diagnosis and both output descriptions; verification, order 2, generator link and Gains top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter gain loops 1 to bias, reference loops 1 to doublings; both add bias.U afterward and keep calls (2,3)/(1,1). Public inputs 0,1,5,20 expose extra generated doubling except zero. Arithmetic counterexamples: input0 starter/correct both3; input40 starter67 versus correct163 after modulo256, disproving universally-too-large wording. Reviewed counts per call, matching-arguments masking, fixed-bound anti-fix and (0,7) variation. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales preserve gain formula, fixed public arguments and modulo256 behavior; output comparison no longer promises ordering under wraparound."
+    },
+    {
+      "path": "practice/chisel/memories/read-valid/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Added undefined-disabled-read warning and initialization/same-address read-write boundary; retained one-cycle validity, reset and idle-gap reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Added undefined-disabled-read warning and initialization/same-address read-write boundary; retained one-cycle validity, reset and idle-gap reasoning.",
+      "verified": false,
+      "reviewEvidence": "Compared Scratchpad read and valid assignments: SyncReadMem(16, UInt(8.W)) read(raddr,ren), starter rvalid=ren, reference RegNext(ren,false.B). Public initializes addresses0..3 to11/22/33/44 and issues read2,idle,read0,read3,idle,idle; intended valid cycles1/3/4 carry33/11/44. Read entire private TrustedTestbench.v for reset priority and mixed different-address traffic; it avoids same-address collision. Official memories guidance says disabled synchronous reads and simultaneous same-address reads/writes have undefined data. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales align valid with prior enabled read and distinguish known data from idle/undefined observations. New collision boundary describes existing memory semantics, not a new grading rule."
+    },
+    {
+      "path": "practice/chisel/memories/read-valid/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Added matching undefined-data and initialization boundary notes and standardized 시작 코드; kept latency and reset requirements.",
+      "verified": false,
+      "reviewEvidence": "Compared Scratchpad read and valid assignments: SyncReadMem(16, UInt(8.W)) read(raddr,ren), starter rvalid=ren, reference RegNext(ren,false.B). Public initializes addresses0..3 to11/22/33/44 and issues read2,idle,read0,read3,idle,idle; intended valid cycles1/3/4 carry33/11/44. Read entire private TrustedTestbench.v for reset priority and mixed different-address traffic; it avoids same-address collision. Official memories guidance says disabled synchronous reads and simultaneous same-address reads/writes have undefined data. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales align valid with prior enabled read and distinguish known data from idle/undefined observations. New collision boundary describes existing memory semantics, not a new grading rule."
+    },
+    {
+      "path": "practice/chisel/memories/read-valid/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained synchronous read-return-cycle descriptions; implementation, order 14, read-latency link and Scratchpad top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Compared Scratchpad read and valid assignments: SyncReadMem(16, UInt(8.W)) read(raddr,ren), starter rvalid=ren, reference RegNext(ren,false.B). Public initializes addresses0..3 to11/22/33/44 and issues read2,idle,read0,read3,idle,idle; intended valid cycles1/3/4 carry33/11/44. Read entire private TrustedTestbench.v for reset priority and mixed different-address traffic; it avoids same-address collision. Official memories guidance says disabled synchronous reads and simultaneous same-address reads/writes have undefined data. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales align valid with prior enabled read and distinguish known data from idle/undefined observations. New collision boundary describes existing memory semantics, not a new grading rule."
+    },
+    {
+      "path": "practice/chisel/memories/regfile-read/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Qualified SRAM mapping and replaced few-flip-flops claim with 64 storage bits plus read-selection logic and target-dependent implementation."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Qualified SRAM mapping and replaced few-flip-flops claim with 64 storage bits plus read-selection logic and target-dependent implementation.",
+      "verified": false,
+      "reviewEvidence": "Starter regs=SyncReadMem(8,UInt(8.W)); reference replaces only type with Mem, retaining write and two read calls. Public fills 10*r+1, then reads (3,5),(0,7),(2,2),(6,1),(6,1); correct pairs31/51,1/71,21/21,61/11,61/11. Read entire private TrustedTestbench.v: compares old model before edge then applies write at edge; tests all read-address pairs and same-address writes. Official Mem.scala documents same-cycle combinational reads and rising-edge writes. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales keep pre-edge old value/post-edge updated value, both read ports, same-address dual reads and changing-address diagnosis; physical mapping is no longer guaranteed."
+    },
+    {
+      "path": "practice/chisel/memories/regfile-read/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Matched target-dependent mapping and 64-bit-plus-selection explanation; standardized 시작 코드.",
+      "verified": false,
+      "reviewEvidence": "Starter regs=SyncReadMem(8,UInt(8.W)); reference replaces only type with Mem, retaining write and two read calls. Public fills 10*r+1, then reads (3,5),(0,7),(2,2),(6,1),(6,1); correct pairs31/51,1/71,21/21,61/11,61/11. Read entire private TrustedTestbench.v: compares old model before edge then applies write at edge; tests all read-address pairs and same-address writes. Official Mem.scala documents same-cycle combinational reads and rising-edge writes. Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales keep pre-edge old value/post-edge updated value, both read ports, same-address dual reads and changing-address diagnosis; physical mapping is no longer guaranteed."
+    },
+    {
+      "path": "practice/chisel/memories/regfile-read/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained previous-instruction register symptom and same-cycle-read titles; verification, order 15, read-latency link and RegFile top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter regs=SyncReadMem(8,UInt(8.W)); reference replaces only type with Mem, retaining write and two read calls. Public fills 10*r+1, then reads (3,5),(0,7),(2,2),(6,1),(6,1); correct pairs31/51,1/71,21/21,61/11,61/11. Read entire private TrustedTestbench.v: compares old model before edge then applies write at edge; tests all read-address pairs and same-address writes. Official Mem.scala documents same-cycle combinational reads and rising-edge writes. Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales keep pre-edge old value/post-edge updated value, both read ports, same-address dual reads and changing-address diagnosis; physical mapping is no longer guaranteed."
+    },
+    {
+      "path": "practice/chisel/modules/lane-distance/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained instance-versus-connection diagnosis, last-connect reasoning, parallel hardware requirement and eight-lane variation.",
+      "verified": false,
+      "reviewEvidence": "Read AbsDiff Mux with unsigned subtractions and LaneDistance connections. Starter instantiates one child before loop; four assignments to each child input end at lane3, so every output is2. Reference creates child inside loop; public expected differences7/30/0/2 and four elaboration lines. Reviewed lane isolation, equal-input zero, last-connect hints and 8-lane transfer (one/eight instances, defective lane7 everywhere). Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales require one AbsDiff child per lane, arbitrary independent unsigned input pairs and unchanged child body/ports."
+    },
+    {
+      "path": "practice/chisel/modules/lane-distance/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Standardized Starter/starter to 시작 코드; HDL/API identifiers retained."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Kept absolute-difference formula, source-order mechanism and concrete lane values; standardized 시작 코드 only.",
+      "verified": false,
+      "reviewEvidence": "Read AbsDiff Mux with unsigned subtractions and LaneDistance connections. Starter instantiates one child before loop; four assignments to each child input end at lane3, so every output is2. Reference creates child inside loop; public expected differences7/30/0/2 and four elaboration lines. Reviewed lane isolation, equal-input zero, last-connect hints and 8-lane transfer (one/eight instances, defective lane7 everywhere). Entire MDX read, including all tables, details hints, completion conditions and variation. No Check component/options/answer attributes occur in this file.",
+      "crossLocale": "Both locales require one AbsDiff child per lane, arbitrary independent unsigned input pairs and unchanged child body/ports."
+    },
+    {
+      "path": "practice/chisel/modules/lane-distance/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained independent-lane titles and same-output diagnosis; verification, order 10, hierarchy link and LaneDistance top unchanged.",
+      "verified": false,
+      "reviewEvidence": "Read AbsDiff Mux with unsigned subtractions and LaneDistance connections. Starter instantiates one child before loop; four assignments to each child input end at lane3, so every output is2. Reference creates child inside loop; public expected differences7/30/0/2 and four elaboration lines. Reviewed lane isolation, equal-input zero, last-connect hints and 8-lane transfer (one/eight instances, defective lane7 everywhere). Entire YAML read, including bilingual title/description and every execution/grading machine field.",
+      "crossLocale": "Both locales require one AbsDiff child per lane, arbitrary independent unsigned input pairs and unchanged child body/ports."
+    }
+  ],
+  "cases": [
+    {
+      "path": "practice/chisel/bundles-and-vecs/byte-swap/ko.mdx",
+      "section": "1. 요구 동작",
+      "before": "Starter는 `asTypeOf(Vec(4, UInt(8.W)))`로 워드를 바이트 네 개로 읽습니다. 그러나 같은\n`Vec`을 그대로 다시 묶으므로 모든 워드가 변하지 않고 출력됩니다.",
+      "after": "시작 코드는 `asTypeOf(Vec(4, UInt(8.W)))`로 워드를 바이트 네 개로 읽습니다. 그러나 같은\n`Vec`을 그대로 다시 묶으므로 모든 워드가 변하지 않고 출력됩니다.",
+      "reason": "Use established Korean term for learner starter, retaining Vec conversion.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/parity-frame/en.mdx",
+      "section": "Concept",
+      "before": "Reductions turn a vector into one `Bool`, and `Cat` lays values side by side in\nargument order. Both cost only wiring and XOR gates, and the result width of\n`Cat` is the sum of its argument widths, so the frame fits the port exactly.\n</details>",
+      "after": "`xorR` reduces the data bits to one `Bool` using XOR logic, and `Cat` lays\nvalues side by side using wiring in argument order. The result width of\n`Cat` is the sum of its argument widths, so the frame fits the port exactly.\n</details>",
+      "reason": "Distinguish this XOR reduction from concatenation wiring and from other reductions.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/data-types/carry-adder/en.mdx",
+      "section": "Transfer experiment",
+      "before": "Without editing the submission, imagine the operator were subtraction instead.\nPredict what `3 - 5` and its expanding form would show on a 5-bit unsigned\nport, and explain why neither result is negative.\n",
+      "after": "Without editing the submission, imagine using subtraction with the same 4-bit\ninputs, `a = 3` and `b = 5`. Predict what the ordinary and expanding\nsubtraction operators would show on the 5-bit unsigned port, and explain why\nneither result is negative.\n",
+      "reason": "State operand widths so subtraction predictions refer to Chisel hardware, not Scala integers or inferred literals.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/chisel/data-types/signed-offset/en.mdx",
+      "section": "Concept",
+      "before": "Casts reinterpret bits and never extend them. When a cast and a width change\nmeet in one expression, their order decides the value, as the data types\nchapter showed with `widebits`.\n</details>",
+      "after": "`asUInt` and `asSInt` reinterpret bits without extending them. When one of\nthese conversions and a width change\nmeet in one expression, their order decides the value, as the data types\nchapter showed with `widebits`.\n</details>",
+      "reason": "Limit no-extension claim to the two reinterpretation conversions used here.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/gated-handshake/en.mdx",
+      "section": "Problem",
+      "before": "**Current state.** The forward half is written. `out.valid` and `out.bits`\nfollow the producer and are gated by `open`. The backward half is a\nplaceholder that holds `in.ready` low, so the producer never sees a transfer\nand keeps offering the same value.",
+      "after": "**Current state.** The forward half is written. `out.bits` follows the producer\ndirectly, while `out.valid` is gated by `open`. The backward half is a\nplaceholder that holds `in.ready` low, so the producer never sees a transfer\nand keeps offering the same value.",
+      "reason": "Source gates out.valid only; out.bits is directly connected.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/en.mdx",
+      "section": "Read and predict",
+      "before": "For a correct stage, predict the right side of every line: it is the left side\nof the line above. Then run the starter and compare the `tag` column with the\n`data` column on each line.",
+      "after": "For a correct stage, predict the right side of every line from the previous\ncycle's input. The first printed line, cycle 1, must contain cycle 0's\n`(10,1,1)`, even though cycle 0 has no printed line. Then run the starter and\ncompare the `tag` column with the `data` column on each line.",
+      "reason": "The first printed line has no previous printed input line; use previous cycle instead.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/ko.mdx",
+      "section": "3. 실행 전 예측",
+      "before": "올바른 지연 단에서는 각 줄의 오른쪽이 바로 윗줄의 왼쪽과 같습니다. 이 예측을 적은 뒤\nstarter를 실행하고, 각 줄에서 `tag` 열과 `data` 열을 비교해 보세요.",
+      "after": "올바른 지연 단에서는 각 줄의 오른쪽이 한 사이클 전 입력과 같습니다. 첫 출력 줄인 사이클\n1에는 출력하지 않은 사이클 0의 입력 `(10,1,1)`이 나타나야 합니다. 이 예측을 적은 뒤\n시작 코드를 실행하고, 각 줄에서 `tag` 열과 `data` 열을 비교해 보세요.",
+      "reason": "Handle omitted cycle 0 explicitly, preserving unconditional field-delay requirement.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/chisel/introduction/constant-scaler/en.mdx",
+      "section": "Read and predict",
+      "before": "Read `scale` as a program that runs while the circuit is being built, not as\nhardware that loops at run time. `factor` and `bit` are Scala `Int`s whose\nvalues are known during elaboration. `in`, `term`, and `total` are hardware\nnodes whose values exist only in simulation.",
+      "after": "Read `scale` as a program that runs while the circuit is being built, not as\nhardware that loops at run time. `factor` and `bit` are Scala `Int`s whose\nvalues are known during elaboration. `in`, `term`, and `total` refer to hardware\nnodes whose signal values can change during simulation or circuit operation.",
+      "reason": "Hardware signals are not confined to simulation; distinguish Scala-known values from runtime signals.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/en.mdx",
+      "section": "Problem",
+      "before": "**Current behavior.** The starter compiles and runs. `x2p1` is right for\nevery input, but `x4p3` comes out too large.",
+      "after": "**Current behavior.** The starter compiles and runs. `x2p1` is right for\nevery input, but `x4p3` is wrong for the nonzero inputs in the public run.",
+      "reason": "Modulo wrapping defeats a universal numeric ordering claim; use concrete nonzero public cases without exposing the fix.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/ko.mdx",
+      "section": "3. 실행 전 예측",
+      "before": "`gain`은 두 배 덧셈기를 하나 만들 때마다 `ELABORATE` 줄을 하나 출력하고, bias\n덧셈기를 만들 때 한 줄을 더 출력합니다. 따라서 `ELABORATE` 줄의 수는 생성기가\n만든 하드웨어의 수와 같습니다.",
+      "after": "`gain`은 두 배 덧셈기를 하나 만들 때마다 `ELABORATE` 줄을 하나 출력하고, bias\n덧셈기를 만들 때 한 줄을 더 출력합니다. 따라서 `ELABORATE` 줄의 수는 최적화 전에\n생성기가 구성한 덧셈식의 수와 같습니다.",
+      "reason": "Elaboration print count reflects generated expressions, not guaranteed optimized physical adder count.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/chisel/memories/read-valid/en.mdx",
+      "section": "Concept",
+      "before": "Synchronous-read memories return data one cycle after the request, so any\nsignal that describes that data has to be pipelined alongside it. A valid bit\nis control state and needs a reset value. The memory contents, by contrast,\nneed none.\n</details>",
+      "after": "Synchronous-read memories return data one cycle after the request, so any\nsignal that describes that data has to be pipelined alongside it. A valid bit\nis control state and needs a reset value. The memory contents, by contrast,\nneed none.",
+      "reason": "Retain valid pipeline explanation while the added following paragraph bounds initialization and collision behavior.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/chisel/memories/regfile-read/en.mdx",
+      "section": "Concept",
+      "before": "A memory type is a timing contract, not only a storage choice. A\nsynchronous-read memory maps to SRAM but delays data by one cycle, so logic\nthat consumes the data in the same cycle needs a combinational-read memory,\nwhich for a small register file costs only a few flip-flops.\n</details>",
+      "after": "A memory type is a timing contract, not only a storage choice. A\nsynchronous-read memory can map to SRAM but delays data by one cycle, so logic\nthat consumes the data in the same cycle needs a combinational-read memory.\nThis register file stores 64 bits and needs read-selection logic; its physical\nimplementation depends on the synthesis target.\n</details>",
+      "reason": "Do not guarantee SRAM implementation or understate 64 storage bits and read-selection logic as a few flip-flops.",
+      "technicalMeaningChanged": true
+    }
+  ],
+  "technicalCorrections": [
+    {
+      "paths": [
+        "practice/chisel/combinational-circuits/parity-frame/en.mdx",
+        "practice/chisel/combinational-circuits/parity-frame/ko.mdx"
+      ],
+      "oldAmbiguity": "All reductions were described collectively as XOR-gate operations.",
+      "rule": "This exercise uses xorR; Cat concatenates without XOR logic. Other reductions are distinct operations.",
+      "revisedExplanation": "Names xorR and separates its XOR logic from Cat wiring.",
+      "evidence": [
+        "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Bits.scala",
+        "Reference.scala: Cat(io.data.xorR, io.data)"
+      ],
+      "check": "128-value arithmetic parity model; no Chisel simulation.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/data-types/carry-adder/en.mdx",
+        "practice/chisel/data-types/carry-adder/ko.mdx"
+      ],
+      "oldAmbiguity": "Subtraction variation wrote 3 - 5 without explicitly binding the exercise operand widths.",
+      "rule": "Constant-width UInt subtraction keeps max operand width; expanding subtraction produces max+1. With two 4-bit operands, −2 is encoded as 14 or 30 respectively.",
+      "revisedExplanation": "Uses same 4-bit a=3,b=5 inputs and a 5-bit sink, leaving prediction to learner.",
+      "evidence": [
+        "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Bits.scala",
+        "starter/Main.scala: both operands UInt(4.W), result UInt(5.W)"
+      ],
+      "check": "Fixed-width arithmetic model gives 14/30; no HDL execution.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/data-types/signed-offset/en.mdx",
+        "practice/chisel/data-types/signed-offset/ko.mdx"
+      ],
+      "oldAmbiguity": "Casts in general were claimed never to extend bits.",
+      "rule": "The relevant asUInt/asSInt operations reinterpret their source bits; do not generalize their width behavior to all type conversions.",
+      "revisedExplanation": "Names asUInt/asSInt rather than all casts.",
+      "evidence": [
+        "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Bits.scala",
+        "Reference.scala: (io.base.asSInt + io.delta).asUInt"
+      ],
+      "check": "4096-pair modular arithmetic model; no Chisel simulation.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/interfaces-and-connections/gated-handshake/en.mdx"
+      ],
+      "oldAmbiguity": "English current-state paragraph said out.bits and out.valid were both gated by open.",
+      "rule": "out.bits := in.bits is direct; only out.valid includes open in the existing forward logic.",
+      "revisedExplanation": "Explicitly distinguishes direct payload from gated valid.",
+      "evidence": [
+        "starter/Main.scala: adjacent forward assignments",
+        "KO current-state paragraph already states only out.valid is gated"
+      ],
+      "check": "Read both implementations; independent model confirms four public transfers.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/interfaces-and-connections/tag-retime/en.mdx",
+        "practice/chisel/interfaces-and-connections/tag-retime/ko.mdx"
+      ],
+      "oldAmbiguity": "Each printed output was said to equal input on line above, although cycle0 is not printed.",
+      "rule": "The pipeline delays input by one clock edge, independent of whether a line is printed.",
+      "revisedExplanation": "Uses previous-cycle input and specifies cycle1 output comes from unprinted (10,1,1).",
+      "evidence": [
+        "starter/Main.scala and grader/Reference.scala: if(cycle > 0) println followed by clock.step()"
+      ],
+      "check": "Read public loop and both register declarations; no runtime test.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/introduction/constant-scaler/en.mdx",
+        "practice/chisel/introduction/constant-scaler/ko.mdx"
+      ],
+      "oldAmbiguity": "Hardware signal values were said to exist only in simulation and term was described without its modular width.",
+      "rule": "Scala loop decisions occur in elaboration; generated node signals also exist in implemented hardware. Fixed-width UInt addition retains eight low bits for term.",
+      "revisedExplanation": "Allows runtime signal changes during simulation/circuit operation and states eight-bit modulo256 term.",
+      "evidence": [
+        "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Bits.scala",
+        "starter/Main.scala: term initialized from UInt(8.W) input; term=term+term each iteration"
+      ],
+      "check": "Arithmetic samples input3 ->30/21, input30 ->44/210; no Chisel compile.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/introduction/gain-stages/en.mdx",
+        "practice/chisel/introduction/gain-stages/ko.mdx"
+      ],
+      "oldAmbiguity": "x4p3 was universally said to be too large; elaboration prints were equated with hardware count.",
+      "rule": "Modulo256 can reverse ordering or make results equal. Prints record adder expressions before optimization, not guaranteed physical cells.",
+      "revisedExplanation": "Limits incorrectness to nonzero public inputs and qualifies generated expression count.",
+      "evidence": [
+        "starter/Main.scala: loop bound bias; reference bound doublings; both outputs UInt(8.W)"
+      ],
+      "check": "Arithmetic counterexamples input0 both3, input40 starter67 versus correct163; no Chisel simulation.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/memories/read-valid/en.mdx",
+        "practice/chisel/memories/read-valid/ko.mdx"
+      ],
+      "oldAmbiguity": "Prediction activity did not explicitly exclude particular values on undefined reads; memory-needs-no-reset statement lacked initialization/collision boundary.",
+      "rule": "Disabled SyncReadMem reads and same-address concurrent reads/writes yield undefined data; resetting a valid register does not initialize memory contents.",
+      "revisedExplanation": "Adds undefined-read warning and explains write-before-read and collision boundary, preserving existing latency/reset rules.",
+      "evidence": [
+        "https://www.chisel-lang.org/docs/explanations/memories",
+        "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Mem.scala",
+        "Private TrustedTestbench.v: fills memory and excludes same-address collisions; not disclosed in public prose"
+      ],
+      "check": "Source and grader inspection only. Intended public valid cycles1/3/4 carry33/11/44; no simulation.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    },
+    {
+      "paths": [
+        "practice/chisel/memories/regfile-read/en.mdx",
+        "practice/chisel/memories/regfile-read/ko.mdx"
+      ],
+      "oldAmbiguity": "Guaranteed SRAM mapping and described register-file cost as only a few flip-flops.",
+      "rule": "Memory implementation depends on synthesis target. Eight 8-bit entries require 64 storage bits plus selection logic; synchronous and combinational reads have distinct timing.",
+      "revisedExplanation": "Uses can map to SRAM, specifies storage/selection needs and leaves physical mapping target-dependent.",
+      "evidence": [
+        "https://www.chisel-lang.org/docs/explanations/memories",
+        "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Mem.scala",
+        "Reference.scala: Mem(8, UInt(8.W)), two read ports"
+      ],
+      "check": "Source and full private testbench inspection; synthesis not run.",
+      "verified": false,
+      "validationStatus": "Reviewed against named source and local reasoning only; integration tests pending."
+    }
+  ],
+  "unresolved": [],
+  "checks": {
+    "protectedContracts": {
+      "assignedFiles": 45,
+      "metadataMachineFieldBlocks": 15,
+      "mdxFiles": 30,
+      "checkComponents": 0,
+      "ownedOverlayFiles": 0,
+      "codeFencesAndComponentContracts": "unchanged",
+      "urlsAndExplicitAnchors": "unchanged",
+      "changedContentFiles": 26,
+      "retainedContentFiles": 19
+    },
+    "arithmeticModels": {
+      "byteSwap": [
+        "44332211",
+        "ff000000",
+        "efbeadde"
+      ],
+      "status": {
+        "starter": 35101,
+        "correct": 53539,
+        "unpackedWrongCount": 1025
+      },
+      "carryPairs": 256,
+      "subtraction": {
+        "fourBit": 14,
+        "fiveBit": 30
+      },
+      "signedPairs": 4096,
+      "parityValues": 128,
+      "gainCounterexamples": {
+        "zero": {
+          "starter": 3,
+          "correct": 3
+        },
+        "forty": {
+          "starter": 67,
+          "correct": 163
+        }
+      },
+      "scalerSamples": [
+        {
+          "input": 3,
+          "x10": 30,
+          "x7": 21
+        },
+        {
+          "input": 30,
+          "x10": 44,
+          "x7": 210
+        }
+      ],
+      "valve": [
+        {
+          "cycle": 0,
+          "value": 1
+        },
+        {
+          "cycle": 3,
+          "value": 2
+        },
+        {
+          "cycle": 4,
+          "value": 3
+        },
+        {
+          "cycle": 7,
+          "value": 4
+        }
+      ],
+      "traffic": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        0,
+        0,
+        1
+      ]
+    },
+    "officialSourceReview": {
+      "enum": "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/ChiselEnum.scala",
+      "arithmetic": "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Bits.scala",
+      "memory": "https://raw.githubusercontent.com/chipsalliance/chisel/v6.7.0/core/src/main/scala/chisel3/Mem.scala",
+      "notes": "Pinned v6.7.0 source inspected; official memories explanation also consulted. Enum reordering activity retained intentionally: branch0x63 after jal0x6f violates strictly increasing encoding requirement."
+    },
+    "integrationTests": {
+      "run": false,
+      "reason": "Coordinator owns integration. User forbids builds, servers, global and live tests; verified remains false on every row."
+    },
+    "languageServer": {
+      "run": false,
+      "reason": "apply_patch reported yaml-language-server and biome unavailable. No dependency installed; YAML machine-field preservation and JSON parsing checked directly."
+    },
+    "scope": {
+      "assignedPaths": 45,
+      "contentPathsChanged": [
+        "practice/chisel/bundles-and-vecs/byte-swap/ko.mdx",
+        "practice/chisel/bundles-and-vecs/status-word/ko.mdx",
+        "practice/chisel/combinational-circuits/fan-override/ko.mdx",
+        "practice/chisel/combinational-circuits/parity-frame/en.mdx",
+        "practice/chisel/combinational-circuits/parity-frame/ko.mdx",
+        "practice/chisel/data-types/carry-adder/en.mdx",
+        "practice/chisel/data-types/carry-adder/ko.mdx",
+        "practice/chisel/data-types/signed-offset/en.mdx",
+        "practice/chisel/data-types/signed-offset/ko.mdx",
+        "practice/chisel/enumerations/opcode-gaps/ko.mdx",
+        "practice/chisel/enumerations/traffic-light/ko.mdx",
+        "practice/chisel/interfaces-and-connections/gated-handshake/en.mdx",
+        "practice/chisel/interfaces-and-connections/gated-handshake/ko.mdx",
+        "practice/chisel/interfaces-and-connections/gated-handshake/problem.yaml",
+        "practice/chisel/interfaces-and-connections/tag-retime/en.mdx",
+        "practice/chisel/interfaces-and-connections/tag-retime/ko.mdx",
+        "practice/chisel/introduction/constant-scaler/en.mdx",
+        "practice/chisel/introduction/constant-scaler/ko.mdx",
+        "practice/chisel/introduction/constant-scaler/problem.yaml",
+        "practice/chisel/introduction/gain-stages/en.mdx",
+        "practice/chisel/introduction/gain-stages/ko.mdx",
+        "practice/chisel/memories/read-valid/en.mdx",
+        "practice/chisel/memories/read-valid/ko.mdx",
+        "practice/chisel/memories/regfile-read/en.mdx",
+        "practice/chisel/memories/regfile-read/ko.mdx",
+        "practice/chisel/modules/lane-distance/ko.mdx"
+      ],
+      "retainedPaths": [
+        "practice/chisel/bundles-and-vecs/byte-swap/en.mdx",
+        "practice/chisel/bundles-and-vecs/byte-swap/problem.yaml",
+        "practice/chisel/bundles-and-vecs/status-word/en.mdx",
+        "practice/chisel/bundles-and-vecs/status-word/problem.yaml",
+        "practice/chisel/combinational-circuits/fan-override/en.mdx",
+        "practice/chisel/combinational-circuits/fan-override/problem.yaml",
+        "practice/chisel/combinational-circuits/parity-frame/problem.yaml",
+        "practice/chisel/data-types/carry-adder/problem.yaml",
+        "practice/chisel/data-types/signed-offset/problem.yaml",
+        "practice/chisel/enumerations/opcode-gaps/en.mdx",
+        "practice/chisel/enumerations/opcode-gaps/problem.yaml",
+        "practice/chisel/enumerations/traffic-light/en.mdx",
+        "practice/chisel/enumerations/traffic-light/problem.yaml",
+        "practice/chisel/interfaces-and-connections/tag-retime/problem.yaml",
+        "practice/chisel/introduction/gain-stages/problem.yaml",
+        "practice/chisel/memories/read-valid/problem.yaml",
+        "practice/chisel/memories/regfile-read/problem.yaml",
+        "practice/chisel/modules/lane-distance/en.mdx",
+        "practice/chisel/modules/lane-distance/problem.yaml"
+      ],
+      "assignedOverlays": 0,
+      "sourceEdits": 0,
+      "policyOrStorageEdits": 0
+    },
+    "limitations": [
+      "Arithmetic models validate reasoning, not compiled Chisel behavior or generated artifacts.",
+      "No Check components are present in these 30 MDX files; option order/answer attributes therefore require no edits.",
+      "Physical synthesis target and optimized cell counts were not measured and are not asserted."
+    ]
+  }
+}

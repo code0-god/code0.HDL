@@ -1,0 +1,310 @@
+{
+  "reviewer": "site-guides",
+  "files": [
+    {
+      "path": "content/site/about.en.mdx",
+      "locale": "EN",
+      "category": "site",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained the English scope, authorship, execution-limit, confidentiality, and independence copy; frontmatter and every URL remain unchanged.",
+      "verified": false,
+      "reviewEvidence": "Read the complete file and compared every limit with lib/lab/rateLimit.ts, lib/lab/server.ts, lib/lab/runtimes.ts, and infra/piston/docker-compose.yml. Compared bsc, Chisel, and firtool versions with infra/piston/install-package.sh. Read content/home/demo.yaml and all three displayed counter implementations to confirm that the home example is shared in behavior rather than source.",
+      "crossLocale": "The Korean page states the same three-language scope, shared-source rule, Piston boundary, numeric limits, pinned tool versions, confidentiality warning, and non-affiliation policy. Locale-specific links point to /en or /ko as appropriate."
+    },
+    {
+      "path": "content/site/about.ko.mdx",
+      "locale": "KO",
+      "category": "site",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "자연스러운 합니다체와 실행 환경 설명을 유지했습니다. frontmatter, 수치, 링크, 도구 버전, 법적 관계 고지는 바꾸지 않았습니다.",
+      "verified": false,
+      "reviewEvidence": "파일 전체와 영문 대응본을 읽었습니다. 분당 12회, 동시 8건, 파일 12개/이름 100자, 256 KB+stdin 16 KB, 시간·메모리·출력·프로세스 제한을 실제 실행 경계와 대조했습니다. 세 언어 홈 카운터의 source와 demo.yaml도 읽어 동작 비교 설명을 확인했습니다.",
+      "crossLocale": "영문과 같은 실행·보관·기밀정보·독립 프로젝트 의미를 전달합니다. 한국어 버튼이나 Check 구성요소는 없으며, 수치와 도구 버전도 모두 일치합니다."
+    },
+    {
+      "path": "content/site/licenses.en.mdx",
+      "locale": "EN",
+      "category": "site",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained all licence scope, repository-level qualification, third-party component entries, trademark language, metadata, and URLs.",
+      "verified": false,
+      "reviewEvidence": "Read the complete page and compared each component row with the Korean page. The distinction between independently written code0.HDL content, directly reused material, repository-level bsc licensing, installed sandbox toolchains, and public-page bundling remains explicit.",
+      "crossLocale": "Both locales identify the same projects, uses, licence labels, bsc path-specific caveat, and non-affiliation meaning. No obligation or legal interpretation was added or removed."
+    },
+    {
+      "path": "content/site/licenses.ko.mdx",
+      "locale": "KO",
+      "category": "site",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [
+        "Chisel의 elaboration 단계를 음역한 표현이 STYLE-ko의 확정 표기와 달랐습니다."
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "제3자 소프트웨어 표의 'Chisel 엘라보레이션'만 'Chisel `elaboration`'으로 고쳤습니다. 라이선스, 저작권, 상표, 사용 범위, 링크, frontmatter는 유지했습니다.",
+      "verified": false,
+      "reviewEvidence": "파일 전체와 영문 대응본을 읽고 표의 구성요소·용도·라이선스를 행별로 대조했습니다. STYLE-ko는 elaboration을 번역하지 않는 기술 용어로 정합니다.",
+      "crossLocale": "영문의 'Chisel elaboration in the sandbox'와 같은 용도를 유지합니다. 이 수정은 법적 의미나 라이선스 의무를 바꾸지 않습니다."
+    },
+    {
+      "path": "content/site/privacy.en.mdx",
+      "locale": "EN",
+      "category": "site",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retained the complete privacy policy, including processing, execution, cookies, advertising contingency, retention, choices, and dates.",
+      "verified": false,
+      "reviewEvidence": "Read every section and compared the locale cookie name, one-year max age, SameSite=Lax setting, and theme localStorage behavior with lib/i18n.ts and components/chrome/SiteHeader.tsx. Read the in-memory rate-limit implementation and execution boundary; no policy claim was broadened.",
+      "crossLocale": "The Korean policy states the same absence of accounts and analytics, temporary execution handling, possible access logs, non-retention claims, cookie purpose, advertising contingency, retention, and user choices."
+    },
+    {
+      "path": "content/site/privacy.ko.mdx",
+      "locale": "KO",
+      "category": "site",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "개인정보 처리 목적·보관·쿠키·광고·사용자 선택 설명을 모두 유지했습니다. 법적 의미와 시행일·수정일 metadata를 바꾸지 않았습니다.",
+      "verified": false,
+      "reviewEvidence": "파일 전체와 영문 대응본을 읽었습니다. locale 쿠키의 1년·SameSite=Lax 설정, 테마 localStorage, 메모리 기반 요청 제한을 실제 구현과 대조했습니다.",
+      "crossLocale": "영문과 처리 항목, 제3자 실행 서비스 부재, 제출 코드 비보관, 로그 가능성, 광고 도입 시 방침, 보관 기간, 사용자 선택의 의미가 일치합니다."
+    },
+    {
+      "path": "AUTHORING.md",
+      "locale": "KO",
+      "category": "guide",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "현재 curriculum 규모와 2026-08-16 개선 전 측정값이 한 문장에 섞여 있었습니다."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "현재 BSV Learn/Practice 수가 16/50으로 읽힐 수 있어 디스크의 24/52와 달랐습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "2026-10-21 현재 Fundamentals·세 HDL Learn/Practice 수를 추가하고, 기존 BSV 16장·50개와 word/section 수치는 2026-08-16 측정, 2026-08-17 기록의 역사적 기준선으로 분리했습니다.",
+      "verified": false,
+      "reviewEvidence": "파일 전체를 읽었습니다. learn/*/course.yaml의 chapter 목록과 practice/**/problem.yaml을 디스크에서 다시 세어 Learn 8/24/13/17, Practice 52/13/30을 확인했습니다. Git history에서 기존 word-count 기준선 문장이 2026-08-17 기록된 사실을 확인했습니다. 작성 구조, 비공개 grading 경계, source 공유, 테스트 계약은 유지했습니다.",
+      "crossLocale": "이 파일은 한국어 작성자 가이드입니다. 영문/한국어 교재가 같은 기술 목표·source·ID·평가 계약을 공유하되 독립 산문이어야 한다는 기존 규칙을 유지했습니다."
+    },
+    {
+      "path": "EXAMPLES.md",
+      "locale": "KO",
+      "category": "guide",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "과거 성능 수치에 측정 날짜가 없어 현재 실행 비용처럼 읽힐 수 있었습니다."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "현재 예제 수와 일부 묶음별 수가 디스크와 달랐습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "BSV 측정을 2026-08-06, Chisel 측정을 2026-10-16으로 날짜 표시했습니다. 현재 curriculum 수와 예제 수를 Learn 8/24/13/17, Practice 52/13/30, examples BSV 66·Verilog 20·Chisel 38(총 124)로 갱신했습니다. modules-and-interfaces, Verilog, Chisel 묶음 설명도 실제 하위 example.yaml 수에 맞췄습니다.",
+      "verified": false,
+      "reviewEvidence": "파일 전체와 examples/<language>/*/*/example.yaml을 모두 디스크에서 집계했습니다. 현재 16/4/14 묶음과 66/20/38 예제를 확인했습니다. content/home/demo.yaml과 BSV/Verilog/Chisel source를 읽어 홈 데모 설명을 확인했습니다. Git -S history는 BSV 측정 문장을 2026-08-06, Chisel 재작성 측정을 2026-10-16에 도입한 커밋으로 추적했습니다.",
+      "crossLocale": "예제 source는 locale별로 복제하지 않고 comment overlay만 적용한다는 기존 KO/EN 계약을 유지했습니다. 실행 명령, schema, 기대 결과, provenance, URL key 규칙은 편집하지 않았습니다."
+    },
+    {
+      "path": "PRODUCT.md",
+      "locale": "EN",
+      "category": "guide",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Current product description repeated the retired lesson/reference split instead of leading with the shipped textbook inventory."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "The product guide named eight Fundamentals chapters but omitted current language and Practice counts."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Added the dated 2026-10-21 Learn/Practice inventory. Removed current-experience wording about a separate lesson/reference shelf and the legacy-address bullet; retained the actual single-table-of-contents behavior and the still-active storage migration policy.",
+      "verified": false,
+      "reviewEvidence": "Read the full product contract, all course.yaml files, the six independent-design checkpoint metadata/starters/references, and the shared home demo sources. Select-op implements AND/OR/XOR/NOR by a 2-bit selector in all three HDLs; clear-enable counters preserve clear priority, modulo-16 counting, and hold behavior. No private grader detail was added to public copy.",
+      "crossLocale": "The contract still requires independently authored English and Korean prose with shared IDs, code, progress, and grading behavior. No localized learner-facing metadata was edited here."
+    },
+    {
+      "path": "README.md",
+      "locale": "EN",
+      "category": "guide",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "The coverage section gave only the Fundamentals total and no dated current course or Practice totals."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Added a 2026-10-21 inventory sentence with 8 Fundamentals chapters, 24/13/17 language chapters, and 52/13/30 Practice problems. Changed one singular 'a course overview' phrase to the plural required by the three courses. Retained legacy redirect documentation because it still describes shipped routes and migration files.",
+      "verified": false,
+      "reviewEvidence": "Read the entire README and counted all current course.yaml chapter entries and recursively discovered problem.yaml files. Checked learn/<course>/legacy.yaml and migration.yaml existence plus route/test references, so the operational legacy-address paragraph remains contextually valid. Execution and deployment claims were not changed.",
+      "crossLocale": "README is an English repository guide. Its statements about independently authored locales, shared executable source, stable section IDs, and Korean style guidance remain unchanged."
+    },
+    {
+      "path": "DESIGN.md",
+      "locale": "EN",
+      "category": "guide",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "The contract repeated retired lesson/reference-list contrast in the current course-overview description."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "The design contract had no dated inventory baseline for the complete current curriculum requested by this review."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Added the dated 2026-10-21 Learn/Practice inventory while explicitly preserving disk-derived UI lists and counts. Removed the obsolete separate-list contrast and clarified that totals must not be hard-coded in the UI.",
+      "verified": false,
+      "reviewEvidence": "Read the complete design contract, all current course inventories, and all current Practice metadata counts. Retained visual tokens, responsive breakpoints, labels, accessibility, resizing, scrolling, and no-gamification requirements. No layout or component path was edited.",
+      "crossLocale": "The contract continues to require equal English/Korean coverage, wrapping Korean labels, and QA at 375/768/1280 widths. No displayed locale string or design token changed."
+    }
+  ],
+  "cases": [
+    {
+      "path": "content/site/licenses.ko.mdx",
+      "section": "제3자 소프트웨어",
+      "before": "| [Chisel](https://github.com/chipsalliance/chisel) | 샌드박스의 Chisel 엘라보레이션 | Apache-2.0 |",
+      "after": "| [Chisel](https://github.com/chipsalliance/chisel) | 샌드박스의 Chisel `elaboration` | Apache-2.0 |",
+      "reason": "STYLE-ko keeps elaboration as an untranslated technical term; licence meaning and component use are unchanged.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "AUTHORING.md",
+      "section": "2. 현재 기준선과 문제",
+      "before": "2026-08-16 기준 BSV curriculum은 Learn 16장과 Practice 50개다.",
+      "after": "2026-10-21 디스크 기준 현재 curriculum은 다음과 같다. ... 아래 수치는 2026-08-16 기준 BSV Learn 16장과 Practice 50개를 측정해 2026-08-17에 기록한 개선 전 기준선이다.",
+      "reason": "Separate current complete-site inventory from the dated pre-expansion BSV measurement.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "EXAMPLES.md",
+      "section": "9. CI",
+      "before": "BSV 네 장을 쪼갠 뒤 실측한 값이다.",
+      "after": "2026-08-06에 BSV 네 장을 쪼갠 뒤 실측한 값이다.",
+      "reason": "Mark performance numbers as a historical measurement rather than an undated current guarantee.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "EXAMPLES.md",
+      "section": "9. CI",
+      "before": "Chisel 트랙을 14장 37개 예제로 다시 쓴 뒤 로컬 Piston에서 잰 값이다.",
+      "after": "2026-10-16에 Chisel 트랙을 14장 37개 예제로 다시 쓴 뒤 로컬 Piston에서 잰 값이다.",
+      "reason": "Date the historical local-Piston measurement using repository history.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "EXAMPLES.md",
+      "section": "13. 현재 구현 상태",
+      "before": "| BSV | 16 | 62 | ... | Verilog | 4 | 13 | ... | Chisel | 14 | 37 | ... 전체 실행 예제는 112개다.",
+      "after": "| BSV | 16 | 66 | ... | Verilog | 4 | 20 | ... | Chisel | 14 | 38 | ... 전체 실행 예제는 124개다.",
+      "reason": "Match the complete current example.yaml inventory on disk.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "PRODUCT.md",
+      "section": "Core Experience / Learn",
+      "before": "Learn is one textbook per course, with one table of contents, one reading order and one record of progress. There is no separate lesson list or reference shelf: reading in order and looking a rule up are two ways into the same prose.",
+      "after": "Learn is one textbook per course, with one table of contents, one reading order and one record of progress. Reading in order and looking a rule up are two ways into the same prose.",
+      "reason": "Describe the current product directly without framing it against the retired split.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "PRODUCT.md",
+      "section": "Core Experience / Learn / Current inventory",
+      "before": "No current complete-site inventory was stated.",
+      "after": "Current inventory (2026-10-21): 8 Fundamentals chapters; 24 BSV chapters and 52 BSV Practice problems; 13 Verilog chapters and 13 Verilog Practice problems; 17 Chisel chapters and 30 Chisel Practice problems.",
+      "reason": "Record the complete shipped curriculum requested by this review.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "README.md",
+      "section": "What the site covers",
+      "before": "One textbook per course, each a single table of contents of chapters:",
+      "after": "Current inventory on 2026-10-21: eight Fundamentals chapters; 24 BSV, 13 Verilog, and 17 Chisel chapters; and 52 BSV, 13 Verilog, and 30 Chisel Practice problems. One textbook per course, each a single table of contents of chapters:",
+      "reason": "Add a dated, disk-derived overview before the structural description.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "DESIGN.md",
+      "section": "1. Visual Identity",
+      "before": "No dated content inventory baseline appeared in the design contract.",
+      "after": "The 2026-10-21 content inventory used for this contract is 8 Fundamentals chapters; 24 BSV chapters and 52 BSV Practice problems; 13 Verilog chapters and 13 Verilog Practice problems; and 17 Chisel chapters and 30 Chisel Practice problems. UI counts and lists still derive from disk rather than these dated figures.",
+      "reason": "Record review scope without turning documentation numbers into hard-coded UI data.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "DESIGN.md",
+      "section": "5. Home / Choosers and course overview",
+      "before": "There is no separate lesson list or reference list.",
+      "after": "",
+      "reason": "Remove obsolete contrast with the retired information architecture while retaining the single table-of-contents contract.",
+      "technicalMeaningChanged": false
+    }
+  ],
+  "technicalCorrections": [
+    {
+      "paths": [
+        "AUTHORING.md",
+        "EXAMPLES.md",
+        "PRODUCT.md",
+        "README.md",
+        "DESIGN.md"
+      ],
+      "oldAmbiguity": "Guide counts were absent, partial, or stale: AUTHORING could present BSV 16/50 as current, and EXAMPLES listed 62/13/37 examples (112 total).",
+      "rule": "Current inventory is discovered from learn/<course>/course.yaml chapter lists, recursive practice/**/problem.yaml files, and examples/<language>/*/*/example.yaml files; dated measurements remain historical evidence rather than current totals.",
+      "revisedExplanation": "All five guides now state the 2026-10-21 Learn/Practice inventory where appropriate, and EXAMPLES separately records 66 BSV, 20 Verilog, and 38 Chisel examples (124 total). Historical performance and prose measurements carry dates.",
+      "evidence": [
+        "learn/fundamentals/course.yaml: 8 chapter ids",
+        "learn/bsv/course.yaml: 24 chapter ids",
+        "learn/verilog/course.yaml: 13 chapter ids",
+        "learn/chisel/course.yaml: 17 chapter ids",
+        "practice/bsv/**/problem.yaml: 52 files",
+        "practice/verilog/**/problem.yaml: 13 files",
+        "practice/chisel/**/problem.yaml: 30 files",
+        "examples/bsv/*/*/example.yaml: 66 files",
+        "examples/verilog/*/*/example.yaml: 20 files",
+        "examples/chisel/*/*/example.yaml: 38 files"
+      ],
+      "check": "Filesystem enumeration and course.yaml chapter-list counts on 2026-10-21; no server or HDL execution.",
+      "verified": false,
+      "validationStatus": "Disk-derived editorial evidence only; coordinator integration tests remain pending."
+    }
+  ],
+  "unresolved": [
+    {
+      "path": "reports/editorial/reviews/site-guides.json",
+      "evidence": "All 11 assigned files were read completely; the six site pages were cross-reviewed by locale; implementation constants, course inventories, shared home examples, and six checkpoint starter/reference pairs were inspected. No technical fact remained uncertain enough to require an external source.",
+      "question": "Do coordinator-owned integrated content, route, type, and rendered checks pass after all editorial fragments are merged?",
+      "needsChecking": "Run the integrated static/content suite and rendered bilingual QA after merge. Keep every row verified false until those results are recorded.",
+      "status": "Pending coordinator integration."
+    }
+  ]
+}

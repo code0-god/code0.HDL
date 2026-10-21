@@ -1,0 +1,710 @@
+{
+  "reviewer": "fundamentals-and-style",
+  "files": [
+    {
+      "path": "learn/fundamentals/bits-and-numbers/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "비트의 모델과 물리 전압을 구분한 양언어 요약으로 교정함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/bits-and-numbers/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "비트와 전압을 동일시한 도입 및 장 안내 표현"
+      ],
+      "clarityIssues": [
+        "인덱스 번호의 범위를 이 장의 표기 관례로 한정"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "이진 모델과 실제 전압 범위, 시뮬레이션 x/z를 구분"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "비트와 전압을 동일시한 도입 및 장 안내 표현; 인덱스 번호의 범위를 이 장의 표기 관례로 한정; 이진 모델과 실제 전압 범위, 시뮬레이션 x/z를 구분",
+      "verified": false,
+      "reviewEvidence": "read-0110=6, write-13=1101, hex-1110=E, width-200=8, max-10-bit=1023, value-c3=195를 계산하고 BitLab 4/8비트 조건과 양언어 표를 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/bits-and-numbers/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "비트와 전압을 동일시한 도입 및 장 안내 표현"
+      ],
+      "clarityIssues": [
+        "인덱스 번호의 범위를 이 장의 표기 관례로 한정"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "이진 모델과 실제 전압 범위, 시뮬레이션 x/z를 구분"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "비트와 전압을 동일시한 도입 및 장 안내 표현; 인덱스 번호의 범위를 이 장의 표기 관례로 한정; 이진 모델과 실제 전압 범위, 시뮬레이션 x/z를 구분",
+      "verified": false,
+      "reviewEvidence": "read-0110=6, write-13=1101, hex-1110=E, width-200=8, max-10-bit=1023, value-c3=195를 계산하고 BitLab 4/8비트 조건과 양언어 표를 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/clock-reset-enable/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "장 제목·요약·목표가 본문에 맞고 provides/requires/checkpoint 계약을 바꾸지 않아 유지함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/clock-reset-enable/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "레지스터가 움직인다는 표현과 인격화된 우선순위 설명"
+      ],
+      "clarityIssues": [
+        "에지 개수뿐 아니라 초기 상태와 샘플링 입력이 상태를 결정함을 설명"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "설정·유지 시간 가정, 초기화와 리셋 적용의 구분, enable 유지 시 외부 d의 역할을 교정"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "레지스터가 움직인다는 표현과 인격화된 우선순위 설명; 에지 개수뿐 아니라 초기 상태와 샘플링 입력이 상태를 결정함을 설명; 설정·유지 시간 가정, 초기화와 리셋 적용의 구분, enable 유지 시 외부 d의 역할을 교정",
+      "verified": false,
+      "reviewEvidence": "sampled-value=0, clear-and-enable=0, async-timing 정답 의미 및 counter4/capture PredictTable의 모든 입력을 SEQUENTIAL 모델과 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/clock-reset-enable/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "레지스터가 움직인다는 표현과 인격화된 우선순위 설명"
+      ],
+      "clarityIssues": [
+        "에지 개수뿐 아니라 초기 상태와 샘플링 입력이 상태를 결정함을 설명"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "설정·유지 시간 가정, 초기화와 리셋 적용의 구분, enable 유지 시 외부 d의 역할을 교정"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "레지스터가 움직인다는 표현과 인격화된 우선순위 설명; 에지 개수뿐 아니라 초기 상태와 샘플링 입력이 상태를 결정함을 설명; 설정·유지 시간 가정, 초기화와 리셋 적용의 구분, enable 유지 시 외부 d의 역할을 교정",
+      "verified": false,
+      "reviewEvidence": "sampled-value=0, clear-and-enable=0, async-timing 정답 의미 및 counter4/capture PredictTable의 모든 입력을 SEQUENTIAL 모델과 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/course.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "두 부분·여덟 장의 순서, 네 학습 결과와 선행 지식 안내가 실제 과정에 맞아 유지함.",
+      "verified": false,
+      "reviewEvidence": "원문 전체와 course.yaml의 8개 chapter ID를 대조함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/design-and-verification/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "장 제목·요약·목표가 본문에 맞고 provides/requires/checkpoint 계약을 바꾸지 않아 유지함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/design-and-verification/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "세 가지 글이라는 직역과 과거 첫 수업 안내"
+      ],
+      "clarityIssues": [
+        "요구사항·DUT·테스트벤치의 동작을 구체적으로 연결"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "정상 종료와 정확성 증명을 구분; 합성을 고정된 시뮬레이션 후속 단계로 보는 일반화 및 wrap 실험 시작 상태를 교정"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "세 가지 글이라는 직역과 과거 첫 수업 안내; 요구사항·DUT·테스트벤치의 동작을 구체적으로 연결; 정상 종료와 정확성 증명을 구분; 합성을 고정된 시뮬레이션 후속 단계로 보는 일반화 및 wrap 실험 시작 상태를 교정",
+      "verified": false,
+      "reviewEvidence": "type-error-stage, weak-test-miss, likely-cause, held-high 질문·선택지·정답을 각각 대조함. wrap-and-clear 19사이클, 약한 테스트 종료 q=3과 초기 q=0에서의 16회 증가를 모델에 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/design-and-verification/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "세 가지 글이라는 직역과 과거 첫 수업 안내"
+      ],
+      "clarityIssues": [
+        "요구사항·DUT·테스트벤치의 동작을 구체적으로 연결"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "정상 종료와 정확성 증명을 구분; 합성을 고정된 시뮬레이션 후속 단계로 보는 일반화 및 wrap 실험 시작 상태를 교정"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "세 가지 글이라는 직역과 과거 첫 수업 안내; 요구사항·DUT·테스트벤치의 동작을 구체적으로 연결; 정상 종료와 정확성 증명을 구분; 합성을 고정된 시뮬레이션 후속 단계로 보는 일반화 및 wrap 실험 시작 상태를 교정",
+      "verified": false,
+      "reviewEvidence": "type-error-stage, weak-test-miss, likely-cause, held-high 질문·선택지·정답을 각각 대조함. wrap-and-clear 19사이클, 약한 테스트 종료 q=3과 초기 q=0에서의 16회 증가를 모델에 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/legacy.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "f01~f08 이전 주소의 안정적인 매핑임을 확인해 원문을 유지함.",
+      "verified": false,
+      "reviewEvidence": "원문 전체와 course.yaml의 8개 chapter ID를 대조함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/logic-and-truth-tables/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "장 제목·요약·목표가 본문에 맞고 provides/requires/checkpoint 계약을 바꾸지 않아 유지함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/logic-and-truth-tables/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "게이트가 가장 작은 회로라는 과장과 한국어 NOT 요약의 모호한 아니면"
+      ],
+      "clarityIssues": [
+        "현재 입력의 안정된 논리값과 물리적 응답을 구분"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "다입력 게이트 가능성과 전파 지연, 같은 진리표의 등가 범위를 논리 함수로 한정"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "게이트가 가장 작은 회로라는 과장과 한국어 NOT 요약의 모호한 아니면; 현재 입력의 안정된 논리값과 물리적 응답을 구분; 다입력 게이트 가능성과 전파 지연, 같은 진리표의 등가 범위를 논리 함수로 한정",
+      "verified": false,
+      "reviewEvidence": "and/xor/full-adder 실험의 모든 입력 조합과 xor-10=1, rows-3=8, choose-xnor=XNOR, nand-11=0, majority-count=4의 양언어 의미를 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/logic-and-truth-tables/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "게이트가 가장 작은 회로라는 과장과 한국어 NOT 요약의 모호한 아니면"
+      ],
+      "clarityIssues": [
+        "현재 입력의 안정된 논리값과 물리적 응답을 구분"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "다입력 게이트 가능성과 전파 지연, 같은 진리표의 등가 범위를 논리 함수로 한정"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "게이트가 가장 작은 회로라는 과장과 한국어 NOT 요약의 모호한 아니면; 현재 입력의 안정된 논리값과 물리적 응답을 구분; 다입력 게이트 가능성과 전파 지연, 같은 진리표의 등가 범위를 논리 함수로 한정",
+      "verified": false,
+      "reviewEvidence": "and/xor/full-adder 실험의 모든 입력 조합과 xor-10=1, rows-3=8, choose-xnor=XNOR, nand-11=0, majority-count=4의 양언어 의미를 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/migration.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "전체 397행의 이전 절·primer 이관 기록을 읽음. sourceSection은 역사적 제목이므로 현행 문체와 달라도 수정하지 않음.",
+      "verified": false,
+      "reviewEvidence": "원문 전체와 course.yaml의 8개 chapter ID를 대조함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/state-and-registers/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "장 제목·요약·목표가 본문에 맞고 provides/requires/checkpoint 계약을 바꾸지 않아 유지함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/state-and-registers/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "현재 값과 다음 값이 항상 다르다는 제목 및 과도한 단정"
+      ],
+      "clarityIssues": [
+        "현재·다음은 역할의 구분이며 유지 시 같은 값일 수 있음을 명시"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "현재 값과 다음 값이 항상 다르다는 제목 및 과도한 단정; 현재·다음은 역할의 구분이며 유지 시 같은 값일 수 있음을 명시",
+      "verified": false,
+      "reviewEvidence": "dff/toggle/delay2의 initial, step, outputs_를 읽음. when-q-changes와 no-edge 정답, toggle-once=0, dff-table/delay2-table의 샘플링 순서를 양언어 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/state-and-registers/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "현재 값과 다음 값이 항상 다르다는 제목 및 과도한 단정"
+      ],
+      "clarityIssues": [
+        "현재·다음은 역할의 구분이며 유지 시 같은 값일 수 있음을 명시"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "현재 값과 다음 값이 항상 다르다는 제목 및 과도한 단정; 현재·다음은 역할의 구분이며 유지 시 같은 값일 수 있음을 명시",
+      "verified": false,
+      "reviewEvidence": "dff/toggle/delay2의 initial, step, outputs_를 읽음. when-q-changes와 no-edge 정답, toggle-once=0, dff-table/delay2-table의 샘플링 순서를 양언어 대조함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/waveforms-and-time/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "장 제목·요약·목표가 본문에 맞고 provides/requires/checkpoint 계약을 바꾸지 않아 유지함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/waveforms-and-time/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "두 표의 좌우 위치 안내를 순서 안내로 바꿈"
+      ],
+      "clarityIssues": [
+        "에지 직후 행과 사이클 중 관찰값을 구분해 first-diverge 해설 수정"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "같은 타임스탬프의 이벤트 갱신 순서와 물리적 clock-to-Q 지연을 구분; 조합 펄스의 한 사이클 입력 가정 명시"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "두 표의 좌우 위치 안내를 순서 안내로 바꿈; 에지 직후 행과 사이클 중 관찰값을 구분해 first-diverge 해설 수정; 같은 타임스탬프의 이벤트 갱신 순서와 물리적 clock-to-Q 지연을 구분; 조합 펄스의 한 사이클 입력 가정 명시",
+      "verified": false,
+      "reviewEvidence": "두 ASCII 파형의 d/q 및 in/s1/s2 값을 읽고 4행 상태표, 7행 기대/관찰 표를 모델과 대조함. first-one=3, first-diverge=2, rise-cycles=Cycle 2 only의 양언어 의미가 같음.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/waveforms-and-time/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "두 표의 좌우 위치 안내를 순서 안내로 바꿈"
+      ],
+      "clarityIssues": [
+        "에지 직후 행과 사이클 중 관찰값을 구분해 first-diverge 해설 수정"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "같은 타임스탬프의 이벤트 갱신 순서와 물리적 clock-to-Q 지연을 구분; 조합 펄스의 한 사이클 입력 가정 명시"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "두 표의 좌우 위치 안내를 순서 안내로 바꿈; 에지 직후 행과 사이클 중 관찰값을 구분해 first-diverge 해설 수정; 같은 타임스탬프의 이벤트 갱신 순서와 물리적 clock-to-Q 지연을 구분; 조합 펄스의 한 사이클 입력 가정 명시",
+      "verified": false,
+      "reviewEvidence": "두 ASCII 파형의 d/q 및 in/s1/s2 값을 읽고 4행 상태표, 7행 기대/관찰 표를 모델과 대조함. first-one=3, first-diverge=2, rise-cycles=Cycle 2 only의 양언어 의미가 같음.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/width-and-sign/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "장 제목·요약·목표가 본문에 맞고 provides/requires/checkpoint 계약을 바꾸지 않아 유지함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/width-and-sign/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "읽기라는 압축 표현과 자리올림을 실패 자체로 표현한 문장"
+      ],
+      "clarityIssues": [
+        "부호 해석, 확장 결과가 같아지는 조건, 합에 필요한 폭을 분리"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "최소 음수의 부호 반전 예외, 두 확장이 모두 같은 값을 보존하는 경우, signed 범위 양끝 조건, 덧셈 오버플로 적용 범위 명시"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "읽기라는 압축 표현과 자리올림을 실패 자체로 표현한 문장; 부호 해석, 확장 결과가 같아지는 조건, 합에 필요한 폭을 분리; 최소 음수의 부호 반전 예외, 두 확장이 모두 같은 값을 보존하는 경우, signed 범위 양끝 조건, 덧셈 오버플로 적용 범위 명시",
+      "verified": false,
+      "reviewEvidence": "signed-1010=-6, sign-extend-1010=11111010, truncate-17=1, diag-7-plus-1, fix-9-plus-8=5, width-minus-20=6을 계산함. 모든 2~8비트 패턴의 확장·반전 모델 검증 스크립트를 추가함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/width-and-sign/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "읽기라는 압축 표현과 자리올림을 실패 자체로 표현한 문장"
+      ],
+      "clarityIssues": [
+        "부호 해석, 확장 결과가 같아지는 조건, 합에 필요한 폭을 분리"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "최소 음수의 부호 반전 예외, 두 확장이 모두 같은 값을 보존하는 경우, signed 범위 양끝 조건, 덧셈 오버플로 적용 범위 명시"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "읽기라는 압축 표현과 자리올림을 실패 자체로 표현한 문장; 부호 해석, 확장 결과가 같아지는 조건, 합에 필요한 폭을 분리; 최소 음수의 부호 반전 예외, 두 확장이 모두 같은 값을 보존하는 경우, signed 범위 양끝 조건, 덧셈 오버플로 적용 범위 명시",
+      "verified": false,
+      "reviewEvidence": "signed-1010=-6, sign-extend-1010=11111010, truncate-17=1, diag-7-plus-1, fix-9-plus-8=5, width-minus-20=6을 계산함. 모든 2~8비트 패턴의 확장·반전 모델 검증 스크립트를 추가함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/wiring-and-combinational-circuits/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "장 제목·요약·목표가 본문에 맞고 provides/requires/checkpoint 계약을 바꾸지 않아 유지함.",
+      "verified": false,
+      "reviewEvidence": "양언어 title/summary/objectives와 이 장의 Check 및 활동을 대조하고 모든 기계 소비 필드를 보존함.",
+      "crossLocale": "양언어 표시 문구의 목표와 조건이 일치함. 이전 주소 매핑은 로케일 공통 계약으로 보존함."
+    },
+    {
+      "path": "learn/fundamentals/wiring-and-combinational-circuits/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "배선 비용이 없다는 제목 및 디코더의 부정확한 방향 비유"
+      ],
+      "clarityIssues": [
+        "고정 비트 위치와 입력에 따른 동적 선택을 구분"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "디코더와 디멀티플렉서 구분; 배선의 물리적 비용, 상수 최적화와 일반 입력 가정, 반가산기 적용 범위 명시"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "배선 비용이 없다는 제목 및 디코더의 부정확한 방향 비유; 고정 비트 위치와 입력에 따른 동적 선택을 구분; 디코더와 디멀티플렉서 구분; 배선의 물리적 비용, 상수 최적화와 일반 입력 가정, 반가산기 적용 범위 명시",
+      "verified": false,
+      "reviewEvidence": "bits-5-2=1101, mux-sel1=0, fa-101=sum 0 cout 1, wiring-or-gate 선택, ripple-cout=1을 양언어와 모델에 대조함. 5+6 자리올림 표의 모든 행도 직접 계산함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "learn/fundamentals/wiring-and-combinational-circuits/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx",
+      "reviewed": true,
+      "styleIssues": [
+        "배선 비용이 없다는 제목 및 디코더의 부정확한 방향 비유"
+      ],
+      "clarityIssues": [
+        "고정 비트 위치와 입력에 따른 동적 선택을 구분"
+      ],
+      "terminologyIssues": [
+        "장·과정 안내를 현재 구조에 맞게 정리"
+      ],
+      "technicalIssues": [
+        "디코더와 디멀티플렉서 구분; 배선의 물리적 비용, 상수 최적화와 일반 입력 가정, 반가산기 적용 범위 명시"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "배선 비용이 없다는 제목 및 디코더의 부정확한 방향 비유; 고정 비트 위치와 입력에 따른 동적 선택을 구분; 디코더와 디멀티플렉서 구분; 배선의 물리적 비용, 상수 최적화와 일반 입력 가정, 반가산기 적용 범위 명시",
+      "verified": false,
+      "reviewEvidence": "bits-5-2=1101, mux-sel1=0, fa-101=sum 0 cout 1, wiring-or-gate 선택, ripple-cout=1을 양언어와 모델에 대조함. 5+6 자리올림 표의 모든 행도 직접 계산함.",
+      "crossLocale": "전문을 각각 읽고 모든 Check의 질문·선택지·정답·해설, 실험 속성과 수치·관찰 시점의 의미를 직접 대조함."
+    },
+    {
+      "path": "STYLE-ko.md",
+      "locale": "KO",
+      "category": "site",
+      "kind": "authoring-guide",
+      "reviewed": true,
+      "styleIssues": [
+        "규칙 우선·은유 금지·어미 변경·기계 검사에 대한 일괄 규칙"
+      ],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "구조 수정",
+      "changeSummary": "도입·비유를 문맥별로 허용하고 기술 동사·용어표, KO/EN 의미 보존과 경고/오류의 경계를 명시함. 라이선스의 포괄적 면제 단정 대신 기존 고지로 연결함.",
+      "verified": false,
+      "reviewEvidence": "전체 343행 원본을 읽고 사용자 편집 지침과 비교함. 기존 용어표·코드와 주석·인용 규약의 역할을 보존함.",
+      "crossLocale": "독립 집필과 기술적 사실·ID·정답 의미의 공동 보존 원칙을 명시함."
+    }
+  ],
+  "cases": [
+    {
+      "path": "learn/fundamentals/design-and-verification/ko.mdx",
+      "section": "requirement-comes-first-design-implements",
+      "before": "하드웨어 작업은 세 가지 글로 이루어집니다.",
+      "after": "하드웨어 설계와 검증에는 요구사항, 설계 코드, 테스트벤치가 필요합니다.",
+      "reason": "번역투 대신 설계·검증에 필요한 산출물과 역할을 밝힘.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "learn/fundamentals/logic-and-truth-tables/ko.mdx",
+      "section": "truth-table-states-whole-rule",
+      "before": "같은 진리표를 가진 두 회로는 안에\n어떤 게이트를 썼든 밖에서 구별할 수 없습니다.",
+      "after": "같은 진리표를\n가진 두 회로는 같은 입력에 같은 논리값을 출력하지만, 지연 시간·면적·소비 전력까지 같은\n것은 아닙니다.",
+      "reason": "논리적 등가가 물리적 등가까지 뜻하지 않음을 한정함.",
+      "technicalMeaningChanged": true
+    }
+  ],
+  "technicalCorrections": [
+    {
+      "paths": [
+        "learn/fundamentals/bits-and-numbers/en.mdx",
+        "learn/fundamentals/bits-and-numbers/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "이진 모델과 실제 전압 범위, 시뮬레이션 x/z를 구분"
+      ],
+      "rule": "인덱스 번호의 범위를 이 장의 표기 관례로 한정",
+      "evidence": "read-0110=6, write-13=1101, hex-1110=E, width-200=8, max-10-bit=1023, value-c3=195를 계산하고 BitLab 4/8비트 조건과 양언어 표를 대조함.",
+      "sources": [
+        "https://www.ti.com/lit/pdf/szza036"
+      ],
+      "validationStatus": "본문과 모델 교차 검토 완료. 최소 실행 및 전체 회귀 검증 결과는 최종 보고서에 기록함."
+    },
+    {
+      "paths": [
+        "learn/fundamentals/clock-reset-enable/en.mdx",
+        "learn/fundamentals/clock-reset-enable/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "설정·유지 시간 가정, 초기화와 리셋 적용의 구분, enable 유지 시 외부 d의 역할을 교정"
+      ],
+      "rule": "에지 개수뿐 아니라 초기 상태와 샘플링 입력이 상태를 결정함을 설명",
+      "evidence": "sampled-value=0, clear-and-enable=0, async-timing 정답 의미 및 counter4/capture PredictTable의 모든 입력을 SEQUENTIAL 모델과 대조함.",
+      "sources": [
+        "lib/learn/circuits.ts",
+        "reports/editorial/technical-checks.mjs"
+      ],
+      "validationStatus": "본문과 모델 교차 검토 완료. 최소 실행 및 전체 회귀 검증 결과는 최종 보고서에 기록함."
+    },
+    {
+      "paths": [
+        "learn/fundamentals/design-and-verification/en.mdx",
+        "learn/fundamentals/design-and-verification/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "정상 종료와 정확성 증명을 구분; 합성을 고정된 시뮬레이션 후속 단계로 보는 일반화 및 wrap 실험 시작 상태를 교정"
+      ],
+      "rule": "요구사항·DUT·테스트벤치의 동작을 구체적으로 연결",
+      "evidence": "type-error-stage, weak-test-miss, likely-cause, held-high 질문·선택지·정답을 각각 대조함. wrap-and-clear 19사이클, 약한 테스트 종료 q=3과 초기 q=0에서의 16회 증가를 모델에 대조함.",
+      "sources": [
+        "lib/learn/circuits.ts",
+        "reports/editorial/technical-checks.mjs"
+      ],
+      "validationStatus": "본문과 모델 교차 검토 완료. 최소 실행 및 전체 회귀 검증 결과는 최종 보고서에 기록함."
+    },
+    {
+      "paths": [
+        "learn/fundamentals/logic-and-truth-tables/en.mdx",
+        "learn/fundamentals/logic-and-truth-tables/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "다입력 게이트 가능성과 전파 지연, 같은 진리표의 등가 범위를 논리 함수로 한정"
+      ],
+      "rule": "현재 입력의 안정된 논리값과 물리적 응답을 구분",
+      "evidence": "and/xor/full-adder 실험의 모든 입력 조합과 xor-10=1, rows-3=8, choose-xnor=XNOR, nand-11=0, majority-count=4의 양언어 의미를 대조함.",
+      "sources": [
+        "https://www.ti.com/lit/pdf/szza036"
+      ],
+      "validationStatus": "본문과 모델 교차 검토 완료. 최소 실행 및 전체 회귀 검증 결과는 최종 보고서에 기록함."
+    },
+    {
+      "paths": [
+        "learn/fundamentals/waveforms-and-time/en.mdx",
+        "learn/fundamentals/waveforms-and-time/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "같은 타임스탬프의 이벤트 갱신 순서와 물리적 clock-to-Q 지연을 구분; 조합 펄스의 한 사이클 입력 가정 명시"
+      ],
+      "rule": "에지 직후 행과 사이클 중 관찰값을 구분해 first-diverge 해설 수정",
+      "evidence": "두 ASCII 파형의 d/q 및 in/s1/s2 값을 읽고 4행 상태표, 7행 기대/관찰 표를 모델과 대조함. first-one=3, first-diverge=2, rise-cycles=Cycle 2 only의 양언어 의미가 같음.",
+      "sources": [
+        "lib/learn/circuits.ts",
+        "reports/editorial/technical-checks.mjs"
+      ],
+      "validationStatus": "본문과 모델 교차 검토 완료. 최소 실행 및 전체 회귀 검증 결과는 최종 보고서에 기록함."
+    },
+    {
+      "paths": [
+        "learn/fundamentals/width-and-sign/en.mdx",
+        "learn/fundamentals/width-and-sign/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "최소 음수의 부호 반전 예외, 두 확장이 모두 같은 값을 보존하는 경우, signed 범위 양끝 조건, 덧셈 오버플로 적용 범위 명시"
+      ],
+      "rule": "부호 해석, 확장 결과가 같아지는 조건, 합에 필요한 폭을 분리",
+      "evidence": "signed-1010=-6, sign-extend-1010=11111010, truncate-17=1, diag-7-plus-1, fix-9-plus-8=5, width-minus-20=6을 계산함. 모든 2~8비트 패턴의 확장·반전 모델 검증 스크립트를 추가함.",
+      "sources": [
+        "lib/learn/circuits.ts",
+        "reports/editorial/technical-checks.mjs"
+      ],
+      "validationStatus": "본문과 모델 교차 검토 완료. 최소 실행 및 전체 회귀 검증 결과는 최종 보고서에 기록함."
+    },
+    {
+      "paths": [
+        "learn/fundamentals/wiring-and-combinational-circuits/en.mdx",
+        "learn/fundamentals/wiring-and-combinational-circuits/ko.mdx"
+      ],
+      "oldAmbiguity": [
+        "디코더와 디멀티플렉서 구분; 배선의 물리적 비용, 상수 최적화와 일반 입력 가정, 반가산기 적용 범위 명시"
+      ],
+      "rule": "고정 비트 위치와 입력에 따른 동적 선택을 구분",
+      "evidence": "bits-5-2=1101, mux-sel1=0, fa-101=sum 0 cout 1, wiring-or-gate 선택, ripple-cout=1을 양언어와 모델에 대조함. 5+6 자리올림 표의 모든 행도 직접 계산함.",
+      "sources": [
+        "lib/learn/circuits.ts",
+        "reports/editorial/technical-checks.mjs"
+      ],
+      "validationStatus": "본문과 모델 교차 검토 완료. 최소 실행 및 전체 회귀 검증 결과는 최종 보고서에 기록함."
+    }
+  ],
+  "unresolved": []
+}

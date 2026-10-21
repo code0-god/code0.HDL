@@ -1,0 +1,1598 @@
+{
+  "reviewer": "practice-bsv-2",
+  "files": [
+    {
+      "path": "practice/bsv/lexical-elements/literal-value/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain literalConstant explanation, repair scope, predictions, hints and transfer activity: Selectors 0/1 require 42, selector 2 requires 48879, selector 3 requires all 16 bits set. Starter bindings are 41, octal 42 (=34), zeroExtend(8'hbe) (=190), and 1; reference uses decimal 42, octal 52, hexadecimal beef, and fill-one.",
+      "verified": false,
+      "reviewEvidence": "Selectors 0/1 require 42, selector 2 requires 48879, selector 3 requires all 16 bits set. Starter bindings are 41, octal 42 (=34), zeroExtend(8'hbe) (=190), and 1; reference uses decimal 42, octal 52, hexadecimal beef, and fill-one. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Diagnose four integer literals | ## Problem | ## Diagnose before editing | ## Repair the value contract | ## Completion check | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish numeric spelling, literal width, and lost high bits; the four-selector table, repair scope, and 8-bit transfer question agree."
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-value/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Replaced English bit and misleading creation metaphor with explicit restoration of missing upper bits."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Replaced English bit and misleading creation metaphor with explicit restoration of missing upper bits.",
+      "verified": false,
+      "reviewEvidence": "Selectors 0/1 require 42, selector 2 requires 48879, selector 3 requires all 16 bits set. Starter bindings are 41, octal 42 (=34), zeroExtend(8'hbe) (=190), and 1; reference uses decimal 42, octal 52, hexadecimal beef, and fill-one. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 잘못된 정수 리터럴 네 개 진단하기 | ## 1. 현재 값부터 계산하기 | ## 2. 증상과 원인 구분하기 | ## 3. 반환 계약 복구하기 | ## 4. 단계형 단서 | ## 5. 다른 폭에 적용하기. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish numeric spelling, literal width, and lost high bits; the four-selector table, repair scope, and 8-bit transfer question agree."
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-value/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for literalConstant; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Selectors 0/1 require 42, selector 2 requires 48879, selector 3 requires all 16 bits set. Starter bindings are 41, octal 42 (=34), zeroExtend(8'hbe) (=190), and 1; reference uses decimal 42, octal 52, hexadecimal beef, and fill-one. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Diagnose four integer literals\"   ko: \"잘못된 정수 리터럴 네 개 진단하기\" description:   en: \"Diagnose four compiling literal mistakes and restore their required values.\"   ko: \"컴파일되는 리터럴 오류 네 개를 진단하고 요구된 값을 복구합니다.\" kind: implementation order: 4 relatedExample: bsv/lexical-elements#integer-literals waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales distinguish numeric spelling, literal width, and lost high bits; the four-selector table, repair scope, and 8-bit transfer question agree."
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Attribute repair to corrected mask bit pattern rather than explicit width alone."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Explicit width alone was presented as the fix, despite both old and repaired masks being eight bits."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Attribute repair to corrected mask bit pattern rather than explicit width alone.",
+      "verified": false,
+      "reviewEvidence": "Starter mask is fill-one in Bit#(8); reference mask is 8'h0f. a5/f0/3c map to 05/00/0c; low-three-bit variation maps 3c to 04. Mask width stays eight bits throughout. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Match a mask literal to its width | ## Problem | ## Read and predict | ## Make the smallest change | ## Check the result | ## Progressive hints | ## Variation: keep three bits. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve AND and the signature, high-nibble clearing and low-nibble preservation; English and metadata now identify the bit pattern, not a width change, as the repair."
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain lowNibbleOf explanation, repair scope, predictions, hints and transfer activity: Starter mask is fill-one in Bit#(8); reference mask is 8'h0f. a5/f0/3c map to 05/00/0c; low-three-bit variation maps 3c to 04. Mask width stays eight bits throughout.",
+      "verified": false,
+      "reviewEvidence": "Starter mask is fill-one in Bit#(8); reference mask is 8'h0f. a5/f0/3c map to 05/00/0c; low-three-bit variation maps 3c to 04. Mask width stays eight bits throughout. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 마스크 리터럴의 폭 맞추기 | ## 1. 고칠 동작 | ## 2. 실행 전에 계산하기 | ## 3. 한 줄만 수정하기 | ## 4. 폭과 값 구분하기 | ## 5. 단계형 힌트 | ## 6. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve AND and the signature, high-nibble clearing and low-nibble preservation; English and metadata now identify the bit pattern, not a width change, as the repair."
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Both descriptions now state the low-four-bit mask behavior while retaining its eight-bit width."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Explicit width alone was presented as the fix, despite both old and repaired masks being eight bits."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Both descriptions now state the low-four-bit mask behavior while retaining its eight-bit width.",
+      "verified": false,
+      "reviewEvidence": "Starter mask is fill-one in Bit#(8); reference mask is 8'h0f. a5/f0/3c map to 05/00/0c; low-three-bit variation maps 3c to 04. Mask width stays eight bits throughout. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Size the mask literal\"   ko: \"마스크 리터럴의 폭 맞추기\" description:   en: \"Replace the all-ones fill literal with an eight-bit mask that keeps only the low four bits.\"   ko: \"모든 비트를 1로 채우는 리터럴을 하위 4비트만 남기는 8비트 마스크로 고칩니다.\" kind: verification order: 5 relatedExample: bsv/lexical-elements#integer-literals waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve AND and the signature, high-nibble clearing and low-nibble preservation; English and metadata now identify the bit pattern, not a width change, as the repair."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/action-method/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Pending: Does the supplied bsc/iverilog toolchain still display decimal170 for this particular ? placeholder?"
+      ],
+      "actions": "기술 검증 필요",
+      "changeSummary": "Retain mkCounter.bump explanation, repair scope, predictions, hints and transfer activity: Counter interface has Action bump and Bit#(8) value; count starts at 0. drive fires three times, show reads later. Reference increments count by one; arithmetic wraps at eight bits. Starter writes ?.",
+      "verified": false,
+      "reviewEvidence": "Counter interface has Action bump and Bit#(8) value; count starts at 0. drive fires three times, show reads later. Reference increments count by one; arithmetic wraps at eight bits. Starter writes ?. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Bump a counter | ## Problem | ## Read, predict, and repair | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require 0->1->2->3, one update per accepted call, no return value or new state, and fe->ff->00 transfer reasoning. Fixed decimal 170 claim still needs the supplied toolchain run."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/action-method/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Pending: Does the supplied bsc/iverilog toolchain still display decimal170 for this particular ? placeholder?"
+      ],
+      "actions": "기술 검증 필요",
+      "changeSummary": "Retain mkCounter.bump explanation, repair scope, predictions, hints and transfer activity: Counter interface has Action bump and Bit#(8) value; count starts at 0. drive fires three times, show reads later. Reference increments count by one; arithmetic wraps at eight bits. Starter writes ?.",
+      "verified": false,
+      "reviewEvidence": "Counter interface has Action bump and Bit#(8) value; count starts at 0. drive fires three times, show reads later. Reference increments count by one; arithmetic wraps at eight bits. Starter writes ?. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 카운터 증가시키기 | ## 1. 문제와 계약 | ## 2. Starter 읽기와 상태 추적 | ## 3. 단계별 힌트 | ## 4. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require 0->1->2->3, one update per accepted call, no return value or new state, and fe->ff->00 transfer reasoning. Fixed decimal 170 claim still needs the supplied toolchain run."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/action-method/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkCounter.bump; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Counter interface has Action bump and Bit#(8) value; count starts at 0. drive fires three times, show reads later. Reference increments count by one; arithmetic wraps at eight bits. Starter writes ?. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Bump a counter\"   ko: \"카운터 증가시키기\" description:   en: \"Implement the state update performed by one Action-method call.\"   ko: \"Action method 호출 한 번이 수행할 상태 갱신을 구현합니다.\" kind: implementation order: 15 relatedExample: bsv/modules-and-interfaces#action-method waveform: false graderTop: \"mkCounter\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales require 0->1->2->3, one update per accepted call, no return value or new state, and fe->ff->00 transfer reasoning. Fixed decimal 170 claim still needs the supplied toolchain run."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/actionvalue-method/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkTicket.take explanation, repair scope, predictions, hints and transfer activity: next starts at 1; starter writes next+1 and returns next+1. Reference keeps the write and returns next. issue binds the ActionValue with <-. Correct issued/stored pairs are (1,2),(2,3),(3,4).",
+      "verified": false,
+      "reviewEvidence": "next starts at 1; starter writes next+1 and returns next+1. Reference keeps the write and returns next. issue binds the ActionValue with <-. Correct issued/stored pairs are (1,2),(2,3),(3,4). Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Issue the current ticket | ## Problem | ## Read, predict, and repair | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish pre-update return from next-cycle state, preserve the ActionValue operation, and request fe/ff/00 boundary reasoning."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/actionvalue-method/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkTicket.take explanation, repair scope, predictions, hints and transfer activity: next starts at 1; starter writes next+1 and returns next+1. Reference keeps the write and returns next. issue binds the ActionValue with <-. Correct issued/stored pairs are (1,2),(2,3),(3,4).",
+      "verified": false,
+      "reviewEvidence": "next starts at 1; starter writes next+1 and returns next+1. Reference keeps the write and returns next. issue binds the ActionValue with <-. Correct issued/stored pairs are (1,2),(2,3),(3,4). Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 현재 티켓 번호 발급하기 | ## 1. 문제와 계약 | ## 2. Starter 읽기와 트랜잭션 추적 | ## 3. 단계별 힌트 | ## 4. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish pre-update return from next-cycle state, preserve the ActionValue operation, and request fe/ff/00 boundary reasoning."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/actionvalue-method/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkTicket.take; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "next starts at 1; starter writes next+1 and returns next+1. Reference keeps the write and returns next. issue binds the ActionValue with <-. Correct issued/stored pairs are (1,2),(2,3),(3,4). Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Issue the current ticket\"   ko: \"현재 티켓 번호 발급하기\" description:   en: \"Find why issued tickets skip the current number and correct the return value.\"   ko: \"발급 번호가 현재 값을 건너뛰는 원인을 찾아 반환값을 고칩니다.\" kind: verification order: 17 relatedExample: bsv/modules-and-interfaces#actionvalue-method waveform: false graderTop: \"mkTicket\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales distinguish pre-update return from next-cycle state, preserve the ActionValue operation, and request fe/ff/00 boundary reasoning."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/clear-enable-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Correct transfer experiment: public trace never reaches7; request eight enabled scratch calls to observe three-bit wrap."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Shrinking q/value to three bits was claimed to show wrap in the unchanged public driver."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Correct transfer experiment: public trace never reaches7; request eight enabled scratch calls to observe three-bit wrap.",
+      "verified": false,
+      "reviewEvidence": "q is Bit#(4), reset 0. Reference tests clear before enable, else holds. Public clear occurs at cycles 0/6; enable at 1..4 and 6..9. Pre-write observations are 0,0,1,2,3,4,4,0,1,2; maximum is 4. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Counter with clear and enable | ## Problem | ## Read and predict | ## Implementation path | ## Completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve clear priority, enabled increment, no-call hold, and modular wrap. Transfer experiment now uses eight consecutive enabled calls in scratch code because shrinking to three bits alone never wraps in the supplied driver."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/clear-enable-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Match corrected experiment: inspect public clear/hold, then predict eight consecutive enabled scratch calls."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Shrinking q/value to three bits was claimed to show wrap in the unchanged public driver."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Match corrected experiment: inspect public clear/hold, then predict eight consecutive enabled scratch calls.",
+      "verified": false,
+      "reviewEvidence": "q is Bit#(4), reset 0. Reference tests clear before enable, else holds. Public clear occurs at cycles 0/6; enable at 1..4 and 6..9. Pre-write observations are 0,0,1,2,3,4,4,0,1,2; maximum is 4. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # clear와 enable이 있는 카운터 | ## 1. 목표와 계약 | ## 2. starter 읽기와 예측 | ## 3. 구현과 실행 결과 해석 | ## 4. 완료 조건 | ## 5. 단계형 힌트 | ## 6. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve clear priority, enabled increment, no-call hold, and modular wrap. Transfer experiment now uses eight consecutive enabled calls in scratch code because shrinking to three bits alone never wraps in the supplied driver."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/clear-enable-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkClearEnableCounter; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "q is Bit#(4), reset 0. Reference tests clear before enable, else holds. Public clear occurs at cycles 0/6; enable at 1..4 and 6..9. Pre-write observations are 0,0,1,2,3,4,4,0,1,2; maximum is 4. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Counter with clear and enable\"   ko: \"clear와 enable이 있는 카운터\" description:   en: \"Implement one Action method whose clear and enable arguments decide the counter's next state.\"   ko: \"clear와 enable 인자가 카운터의 다음 상태를 결정하는 Action method 하나를 구현합니다.\" kind: implementation order: 16 relatedExample: bsv/modules-and-interfaces#action-method waveform: false graderTop: \"mkClearEnableCounter\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve clear priority, enabled increment, no-call hold, and modular wrap. Transfer experiment now uses eight consecutive enabled calls in scratch code because shrinking to three bits alone never wraps in the supplied driver."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/value-method/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkCounter.value explanation, repair scope, predictions, hints and transfer activity: set stores nextValue unchanged. Starter value=count+1 reports 43 after loading 2a; reference returns count and reports 42 on the following show cycle. ff must remain 255.",
+      "verified": false,
+      "reviewEvidence": "set stores nextValue unchanged. Starter value=count+1 reports 43 after loading 2a; reference returns count and reports 42 on the following show cycle. ff must remain 255. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Read a counter value | ## Problem | ## Read, predict, and repair | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require a non-mutating exact observation for every 8-bit state, preserve set/interface/top module, and distinguish final-sample constants from current-state observation."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/value-method/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkCounter.value explanation, repair scope, predictions, hints and transfer activity: set stores nextValue unchanged. Starter value=count+1 reports 43 after loading 2a; reference returns count and reports 42 on the following show cycle. ff must remain 255.",
+      "verified": false,
+      "reviewEvidence": "set stores nextValue unchanged. Starter value=count+1 reports 43 after loading 2a; reference returns count and reports 42 on the following show cycle. ff must remain 255. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 카운터 현재 값 읽기 | ## 1. 문제와 계약 | ## 2. Starter 읽기와 실행 예측 | ## 3. 단계별 힌트 | ## 4. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require a non-mutating exact observation for every 8-bit state, preserve set/interface/top module, and distinguish final-sample constants from current-state observation."
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/value-method/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Korean description names value method and precisely distinguishes returned value from stored state."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Korean description names value method and precisely distinguishes returned value from stored state.",
+      "verified": false,
+      "reviewEvidence": "set stores nextValue unchanged. Starter value=count+1 reports 43 after loading 2a; reference returns count and reports 42 on the following show cycle. ff must remain 255. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Read a counter value\"   ko: \"카운터 현재 값 읽기\" description:   en: \"Find why the value method reports the wrong state and correct it.\"   ko: \"value method가 저장된 상태와 다른 값을 반환하는 원인을 찾아 고칩니다.\" kind: verification order: 14 relatedExample: bsv/modules-and-interfaces#value-method waveform: false graderTop: \"mkCounter\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales require a non-mutating exact observation for every 8-bit state, preserve set/interface/top module, and distinguish final-sample constants from current-state observation."
+    },
+    {
+      "path": "practice/bsv/packages/package-guard/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Restrict capacity variation to1..7 so fixed eight-attempt driver reaches the policy boundary."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "An unrestricted new capacity was expected to determine the final display under a fixed eight-attempt caller."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Restrict capacity variation to1..7 so fixed eight-attempt driver reaches the policy boundary.",
+      "verified": false,
+      "reviewEvidence": "Explicit export is Gate(..), mkGate; capacity=4 is not exported. Starter guard seated<6 allows six admissions; reference seated<capacity allows four. advance increments cycles independently to 8, so show still runs after drive blocks. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Guard a method with a private constant | ## Diagnose the starter | ## Repair path | ## Completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales keep readiness on admit rather than drive, require caller blocking at capacity, and now restrict the unchanged eight-attempt transfer experiment to another capacity from 1 through 7."
+    },
+    {
+      "path": "practice/bsv/packages/package-guard/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Apply same1..7 capacity variation condition as English."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "An unrestricted new capacity was expected to determine the final display under a fixed eight-attempt caller."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Apply same1..7 capacity variation condition as English.",
+      "verified": false,
+      "reviewEvidence": "Explicit export is Gate(..), mkGate; capacity=4 is not exported. Starter guard seated<6 allows six admissions; reference seated<capacity allows four. advance increments cycles independently to 8, so show still runs after drive blocks. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 비공개 상수로 method 제한하기 | ## 1. 의도한 동작과 현재 동작 | ## 2. starter 읽기와 예측 | ## 3. 수정과 설명 | ## 4. 완료 조건 | ## 5. 단계형 힌트 | ## 6. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales keep readiness on admit rather than drive, require caller blocking at capacity, and now restrict the unchanged eight-attempt transfer experiment to another capacity from 1 through 7."
+    },
+    {
+      "path": "practice/bsv/packages/package-guard/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkGate.admit; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Explicit export is Gate(..), mkGate; capacity=4 is not exported. Starter guard seated<6 allows six admissions; reference seated<capacity allows four. advance increments cycles independently to 8, so show still runs after drive blocks. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Guard a method with a private constant\"   ko: \"비공개 상수로 method 제한하기\" description:   en: \"Find why the gate ignores its package-private capacity and restore the constant to the guard.\"   ko: \"게이트가 패키지 비공개 용량을 무시하는 원인을 찾아 guard에 상수를 되돌립니다.\" kind: verification order: 8 relatedExample: bsv/packages#default waveform: false graderTop: \"mkGate\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales keep readiness on admit rather than drive, require caller blocking at capacity, and now restrict the unchanged eight-attempt transfer experiment to another capacity from 1 through 7."
+    },
+    {
+      "path": "practice/bsv/packages/package-limit/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain budget / mkMeter explanation, repair scope, predictions, hints and transfer activity: Export is Meter(..), mkMeter; budget placeholder is package-level. Reference budget=12; charge guard tests spent<budget and adds amount. Four amount-3 calls reach 12, remaining=0/full=True. Amount-5 variation reaches 15 because the guard tests old spent, not request fit.",
+      "verified": false,
+      "reviewEvidence": "Export is Meter(..), mkMeter; budget placeholder is package-level. Reference budget=12; charge guard tests spent<budget and adds amount. Four amount-3 calls reach 12, remaining=0/full=True. Amount-5 variation reaches 15 because the guard tests old spent, not request fit. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Define a private package constant | ## Read and predict | ## Repair path | ## Completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales explicitly distinguish the fixed amount-3 protocol from a general budget-enforcement policy, retain the amount-5 counterexample, and keep all consumers tied to one private definition."
+    },
+    {
+      "path": "practice/bsv/packages/package-limit/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain budget / mkMeter explanation, repair scope, predictions, hints and transfer activity: Export is Meter(..), mkMeter; budget placeholder is package-level. Reference budget=12; charge guard tests spent<budget and adds amount. Four amount-3 calls reach 12, remaining=0/full=True. Amount-5 variation reaches 15 because the guard tests old spent, not request fit.",
+      "verified": false,
+      "reviewEvidence": "Export is Meter(..), mkMeter; budget placeholder is package-level. Reference budget=12; charge guard tests spent<budget and adds amount. Four amount-3 calls reach 12, remaining=0/full=True. Amount-5 variation reaches 15 because the guard tests old spent, not request fit. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 비공개 패키지 상수 정의하기 | ## 1. 목표와 수정 범위 | ## 2. starter 읽기와 예측 | ## 3. 수정과 설명 | ## 4. 완료 조건 | ## 5. 단계형 힌트 | ## 6. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales explicitly distinguish the fixed amount-3 protocol from a general budget-enforcement policy, retain the amount-5 counterexample, and keep all consumers tied to one private definition."
+    },
+    {
+      "path": "practice/bsv/packages/package-limit/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for budget / mkMeter; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Export is Meter(..), mkMeter; budget placeholder is package-level. Reference budget=12; charge guard tests spent<budget and adds amount. Four amount-3 calls reach 12, remaining=0/full=True. Amount-5 variation reaches 15 because the guard tests old spent, not request fit. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Define a private package constant\"   ko: \"비공개 패키지 상수 정의하기\" description:   en: \"Give the meter one package-private budget that its guard and both reports agree on.\"   ko: \"guard와 두 보고 method가 함께 따르는 패키지 비공개 한도 하나를 정의합니다.\" kind: implementation order: 9 relatedExample: bsv/packages#default waveform: false graderTop: \"mkMeter\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales explicitly distinguish the fixed amount-3 protocol from a general budget-enforcement policy, retain the amount-5 counterexample, and keep all consumers tied to one private definition."
+    },
+    {
+      "path": "practice/bsv/packages/package-value/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Name actual exports Tally(..) and mkTally instead of implying packages publish only interfaces."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Opening text suggested packages only publish an interface and callers cannot reach the constructor."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Name actual exports Tally(..) and mkTally instead of implying packages publish only interfaces.",
+      "verified": false,
+      "reviewEvidence": "Explicit export is Tally(..), mkTally; count=0 is module-private. increment writes count+1; starter value=? whereas reference value=count. Public drive increments three times and show reads 3. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Expose private state through a method | ## Read the starter | ## Repair path | ## Completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Korean already names both exported declarations. English now matches those declarations instead of implying packages can export only an interface; both locales preserve private state and observation after any increment count."
+    },
+    {
+      "path": "practice/bsv/packages/package-value/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkTally.value explanation, repair scope, predictions, hints and transfer activity: Explicit export is Tally(..), mkTally; count=0 is module-private. increment writes count+1; starter value=? whereas reference value=count. Public drive increments three times and show reads 3.",
+      "verified": false,
+      "reviewEvidence": "Explicit export is Tally(..), mkTally; count=0 is module-private. increment writes count+1; starter value=? whereas reference value=count. Public drive increments three times and show reads 3. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # value method로 비공개 상태 공개하기 | ## 1. 공개 범위와 수정 범위 | ## 2. starter 읽기와 예측 | ## 3. 수정과 설명 | ## 4. 완료 조건 | ## 5. 단계형 힌트 | ## 6. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Korean already names both exported declarations. English now matches those declarations instead of implying packages can export only an interface; both locales preserve private state and observation after any increment count."
+    },
+    {
+      "path": "practice/bsv/packages/package-value/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkTally.value; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Explicit export is Tally(..), mkTally; count=0 is module-private. increment writes count+1; starter value=? whereas reference value=count. Public drive increments three times and show reads 3. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Expose private state through a method\"   ko: \"value method로 비공개 상태 공개하기\" description:   en: \"Report module-private state through the only observation method the package publishes.\"   ko: \"패키지가 공개한 관찰 method로 모듈 내부의 비공개 상태를 보고합니다.\" kind: implementation order: 7 relatedExample: bsv/packages#default waveform: false graderTop: \"mkTally\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Korean already names both exported declarations. English now matches those declarations instead of implying packages can export only an interface; both locales preserve private state and observation after any increment count."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/nested-request/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain payloadOrZero explanation, repair scope, predictions, hints and transfer activity: Packet is tagged Data Request or void Flush; Request fields are channel Bit#(2) and payload Bit#(8). Starter returns 00 for both; reference matches tagged Data (Request { payload: .value }) and returns value, Flush returns 00.",
+      "verified": false,
+      "reviewEvidence": "Packet is tagged Data Request or void Flush; Request fields are channel Bit#(2) and payload Bit#(8). Starter returns 00 for both; reference matches tagged Data (Request { payload: .value }) and returns value, Flush returns 00. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Extract a nested request payload | ## Problem | ## Read and predict | ## Make the repair | ## Completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require nested tagged/struct matching without raw-bit unpacking, omit the unused channel field, and limit the payload binding to the Data arm. Public a5/00 and channel-width transfer agree."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/nested-request/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving payloadOrZero behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving payloadOrZero behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "Packet is tagged Data Request or void Flush; Request fields are channel Bit#(2) and payload Bit#(8). Starter returns 00 for both; reference matches tagged Data (Request { payload: .value }) and returns value, Flush returns 00. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 중첩된 요청에서 payload 꺼내기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 실행 전 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require nested tagged/struct matching without raw-bit unpacking, omit the unused channel field, and limit the payload binding to the Data arm. Public a5/00 and channel-width transfer agree."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/nested-request/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for payloadOrZero; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Packet is tagged Data Request or void Flush; Request fields are channel Bit#(2) and payload Bit#(8). Starter returns 00 for both; reference matches tagged Data (Request { payload: .value }) and returns value, Flush returns 00. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Extract a nested request payload\"   ko: \"중첩된 요청에서 payload 꺼내기\" description:   en: \"Match a tagged packet and bind one field from its struct payload.\"   ko: \"태그가 있는 패킷을 검사하고 struct 페이로드의 필드 하나를 바인딩합니다.\" kind: implementation order: 35 relatedExample: bsv/pattern-matching#nested-pattern waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales require nested tagged/struct matching without raw-bit unpacking, omit the unused channel field, and limit the payload binding to the Data arm. Public a5/00 and channel-width transfer agree."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/opcode-filter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain decodeSmall explanation, repair scope, predictions, hints and transfer activity: Starter matches 8'b1010_???? with instruction[3:0]<=10; reference uses <10. Public a9/aa/39 yield 9/10/0 before repair and 9/0/0 after repair. Accepted payloads 0..9, rejected 10..15, all other prefixes rejected.",
+      "verified": false,
+      "reviewEvidence": "Starter matches 8'b1010_???? with instruction[3:0]<=10; reference uses <10. Public a9/aa/39 yield 9/10/0 before repair and 9/0/0 after repair. Accepted payloads 0..9, rejected 10..15, all other prefixes rejected. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Reject the boundary opcode | ## Problem | ## Read and predict | ## Make the repair | ## Completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve option-like case ordering, filter/pattern roles, default position, and all-256-input contract. The prose-only default-first experiment has matching predicted semantic intent; no Check component or answer attribute exists."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/opcode-filter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving decodeSmall behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving decodeSmall behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "Starter matches 8'b1010_???? with instruction[3:0]<=10; reference uses <10. Public a9/aa/39 yield 9/10/0 before repair and 9/0/0 after repair. Accepted payloads 0..9, rejected 10..15, all other prefixes rejected. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 경계 opcode 제외하기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 실행 전 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve option-like case ordering, filter/pattern roles, default position, and all-256-input contract. The prose-only default-first experiment has matching predicted semantic intent; no Check component or answer attribute exists."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/opcode-filter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for decodeSmall; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter matches 8'b1010_???? with instruction[3:0]<=10; reference uses <10. Public a9/aa/39 yield 9/10/0 before repair and 9/0/0 after repair. Accepted payloads 0..9, rejected 10..15, all other prefixes rejected. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Reject the boundary opcode\"   ko: \"경계 opcode 제외하기\" description:   en: \"Find an inclusive pattern filter that accepts one payload beyond its range.\"   ko: \"범위를 하나 넘은 페이로드까지 허용하는 경계 포함 패턴 필터를 찾아 고칩니다.\" kind: verification order: 36 relatedExample: bsv/pattern-matching#filtered-case waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve option-like case ordering, filter/pattern roles, default position, and all-256-input contract. The prose-only default-first experiment has matching predicted semantic intent; no Check component or answer attribute exists."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/tuple-fields/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain joinFields explanation, repair scope, predictions, hints and transfer activity: Tuple2#(Bit#(4),Bit#(4)) -> Bit#(8); starter returns 00. Reference match {.upper,.lower}=fields then {upper,lower}; tuple2(a,5) yields a5, reversed result halves yield 5a.",
+      "verified": false,
+      "reviewEvidence": "Tuple2#(Bit#(4),Bit#(4)) -> Bit#(8); starter returns 00. Reference match {.upper,.lower}=fields then {upper,lower}; tuple2(a,5) yields a5, reversed result halves yield 5a. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Destructure two tuple fields | ## Problem | ## Read and predict | ## Make the repair | ## Completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require match binding, preserve tuple order for all pairs, distinguish variable binding from result placement, and reject a hard-coded a5 sample answer."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/tuple-fields/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution label and sample to 실행/예시; retain a5 versus5a field-order reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution label and sample to 실행/예시; retain a5 versus5a field-order reasoning.",
+      "verified": false,
+      "reviewEvidence": "Tuple2#(Bit#(4),Bit#(4)) -> Bit#(8); starter returns 00. Reference match {.upper,.lower}=fields then {upper,lower}; tuple2(a,5) yields a5, reversed result halves yield 5a. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 튜플 필드 두 개 분해하기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 실행 전 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require match binding, preserve tuple order for all pairs, distinguish variable binding from result placement, and reject a hard-coded a5 sample answer."
+    },
+    {
+      "path": "practice/bsv/pattern-matching/tuple-fields/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for joinFields; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Tuple2#(Bit#(4),Bit#(4)) -> Bit#(8); starter returns 00. Reference match {.upper,.lower}=fields then {upper,lower}; tuple2(a,5) yields a5, reversed result halves yield 5a. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Destructure two tuple fields\"   ko: \"튜플 필드 두 개 분해하기\" description:   en: \"Use match assignment to bind and recombine two typed tuple fields.\"   ko: \"매치 대입으로 타입이 있는 튜플 필드 두 개를 바인딩해 다시 결합합니다.\" kind: implementation order: 37 relatedExample: bsv/pattern-matching#match-assignment waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales require match binding, preserve tuple order for all pairs, distinguish variable binding from result placement, and reject a hard-coded a5 sample answer."
+    },
+    {
+      "path": "practice/bsv/rules/atomic-update/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkAtomicUpdate.update explanation, repair scope, predictions, hints and transfer activity: leftReg/rightReg reset to 1/9; started=False. start sets started, update reads old pair on the following cycle and clears started. Starter self-assigns both; reference cross-assigns right to left and left to right. load/start are guarded by !started.",
+      "verified": false,
+      "reviewEvidence": "leftReg/rightReg reset to 1/9; started=False. start sets started, update reads old pair on the following cycle and clears started. Starter self-assigns both; reference cross-assigns right to left and left to right. load/start are guarded by !started. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Swap two registers atomically | ## Problem | ## Read the starter first | ## Make the minimum correction | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve one-shot protocol and simultaneous old-state reads, require stability before/after the swap, and retain equal-pair and boundary-pair experiments without claiming equal values reveal a swap."
+    },
+    {
+      "path": "practice/bsv/rules/atomic-update/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving mkAtomicUpdate.update behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving mkAtomicUpdate.update behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "leftReg/rightReg reset to 1/9; started=False. start sets started, update reads old pair on the following cycle and clears started. Starter self-assigns both; reference cross-assigns right to left and left to right. load/start are guarded by !started. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 두 레지스터를 원자적으로 교환하기 | ## 1. 문제와 수정 범위 | ## 2. Starter 읽기 | ## 3. 최소 수정의 근거 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve one-shot protocol and simultaneous old-state reads, require stability before/after the swap, and retain equal-pair and boundary-pair experiments without claiming equal values reveal a swap."
+    },
+    {
+      "path": "practice/bsv/rules/atomic-update/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkAtomicUpdate.update; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "leftReg/rightReg reset to 1/9; started=False. start sets started, update reads old pair on the following cycle and clears started. Starter self-assigns both; reference cross-assigns right to left and left to right. load/start are guarded by !started. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Swap two registers atomically\"   ko: \"두 레지스터를 원자적으로 교환하기\" description:   en: \"Use values from the same rule entry state to swap two registers.\"   ko: \"하나의 rule이 시작할 때의 값으로 두 레지스터를 교환합니다.\" kind: implementation order: 19 relatedExample: bsv/static-and-dynamic-semantics#atomic-update waveform: false graderTop: \"mkAtomicUpdate\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve one-shot protocol and simultaneous old-state reads, require stability before/after the swap, and retain equal-pair and boundary-pair experiments without claiming equal values reveal a swap."
+    },
+    {
+      "path": "practice/bsv/scheduling/implicit-condition/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkBoundedCounter.bump explanation, repair scope, predictions, hints and transfer activity: count Bit#(3) starts at 0. Starter bump() is unconditional; reference adds if(count<3). drive attempts while cycles<5; independent advance still reaches 5. Correct entry/post states are 0/1,1/2,2/3,3/3,3/3.",
+      "verified": false,
+      "reviewEvidence": "count Bit#(3) starts at 0. Starter bump() is unconditional; reference adds if(count<3). drive attempts while cycles<5; independent advance still reaches 5. Correct entry/post states are 0/1,1/2,2/3,3/3,3/3. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Bound a method with readiness | ## Problem | ## Navigate the starter | ## Make and explain the minimal change | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales put readiness in the method header, not the caller, preserve the body and five-attempt observation window, and predict one additional successful call when the bound changes to four."
+    },
+    {
+      "path": "practice/bsv/scheduling/implicit-condition/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving mkBoundedCounter.bump behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving mkBoundedCounter.bump behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "count Bit#(3) starts at 0. Starter bump() is unconditional; reference adds if(count<3). drive attempts while cycles<5; independent advance still reaches 5. Correct entry/post states are 0/1,1/2,2/3,3/3,3/3. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # ready condition으로 method 제한하기 | ## 1. 문제와 수정 범위 | ## 2. Starter 읽기와 실행 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales put readiness in the method header, not the caller, preserve the body and five-attempt observation window, and predict one additional successful call when the bound changes to four."
+    },
+    {
+      "path": "practice/bsv/scheduling/implicit-condition/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkBoundedCounter.bump; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "count Bit#(3) starts at 0. Starter bump() is unconditional; reference adds if(count<3). drive attempts while cycles<5; independent advance still reaches 5. Correct entry/post states are 0/1,1/2,2/3,3/3,3/3. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Bound a method with readiness\"   ko: \"ready condition으로 method 제한하기\" description:   en: \"Add the missing method readiness condition so callers stop at the bound.\"   ko: \"누락된 method 준비 조건을 추가해 호출자가 한계에서 멈추게 합니다.\" kind: verification order: 18 relatedExample: bsv/modules-and-interfaces#implicit-condition waveform: false graderTop: \"mkBoundedCounter\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales put readiness in the method header, not the caller, preserve the body and five-attempt observation window, and predict one additional successful call when the bound changes to four."
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Distinguish equal final modular result from required observable DoubleReady intermediate phase."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Separate eight-bit add/double truncation was conflated with a different final numeric result from a wider expression truncated once."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Distinguish equal final modular result from required observable DoubleReady intermediate phase.",
+      "verified": false,
+      "reviewEvidence": "Phase enum is Idle/AddReady/DoubleReady; start stores seed and increment then enters AddReady. Starter both rules guard AddReady and return Idle. Reference addFirst enters DoubleReady, doubleSecond guards DoubleReady then enters Idle. Seed10/inc3 states are 10/13/26; fa+0a wraps to04 then08. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Order two rule transitions | ## Problem | ## Navigate and predict | ## Restore the state machine | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve two observable transitions and busy=True in the intermediate phase. Revised explanation distinguishes identical final modular arithmetic from the missing intermediate-state/timing contract. stage returns packed enum bits, and the supplied driver prints only the final state."
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Mirror final-result versus intermediate-state distinction and localize execution instruction."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Separate eight-bit add/double truncation was conflated with a different final numeric result from a wider expression truncated once."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Mirror final-result versus intermediate-state distinction and localize execution instruction.",
+      "verified": false,
+      "reviewEvidence": "Phase enum is Idle/AddReady/DoubleReady; start stores seed and increment then enters AddReady. Starter both rules guard AddReady and return Idle. Reference addFirst enters DoubleReady, doubleSecond guards DoubleReady then enters Idle. Seed10/inc3 states are 10/13/26; fa+0a wraps to04 then08. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 두 rule 전이의 순서 정하기 | ## 1. 문제와 수정 범위 | ## 2. Starter 읽기와 예측 | ## 3. 상태 전이 복구하기 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve two observable transitions and busy=True in the intermediate phase. Revised explanation distinguishes identical final modular arithmetic from the missing intermediate-state/timing contract. stage returns packed enum bits, and the supplied driver prints only the final state."
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkPracticeDut.addFirst / doubleSecond; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Phase enum is Idle/AddReady/DoubleReady; start stores seed and increment then enters AddReady. Starter both rules guard AddReady and return Idle. Reference addFirst enters DoubleReady, doubleSecond guards DoubleReady then enters Idle. Seed10/inc3 states are 10/13/26; fa+0a wraps to04 then08. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Order two rule transitions\"   ko: \"두 rule 전이의 순서 정하기\" description:   en: \"Replace a scheduling conflict with two explicit atomic state transitions.\"   ko: \"스케줄링 충돌을 두 개의 명시적인 원자적 상태 전이로 바꿉니다.\" kind: implementation order: 21 relatedExample: bsv/static-and-dynamic-semantics#ordered-rule-transitions waveform: false graderTop: \"mkPracticeDut\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve two observable transitions and busy=True in the intermediate phase. Revised explanation distinguishes identical final modular arithmetic from the missing intermediate-state/timing contract. stage returns packed enum bits, and the supplied driver prints only the final state."
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/rule-conflict/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkPracticeDut.applyBoost / applyOffset explanation, repair scope, predictions, hints and transfer activity: request stores amount/boost and sets pending. Starter both guards pending; reference guards pending&&boostReg and pending&&!boostReg. Only selected worker updates its own 4-bit counter, resultReg and pending=False. Plain amount20 produces25; boosted produces40.",
+      "verified": false,
+      "reviewEvidence": "request stores amount/boost and sets pending. Starter both guards pending; reference guards pending&&boostReg and pending&&!boostReg. Only selected worker updates its own 4-bit counter, resultReg and pending=False. Plain amount20 produces25; boosted produces40. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Remove an arbitrary rule conflict | ## Problem | ## Navigate and predict | ## Make the choice part of enablement | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require mutually exclusive guards rather than priority/body rewrites, old result during arrival cycle, busy during service, and eight-bit wrapped results. Exact compiler warnings remain unrun integration evidence."
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/rule-conflict/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkPracticeDut.applyBoost / applyOffset explanation, repair scope, predictions, hints and transfer activity: request stores amount/boost and sets pending. Starter both guards pending; reference guards pending&&boostReg and pending&&!boostReg. Only selected worker updates its own 4-bit counter, resultReg and pending=False. Plain amount20 produces25; boosted produces40.",
+      "verified": false,
+      "reviewEvidence": "request stores amount/boost and sets pending. Starter both guards pending; reference guards pending&&boostReg and pending&&!boostReg. Only selected worker updates its own 4-bit counter, resultReg and pending=False. Plain amount20 produces25; boosted produces40. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 임의적인 rule 충돌 없애기 | ## 1. 문제와 수정 범위 | ## 2. Starter 읽기와 증상 예측 | ## 3. 요청 종류를 활성 조건에 포함하기 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require mutually exclusive guards rather than priority/body rewrites, old result during arrival cycle, busy during service, and eight-bit wrapped results. Exact compiler warnings remain unrun integration evidence."
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/rule-conflict/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkPracticeDut.applyBoost / applyOffset; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "request stores amount/boost and sets pending. Starter both guards pending; reference guards pending&&boostReg and pending&&!boostReg. Only selected worker updates its own 4-bit counter, resultReg and pending=False. Plain amount20 produces25; boosted produces40. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Remove an arbitrary rule conflict\"   ko: \"임의적인 rule 충돌 없애기\" description:   en: \"Find the two rules that fight over one state and give them exclusive conditions.\"   ko: \"같은 상태를 두고 다투는 두 rule을 찾아 배타적인 조건을 줍니다.\" kind: verification order: 20 relatedExample: bsv/static-and-dynamic-semantics#rule-conflict waveform: false graderTop: \"mkPracticeDut\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales require mutually exclusive guards rather than priority/body rewrites, old result during arrival cycle, busy during service, and eight-bit wrapped results. Exact compiler warnings remain unrun integration evidence."
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/custom-bits/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain Bits#(Command,2) explanation, repair scope, predictions, hints and transfer activity: pack maps Idle/Start/Stop to01/10/11; starter unpack maps00->Idle,01->Start,others->Stop. Reference maps10->Start,11->Stop,default->Idle. All three semantic round trips hold; unused00 normalizes to01 after unpack then pack.",
+      "verified": false,
+      "reviewEvidence": "pack maps Idle/Start/Stop to01/10/11; starter unpack maps00->Idle,01->Start,others->Stop. Reference maps10->Start,11->Stop,default->Idle. All three semantic round trips hold; unused00 normalizes to01 after unpack then pack. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Repair a hand-written Bits instance | ## Problem | ## Read and predict before editing | ## Make the minimum repair | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve encoding, width, helper functions, assigned decode table and00 fallback. Hints require all patterns, not only visible01, and transfer10->Start agrees."
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/custom-bits/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving Bits#(Command,2) behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving Bits#(Command,2) behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "pack maps Idle/Start/Stop to01/10/11; starter unpack maps00->Idle,01->Start,others->Stop. Reference maps10->Start,11->Stop,default->Idle. All three semantic round trips hold; unused00 normalizes to01 after unpack then pack. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 직접 작성한 Bits 인스턴스 고치기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 실행 전 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve encoding, width, helper functions, assigned decode table and00 fallback. Hints require all patterns, not only visible01, and transfer10->Start agrees."
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/custom-bits/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for Bits#(Command,2); keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "pack maps Idle/Start/Stop to01/10/11; starter unpack maps00->Idle,01->Start,others->Stop. Reference maps10->Start,11->Stop,default->Idle. All three semantic round trips hold; unused00 normalizes to01 after unpack then pack. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Repair a hand-written Bits instance\"   ko: \"직접 작성한 Bits 인스턴스 고치기\" description:   en: \"Find the decoding that contradicts the protocol encoding chosen by pack.\"   ko: \"pack이 정한 프로토콜 인코딩과 어긋나는 디코딩을 찾아 고칩니다.\" kind: verification order: 27 relatedExample: bsv/typeclasses-and-provisos#custom-bits waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve encoding, width, helper functions, assigned decode table and00 fallback. Hints require all patterns, not only visible01, and transfer10->Start agrees."
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/priority-instance/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Replace abstract Bool evidence wording with concrete Priority#(Bool) behavior."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Replace abstract Bool evidence wording with concrete Priority#(Bool) behavior.",
+      "verified": false,
+      "reviewEvidence": "Enum declaration order is Reset,Read,Refresh,Write, unlike semantic priority Refresh0,Read1,Write2,Reset3. Starter concrete instance returns0; reference case supplies the semantic table. Bool instance maps False0/True3; requestPriority dispatches through Priority proviso. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Implement a typeclass instance | ## Problem | ## Read and predict before editing | ## Make the minimum implementation | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish compile-time typeclass selection from runtime label choice, preserve Bool behavior and generic function, reject pack(enum) ordering, and predict Write2/True3."
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/priority-instance/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving Priority#(RequestKind) behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving Priority#(RequestKind) behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "Enum declaration order is Reset,Read,Refresh,Write, unlike semantic priority Refresh0,Read1,Write2,Reset3. Starter concrete instance returns0; reference case supplies the semantic table. Bool instance maps False0/True3; requestPriority dispatches through Priority proviso. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 타입클래스 인스턴스 구현하기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 결과 예측 | ## 3. 최소 구현과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish compile-time typeclass selection from runtime label choice, preserve Bool behavior and generic function, reject pack(enum) ordering, and predict Write2/True3."
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/priority-instance/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for Priority#(RequestKind); keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Enum declaration order is Reset,Read,Refresh,Write, unlike semantic priority Refresh0,Read1,Write2,Reset3. Starter concrete instance returns0; reference case supplies the semantic table. Bool instance maps False0/True3; requestPriority dispatches through Priority proviso. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Implement a typeclass instance\"   ko: \"타입클래스 인스턴스 구현하기\" description:   en: \"Define RequestKind priority behavior used through a polymorphic Priority proviso.\"   ko: \"다형 Priority proviso가 사용하는 RequestKind 우선순위 동작을 정의합니다.\" kind: implementation order: 25 relatedExample: bsv/typeclasses-and-provisos#priority-instance waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales distinguish compile-time typeclass selection from runtime label choice, preserve Bool behavior and generic function, reject pack(enum) ordering, and predict Write2/True3."
+    },
+    {
+      "path": "practice/bsv/types/bit-width/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain zeroExtendNibble explanation, repair scope, predictions, hints and transfer activity: Signature Bit#(4)->Bit#(8); two editable Bit#(4) locals feed {upper,lower}. Starter both ?. Reference zeroExtend(value) establishes upper0000/lower=value. Public f->0f; swapped placement of3 gives30.",
+      "verified": false,
+      "reviewEvidence": "Signature Bit#(4)->Bit#(8); two editable Bit#(4) locals feed {upper,lower}. Starter both ?. Reference zeroExtend(value) establishes upper0000/lower=value. Public f->0f; swapped placement of3 gives30. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Zero-extend a nibble | ## Read the starter and predict | ## Make the smallest repair | ## Observable completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve all four input bits and zero upper field for every input, total width versus field position, and the existing Korean nonbreaking span layout."
+    },
+    {
+      "path": "practice/bsv/types/bit-width/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving zeroExtendNibble behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving zeroExtendNibble behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "Signature Bit#(4)->Bit#(8); two editable Bit#(4) locals feed {upper,lower}. Starter both ?. Reference zeroExtend(value) establishes upper0000/lower=value. Public f->0f; swapped placement of3 gives30. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 니블을 0으로 확장하기 | ## 1. 결과의 상·하위 필드 먼저 정하기 | ## 2. 두 필드의 역할만 정하는 최소 수정 | ## 3. 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve all four input bits and zero upper field for every input, total width versus field position, and the existing Korean nonbreaking span layout."
+    },
+    {
+      "path": "practice/bsv/types/bit-width/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for zeroExtendNibble; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Signature Bit#(4)->Bit#(8); two editable Bit#(4) locals feed {upper,lower}. Starter both ?. Reference zeroExtend(value) establishes upper0000/lower=value. Public f->0f; swapped placement of3 gives30. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Zero-extend a nibble\"   ko: \"니블을 0으로 확장하기\" description:   en: \"Build an 8-bit value by placing zeros above a 4-bit input.\"   ko: \"4비트 입력 위에 0을 배치해 8비트 값을 만듭니다.\" kind: implementation order: 11 relatedExample: bsv/types#bit-width waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve all four input bits and zero upper field for every input, total width versus field position, and the existing Korean nonbreaking span layout."
+    },
+    {
+      "path": "practice/bsv/types/narrowing/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain lowNibble explanation, repair scope, predictions, hints and transfer activity: Starter Bit#(4) function returns Bit#(8) value unchanged, so return typing fails. Reference value[3:0] and the hint-proposed context-sized truncate both express low-bit selection. a5->5; low1101 narrowed to three bits leaves101.",
+      "verified": false,
+      "reviewEvidence": "Starter Bit#(4) function returns Bit#(8) value unchanged, so return typing fails. Reference value[3:0] and the hint-proposed context-sized truncate both express low-bit selection. a5->5; low1101 narrowed to three bits leaves101. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Narrow a byte explicitly | ## Read the failure before repairing it | ## Reason about the minimal repair | ## Observable completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish compile-time width mismatch from runtime wrong result, preserve signature and high-bit discard/low-bit preservation, and require the return expression only to change."
+    },
+    {
+      "path": "practice/bsv/types/narrowing/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution label, sample and nibble while preserving explicit-narrowing failure and retained-bit contract."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution label, sample and nibble while preserving explicit-narrowing failure and retained-bit contract.",
+      "verified": false,
+      "reviewEvidence": "Starter Bit#(4) function returns Bit#(8) value unchanged, so return typing fails. Reference value[3:0] and the hint-proposed context-sized truncate both express low-bit selection. a5->5; low1101 narrowed to three bits leaves101. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 바이트를 명시적으로 줄이기 | ## 1. 폭 불일치가 발생하는 경로 읽기 | ## 2. 데이터 손실 정책을 한 연산으로 명시하기 | ## 3. 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales distinguish compile-time width mismatch from runtime wrong result, preserve signature and high-bit discard/low-bit preservation, and require the return expression only to change."
+    },
+    {
+      "path": "practice/bsv/types/narrowing/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for lowNibble; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter Bit#(4) function returns Bit#(8) value unchanged, so return typing fails. Reference value[3:0] and the hint-proposed context-sized truncate both express low-bit selection. a5->5; low1101 narrowed to three bits leaves101. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Narrow a byte explicitly\"   ko: \"바이트를 명시적으로 줄이기\" description:   en: \"Find the rejected implicit narrowing and make the conversion explicit.\"   ko: \"허용되지 않는 암묵적 폭 축소를 찾아 명시적 변환으로 고칩니다.\" kind: verification order: 10 relatedExample: bsv/types#narrowing waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales distinguish compile-time width mismatch from runtime wrong result, preserve signature and high-bit discard/low-bit preservation, and require the return expression only to change."
+    },
+    {
+      "path": "practice/bsv/types/polymorphism/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bitsOf explanation, repair scope, predictions, hints and transfer activity: Polymorphic signature Bit#(n) bitsOf(t value) provisos(Bits#(t,n)); starter encoded=?; reference pack(value). Public 4'ha preserves1010. Bool uses one bit, UInt#(3) uses three bits, Bit#(4) uses four.",
+      "verified": false,
+      "reviewEvidence": "Polymorphic signature Bit#(n) bitsOf(t value) provisos(Bits#(t,n)); starter encoded=?; reference pack(value). Public 4'ha preserves1010. Bool uses one bit, UInt#(3) uses three bits, Bit#(4) uses four. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Pack a polymorphic value | ## Read the type path first | ## Reason about the minimal repair | ## Observable completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve proviso and return, prohibit fixed-width/type-dispatch assumptions, and use per-call instantiation for Bool/UInt transfer. Korean execution label and sample wording are localized."
+    },
+    {
+      "path": "practice/bsv/types/polymorphism/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving bitsOf behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving bitsOf behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "Polymorphic signature Bit#(n) bitsOf(t value) provisos(Bits#(t,n)); starter encoded=?; reference pack(value). Public 4'ha preserves1010. Bool uses one bit, UInt#(3) uses three bits, Bit#(4) uses four. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # polymorphic 값을 `pack`하기 | ## 1. `TODO`보다 함수 시그니처 먼저 읽기 | ## 2. 타입별 분기 대신 proviso의 연산 사용하기 | ## 3. 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve proviso and return, prohibit fixed-width/type-dispatch assumptions, and use per-call instantiation for Bool/UInt transfer. Korean execution label and sample wording are localized."
+    },
+    {
+      "path": "practice/bsv/types/polymorphism/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for bitsOf; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Polymorphic signature Bit#(n) bitsOf(t value) provisos(Bits#(t,n)); starter encoded=?; reference pack(value). Public 4'ha preserves1010. Bool uses one bit, UInt#(3) uses three bits, Bit#(4) uses four. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Pack a polymorphic value\"   ko: \"다형 값을 pack하기\" description:   en: \"Return the packed bits of any value with a Bits proviso.\"   ko: \"Bits proviso가 있는 모든 값을 pack한 비트를 반환합니다.\" kind: implementation order: 13 relatedExample: bsv/types#polymorphism waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve proviso and return, prohibit fixed-width/type-dispatch assumptions, and use per-call instantiation for Bool/UInt transfer. Korean execution label and sample wording are localized."
+    },
+    {
+      "path": "practice/bsv/types/signedness/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain asSignedByte explanation, repair scope, predictions, hints and transfer activity: Starter unpack(zeroExtend(value)) gives1101 ->00001101 ->Int#(8)13. Reference signExtend(unpack(value)) interprets Int#(4)-3 first and produces11111101. Boundaries0111=7 and1000=-8 distinguish zero versus sign extension.",
+      "verified": false,
+      "reviewEvidence": "Starter unpack(zeroExtend(value)) gives1101 ->00001101 ->Int#(8)13. Reference signExtend(unpack(value)) interprets Int#(4)-3 first and produces11111101. Boundaries0111=7 and1000=-8 distinguish zero versus sign extension. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Sign-extend a four-bit integer | ## Trace the starter before editing | ## Reason about the minimal repair | ## Observable completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require value preservation across all signed4-bit values, distinguish raw Bit pattern from signed interpretation, and preserve conversion order and negative/positive boundary experiment."
+    },
+    {
+      "path": "practice/bsv/types/signedness/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution label and use0 확장/예시 for signed-boundary reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution label and use0 확장/예시 for signed-boundary reasoning.",
+      "verified": false,
+      "reviewEvidence": "Starter unpack(zeroExtend(value)) gives1101 ->00001101 ->Int#(8)13. Reference signExtend(unpack(value)) interprets Int#(4)-3 first and produces11111101. Boundaries0111=7 and1000=-8 distinguish zero versus sign extension. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 4비트 정수의 부호 확장하기 | ## 1. 부호 해석이 정해지는 시점 찾기 | ## 2. 해석한 뒤 폭 확장하기 | ## 3. 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require value preservation across all signed4-bit values, distinguish raw Bit pattern from signed interpretation, and preserve conversion order and negative/positive boundary experiment."
+    },
+    {
+      "path": "practice/bsv/types/signedness/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for asSignedByte; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Starter unpack(zeroExtend(value)) gives1101 ->00001101 ->Int#(8)13. Reference signExtend(unpack(value)) interprets Int#(4)-3 first and produces11111101. Boundaries0111=7 and1000=-8 distinguish zero versus sign extension. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Sign-extend a four-bit integer\"   ko: \"4비트 정수의 부호 확장하기\" description:   en: \"Find why negative inputs lose their sign and correct the conversion.\"   ko: \"음수 입력의 부호가 사라지는 원인을 찾아 변환을 고칩니다.\" kind: verification order: 12 relatedExample: bsv/types#signedness waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales require value preservation across all signed4-bit values, distinguish raw Bit pattern from signed interpretation, and preserve conversion order and negative/positive boundary experiment."
+    },
+    {
+      "path": "practice/bsv/types/width-proviso/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain appendTag explanation, repair scope, predictions, hints and transfer activity: Signature Bit#(n)->Bit#(m) with Add#(n,4,m). Starter taggedValue=?; reference {value,4'hd}. Public a->ad with m8; two-bit input requires m6, input high field unchanged and low1101 fixed.",
+      "verified": false,
+      "reviewEvidence": "Signature Bit#(n)->Bit#(m) with Add#(n,4,m). Starter taggedValue=?; reference {value,4'hd}. Public a->ad with m8; two-bit input requires m6, input high field unchanged and low1101 fixed. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Build a width-checked suffix | ## Read the width equation | ## Reason about the minimal repair | ## Observable completion contract | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve numeric-type width relationship, suffix placement, no fixed-eight-bit assumption, and temporary Bit#(2)/Bit#(6) experiment."
+    },
+    {
+      "path": "practice/bsv/types/width-proviso/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving appendTag behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving appendTag behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "Signature Bit#(n)->Bit#(m) with Add#(n,4,m). Starter taggedValue=?; reference {value,4'hd}. Public a->ad with m8; two-bit input requires m6, input high field unchanged and low1101 fixed. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 폭 검사를 만족하는 suffix 만들기 | ## 1. 시그니처를 폭 방정식으로 읽기 | ## 2. 식의 구조를 타입 관계와 일치시키기 | ## 3. 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve numeric-type width relationship, suffix placement, no fixed-eight-bit assumption, and temporary Bit#(2)/Bit#(6) experiment."
+    },
+    {
+      "path": "practice/bsv/types/width-proviso/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for appendTag; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "Signature Bit#(n)->Bit#(m) with Add#(n,4,m). Starter taggedValue=?; reference {value,4'hd}. Public a->ad with m8; two-bit input requires m6, input high field unchanged and low1101 fixed. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Build a width-checked suffix\"   ko: \"폭 검사를 만족하는 suffix 만들기\" description:   en: \"Complete a concatenation whose result width is constrained by an Add proviso.\"   ko: \"Add proviso가 결과 폭을 제약하는 연결식을 완성합니다.\" kind: implementation order: 26 relatedExample: bsv/typeclasses-and-provisos#width-proviso waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve numeric-type width relationship, suffix placement, no fixed-eight-bit assumption, and temporary Bit#(2)/Bit#(6) experiment."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/control-flow-function/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain countOnes explanation, repair scope, predictions, hints and transfer activity: UInt#(4) count starts0 and starter returns immediately. Reference Integer i loop0..7 uses if(value[i]==1) count=count+1 with local=. Inputs b5/ff/00 have5/8/0 set bits, inverted predicate yields3/0/8.",
+      "verified": false,
+      "reviewEvidence": "UInt#(4) count starts0 and starter returns immediately. Reference Integer i loop0..7 uses if(value[i]==1) count=count+1 with local=. Inputs b5/ff/00 have5/8/0 set bits, inverted predicate yields3/0/8. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Count set bits with control flow | ## Situation and starter reading | ## Predict before editing | ## Required change and observable completion | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve all-eight-bit coverage, static loop bounds versus runtime combinational input logic, the accumulator invariant after each index, and no eight-cycle register interpretation."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/control-flow-function/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution guidance to 실행 while preserving countOnes behavior and exercise-specific reasoning."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution guidance to 실행 while preserving countOnes behavior and exercise-specific reasoning.",
+      "verified": false,
+      "reviewEvidence": "UInt#(4) count starts0 and starter returns immediately. Reference Integer i loop0..7 uses if(value[i]==1) count=count+1 with local=. Inputs b5/ff/00 have5/8/0 set bits, inverted predicate yields3/0/8. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 제어 흐름으로 1인 비트 세기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 실행 전 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales preserve all-eight-bit coverage, static loop bounds versus runtime combinational input logic, the accumulator invariant after each index, and no eight-cycle register interpretation."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/control-flow-function/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for countOnes; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "UInt#(4) count starts0 and starter returns immediately. Reference Integer i loop0..7 uses if(value[i]==1) count=count+1 with local=. Inputs b5/ff/00 have5/8/0 set bits, inverted predicate yields3/0/8. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Count set bits with control flow\"   ko: \"제어 흐름으로 1인 비트 세기\" description:   en: \"Use a statically bounded loop and a conditional to count the set bits in a byte.\"   ko: \"정적으로 한정된 반복문과 조건문으로 바이트에서 1인 비트를 셉니다.\" kind: implementation order: 30 relatedExample: bsv/variable-declarations-and-statements#control-flow-function waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales preserve all-eight-bit coverage, static loop bounds versus runtime combinational input logic, the accumulator invariant after each index, and no eight-cycle register interpretation."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Describe protected10x conversion as stored tenths rather than standard basis points; explicitly explain legacy identifier/output-label mismatch."
+      ],
+      "terminologyIssues": [
+        "Legacy basisPoints identifier and public output label name a standard unit incorrectly; prose now explains custom10x scale without altering executable contracts."
+      ],
+      "technicalIssues": [
+        "Both locales taught ten basis points per percent, but standard basis points use one hundred per percentage point.",
+        "Pending: Does the pinned bsc compile a user-defined Percent literal101 without invoking its inLiteralRange predicate?",
+        "Pending: Should a future separately authorized executable-contract change rename basisPoints and the public basis-points label, or adopt a true100x scale with a wider field?"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Describe protected10x conversion as stored tenths rather than standard basis points; explicitly explain legacy identifier/output-label mismatch.",
+      "verified": false,
+      "reviewEvidence": "Field UInt#(10) basisPoints and runner label are protected; reference multiplies Integer by10 then converts to field, inLiteralRange accepts0..100. Therefore37->370,100->1000,101->1010 numerically fit10bits. Standard basis point is0.01 percentage point, so this fixed contract stores tenths, not standard basis points. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Define percent literals | ## Situation and starter reading | ## Predict before editing | ## Required change and observable completion | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales now identify the custom10x scale and explicitly separate it from standard basis points while retaining numbers, identifiers, runner, range endpoints and expected values. Existing claim that bsc does not automatically invoke user-defined inLiteralRange needs toolchain verification; metadata now describes defining a predicate, not automatic enforcement."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Correct false1%=10basis-point teaching with explicit custom10x storage unit, preserve executable contract, and localize execution guidance."
+      ],
+      "terminologyIssues": [
+        "Legacy basisPoints identifier and public output label name a standard unit incorrectly; prose now explains custom10x scale without altering executable contracts."
+      ],
+      "technicalIssues": [
+        "Both locales taught ten basis points per percent, but standard basis points use one hundred per percentage point.",
+        "Pending: Does the pinned bsc compile a user-defined Percent literal101 without invoking its inLiteralRange predicate?",
+        "Pending: Should a future separately authorized executable-contract change rename basisPoints and the public basis-points label, or adopt a true100x scale with a wider field?"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Correct false1%=10basis-point teaching with explicit custom10x storage unit, preserve executable contract, and localize execution guidance.",
+      "verified": false,
+      "reviewEvidence": "Field UInt#(10) basisPoints and runner label are protected; reference multiplies Integer by10 then converts to field, inLiteralRange accepts0..100. Therefore37->370,100->1000,101->1010 numerically fit10bits. Standard basis point is0.01 percentage point, so this fixed contract stores tenths, not standard basis points. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 퍼센트 리터럴 정의하기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 실행 전 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales now identify the custom10x scale and explicitly separate it from standard basis points while retaining numbers, identifiers, runner, range endpoints and expected values. Existing claim that bsc does not automatically invoke user-defined inLiteralRange needs toolchain verification; metadata now describes defining a predicate, not automatic enforcement."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [
+        "Both descriptions state10x scaling and explicit valid-range predicate rather than basis-point conversion or automatic enforcement."
+      ],
+      "terminologyIssues": [
+        "Legacy basisPoints identifier and public output label name a standard unit incorrectly; prose now explains custom10x scale without altering executable contracts."
+      ],
+      "technicalIssues": [
+        "Both locales taught ten basis points per percent, but standard basis points use one hundred per percentage point.",
+        "Pending: Should a future separately authorized executable-contract change rename basisPoints and the public basis-points label, or adopt a true100x scale with a wider field?"
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Both descriptions state10x scaling and explicit valid-range predicate rather than basis-point conversion or automatic enforcement.",
+      "verified": false,
+      "reviewEvidence": "Field UInt#(10) basisPoints and runner label are protected; reference multiplies Integer by10 then converts to field, inLiteralRange accepts0..100. Therefore37->370,100->1000,101->1010 numerically fit10bits. Standard basis point is0.01 percentage point, so this fixed contract stores tenths, not standard basis points. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Define percent literals\"   ko: \"퍼센트 리터럴 정의하기\" description:   en: \"Scale whole percentages by ten and define a predicate for their valid literal range.\"   ko: \"정수 퍼센트를 10배로 변환하고 유효한 리터럴 범위를 판정하는 함수를 정의합니다.\" kind: implementation order: 28 relatedExample: bsv/variable-declarations-and-statements#overloaded-literals waveform: false graderTop: \"mkPracticeDut\" graderAdapter: \"PracticeDut.bsv\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales now identify the custom10x scale and explicitly separate it from standard basis points while retaining numbers, identifiers, runner, range endpoints and expected values. Existing claim that bsc does not automatically invoke user-defined inLiteralRange needs toolchain verification; metadata now describes defining a predicate, not automatic enforcement."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/register-selection/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain mkBytePatcher.patchLow explanation, repair scope, predictions, hints and transfer activity: load writes whole16-bit word; starter patchLow writes zeroExtend(replacement), destroying upper byte. Reference wordReg[7:0]<=replacement preserves old bits15:8. Public abcd then34 yields0034 before repair andab34 after.",
+      "verified": false,
+      "reviewEvidence": "load writes whole16-bit word; starter patchLow writes zeroExtend(replacement), destroying upper byte. Reference wordReg[7:0]<=replacement preserves old bits15:8. Public abcd then34 yields0034 before repair andab34 after. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # Preserve a register's upper byte | ## Situation and starter reading | ## Predict before editing | ## Required change and observable completion | ## Progressive hints | ## Transfer experiment. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require selected destination, upper-state preservation and repeated patches. Korean hint now also removes the eight-bit-unneeded zeroExtend path instead of insisting the old right-hand side remain unchanged after narrowing the destination."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/register-selection/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [
+        "Execution-label or Korean terminology inconsistency corrected where present; see changeSummary and exact cases."
+      ],
+      "clarityIssues": [
+        "Localize execution labels and correct hint to use8-bit replacement after selecting destination bits7:0."
+      ],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Korean hint required keeping zeroExtend(replacement) unchanged when narrowing destination to an eight-bit selected write."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Localize execution labels and correct hint to use8-bit replacement after selecting destination bits7:0.",
+      "verified": false,
+      "reviewEvidence": "load writes whole16-bit word; starter patchLow writes zeroExtend(replacement), destroying upper byte. Reference wordReg[7:0]<=replacement preserves old bits15:8. Public abcd then34 yields0034 before repair andab34 after. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Sections read completely: # 레지스터의 상위 바이트 보존하기 | ## 1. 문제와 수정 범위 | ## 2. starter 읽기와 실행 전 예측 | ## 3. 최소 수정과 완료 조건 | ## 4. 단계형 힌트 | ## 5. 추가 실험. No Check components, option arrays, answer attributes or overlay entries occur in this assigned MDX; progressive details hints were compared against the behavior contract.",
+      "crossLocale": "Both locales require selected destination, upper-state preservation and repeated patches. Korean hint now also removes the eight-bit-unneeded zeroExtend path instead of insisting the old right-hand side remain unchanged after narrowing the destination."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/register-selection/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [],
+      "actions": "유지",
+      "changeSummary": "Retain bilingual title/description for mkBytePatcher.patchLow; keep the listed kind, order, relatedExample and all run/grading fields unchanged.",
+      "verified": false,
+      "reviewEvidence": "load writes whole16-bit word; starter patchLow writes zeroExtend(replacement), destroying upper byte. Reference wordReg[7:0]<=replacement preserves old bits15:8. Public abcd then34 yields0034 before repair andab34 after. Compared full starter/Main.bsv and grader/Reference.bsv for this problem. Metadata inspected: title:   en: \"Preserve a register's upper byte\"   ko: \"레지스터의 상위 바이트 보존하기\" description:   en: \"Find the whole-register write that loses state and replace it with a selected write.\"   ko: \"상태를 잃는 전체 레지스터 쓰기를 찾아 선택된 쓰기로 바꿉니다.\" kind: verification order: 29 relatedExample: bsv/variable-declarations-and-statements#register-selection waveform: false graderTop: \"mkBytePatcher\" runCommand preserved byte-for-byte.",
+      "crossLocale": "Both locales require selected destination, upper-state preservation and repeated patches. Korean hint now also removes the eight-bit-unneeded zeroExtend path instead of insisting the old right-hand side remain unchanged after narrowing the destination."
+    }
+  ],
+  "cases": [
+    {
+      "path": "practice/bsv/lexical-elements/literal-value/ko.mdx",
+      "section": "4. 단계형 단서",
+      "before": "상위 bit를 새로 만들지 않습니다.",
+      "after": "상위 비트를 복원하지 않습니다.",
+      "reason": "Use Korean 비트 and distinguish zeroExtend adding zeros from recovering omitted information.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/en.mdx",
+      "section": "Check the result",
+      "before": "Explain why the explicit width fixes the mistake.",
+      "after": "Explain why the corrected bit pattern fixes the mistake.",
+      "reason": "Both masks occupy eight bits; only 0f, not width alone, clears the high nibble.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/problem.yaml",
+      "section": "description.en",
+      "before": "Find the fill literal that widened to the whole context and give the mask its intended width.",
+      "after": "Replace the all-ones fill literal with an eight-bit mask that keeps only the low four bits.",
+      "reason": "Keep the declared width and identify the defective all-ones pattern.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/clear-enable-counter/en.mdx",
+      "section": "Transfer experiment",
+      "before": "Change `q` and `value` to `Bit#(3)` together and rerun the public driver. The\nsequence should wrap after 7 instead of 15 with no change to `step`. Restore\n`Bit#(4)` before submitting.",
+      "after": "Change `q` and `value` to `Bit#(3)` together and rerun the public driver to check\nclear priority and holding. This driver clears the count before it reaches 7,\nso it does not demonstrate wraparound. In scratch code, apply eight consecutive\n`step(False, True)` calls from state 0 and predict the state after each call.\nThe count should wrap after 7 instead of 15 with no change to `step`. Restore\n`Bit#(4)` before submitting.",
+      "reason": "The source driver peaks at four; a separate consecutive-enabled sequence is required to see three-bit wraparound.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/value-method/problem.yaml",
+      "section": "description.ko",
+      "before": "값을 돌려주는 method가 잘못된 상태를 보고하는 원인을 찾아 고칩니다.",
+      "after": "value method가 저장된 상태와 다른 값을 반환하는 원인을 찾아 고칩니다.",
+      "reason": "Name the method kind and describe the observation defect rather than implying stored state is wrong.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/bsv/packages/package-guard/en.mdx",
+      "section": "Transfer experiment",
+      "before": "After the repair, change `capacity` to another value without touching the",
+      "after": "After the repair, change `capacity` to another value from 1 through 7 without touching the",
+      "reason": "Eight fixed attempts cannot expose an arbitrary larger capacity boundary; constrain the variation without changing executable driver.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/packages/package-value/en.mdx",
+      "section": "Read the starter",
+      "before": "A package publishes an interface and keeps everything else to itself. `Tally`\nis the public surface here: `increment` and `value` are the only names a caller\ncan reach.",
+      "after": "This package explicitly exports `Tally(..)` and `mkTally`. A caller can\ninstantiate `mkTally` and use the `increment` and `value` methods of its `Tally`\ninterface.",
+      "reason": "Match the explicit export declaration and Korean explanation; mkTally is public too.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/pattern-matching/nested-request/ko.mdx",
+      "section": "2. starter 읽기와 실행 전 예측",
+      "before": "**Run** 전에 두 줄을 예측해 보세요. starter에서는 두 줄 모두 `00`이고, 틀린 줄은 `Data`",
+      "after": "**실행** 전에 두 줄을 예측해 보세요. 시작 코드에서는 두 줄 모두 `00`이고, 틀린 줄은 `Data`",
+      "reason": "Use the Korean execution label and native term 시작 코드 while preserving both output predictions.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/bsv/pattern-matching/tuple-fields/ko.mdx",
+      "section": "3. 최소 수정과 완료 조건",
+      "before": "- `8'ha5`를 그대로 반환하면 화면의 sample에서만 맞습니다.",
+      "after": "- `8'ha5`를 그대로 반환하면 화면의 예시에서만 맞습니다.",
+      "reason": "Remove unnecessary English sample from Korean exercise instruction.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/en.mdx",
+      "section": "Restore the state machine",
+      "before": "wraps at each transition; computing a wider combined expression and truncating\nonce is not equivalent.",
+      "after": "wraps at each transition. A wider combined expression truncated once can produce\nthe same final eight-bit value, but it does not by itself preserve the separate\nobservable `DoubleReady` state and its eight-bit intermediate value.",
+      "reason": "For addition then doubling, final reduction modulo256 commutes with intermediate reduction. The real distinction is the observable phase and intermediate value.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/priority-instance/en.mdx",
+      "section": "Problem",
+      "before": "working `Bool` evidence, but `Priority#(RequestKind)` returns zero for every",
+      "after": "working `Priority#(Bool)` behavior, but `Priority#(RequestKind)` returns zero for every",
+      "reason": "Name the concrete working instance instead of abstract evidence.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/bsv/types/narrowing/ko.mdx",
+      "section": "5. 추가 실험",
+      "before": "완료한 뒤 반환 폭을 잠시 3비트로 바꾸고, 하위 nibble이 `1101`인 입력을 사용해 보세요.",
+      "after": "완료한 뒤 반환 폭을 잠시 3비트로 바꾸고, 하위 니블이 `1101`인 입력을 사용해 보세요.",
+      "reason": "Keep the retained-bit experiment intact and use consistent Korean 니블.",
+      "technicalMeaningChanged": false
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/en.mdx",
+      "section": "Required change and observable completion",
+      "before": "- Store ten basis points for each whole percentage.",
+      "after": "- Store ten units for each whole percentage point.",
+      "reason": "Protected reference multiplies by10, while standard basis points require100 per percentage point. Explain the actual custom storage scale without changing code or correct values.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/ko.mdx",
+      "section": "1. 문제와 수정 범위",
+      "before": "basis point 단위로 저장됩니다. 1퍼센트는 10 basis point입니다. 소스에 쓸 수 있는\n리터럴은 0부터 100까지이며, 두 끝값을 포함합니다.",
+      "after": "퍼센트포인트의 10분의 1 단위로 저장됩니다. 이 문제의 배율은 1퍼센트포인트당 저장값\n10입니다. 유효한 리터럴의 범위는 0부터 100까지이며, 두 끝값을 포함합니다.",
+      "reason": "Correct the unit teaching while keeping the10x grading contract and inclusive range unchanged.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/problem.yaml",
+      "section": "description.en",
+      "before": "Convert whole percentages to basis points and enforce their semantic literal range.",
+      "after": "Scale whole percentages by ten and define a predicate for their valid literal range.",
+      "reason": "Describe the actual numeric mapping and predicate without implying standard basis-point conversion or automatic enforcement.",
+      "technicalMeaningChanged": true
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/register-selection/ko.mdx",
+      "section": "힌트 3: 기존 쓰기 형식 유지하기",
+      "before": "BSV는 `<=` 왼쪽에 부분 선택을 허용합니다. 연산자와 오른쪽 식은 유지하고, 왼쪽만 더\n구체적으로 쓰세요. 임시 레지스터나 비트 연결은 필요하지 않습니다.",
+      "after": "BSV는 `<=` 왼쪽에 부분 선택을 허용합니다. 연산자를 유지하고, 왼쪽은 하위 8비트로\n좁히세요. 오른쪽에는 그 폭에 맞는 `replacement`를 사용합니다. 임시 레지스터나 비트\n연결은 필요하지 않습니다.",
+      "reason": "Original eight-bit zeroExtend operand must not be required unchanged after the write destination is narrowed; reference uses replacement directly.",
+      "technicalMeaningChanged": true
+    }
+  ],
+  "technicalCorrections": [
+    {
+      "paths": [
+        "practice/bsv/lexical-elements/literal-width/en.mdx",
+        "practice/bsv/lexical-elements/literal-width/problem.yaml"
+      ],
+      "oldAmbiguity": "Explicit width alone was presented as the fix, despite both old and repaired masks being eight bits.",
+      "rule": "In Bit#(8), fill-one is ff; the required AND mask is0f.",
+      "revisedExplanation": "Repair the bit pattern to retain the low nibble; width remains eight.",
+      "evidence": [
+        "practice/bsv/lexical-elements/literal-width/starter/Main.bsv: lowNibbleOf mask declaration",
+        "practice/bsv/lexical-elements/literal-width/grader/Reference.bsv: mask=8'h0f"
+      ],
+      "validationStatus": "Source comparison only; integration not run."
+    },
+    {
+      "paths": [
+        "practice/bsv/modules-and-interfaces/clear-enable-counter/en.mdx",
+        "practice/bsv/modules-and-interfaces/clear-enable-counter/ko.mdx"
+      ],
+      "oldAmbiguity": "Shrinking q/value to three bits was claimed to show wrap in the unchanged public driver.",
+      "rule": "Driver clears at cycle6 after reaching at most4; eight consecutive enabled increments from0 are needed to wrap three-bit state.",
+      "revisedExplanation": "Use the public driver for clear/hold and a scratch consecutive-call sequence for wrap.",
+      "evidence": [
+        "practice/bsv/modules-and-interfaces/clear-enable-counter/starter/Main.bsv: drive clear/enable expressions",
+        "Local arithmetic trace model:0,0,1,2,3,4,4,0,1,2; no BSV runtime invoked."
+      ],
+      "validationStatus": "Source comparison and bounded arithmetic model only; integration not run."
+    },
+    {
+      "paths": [
+        "practice/bsv/packages/package-guard/en.mdx",
+        "practice/bsv/packages/package-guard/ko.mdx"
+      ],
+      "oldAmbiguity": "An unrestricted new capacity was expected to determine the final display under a fixed eight-attempt caller.",
+      "rule": "The caller attempts admission only while cycles<8.",
+      "revisedExplanation": "Choose another capacity1..7 to observe boundary blocking before the caller window ends.",
+      "evidence": [
+        "practice/bsv/packages/package-guard/starter/Main.bsv: drive and independent advance guards"
+      ],
+      "validationStatus": "Source comparison only; integration not run."
+    },
+    {
+      "paths": [
+        "practice/bsv/packages/package-value/en.mdx"
+      ],
+      "oldAmbiguity": "Opening text suggested packages only publish an interface and callers cannot reach the constructor.",
+      "rule": "This package explicitly exports Tally(..) and mkTally; the module-local register remains private.",
+      "revisedExplanation": "Name the actual exports and the two callable interface methods.",
+      "evidence": [
+        "practice/bsv/packages/package-value/starter/Main.bsv: export Tally(..), mkTally; count declaration",
+        "Korean opening already explicitly names both exports."
+      ],
+      "validationStatus": "Direct declaration comparison only; integration not run."
+    },
+    {
+      "paths": [
+        "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/en.mdx",
+        "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/ko.mdx"
+      ],
+      "oldAmbiguity": "Separate eight-bit add/double truncation was conflated with a different final numeric result from a wider expression truncated once.",
+      "rule": "(((seed+inc) mod256)*2) mod256 equals ((seed+inc)*2) mod256; phase/intermediate-state observability is a separate contract.",
+      "revisedExplanation": "Final eight-bit values may agree, but the separate DoubleReady observation and intermediate value must still be preserved.",
+      "evidence": [
+        "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/grader/Reference.bsv: addFirst enters DoubleReady, doubleSecond enters Idle",
+        "Local JS arithmetic identity checked for every65536 seed/increment byte pair; no BSV simulation."
+      ],
+      "validationStatus": "Source comparison and exhaustive finite arithmetic model only; integration not run."
+    },
+    {
+      "paths": [
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/en.mdx",
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/ko.mdx",
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/problem.yaml"
+      ],
+      "oldAmbiguity": "Both locales taught ten basis points per percent, but standard basis points use one hundred per percentage point.",
+      "rule": "Protected reference maps value to value*10 in UInt#(10); the actual storage unit is one tenth of a percentage point. Standard basis point is one hundredth of a percentage point.",
+      "revisedExplanation": "Name the actual custom10x scale and explicitly explain legacy basisPoints/output naming. Preserve required370/1000/1010 values and all executable code.",
+      "evidence": [
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/grader/Reference.bsv: basisPoints=fromInteger(value*10)",
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/starter/Main.bsv: UInt#(10) field and fixed public label",
+        "https://www.investor.gov/introduction-investing/investing-basics/glossary/basis-point"
+      ],
+      "validationStatus": "Primary official unit definition and local reference compared; executable labels intentionally unchanged; integration not run."
+    },
+    {
+      "paths": [
+        "practice/bsv/variable-declarations-and-statements/register-selection/ko.mdx"
+      ],
+      "oldAmbiguity": "Korean hint required keeping zeroExtend(replacement) unchanged when narrowing destination to an eight-bit selected write.",
+      "rule": "Reference selected destination wordReg[7:0] accepts the eight-bit replacement directly; extension is not needed.",
+      "revisedExplanation": "Keep <=, narrow the destination, and use replacement at its matching width.",
+      "evidence": [
+        "practice/bsv/variable-declarations-and-statements/register-selection/starter/Main.bsv: whole-register zeroExtend write",
+        "practice/bsv/variable-declarations-and-statements/register-selection/grader/Reference.bsv: wordReg[7:0]<=replacement"
+      ],
+      "validationStatus": "Reference/source comparison only; compiler integration not run."
+    }
+  ],
+  "unresolved": [
+    {
+      "paths": [
+        "practice/bsv/modules-and-interfaces/action-method/en.mdx",
+        "practice/bsv/modules-and-interfaces/action-method/ko.mdx"
+      ],
+      "question": "Does the supplied bsc/iverilog toolchain still display decimal170 for this particular ? placeholder?",
+      "evidence": "Starter count<=? imposes no exact numeric output. Both existing locales assert170 for the supplied toolchain; this review did not execute it.",
+      "requiredCheck": "Coordinator should run the unchanged starter under the pinned toolchain and confirm the observation or remove version-specific numeric certainty. General arbitrary-value explanation is retained."
+    },
+    {
+      "paths": [
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/en.mdx",
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/ko.mdx"
+      ],
+      "question": "Does the pinned bsc compile a user-defined Percent literal101 without invoking its inLiteralRange predicate?",
+      "evidence": "Official Prelude Literal reference defines fromInteger and inLiteralRange and its target/value arguments, but does not settle compiler invocation. Both existing locales assert no automatic invocation. Reference predicate0..100 and numeric1010 fitting UInt#(10) are confirmed by source, not by compiler execution.",
+      "sources": [
+        "https://raw.githubusercontent.com/B-Lang-org/bsc/main/doc/libraries_ref_guide/LibDoc/Prelude.tex"
+      ],
+      "requiredCheck": "Coordinator should perform a minimal pinned-toolchain compile of Percent100/101 and an explicit two-argument inLiteralRange call for each; confirm built-in versus user-defined distinction. No compile acceptance or rejection was guessed."
+    },
+    {
+      "paths": [
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/en.mdx",
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/ko.mdx",
+        "practice/bsv/variable-declarations-and-statements/overloaded-literals/problem.yaml"
+      ],
+      "question": "Should a future separately authorized executable-contract change rename basisPoints and the public basis-points label, or adopt a true100x scale with a wider field?",
+      "evidence": "Protected starter label and field name still say basis points while protected reference and expected values use10x. Editorial text now explicitly discloses this mismatch. True100x scaling to100percent requires10000, which exceeds UInt#(10).",
+      "requiredCheck": "Keep present10x grading behavior for this review. Any future renaming or arithmetic/width change needs separate contract ownership and coordinated tests; no such change made."
+    }
+  ],
+  "checks": {
+    "assignedFilesRead": 78,
+    "problemGroups": 26,
+    "contextSourceFilesRead": 52,
+    "changedAssignedFiles": 29,
+    "retainedAssignedFiles": 49,
+    "assignedOverlays": 0,
+    "checkComponents": 0,
+    "fragmentCoverage": "One distinct row per assigned path; EN/KO/KO/EN inventory locales and practice category.",
+    "protectedContracts": "No source edits, executable code fences, layout/component tags, IDs, URLs, answer values, ordering, run/grading settings, privacy, license or storage changes. YAML edits limited to bilingual description fields.",
+    "localChecks": [
+      "Read every assigned file fully with read; no content truncations left unresolved.",
+      "Compared unchanged machine YAML lines for all26 metadata files.",
+      "Compared code fences and component/layout tags against captured pre-edit text.",
+      "Checked clear/enable public stimulus by finite arithmetic model.",
+      "Checked final modular add/double equivalence across65536 byte input pairs.",
+      "Checked16 exact before/after cases against captured old and new text."
+    ],
+    "notRun": [
+      "Builds, servers, global/static/live/integration suites: explicitly reserved for coordinator.",
+      "BSV compiler or Piston execution: not run.",
+      "YAML LSP unavailable: yaml-language-server is not installed; no dependencies installed.",
+      "JSON LSP unavailable: biome is not installed; fragment syntax and coverage checked with JSON.parse instead."
+    ],
+    "verified": false
+  }
+}

@@ -1,0 +1,4575 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-21",
+  "baseCommit": "b28dfbc98b359ceda495e4db124984899eda0d71",
+  "remoteMain": "b28dfbc98b359ceda495e4db124984899eda0d71",
+  "branch": "editorial/full-site-copyedit",
+  "collection": "752 primary targets recursively rediscovered from the current filesystem; 7 additional English HDL comment files discovered from actual executable-source changes against the baseline and reviewed in full.",
+  "counts": {
+    "mdx": 320,
+    "source": 96,
+    "overlays": 34,
+    "metadata": 296,
+    "guides": 6,
+    "total": 759,
+    "commentSources": 7
+  },
+  "files": [
+    {
+      "path": "app/[locale]/[page]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/api/lab/execute/route.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/api/practice/grade/route.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/api/version/route.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/docs/[locale]/[language]/[topic]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/docs/[locale]/[language]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/docs/[locale]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/layout.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/learn/[locale]/[course]/[chapter]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/learn/[locale]/[course]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/learn/[locale]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/learn/[locale]/search/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/not-found.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/practice/[locale]/[language]/[chapter]/[slug]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/practice/[locale]/[language]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/practice/[locale]/page.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/robots.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "app/sitemap.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "AUTHORING.md",
+      "locale": "KO",
+      "category": "site",
+      "kind": "authoring-guide"
+    },
+    {
+      "path": "components/ads/AdSlot.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/chrome/HeaderIcons.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/chrome/SiteFooter.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/chrome/SiteHeader.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/docs/CodeBlock.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/docs/CourseCards.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/docs/Example.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/docs/RelatedPracticeProblems.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/editor/CodeEditor.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/home/HomeDemo.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/home/HomeDemoClient.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/home/HomeResultTabs.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/copy.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/LabPanel.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/RunExample.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/Terminal.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/waveform-model.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/WaveformPlot.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/WaveformSignalRow.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/lab/WaveformView.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/BitLab.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/ChapterMdx.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/ChapterProgress.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/ChapterToc.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/ConceptCheck.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/ContinueLink.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/copy.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/lab-styles.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/LogicLab.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/PredictTable.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/learn/StepLab.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/copy.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/HeightResizeHandle.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/practice-index-model.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/PracticeChapterContext.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/PracticeProblemList.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/PracticeResults.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/PracticeSequenceNav.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/PracticeSplitPane.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/PracticeWorkspace.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/ProblemRail.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/resize-model.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "components/practice/SolvedMarker.tsx",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "content/home/demo.yaml",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "metadata"
+    },
+    {
+      "path": "content/site/about.en.mdx",
+      "locale": "EN",
+      "category": "site",
+      "kind": "mdx"
+    },
+    {
+      "path": "content/site/about.ko.mdx",
+      "locale": "KO",
+      "category": "site",
+      "kind": "mdx"
+    },
+    {
+      "path": "content/site/licenses.en.mdx",
+      "locale": "EN",
+      "category": "site",
+      "kind": "mdx"
+    },
+    {
+      "path": "content/site/licenses.ko.mdx",
+      "locale": "KO",
+      "category": "site",
+      "kind": "mdx"
+    },
+    {
+      "path": "content/site/privacy.en.mdx",
+      "locale": "EN",
+      "category": "site",
+      "kind": "mdx"
+    },
+    {
+      "path": "content/site/privacy.ko.mdx",
+      "locale": "KO",
+      "category": "site",
+      "kind": "mdx"
+    },
+    {
+      "path": "DESIGN.md",
+      "locale": "EN",
+      "category": "site",
+      "kind": "authoring-guide"
+    },
+    {
+      "path": "EXAMPLES.md",
+      "locale": "KO",
+      "category": "site",
+      "kind": "authoring-guide"
+    },
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/packed-signed/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/scalar-link/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/embedding-c-in-bsv/width-wrapper/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/clocked-method/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/combinational-method/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/embedding-rtl-in-bsv/parameter-mapping/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/expressions/action-value/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/expressions/bit-composition/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/expressions/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/expressions/operators/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/expressions/rule-expression/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/await-completion/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/repeat-loop/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/finite-state-machines/sequential-actions/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/module-boundary/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/port-protocol/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/guiding-the-compiler-with-attributes/rule-priority/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/important-primitives/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/important-primitives/fifo-backpressure/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/important-primitives/fifo-order/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/important-primitives/fifof-status/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/important-primitives/split-vector/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/introduction/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/introduction/cycle-boundary/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/introduction/guard-gap/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/introduction/overlap-scheduling/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/introduction/overlap-scheduling/OverlapScheduling.bsv",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "comment-source"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/directives/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/dont-care/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/integer-literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/keyword-as-identifier/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/real-literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/short-hex-escape/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/short-octal-escape/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/string-literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/lexical-elements/token-comment-split/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/modules-and-interfaces/action-method/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/modules-and-interfaces/actionvalue-method/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/modules-and-interfaces/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/modules-and-interfaces/first-rule/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/modules-and-interfaces/implicit-condition/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/modules-and-interfaces/summary/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/modules-and-interfaces/value-method/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/packages/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/packages/default/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/pattern-matching/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/pattern-matching/filtered-case/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/pattern-matching/match-assignment/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/pattern-matching/nested-pattern/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/static-and-dynamic-semantics/atomic-update/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/static-and-dynamic-semantics/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/static-and-dynamic-semantics/one-rule-at-a-time/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/static-and-dynamic-semantics/ordered-rule-transitions/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/static-and-dynamic-semantics/rule-conflict/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/static-and-dynamic-semantics/rule-conflict/RuleConflict.bsv",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "comment-source"
+    },
+    {
+      "path": "examples/bsv/typeclasses-and-provisos/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/typeclasses-and-provisos/custom-bits/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/typeclasses-and-provisos/isomorphic-wrapper/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/typeclasses-and-provisos/priority-instance/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/typeclasses-and-provisos/width-proviso/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/types/bit-width/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/types/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/types/narrowing/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/types/polymorphism/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/types/signedness/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/types/sizeof-valueof/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/types/width-proviso/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/enum/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/pattern-matching/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/struct/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/summary/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/tagged-union/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/type-synonym/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/user-defined-types/widths/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/variable-declarations-and-statements/comments.ko.yaml",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/bsv/variable-declarations-and-statements/control-flow-function/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/variable-declarations-and-statements/overloaded-literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/bsv/variable-declarations-and-statements/overloaded-literals/OverloadedLiterals.bsv",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "comment-source"
+    },
+    {
+      "path": "examples/bsv/variable-declarations-and-statements/register-selection/example.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/bundles-and-vecs/bundle/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/bundles-and-vecs/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/bundles-and-vecs/flipped/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/bundles-and-vecs/vec/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/combinational-circuits/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/combinational-circuits/function-abstraction/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/combinational-circuits/operators/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/combinational-circuits/shift-arith/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/combinational-circuits/unconnected-output/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/combinational-circuits/wire-when/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/data-types/bare-chisel-type/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/data-types/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/data-types/expanding-add/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/data-types/literal-too-narrow/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/data-types/literal-widths/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/enumerations/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/enumerations/enum-cast/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/enumerations/fsm/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/interfaces-and-connections/bulk-mismatch/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/interfaces-and-connections/bundle-inheritance/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/interfaces-and-connections/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/interfaces-and-connections/decoupled-queue/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/introduction/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/introduction/connect-not-assign/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/introduction/generator/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/introduction/scala-if/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/memories/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/memories/read-latency/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/memories/rom/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/modules/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/modules/functional-creation/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/modules/hierarchy/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/modules/parameterized/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/muxes-and-input-selection/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/muxes-and-input-selection/mux-family/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/muxes-and-input-selection/priority/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/muxes-and-input-selection/priority/Pick.scala",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "comment-source"
+    },
+    {
+      "path": "examples/chisel/polymorphism-and-parameterization/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/polymorphism-and-parameterization/scala-parameters/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/polymorphism-and-parameterization/type-parameter/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/printing/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/printing/printf/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/printing/s-interpolator/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/sequential-circuits/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/sequential-circuits/counter/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/sequential-circuits/regnext/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/sequential-circuits/reset-behavior/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/testbench/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/testbench/expect-failure/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/testbench/poke-peek-expect/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/testbench/timeout/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/chisel/waveform/comments.ko.yaml",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/chisel/waveform/vcd/example.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/comments.ko.yaml",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/incomplete-case/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/literals/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/mux-three-ways/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/net-procedural/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/operators/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/operators/Operators.v",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "comment-source"
+    },
+    {
+      "path": "examples/verilog/basic-syntax/vectors/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/module/comments.ko.yaml",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/verilog/module/expression-width/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/module/half-adder/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/module/ripple-adder/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/module/sync-fifo/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/module/sync-fifo/Fifo.v",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "comment-source"
+    },
+    {
+      "path": "examples/verilog/module/unknown-port/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/testbench/comments.ko.yaml",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/verilog/testbench/contract-counter/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/testbench/counter-trace/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/testbench/missing-case/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/testbench/nonblocking/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/testbench/self-check/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/waveform/comb-vs-reg/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/waveform/comments.ko.yaml",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "comment-overlay"
+    },
+    {
+      "path": "examples/verilog/waveform/dump-counter/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/waveform/dump-scope/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "examples/verilog/waveform/rise-fsm/example.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/a-module-and-its-interface/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/bool-bit-and-functions/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/course.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/design-from-a-requirement/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/embedding-rtl-in-bsv/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/embedding-rtl-in-bsv/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/embedding-rtl-in-bsv/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/finite-state-machines/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/guards-hold-and-stop/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/guiding-the-compiler-with-attributes/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/guiding-the-compiler-with-attributes/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/guiding-the-compiler-with-attributes/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/important-primitives/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/important-primitives/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/important-primitives/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/legacy.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/lexical-elements/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/lexical-elements/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/lexical-elements/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/methods-value-action-actionvalue/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/migration.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/packages/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/packages/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/packages/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/pattern-matching/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/pattern-matching/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/pattern-matching/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/readiness-and-module-boundaries/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/readiness-and-module-boundaries/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/readiness-and-module-boundaries/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/registers-and-one-rule/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/registers-and-one-rule/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/registers-and-one-rule/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/rules-as-values/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/rules-as-values/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/rules-as-values/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/rules-sharing-state/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/rules-sharing-state/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/rules-sharing-state/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/selection-and-dont-care/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/selection-and-dont-care/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/selection-and-dont-care/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/state-machines/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/state-machines/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/state-machines/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/static-and-dynamic-semantics/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/static-and-dynamic-semantics/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/static-and-dynamic-semantics/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/typeclasses-and-provisos/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/typeclasses-and-provisos/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/typeclasses-and-provisos/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/types-widths-and-conversion/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/types-widths-and-conversion/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/types-widths-and-conversion/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/user-defined-types/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/user-defined-types/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/user-defined-types/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/variables-loops-and-literal-context/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "bsv",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/bsv/variables-loops-and-literal-context/en.mdx",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/bsv/variables-loops-and-literal-context/ko.mdx",
+      "locale": "KO",
+      "category": "bsv",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/bool-uint-and-operators/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/bool-uint-and-operators/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/bool-uint-and-operators/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/bundles-and-vecs/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/bundles-and-vecs/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/bundles-and-vecs/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/child-modules-and-generators/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/child-modules-and-generators/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/child-modules-and-generators/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/conditional-update-and-reset/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/conditional-update-and-reset/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/conditional-update-and-reset/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/course.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/design-from-a-requirement/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/design-from-a-requirement/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/design-from-a-requirement/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/enums-and-state-machines/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/enums-and-state-machines/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/enums-and-state-machines/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/interfaces-and-connections/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/interfaces-and-connections/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/interfaces-and-connections/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/legacy.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/memories/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/memories/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/memories/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/migration.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/module-io-and-connect/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/module-io-and-connect/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/module-io-and-connect/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/mux-when-and-wires/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/mux-when-and-wires/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/mux-when-and-wires/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/polymorphism-and-parameterization/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/polymorphism-and-parameterization/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/polymorphism-and-parameterization/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/printing/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/printing/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/printing/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/registers-and-step/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/registers-and-step/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/registers-and-step/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/regnext-delays-and-waveforms/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/regnext-delays-and-waveforms/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/regnext-delays-and-waveforms/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/selection-utilities/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/selection-utilities/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/selection-utilities/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/testbench-techniques/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/testbench-techniques/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/testbench-techniques/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/widths-sint-and-arithmetic/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "chisel",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/chisel/widths-sint-and-arithmetic/en.mdx",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/chisel/widths-sint-and-arithmetic/ko.mdx",
+      "locale": "KO",
+      "category": "chisel",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/concepts.yaml",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/bits-and-numbers/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/bits-and-numbers/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/bits-and-numbers/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/clock-reset-enable/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/clock-reset-enable/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/clock-reset-enable/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/course.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/design-and-verification/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/design-and-verification/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/design-and-verification/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/legacy.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/logic-and-truth-tables/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/logic-and-truth-tables/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/logic-and-truth-tables/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/migration.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/state-and-registers/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/state-and-registers/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/state-and-registers/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/waveforms-and-time/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/waveforms-and-time/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/waveforms-and-time/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/width-and-sign/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/width-and-sign/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/width-and-sign/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/wiring-and-combinational-circuits/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "fundamentals",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/fundamentals/wiring-and-combinational-circuits/en.mdx",
+      "locale": "EN",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/fundamentals/wiring-and-combinational-circuits/ko.mdx",
+      "locale": "KO",
+      "category": "fundamentals",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/search-aliases.yaml",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/course.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/design-from-a-requirement/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/design-from-a-requirement/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/design-from-a-requirement/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/instances-hierarchy-and-parameters/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/instances-hierarchy-and-parameters/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/instances-hierarchy-and-parameters/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/legacy.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/literals-width-and-sign/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/literals-width-and-sign/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/literals-width-and-sign/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/memories-and-fifos/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/memories-and-fifos/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/memories-and-fifos/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/migration.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/module-and-ports/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/module-and-ports/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/module-and-ports/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/nets-variables-and-combinational-always/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/nets-variables-and-combinational-always/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/nets-variables-and-combinational-always/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/register-stages-and-waveforms/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/register-stages-and-waveforms/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/register-stages-and-waveforms/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/registers-and-nonblocking/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/registers-and-nonblocking/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/registers-and-nonblocking/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/reset-enable-and-counters/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/reset-enable-and-counters/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/reset-enable-and-counters/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/state-machines/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/state-machines/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/state-machines/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/testbench-techniques/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/testbench-techniques/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/testbench-techniques/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/vectors-and-operators/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/vectors-and-operators/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/vectors-and-operators/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/waveform-recording/chapter.yaml",
+      "locale": "KO/EN",
+      "category": "verilog",
+      "kind": "metadata"
+    },
+    {
+      "path": "learn/verilog/waveform-recording/en.mdx",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "learn/verilog/waveform-recording/ko.mdx",
+      "locale": "KO",
+      "category": "verilog",
+      "kind": "mdx"
+    },
+    {
+      "path": "lib/comments.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/content.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/curriculum.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/docs.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/hdl-preference.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/highlight.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/home.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/i18n-pages.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/i18n-ui.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/i18n.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/bsvMode.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/client.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/presets.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/rateLimit.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/run-identity.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/runtimes.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/server.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/lab/vcd.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/learn-storage.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/learn.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/learn/circuits.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/learn/remark-section-ids.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/learn/section-ids.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/locale-path.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/practice-grading.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/practice-shared.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/practice-source.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/practice-storage.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/practice-textbook.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/practice.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/search.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/seo.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/site.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "lib/syntax.ts",
+      "locale": "KO/EN",
+      "category": "UI",
+      "kind": "source"
+    },
+    {
+      "path": "practice/bsv/data-types/enum-stage/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/data-types/enum-stage/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/data-types/enum-stage/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/data-types/struct-request/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/data-types/struct-request/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/data-types/struct-request/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/data-types/tagged-union/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/data-types/tagged-union/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/data-types/tagged-union/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/scalar-carrier/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/scalar-carrier/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/scalar-carrier/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/signed-carrier/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/signed-carrier/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/signed-carrier/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/vector-width/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/vector-width/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-c-in-bsv/vector-width/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-parameter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-parameter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-parameter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-read/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-read/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-read/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-write/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-write/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/embedding-rtl-in-bsv/imported-register-write/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/expressions/action-value/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/action-value/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/action-value/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/expressions/parity-frame/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/parity-frame/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/parity-frame/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/expressions/rule-expression/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/rule-expression/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/rule-expression/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/expressions/select-op/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/select-op/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/expressions/select-op/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/finish-after-await/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/finish-after-await/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/finish-after-await/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/ordered-steps/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/ordered-steps/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/ordered-steps/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/repeat-action/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/repeat-action/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/finite-state-machines/repeat-action/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/first-steps/guarded-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/first-steps/guarded-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/first-steps/guarded-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/first-steps/intro-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/first-steps/intro-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/first-steps/intro-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/first-steps/rule-order/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/first-steps/rule-order/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/first-steps/rule-order/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/always-enabled-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/always-enabled-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/always-enabled-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/always-ready-buffer/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/always-ready-buffer/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/always-ready-buffer/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/implicit-condition-contract/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/implicit-condition-contract/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/guiding-the-compiler-with-attributes/implicit-condition-contract/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/important-primitives/fifo-order/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/important-primitives/fifo-order/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/important-primitives/fifo-order/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/important-primitives/fifof-backpressure/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/important-primitives/fifof-backpressure/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/important-primitives/fifof-backpressure/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/important-primitives/split-fields/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/important-primitives/split-fields/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/important-primitives/split-fields/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/dont-care-default/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/dont-care-default/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/dont-care-default/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-value/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-value/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-value/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/lexical-elements/literal-width/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/action-method/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/action-method/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/action-method/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/actionvalue-method/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/actionvalue-method/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/actionvalue-method/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/clear-enable-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/clear-enable-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/clear-enable-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/value-method/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/value-method/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/modules-and-interfaces/value-method/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/packages/package-guard/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/packages/package-guard/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/packages/package-guard/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/packages/package-limit/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/packages/package-limit/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/packages/package-limit/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/packages/package-value/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/packages/package-value/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/packages/package-value/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/nested-request/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/nested-request/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/nested-request/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/opcode-filter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/opcode-filter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/opcode-filter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/tuple-fields/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/tuple-fields/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/pattern-matching/tuple-fields/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/rules/atomic-update/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/rules/atomic-update/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/rules/atomic-update/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/scheduling/implicit-condition/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/scheduling/implicit-condition/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/scheduling/implicit-condition/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/ordered-rule-transitions/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/rule-conflict/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/rule-conflict/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/static-and-dynamic-semantics/rule-conflict/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/custom-bits/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/custom-bits/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/custom-bits/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/priority-instance/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/priority-instance/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/typeclasses-and-provisos/priority-instance/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/types/bit-width/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/bit-width/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/bit-width/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/types/narrowing/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/narrowing/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/narrowing/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/types/polymorphism/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/polymorphism/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/polymorphism/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/types/signedness/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/signedness/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/signedness/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/types/width-proviso/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/width-proviso/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/types/width-proviso/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/control-flow-function/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/control-flow-function/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/control-flow-function/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/starter/Main.bsv",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "comment-source"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/register-selection/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/register-selection/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/register-selection/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/byte-swap/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/byte-swap/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/byte-swap/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/status-word/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/status-word/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/bundles-and-vecs/status-word/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/fan-override/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/fan-override/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/fan-override/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/parity-frame/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/parity-frame/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/combinational-circuits/parity-frame/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/data-types/carry-adder/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/data-types/carry-adder/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/data-types/carry-adder/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/data-types/signed-offset/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/data-types/signed-offset/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/data-types/signed-offset/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/enumerations/opcode-gaps/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/enumerations/opcode-gaps/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/enumerations/opcode-gaps/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/enumerations/traffic-light/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/enumerations/traffic-light/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/enumerations/traffic-light/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/gated-handshake/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/gated-handshake/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/gated-handshake/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/interfaces-and-connections/tag-retime/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/introduction/constant-scaler/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/introduction/constant-scaler/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/introduction/constant-scaler/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/introduction/gain-stages/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/memories/read-valid/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/memories/read-valid/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/memories/read-valid/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/memories/regfile-read/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/memories/regfile-read/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/memories/regfile-read/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/modules/lane-distance/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/modules/lane-distance/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/modules/lane-distance/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/modules/sort-three/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/modules/sort-three/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/modules/sort-three/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/burst-lookup/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/burst-lookup/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/burst-lookup/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/lowest-request/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/lowest-request/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/lowest-request/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/select-op/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/select-op/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/muxes-and-input-selection/select-op/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/generic-hold/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/limit-width/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/limit-width/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/polymorphism-and-parameterization/limit-width/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/printing/frame-checksum/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/printing/frame-checksum/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/printing/frame-checksum/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/printing/hex-char/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/printing/hex-char/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/printing/hex-char/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/clear-enable-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/edge-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/edge-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/edge-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/error-monitor/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/error-monitor/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/sequential-circuits/error-monitor/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/testbench/countdown-done/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/testbench/countdown-done/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/testbench/countdown-done/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/testbench/pulse-stretch/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/testbench/pulse-stretch/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/testbench/pulse-stretch/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/waveform/pwm-latch/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/waveform/pwm-latch/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/waveform/pwm-latch/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/chisel/waveform/tick-divider/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/waveform/tick-divider/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/chisel/waveform/tick-divider/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/byte-merge/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/byte-merge/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/byte-merge/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/nibble-swap/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/basic-syntax/select-op/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/module/carry-out/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/module/carry-out/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/module/carry-out/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/module/fifo-flags/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/module/full-adder-wiring/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/state-machines/rise-fsm-repair/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/state-machines/rise-fsm-repair/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/state-machines/rise-fsm-repair/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/state-machines/two-ones/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/testbench/clear-enable-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/testbench/decade-counter/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/testbench/decade-counter/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/testbench/decade-counter/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/testbench/reset-priority/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/testbench/reset-priority/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/testbench/reset-priority/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/waveform/delay-line/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/en.mdx",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/ko.mdx",
+      "locale": "KO",
+      "category": "practice",
+      "kind": "mdx"
+    },
+    {
+      "path": "practice/verilog/waveform/rise-pulse/problem.yaml",
+      "locale": "KO/EN",
+      "category": "practice",
+      "kind": "metadata"
+    },
+    {
+      "path": "PRODUCT.md",
+      "locale": "EN",
+      "category": "site",
+      "kind": "authoring-guide"
+    },
+    {
+      "path": "README.md",
+      "locale": "EN",
+      "category": "site",
+      "kind": "authoring-guide"
+    },
+    {
+      "path": "STYLE-ko.md",
+      "locale": "KO",
+      "category": "site",
+      "kind": "authoring-guide"
+    }
+  ],
+  "primaryCount": 752,
+  "supplementalCount": 7
+}

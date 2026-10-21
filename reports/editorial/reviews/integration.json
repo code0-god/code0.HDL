@@ -1,0 +1,259 @@
+{
+  "reviewer": "coordinator-integration",
+  "baseCommit": "b28dfbc98b359ceda495e4db124984899eda0d71",
+  "files": [
+    {
+      "path": "examples/verilog/basic-syntax/operators/Operators.v",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "comment-source",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "==의 x 결과를 동등성 판정이 불가능한 경우로 한정했습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "==의 x 결과를 동등성 판정이 불가능한 경우로 한정했습니다. 실행 본문은 그대로입니다.",
+      "verified": false,
+      "reviewEvidence": "전체 원본 파일을 읽었습니다. 기준 커밋과 주석을 제외한 실행 본문이 같은지 보존 검사로 확인하고 관련 overlay 키를 함께 교정했습니다.",
+      "crossLocale": "같은 변경에서 한국어 overlay 키·설명을 대응시켰으며 실제 주석 매칭 검사로 확인합니다."
+    },
+    {
+      "path": "examples/verilog/module/sync-fifo/Fifo.v",
+      "locale": "EN",
+      "category": "verilog",
+      "kind": "comment-source",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "동시에 수락한 push/pop과 nonempty 출력 조건을 명시했습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "동시에 수락한 push/pop과 nonempty 출력 조건을 명시했습니다. 실행 본문은 그대로입니다.",
+      "verified": false,
+      "reviewEvidence": "전체 원본 파일을 읽었습니다. 기준 커밋과 주석을 제외한 실행 본문이 같은지 보존 검사로 확인하고 관련 overlay 키를 함께 교정했습니다.",
+      "crossLocale": "같은 변경에서 한국어 overlay 키·설명을 대응시켰으며 실제 주석 매칭 검사로 확인합니다."
+    },
+    {
+      "path": "examples/chisel/muxes-and-input-selection/priority/Pick.scala",
+      "locale": "EN",
+      "category": "chisel",
+      "kind": "comment-source",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "Mux1H의 정확히 한 선택자 계약으로 영어 주석을 교정했습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "Mux1H의 정확히 한 선택자 계약으로 영어 주석을 교정했습니다. 실행 본문은 그대로입니다.",
+      "verified": false,
+      "reviewEvidence": "전체 원본 파일을 읽었습니다. 기준 커밋과 주석을 제외한 실행 본문이 같은지 보존 검사로 확인하고 관련 overlay 키를 함께 교정했습니다.",
+      "crossLocale": "같은 변경에서 한국어 overlay 키·설명을 대응시켰으며 실제 주석 매칭 검사로 확인합니다."
+    },
+    {
+      "path": "examples/bsv/variable-declarations-and-statements/overloaded-literals/OverloadedLiterals.bsv",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "comment-source",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "10배 값의 실제 단위와 basisPoints라는 기존 이름을 구분했습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "10배 값의 실제 단위와 basisPoints라는 기존 이름을 구분했습니다. 실행 본문은 그대로입니다.",
+      "verified": false,
+      "reviewEvidence": "전체 원본 파일을 읽었습니다. 기준 커밋과 주석을 제외한 실행 본문이 같은지 보존 검사로 확인하고 관련 overlay 키를 함께 교정했습니다.",
+      "crossLocale": "같은 변경에서 한국어 overlay 키·설명을 대응시켰으며 실제 주석 매칭 검사로 확인합니다."
+    },
+    {
+      "path": "practice/bsv/variable-declarations-and-statements/overloaded-literals/starter/Main.bsv",
+      "locale": "EN",
+      "category": "practice",
+      "kind": "comment-source",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "기존 10배 요구사항에 맞춰 TODO의 단위를 바로잡았습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "기존 10배 요구사항에 맞춰 TODO의 단위를 바로잡았습니다. 실행 본문은 그대로입니다.",
+      "verified": false,
+      "reviewEvidence": "전체 원본 파일을 읽었습니다. 기준 커밋과 주석을 제외한 실행 본문이 같은지 보존 검사로 확인하고 관련 overlay 키를 함께 교정했습니다.",
+      "crossLocale": "양언어 문제의 공개 단위와 10배 기대값에 맞췄습니다."
+    },
+    {
+      "path": "examples/bsv/introduction/overlap-scheduling/OverlapScheduling.bsv",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "comment-source",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "두 쓰기 자체가 아니라 winner 읽기·쓰기 순환이 충돌 원인임을 명시했습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "두 쓰기 자체가 아니라 winner 읽기·쓰기 순환이 충돌 원인임을 명시했습니다. 실행 본문은 그대로입니다.",
+      "verified": false,
+      "reviewEvidence": "전체 원본 파일을 읽었습니다. 기준 커밋과 주석을 제외한 실행 본문이 같은지 보존 검사로 확인하고 관련 overlay 키를 함께 교정했습니다.",
+      "crossLocale": "같은 변경에서 한국어 overlay 키·설명을 대응시켰으며 실제 주석 매칭 검사로 확인합니다."
+    },
+    {
+      "path": "examples/bsv/static-and-dynamic-semantics/rule-conflict/RuleConflict.bsv",
+      "locale": "EN",
+      "category": "bsv",
+      "kind": "comment-source",
+      "reviewed": true,
+      "styleIssues": [],
+      "clarityIssues": [],
+      "terminologyIssues": [],
+      "technicalIssues": [
+        "두 rule이 phase를 읽고 쓰므로 어느 순서도 불가능함을 설명했습니다."
+      ],
+      "actions": "부분 수정",
+      "changeSummary": "두 rule이 phase를 읽고 쓰므로 어느 순서도 불가능함을 설명했습니다. 실행 본문은 그대로입니다.",
+      "verified": false,
+      "reviewEvidence": "전체 원본 파일을 읽었습니다. 기준 커밋과 주석을 제외한 실행 본문이 같은지 보존 검사로 확인하고 관련 overlay 키를 함께 교정했습니다.",
+      "crossLocale": "같은 변경에서 한국어 overlay 키·설명을 대응시켰으며 실제 주석 매칭 검사로 확인합니다."
+    }
+  ],
+  "overrides": [
+    {
+      "path": "components/docs/Example.tsx",
+      "actions": "부분 수정",
+      "technicalIssues": [
+        "누락 원본 파일 진단의 고정 영어와 예제 앵커 충돌을 교정했습니다."
+      ],
+      "changeSummary": "locale별 누락 파일 안내와 선택된 원본의 anchorId를 표시합니다. 기존 코드·실행·파일 이름은 유지합니다.",
+      "reviewEvidence": "전체 컴포넌트를 재검토했습니다. 오류 분기 양언어, 첫 파일만 갖는 figure 앵커, 코드 강조와 실행 load 전달을 확인했습니다. 세 핵심 TypeScript 파일의 LSP 진단은 깨끗합니다."
+    },
+    {
+      "path": "components/learn/ChapterMdx.tsx",
+      "actions": "부분 수정",
+      "technicalIssues": [
+        "id만으로 첫 예제를 고르면 동일 id의 다른 묶음이 잘못 렌더링됩니다."
+      ],
+      "changeSummary": "set/id로 원본을 고르고 마지막 파일의 Practice 배치에도 같은 선택기를 사용합니다. 예제 ID·load ID·runtime·실습 연결을 보존했습니다.",
+      "reviewEvidence": "전체 변경을 검토하고 두 width-proviso 원본과 Practice 배치를 대조했습니다. 추가된 렌더링 회귀는 양언어 375px에서 pad0101/appendTag와 유일한 기존 앵커를 검사합니다."
+    },
+    {
+      "path": "lib/learn.ts",
+      "actions": "부분 수정",
+      "technicalIssues": [
+        "merged chapter의 id-only 선택과 구주소 fragment의 모호함을 교정했습니다."
+      ],
+      "changeSummary": "모호한 예제는 선택하지 않고 set으로 구분하며, 첫 앵커를 보존하고 충돌한 후속 앵커 및 구주소 매핑을 일치시켰습니다.",
+      "reviewEvidence": "선택기·검증기·home 파일 존재 검사·legacyDocsAnchors 변경을 모두 읽었습니다. 저장·마이그레이션 키와 과정/장/예제/문제 식별자는 바꾸지 않았습니다. 단위 검사와 LSP 진단을 확인했습니다."
+    },
+    {
+      "path": "examples/bsv/typeclasses-and-provisos/width-proviso/example.yaml",
+      "actions": "부분 수정",
+      "technicalIssues": [
+        "등록된 runtime이 아닌 language를 bsv로 바로잡았습니다."
+      ],
+      "changeSummary": "runtime 한 필드만 bsv로 고쳤습니다. 명령·파일·기대 결과는 유지했습니다.",
+      "reviewEvidence": "실제 등록된 Piston runtime 목록과 공개 예제 실행 소비자를 대조했습니다. 보존 검사는 이 한 필드의 의도한 교정만 예외로 허용합니다."
+    },
+    {
+      "path": "examples/bsv/variable-declarations-and-statements/overloaded-literals/example.yaml",
+      "actions": "유지",
+      "technicalIssues": [
+        "basis points라는 기존 출력 이름과 실제 10배 단위의 차이는 양언어 본문·주석에 명시했습니다."
+      ],
+      "changeSummary": "실행 명령·expect·출력 이름을 그대로 유지했습니다. 산술이나 폭을 100배 계약으로 바꾸지 않았습니다.",
+      "reviewEvidence": "실제 100/101 리터럴과 명시적 범위 검사를 pinned Piston에서 실행해 1000/1010 및 1/0을 확인했습니다."
+    },
+    {
+      "path": "learn/bsv/packages/en.mdx",
+      "actions": "부분 수정",
+      "technicalIssues": [
+        "export/import 순서를 필수 규칙처럼 읽게 하는 표현을 교정하고 limit 7 결과를 제공 툴체인으로 한정했습니다."
+      ],
+      "changeSummary": "import 뒤 export가 허용됨을 명시하고 limit 7의 동시 준비와 종료 관측을 설명했습니다. 원래 예제·Check 답·ID는 보존했습니다.",
+      "reviewEvidence": "import-before-export 최소 예제를 실제 컴파일·실행했습니다. 원래 Tally/Top의 limit 7 변형도 실제 실행했습니다."
+    },
+    {
+      "path": "learn/bsv/packages/ko.mdx",
+      "actions": "부분 수정",
+      "technicalIssues": [
+        "export/import 순서를 필수 규칙처럼 읽게 하는 표현을 교정하고 limit 7 결과를 제공 툴체인으로 한정했습니다."
+      ],
+      "changeSummary": "import 뒤 export가 허용됨을 명시하고 limit 7의 동시 준비와 종료 관측을 설명했습니다. 원래 예제·Check 답·ID는 보존했습니다.",
+      "reviewEvidence": "import-before-export 최소 예제를 실제 컴파일·실행했습니다. 원래 Tally/Top의 limit 7 변형도 실제 실행했습니다."
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/en.mdx",
+      "actions": "부분 수정",
+      "changeSummary": "BDPI 전달 타입과 비트의 부호 해석을 구분하고 특정 ABI 조합의 결과를 보장하는 표현을 한정했습니다. 원본 C/BSV 코드는 유지했습니다.",
+      "reviewEvidence": "양언어의 수정 문맥을 대조했습니다. 함수 심벌 이름만 바꾼 실제 실험에서 undefined symbol과 exit 127을 확인했으며 ABI 불일치의 일반 결과로 확대하지 않았습니다."
+    },
+    {
+      "path": "learn/bsv/embedding-c-in-bsv/ko.mdx",
+      "actions": "부분 수정",
+      "changeSummary": "BDPI 전달 타입과 비트의 부호 해석을 구분하고 특정 ABI 조합의 결과를 보장하는 표현을 한정했습니다. 원본 C/BSV 코드는 유지했습니다.",
+      "reviewEvidence": "양언어의 수정 문맥을 대조했습니다. 함수 심벌 이름만 바꾼 실제 실험에서 undefined symbol과 exit 127을 확인했으며 ABI 불일치의 일반 결과로 확대하지 않았습니다."
+    },
+    {
+      "path": "learn/chisel/bool-uint-and-operators/ko.mdx",
+      "actions": "부분 수정",
+      "styleIssues": [
+        "한국어 UI에 존재하지 않는 Run 안내가 남아 있었습니다."
+      ],
+      "changeSummary": "기존 기술 교열에 더해 실제 표시인 실행으로 버튼 안내를 맞췄습니다. 네 장의 열 문맥을 각각 읽었으며 코드·정답·절 ID는 유지했습니다.",
+      "reviewEvidence": "실제 375px 한국어 module-io-and-connect 페이지에서 예제 버튼 네 개가 실행임을 확인했습니다. 조작 위치와 코드 교체 설명의 의미는 보존했습니다."
+    },
+    {
+      "path": "learn/chisel/module-io-and-connect/ko.mdx",
+      "actions": "부분 수정",
+      "styleIssues": [
+        "한국어 UI에 존재하지 않는 Run 안내가 남아 있었습니다."
+      ],
+      "changeSummary": "기존 기술 교열에 더해 실제 표시인 실행으로 버튼 안내를 맞췄습니다. 네 장의 열 문맥을 각각 읽었으며 코드·정답·절 ID는 유지했습니다.",
+      "reviewEvidence": "실제 375px 한국어 module-io-and-connect 페이지에서 예제 버튼 네 개가 실행임을 확인했습니다. 조작 위치와 코드 교체 설명의 의미는 보존했습니다."
+    },
+    {
+      "path": "learn/chisel/mux-when-and-wires/ko.mdx",
+      "actions": "부분 수정",
+      "styleIssues": [
+        "한국어 UI에 존재하지 않는 Run 안내가 남아 있었습니다."
+      ],
+      "changeSummary": "기존 기술 교열에 더해 실제 표시인 실행으로 버튼 안내를 맞췄습니다. 네 장의 열 문맥을 각각 읽었으며 코드·정답·절 ID는 유지했습니다.",
+      "reviewEvidence": "실제 375px 한국어 module-io-and-connect 페이지에서 예제 버튼 네 개가 실행임을 확인했습니다. 조작 위치와 코드 교체 설명의 의미는 보존했습니다."
+    },
+    {
+      "path": "learn/chisel/widths-sint-and-arithmetic/ko.mdx",
+      "actions": "부분 수정",
+      "styleIssues": [
+        "한국어 UI에 존재하지 않는 Run 안내가 남아 있었습니다."
+      ],
+      "changeSummary": "기존 기술 교열에 더해 실제 표시인 실행으로 버튼 안내를 맞췄습니다. 네 장의 열 문맥을 각각 읽었으며 코드·정답·절 ID는 유지했습니다.",
+      "reviewEvidence": "실제 375px 한국어 module-io-and-connect 페이지에서 예제 버튼 네 개가 실행임을 확인했습니다. 조작 위치와 코드 교체 설명의 의미는 보존했습니다."
+    },
+    {
+      "path": "learn/bsv/typeclasses-and-provisos/en.mdx",
+      "actions": "부분 수정",
+      "changeSummary": "기존 개념·문장 교열에 더해 두 width-proviso의 set을 각각 명시해 해당 절의 실제 코드를 표시합니다. 예제·문제 ID와 Check 계약은 유지했습니다."
+    },
+    {
+      "path": "learn/bsv/typeclasses-and-provisos/ko.mdx",
+      "actions": "부분 수정",
+      "changeSummary": "기존 개념·문장 교열에 더해 두 width-proviso의 set을 각각 명시해 해당 절의 실제 코드를 표시합니다. 예제·문제 ID와 Check 계약은 유지했습니다."
+    }
+  ],
+  "cases": [],
+  "technicalCorrections": [],
+  "unresolved": [],
+  "note": "분야별 원래 검토 뒤의 통합 교정 기록입니다. verified는 최종 CSV에서 실제 검증 결과와 함께 확정합니다."
+}
