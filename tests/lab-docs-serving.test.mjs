@@ -8,6 +8,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +17,7 @@ const NEXT_CLI = resolve(ROOT, "node_modules/next/dist/bin/next");
 const PORT = 10_000 + (process.pid % 40_000);
 const BASE = `http://127.0.0.1:${PORT}`;
 
-import { LANGUAGES, DEFAULT_LOCALE, allChapters, chaptersFor, legacyFor } from "./lab-helpers.mjs";
+import { LANGUAGES, LOCALES, DEFAULT_LOCALE, allChapters, chaptersFor, coursesFor, legacyFor } from "./lab-helpers.mjs";
 
 let server;
 
@@ -88,6 +89,53 @@ test("index page is served and leads into every course", async () => {
       `home page does not link into ${language}`
     );
   }
+});
+
+test("AdSense uses one ads.txt account on localized pages", async () => {
+  const publisher = readFileSync(resolve(ROOT, "public/ads.txt"), "utf8").split(",")[1].trim();
+  const client = `ca-${publisher}`;
+  const loader = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
+
+  for (const locale of LOCALES) {
+    const paths = [
+      "/",
+      `/${locale}/about`,
+      `/learn/${locale}`,
+      ...coursesFor().flatMap((course) => [
+        `/learn/${locale}/${course}`,
+        `/learn/${locale}/${course}/${chaptersFor(course)[0].id}`,
+      ]),
+      ...LANGUAGES.map((language) => `/practice/${locale}/${language}`),
+    ];
+    for (const path of paths) {
+      const response = await fetch(`${BASE}${path}`, { headers: { cookie: `locale=${locale}` } });
+      assert.equal(response.status, 200, `${locale} ${path}`);
+      const html = await response.text();
+      const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)]
+        .map(([, src]) => src)
+        .filter((src) => {
+          const url = new URL(src, BASE);
+          return url.hostname === "pagead2.googlesyndication.com" && url.pathname === "/pagead/js/adsbygoogle.js";
+        });
+      assert.deepEqual(scripts, [loader], `${locale} ${path}`);
+      assert.ok([...html.matchAll(/ca-pub-\d+/g)].every(([value]) => value === client), `${locale} ${path}`);
+      for (const [, value] of html.matchAll(/\bdata-ad-client="([^"]+)"/g)) {
+        assert.equal(value, client, `${locale} ${path}`);
+      }
+      for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
+        if (/\bname="google-adsense-account"/.test(tag)) {
+          assert.equal(/\bcontent="([^"]*)"/.exec(tag)?.[1], client, `${locale} ${path}`);
+        }
+      }
+    }
+  }
+});
+
+test("ads.txt is the exact plain-text seller declaration", async () => {
+  const response = await fetch(`${BASE}/ads.txt`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^text\/plain(?:;|$)/i);
+  assert.equal(await response.text(), readFileSync(resolve(ROOT, "public/ads.txt"), "utf8"));
 });
 
 test("the parked lab is absent until an example has loaded", async () => {
