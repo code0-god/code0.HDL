@@ -148,12 +148,20 @@ test("the course page offers to continue at the last chapter, and the locale swi
   assert.equal(await harness.evaluate(`document.querySelector("[data-learn-start]") === null`), true, "Start and Continue are never offered together");
   assert.equal(await harness.evaluate(`document.querySelector("header nav[aria-label] a[aria-current='location']")?.textContent`), "학습");
   await harness.navigate("/learn/ko/fundamentals/logic-and-truth-tables", { width: 1440, locale: "ko", ready: `document.querySelector("[data-chapter-checkpoint]") !== null` });
-  await harness.evaluate(`document.querySelector("header button[aria-haspopup]").click()`);
-  await harness.waitFor(`document.querySelector("header .chrome-menu") !== null`);
-  await harness.evaluate(`[...document.querySelectorAll("header .chrome-menu button")].find((b) => b.textContent.includes("English")).click()`);
-  await harness.waitFor(`location.pathname === "/learn/en/fundamentals/logic-and-truth-tables"`);
+  const englishTitle = parse(readFileSync(join(ROOT, "learn/fundamentals/logic-and-truth-tables/chapter.yaml"), "utf8")).title.en;
+  await Promise.all([
+    harness.waitFor(`document.querySelector("header .chrome-menu") !== null`),
+    harness.evaluate(`document.querySelector("header button[aria-haspopup]").click()`),
+  ]);
+  // History changes before the chapter render and the header's lang effect.
+  await Promise.all([
+    harness.waitFor(`location.pathname === "/learn/en/fundamentals/logic-and-truth-tables"
+      && document.documentElement.lang === "en"
+      && document.querySelector("[data-chapter-header] h1")?.textContent.includes(${JSON.stringify(englishTitle)})`),
+    harness.evaluate(`[...document.querySelectorAll("header .chrome-menu button")].find((b) => b.textContent.includes("English")).click()`),
+  ]);
   assert.equal(await harness.evaluate(`document.documentElement.lang`), "en");
-  assert.equal(await harness.evaluate(`document.querySelector("[data-chapter-header] h1")?.textContent.includes("Logic and truth tables")`), true);
+  assert.equal(await harness.evaluate(`document.querySelector("[data-chapter-header] h1")?.textContent.includes(${JSON.stringify(englishTitle)})`), true);
 });
 
 test("same-named examples render their own source and keep the original anchor", { timeout: 300_000 }, async () => {
