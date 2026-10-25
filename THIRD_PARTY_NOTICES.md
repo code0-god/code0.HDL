@@ -16,6 +16,8 @@ Where this file and that page disagree, this file is the one to fix.
 | [vscode-bsv](https://github.com/mchanphilly/vscode-bsv) TextMate grammar | `vendor/bsv-grammar/bluespec.tmLanguage.json` | © 2023 Martin Chan | MIT — full text at `vendor/bsv-grammar/LICENSE` |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog), commit `84b4ebee0cfcda28a242d89a07020cd70b1d3e7f` | `public/wasm/iverilog/11.0-84b4ebe-1/` | Stephen Williams and upstream contributors; individual notices retained in source archive | GPL-2.0-or-later; `COPYING` beside the assets |
 | [Emscripten](https://github.com/emscripten-core/emscripten) 4.0.10 glue and linked C/C++ runtime | Same browser Icarus asset directory | Emscripten, LLVM, musl and other runtime contributors | MIT / LLVM exceptions and component notices under `licenses/` |
+| [BSC](https://github.com/B-Lang-org/bsc), commit `63665af1d123270f508d1af0d775a7d243d7eb4f`, real STP and linked GHC/WASI runtime | `public/wasm/bsc/2026.07.1-stp-1/` | Bluespec, Inc. and component contributors; individual notices retained | BSD-3-Clause at repository level; component-specific notices in `COPYING` and `LICENSES/` |
+| [`browser_wasi_shim`](https://github.com/bjorn3/browser_wasi_shim) 0.4.2 | Browser BSC Worker | Upstream contributors; full copyright notices retained | Apache-2.0 / MIT; both texts under the BSC asset `LICENSES/` |
 
 Only the grammar's `name` field is added at load time, in `lib/highlight.ts`.
 Nothing else in that file is modified.
@@ -29,6 +31,12 @@ and replace the executable modules. Upstream's Mersenne Twister component
 retains its LGPL-2.0-or-later notice; its source notice and LGPL 2.1 successor
 text are included under `licenses/`. Icarus is a separate execution program,
 not code relicensed under this site's own license.
+
+The BSC Worker is rebuilt from `infra/wasm/bsc/browser/product-worker.ts`.
+Compiler, solver and toolchain port recipes remain under `infra/wasm/bsc/`;
+the public manifest pins compiler provenance, all shipped asset hashes and the
+Worker's runtime source hashes. The full matching compiler/library licence tree,
+including linked runtime notices, ships beside the browser compiler.
 
 ## Installed into the execution sandbox
 

@@ -1,0 +1,51 @@
+{
+ "bsc": {
+  "release": "2026.07.1",
+  "commit": "63665af1d123270f508d1af0d775a7d243d7eb4f",
+  "solverFlag": "-sat-stp"
+ },
+ "cases": {
+  "cycle-boundary": {
+   "source": "examples/bsv/introduction/cycle-boundary",
+   "files": [
+    "Intro.bsv"
+   ],
+   "top": "mkTop",
+   "stdoutRegex": "count = 0\ncount = 1\ncount = 2\ncount = 3\ncount = 4\ndone at count = 5",
+   "exit": 0
+  },
+  "overlap-scheduling": {
+   "source": "examples/bsv/introduction/overlap-scheduling",
+   "files": [
+    "OverlapScheduling.bsv"
+   ],
+   "top": "mkTop",
+   "compileStderrRegex": "\\(G0010\\)[\\s\\S]*\\(G0021\\)",
+   "schedRegex": "Rule: chooseTwo\nPredicate: \\(phase == 2'd1\\) && \\(winner == 2'd0\\)\nBlocking rules: chooseOne[\\s\\S]*Logical execution order:",
+   "stdoutRegex": "OVERLAP_SCHEDULING compatible=1,2 winner=1",
+   "exit": 0
+  },
+  "vcd-preset": {
+   "source": "lib/lab/presets.ts#bsv",
+   "files": [
+    "CounterUnit.bsv",
+    "Tb.bsv"
+   ],
+   "top": "mkTb",
+   "stdout": "VCD info: dumpfile dump.vcd opened for output.\ncount = 0\ncount = 1\ncount = 2\ncount = 3\ncount = 4\ncount = 5\n",
+   "vcdFile": "dump.vcd",
+   "vcdExpectations": "$var reg 1 ! CLK, $var reg 8 1 count; CLK toggles every 5 time units; count: b0 at #5 then b1..b101 at #10,#20,#30,#40,#50",
+   "exit": 0
+  },
+  "malformed": {
+   "files": [
+    "malformed/Bad.bsv"
+   ],
+   "top": "mkTop",
+   "exit": 1,
+   "stderr": "Error: \"Bad.bsv\", line 8, column 22: (P0005)\n  Unexpected `;'; expected operator or expression\n",
+   "stdout": ""
+  }
+ },
+ "main": "lib/Verilog/main.v, compile with: iverilog -o ice.out -Wall -y . -I . -y <lib/Verilog> -I <lib/Verilog> -DTOP=<top> <lib/Verilog>/main.v ; vvp ice.out"
+}

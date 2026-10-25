@@ -18,9 +18,9 @@ it is kept, and the choices available to you.
 analytics tool. No page-view statistics are collected through an analytics
 service.
 
-**Running an example.** Verilog's Browser mode processes source on your device
-without sending it to the execution API. Server mode, BSV and Chisel execution,
-and Practice Submit send source to that API. To limit excessive server requests,
+**Running an example.** Verilog and BSV Run process source on your device
+without sending it to the execution API. Chisel Run and Practice Submit send
+source to the server. To limit excessive server requests,
 the times of recent requests are held briefly in memory, keyed by IP address.
 Submitted code and execution results are not part of that record.
 
@@ -31,12 +31,12 @@ service and responding to misuse.
 
 ## Code execution
 
-Verilog defaults to Browser mode. The browser downloads compiler assets from
+Verilog and BSV Run execute only in the browser. The browser downloads compiler assets from
 this site and runs them in a dedicated Worker. Its temporary execution files
 are discarded when the job finishes or is stopped. An error does not
-automatically send the source to the server.
+send the source to the server, and no server execution option is provided.
 
-If you choose Server, run BSV or Chisel, or submit a Practice answer, source is
+If you run Chisel or submit a Practice answer, source is
 sent to a self-hosted [Piston](https://github.com/engineer-man/piston) sandbox.
 It is not sent to a third-party execution service. The following points apply
 to server execution:

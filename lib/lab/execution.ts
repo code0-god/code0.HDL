@@ -1,4 +1,4 @@
-import type { LabFile } from "./runtimes.ts";
+import type { LabFile, LabToolchain } from "./runtimes.ts";
 
 export type LabBackend = "browser" | "server";
 export type LabExecutionPhase = "loading" | "compiling" | "simulating";
@@ -6,13 +6,13 @@ export type LabExecutionFailure =
   | "cancelled"
   | "timeout"
   | "unsupported-command"
+  | "unsupported-bdpi"
   | "invalid-input"
   | "engine-unavailable"
   | "engine-error"
   | "output-limit";
 
 export interface LabExecutionOptions {
-  readonly backend?: LabBackend;
   readonly signal?: AbortSignal;
   readonly onPhase?: (phase: LabExecutionPhase) => void;
 }
@@ -47,6 +47,10 @@ export type VerilogWorkerResponse =
   | Readonly<{ type: "phase"; phase: LabExecutionPhase }>
   | Readonly<{ type: "result"; result: LabExecutionResult }>;
 
+export function usesBrowserExecution(toolchain: LabToolchain | undefined): boolean {
+  return toolchain === "verilog" || toolchain === "bsv";
+}
+
 export function executionFailure(failure: LabExecutionFailure): LabExecutionResult {
   return { stdout: "", stderr: "", compileStderr: "", vcd: null, failed: true, failure };
 }
@@ -57,6 +61,7 @@ export function isLabExecutionPhase(value: unknown): value is LabExecutionPhase 
 
 function isFailure(value: unknown): value is LabExecutionFailure {
   return value === "cancelled" || value === "timeout" || value === "unsupported-command" ||
+    value === "unsupported-bdpi" ||
     value === "invalid-input" || value === "engine-unavailable" || value === "engine-error" ||
     value === "output-limit";
 }

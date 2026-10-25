@@ -103,8 +103,9 @@ The old lesson and reference addresses (`/learn/<locale>/<language>/<lesson>`,
 `learn/<course>/legacy.yaml`; `learn/<course>/migration.yaml` records where
 every section of the old lessons and reference chapters went.
 
-Every example runs in CI against a live backend on every push — a chapter whose
-example stops working fails the build rather than sitting there broken.
+Verilog and BSV examples are checked through the real browser Worker suite;
+server-backed examples run against Piston. Declared compiler failures are checked
+as diagnostics rather than counted as successful simulations.
 
 English and Korean prose are written independently for each locale, switchable
 from the globe in the header. The runnable example sources live on disk once and
@@ -113,11 +114,18 @@ running different code.
 
 ## How execution works
 
-Code runs on self-hosted [Piston](https://github.com/engineer-man/piston)
-containers, not a third-party service. Public examples and hidden grading use
-separate role-specific endpoints.
+Verilog and BSV Run execute only in same-page browser Workers. Verilog uses
+Icarus WebAssembly; BSV uses BSC with real STP, then the same Icarus engine.
+Run becomes Stop while a browser job is active. No server selector or upload
+fallback is available. Native C/BDPI linking in BSV reports an unsupported
+command locally.
 
-`POST /api/lab/execute` is the only path to it. The language allowlist, filename
+Chisel Run and Practice Submit use self-hosted
+[Piston](https://github.com/engineer-man/piston) containers, not a third-party
+execution service. Public compilation and hidden grading use separate endpoints.
+`POST /api/lab/execute` rejects Verilog/BSV runtimes and their declared lab
+toolchains with `browser_execution_required`; private grading is unchanged.
+For server Run, the language allowlist, filename
 checks, size caps, per-IP rate limit, origin allowlist and the immediate
 reject-when-saturated all live in that one route, so a client that goes around
 it goes around every one of them.
@@ -125,7 +133,7 @@ it goes around every one of them.
 Piston returns no files, so a waveform comes back base64-encoded on stdout
 between `---BEGIN VCD---` markers and is parsed and drawn in the browser.
 
-Everything executes through the `lab` package, a shell carrying every toolchain.
+Server Run executes through the `lab` package, a shell carrying every toolchain.
 It narrows `PATH` to its own commands, which is UX scoping and **not** a
 security boundary — `g++`, `cargo` and `java` all run arbitrary code. The
 boundary is the sandbox: no network, read-only outside the job directory, a
@@ -134,6 +142,12 @@ per-job uid, and CPU, memory, process and output ceilings.
 Those per-job controls do not give single-host production separate kernels,
 Docker daemons, or storage hosts for its executor roles. A failure or compromise
 can affect the whole machine; the three-host topology is the stronger boundary.
+
+Browser Icarus assets and their source recipe are in `infra/wasm/iverilog/`.
+BSV assets are pinned under `public/wasm/bsc/2026.07.1-stp-1/`, including all
+component notices. Rebuild its Worker from the shipped assets with
+`bun infra/wasm/bsc/product/build-worker.mjs`; the asset regression verifies that
+the emitted Worker matches the recorded runtime source hashes.
 
 ## Adding a chapter
 

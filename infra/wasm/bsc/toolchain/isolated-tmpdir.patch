@@ -1,0 +1,5 @@
+--- a/setup.sh
++++ b/setup.sh
+@@ -1 +1 @@
+-workdir=$(mktemp -d)
++workdir=$(mktemp -d "$TMPDIR/setup.XXXXXXXX")

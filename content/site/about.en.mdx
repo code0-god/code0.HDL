@@ -39,18 +39,19 @@ restate those documents sentence by sentence.
 
 ## Execution environment
 
-Verilog runs in a browser Worker by default, using Icarus Verilog WebAssembly.
-The code stays in that Worker; Stop ends the job and discards its temporary
+Verilog and BSV run in browser Workers, using Icarus Verilog and BSC WebAssembly.
+The code stays in the Worker; Stop ends the job and discards its temporary
 files. Browser jobs have a two-minute deadline, a 1 MiB output limit and a
 4 MiB limit for the returned VCD. Unsupported commands or browser failures
-are not uploaded automatically. Choose Server explicitly to use the server.
+are not sent to the server. Server execution is disabled for both languages.
+BSV examples that link native C functions through BDPI require a local toolchain.
 
-BSV, Chisel, explicitly selected server runs and Practice submissions use a
+Chisel Run and Practice submissions use a
 self-hosted [Piston](https://github.com/engineer-man/piston) sandbox.
 Practice submissions keep their private tests on the server. Code is not sent
 to a third-party execution service.
 
-The following limits apply to the execution API. A request that exceeds one is
+The following limits apply to server execution and grading. A request that exceeds one is
 refused rather than queued.
 
 | Limit | Value |

@@ -1,5 +1,5 @@
 /**
- * Real Home/Lab -> executeLab -> native Worker -> shipped Icarus WASM.
+ * Real Home/Lab/Practice -> executeLab -> native Workers -> shipped BSC/Icarus WASM.
  * No Piston required. The rendered helper owns its disposable Next/Chrome.
  * Run serially with other rendered suites; each job has a fresh native Worker.
  */
@@ -9,10 +9,12 @@ import { test } from "node:test";
 import ts from "typescript";
 import { allExamples, extractWaveform } from "./lab-helpers.mjs";
 import { createRenderedNext } from "./helpers/rendered-next.mjs";
+import { PRESETS } from "../lib/lab/presets.ts";
 
 const JOB_MS = 135_000;
 const harness = createRenderedNext("verilog-wasm", { timeoutMs: 150_000 });
 const corpus = allExamples().filter(({ language }) => language === "verilog");
+const bsvCorpus = allExamples().filter(({ language }) => language === "bsv");
 const vcdSource = readFileSync(new URL("../lib/lab/vcd.ts", import.meta.url), "utf8");
 const { parseVcd } = await import(`data:text/javascript;base64,${Buffer.from(
   ts.transpileModule(vcdSource, {
@@ -128,8 +130,7 @@ test.before(async () => {
     locale: "en",
     width: 1280,
     ready: `document.querySelector('[data-home-demo-language="verilog"][aria-selected="true"]') !== null &&
-      document.querySelector("[data-home-demo] .cm-content") !== null &&
-      document.querySelector("[data-home-demo] [data-execution-backend]")?.value === "browser"`,
+      document.querySelector("[data-home-demo] .cm-content") !== null`,
   });
 });
 test.after(async () => {
@@ -140,8 +141,8 @@ test.after(async () => {
   }
 });
 
-function loadDetail(id, example) {
-  return { id, label: id, runtime: "verilog", command: example.command, files: example.files };
+function loadDetail(id, example, runtime = "verilog") {
+  return { id, label: id, runtime, command: example.command, files: example.files };
 }
 
 function fixture(id, content, command = "iverilog -g2012 -o sim Adversary.v && vvp sim") {
@@ -165,8 +166,8 @@ async function runLab(detail, stopAtSimulation = false) {
 
 async function labIdle() {
   await harness.waitFor(`document.querySelector('[role="dialog"] input') !== null &&
-    document.querySelector('[role="dialog"] input').readOnly === false &&
-    document.querySelector('[role="dialog"] [data-execution-backend]')?.disabled === false`);
+    document.querySelector('[role="dialog"] input').readOnly === false`);
+  assert.equal(await harness.evaluate('document.querySelector("[data-execution-backend]")'), null);
 }
 
 async function assertLocal() {
@@ -174,11 +175,37 @@ async function assertLocal() {
     "browser execution must never upload a job or fall back to /api/lab/execute");
 }
 
+async function assertLocalRejection(detail) {
+  const before = await harness.evaluate("window.__verilogWasmObservation.records.length");
+  await harness.evaluate(`new Promise((resolve, reject) => {
+    const read = () => {
+      const dialog = document.querySelector('[role="dialog"]');
+      const input = dialog?.querySelector("input");
+      if (input && !input.readOnly && dialog.querySelector("div.inline-block.rounded.border") &&
+        dialog.textContent.includes(${JSON.stringify(detail.command)})) {
+        observer.disconnect(); clearTimeout(timer); resolve(true);
+      }
+    };
+    const observer = new MutationObserver(read);
+    const timer = setTimeout(() => {
+      observer.disconnect(); reject(new Error("local rejection was not rendered"));
+    }, 20_000);
+    observer.observe(document.documentElement, {
+      childList: true, attributes: true, subtree: true, characterData: true,
+    });
+    window.dispatchEvent(new CustomEvent("code0hdl:load", { detail: ${JSON.stringify(detail)} }));
+    read();
+  })`);
+  assert.equal(await harness.evaluate("window.__verilogWasmObservation.records.length"), before);
+  await assertLocal();
+}
+
 function assertWorker(record, detail, phases = ["loading", "compiling", "simulating"]) {
   assert.deepEqual(record.errors, [], "native Worker emitted an error");
   assert.equal(record.terminated, true, "host must terminate the completed Worker");
   assert.deepEqual(record.phases, phases);
-  assert.equal(new URL(record.url).origin, `http://127.0.0.1:${harness.state.port}`);
+  assert.equal(new URL(record.url, `http://127.0.0.1:${harness.state.port}`).origin,
+    `http://127.0.0.1:${harness.state.port}`);
   assert.deepEqual(record.request, { type: "run", command: detail.command, files: detail.files },
     "commands and original metadata filenames must reach the compiler unchanged");
 }
@@ -207,7 +234,7 @@ const clean = fixture("clean", `module tb;
   initial begin $display("CLEAN_JOB"); $finish; end
 endmodule`);
 
-test("Verilog WASM executes real browser jobs without server execution", { timeout: 3_600_000 }, async (t) => {
+test("Verilog and BSV execute real browser jobs without server execution", { timeout: 3_600_000 }, async (t) => {
   t.afterEach(async () => {
     try {
       await harness.evaluate("window.__verilogWasmObservation.stopAll()");
@@ -239,8 +266,8 @@ test("Verilog WASM executes real browser jobs without server execution", { timeo
     assert.ok(record.result.stdout.includes(preview.verilog.stdout.trimEnd()),
       "real Home output must include the recorded counter output");
     assertWaveform(record.result, "Home");
-    await harness.waitFor(`document.querySelector("[data-home-demo] [data-execution-backend]")?.disabled === false &&
-      document.querySelector("#home-demo-result svg") !== null`);
+    await harness.waitFor(`document.querySelector("#home-demo-result svg") !== null`);
+    assert.equal(await harness.evaluate('document.querySelector("[data-execution-backend]")'), null);
     await assertLocal();
   });
 
@@ -266,6 +293,68 @@ test("Verilog WASM executes real browser jobs without server execution", { timeo
         await assertLocal();
       });
     }
+  });
+
+  await t.test("every BSV example executes locally or explicitly rejects native C linking", { timeout: 600_000 }, async (t) => {
+    assert.equal(bsvCorpus.length, 66);
+    for (const { topic, example } of bsvCorpus) {
+      const id = `bsv/${topic}#${example.id}`;
+      await t.test(id, { timeout: 180_000 }, async () => {
+        const detail = loadDetail(id, example, "bsv");
+        if (example.files.some(({ name }) => name.endsWith(".c"))) {
+          await assertLocalRejection(detail);
+          return;
+        }
+        const record = await runLab(detail);
+        const negative = example.expect?.code === "nonzero";
+        assertWorker(record, detail, negative
+          ? ["loading", "compiling"]
+          : ["loading", "compiling", "loading", "compiling", "simulating"]);
+        assert.equal(record.result.failed, negative, JSON.stringify(record.result));
+        assert.equal(record.result.failure, undefined);
+        if (example.expect?.stdout) assert.match(record.result.stdout, new RegExp(example.expect.stdout), id);
+        if (example.expect?.stderr) {
+          assert.match(record.result.compileStderr + record.result.stderr, new RegExp(example.expect.stderr), id);
+        }
+        await labIdle();
+        await assertLocal();
+      });
+    }
+    const preset = PRESETS.find(({ id }) => id === "bsv");
+    assert(preset);
+    const detail = loadDetail("bsv/preset", preset, "bsv");
+    const record = await runLab(detail);
+    assertWorker(record, detail, ["loading", "compiling", "loading", "compiling", "simulating"]);
+    assertSuccess(record, /count = 5/);
+    assertWaveform(record.result, "BSV preset");
+    await labIdle();
+  });
+
+  await t.test("BSV Stop terminates an infinite simulation and the next job recovers", { timeout: 180_000 }, async () => {
+    const detail = loadDetail("bsv/infinite", {
+      command: "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out",
+      files: [{
+        name: "Main.bsv",
+        content: "package Main; module mkTop(Empty); Reg#(Bit#(8)) count <- mkReg(0); rule tick; count <= count + 1; endrule endmodule endpackage",
+      }],
+    }, "bsv");
+    const running = await runLab(detail, true);
+    assert.equal(running.result, null);
+    await harness.waitFor(`[...document.querySelectorAll('[role="dialog"] button')]
+      .some((button) => button.textContent.trim() === "Stop" && !button.disabled)`);
+    await harness.evaluate(`(() => {
+      const observer = window.__verilogWasmObservation;
+      return observer.until(() => observer.records[${running.id}].terminated, () => {
+        [...document.querySelectorAll('[role="dialog"] button')]
+          .find((button) => button.textContent.trim() === "Stop" && !button.disabled).click();
+      }, 10_000);
+    })()`);
+    const example = bsvCorpus.find(({ topic, example }) => topic === "introduction" && example.id === "cycle-boundary");
+    assert(example);
+    const recovered = await runLab(loadDetail("bsv/recovery", example.example, "bsv"));
+    assertSuccess(recovered);
+    assert.equal(await harness.evaluate(`window.__verilogWasmObservation.records[${running.id}].result`), null);
+    await labIdle();
   });
 
   await t.test("Stop terminates an actually simulating infinite job and allows an immediate rerun", { timeout: 300_000 }, async () => {
@@ -358,26 +447,7 @@ endmodule`);
 
   await t.test("unsupported custom commands fail locally before Worker creation or upload", { timeout: 30_000 }, async () => {
     const unsupported = fixture("unsupported", clean.files[0].content, "echo UNSUPPORTED_CUSTOM_COMMAND");
-    const before = await harness.evaluate("window.__verilogWasmObservation.records.length");
-    await harness.evaluate(`new Promise((resolve, reject) => {
-      const read = () => {
-        const dialog = document.querySelector('[role="dialog"]');
-        const input = dialog?.querySelector("input");
-        const note = dialog?.querySelector("div.inline-block.rounded.border");
-        if (input && !input.readOnly && note &&
-          dialog.textContent.includes(${JSON.stringify(unsupported.command)})) {
-          observer.disconnect(); clearTimeout(timer); resolve(true);
-        }
-      };
-      const observer = new MutationObserver(read);
-      const timer = setTimeout(() => {
-        observer.disconnect(); reject(new Error("local rejection was not rendered"));
-      }, 20_000);
-      observer.observe(document.documentElement, { childList: true, attributes: true, subtree: true, characterData: true });
-      window.dispatchEvent(new CustomEvent("code0hdl:load", { detail: ${JSON.stringify(unsupported)} }));
-      read();
-    })`);
-    assert.equal(await harness.evaluate("window.__verilogWasmObservation.records.length"), before);
+    await assertLocalRejection(unsupported);
     assert.equal(await harness.evaluate(`document.querySelectorAll('[role="dialog"] pre').length`), 0,
       "an unsupported command must not execute or emit compiler output");
     await assertLocal();
@@ -459,15 +529,74 @@ endmodule`),
   }
 
   for (const surface of ["home", "practice"]) {
+    await t.test(`BSV ${surface} Run, Stop and recovery use only real browser Workers`, { timeout: 180_000 }, async () => {
+      const root = surface === "home" ? "[data-home-demo]" : "[data-practice-workspace]";
+      const action = surface === "home"
+        ? `${root} > div:first-child > div:last-child > button:last-child`
+        : `${root} [data-practice-toolbar] button`;
+      await harness.send("Network.setCookie", {
+        name: "hdl", value: "bsv", url: `http://127.0.0.1:${harness.state.port}`,
+      });
+      await harness.navigate(surface === "home" ? "/" : "/practice/en/bsv/first-steps/intro-counter", {
+        locale: "en", ready: `document.querySelector(${JSON.stringify(`${root} .cm-content`)}) !== null`,
+      });
+      const stopped = await harness.evaluate(`(() => {
+        const observer = window.__verilogWasmObservation;
+        return observer.until(() => observer.records[0]?.terminated ? observer.records[0] : null, () => {
+          const stop = () => {
+            const button = document.querySelector(${JSON.stringify(action)});
+            if (observer.records[0]?.request && button?.textContent.trim() === "Stop" && !button.disabled) {
+              changes.disconnect(); button.click();
+            }
+          };
+          const changes = new MutationObserver(stop);
+          changes.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+          document.querySelector(${JSON.stringify(action)}).click();
+          stop();
+        }, 20_000);
+      })()`);
+      assert.equal(stopped.result, null);
+      await harness.waitFor(`document.querySelector(${JSON.stringify(action)})?.disabled === false &&
+        document.querySelector(${JSON.stringify(action)})?.textContent.trim() !== "Stop"`);
+      const recovered = await harness.evaluate(`(() => {
+        const observer = window.__verilogWasmObservation;
+        return observer.until(() => observer.records[1]?.result && observer.records[1].terminated
+          ? observer.records[1] : null, () => document.querySelector(${JSON.stringify(action)}).click(), ${JOB_MS});
+      })()`);
+      assertSuccess(recovered);
+      if (surface === "home") {
+        assertWaveform(recovered.result, "BSV Home");
+        const counts = (text) => text.split("\n").filter((line) => line.startsWith("count = ")).join("\n");
+        assert.equal(counts(recovered.result.stdout), counts(preview.bsv.stdout));
+        const actual = parseVcd(Buffer.from(recovered.result.vcd, "base64").toString("utf8"));
+        const recorded = parseVcd(Buffer.from(preview.bsv.vcd, "base64").toString("utf8"));
+        assert(actual && recorded);
+        for (const name of ["main.CLK", "main.RST", "main.top.count"]) {
+          const find = (data) => data.signals.find((signal) => `${signal.scope}.${signal.name}` === name);
+          const signal = find(actual);
+          const expected = find(recorded);
+          assert(signal && expected, name);
+          assert.equal(signal.width, expected.width, name);
+          assert.deepEqual(signal.changes, expected.changes, name);
+        }
+      }
+      assert.equal(await harness.evaluate('document.querySelector("[data-execution-backend]")'), null);
+      await assertLocal();
+    });
+  }
+
+  for (const surface of ["home", "practice"]) {
     await t.test(`${surface} Stop cancels its real Worker and restores an editable runnable surface`, { timeout: 180_000 }, async () => {
       const root = surface === "home" ? "[data-home-demo]" : "[data-practice-workspace]";
       const action = surface === "home"
         ? `${root} > div:first-child > div:last-child > button:last-child`
         : `${root} [data-practice-toolbar] button`;
+      await harness.send("Network.setCookie", {
+        name: "hdl", value: "verilog", url: `http://127.0.0.1:${harness.state.port}`,
+      });
       await harness.navigate(surface === "home" ? "/" : "/practice/en/verilog/testbench/reset-priority", {
         locale: "en",
-        ready: `document.querySelector(${JSON.stringify(`${root} .cm-content`)}) !== null &&
-          document.querySelector(${JSON.stringify(`${root} [data-execution-backend]`)})?.value === "browser"`,
+        ready: `document.querySelector(${JSON.stringify(`${root} .cm-content`)}) !== null`,
       });
       const original = await harness.evaluate(`(() => {
         const content = document.querySelector(${JSON.stringify(`${root} .cm-content`)});
@@ -491,7 +620,9 @@ endmodule`),
           () => document.querySelector(${JSON.stringify(action)}).click(), 10_000);
       })()`);
       assert.equal(stopped.result, null);
-      await harness.waitFor(`document.querySelector(${JSON.stringify(`${root} [data-execution-backend]`)})?.disabled === false`);
+      await harness.waitFor(`document.querySelector(${JSON.stringify(action)})?.disabled === false &&
+        document.querySelector(${JSON.stringify(action)})?.textContent.trim() !== "Stop"`);
+      assert.equal(await harness.evaluate('document.querySelector("[data-execution-backend]")'), null);
       if (surface === "home") {
         await harness.evaluate('document.querySelector("#home-demo-code-tab").click()');
         await harness.waitFor('document.querySelector("#home-demo-source").getClientRects().length > 0');

@@ -4,12 +4,12 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LAB_LOAD_EVENT, type LabLoad } from "@/components/lab/LabPanel";
 import { EXECUTION_COPY, LAB_COPY, executionMessage } from "@/components/lab/copy";
-import { ExecutionBackendSelect } from "@/components/lab/ExecutionBackendSelect";
 import WaveformView from "@/components/lab/WaveformView";
 import { UI, type Language, type Locale } from "@/lib/i18n";
 import { HDL_CHANGE_EVENT, rememberHdl, type HdlChangeDetail } from "@/lib/hdl-preference";
 import { executeLab } from "@/lib/lab/client";
-import type { LabBackend, LabExecutionPhase } from "@/lib/lab/execution";
+import type { LabExecutionPhase } from "@/lib/lab/execution";
+import { usesBrowserExecution } from "@/lib/lab/execution";
 import { modeForFile } from "@/lib/lab/presets";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import type { LabFile } from "@/lib/lab/runtimes";
@@ -72,7 +72,6 @@ export default function HomeDemoClient({
   const t = UI[locale];
   const executionCopy = EXECUTION_COPY[locale];
   const [active, setActive] = useState<Language | null>(initial);
-  const [backend, setBackend] = useState<LabBackend>("browser");
   // Each language keeps its own edit and last run, so switching tabs to compare
   // never throws away what the reader typed in another.
   const [states, setStates] = useState<Partial<Record<Language, DemoState>>>({});
@@ -90,7 +89,7 @@ export default function HomeDemoClient({
   });
   const demo = active ? demos.find((candidate) => candidate.id === active) ?? null : null;
   const { edit, status, phase, result } = demo ? states[demo.id] ?? FRESH : FRESH;
-  const canStop = demo?.id === "verilog" && status === "running" && backend === "browser";
+  const canStop = usesBrowserExecution(demo?.id) && status === "running";
   const update = (patch: Partial<DemoState>) => {
     if (!demo) return;
     setStates((current) => ({ ...current, [demo.id]: { ...(current[demo.id] ?? FRESH), ...patch } }));
@@ -100,14 +99,15 @@ export default function HomeDemoClient({
 
   const stopBrowserRun = useCallback(() => {
     const controller = browserRun.current;
-    if (!controller) return;
-    runIdentity.current.verilog.begin();
+    const id = activeLanguage.current;
+    if (!controller || !id) return;
+    runIdentity.current[id].begin();
     browserRun.current = null;
     controller.abort();
     setStates((current) => ({
       ...current,
-      verilog: {
-        ...(current.verilog ?? FRESH),
+      [id]: {
+        ...(current[id] ?? FRESH),
         status: "stopped",
         phase: null,
         result: { stdout: EXECUTION_COPY[locale].failure.cancelled, vcd: null },
@@ -116,7 +116,7 @@ export default function HomeDemoClient({
   }, [locale]);
 
   const selectLanguage = useCallback((language: Language) => {
-    if (language !== "verilog") stopBrowserRun();
+    if (language !== activeLanguage.current) stopBrowserRun();
     activeLanguage.current = language;
     setActive(language);
     setView(wide.current ? "waveform" : "code");
@@ -178,9 +178,8 @@ export default function HomeDemoClient({
     const files = filesWithEdit();
     const command = demo.command;
     const identity = runIdentity.current[id].begin();
-    const selectedBackend = id === "verilog" ? backend : "server";
-    const controller = selectedBackend === "browser" ? new AbortController() : null;
-    if (id === "verilog") {
+    const controller = usesBrowserExecution(id) ? new AbortController() : null;
+    if (controller) {
       browserRun.current?.abort();
       browserRun.current = controller;
     }
@@ -190,7 +189,6 @@ export default function HomeDemoClient({
     }));
     setView("output");
     const outcome = await executeLab(command, files, id, {
-      backend: selectedBackend,
       signal: controller?.signal,
       onPhase: (nextPhase) => {
         if (!runIdentity.current[id].isCurrent(identity)) return;
@@ -201,7 +199,7 @@ export default function HomeDemoClient({
       },
     });
     if (!runIdentity.current[id].isCurrent(identity)) return;
-    if (id === "verilog") browserRun.current = null;
+    if (controller) browserRun.current = null;
     const stdout = [outcome.compileStderr, outcome.stdout, outcome.stderr, executionMessage(outcome, locale) ?? ""]
       .filter((part) => part.trim())
       .join("\n")
@@ -222,7 +220,7 @@ export default function HomeDemoClient({
   function reset() {
     if (!demo) return;
     runIdentity.current[demo.id].begin();
-    if (demo.id === "verilog") {
+    if (usesBrowserExecution(demo.id)) {
       browserRun.current?.abort();
       browserRun.current = null;
     }
@@ -308,9 +306,6 @@ export default function HomeDemoClient({
           {statusLabel[status]}
         </span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
-          {demo?.id === "verilog" && (
-            <ExecutionBackendSelect locale={locale} value={backend} onChange={setBackend} disabled={status === "running"} />
-          )}
           {(dirty || result) && (
             <button
               type="button"

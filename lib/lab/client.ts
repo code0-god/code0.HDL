@@ -1,5 +1,5 @@
 import type { LabFile, LabToolchain } from "@/lib/lab/runtimes";
-import { executionFailure } from "./execution.ts";
+import { executionFailure, usesBrowserExecution } from "./execution.ts";
 import type { LabExecutionOptions, LabExecutionResult } from "./execution.ts";
 export type { LabExecutionResult } from "./execution.ts";
 
@@ -31,8 +31,8 @@ const failure = (stderr: string): LabExecutionResult => ({
 });
 
 /**
- * Verilog defaults to a local Worker. Explicit server execution retains the
- * existing lab-shell API. A local failure never uploads source as a fallback.
+ * Verilog and BSV run only in local Workers. Other toolchains retain the
+ * lab-shell API. A local failure never uploads source as a fallback.
  */
 export async function executeLab(
   command: string,
@@ -41,10 +41,12 @@ export async function executeLab(
   options: LabExecutionOptions = {}
 ): Promise<LabExecutionResult> {
   if (options.signal?.aborted) return executionFailure("cancelled");
-  const backend = options.backend ?? (toolchain === "verilog" ? "browser" : "server");
-  if (backend === "browser") {
-    if (toolchain !== "verilog") return executionFailure("invalid-input");
+  if (usesBrowserExecution(toolchain)) {
     try {
+      if (toolchain === "bsv") {
+        const { executeBsv } = await import("./bsv-browser.ts");
+        return await executeBsv(command, files, options);
+      }
       const { executeVerilog } = await import("./verilog-browser.ts");
       return await executeVerilog(command, files, options);
     } catch {

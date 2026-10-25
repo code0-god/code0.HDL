@@ -49,7 +49,8 @@ the project's `THIRD_PARTY_NOTICES.md` file.
 | [Piston](https://github.com/engineer-man/piston) | The execution sandbox, self-hosted | MIT |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) | Browser Verilog compilation and simulation; server HDL packages | GPL-2.0-or-later |
 | [Emscripten](https://emscripten.org/) | Browser compiler glue and linked C/C++ runtime | MIT / LLVM exceptions and component notices |
-| [`bsc`](https://github.com/B-Lang-org/bsc) | Compiling BSV in the sandbox | BSD-3-Clause at repository level |
+| [`bsc`](https://github.com/B-Lang-org/bsc) | Browser BSV compilation and server-owned grading compilation | BSD-3-Clause at repository level; component notices retained |
+| [`browser_wasi_shim`](https://github.com/bjorn3/browser_wasi_shim) | Browser BSC filesystem and WASI interface | Apache-2.0 / MIT |
 | [Chisel](https://github.com/chipsalliance/chisel) | Chisel elaboration in the sandbox | Apache-2.0 |
 | [CIRCT `firtool`](https://github.com/llvm/circt) | Lowering FIRRTL to Verilog | Apache-2.0 with LLVM exceptions |
 | [vscode-bsv grammar](https://github.com/mchanphilly/vscode-bsv) | BSV syntax highlighting; vendored under `vendor/bsv-grammar` | MIT, © 2023 Martin Chan |
@@ -65,8 +66,14 @@ and [checksums](/wasm/iverilog/11.0-84b4ebe-1/SHA256SUMS) are available alongsid
 the executable files. Runtime-component notices are included with that build.
 These third-party components are not relicensed under the site's MIT terms.
 
-The server toolchains remain installed in Piston containers. BSV, Chisel and
-private grading are not downloaded into the browser.
+BSV Run downloads BSC WebAssembly `2026.07.1-stp-1`, with the real STP solver.
+Its [licence text](/wasm/bsc/2026.07.1-stp-1/COPYING) and
+[asset manifest](/wasm/bsc/2026.07.1-stp-1/manifest.json) are available beside
+the compiler. Matching compiler, solver, GHC, WASI and JavaScript dependency
+notices are retained under that asset directory's `LICENSES/`.
+The server toolchains remain installed in Piston containers for Chisel and
+Practice grading. Chisel's JVM toolchain and private grading materials are not
+downloaded into the browser.
 
 ## Trademarks and affiliation
 

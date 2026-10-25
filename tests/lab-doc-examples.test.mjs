@@ -1,7 +1,7 @@
 /**
- * Every doc ships a runnable example, and this is what keeps that true: each is
- * executed against a live Piston, not parsed. A toolchain version
- * moving under a doc fails here rather than in front of a reader.
+ * Server-backed examples execute against live Piston here. Verilog and BSV
+ * execution, diagnostics and unsupported C linking are exercised through real
+ * site Workers in rendered-verilog-wasm.test.mjs.
  *
  * Requires the app and Piston to be up (./bootstrap.sh).
  */
@@ -15,6 +15,9 @@ import {
   extractWaveform,
 } from "./lab-helpers.mjs";
 
+const serverExamples = allExamples().filter(({ language }) =>
+  language !== "verilog" && language !== "bsv");
+
 test("textbook chapters send their logical language as the lab memory profile", () => {
   const route = readFileSync(
     new URL("../components/learn/ChapterMdx.tsx", import.meta.url),
@@ -25,7 +28,7 @@ test("textbook chapters send their logical language as the lab memory profile", 
   assert.doesNotMatch(route, /runtime:\s*example\.runtime\b/);
 });
 
-for (const { language, topic, example } of allExamples()) {
+for (const { language, topic, example } of serverExamples) {
   {
     test(`${language}/${topic}#${example.id} example executes`, { timeout: 300_000 }, async () => {
       assert.ok(example.command, "example.yaml must carry a command");
@@ -67,7 +70,7 @@ for (const { language, topic, example } of allExamples()) {
 // Which examples produce a waveform is declared in example.yaml, not guessed
 // from a topic name — the BSV chapters follow the reference guide's sections
 // and are not named after what they demonstrate.
-for (const { language, topic, example } of allExamples().filter((e) => e.example.waveform)) {
+for (const { language, topic, example } of serverExamples.filter((e) => e.example.waveform)) {
   test(`${language}/${topic}#${example.id} emits a parseable VCD`, { timeout: 300_000 }, async () => {
     const { body } = await runDocExample(example);
     const vcd = extractWaveform(body.run?.stdout);

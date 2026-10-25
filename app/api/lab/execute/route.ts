@@ -12,9 +12,11 @@ import {
   LIMITS,
   isLabToolchain,
   resolveLanguage,
+  toolchainForRuntime,
   utf8ByteLength,
   validateFiles,
 } from "@/lib/lab/runtimes";
+import { usesBrowserExecution } from "@/lib/lab/execution";
 
 export { OPTIONS } from "@/lib/lab/server";
 
@@ -59,6 +61,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const stdin = typeof bodyStdin === "string" ? bodyStdin : "";
     if (utf8ByteLength(stdin) > LIMITS.maxStdinBytes) {
       return NextResponse.json({ error: "stdin too large" }, { status: 400, headers: cors });
+    }
+
+    if (usesBrowserExecution(toolchain ?? toolchainForRuntime(language))) {
+      return NextResponse.json(
+        { error: "browser_execution_required" }, { status: 400, headers: cors },
+      );
     }
 
     return withExecutionSlot(cors, client, async () => {

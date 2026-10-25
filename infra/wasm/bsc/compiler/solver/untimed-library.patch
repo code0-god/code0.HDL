@@ -1,0 +1,158 @@
+--- a/src/vendor/stp/src/AST/ASTmisc.cpp
++++ b/src/vendor/stp/src/AST/ASTmisc.cpp
+@@ -561,6 +561,7 @@
+     return true;
+   } //End of TypeCheck function
+ 
++#ifndef BSC_STP_UNTIMED_ONLY
+   // callback for SIGALRM.
+   void handle_time_out(int parameter){
+     printf("Timed Out.\n");
+@@ -592,6 +593,8 @@
+   timeout.it_value.tv_sec     = sec;
+   setitimer(ITIMER_VIRTUAL, &timeout, NULL);
+   }
++
++#endif
+ 
+   long getCurrentTime()
+   {
+--- a/src/vendor/stp/src/c_interface/c_interface.cpp
++++ b/src/vendor/stp/src/c_interface/c_interface.cpp
+@@ -422,10 +422,12 @@
+   b->AddAssert(*a);
+ }
+ 
++#ifndef BSC_STP_UNTIMED_ONLY
+ void soft_time_out(int ignored)
+ {
+   BEEV::ParserBM->soft_timeout_expired = true;
+ }
++#endif
+ 
+ //! Check validity of e in the current context. e must be a FORMULA
+ //
+@@ -440,17 +442,22 @@
+  * the starting context.  If the result is false, then the resulting
+  * context is a context in which e is false.  e must have Boolean
+  * type. */
++#ifndef BSC_STP_UNTIMED_ONLY
+ int vc_query(VC vc, Expr e)
+ {
+   return vc_query_with_timeout(vc,e,-1);
+ }
+ 
+ int vc_query_with_timeout(VC vc, Expr e, int timeout_ms) {
++#else
++int vc_query(VC vc, Expr e) {
++#endif
+   nodestar a = (nodestar)e;
+   stpstar stp = ((stpstar)vc);
+   bmstar b = (bmstar)(stp->bm);
+ 
+   assert(!BEEV::ParserBM->soft_timeout_expired);
++#ifndef BSC_STP_UNTIMED_ONLY
+   if (timeout_ms != -1)
+     {
+       itimerval timeout;
+@@ -461,6 +468,7 @@
+       timeout.it_value.tv_sec     = timeout_ms / 1000;
+       setitimer(ITIMER_VIRTUAL, &timeout, NULL);
+     }
++#endif
+ 
+   if(!BEEV::is_Form_kind(a->GetKind())) 
+     {     
+@@ -490,12 +498,14 @@
+       output = stp->TopLevelSTP(b->CreateNode(BEEV::TRUE),*a);
+     }
+ 
++#ifndef BSC_STP_UNTIMED_ONLY
+   if (timeout_ms !=-1)
+     {
+       // Reset the timer.
+       setitimer(ITIMER_VIRTUAL, NULL, NULL);
+       BEEV::ParserBM->soft_timeout_expired = false;
+     }
++#endif
+ 
+   return output;
+ } //end of vc_query
+--- a/src/vendor/stp/src/c_interface/c_interface.h
++++ b/src/vendor/stp/src/c_interface/c_interface.h
+@@ -224,7 +224,9 @@
+ 
+   // The C-language doesn't allow default arguments, so to get it compiling, I've split
+   // it into two functions.
++#ifndef BSC_STP_UNTIMED_ONLY
+   int vc_query_with_timeout(VC vc, Expr e, int timeout_ms);
++#endif
+   int vc_query(VC vc, Expr e);
+ 
+ 
+--- a/src/vendor/stp/HaskellIfc/STP.hs
++++ b/src/vendor/stp/HaskellIfc/STP.hs
+@@ -33,7 +33,9 @@
+ 
+     -- * Queries
+     query,
++#ifndef BSC_STP_UNTIMED_ONLY
+     queryWithTimeout,
++#endif
+     isBool,
+ 
+     -- * STP Types
+@@ -266,10 +268,12 @@
+ query c e = toResult <$>
+     withForeignPtr (sContext c) (\cptr -> vc_query cptr (unExpr e))
+ 
++#ifndef BSC_STP_UNTIMED_ONLY
+ queryWithTimeout :: Context -> Expr -> Int -> IO Result
+ queryWithTimeout c e msecs = toResult <$>
+     withForeignPtr (sContext c)
+         (\cptr -> vc_query_with_timeout cptr (unExpr e) (fromIntegral msecs))
++#endif
+ 
+ -- | Determine whether an expression is True or False ?
+ --
+--- a/src/vendor/stp/HaskellIfc/STPFFI.hs
++++ b/src/vendor/stp/HaskellIfc/STPFFI.hs
+@@ -1,5 +1,6 @@
+ {-# LANGUAGE ForeignFunctionInterface   #-}
+ {-# LANGUAGE EmptyDataDecls             #-}
++{-# LANGUAGE CPP #-}
+ -- LANGUAGE GeneralizedNewtypeDeriving
+ 
+ module STPFFI (
+@@ -33,7 +34,9 @@
+ 
+     -- * Solving
+     vc_query,
++#ifndef BSC_STP_UNTIMED_ONLY
+     vc_query_with_timeout,
++#endif
+     vc_isBool,
+ 
+     -- * Types
+@@ -186,8 +189,10 @@
+ foreign import ccall unsafe "stp_c_interface.h"
+     vc_query :: Ptr SContext -> Ptr SExpr -> IO CInt
+ 
++#ifndef BSC_STP_UNTIMED_ONLY
+ foreign import ccall unsafe "stp_c_interface.h"
+     vc_query_with_timeout :: Ptr SContext -> Ptr SExpr -> CInt -> IO CInt
++#endif
+ 
+ foreign import ccall unsafe "stp_c_interface.h"
+     vc_isBool :: Ptr SExpr -> IO CInt
+--- a/platform.mk
++++ b/platform.mk
+@@ -29,7 +29,7 @@
+ OSTYPE = $(shell $(TOP)/platform.sh ostype)
+ export OSTYPE
+ 
+-ifneq ($(OSTYPE), $(findstring $(OSTYPE), Linux Darwin Freebsd))
++ifneq ($(OSTYPE), $(findstring $(OSTYPE), Linux Darwin Freebsd WASI))
+ $(error OSTYPE environment not recognized: $(OSTYPE))
+ endif
+ 

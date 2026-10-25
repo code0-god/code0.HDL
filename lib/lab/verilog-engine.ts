@@ -96,7 +96,8 @@ function base64(content: Uint8Array): string {
 export async function executeVerilogJob(
   plan: Extract<VerilogCommand, { ok: true }>,
   assets: URL,
-  onPhase: (phase: LabExecutionPhase) => void
+  onPhase: (phase: LabExecutionPhase) => void,
+  generation: "2005" | "2012" = "2012"
 ): Promise<LabExecutionResult> {
   const stdout: string[] = [];
   const stderr: string[] = [];
@@ -169,7 +170,7 @@ export async function executeVerilogJob(
       bytes(preprocessor.module, "/engine/preprocessed.v")
     );
     compiler.module.FS.writeFile("/engine/ivl.conf", [
-      "generation:2012",
+      `generation:${generation}`,
       "generation:icarus-misc",
       "generation:xtypes",
       "functor:cprop",
@@ -191,7 +192,7 @@ export async function executeVerilogJob(
       bytes(compiler.module, `/work/${plan.output}`)
     );
     onPhase("simulating");
-    const runCode = runtime.run(["-n", `/work/${plan.output}`]);
+    const runCode = runtime.run(["-n", `/work/${plan.output}`, ...(plan.runtimeArgs ?? [])]);
     if (!runtime.module.FS.readdir("/work").includes("dump.vcd")) return result(runCode !== 0);
     if (runtime.module.FS.stat("/work/dump.vcd").size > BROWSER_EXECUTION_LIMITS.maxVcdBytes) {
       throw new EngineFailure("output-limit");

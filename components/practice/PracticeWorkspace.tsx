@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 import { executeLab } from "@/lib/lab/client";
 import type { LabBackend, LabExecutionPhase } from "@/lib/lab/execution";
+import { usesBrowserExecution } from "@/lib/lab/execution";
 import { modeForFile } from "@/lib/lab/presets";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import type { Language } from "@/lib/i18n";
@@ -17,7 +18,6 @@ import {
 } from "@/lib/practice-storage";
 import type { TerminalLine } from "@/components/lab/Terminal";
 import { EXECUTION_COPY, executionMessage } from "@/components/lab/copy";
-import { ExecutionBackendSelect } from "@/components/lab/ExecutionBackendSelect";
 import type { PracticeWorkspaceStrings } from "./copy";
 import { HeightResizeHandle } from "./HeightResizeHandle";
 import { PracticeResults } from "./PracticeResults";
@@ -67,7 +67,6 @@ export function PracticeWorkspace({
   const executionCopy = EXECUTION_COPY[locale];
   const [source, setSource] = useState(starter);
   const [busy, setBusy] = useState<BusyState>("idle");
-  const [backend, setBackend] = useState<LabBackend>("browser");
   const [runningBackend, setRunningBackend] = useState<LabBackend | null>(null);
   const [phase, setPhase] = useState<LabExecutionPhase | null>(null);
   const [lines, setLines] = useState<TerminalLine[]>([]);
@@ -137,7 +136,7 @@ export function PracticeWorkspace({
     if (locked) return;
     const identity = requestIdentity.current.begin();
     browserRun.current?.abort();
-    const selectedBackend = language === "verilog" ? backend : "server";
+    const selectedBackend = usesBrowserExecution(language) ? "browser" : "server";
     const controller = selectedBackend === "browser" ? new AbortController() : null;
     browserRun.current = controller;
     setRunningBackend(selectedBackend);
@@ -150,7 +149,6 @@ export function PracticeWorkspace({
       [{ name: starterFile, content: source }],
       language,
       {
-        backend: selectedBackend,
         signal: controller?.signal,
         onPhase: (nextPhase) => {
           if (requestIdentity.current.isCurrent(identity)) setPhase(nextPhase);
@@ -293,9 +291,6 @@ export function PracticeWorkspace({
       >
         <span aria-live="polite" className={`font-mono text-[11px] ${statusColor}`}>{status}</span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
-          {language === "verilog" && (
-            <ExecutionBackendSelect locale={locale} value={backend} onChange={setBackend} disabled={locked} />
-          )}
           <button type="button" onClick={() => canStop ? stopBrowserRun() : void run()} disabled={locked && !canStop} className="rounded-md bg-[#00ADB5] px-2.5 py-1 font-mono text-xs font-medium text-[#14181d] transition-colors hover:bg-[#28c8d0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ADB5] disabled:opacity-60">
             {canStop ? executionCopy.stop : busy === "running" ? strings.running
               : busy === "idle" ? (runOutcome !== "idle" ? strings.runAgain : strings.run)

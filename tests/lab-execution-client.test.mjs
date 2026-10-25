@@ -7,6 +7,8 @@ const originalWorker = globalThis.Worker;
 const originalFetch = globalThis.fetch;
 const files = [{ name: "Main.v", content: "module main; endmodule" }];
 const command = "iverilog -g2012 -o sim.vvp Main.v && vvp sim.vvp";
+const bsvFiles = [{ name: "Main.bsv", content: "package Main; module mkTop(Empty); endmodule endpackage" }];
+const bsvCommand = "bsc -verilog -g mkTop Main.bsv && bsc -verilog -e mkTop -vsim iverilog -o sim.out && vvp sim.out";
 const success = { stdout: "done\n", stderr: "", compileStderr: "", vcd: null, failed: false };
 const asyncTest = { timeout: 5_000 };
 
@@ -64,6 +66,35 @@ test("Verilog defaults to one module Worker and preserves its result without upl
   assert.deepEqual(await pending, success);
   assert.deepEqual(phases, ["simulating"]);
   assert.equal(worker.terminated, 1);
+  assert.equal(calls(), 0);
+});
+
+for (const [language, runCommand, source] of [
+  ["verilog", command, files], ["bsv", bsvCommand, bsvFiles],
+]) {
+  test(`${language} cannot opt into server execution`, asyncTest, async () => {
+    const calls = forbidServer();
+    const fixture = installWorker();
+    const pending = executeLab(runCommand, source, language, { backend: "server" });
+    const worker = await fixture.posted;
+    if (language === "bsv") assert.equal(worker.url, "/wasm/bsc/2026.07.1-stp-1/worker.js");
+    assert.deepEqual(worker.options, { type: "module" });
+    assert.deepEqual(worker.request, { type: "run", command: runCommand, files: source });
+    worker.emit({ type: "phase", phase: "compiling" });
+    worker.emit({ type: "result", result: success });
+    assert.deepEqual(await pending, success);
+    assert.equal(worker.terminated, 1);
+    assert.equal(calls(), 0);
+  });
+}
+
+test("unsupported BSV C linking fails before constructing a Worker or uploading source", asyncTest, async () => {
+  const calls = forbidServer();
+  let constructions = 0;
+  installWorker(() => { constructions++; });
+  const result = await executeLab(`${bsvCommand} && gcc carrier.c`, bsvFiles, "bsv");
+  assert.equal(result.failure, "unsupported-bdpi");
+  assert.equal(constructions, 0);
   assert.equal(calls(), 0);
 });
 
@@ -150,7 +181,7 @@ test("unsupported commands and toolchains do not start any execution", asyncTest
   let constructions = 0;
   installWorker(() => { constructions++; });
   assert.equal((await executeLab("echo hello", files, "verilog")).failure, "unsupported-command");
-  assert.equal((await executeLab(command, files, "bsv", { backend: "browser" })).failure, "invalid-input");
+  assert.equal((await executeLab(command, files, "bsv")).failure, "unsupported-command");
   assert.equal(constructions, 0);
   assert.equal(calls(), 0);
 });
@@ -162,7 +193,7 @@ test("a browser without Worker support reports unavailability instead of uploadi
   assert.equal(calls(), 0);
 });
 
-test("explicit Server keeps the existing shell payload and waveform normalization", asyncTest, async () => {
+test("Chisel keeps the existing server shell payload and waveform normalization", asyncTest, async () => {
   const requests = [];
   const controller = new AbortController();
   globalThis.fetch = async (url, options) => {
@@ -172,7 +203,7 @@ test("explicit Server keeps the existing shell payload and waveform normalizatio
       run: { code: 0, stdout: "hello\n---BEGIN VCD---\neA==\n---END VCD---\n", stderr: "warning\n" },
     });
   };
-  const result = await executeLab(command, files, "verilog", { backend: "server", signal: controller.signal });
+  const result = await executeLab(command, files, "chisel", { signal: controller.signal });
   assert.deepEqual(result, {
     stdout: "hello", stderr: "warning\n", compileStderr: "compile warning",
     vcd: "eA==", failed: false, message: undefined,
@@ -181,12 +212,12 @@ test("explicit Server keeps the existing shell payload and waveform normalizatio
   assert.equal(requests[0].url, "/api/lab/execute");
   assert.equal(requests[0].options.signal, controller.signal);
   assert.deepEqual(JSON.parse(requests[0].options.body), {
-    language: "lab", toolchain: "verilog",
+    language: "lab", toolchain: "chisel",
     files: [{ name: "main.sh", content: command }, ...files],
   });
 });
 
-test("BSV and Chisel remain server-backed by default", asyncTest, async () => {
+test("Chisel remains server-backed by default", asyncTest, async () => {
   const seen = [];
   let constructions = 0;
   installWorker(() => { constructions++; });
@@ -194,9 +225,9 @@ test("BSV and Chisel remain server-backed by default", asyncTest, async () => {
     seen.push(JSON.parse(options.body).toolchain);
     return Response.json({ run: { code: 0, stdout: "ok\n", stderr: "" } });
   };
-  for (const language of ["bsv", "chisel"]) {
+  for (const language of ["chisel"]) {
     assert.equal((await executeLab("echo ok", files, language)).failed, false);
   }
-  assert.deepEqual(seen, ["bsv", "chisel"]);
+  assert.deepEqual(seen, ["chisel"]);
   assert.equal(constructions, 0);
 });

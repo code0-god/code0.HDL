@@ -440,7 +440,7 @@ test("POST with illegal filename is rejected (400)", async () => {
 
 test("POST routes Run execution to configured public Piston", async () => {
   const beforePayloads = pistonPayloads.length;
-  const files = [{ name: "test.v", content: "module m; endmodule" }];
+  const files = [{ name: "main.rs", content: "fn main() {}" }];
 
   const response = await fetch(`${BASE}/api/lab/execute`, {
     method: "POST",
@@ -448,31 +448,53 @@ test("POST routes Run execution to configured public Piston", async () => {
       origin: `http://127.0.0.1:${PORT}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ language: "verilog", files, stdin: "input" }),
+    body: JSON.stringify({ language: "rust", files, stdin: "input" }),
   });
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    language: "iverilog",
+    language: "rust",
     compile: null,
     run: { code: 0, stdout: "", stderr: "" },
   });
   assert.deepEqual(pistonPayloads.slice(beforePayloads), [
     {
-      language: "iverilog",
+      language: "rust",
       version: "*",
       files,
       stdin: "input",
-      compile_memory_limit: 256 * MIB,
+      compile_memory_limit: 704 * MIB,
       run_memory_limit: 256 * MIB,
     },
   ]);
 });
 
+test("Verilog and BSV server execution aliases are rejected without Piston I/O", async () => {
+  const cases = [
+    { language: "verilog" }, { language: "iverilog" },
+    { language: "bsv" }, { language: "bluespec" },
+    { language: "lab", toolchain: "verilog" },
+    { language: "shell", toolchain: "bsv" },
+  ];
+  for (const [index, body] of cases.entries()) {
+    const beforePayloads = pistonPayloads.length;
+    const response = await fetch(`${BASE}/api/lab/execute`, {
+      method: "POST",
+      headers: {
+        origin: BASE, "Content-Type": "application/json",
+        "x-forwarded-for": `10.92.0.${index + 1}`,
+      },
+      body: JSON.stringify({ ...body, files: [{ name: "main.sh", content: "true" }] }),
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "browser_execution_required");
+    assert.equal(pistonPayloads.length, beforePayloads);
+  }
+});
+
 test("language-specific memory caps put dedicated compiler memory in the compile stage", async () => {
   const beforePayloads = pistonPayloads.length;
   const cases = [
-    ["bsv", 512 * MIB],
     ["chisel", 704 * MIB],
     ["rust", 704 * MIB],
   ];
@@ -497,7 +519,6 @@ test("language-specific memory caps put dedicated compiler memory in the compile
       run_memory_limit,
     })),
     [
-      { language: "bsv", compile_memory_limit: 512 * MIB, run_memory_limit: 256 * MIB },
       { language: "chisel", compile_memory_limit: 704 * MIB, run_memory_limit: 256 * MIB },
       { language: "rust", compile_memory_limit: 704 * MIB, run_memory_limit: 256 * MIB },
     ]
@@ -506,7 +527,7 @@ test("language-specific memory caps put dedicated compiler memory in the compile
 
 test("lab runtime uses allowlisted logical toolchain caps in the run stage", async () => {
   const beforePayloads = pistonPayloads.length;
-  for (const toolchain of ["verilog", "bsv", "chisel"]) {
+  for (const toolchain of ["c", "rust", "chisel"]) {
     const response = await fetch(`${BASE}/api/lab/execute`, {
       method: "POST",
       headers: {
@@ -529,8 +550,8 @@ test("lab runtime uses allowlisted logical toolchain caps in the run stage", asy
       run_memory_limit,
     })),
     [
-      { compile_memory_limit: 256 * MIB, run_memory_limit: 256 * MIB },
-      { compile_memory_limit: 256 * MIB, run_memory_limit: 512 * MIB },
+      { compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB },
+      { compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB },
       { compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB },
     ]
   );
@@ -596,7 +617,7 @@ test("missing public Piston configuration returns a backend error", { timeout: 3
     const response = await fetch(`${base}/api/lab/execute`, {
       method: "POST",
       headers: { origin: base, "Content-Type": "application/json" },
-      body: JSON.stringify({ language: "verilog", files: [{ name: "test.v", content: "module m; endmodule" }] }),
+      body: JSON.stringify({ language: "rust", files: [{ name: "main.rs", content: "fn main() {}" }] }),
     });
 
     assert.equal(response.status, 502);
@@ -623,8 +644,8 @@ test("saturation: concurrent request count enforces MAX_CONCURRENT_JOBS", async 
         "x-forwarded-for": `10.89.0.${index + 1}`,
       },
       body: JSON.stringify({
-        language: "verilog",
-        files: [{ name: "test.v", content: "module m; endmodule" }],
+        language: "rust",
+        files: [{ name: "main.rs", content: "fn main() {}" }],
       }),
     })
   );
@@ -638,8 +659,8 @@ test("saturation: concurrent request count enforces MAX_CONCURRENT_JOBS", async 
         "x-forwarded-for": `10.89.0.${MAX_CONCURRENT_JOBS + 1}`,
       },
       body: JSON.stringify({
-        language: "verilog",
-        files: [{ name: "test.v", content: "module m; endmodule" }],
+        language: "rust",
+        files: [{ name: "main.rs", content: "fn main() {}" }],
       }),
     });
     assert.equal(saturationResponse.status, 503);

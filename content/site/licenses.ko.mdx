@@ -46,7 +46,8 @@ code0.HDL이 직접 작성한 설명은 code0.HDL의 자체 콘텐츠로 분류�
 | [Piston](https://github.com/engineer-man/piston) | 자체 호스팅하는 실행 샌드박스 | MIT |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) | 브라우저의 Verilog 컴파일·시뮬레이션과 서버 HDL 패키지 | GPL-2.0-or-later |
 | [Emscripten](https://emscripten.org/) | 브라우저 컴파일러 연결 코드와 C/C++ 런타임 | MIT / LLVM 예외 조항 및 구성요소별 고지 |
-| [`bsc`](https://github.com/B-Lang-org/bsc) | 샌드박스의 BSV 컴파일 | 저장소 수준 BSD-3-Clause |
+| [`bsc`](https://github.com/B-Lang-org/bsc) | 브라우저의 BSV 컴파일과 서버 측 채점용 컴파일 | 저장소 수준 BSD-3-Clause 및 구성요소별 고지 |
+| [`browser_wasi_shim`](https://github.com/bjorn3/browser_wasi_shim) | 브라우저 BSC의 파일 시스템과 WASI 인터페이스 | Apache-2.0 / MIT |
 | [Chisel](https://github.com/chipsalliance/chisel) | 샌드박스의 Chisel `elaboration` | Apache-2.0 |
 | [CIRCT `firtool`](https://github.com/llvm/circt) | FIRRTL을 Verilog로 변환 | Apache-2.0 with LLVM exceptions |
 | [vscode-bsv 문법](https://github.com/mchanphilly/vscode-bsv) | BSV 구문 강조. `vendor/bsv-grammar`에 포함 | MIT, © 2023 Martin Chan |
@@ -64,8 +65,13 @@ Verilog를 브라우저에서 실행하면 Icarus WebAssembly 빌드
 런타임 구성요소의 고지도 빌드에 포함되어 있습니다. 이 소프트웨어에 사이트의
 MIT License를 대신 적용하지 않습니다.
 
-서버 실행 도구는 Piston 컨테이너에 설치됩니다. BSV·Chisel 실행 도구와 비공개
-채점 자료는 브라우저로 내려보내지 않습니다.
+BSV를 실행하면 실제 STP 솔버를 포함한 BSC WebAssembly `2026.07.1-stp-1`을
+내려받습니다. [라이선스 전문](/wasm/bsc/2026.07.1-stp-1/COPYING)과
+[자산 목록 및 해시](/wasm/bsc/2026.07.1-stp-1/manifest.json)를 컴파일러와 함께
+제공합니다. 컴파일러, 솔버, GHC, WASI, JavaScript 의존성의 고지는 같은 자산
+디렉터리의 `LICENSES/`에 보관합니다.
+서버 실행 도구는 Chisel 실행과 Practice 채점을 위해 Piston 컨테이너에 유지합니다.
+Chisel의 JVM 실행 도구와 비공개 채점 자료는 브라우저로 내려보내지 않습니다.
 
 ## 상표 및 관계 고지
 

@@ -5,7 +5,8 @@
  * edits the counter, and the page keeps showing yesterday's run to everyone who
  * never presses Run.
  *
- * These checks run the same three and compare.
+ * These checks run server-backed demos and compare. Browser-backed Verilog and
+ * BSV output/waveform are exercised in rendered-verilog-wasm.test.mjs.
  *
  * Requires the app and Piston to be up (./bootstrap.sh).
  */
@@ -70,7 +71,7 @@ test("the demo languages show the same three traces", () => {
   assert.equal(counts[0], 3, "expected clock, reset and count");
 });
 
-for (const language of demo) {
+for (const language of demo.filter(({ id }) => id === "chisel")) {
   test(`home demo ${language.id} still prints what is recorded`, { timeout: 300_000 }, async () => {
     const preview = JSON.parse(readFileSync(PREVIEW, "utf-8"))[language.id];
     const { text, vcd } = await runDemoLanguage(language);

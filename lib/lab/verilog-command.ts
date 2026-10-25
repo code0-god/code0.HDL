@@ -7,6 +7,7 @@ export type VerilogCommand =
       files: readonly LabFile[];
       sources: readonly string[];
       output: string;
+      runtimeArgs?: readonly string[];
     }>
   | Readonly<{ ok: false; failure: "unsupported-command" | "invalid-input" }>;
 

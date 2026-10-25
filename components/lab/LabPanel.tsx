@@ -12,7 +12,6 @@ import { usePathname } from "next/navigation";
 import Terminal, { type TerminalLine } from "./Terminal";
 import WaveformView from "./WaveformView";
 import { EXECUTION_COPY, LAB_COPY, executionMessage } from "./copy";
-import { ExecutionBackendSelect } from "./ExecutionBackendSelect";
 import {
   DEFAULT_LOCALE,
   LOCALE_CHANGE_EVENT,
@@ -24,6 +23,7 @@ import {
 import { modeForFile } from "@/lib/lab/presets";
 import { executeLab } from "@/lib/lab/client";
 import type { LabBackend, LabExecutionPhase } from "@/lib/lab/execution";
+import { usesBrowserExecution } from "@/lib/lab/execution";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import { toolchainForRuntime } from "@/lib/lab/runtimes";
 import type { LabFile } from "@/lib/lab/runtimes";
@@ -58,7 +58,6 @@ export default function LabPanel() {
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [vcd, setVcd] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [backend, setBackend] = useState<LabBackend>("browser");
   const [runningBackend, setRunningBackend] = useState<LabBackend | null>(null);
   const [phase, setPhase] = useState<LabExecutionPhase | null>(null);
 
@@ -80,8 +79,8 @@ export default function LabPanel() {
   const executionCopy = EXECUTION_COPY[locale];
   const runningLabel = phase ? executionCopy.phase[phase] : copy.running;
   const canStop = busy && runningBackend === "browser";
-  const executionSettings = useRef({ backend, locale });
-  executionSettings.current = { backend, locale };
+  const executionSettings = useRef({ locale });
+  executionSettings.current = { locale };
 
   useEffect(() => () => {
     runIdentity.current.begin();
@@ -132,7 +131,7 @@ export default function LabPanel() {
     const identity = runIdentity.current.begin();
     browserRun.current?.abort();
     const toolchain = toolchainForRuntime(runtime);
-    const selectedBackend = toolchain === "verilog" ? executionSettings.current.backend : "server";
+    const selectedBackend = usesBrowserExecution(toolchain) ? "browser" : "server";
     const controller = selectedBackend === "browser" ? new AbortController() : null;
     browserRun.current = controller;
     setRunningBackend(selectedBackend);
@@ -142,7 +141,6 @@ export default function LabPanel() {
 
     // Shared with the home page's preview, so a failure reads the same in both.
     const result = await executeLab(command, withFiles, toolchain, {
-      backend: selectedBackend,
       signal: controller?.signal,
       onPhase: (nextPhase) => {
         if (runIdentity.current.isCurrent(identity)) setPhase(nextPhase);
@@ -426,9 +424,6 @@ export default function LabPanel() {
             )}
 
             <div className="ml-auto flex shrink-0 items-center gap-1">
-              {load && toolchainForRuntime(load.runtime) === "verilog" && (
-                <ExecutionBackendSelect locale={locale} value={backend} onChange={setBackend} disabled={busy} />
-              )}
               <button
                 onClick={() => canStop ? stopBrowserRun() : load && run(load.command, files, load.runtime)}
                 disabled={busy && !canStop}
