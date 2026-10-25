@@ -8,7 +8,7 @@
 +extern "C" int target_design(ivl_design_t);
 +extern "C" const char* target_query(const char*);
  
- using namespace std;
+ struct dll_target dll_target_obj;
  
 @@ -597,6 +600,10 @@
  
@@ -20,7 +20,7 @@
 +#else
        const char*dll_path_ = des->get_flag("DLL");
  
-       dll_ = ivl_dlopen(dll_path_, false);
+       dll_ = ivl_dlopen(dll_path_);
 @@ -615,6 +622,7 @@
  	    return false;
        }
@@ -34,7 +34,7 @@
        }
  
 +#ifndef __EMSCRIPTEN__
-       target_ = reinterpret_cast<target_design_f>(ivl_dlsym(dll_, LU "target_design" TU));
+       target_ = (target_design_f)ivl_dlsym(dll_, LU "target_design" TU);
        if (target_ == 0) {
  	    cerr << dll_path_ << ": error: target_design entry "
 @@ -651,6 +660,7 @@
@@ -60,9 +60,9 @@
  void dll_target::test_version(const char*target_name)
  {
 +#ifdef __EMSCRIPTEN__
-+      target_query_f targ_query = &target_query;
++      target_query_f target_query = &::target_query;
 +#else
-       dll_ = ivl_dlopen(target_name, false);
+       dll_ = ivl_dlopen(target_name);
  
        if ((dll_ == 0) && (target_name[0] != '/')) {
 @@ -2808,6 +2823,7 @@
@@ -70,7 +70,7 @@
        }
  
 +#endif
-       const char*version_string = (*targ_query) ("version");
+       const char*version_string = (*target_query) ("version");
        if (version_string == 0) {
  	    cerr << "Target " << target_name
 --- a/vpi_modules.cc
@@ -78,13 +78,13 @@
 @@ -22,6 +22,9 @@
  #include "vpi_user.h"
  #include "sv_vpi_user.h"
- #include "ivl_dlfcn.h"
+ #include "vvp/ivl_dlfcn.h"
 +#ifdef __EMSCRIPTEN__
 +#include "static-vpi.h"
 +#endif
  
- using namespace std;
- 
+ /* The only VPI routines that can be legally called when the functions in
+    the vlog_startup_routines[] array are executed are vpi_register_systf()
 @@ -241,6 +244,13 @@
  
  bool load_vpi_module(const char*path)

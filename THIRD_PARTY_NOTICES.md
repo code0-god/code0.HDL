@@ -14,7 +14,7 @@ Where this file and that page disagree, this file is the one to fix.
 | Component | Path | Copyright | Licence |
 |---|---|---|---|
 | [vscode-bsv](https://github.com/mchanphilly/vscode-bsv) TextMate grammar | `vendor/bsv-grammar/bluespec.tmLanguage.json` | © 2023 Martin Chan | MIT — full text at `vendor/bsv-grammar/LICENSE` |
-| [Icarus Verilog](https://github.com/steveicarus/iverilog), commit `c7530dbcc186de2f21eacde14fd28061b885924c` | `public/wasm/iverilog/14.0-c7530db-1/` | Stephen Williams and upstream contributors; individual notices retained in source archive | GPL-2.0-or-later; `COPYING` beside the assets |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog), commit `84b4ebee0cfcda28a242d89a07020cd70b1d3e7f` | `public/wasm/iverilog/11.0-84b4ebe-1/` | Stephen Williams and upstream contributors; individual notices retained in source archive | GPL-2.0-or-later; `COPYING` beside the assets |
 | [Emscripten](https://github.com/emscripten-core/emscripten) 4.0.10 glue and linked C/C++ runtime | Same browser Icarus asset directory | Emscripten, LLVM, musl and other runtime contributors | MIT / LLVM exceptions and component notices under `licenses/` |
 
 Only the grammar's `name` field is added at load time, in `lib/highlight.ts`.

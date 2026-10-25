@@ -6,7 +6,7 @@ cd /work/source
 cp /work/source.tar.gz /output/upstream-source.tar.gz
 cp COPYING /output/COPYING
 mkdir -p /output/licenses
-cp tgt-vvp/COPYING.lesser /output/licenses/LGPL-2.1.txt
+cp COPYING.lesser /output/licenses/LGPL-2.1.txt
 cp vpi/mt19937int.c /output/licenses/mt19937int.c
 sdk=/emsdk/upstream/emscripten
 cp "$sdk/LICENSE" /output/licenses/emscripten.txt

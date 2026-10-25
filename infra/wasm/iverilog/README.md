@@ -2,8 +2,8 @@
 
 This is a source build, not a copy of another site's opaque WASM binaries.
 The three programs come from upstream Icarus commit
-`c7530dbcc186de2f21eacde14fd28061b885924c` (14.0 development).
-The browser package version is `14.0-c7530db-1`.
+`84b4ebee0cfcda28a242d89a07020cd70b1d3e7f` (11.0 release).
+The browser package version is `11.0-84b4ebe-1`.
 
 ## Rebuild
 
@@ -20,7 +20,7 @@ node infra/wasm/iverilog/smoke.mjs
 Use a fresh `WASM_BUILD_ROOT` for each complete build; the script refuses to
 overlay an existing source directory. `WASM_OUTPUT_DIR` can select a separate
 output directory for a reproducibility comparison. Default output:
-`public/wasm/iverilog/14.0-c7530db-1/`.
+`public/wasm/iverilog/11.0-84b4ebe-1/`.
 
 To rebuild using the two source archives distributed beside the binaries:
 
@@ -36,7 +36,7 @@ This avoids a new source download; the supplied archive's checksum is still
 verified. The SDK image and signed Ubuntu snapshot remain network prerequisites.
 
 The builder uses four compile jobs, four CPUs, and a 6 GiB container limit.
-It creates image `code0-iverilog-wasm-builder:4.0.10-c7530db-1` and an
+It creates image `code0-iverilog-wasm-builder:4.0.10-84b4ebe-1` and an
 automatically removed build container. No running service is changed.
 SDK cache and compiler source remain under `WASM_BUILD_ROOT`; remove that
 task-owned directory when finished. The image can also be removed after use.
@@ -44,13 +44,17 @@ task-owned directory when finished. The image can also be removed after use.
 ### Pinned inputs
 
 * Icarus source archive:
-  `https://codeload.github.com/steveicarus/iverilog/tar.gz/c7530dbcc186de2f21eacde14fd28061b885924c`
+  `https://codeload.github.com/steveicarus/iverilog/tar.gz/84b4ebee0cfcda28a242d89a07020cd70b1d3e7f`
 * Archive SHA-256:
-  `323acb25d721492c9be6b945d863dfd925bfc29c0f2ba218ac09b09bd629925b`.
+  `1e1ef976e3e4faa505477eec9fb06185848a5eca29cee3fe1f2d1e6a5d900c79`.
 * Emscripten SDK: `emscripten/emsdk:4.0.10`, immutable manifest
   `sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7`.
+* Autoconf 2.69 from `https://ftp.gnu.org/gnu/autoconf/autoconf-2.69.tar.xz`,
+  SHA-256 `64ebcec9f8ac5b2487125a86a7760d2591ac9e1d3dbd59489633f9de62a57684`.
+  Icarus 11's host-compiler macro is incompatible with Autoconf 2.71.
 * Ubuntu Jammy snapshot: `20251001T000000Z`; explicit autoconf, Bison, Flex,
-  and gperf versions in `Dockerfile`.
+  autotools-dev, and gperf versions in `Dockerfile`. The pinned autotools-dev
+  supplies `config.sub` and `config.guess` with WebAssembly target recognition.
 * Locale `C`, timezone `UTC`, archive timestamp `1767225600`.
 
 `build-in-container.sh` is the complete configure/build recipe.
@@ -76,8 +80,7 @@ scheduler, diagnostics, or system-task implementation is replaced.
 The native `iverilog` shell/process driver is not included. JavaScript replaces
 only orchestration of `ivlpp`, `ivl`, and `vvp`. VHDL, external compiler targets,
 readline, compressed waveform formats, native plugins, and shared `libvvp`
-mode are excluded. VCD remains supported. In this upstream configure version,
-even `--disable-libvvp` enables shared mode, so the option is deliberately absent.
+mode are excluded. VCD remains supported.
 
 ## Exact adapter contract
 
@@ -88,7 +91,7 @@ The modules support browser module Workers, browsers, and Node ESM.
 Main does not execute automatically (`INVOKE_RUN=0`).
 
 ```js
-const { default: createIvl } = await import("/wasm/iverilog/14.0-c7530db-1/ivl.mjs");
+const { default: createIvl } = await import("/wasm/iverilog/11.0-84b4ebe-1/ivl.mjs");
 let exitCode;
 const ivl = await createIvl({
   noInitialRun: true,

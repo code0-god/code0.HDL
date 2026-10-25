@@ -1,5 +1,5 @@
 // Run in Node, or import runSmoke() inside a module Worker.
-const defaultAssets = new URL("../../../public/wasm/iverilog/14.0-c7530db-1/", import.meta.url);
+const defaultAssets = new URL("../../../public/wasm/iverilog/11.0-84b4ebe-1/", import.meta.url);
 
 export const compilerConfig = [
   "generation:2012",
