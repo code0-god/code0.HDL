@@ -3,6 +3,7 @@ import { STARTER_FILE } from "../../lib/practice-shared.ts";
 import type { WaveformLabels } from "@/components/lab/WaveformView";
 
 export type PracticeWorkspaceStrings = Readonly<{
+  locale: Locale;
   workspaceLabel: string;
   splitResizeLabel: string;
   workspaceResizeLabel: string;
@@ -98,6 +99,7 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
     implementation: "Implementation",
     verification: "Verification",
     workspace: {
+      locale: "en",
       workspaceLabel: "{language} Practice editor",
       splitResizeLabel: "Resize problem and editor widths",
       workspaceResizeLabel: "Resize Practice editor height",
@@ -178,6 +180,7 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
     implementation: "구현 문제",
     verification: "검증 문제",
     workspace: {
+      locale: "ko",
       workspaceLabel: "{language} 실습 편집기",
       splitResizeLabel: "문제와 편집기 너비 조절",
       workspaceResizeLabel: "실습 편집기 높이 조절",

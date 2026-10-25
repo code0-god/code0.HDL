@@ -1,13 +1,13 @@
 import type { LabFile, LabToolchain } from "@/lib/lab/runtimes";
+import { executionFailure } from "./execution.ts";
+import type { LabExecutionOptions, LabExecutionResult } from "./execution.ts";
+export type { LabExecutionResult } from "./execution.ts";
 
 /**
  * The browser's half of the execution API, in one place.
  *
- * Two surfaces call it — the lab panel that every chapter opens, and the home
- * page's preview — and they have to agree on what a failure is. Written twice
- * they would not: one would treat a non-zero exit as an error and the other
- * would treat stderr as one, and the same broken example would read differently
- * depending on where it was run.
+ * Home, the persistent lab, and Practice agree on output and failure semantics,
+ * whether a public run uses the browser or the server.
  */
 
 const VCD_RE = /---BEGIN VCD---\n([\s\S]*?)\n---END VCD---/;
@@ -22,23 +22,6 @@ export function splitWaveform(stdout: string): { text: string; vcd: string | nul
   return { text: stdout.replace(VCD_RE, "").trimEnd(), vcd: match[1] };
 }
 
-export interface LabExecutionResult {
-  /** stdout with the VCD block removed. */
-  stdout: string;
-  stderr: string;
-  /** Anything the compile step wrote, which is where bsc reports a type error. */
-  compileStderr: string;
-  vcd: string | null;
-  /**
-   * The run did not complete successfully: a non-zero exit, a signal, or the
-   * request never reaching the sandbox. A successful run's stderr is warnings,
-   * not a failure, which is why exit status decides this and stderr does not.
-   */
-  failed: boolean;
-  /** A limit the backend hit — rate, concurrency, output size — if it said so. */
-  message?: string;
-}
-
 const failure = (stderr: string): LabExecutionResult => ({
   stdout: "",
   stderr,
@@ -48,17 +31,27 @@ const failure = (stderr: string): LabExecutionResult => ({
 });
 
 /**
- * Everything goes through the lab shell: the only runtime carrying both the JVM
- * setup Chisel needs and the VCD marker wrapper the viewer reads.
- *
- * Never throws. A caller renders what came back, and a network error is one
- * more thing to render rather than a case each surface handles its own way.
+ * Verilog defaults to a local Worker. Explicit server execution retains the
+ * existing lab-shell API. A local failure never uploads source as a fallback.
  */
 export async function executeLab(
   command: string,
   files: LabFile[],
-  toolchain?: LabToolchain
+  toolchain?: LabToolchain,
+  options: LabExecutionOptions = {}
 ): Promise<LabExecutionResult> {
+  if (options.signal?.aborted) return executionFailure("cancelled");
+  const backend = options.backend ?? (toolchain === "verilog" ? "browser" : "server");
+  if (backend === "browser") {
+    if (toolchain !== "verilog") return executionFailure("invalid-input");
+    try {
+      const { executeVerilog } = await import("./verilog-browser.ts");
+      return await executeVerilog(command, files, options);
+    } catch {
+      return executionFailure(options.signal?.aborted ? "cancelled" : "engine-unavailable");
+    }
+  }
+
   let body: {
     error?: string;
     message?: string;
@@ -77,11 +70,13 @@ export async function executeLab(
         ...(toolchain === undefined ? {} : { toolchain }),
         files: [{ name: "main.sh", content: command }, ...files],
       }),
+      signal: options.signal,
     });
     ok = res.ok;
     status = res.status;
     body = await res.json();
   } catch (e) {
+    if (options.signal?.aborted) return executionFailure("cancelled");
     return failure(String(e));
   }
 

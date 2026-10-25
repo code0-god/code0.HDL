@@ -134,6 +134,18 @@ Home presents the three HDLs equally and selects none of them for a first-time v
 
 The Counter starts with source and a pre-rendered waveform labelled as a behaviour preview, never as fresh execution. Selecting Run enters a textual running state, executes the source, then replaces preview data with real output and waveform. Run errors appear in the result pane with a useful next action. Title and actions stay visible after a run.
 
+### Shared execution controls
+
+Home, the persistent lab, and Practice use `ExecutionBackendSelect`, a native
+select in the existing toolbar, only for Verilog. It defaults to Browser within
+each workspace and offers Server explicitly; it is disabled during execution.
+Use the existing dark input, border, text, focus, 6px radius, and 14px control
+tokens. Controls wrap in the same toolbar rather than adding a new pane or tab.
+Loading, compiling, simulating, and execution failures use shared English/Korean
+copy. Run becomes Stop only for an active browser job. Stopping terminates that
+job; a pending server Run stays disabled, and Submit remains server-owned with
+no Stop. Parking the persistent lab or navigating normally does not stop its job.
+
 ### Course cards
 
 Below the demo, the section `#home-tracks` shows the three courses in one format (`components/docs/CourseCards.tsx`), side by side at 768px and wider and stacked below that. Each card names its HDL, the course title, one summary, what the course builds, what it assumes, its opening chapters from the shipped inventory with zero-padded reading-order numbers, and one primary action `View the course` / `과정 보기` leading to the course overview, with a secondary action to the Practice index when one exists. The cards share one visual weight, one size, and one action treatment. Do not show CI claims, repository links, quality badges, statistics, or open-source claims.

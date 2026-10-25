@@ -11,7 +11,8 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import Terminal, { type TerminalLine } from "./Terminal";
 import WaveformView from "./WaveformView";
-import { LAB_COPY } from "./copy";
+import { EXECUTION_COPY, LAB_COPY, executionMessage } from "./copy";
+import { ExecutionBackendSelect } from "./ExecutionBackendSelect";
 import {
   DEFAULT_LOCALE,
   LOCALE_CHANGE_EVENT,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/i18n";
 import { modeForFile } from "@/lib/lab/presets";
 import { executeLab } from "@/lib/lab/client";
+import type { LabBackend, LabExecutionPhase } from "@/lib/lab/execution";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import { toolchainForRuntime } from "@/lib/lab/runtimes";
 import type { LabFile } from "@/lib/lab/runtimes";
@@ -40,7 +42,7 @@ export interface LabLoad {
 
 export const LAB_LOAD_EVENT = "code0hdl:load";
 const FOCUSABLE_SELECTOR =
-  'button:not([disabled]):not([tabindex="-1"]), a[href]:not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), [contenteditable="true"]:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]):not([tabindex="-1"]), a[href]:not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), [contenteditable="true"]:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * The terminal lives in the root layout, so moving between docs re-renders the
@@ -56,6 +58,9 @@ export default function LabPanel() {
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [vcd, setVcd] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [backend, setBackend] = useState<LabBackend>("browser");
+  const [runningBackend, setRunningBackend] = useState<LabBackend | null>(null);
+  const [phase, setPhase] = useState<LabExecutionPhase | null>(null);
 
   /** Set by any keystroke in the editor; cleared when a fresh example lands. */
   const [dirty, setDirty] = useState(false);
@@ -68,9 +73,21 @@ export default function LabPanel() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const runIdentity = useRef(createRunIdentity());
+  const browserRun = useRef<AbortController | null>(null);
   const pathLocale = localeFromPath(pathname);
   const locale = pathLocale ?? stored ?? DEFAULT_LOCALE;
   const copy = LAB_COPY[locale];
+  const executionCopy = EXECUTION_COPY[locale];
+  const runningLabel = phase ? executionCopy.phase[phase] : copy.running;
+  const canStop = busy && runningBackend === "browser";
+  const executionSettings = useRef({ backend, locale });
+  executionSettings.current = { backend, locale };
+
+  useEffect(() => () => {
+    runIdentity.current.begin();
+    browserRun.current?.abort();
+    browserRun.current = null;
+  }, []);
 
   useEffect(() => {
     if (!open && !closing) return;
@@ -113,11 +130,24 @@ export default function LabPanel() {
 
   const run = useCallback(async (command: string, withFiles: LabFile[], runtime: string) => {
     const identity = runIdentity.current.begin();
+    browserRun.current?.abort();
+    const toolchain = toolchainForRuntime(runtime);
+    const selectedBackend = toolchain === "verilog" ? executionSettings.current.backend : "server";
+    const controller = selectedBackend === "browser" ? new AbortController() : null;
+    browserRun.current = controller;
+    setRunningBackend(selectedBackend);
+    setPhase(controller ? "loading" : null);
     setBusy(true);
     setLines((prev) => [...prev, { kind: "command", text: command }]);
 
     // Shared with the home page's preview, so a failure reads the same in both.
-    const result = await executeLab(command, withFiles, toolchainForRuntime(runtime));
+    const result = await executeLab(command, withFiles, toolchain, {
+      backend: selectedBackend,
+      signal: controller?.signal,
+      onPhase: (nextPhase) => {
+        if (runIdentity.current.isCurrent(identity)) setPhase(nextPhase);
+      },
+    });
     if (!runIdentity.current.isCurrent(identity)) return;
     const errKind = result.failed ? "stderr" : "warn";
 
@@ -132,10 +162,26 @@ export default function LabPanel() {
     if (result.stderr.trim()) {
       setLines((prev) => [...prev, { kind: errKind, text: result.stderr.trimEnd() }]);
     }
-    if (result.message) setLines((prev) => [...prev, { kind: "note", text: result.message! }]);
+    const message = executionMessage(result, executionSettings.current.locale);
+    if (message) setLines((prev) => [...prev, { kind: "note", text: message }]);
 
+    browserRun.current = null;
+    setRunningBackend(null);
+    setPhase(null);
     setBusy(false);
   }, []);
+
+  function stopBrowserRun() {
+    const controller = browserRun.current;
+    if (!controller) return;
+    runIdentity.current.begin();
+    browserRun.current = null;
+    controller.abort();
+    setRunningBackend(null);
+    setPhase(null);
+    setBusy(false);
+    setLines((prev) => [...prev, { kind: "note", text: executionCopy.failure.cancelled }]);
+  }
 
   /** Loads an example over whatever is there and runs it in the same gesture. */
   const applyAndRun = useCallback(
@@ -305,7 +351,7 @@ export default function LabPanel() {
           {busy ? (
             <span className="flex items-center gap-1.5 text-[#00ADB5]">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
-              {copy.running}
+              {runningLabel}
             </span>
           ) : (
             <span className="min-w-0 flex-1 truncate text-[#8b95a1]">
@@ -361,7 +407,7 @@ export default function LabPanel() {
         >
           {/* Same chrome as the parked state, so the one that grew is the one
               that was sitting in the corner. */}
-          <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-[#2b3138] bg-[#171a1f] px-3">
+          <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-x-1.5 gap-y-1 border-b border-[#2b3138] bg-[#171a1f] px-3 py-1">
             <span className="h-2.5 w-2.5 rounded-full bg-[#3f4956]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#3f4956]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#3f4956]" />
@@ -370,9 +416,9 @@ export default function LabPanel() {
             </span>
 
             {busy && (
-              <span className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#00ADB5]">
+              <span aria-live="polite" className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#00ADB5]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
-                {copy.running}
+                {runningLabel}
               </span>
             )}
             {!busy && dirty && (
@@ -380,12 +426,15 @@ export default function LabPanel() {
             )}
 
             <div className="ml-auto flex shrink-0 items-center gap-1">
+              {load && toolchainForRuntime(load.runtime) === "verilog" && (
+                <ExecutionBackendSelect locale={locale} value={backend} onChange={setBackend} disabled={busy} />
+              )}
               <button
-                onClick={() => load && run(load.command, files, load.runtime)}
-                disabled={busy}
-                className="rounded-md px-2.5 py-1 font-mono text-[11px] text-[#d5dae1] transition-colors hover:bg-[#262c33] disabled:opacity-40"
+                onClick={() => canStop ? stopBrowserRun() : load && run(load.command, files, load.runtime)}
+                disabled={busy && !canStop}
+                className="rounded-md px-2.5 py-1 font-mono text-[11px] text-[#d5dae1] transition-colors hover:bg-[#262c33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ADB5] disabled:opacity-40"
               >
-                {copy.runAgain}
+                {canStop ? executionCopy.stop : copy.runAgain}
               </button>
               <button
                 ref={closeButtonRef}
@@ -465,7 +514,7 @@ export default function LabPanel() {
                     suggestion={load?.command ?? ""}
                     onSubmit={(cmd) => run(cmd, files, load?.runtime ?? "lab")}
                     onClear={() => setLines([])}
-                    labels={copy.terminalLabels}
+                    labels={{ ...copy.terminalLabels, running: phase ? runningLabel : copy.terminalLabels.running }}
                   />
                 </div>
               </section>

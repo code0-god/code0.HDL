@@ -1,7 +1,7 @@
 ---
 title: Licenses and third-party notices
 description: What code0.HDL licenses under MIT, what belongs to other projects, and which trademarks appear here for identification.
-updated: 2026-08-05
+updated: 2026-10-25
 noAds: true
 ---
 
@@ -47,7 +47,8 @@ the project's `THIRD_PARTY_NOTICES.md` file.
 | Component | Used for | Licence |
 |---|---|---|
 | [Piston](https://github.com/engineer-man/piston) | The execution sandbox, self-hosted | MIT |
-| [Icarus Verilog](https://github.com/steveicarus/iverilog) | Verilog simulation in every HDL package | GPL-2.0-or-later |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) | Browser Verilog compilation and simulation; server HDL packages | GPL-2.0-or-later |
+| [Emscripten](https://emscripten.org/) | Browser compiler glue and linked C/C++ runtime | MIT / LLVM exceptions and component notices |
 | [`bsc`](https://github.com/B-Lang-org/bsc) | Compiling BSV in the sandbox | BSD-3-Clause at repository level |
 | [Chisel](https://github.com/chipsalliance/chisel) | Chisel elaboration in the sandbox | Apache-2.0 |
 | [CIRCT `firtool`](https://github.com/llvm/circt) | Lowering FIRRTL to Verilog | Apache-2.0 with LLVM exceptions |
@@ -56,9 +57,16 @@ the project's `THIRD_PARTY_NOTICES.md` file.
 | [CodeMirror](https://github.com/codemirror) · [Shiki](https://github.com/shikijs/shiki) | The editor and the syntax highlighting on the page | MIT |
 | [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) | Rendering the MDX chapters | MPL-2.0 |
 
-The sandbox toolchains are installed into a container that runs the code readers
-submit; they are not bundled into the pages this site serves. Their licences
-still apply to the copies the project installs and runs.
+Verilog browser execution downloads a separately licensed Icarus WebAssembly
+build, version `11.0-84b4ebe-1`. Its [licence text](/wasm/iverilog/11.0-84b4ebe-1/COPYING),
+[upstream source](/wasm/iverilog/11.0-84b4ebe-1/upstream-source.tar.gz),
+[port patches and build recipe](/wasm/iverilog/11.0-84b4ebe-1/build-recipe.tar.gz),
+and [checksums](/wasm/iverilog/11.0-84b4ebe-1/SHA256SUMS) are available alongside
+the executable files. Runtime-component notices are included with that build.
+These third-party components are not relicensed under the site's MIT terms.
+
+The server toolchains remain installed in Piston containers. BSV, Chisel and
+private grading are not downloaded into the browser.
 
 ## Trademarks and affiliation
 

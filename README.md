@@ -9,6 +9,17 @@ them on, with output and waveform where supported.
 The editor and terminal live in a panel that stays with you as you move between
 chapters, so an example you edited on one page is still edited on the next.
 
+Verilog Run defaults to a dedicated browser Worker using the bundled Icarus
+WebAssembly toolchain. Its execution selector can explicitly choose the server
+instead; browser errors never upload source as an automatic fallback. Stop
+terminates a browser run. BSV, Chisel, and all Practice Submit grading remain
+server-backed.
+
+Browser execution accepts the examples' `iverilog -g2012 -o FILE SOURCES... &&
+vvp FILE` command shape, not arbitrary shell commands. Unsupported commands can
+be run by selecting Server. The pinned compiler source, patches, build recipe,
+limits and licences are documented in `infra/wasm/iverilog/README.md`.
+
 ## Run it yourself
 
 ```sh

@@ -119,7 +119,7 @@ test("lab routes complete localized copy into every interactive surface", async 
   assert.match(lab, /const pathLocale = localeFromPath\(pathname\)/);
   assert.match(lab, /const locale = pathLocale \?\? stored \?\? DEFAULT_LOCALE/);
   assert.match(lab, /setStored\(asLocale\(/);
-  assert.match(lab, /labels=\{copy\.terminalLabels\}/);
+  assert.match(lab, /labels=\{\{ \.\.\.copy\.terminalLabels, running: phase \? runningLabel : copy\.terminalLabels\.running \}\}/);
   assert.match(lab, /<WaveformView vcd=\{vcd\} labels=\{copy\.waveformLabels\} \/>/);
 });
 
@@ -174,7 +174,7 @@ test("home demo blocks Reset during Run and gives source full-line geometry", ()
   assert.match(home, /demo-editor no-scrollbar h-72/);
   assert.match(home, /minHeight="18rem"/);
   assert.doesNotMatch(home, /h-64/);
-  assert.match(home, /import \{ LAB_COPY \} from "@\/components\/lab\/copy"/);
+  assert.match(home, /import \{[^}]*\bLAB_COPY\b[^}]*\} from "@\/components\/lab\/copy"/);
   assert.match(
     home,
     /<WaveformView vcd=\{shown\.vcd\} only=\{demo\.signals\} labels=\{LAB_COPY\[locale\]\.waveformLabels\} \/>/

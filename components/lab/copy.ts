@@ -1,6 +1,68 @@
 import type { Locale } from "@/lib/i18n";
+import type {
+  LabBackend,
+  LabExecutionFailure,
+  LabExecutionPhase,
+  LabExecutionResult,
+} from "@/lib/lab/execution";
 import type { TerminalLabels } from "./Terminal";
 import type { WaveformLabels } from "./WaveformView";
+
+type ExecutionCopy = Readonly<{
+  backendLabel: string;
+  backend: Readonly<Record<LabBackend, string>>;
+  stop: string;
+  stopped: string;
+  phase: Readonly<Record<LabExecutionPhase, string>>;
+  failure: Readonly<Record<LabExecutionFailure, string>>;
+}>;
+
+export const EXECUTION_COPY: Readonly<Record<Locale, ExecutionCopy>> = {
+  en: {
+    backendLabel: "Execution backend",
+    backend: { browser: "Browser", server: "Server" },
+    stop: "Stop",
+    stopped: "Stopped",
+    phase: {
+      loading: "Loading engine",
+      compiling: "Compiling",
+      simulating: "Simulating",
+    },
+    failure: {
+      cancelled: "Run stopped.",
+      timeout: "Browser execution timed out. Check for an endless simulation, or choose Server and run again.",
+      "unsupported-command": "This command cannot run in the browser. Choose Server to run it.",
+      "invalid-input": "The browser could not use these files. Check the file names and command, then try again.",
+      "engine-unavailable": "The browser engine could not load. Try again, or choose Server.",
+      "engine-error": "Browser execution failed. Try again, or choose Server.",
+      "output-limit": "The browser output limit was reached. Reduce the output or waveform data, then run again.",
+    },
+  },
+  ko: {
+    backendLabel: "실행 위치",
+    backend: { browser: "브라우저", server: "서버" },
+    stop: "중지",
+    stopped: "중지됨",
+    phase: {
+      loading: "실행 도구 준비 중",
+      compiling: "컴파일 중",
+      simulating: "시뮬레이션 중",
+    },
+    failure: {
+      cancelled: "실행을 중지했습니다.",
+      timeout: "브라우저 실행 시간이 초과됐습니다. 시뮬레이션이 끝나도록 작성했는지 확인하거나, 서버를 선택해 다시 실행하세요.",
+      "unsupported-command": "이 명령은 브라우저에서 실행할 수 없습니다. 서버를 선택해 실행하세요.",
+      "invalid-input": "브라우저에서 이 파일을 실행할 수 없습니다. 파일 이름과 명령을 확인한 뒤 다시 시도하세요.",
+      "engine-unavailable": "브라우저 실행 도구를 불러오지 못했습니다. 다시 시도하거나 서버를 선택하세요.",
+      "engine-error": "브라우저 실행에 실패했습니다. 다시 시도하거나 서버를 선택하세요.",
+      "output-limit": "브라우저의 출력 용량 한도에 도달했습니다. 출력이나 파형 데이터를 줄인 뒤 다시 실행하세요.",
+    },
+  },
+};
+
+export function executionMessage(result: LabExecutionResult, locale: Locale): string | undefined {
+  return result.failure ? EXECUTION_COPY[locale].failure[result.failure] : result.message;
+}
 
 type LabCopy = Readonly<{
   labLabel: string;

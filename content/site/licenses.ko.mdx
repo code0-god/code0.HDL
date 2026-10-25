@@ -1,7 +1,7 @@
 ---
 title: 라이선스 및 제3자 고지
 description: code0.HDL이 MIT License로 제공하는 범위와 제3자 자료, 상표 정보를 안내합니다.
-updated: 2026-08-05
+updated: 2026-10-25
 noAds: true
 ---
 
@@ -44,7 +44,8 @@ code0.HDL이 직접 작성한 설명은 code0.HDL의 자체 콘텐츠로 분류�
 | 구성요소 | 용도 | 라이선스 |
 |---|---|---|
 | [Piston](https://github.com/engineer-man/piston) | 자체 호스팅하는 실행 샌드박스 | MIT |
-| [Icarus Verilog](https://github.com/steveicarus/iverilog) | 모든 HDL 패키지의 Verilog 시뮬레이션 | GPL-2.0-or-later |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) | 브라우저의 Verilog 컴파일·시뮬레이션과 서버 HDL 패키지 | GPL-2.0-or-later |
+| [Emscripten](https://emscripten.org/) | 브라우저 컴파일러 연결 코드와 C/C++ 런타임 | MIT / LLVM 예외 조항 및 구성요소별 고지 |
 | [`bsc`](https://github.com/B-Lang-org/bsc) | 샌드박스의 BSV 컴파일 | 저장소 수준 BSD-3-Clause |
 | [Chisel](https://github.com/chipsalliance/chisel) | 샌드박스의 Chisel `elaboration` | Apache-2.0 |
 | [CIRCT `firtool`](https://github.com/llvm/circt) | FIRRTL을 Verilog로 변환 | Apache-2.0 with LLVM exceptions |
@@ -53,9 +54,18 @@ code0.HDL이 직접 작성한 설명은 code0.HDL의 자체 콘텐츠로 분류�
 | [CodeMirror](https://github.com/codemirror) · [Shiki](https://github.com/shikijs/shiki) | 편집기와 페이지의 구문 강조 | MIT |
 | [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) | MDX 문서 렌더링 | MPL-2.0 |
 
-샌드박스 도구는 사용자가 제출한 코드를 실행하는 컨테이너에 설치됩니다. 사이트의
-웹페이지에는 포함되지 않지만, 프로젝트가 설치하고 실행하는 소프트웨어에는 각
-라이선스가 그대로 적용됩니다.
+Verilog를 브라우저에서 실행하면 Icarus WebAssembly 빌드
+`11.0-84b4ebe-1`을 내려받습니다. 이 빌드에는 사이트 자체 코드와 별개의
+라이선스가 적용됩니다.
+[라이선스 전문](/wasm/iverilog/11.0-84b4ebe-1/COPYING),
+[원본 소스](/wasm/iverilog/11.0-84b4ebe-1/upstream-source.tar.gz),
+[포팅 패치와 빌드 절차](/wasm/iverilog/11.0-84b4ebe-1/build-recipe.tar.gz),
+[체크섬](/wasm/iverilog/11.0-84b4ebe-1/SHA256SUMS)을 실행 파일과 함께 제공합니다.
+런타임 구성요소의 고지도 빌드에 포함되어 있습니다. 이 소프트웨어에 사이트의
+MIT License를 대신 적용하지 않습니다.
+
+서버 실행 도구는 Piston 컨테이너에 설치됩니다. BSV·Chisel 실행 도구와 비공개
+채점 자료는 브라우저로 내려보내지 않습니다.
 
 ## 상표 및 관계 고지
 

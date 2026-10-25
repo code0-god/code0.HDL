@@ -66,7 +66,7 @@ The problem page keeps the loop visible: a link back to the textbook chapter tha
 - Reading, running, solving, and submitting require no account. No authentication, database, profiles, ranking, streaks, badges, or social mechanics.
 - Drafts, solved state, chapter check results, and the last-opened chapter per course use localStorage under versioned keys; nothing syncs across devices. Records of the old lessons are carried into their chapters by an idempotent migration that never deletes the old keys; a chapter counts only its own current checks, so a visit or an answer to a check that no longer exists never completes it. Running an example records nothing. Concept checks, example runs, and graded passes are separate records that are never merged into a single "complete".
 - Submitted source is processed temporarily by the server and is not retained.
-- Execution goes through the same-origin API to self-hosted Piston executors; public execution and hidden grading use separate executor roles.
+- Verilog Run defaults to a dedicated browser Worker with bundled Icarus WebAssembly. The learner can explicitly select server execution; local failures never upload source automatically. BSV and Chisel Run use the same-origin API. Practice Submit always retains server-owned public compilation and hidden grading in separate executor roles.
 - Grading rejects realistic wrong answers and explains failures. Adversarial anti-cheat protection is out of scope.
 - No waveform grading, no account, no promise of one grader kind per problem.
 

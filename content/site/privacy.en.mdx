@@ -1,8 +1,8 @@
 ---
 title: Privacy policy
 description: What code0.HDL processes, how code sent to the execution sandbox is handled, which cookies are used, and the choices available to you.
-effective: 2026-08-05
-updated: 2026-08-05
+effective: 2026-10-25
+updated: 2026-10-25
 noAds: true
 ---
 
@@ -18,10 +18,11 @@ it is kept, and the choices available to you.
 analytics tool. No page-view statistics are collected through an analytics
 service.
 
-**Running an example.** Running an example sends the files and any stdin you
-entered to the execution API. To limit excessive requests, the times of recent
-requests are held briefly in memory, keyed by IP address. Submitted code and
-execution results are not part of that record.
+**Running an example.** Verilog's Browser mode processes source on your device
+without sending it to the execution API. Server mode, BSV and Chisel execution,
+and Practice Submit send source to that API. To limit excessive server requests,
+the times of recent requests are held briefly in memory, keyed by IP address.
+Submitted code and execution results are not part of that record.
 
 **Server access logs.** The web server and container runtime in front of the
 service may produce access logs containing IP address, time, requested URL,
@@ -30,9 +31,15 @@ service and responding to misuse.
 
 ## Code execution
 
-Code you run is sent to the server and executed in a self-hosted
-[Piston](https://github.com/engineer-man/piston) sandbox. It is not sent to a
-third-party execution service.
+Verilog defaults to Browser mode. The browser downloads compiler assets from
+this site and runs them in a dedicated Worker. Its temporary execution files
+are discarded when the job finishes or is stopped. An error does not
+automatically send the source to the server.
+
+If you choose Server, run BSV or Chisel, or submit a Practice answer, source is
+sent to a self-hosted [Piston](https://github.com/engineer-man/piston) sandbox.
+It is not sent to a third-party execution service. The following points apply
+to server execution:
 
 - Submitted code is not stored. The service uses no database.
 - Files created during a run are removed when the job ends, and compile and run
@@ -40,9 +47,10 @@ third-party execution service.
 - Submitted code and execution results are not written to logs.
 - Submitted code is not published and is not used as training data.
 
-Because code runs on a server, **do not submit passwords, API keys, proprietary
-source code, personal information, or other confidential data to the execution
-sandbox.**
+**Do not submit passwords, API keys, proprietary source code, personal
+information, or other confidential data to server execution or Practice
+grading.** Browser execution does not change the site's existing draft-storage
+or page-loading behavior.
 
 ## Cookies
 

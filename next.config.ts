@@ -45,6 +45,12 @@ const nextConfig: NextConfig = {
    * half-broken site up.
    */
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
+  async headers() {
+    return [{
+      source: '/wasm/iverilog/11.0-84b4ebe-1/:path*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    }]
+  },
   async redirects() {
     return legacyRedirects()
   },

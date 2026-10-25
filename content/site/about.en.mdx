@@ -1,7 +1,7 @@
 ---
 title: About code0.HDL
 description: What code0.HDL covers, the principles its documentation is written to, and how examples are executed.
-updated: 2026-08-05
+updated: 2026-10-25
 noAds: true
 ---
 
@@ -39,9 +39,16 @@ restate those documents sentence by sentence.
 
 ## Execution environment
 
-Example code runs in a self-hosted
-[Piston](https://github.com/engineer-man/piston) sandbox. It is not sent to a
-third-party execution service.
+Verilog runs in a browser Worker by default, using Icarus Verilog WebAssembly.
+The code stays in that Worker; Stop ends the job and discards its temporary
+files. Browser jobs have a two-minute deadline, a 1 MiB output limit and a
+4 MiB limit for the returned VCD. Unsupported commands or browser failures
+are not uploaded automatically. Choose Server explicitly to use the server.
+
+BSV, Chisel, explicitly selected server runs and Practice submissions use a
+self-hosted [Piston](https://github.com/engineer-man/piston) sandbox.
+Practice submissions keep their private tests on the server. Code is not sent
+to a third-party execution service.
 
 The following limits apply to the execution API. A request that exceeds one is
 refused rather than queued.
@@ -66,7 +73,7 @@ Toolchains are pinned: `bsc` 2026.01 for BSV, and Chisel 6.7.0 with `firtool`
 1.154.0 for Chisel. Icarus Verilog simulates the Verilog written or generated in
 each of the three languages.
 
-Code is sent to the server in order to run. **Do not submit passwords, API keys,
+Server runs and Practice submissions send code to the server. **Do not submit passwords, API keys,
 proprietary source code, personal information, or other confidential data to the
 execution sandbox.** How submitted code is handled is described on the
 [privacy page](/en/privacy).

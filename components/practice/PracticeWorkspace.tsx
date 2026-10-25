@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 import { executeLab } from "@/lib/lab/client";
+import type { LabBackend, LabExecutionPhase } from "@/lib/lab/execution";
 import { modeForFile } from "@/lib/lab/presets";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import type { Language } from "@/lib/i18n";
@@ -15,6 +16,8 @@ import {
   savePracticeDraft,
 } from "@/lib/practice-storage";
 import type { TerminalLine } from "@/components/lab/Terminal";
+import { EXECUTION_COPY, executionMessage } from "@/components/lab/copy";
+import { ExecutionBackendSelect } from "@/components/lab/ExecutionBackendSelect";
 import type { PracticeWorkspaceStrings } from "./copy";
 import { HeightResizeHandle } from "./HeightResizeHandle";
 import { PracticeResults } from "./PracticeResults";
@@ -33,7 +36,7 @@ const ErrorPayloadSchema = z.looseObject({
 });
 
 type BusyState = "idle" | "running" | "submitting";
-type RunOutcome = "idle" | "succeeded" | "failed";
+type RunOutcome = "idle" | "succeeded" | "failed" | "stopped";
 type WorkspaceStyle = CSSProperties & Readonly<{
   "--practice-workspace-height": string;
 }>;
@@ -60,8 +63,13 @@ export function PracticeWorkspace({
   strings: PracticeWorkspaceStrings;
 }) {
   const starterFile = STARTER_FILE[language];
+  const locale = strings.locale;
+  const executionCopy = EXECUTION_COPY[locale];
   const [source, setSource] = useState(starter);
   const [busy, setBusy] = useState<BusyState>("idle");
+  const [backend, setBackend] = useState<LabBackend>("browser");
+  const [runningBackend, setRunningBackend] = useState<LabBackend | null>(null);
+  const [phase, setPhase] = useState<LabExecutionPhase | null>(null);
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [vcd, setVcd] = useState<string | null>(null);
   const [grade, setGrade] = useState<GradeOutcome | null>(null);
@@ -79,8 +87,10 @@ export function PracticeWorkspace({
   // request started, or after the workspace moved to another problem, is dropped
   // instead of being shown as this problem's result.
   const requestIdentity = useRef(createRunIdentity());
+  const browserRun = useRef<AbortController | null>(null);
   const dirty = source !== starter;
   const locked = busy !== "idle";
+  const canStop = busy === "running" && runningBackend === "browser";
   const resultsMaxHeight = Math.min(
     RESULTS_MAX_HEIGHT,
     Math.max(RESULTS_MIN_HEIGHT, workspaceHeight - 320),
@@ -89,10 +99,27 @@ export function PracticeWorkspace({
 
   useEffect(() => {
     requestIdentity.current.begin();
+    browserRun.current?.abort();
+    browserRun.current = null;
+    setBusy("idle");
+    setRunningBackend(null);
+    setPhase(null);
+    setLines([]);
+    setVcd(null);
+    setGrade(null);
+    setGradeError("");
+    setRunOutcome("idle");
+    setResultsOpen(false);
+    setActiveTab("tests");
     const restored = readPracticeDraft(storageId) ?? starter;
     externalSource.current = restored;
     setSource(restored);
-  }, [storageId, starter]);
+    return () => {
+      requestIdentity.current.begin();
+      browserRun.current?.abort();
+      browserRun.current = null;
+    };
+  }, [problemId, storageId, starter, language]);
 
   function updateSource(next: string) {
     setSource(next);
@@ -108,14 +135,27 @@ export function PracticeWorkspace({
 
   async function run() {
     if (locked) return;
+    const identity = requestIdentity.current.begin();
+    browserRun.current?.abort();
+    const selectedBackend = language === "verilog" ? backend : "server";
+    const controller = selectedBackend === "browser" ? new AbortController() : null;
+    browserRun.current = controller;
+    setRunningBackend(selectedBackend);
+    setPhase(controller ? "loading" : null);
     setBusy("running");
     setResultsOpen(true);
     setActiveTab("output");
-    const identity = requestIdentity.current.begin();
     const outcome = await executeLab(
       runCommand,
       [{ name: starterFile, content: source }],
-      language
+      language,
+      {
+        backend: selectedBackend,
+        signal: controller?.signal,
+        onPhase: (nextPhase) => {
+          if (requestIdentity.current.isCurrent(identity)) setPhase(nextPhase);
+        },
+      }
     );
     if (!requestIdentity.current.isCurrent(identity)) return;
     const errorKind = outcome.failed ? "stderr" : "warn";
@@ -123,13 +163,34 @@ export function PracticeWorkspace({
     if (outcome.compileStderr) nextLines.push({ kind: errorKind, text: outcome.compileStderr });
     if (outcome.stdout.trim()) nextLines.push({ kind: "stdout", text: outcome.stdout.trimEnd() });
     if (outcome.stderr.trim()) nextLines.push({ kind: errorKind, text: outcome.stderr.trimEnd() });
-    if (outcome.message) nextLines.push({ kind: "note", text: outcome.message });
+    const message = executionMessage(outcome, locale);
+    if (message) nextLines.push({ kind: "note", text: message });
     if (nextLines.length === 1) nextLines.push({ kind: "note", text: strings.runCompleted });
     setLines((current) => [...current, ...nextLines]);
     setVcd(outcome.vcd);
-    setRunOutcome(outcome.failed ? "failed" : "succeeded");
+    setRunOutcome(outcome.failure === "cancelled" ? "stopped" : outcome.failed ? "failed" : "succeeded");
+    browserRun.current = null;
+    setRunningBackend(null);
+    setPhase(null);
     setBusy("idle");
     if (!outcome.failed && supportsWaveform && outcome.vcd) setActiveTab("waveform");
+  }
+
+  function stopBrowserRun() {
+    const controller = browserRun.current;
+    if (!controller) return;
+    requestIdentity.current.begin();
+    browserRun.current = null;
+    controller.abort();
+    setBusy("idle");
+    setRunningBackend(null);
+    setPhase(null);
+    setRunOutcome("stopped");
+    setLines((current) => [
+      ...current,
+      { kind: "command", text: runCommand },
+      { kind: "note", text: executionCopy.failure.cancelled },
+    ]);
   }
 
   async function submit() {
@@ -187,6 +248,9 @@ export function PracticeWorkspace({
 
   function reset() {
     if (locked || (dirty && !window.confirm(strings.resetConfirmation))) return;
+    requestIdentity.current.begin();
+    browserRun.current?.abort();
+    browserRun.current = null;
     externalSource.current = starter;
     clearPracticeDraft(storageId);
     setSource(starter);
@@ -198,16 +262,18 @@ export function PracticeWorkspace({
     setActiveTab("tests");
   }
 
-  const status = busy === "running" ? strings.running
+  const status = busy === "running" ? (phase ? executionCopy.phase[phase] : strings.running)
     : busy === "submitting" ? strings.submitting
-      : gradeError ? strings.unverified
-        : runOutcome === "failed" ? strings.runFailed
-          : runOutcome === "succeeded" ? strings.runSucceeded
-            : grade ? (grade.passed ? strings.passed : strings.failed)
-            : strings.ready;
+      : runOutcome === "stopped" ? executionCopy.stopped
+        : gradeError ? strings.unverified
+          : runOutcome === "failed" ? strings.runFailed
+            : runOutcome === "succeeded" ? strings.runSucceeded
+              : grade ? (grade.passed ? strings.passed : strings.failed)
+              : strings.ready;
   const statusColor = busy !== "idle" ? "text-[#f2b866]"
-    : gradeError || runOutcome === "failed" || (grade && !grade.passed) ? "text-[#ff6b6b]"
-      : runOutcome === "succeeded" || grade?.passed ? "text-[#00ADB5]" : "text-[#8b95a1]";
+    : runOutcome === "stopped" ? "text-[#8b95a1]"
+      : gradeError || runOutcome === "failed" || (grade && !grade.passed) ? "text-[#ff6b6b]"
+        : runOutcome === "succeeded" || grade?.passed ? "text-[#00ADB5]" : "text-[#8b95a1]";
   const workspaceStyle: WorkspaceStyle = {
     "--practice-workspace-height": `${workspaceHeight}px`,
   };
@@ -227,8 +293,11 @@ export function PracticeWorkspace({
       >
         <span aria-live="polite" className={`font-mono text-[11px] ${statusColor}`}>{status}</span>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
-          <button type="button" onClick={() => void run()} disabled={locked} className="rounded-md bg-[#00ADB5] px-2.5 py-1 font-mono text-xs font-medium text-[#14181d] transition-colors hover:bg-[#28c8d0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ADB5] disabled:opacity-60">
-            {busy === "running" ? strings.running
+          {language === "verilog" && (
+            <ExecutionBackendSelect locale={locale} value={backend} onChange={setBackend} disabled={locked} />
+          )}
+          <button type="button" onClick={() => canStop ? stopBrowserRun() : void run()} disabled={locked && !canStop} className="rounded-md bg-[#00ADB5] px-2.5 py-1 font-mono text-xs font-medium text-[#14181d] transition-colors hover:bg-[#28c8d0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ADB5] disabled:opacity-60">
+            {canStop ? executionCopy.stop : busy === "running" ? strings.running
               : busy === "idle" ? (runOutcome !== "idle" ? strings.runAgain : strings.run)
                 : strings.run}
           </button>
@@ -265,7 +334,7 @@ export function PracticeWorkspace({
         minHeight={RESULTS_MIN_HEIGHT}
         maxHeight={resultsMaxHeight}
         onHeightChange={setResultsHeight}
-        strings={strings}
+        strings={phase ? { ...strings, terminalRunning: executionCopy.phase[phase] } : strings}
       />
     </section>
     <div className="xl:hidden">
