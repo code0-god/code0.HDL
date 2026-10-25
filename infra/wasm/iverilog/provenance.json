@@ -1,0 +1,186 @@
+{
+  "package": "14.0-c7530db-1",
+  "verifiedOn": "2026-10-25",
+  "source": {
+    "repository": "https://github.com/steveicarus/iverilog",
+    "commit": "c7530dbcc186de2f21eacde14fd28061b885924c",
+    "archiveSha256": "323acb25d721492c9be6b945d863dfd925bfc29c0f2ba218ac09b09bd629925b",
+    "port": "port.patch",
+    "opaqueBinaryInputs": false
+  },
+  "build": {
+    "sdk": "Emscripten 4.0.10",
+    "sdkCompilerCommit": "b7dc6e5747465580df5984e723b9d1f10d8e804b",
+    "image": "emscripten/emsdk@sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7",
+    "platform": "linux/amd64",
+    "host": "macOS ARM64, Docker amd64 emulation",
+    "ubuntuSnapshot": "20251001T000000Z",
+    "tools": {
+      "autoconf": "2.71-2",
+      "bison": "2:3.8.2+dfsg-1build1",
+      "flex": "2.6.4-8build2",
+      "gperf": "3.1-1build1"
+    },
+    "parallelJobs": 4,
+    "containerCpus": 4,
+    "containerMemoryBytes": 6442450944,
+    "initialBuild": {
+      "marker": "BUILD_COMPLETE",
+      "monitorStatus": "timed_out after the completion marker; no exit code attributed to this monitor"
+    },
+    "cleanSourceRebuild": {
+      "exitCode": 0,
+      "marker": "REBUILD_EXIT=0",
+      "sourceFresh": true,
+      "sdkCacheReused": true,
+      "allSixExecutableFilesByteIdentical": true
+    },
+    "sharedLibvvp": false
+  },
+  "assets": {
+    "directory": "public/wasm/iverilog/14.0-c7530db-1",
+    "executableBytes": 3016160,
+    "checksumsVerified": 18,
+    "sha256": {
+      "ivl.mjs": "16c40e58a728805b6efee7932ecb5dc44c8d7f6b31d845b46122b85e34381f86",
+      "ivlpp.mjs": "9db8a541b4d645fe094ef788c934680af4430c663ed43b056d4a07132c260133",
+      "vvp.mjs": "3047f947e351e5d9d27a28e8ca5dcbbb1e642c6dcefd14d64ceeda84ad854ccc",
+      "ivl.wasm": "a65df4c12fa3bf458fece67a99c79ddf2eda0c700568e184826d8205a1d1964f",
+      "ivlpp.wasm": "cabb12ad35f62a7d65550da5e0475550aa174f04c1c1af6a59f36b37daf52e38",
+      "vvp.wasm": "0e50711becc639bf2ef2c55d6f3f1525c271da1eb5921796ec328f197ceff57d",
+      "COPYING": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "toolchain-version.txt": "3727d040b4b0c0a3769387cc2916812208e0b3915300a7e7346cac7b4ee8d52a",
+      "upstream-source.tar.gz": "323acb25d721492c9be6b945d863dfd925bfc29c0f2ba218ac09b09bd629925b",
+      "build-recipe.tar.gz": "2bf417582851717c07e9d78dad0aae12bf7afd1e26647095472d3febdebb5308",
+      "licenses/LGPL-2.1.txt": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "licenses/compiler-rt.txt": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "licenses/dlmalloc.c": "c008dc3c2b005ba822efb1bf6187a9d7a6aecd096826c6f28c6f5ee62885053d",
+      "licenses/emscripten.txt": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "licenses/libcxx.txt": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "licenses/libcxxabi.txt": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "licenses/mt19937int.c": "58349aa45ab54972beb8b37f4f2e90f31df310258f175144831d068a3afef8fc",
+      "licenses/musl.txt": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    }
+  },
+  "verification": {
+    "node": {
+      "command": "SMOKE_ASSET_URL=file:///absolute/asset/directory/ node extracted-build-recipe/smoke.mjs",
+      "exitCode": 0,
+      "shippedRecipeMatchesWorkingFiles": true,
+      "result": {
+        "valid": {
+          "preprocessExit": 0,
+          "compileExit": 0,
+          "runtimeExit": 0,
+          "stdout": [
+            "VCD info: dumpfile smoke.vcd opened for output.",
+            "ICARUS_WASM_SMOKE_OK",
+            "/work/main.v:10: $finish called at 2000 (1ps)"
+          ],
+          "stderr": []
+        },
+        "malformed": {
+          "compileExit": 2,
+          "stderr": [
+            "/work/main.v:1: syntax error",
+            "/work/main.v:1: error: Malformed statement"
+          ]
+        },
+        "vcd": {
+          "bytes": 264,
+          "definitions": true,
+          "timestamps": [
+            1000,
+            2000
+          ]
+        }
+      }
+    },
+    "browser": {
+      "engine": "HeadlessChrome/155.0.0.0, macOS",
+      "surface": "real module Worker, dynamic ESM imports over task-owned loopback HTTP",
+      "result": {
+        "valid": {
+          "preprocessExit": 0,
+          "compileExit": 0,
+          "runtimeExit": 0,
+          "stdout": [
+            "VCD info: dumpfile smoke.vcd opened for output.",
+            "ICARUS_WASM_SMOKE_OK",
+            "/work/main.v:10: $finish called at 2000 (1ps)"
+          ],
+          "stderr": []
+        },
+        "malformed": {
+          "compileExit": 2,
+          "stderr": [
+            "/work/main.v:1: syntax error",
+            "/work/main.v:1: error: Malformed statement"
+          ]
+        },
+        "vcd": {
+          "bytes": 264,
+          "definitions": true,
+          "timestamps": [
+            1000,
+            2000
+          ]
+        }
+      }
+    },
+    "wasmMemorySections": {
+      "ivlpp": {
+        "memories": 1,
+        "shared": false,
+        "initialBytes": 33554432,
+        "maximumBytes": 268435456
+      },
+      "ivl": {
+        "memories": 1,
+        "shared": false,
+        "initialBytes": 33554432,
+        "maximumBytes": 268435456
+      },
+      "vvp": {
+        "memories": 1,
+        "shared": false,
+        "initialBytes": 33554432,
+        "maximumBytes": 268435456
+      }
+    },
+    "scope": "One actual preprocess/compile/simulate case with macros, $clog2, $sqrt, timed VCD plus a separate syntax-error compilation. Full project example corpus and application UI are owned by parent task.",
+    "diagnostics": "Node syntax and Bash syntax checks passed; Dockerfile language server unavailable and editor JS diagnostics timed out. Real source compilation, smoke assertions, and shipped checksums passed."
+  },
+  "contract": {
+    "factory": "default async Emscripten factory per module",
+    "automaticMain": false,
+    "callMain": "synchronous, one invocation per fresh module; returns ordinary exit status; onExit receives status",
+    "filesystem": "independent synchronous MEMFS per module; FS exported; copy Uint8Array files between stages",
+    "config": "compilerConfig export in smoke.mjs",
+    "worker": "single-threaded module Worker; terminate to cancel and reclaim resources",
+    "memory": "32 MiB initial and 256 MiB maximum linear memory per module; not a combined Worker/browser RSS ceiling"
+  },
+  "resources": {
+    "createdContainers": [
+      "code0-iverilog-wasm-inspect",
+      "code0-iverilog-wasm-build",
+      "code0-iverilog-wasm-build-<host shell PID>"
+    ],
+    "containerCleanup": "All used --rm. Final filtered docker ps -a showed no task-owned containers.",
+    "createdImages": [
+      "emscripten/emsdk:4.0.10",
+      "code0-iverilog-wasm-builder:4.0.10-c7530db-1"
+    ],
+    "builderImageIds": [
+      "sha256:f6884a2f66f960aeb282153cbef79ff0de84cc07008d583c55c6f78d183fcf58",
+      "sha256:d675da3530fa8acfed3944f71284a1af02a620e149a10af4244333233022780a"
+    ],
+    "imageCleanup": "Current builder and SDK tags/images removed. The earlier builder ID was already absent when removal was attempted (No such image); combined cleanup command exited 1 for that already-absent ID. No force removal or global Docker cache prune.",
+    "buildRoot": "/var/folders/6m/65prllx16pn1yq0bs0q_s5sc0000gn/T/tmp.nE6CzCClr8/engine.JfBNZY/iverilog-wasm",
+    "buildRootCleanup": "Removed task-owned source, SDK cache, rebuild output, and recipe extraction; command exit 0.",
+    "browserCleanup": "Owned Chrome view closed and loopback server 127.0.0.1:57145 stopped. Workers belonged only to that view.",
+    "liveTaskResources": [],
+    "retained": "Docker may retain untagged build-cache layers; no global cache wipe was performed.",
+    "unrelatedServices": "No stop or reconfiguration commands issued for existing Docker containers, Piston, or parent server."
+  }
+}

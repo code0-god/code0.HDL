@@ -1,0 +1,152 @@
+--- a/t-dll.cc
++++ b/t-dll.cc
+@@ -33,6 +33,9 @@
+ # include  <cstdlib>
+ # include  "ivl_assert.h"
+ # include  "ivl_alloc.h"
++
++extern "C" int target_design(ivl_design_t);
++extern "C" const char* target_query(const char*);
+ 
+ using namespace std;
+ 
+@@ -597,6 +600,10 @@
+ 
+ bool dll_target::start_design(const Design*des)
+ {
++#ifdef __EMSCRIPTEN__
++      dll_ = 0;
++      target_ = &target_design;
++#else
+       const char*dll_path_ = des->get_flag("DLL");
+ 
+       dll_ = ivl_dlopen(dll_path_, false);
+@@ -615,6 +622,7 @@
+ 	    return false;
+       }
+ 
++#endif
+       stmt_cur_ = 0;
+ 
+ 	// Initialize the design object.
+@@ -644,6 +652,7 @@
+ 	    add_root(*cur);
+       }
+ 
++#ifndef __EMSCRIPTEN__
+       target_ = reinterpret_cast<target_design_f>(ivl_dlsym(dll_, LU "target_design" TU));
+       if (target_ == 0) {
+ 	    cerr << dll_path_ << ": error: target_design entry "
+@@ -651,6 +660,7 @@
+ 	    return false;
+       }
+ 
++#endif
+       return true;
+ }
+ 
+@@ -674,7 +684,9 @@
+ 	    rc = errors;
+       }
+ 
++#ifndef __EMSCRIPTEN__
+       ivl_dlclose(dll_);
++#endif
+       return rc;
+ }
+ 
+@@ -2784,6 +2796,9 @@
+ 
+ void dll_target::test_version(const char*target_name)
+ {
++#ifdef __EMSCRIPTEN__
++      target_query_f targ_query = &target_query;
++#else
+       dll_ = ivl_dlopen(target_name, false);
+ 
+       if ((dll_ == 0) && (target_name[0] != '/')) {
+@@ -2808,6 +2823,7 @@
+ 	    return;
+       }
+ 
++#endif
+       const char*version_string = (*targ_query) ("version");
+       if (version_string == 0) {
+ 	    cerr << "Target " << target_name
+--- a/vpi_modules.cc
++++ b/vpi_modules.cc
+@@ -22,6 +22,9 @@
+ #include "vpi_user.h"
+ #include "sv_vpi_user.h"
+ #include "ivl_dlfcn.h"
++#ifdef __EMSCRIPTEN__
++#include "static-vpi.h"
++#endif
+ 
+ using namespace std;
+ 
+@@ -241,6 +244,13 @@
+ 
+ bool load_vpi_module(const char*path)
+ {
++#ifdef __EMSCRIPTEN__
++    wasm_startup_function* routines = wasm_vpi_table(path);
++    if (!routines) {
++        cerr << "error: unsupported browser VPI module: " << path << endl;
++        exit(1);
++    }
++#else
+     ivl_dll_t dll = ivl_dlopen(path, false);
+     if (dll == 0) {
+ 	cerr << "error: Failed to open '" << path << "' because:" << endl;
+@@ -272,10 +282,13 @@
+     }
+ 
+     vlog_startup_routines_t*routines = (vlog_startup_routines_t*)table;
++#endif
+     for (unsigned idx = 0; routines[idx]; idx += 1) {
+         (routines[idx])();
+     }
+ 
++#ifndef __EMSCRIPTEN__
+     ivl_dlclose(dll);
++#endif
+     return true;
+ }
+--- a/vvp/vpi_modules.cc
++++ b/vvp/vpi_modules.cc
+@@ -26,6 +26,9 @@
+ # include  <sys/types.h>
+ # include  <sys/stat.h>
+ # include  "ivl_alloc.h"
++#ifdef __EMSCRIPTEN__
++#include "../static-vpi.h"
++#endif
+ 
+ static ivl_dll_t*dll_list = 0;
+ static unsigned dll_list_cnt = 0;
+@@ -144,6 +147,17 @@
+ 
+ void vpip_load_module(const char*name)
+ {
++#ifdef __EMSCRIPTEN__
++      wasm_startup_function* routines = wasm_vpi_table(name);
++      if (!routines) {
++            fprintf(stderr, "error: unsupported browser VPI module: %s\n", name);
++            exit(1);
++      }
++      vpi_mode_flag = VPI_MODE_REGISTER;
++      for (unsigned idx = 0; routines[idx]; ++idx)
++            routines[idx]();
++      vpi_mode_flag = VPI_MODE_NONE;
++#else
+       struct stat sb;
+       int rc;
+       bool export_flag = false;
+@@ -259,4 +273,5 @@
+       for (unsigned tmp = 0 ;  routines[tmp] ;  tmp += 1)
+ 	    (routines[tmp])();
+       vpi_mode_flag = VPI_MODE_NONE;
+-}
++#endif
++}
