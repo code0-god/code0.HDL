@@ -25,6 +25,18 @@ jobs:
     timeout-minutes: 60
 
     steps:
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          check-latest: true
+
+      - name: Verify Node runtime
+        run: |
+          node --version
+          node -p 'process.execPath'
+          npm --version
+
       # The runner works in its own directory; the service runs from the one the
       # systemd unit names. Deploying means updating that one.
       - name: Update the production checkout

@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SINGLE_HOST_ACK = "I_ACCEPT_SHARED_KERNEL_AND_DOCKER_DAEMON";
@@ -40,6 +41,21 @@ esac
 test("deploy installs development dependencies in a production environment", () => {
   const deploy = readFileSync(join(ROOT, "infra/deploy/deploy.sh"), "utf8");
   assert.match(deploy, /npm ci --include=dev/);
+});
+
+test("deploy selects Node 22 before invoking the deployment script", () => {
+  // Given: the workflow runs on a host with its own default Node installation
+  const workflow = parse(readFileSync(join(ROOT, ".github/workflows/deploy.yml"), "utf8"));
+  const steps = workflow.jobs.deploy.steps;
+
+  // When: runtime selection and deployment order are inspected
+  const setupIndex = steps.findIndex((step) => step.uses?.startsWith("actions/setup-node@"));
+  const deployIndex = steps.findIndex((step) => step.run?.includes("/infra/deploy/deploy.sh"));
+
+  // Then: deployment uses the latest Node 22 release instead of the host default
+  assert.ok(setupIndex >= 0 && setupIndex < deployIndex);
+  assert.equal(steps[setupIndex].with["node-version"], "22");
+  assert.equal(steps[setupIndex].with["check-latest"], true);
 });
 
 test("deploy isolates test builds from the live Next.js artifact", () => {
