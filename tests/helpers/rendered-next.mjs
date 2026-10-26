@@ -113,7 +113,7 @@ function copyWorkspace(workspace) {
 
 export function createRenderedNext(name, options = {}) {
   const timeoutMs = options.timeoutMs ?? TIMEOUT;
-  const state = { id: `${name}-${process.pid}-${crypto.randomUUID()}`, port: null, workspace: null, profile: null, cache: null };
+  const state = { id: `${name}-${process.pid}-${crypto.randomUUID()}`, origin: null, port: null, workspace: null, profile: null, cache: null };
   let lease;
   let cdp;
   let sessionId;
@@ -133,14 +133,20 @@ export function createRenderedNext(name, options = {}) {
         // server start.
         const chrome = resolveChrome({ option: options.chromePath });
         state.chrome = chrome;
-        copyWorkspace(state.workspace);
-        const next = resolve(ROOT, "node_modules/next/dist/bin/next");
-        const nextReady = await lease.launch(
-          "next", process.execPath, [next, "dev", state.workspace, "-H", "127.0.0.1", "-p", "0"],
-          { cwd: state.workspace, env: { ...process.env, NEXT_DIST_DIR: state.cache } },
-          /http:\/\/127\.0\.0\.1:(\d+)[\s\S]*Ready in/, "Next dev server",
-        );
-        state.port = Number(nextReady.match[1]);
+        if (options.origin) {
+          state.origin = new URL(options.origin).origin;
+          state.port = Number(new URL(state.origin).port) || null;
+        } else {
+          copyWorkspace(state.workspace);
+          const next = resolve(ROOT, "node_modules/next/dist/bin/next");
+          const nextReady = await lease.launch(
+            "next", process.execPath, [next, "dev", state.workspace, "-H", "127.0.0.1", "-p", "0"],
+            { cwd: state.workspace, env: { ...process.env, NEXT_DIST_DIR: state.cache } },
+            /http:\/\/127\.0\.0\.1:(\d+)[\s\S]*Ready in/, "Next dev server",
+          );
+          state.port = Number(nextReady.match[1]);
+          state.origin = `http://127.0.0.1:${state.port}`;
+        }
         const chromeReady = await lease.launch(
           "chrome", chrome.path,
           ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${state.profile}`, "--no-first-run", "--disable-default-apps", "about:blank"],
@@ -180,8 +186,8 @@ export function createRenderedNext(name, options = {}) {
     },
     async navigate(path, { width = 375, height = 900, locale, ready } = {}) {
       await api.viewport(width, height);
-      if (locale) await api.send("Network.setCookie", { name: "locale", value: locale, url: `http://127.0.0.1:${state.port}` });
-      await cdp.waitForEvent("Page.loadEventFired", sessionId, () => api.send("Page.navigate", { url: `http://127.0.0.1:${state.port}${path}` }));
+      if (locale) await api.send("Network.setCookie", { name: "locale", value: locale, url: state.origin });
+      await cdp.waitForEvent("Page.loadEventFired", sessionId, () => api.send("Page.navigate", { url: `${state.origin}${path}` }));
       if (ready) await api.waitFor(ready);
     },
     async key(key) {

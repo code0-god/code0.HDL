@@ -387,6 +387,20 @@ repository, and *Workflow permissions* can stay at read-only.
 
 ## What a deploy does
 
+The site host needs Chrome or Chromium for the browser-only Verilog and BSV
+execution smoke. Install it with the host's package manager, or set
+`CODE0_CHROME` to its executable path in `/etc/code0-hdl.env`. The same browser
+resolver as the rendered tests is used; a missing browser fails the smoke
+instead of skipping these languages. Chrome runs headlessly with a temporary
+profile and visits the actual candidate or live origin, without starting
+another Next.js server.
+
+`scripts/smoke-live.mjs` verifies Verilog and BSV output through the site's
+native Workers and checks that their public execution API calls are rejected
+with `browser_execution_required`. Chisel execution and all three languages'
+private grading still use the server APIs. Browser source upload, missing WASM
+assets, failed compilation, and wrong output cannot pass this smoke.
+
 `.github/workflows/deploy.yml` on a push to `main` runs [`deploy.sh`](deploy.sh),
 which:
 

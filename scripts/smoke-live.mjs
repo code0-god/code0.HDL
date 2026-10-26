@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Real-execution smoke against a running site: the candidate a deploy is about
- * to swap in, or production. Nothing here is mocked and nothing is started; the
- * requests go through the same /api/lab/execute and /api/practice/grade the
- * browser uses, so a pass means the whole path answered, not a copy of it.
+ * to swap in, or production. No site or executor is started or mocked here; the
+ * browser-only Runs use the site's native Workers in headless Chrome; Chisel
+ * and grading use /api/lab/execute and /api/practice/grade.
  *
  *   node scripts/smoke-live.mjs --origin https://hdl.code0.ai.kr [--sha <commit>] [--grade] [--out <file.json>]
  *
@@ -19,6 +19,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { smokeBrowser } from "./smoke-browser.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -101,7 +102,8 @@ async function request(path, init = {}) {
   if (args.sha) step("deployed commit matches the intended one", known && evidence.deployedSha === args.sha, { intended: args.sha, deployed: evidence.deployedSha });
 }
 
-// 2. One real execution per HDL through the public executor.
+// 2. Browser-only HDLs must reject server execution and run in real Workers.
+const browserCases = [];
 for (const [language, topic, id] of EXAMPLES) {
   const example = allExamples().find((entry) => entry.language === language && entry.topic === topic && entry.example.id === id)?.example;
   if (!example) {
@@ -113,6 +115,13 @@ for (const [language, topic, id] of EXAMPLES) {
     headers: headers(),
     body: JSON.stringify({ language: "lab", toolchain: language, files: [{ name: "main.sh", content: example.command }, ...example.files] }),
   });
+  if (language === "verilog" || language === "bsv") {
+    step(`${language} public API requires browser execution`, status === 400 && body?.error === "browser_execution_required", {
+      status, error: body?.error ?? null,
+    });
+    browserCases.push({ language, topic, id, example });
+    continue;
+  }
   const run = body?.run;
   const backendError = status !== 200 || !run;
   const exited = run?.code === 0 && !run?.signal;
@@ -127,6 +136,13 @@ for (const [language, topic, id] of EXAMPLES) {
     waveform: example.waveform ? waveformOk : "not declared",
     tail: combinedOutput(run).trim().split("\n").slice(-2),
   });
+}
+try {
+  for (const result of await smokeBrowser(origin, browserCases, TIMEOUT)) {
+    step(`${result.language}/${result.topic}#${result.id} executes with the expected output`, result.ok, result);
+  }
+} catch (error) {
+  step("browser execution smoke completes", false, { note: error instanceof Error ? error.message : String(error) });
 }
 
 // 3. Grading distinguishes a failed answer from a backend fault.
