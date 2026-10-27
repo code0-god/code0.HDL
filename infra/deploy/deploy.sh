@@ -184,6 +184,8 @@ log "deploying $(git rev-parse --short HEAD) to $NEXT_PUBLIC_SITE_URL"
 # --------------------------------------------------------------- verify, build
 
 progress_run "installing dependencies" "$LOG_DIR/npm-ci.log" npm ci --include=dev
+progress_run "fetching and verifying browser Chisel runtime" "$LOG_DIR/chisel-runtime.log" \
+    npm run prepare:chisel
 
 # tsconfig includes the route types Next.js generates under .next/types and
 # .next.staging/types. Those describe whatever was built last, not this commit:

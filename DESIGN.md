@@ -136,9 +136,10 @@ The Counter starts with source and a pre-rendered waveform labelled as a behavio
 
 ### Shared execution controls
 
-Home, the persistent lab, and Practice run Verilog and BSV only in a dedicated
-browser Worker. They expose no execution-backend selector or server fallback.
-Chisel Run remains server-backed, and Practice Submit keeps server-owned grading.
+Home, the persistent lab, and Practice run all three HDLs only in the browser.
+Verilog and BSV use dedicated Workers; Chisel uses a fresh same-origin CheerpJ
+iframe per job. They expose no backend selector or server fallback.
+Practice Submit keeps server-owned grading.
 Primary action: Run, replaced by Stop during a browser job. Reading priorities:
 editable source and command, execution state, then diagnostics/output/waveform.
 Keep the existing dark controls and their focus states; add no new badges,
@@ -149,6 +150,10 @@ Loading, compiling, simulating, and execution failures use shared English/Korean
 copy. Run becomes Stop only for an active browser job. Stopping terminates that
 job; a pending server Run stays disabled, and Submit remains server-owned with
 no Stop. Parking the persistent lab or navigating normally does not stop its job.
+Chisel keeps a quiet, wrapping credit and cold-download/compile-time explanation
+below the existing toolbar. Its phase label distinguishes waiting for another
+tab, Java/JAR loading, compilation, simulation, cleanup and one watchdog retry.
+No percentage claims, extra pane, or execution workspace is introduced.
 
 ### Course cards
 
@@ -211,7 +216,7 @@ Desktop uses a readable inventory-derived grouped list, not a dashboard card gri
 
 Reuse lab pane headers, rules, CodeMirror behavior, terminal, and waveform controls. Run checks execution. Submit runs server-owned correctness checks. Waveform is an execution aid only. Never describe it as grading evidence unless a future contract changes that rule.
 
-Draft and solved state come from localStorage. Reset requires confirmation only when it would discard a changed draft. Verilog and BSV Run keep source in the browser; Chisel Run and every Submit send temporary server input. UI must not imply cloud save, profile history, or cross-device progress.
+Draft and solved state come from localStorage. Reset requires confirmation only when it would discard a changed draft. Public Run keeps source in the browser for all HDLs; every Submit sends temporary server input. UI must not imply cloud save, profile history, or cross-device progress.
 
 ### States
 

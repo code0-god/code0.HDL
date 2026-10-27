@@ -1,0 +1,1587 @@
+[
+  {
+    "name": "antlr4-runtime-4.9.3.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/antlr/antlr4-runtime/4.9.3/antlr4-runtime-4.9.3.pom",
+      "https://repo.maven.apache.org/maven2/org/antlr/antlr4-master/4.9.3/antlr4-master-4.9.3.pom"
+    ],
+    "licenses": [
+      {
+        "name": "The BSD License",
+        "url": "http://www.antlr.org/license.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/antlr/antlr4-runtime/4.9.3/antlr4-runtime-4.9.3-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/antlr.txt",
+        "source": "https://raw.githubusercontent.com/antlr/antlr4/4.9.3/LICENSE.txt"
+      }
+    ]
+  },
+  {
+    "name": "chisel-plugin_2.13.16-6.7.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/chipsalliance/chisel-plugin_2.13.16/6.7.0/chisel-plugin_2.13.16-6.7.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/chipsalliance/chisel-plugin_2.13.16/6.7.0/chisel-plugin_2.13.16-6.7.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "chisel_2.13-6.7.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/chipsalliance/chisel_2.13/6.7.0/chisel_2.13-6.7.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/chipsalliance/chisel_2.13/6.7.0/chisel_2.13-6.7.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "chiseltest_2.13-6.0.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/edu/berkeley/cs/chiseltest_2.13/6.0.0/chiseltest_2.13-6.0.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://opensource.org/licenses/Apache-2.0"
+      },
+      {
+        "name": "BSD-3-Clause",
+        "url": "https://opensource.org/licenses/BSD-3-Clause"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/edu/berkeley/cs/chiseltest_2.13/6.0.0/chiseltest_2.13-6.0.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "commons-compress-1.24.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/61/commons-parent-61.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/apache/30/apache-30.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "commons-io-2.15.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.0/commons-io-2.15.0.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/64/commons-parent-64.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/apache/30/apache-30.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.15.0/commons-io-2.15.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "commons-lang3-3.12.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/52/commons-parent-52.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/apache/23/apache-23.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "commons-text-1.10.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-text/1.10.0/commons-text-1.10.0.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/54/commons-parent-54.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/apache/27/apache-27.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-text/1.10.0/commons-text-1.10.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "concurrent-reference-hash-map-1.1.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/github/alexarchambault/concurrent-reference-hash-map/1.1.0/concurrent-reference-hash-map-1.1.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/github/alexarchambault/concurrent-reference-hash-map/1.1.0/concurrent-reference-hash-map-1.1.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "config_2.13-0.2.1.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/virtuslab/scala-cli/config_2.13/0.2.1/config_2.13-0.2.1.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/virtuslab/scala-cli/config_2.13/0.2.1/config_2.13-0.2.1-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "coursier-cache_2.13-2.1.8.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-cache_2.13/2.1.8/coursier-cache_2.13-2.1.8.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-cache_2.13/2.1.8/coursier-cache_2.13-2.1.8-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "coursier-core_2.13-2.1.8.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-core_2.13/2.1.8/coursier-core_2.13-2.1.8.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-core_2.13/2.1.8/coursier-core_2.13-2.1.8-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "coursier-proxy-setup-2.1.8.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-proxy-setup/2.1.8/coursier-proxy-setup-2.1.8.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-proxy-setup/2.1.8/coursier-proxy-setup-2.1.8-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "coursier-util_2.13-2.1.8.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-util_2.13/2.1.8/coursier-util_2.13-2.1.8.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/get-coursier/coursier-util_2.13/2.1.8/coursier-util_2.13-2.1.8-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "coursier_2.13-2.1.8.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/get-coursier/coursier_2.13/2.1.8/coursier_2.13-2.1.8.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/get-coursier/coursier_2.13/2.1.8/coursier_2.13-2.1.8-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "data-class_2.13-0.2.6.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/github/alexarchambault/data-class_2.13/0.2.6/data-class_2.13-0.2.6.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/github/alexarchambault/data-class_2.13/0.2.6/data-class_2.13-0.2.6-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "directories-26.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/dev/dirs/directories/26/directories-26.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Mozilla Public License 2.0",
+        "url": "https://opensource.org/licenses/MPL-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/dev/dirs/directories/26/directories-26-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/directories.txt",
+        "source": "https://raw.githubusercontent.com/dirs-dev/directories-jvm/b76e3606c01e6f55b354e32a30e85ee6b9f815ca/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "firrtl2_2.13-6.0.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/edu/berkeley/cs/firrtl2_2.13/6.0.0/firrtl2_2.13-6.0.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "apache_v2",
+        "url": "https://opensource.org/licenses/Apache-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/edu/berkeley/cs/firrtl2_2.13/6.0.0/firrtl2_2.13-6.0.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "firtool-resolver_2.13-1.3.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/chipsalliance/firtool-resolver_2.13/1.3.0/firtool-resolver_2.13-1.3.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/chipsalliance/firtool-resolver_2.13/1.3.0/firtool-resolver_2.13-1.3.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "geny_2.13-1.0.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/geny_2.13/1.0.0/geny_2.13-1.0.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/geny_2.13/1.0.0/geny_2.13-1.0.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/geny.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/geny/1.0.0/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "jansi-1.18.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/fusesource/jansi/jansi/1.18/jansi-1.18.pom",
+      "https://repo.maven.apache.org/maven2/org/fusesource/jansi/jansi-project/1.18/jansi-project-1.18.pom"
+    ],
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/fusesource/jansi/jansi/1.18/jansi-1.18-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "java-diff-utils-4.15.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/github/java-diff-utils/java-diff-utils/4.15/java-diff-utils-4.15.pom",
+      "https://repo.maven.apache.org/maven2/io/github/java-diff-utils/java-diff-utils-parent/4.15/java-diff-utils-parent-4.15.pom"
+    ],
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/github/java-diff-utils/java-diff-utils/4.15/java-diff-utils-4.15-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "javax.inject-1.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom"
+    ],
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "jline-3.27.1-jdk8.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/jline/jline/3.27.1/jline-3.27.1.pom",
+      "https://repo.maven.apache.org/maven2/org/jline/jline-parent/3.27.1/jline-parent-3.27.1.pom"
+    ],
+    "licenses": [
+      {
+        "name": "The BSD License",
+        "url": "https://opensource.org/licenses/BSD-3-Clause"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/jline/jline/3.27.1/jline-3.27.1-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/jline.txt",
+        "source": "https://raw.githubusercontent.com/jline/jline3/jline-3.27.1/LICENSE.txt"
+      }
+    ]
+  },
+  {
+    "name": "jna-5.14.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.14.0/jna-5.14.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "LGPL-2.1-or-later",
+        "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1"
+      },
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.14.0/jna-5.14.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "joda-convert-2.2.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/joda/joda-convert/2.2.0/joda-convert-2.2.0.pom",
+      "https://repo.maven.apache.org/maven2/org/joda/joda-parent/1.4.0/joda-parent-1.4.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache 2",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/joda/joda-convert/2.2.0/joda-convert-2.2.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "joda-time-2.10.1.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/joda-time/joda-time/2.10.1/joda-time-2.10.1.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache 2",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/joda-time/joda-time/2.10.1/joda-time-2.10.1-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "json4s-ast_2.13-4.1.0-M4.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/json4s/json4s-ast_2.13/4.1.0-M4/json4s-ast_2.13-4.1.0-M4.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/json4s/json4s-ast_2.13/4.1.0-M4/json4s-ast_2.13-4.1.0-M4-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "json4s-core_2.13-4.1.0-M4.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/json4s/json4s-core_2.13/4.1.0-M4/json4s-core_2.13-4.1.0-M4.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/json4s/json4s-core_2.13/4.1.0-M4/json4s-core_2.13-4.1.0-M4-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "json4s-native-core_2.13-4.1.0-M4.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/json4s/json4s-native-core_2.13/4.1.0-M4/json4s-native-core_2.13-4.1.0-M4.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/json4s/json4s-native-core_2.13/4.1.0-M4/json4s-native-core_2.13-4.1.0-M4-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "json4s-native_2.13-4.1.0-M4.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/json4s/json4s-native_2.13/4.1.0-M4/json4s-native_2.13-4.1.0-M4.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/json4s/json4s-native_2.13/4.1.0-M4/json4s-native_2.13-4.1.0-M4-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "json4s-scalap_2.13-4.1.0-M4.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/json4s/json4s-scalap_2.13/4.1.0-M4/json4s-scalap_2.13-4.1.0-M4.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/json4s/json4s-scalap_2.13/4.1.0-M4/json4s-scalap_2.13-4.1.0-M4-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "jsoniter-scala-core_2.13-2.13.5.2.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-core_2.13/2.13.5.2/jsoniter-scala-core_2.13-2.13.5.2.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT License",
+        "url": "https://opensource.org/licenses/mit-license.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-core_2.13/2.13.5.2/jsoniter-scala-core_2.13-2.13.5.2-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/jsoniter.txt",
+        "source": "https://raw.githubusercontent.com/plokhotnyuk/jsoniter-scala/v2.13.5.2/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "moduload_2.13-1.1.7.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/outr/moduload_2.13/1.1.7/moduload_2.13-1.1.7.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://github.com/outr/moduload/blob/master/LICENSE"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/outr/moduload_2.13/1.1.7/moduload_2.13-1.1.7-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/moduload.txt",
+        "source": "https://raw.githubusercontent.com/outr/moduload/1.1.7/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "moultingyaml_2.13-0.4.2.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/net/jcazevedo/moultingyaml_2.13/0.4.2/moultingyaml_2.13-0.4.2.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT License",
+        "url": "http://www.opensource.org/licenses/mit-license.php"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/net/jcazevedo/moultingyaml_2.13/0.4.2/moultingyaml_2.13-0.4.2-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/moultingyaml.txt",
+        "source": "https://raw.githubusercontent.com/jcazevedo/moultingyaml/v0.4.2/LICENSE.md"
+      }
+    ]
+  },
+  {
+    "name": "nscala-time_2.13-2.22.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/github/nscala-time/nscala-time_2.13/2.22.0/nscala-time_2.13-2.22.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache",
+        "url": "http://www.opensource.org/licenses/Apache-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/github/nscala-time/nscala-time_2.13/2.22.0/nscala-time_2.13-2.22.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "os-lib_2.13-0.9.2.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/os-lib_2.13/0.9.2/os-lib_2.13-0.9.2.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/os-lib_2.13/0.9.2/os-lib_2.13-0.9.2-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/os-lib.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/os-lib/0.9.2/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "perfolation_2.13-1.2.9.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/outr/perfolation_2.13/1.2.9/perfolation_2.13-1.2.9.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://github.com/outr/perfolation/blob/master/LICENSE"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/outr/perfolation_2.13/1.2.9/perfolation_2.13-1.2.9-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/perfolation.txt",
+        "source": "https://raw.githubusercontent.com/outr/perfolation/1.2.9/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "plexus-archiver-4.9.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/4.9.0/plexus-archiver-4.9.0.pom",
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/15/plexus-15.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-archiver/4.9.0/plexus-archiver-4.9.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "plexus-classworlds-2.6.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.pom",
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/5.1/plexus-5.1.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "plexus-container-default-2.1.1.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-container-default/2.1.1/plexus-container-default-2.1.1.pom",
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-containers/2.1.1/plexus-containers-2.1.1.pom",
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/6.5/plexus-6.5.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-container-default/2.1.1/plexus-container-default-2.1.1-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "plexus-io-3.4.1.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.pom",
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/10/plexus-10.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "plexus-utils-4.0.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.pom",
+      "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/13/plexus-13.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scala-collection-compat_2.13-2.11.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scala-lang/modules/scala-collection-compat_2.13/2.11.0/scala-collection-compat_2.13-2.11.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scala-lang/modules/scala-collection-compat_2.13/2.11.0/scala-collection-compat_2.13-2.11.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scala-compiler-2.13.16.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scala-lang/scala-compiler/2.13.16/scala-compiler-2.13.16.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scala-lang/scala-compiler/2.13.16/scala-compiler-2.13.16-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scala-library-2.13.16.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/2.13.16/scala-library-2.13.16.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/2.13.16/scala-library-2.13.16-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scala-parallel-collections_2.13-1.0.4.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scala-lang/modules/scala-parallel-collections_2.13/1.0.4/scala-parallel-collections_2.13-1.0.4.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scala-lang/modules/scala-parallel-collections_2.13/1.0.4/scala-parallel-collections_2.13-1.0.4-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scala-reflect-2.13.16.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scala-lang/scala-reflect/2.13.16/scala-reflect-2.13.16.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scala-lang/scala-reflect/2.13.16/scala-reflect-2.13.16-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scala-xml_2.13-2.2.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scala-lang/modules/scala-xml_2.13/2.2.0/scala-xml_2.13-2.2.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scala-lang/modules/scala-xml_2.13/2.2.0/scala-xml_2.13-2.2.0-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalactic_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalactic/scalactic_2.13/3.2.17/scalactic_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalactic/scalactic_2.13/3.2.17/scalactic_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-compatible-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-compatible/3.2.17/scalatest-compatible-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-compatible/3.2.17/scalatest-compatible-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-core_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-core_2.13/3.2.17/scalatest-core_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-core_2.13/3.2.17/scalatest-core_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-diagrams_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-diagrams_2.13/3.2.17/scalatest-diagrams_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-diagrams_2.13/3.2.17/scalatest-diagrams_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-featurespec_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-featurespec_2.13/3.2.17/scalatest-featurespec_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-featurespec_2.13/3.2.17/scalatest-featurespec_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-flatspec_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-flatspec_2.13/3.2.17/scalatest-flatspec_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-flatspec_2.13/3.2.17/scalatest-flatspec_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-freespec_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-freespec_2.13/3.2.17/scalatest-freespec_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-freespec_2.13/3.2.17/scalatest-freespec_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-funspec_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-funspec_2.13/3.2.17/scalatest-funspec_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-funspec_2.13/3.2.17/scalatest-funspec_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-funsuite_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-funsuite_2.13/3.2.17/scalatest-funsuite_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-funsuite_2.13/3.2.17/scalatest-funsuite_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-matchers-core_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-matchers-core_2.13/3.2.17/scalatest-matchers-core_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-matchers-core_2.13/3.2.17/scalatest-matchers-core_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-mustmatchers_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-mustmatchers_2.13/3.2.17/scalatest-mustmatchers_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-mustmatchers_2.13/3.2.17/scalatest-mustmatchers_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-propspec_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-propspec_2.13/3.2.17/scalatest-propspec_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-propspec_2.13/3.2.17/scalatest-propspec_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-refspec_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-refspec_2.13/3.2.17/scalatest-refspec_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-refspec_2.13/3.2.17/scalatest-refspec_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-shouldmatchers_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-shouldmatchers_2.13/3.2.17/scalatest-shouldmatchers_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-shouldmatchers_2.13/3.2.17/scalatest-shouldmatchers_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest-wordspec_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-wordspec_2.13/3.2.17/scalatest-wordspec_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest-wordspec_2.13/3.2.17/scalatest-wordspec_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scalatest_2.13-3.2.17.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/scalatest/scalatest_2.13/3.2.17/scalatest_2.13-3.2.17.pom"
+    ],
+    "licenses": [
+      {
+        "name": "the Apache License, ASL Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/scalatest/scalatest_2.13/3.2.17/scalatest_2.13-3.2.17-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "scopt_2.13-4.1.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/github/scopt/scopt_2.13/4.1.0/scopt_2.13-4.1.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "http://www.opensource.org/licenses/mit-license.php"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/github/scopt/scopt_2.13/4.1.0/scopt_2.13-4.1.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/scopt.txt",
+        "source": "https://raw.githubusercontent.com/scopt/scopt/v4.1.0/LICENSE.md"
+      }
+    ]
+  },
+  {
+    "name": "scribe_2.13-3.13.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/outr/scribe_2.13/3.13.0/scribe_2.13-3.13.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://github.com/outr/scribe/blob/master/LICENSE"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/outr/scribe_2.13/3.13.0/scribe_2.13-3.13.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/scribe.txt",
+        "source": "https://raw.githubusercontent.com/outr/scribe/3.13.0/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "slf4j-api-1.7.36.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom",
+      "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-parent/1.7.36/slf4j-parent-1.7.36.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT License",
+        "url": "http://www.opensource.org/licenses/mit-license.php"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/slf4j.txt",
+        "source": "https://raw.githubusercontent.com/qos-ch/slf4j/v_1.7.36/LICENSE.txt"
+      }
+    ]
+  },
+  {
+    "name": "snakeyaml-1.26.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/1.26/snakeyaml-1.26.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/1.26/snakeyaml-1.26-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "snappy-0.4.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/iq80/snappy/snappy/0.4/snappy-0.4.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/iq80/snappy/snappy/0.4/snappy-0.4-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "sourcecode_2.13-0.3.1.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/sourcecode_2.13/0.3.1/sourcecode_2.13-0.3.1.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/sourcecode_2.13/0.3.1/sourcecode_2.13-0.3.1-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/sourcecode.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/sourcecode/0.3.1/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "ujson_2.13-3.1.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/ujson_2.13/3.1.0/ujson_2.13-3.1.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/ujson_2.13/3.1.0/ujson_2.13-3.1.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/upickle.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/upickle/3.1.0/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "upack_2.13-3.1.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/upack_2.13/3.1.0/upack_2.13-3.1.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/upack_2.13/3.1.0/upack_2.13-3.1.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/upickle.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/upickle/3.1.0/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "upickle-core_2.13-3.1.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/upickle-core_2.13/3.1.0/upickle-core_2.13-3.1.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/upickle-core_2.13/3.1.0/upickle-core_2.13-3.1.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/upickle.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/upickle/3.1.0/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "upickle-implicits_2.13-3.1.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/upickle-implicits_2.13/3.1.0/upickle-implicits_2.13-3.1.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/upickle-implicits_2.13/3.1.0/upickle-implicits_2.13-3.1.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/upickle.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/upickle/3.1.0/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "upickle_2.13-3.1.0.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/lihaoyi/upickle_2.13/3.1.0/upickle_2.13-3.1.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/lihaoyi/upickle_2.13/3.1.0/upickle_2.13-3.1.0-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/upickle.txt",
+        "source": "https://raw.githubusercontent.com/com-lihaoyi/upickle/3.1.0/LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "windows-ansi-0.0.5.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/github/alexarchambault/windows-ansi/windows-ansi/0.0.5/windows-ansi-0.0.5.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/github/alexarchambault/windows-ansi/windows-ansi/0.0.5/windows-ansi-0.0.5-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "windows-jni-utils-0.3.3.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/io/get-coursier/jniutils/windows-jni-utils/0.3.3/windows-jni-utils-0.3.3.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Apache-2.0",
+        "url": "https://spdx.org/licenses/Apache-2.0.html"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/io/get-coursier/jniutils/windows-jni-utils/0.3.3/windows-jni-utils-0.3.3-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "xbean-reflect-3.7.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/xbean/xbean/3.7/xbean-3.7.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/geronimo/genesis/genesis-java5-flava/2.0/genesis-java5-flava-2.0.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/geronimo/genesis/genesis-default-flava/2.0/genesis-default-flava-2.0.pom",
+      "https://repo.maven.apache.org/maven2/org/apache/geronimo/genesis/genesis/2.0/genesis-2.0.pom"
+    ],
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7-sources.jar",
+    "documents": [
+      {
+        "label": "Apache-2.0",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+      }
+    ]
+  },
+  {
+    "name": "xz-1.9.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/org/tukaani/xz/1.9/xz-1.9.pom"
+    ],
+    "licenses": [
+      {
+        "name": "Public Domain",
+        "url": ""
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/org/tukaani/xz/1.9/xz-1.9-sources.jar",
+    "documents": []
+  },
+  {
+    "name": "zstd-jni-1.5.5-10.jar",
+    "chain": [
+      "https://repo.maven.apache.org/maven2/com/github/luben/zstd-jni/1.5.5-10/zstd-jni-1.5.5-10.pom"
+    ],
+    "licenses": [
+      {
+        "name": "BSD 2-Clause License",
+        "url": "https://opensource.org/licenses/BSD-2-Clause"
+      }
+    ],
+    "source": "https://repo.maven.apache.org/maven2/com/github/luben/zstd-jni/1.5.5-10/zstd-jni-1.5.5-10-sources.jar",
+    "documents": [
+      {
+        "label": "Upstream license",
+        "href": "/licenses/chisel/zstd.txt",
+        "source": "https://raw.githubusercontent.com/luben/zstd-jni/v1.5.5-10/LICENSE"
+      }
+    ]
+  }
+]

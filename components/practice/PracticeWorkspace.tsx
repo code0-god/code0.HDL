@@ -4,8 +4,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 import { executeLab } from "@/lib/lab/client";
-import type { LabBackend, LabExecutionPhase } from "@/lib/lab/execution";
+import type { LabBackend, LabExecutionProgress as LabExecutionPhase } from "@/lib/lab/execution";
 import { usesBrowserExecution } from "@/lib/lab/execution";
+import ChiselRuntimeNote from "@/components/lab/ChiselRuntimeNote";
 import { modeForFile } from "@/lib/lab/presets";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import type { Language } from "@/lib/i18n";
@@ -304,6 +305,7 @@ export function PracticeWorkspace({
           </button>
         </div>
       </div>
+      {language === "chisel" && <ChiselRuntimeNote locale={locale} />}
       <div className="flex items-center border-b border-[#2b3138] px-3 py-1.5 font-mono text-[11px] text-[#8b95a1]">
         <span>{starterFile}</span>
         {dirty && <span className="ml-auto">{strings.edited}</span>}

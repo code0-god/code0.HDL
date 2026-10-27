@@ -1,7 +1,7 @@
 ---
 title: 라이선스 및 제3자 고지
 description: code0.HDL이 MIT License로 제공하는 범위와 제3자 자료, 상표 정보를 안내합니다.
-updated: 2026-10-25
+updated: 2026-10-27
 noAds: true
 ---
 
@@ -48,7 +48,7 @@ code0.HDL이 직접 작성한 설명은 code0.HDL의 자체 콘텐츠로 분류�
 | [Emscripten](https://emscripten.org/) | 브라우저 컴파일러 연결 코드와 C/C++ 런타임 | MIT / LLVM 예외 조항 및 구성요소별 고지 |
 | [`bsc`](https://github.com/B-Lang-org/bsc) | 브라우저의 BSV 컴파일과 서버 측 채점용 컴파일 | 저장소 수준 BSD-3-Clause 및 구성요소별 고지 |
 | [`browser_wasi_shim`](https://github.com/bjorn3/browser_wasi_shim) | 브라우저 BSC의 파일 시스템과 WASI 인터페이스 | Apache-2.0 / MIT |
-| [Chisel](https://github.com/chipsalliance/chisel) | 샌드박스의 Chisel `elaboration` | Apache-2.0 |
+| [Chisel](https://github.com/chipsalliance/chisel) | 브라우저의 `elaboration`과 서버 측 채점 | Apache-2.0 |
 | [CIRCT `firtool`](https://github.com/llvm/circt) | FIRRTL을 Verilog로 변환 | Apache-2.0 with LLVM exceptions |
 | [vscode-bsv 문법](https://github.com/mchanphilly/vscode-bsv) | BSV 구문 강조. `vendor/bsv-grammar`에 포함 | MIT, © 2023 Martin Chan |
 | [Next.js](https://github.com/vercel/next.js) · [React](https://github.com/facebook/react) · [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | 사이트 자체 | MIT |
@@ -70,8 +70,10 @@ BSV를 실행하면 실제 STP 솔버를 포함한 BSC WebAssembly `2026.07.1-st
 [자산 목록 및 해시](/wasm/bsc/2026.07.1-stp-1/manifest.json)를 컴파일러와 함께
 제공합니다. 컴파일러, 솔버, GHC, WASI, JavaScript 의존성의 고지는 같은 자산
 디렉터리의 `LICENSES/`에 보관합니다.
-서버 실행 도구는 Chisel 실행과 Practice 채점을 위해 Piston 컨테이너에 유지합니다.
-Chisel의 JVM 실행 도구와 비공개 채점 자료는 브라우저로 내려보내지 않습니다.
+서버 실행 도구는 Practice 채점을 위해 Piston 컨테이너에 유지합니다.
+Chisel의 공개 실행에는 JVM 라이브러리를 내려받아 브라우저에서 실행하는 CheerpJ를
+사용합니다. 전체 JAR 목록과 고지는 아래에서 확인할 수 있습니다. 비공개 채점 자료는
+브라우저로 내려보내지 않습니다.
 
 ## 상표 및 관계 고지
 

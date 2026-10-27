@@ -1,7 +1,7 @@
 import { createRenderedNext } from "../tests/helpers/rendered-next.mjs";
 
-// Observe native Workers without replacing compilation, simulation or results.
-function observeWorkers() {
+// Observe native execution without replacing compilation, simulation or results.
+export function observeBrowserExecution() {
   const NativeWorker = window.Worker;
   const events = new EventTarget();
   const records = [];
@@ -41,6 +41,38 @@ function observeWorkers() {
       return worker;
     },
   });
+  const frames = new Map();
+  new MutationObserver(() => {
+    for (const frame of document.querySelectorAll('iframe[src="/chisel/frame.html"]')) {
+      if (frames.has(frame)) continue;
+      const record = { url: frame.src, request: null, result: null, errors: [], terminated: false };
+      records.push(record);
+      frames.set(frame, record);
+      const nativePost = frame.contentWindow.postMessage;
+      frame.contentWindow.postMessage = function (...args) {
+        const message = args[0];
+        if (message?.type === "start") {
+          record.id = message.id;
+          record.request = { type: "run", command: message.request.command, files: message.request.files };
+        }
+        return Reflect.apply(nativePost, this, args);
+      };
+    }
+    for (const [frame, record] of frames) {
+      if (frame.isConnected) continue;
+      record.terminated = true;
+      frames.delete(frame);
+      events.dispatchEvent(new Event("change"));
+    }
+  }).observe(document, { childList: true, subtree: true });
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin) return;
+    for (const [frame, record] of frames) {
+      if (event.source !== frame.contentWindow || event.data?.chisel !== record.id) continue;
+      if (event.data.type === "result") record.result = event.data.result;
+      events.dispatchEvent(new Event("change"));
+    }
+  });
   window.__smokeRun = (detail, timeoutMs) => new Promise((resolve, reject) => {
     const first = records.length;
     const firstCall = executeCalls.length;
@@ -50,10 +82,11 @@ function observeWorkers() {
       error ? reject(error) : resolve(value);
     };
     const read = () => {
-      const record = records[first];
+      const attempts = records.slice(first);
+      const record = attempts.at(-1);
       if (record?.errors.length) finish(new Error(record.errors.join("\n")));
       else if (record?.result && record.terminated) {
-        finish(null, { ...record, executeCalls: executeCalls.slice(firstCall) });
+        finish(null, { ...record, attempts, executeCalls: executeCalls.slice(firstCall) });
       }
     };
     const timer = setTimeout(() => finish(new Error("browser execution timed out")), timeoutMs);
@@ -68,7 +101,7 @@ export async function smokeBrowser(origin, cases, timeoutMs) {
   const results = [];
   try {
     await harness.start();
-    await harness.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${observeWorkers})()` });
+    await harness.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${observeBrowserExecution})()` });
     const cookie = await harness.send("Network.setCookie", { name: "hdl", value: "verilog", url: origin });
     if (!cookie.success) throw new Error("could not select the browser smoke HDL");
     await harness.navigate("/", {
@@ -83,17 +116,19 @@ export async function smokeBrowser(origin, cases, timeoutMs) {
       const waveform = !example.waveform || (
         typeof result.vcd === "string" && Buffer.from(result.vcd, "base64").toString("utf8").includes("$enddefinitions")
       );
-      const sameOrigin = new URL(record.url, origin).origin === new URL(origin).origin;
-      const originalRequest = JSON.stringify(record.request) === JSON.stringify({
+      const sameOrigin = record.attempts.every((attempt) => new URL(attempt.url, origin).origin === new URL(origin).origin);
+      const originalRequest = record.attempts.every((attempt) => JSON.stringify(attempt.request) === JSON.stringify({
         type: "run", command: example.command, files: example.files,
-      });
+      }));
       results.push({
         language, topic, id,
         ok: result.failed === false && expectedOutput && waveform && sameOrigin && originalRequest &&
-          record.executeCalls.length === 0 && record.errors.length === 0 && record.terminated,
+          record.executeCalls.length === 0 && record.errors.length === 0 && record.terminated &&
+          record.attempts.length <= 2 && record.attempts.every((attempt) => attempt.terminated),
         backend: "browser", expectedOutput, waveform, sameOrigin, originalRequest,
-        worker: record.url, terminated: record.terminated, executeCalls: record.executeCalls,
-        failure: result.failure ?? null, tail: `${result.stdout}\n${result.stderr}`.trim().split("\n").slice(-2),
+        worker: record.url, terminated: record.terminated, attempts: record.attempts.length, executeCalls: record.executeCalls,
+        failure: result.failure ?? null, message: result.message ?? null,
+        tail: `${result.stdout}\n${result.stderr}`.trim().split("\n").slice(-2),
       });
     }
     return results;

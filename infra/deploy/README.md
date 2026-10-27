@@ -235,6 +235,7 @@ already answers with your username, nothing more is needed.
 git clone git@github.com:code0-god/code0.HDL.git ~/code0.HDL
 cd ~/code0.HDL
 npm ci
+JAVA_HOME=/path/to/jdk17 npm run prepare:chisel
 npm run build
 ```
 
@@ -385,9 +386,61 @@ Not needed:
 Worth checking once: *Settings → Actions → General* has Actions enabled for the
 repository, and *Workflow permissions* can stay at read-only.
 
+## Browser Chisel runtime
+
+Public Run for all three HDLs executes in the browser; Practice Submit still
+uses the private server grading path. CheerpJ 4.3 / Java 17 is loaded only from
+`https://cjrtnc.leaningtech.com/4.3/loader.js`. Do not mirror its runtime files.
+The execution UI credits CheerpJ and links to the complete localized notices.
+
+Install JDK 17 through the host package manager and set `JAVA_HOME` in
+`/etc/code0-hdl.env` if it is not the default JDK. Provisioning requires Node 22
+and `java`/`javac` 17; it does not run sbt or resolve floating dependencies:
+
+```sh
+npm run prepare:chisel
+```
+
+This verifies exactly 81 upstream JARs against `lib/chisel-runtime/upstream.json`,
+using `infra/piston/.cache/chisel-jars` when available or fetching the pinned
+Maven Central URLs. It builds the Scala Array.copy compatibility patch and the
+learner-free launcher from `scripts/chisel-runtime/`, with fixed ZIP timestamps,
+sorted bootstrap entries and Java 8 target bytecode. It then verifies every
+served hash and the whole set hash against `lib/chisel-runtime/manifest.json`.
+A mismatch fails before publishing. Original cached JARs are never modified.
+
+The default static storage is `.cache/chisel-runtime/<setHash>/`, outside git.
+`CHISEL_RUNTIME_DIR` can select an absolute persistent directory; use the same
+value during provisioning and in the Next service environment. `CHISEL_JAR_CACHE`
+can select another source cache. Versions are published atomically and older
+versions are retained for already-open pages and rollback. Do not overwrite
+immutable versions or remove them while an old build may still reference them.
+
+The Next `/chisel-runtime/<setHash>/<name>.jar` route serves only manifest-listed
+JARs, with `Cache-Control: public, max-age=31536000, immutable, no-transform`,
+strong SHA-256 ETags, `Accept-Ranges: bytes`, GET/HEAD, conditional 304,
+single-range 206 and unsatisfiable-range 416. It never sends Content-Encoding:
+even `identity` is rejected by CheerpJ 4.3. Keep proxy/CDN compression disabled
+for this route and preserve Range, If-Range and ETag. Other site assets retain
+their normal compression. No nginx sidecar is required.
+
+Local development uses the same command before `npm run dev`; the root
+`bootstrap.sh` also provisions it. On macOS with Homebrew OpenJDK 17:
+
+```sh
+JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run prepare:chisel
+npm run dev
+```
+
+For an intentional toolchain or launcher update, build with
+`node scripts/chisel-runtime/prepare.mjs --print-manifest`, review the printed
+manifest and update its checked-in source, then run normal provisioning again.
+Never accept new hashes merely to bypass a mismatch. The script keeps CheerpJ
+on its CDN and never includes private graders in the runtime.
+
 ## What a deploy does
 
-The site host needs Chrome or Chromium for the browser-only Verilog and BSV
+The site host needs Chrome or Chromium for browser-only HDL
 execution smoke. Install it with the host's package manager, or set
 `CODE0_CHROME` to its executable path in `/etc/code0-hdl.env`. The same browser
 resolver as the rendered tests is used; a missing browser fails the smoke
@@ -396,10 +449,14 @@ profile and visits the actual candidate or live origin, without starting
 another Next.js server.
 
 `scripts/smoke-live.mjs` verifies Verilog and BSV output through the site's
-native Workers and checks that their public execution API calls are rejected
-with `browser_execution_required`. Chisel execution and all three languages'
-private grading still use the server APIs. Browser source upload, missing WASM
-assets, failed compilation, and wrong output cannot pass this smoke.
+native Workers and Chisel through its real CheerpJ iframe. All three public
+API paths must reject with `browser_execution_required`. Private grading
+still uses the server API. Browser source upload, missing runtime assets,
+failed compilation and wrong output cannot pass this smoke. Browser jobs run
+serially; a cold Chisel Run needs CDN access and roughly 14.5 MB of Java runtime
+plus 47 MB of JAR traffic. Per-phase watchdogs bound startup/preparation to
+120 seconds and compilation/simulation to 180 seconds, with at most one fresh
+iframe retry. Stop removes the iframe. Tabs share one origin lock.
 
 `.github/workflows/deploy.yml` on a push to `main` runs [`deploy.sh`](deploy.sh),
 which:
@@ -411,7 +468,7 @@ which:
    and separate data mounts
 3. rejects any retired local service, legacy `piston_api` container, or API on
    port `2000`, then verifies `/api/v2/runtimes` on both selected executors
-4. `npm ci`, `next typegen`, `npm run typecheck`, `npm test` — the full suite, against the
+4. `npm ci`, verified Chisel runtime provisioning, `next typegen`, `npm run typecheck`, `npm test` — the full suite, against the
    running executors, so a green deploy means the toolchains still execute
    through their intended executor path; test-launched Next.js builds use a
    disposable `.next.test.<pid>` directory and never overwrite live `.next`

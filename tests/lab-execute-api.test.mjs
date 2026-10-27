@@ -469,12 +469,15 @@ test("POST routes Run execution to configured public Piston", async () => {
   ]);
 });
 
-test("Verilog and BSV server execution aliases are rejected without Piston I/O", async () => {
+test("all HDL server execution aliases are rejected without Piston I/O", async () => {
   const cases = [
     { language: "verilog" }, { language: "iverilog" },
     { language: "bsv" }, { language: "bluespec" },
+    { language: "chisel" }, { language: "chisel3" },
     { language: "lab", toolchain: "verilog" },
     { language: "shell", toolchain: "bsv" },
+    { language: "lab", toolchain: "chisel" },
+    { language: "shell", toolchain: "chisel" },
   ];
   for (const [index, body] of cases.entries()) {
     const beforePayloads = pistonPayloads.length;
@@ -495,7 +498,6 @@ test("Verilog and BSV server execution aliases are rejected without Piston I/O",
 test("language-specific memory caps put dedicated compiler memory in the compile stage", async () => {
   const beforePayloads = pistonPayloads.length;
   const cases = [
-    ["chisel", 704 * MIB],
     ["rust", 704 * MIB],
   ];
 
@@ -519,7 +521,6 @@ test("language-specific memory caps put dedicated compiler memory in the compile
       run_memory_limit,
     })),
     [
-      { language: "chisel", compile_memory_limit: 704 * MIB, run_memory_limit: 256 * MIB },
       { language: "rust", compile_memory_limit: 704 * MIB, run_memory_limit: 256 * MIB },
     ]
   );
@@ -527,7 +528,7 @@ test("language-specific memory caps put dedicated compiler memory in the compile
 
 test("lab runtime uses allowlisted logical toolchain caps in the run stage", async () => {
   const beforePayloads = pistonPayloads.length;
-  for (const toolchain of ["c", "rust", "chisel"]) {
+  for (const toolchain of ["c", "rust"]) {
     const response = await fetch(`${BASE}/api/lab/execute`, {
       method: "POST",
       headers: {
@@ -550,7 +551,6 @@ test("lab runtime uses allowlisted logical toolchain caps in the run stage", asy
       run_memory_limit,
     })),
     [
-      { compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB },
       { compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB },
       { compile_memory_limit: 256 * MIB, run_memory_limit: 704 * MIB },
     ]

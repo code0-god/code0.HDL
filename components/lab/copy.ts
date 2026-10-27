@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import type {
   LabExecutionFailure,
-  LabExecutionPhase,
+  LabExecutionProgress,
   LabExecutionResult,
 } from "@/lib/lab/execution";
 import type { TerminalLabels } from "./Terminal";
@@ -10,7 +10,7 @@ import type { WaveformLabels } from "./WaveformView";
 type ExecutionCopy = Readonly<{
   stop: string;
   stopped: string;
-  phase: Readonly<Record<LabExecutionPhase, string>>;
+  phase: Readonly<Record<LabExecutionProgress, string>>;
   failure: Readonly<Record<LabExecutionFailure, string>>;
 }>;
 
@@ -22,6 +22,11 @@ export const EXECUTION_COPY: Readonly<Record<Locale, ExecutionCopy>> = {
       loading: "Loading engine",
       compiling: "Compiling",
       simulating: "Simulating",
+      queued: "Waiting for Chisel",
+      "chisel-loading": "Loading Java and Chisel",
+      "chisel-compiling": "Compiling Chisel",
+      retrying: "Runtime stalled; restarting once",
+      finishing: "Cleaning up",
     },
     failure: {
       cancelled: "Run stopped.",
@@ -41,6 +46,11 @@ export const EXECUTION_COPY: Readonly<Record<Locale, ExecutionCopy>> = {
       loading: "실행 도구 준비 중",
       compiling: "컴파일 중",
       simulating: "시뮬레이션 중",
+      queued: "다른 Chisel 실행을 기다립니다",
+      "chisel-loading": "Java와 Chisel을 준비합니다",
+      "chisel-compiling": "Chisel 컴파일 중",
+      retrying: "응답이 없어 한 번 다시 시작합니다",
+      finishing: "실행 파일을 정리합니다",
     },
     failure: {
       cancelled: "실행을 중지했습니다.",

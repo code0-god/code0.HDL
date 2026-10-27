@@ -13,6 +13,7 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
+    "prepare:chisel": "node scripts/chisel-runtime/prepare.mjs",
     "check:editorial": "node --experimental-strip-types scripts/editorial-check.mjs --summary",
     "start": "next start",
     "test": "node --test --test-concurrency=1 tests/lab-*.test.mjs",

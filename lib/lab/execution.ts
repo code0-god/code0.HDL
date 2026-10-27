@@ -2,6 +2,8 @@ import type { LabFile, LabToolchain } from "./runtimes.ts";
 
 export type LabBackend = "browser" | "server";
 export type LabExecutionPhase = "loading" | "compiling" | "simulating";
+export type LabExecutionProgress = LabExecutionPhase |
+  "queued" | "chisel-loading" | "chisel-compiling" | "retrying" | "finishing";
 export type LabExecutionFailure =
   | "cancelled"
   | "timeout"
@@ -14,7 +16,7 @@ export type LabExecutionFailure =
 
 export interface LabExecutionOptions {
   readonly signal?: AbortSignal;
-  readonly onPhase?: (phase: LabExecutionPhase) => void;
+  readonly onPhase?: (phase: LabExecutionProgress) => void;
 }
 
 export interface LabExecutionResult {
@@ -48,7 +50,7 @@ export type VerilogWorkerResponse =
   | Readonly<{ type: "result"; result: LabExecutionResult }>;
 
 export function usesBrowserExecution(toolchain: LabToolchain | undefined): boolean {
-  return toolchain === "verilog" || toolchain === "bsv";
+  return toolchain === "verilog" || toolchain === "bsv" || toolchain === "chisel";
 }
 
 export function executionFailure(failure: LabExecutionFailure): LabExecutionResult {

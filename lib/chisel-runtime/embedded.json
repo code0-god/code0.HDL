@@ -1,0 +1,187 @@
+[
+  {
+    "name": "commons-compress-1.24.0.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE.txt",
+        "href": "/licenses/chisel/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE.txt",
+        "href": "/licenses/chisel/aeb20be2c77f3c9f6b45a35fac3a78cedca6d5ec2277162f8bc67c902420f68f.txt",
+        "text": "Apache Commons Compress\nCopyright 2002-2023 The Apache Software Foundation\n\nThis product includes software developed at\nThe Apache Software Foundation (https://www.apache.org/).\n\n---\n\nThe files in the package org.apache.commons.compress.archivers.sevenz\nwere derived from the LZMA SDK, version 9.20 (C/ and CPP/7zip/),\nwhich has been placed in the public domain:\n\n\"LZMA SDK is placed in the public domain.\" (http://www.7-zip.org/sdk.html)\n\n---\n\nThe test file lbzip2_32767.bz2 has been copied from libbzip2's source\nrepository:\n\nThis program, \"bzip2\", the associated library \"libbzip2\", and all\ndocumentation, are copyright (C) 1996-2019 Julian R Seward.  All\nrights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions\nare met:\n\n1. Redistributions of source code must retain the above copyright\n   notice, this list of conditions and the following disclaimer.\n\n2. The origin of this software must not be misrepresented; you must \n   not claim that you wrote the original software.  If you use this \n   software in a product, an acknowledgment in the product \n   documentation would be appreciated but is not required.\n\n3. Altered source versions must be plainly marked as such, and must\n   not be misrepresented as being the original software.\n\n4. The name of the author may not be used to endorse or promote \n   products derived from this software without specific prior written \n   permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS\nOR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE\nARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY\nDIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE\nGOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS\nINTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,\nWHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\nJulian Seward, jseward@acm.org\n"
+      }
+    ]
+  },
+  {
+    "name": "commons-io-2.15.0.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE.txt",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE.txt",
+        "href": "/licenses/chisel/d881568c91b929923350fa3b9db693a0b1e6ae9de972087822e4e87802561c6a.txt",
+        "text": "Apache Commons IO\nCopyright 2002-2023 The Apache Software Foundation\n\nThis product includes software developed at\nThe Apache Software Foundation (https://www.apache.org/).\n"
+      }
+    ]
+  },
+  {
+    "name": "commons-lang3-3.12.0.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE.txt",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE.txt",
+        "href": "/licenses/chisel/ee00a9534f25e735b92676cff420aa33d3ea196c8642ec93daa264225f3457df.txt",
+        "text": "Apache Commons Lang\nCopyright 2001-2021 The Apache Software Foundation\n\nThis product includes software developed at\nThe Apache Software Foundation (https://www.apache.org/).\n"
+      }
+    ]
+  },
+  {
+    "name": "commons-text-1.10.0.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE.txt",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE.txt",
+        "href": "/licenses/chisel/9d37a6e7eef7ed9f52cb64cd5327375abd01f5a426776acb14a900958b5d1053.txt",
+        "text": "Apache Commons Text\nCopyright 2014-2022 The Apache Software Foundation\n\nThis product includes software developed at\nThe Apache Software Foundation (https://www.apache.org/).\n"
+      }
+    ]
+  },
+  {
+    "name": "coursier-util_2.13-2.1.8.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE",
+        "href": "/licenses/chisel/1dcd34a384e31707af7678fd60bda296d03b4f9bf6be36a7d9d2e6c33c8b0860.txt",
+        "text": null
+      }
+    ]
+  },
+  {
+    "name": "jna-5.14.0.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE",
+        "href": "/licenses/chisel/521bb271ac56e0e29a1b1b688b94af17d00d378fc8e63478d8c8b2a7c4a229d0.txt",
+        "text": null
+      }
+    ]
+  },
+  {
+    "name": "joda-convert-2.2.0.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE.txt",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE.txt",
+        "href": "/licenses/chisel/7f5de9b8deae7e08fe5a0ec46526851642f57cd7c09d8ce936ab73adfd90c8c2.txt",
+        "text": "Joda Convert\nCopyright 2010-present Stephen Colebourne\n\nThis product includes software developed by\nJoda.org (https://www.joda.org/).\n\n\nJoda-Convert includes code from Google Guava, which is licensed as follows:\n\nCopyright (C) 2011 The Guava Authors\n\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except\nin compliance with the License. You may obtain a copy of the License at\n\nhttps://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License\nis distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express\nor implied. See the License for the specific language governing permissions and limitations under\nthe License.\n"
+      }
+    ]
+  },
+  {
+    "name": "joda-time-2.10.1.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE.txt",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE.txt",
+        "href": "/licenses/chisel/9a84172635a8bb2ef10aa795b104ed7a44bdc8577b7d9d292c2eca48f034bd94.txt",
+        "text": "=============================================================================\n= NOTICE file corresponding to section 4d of the Apache License Version 2.0 =\n=============================================================================\nThis product includes software developed by\nJoda.org (https://www.joda.org/).\n"
+      }
+    ]
+  },
+  {
+    "name": "plexus-utils-4.0.0.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE",
+        "href": "/licenses/chisel/1180002bf8d74a5f0d753d0c05f032423e6400235a7b0cf9389979864fa22ac3.txt",
+        "text": "This product includes software developed by the Indiana University \n  Extreme! Lab (http://www.extreme.indiana.edu/).\n\nThis product includes software developed by \nThe Apache Software Foundation (http://www.apache.org/).\n\nThis product includes software developed by \nThoughtWorks (http://www.thoughtworks.com).\n\nThis product includes software developed by \njavolution (http://javolution.org/).\n\nThis product includes software developed by \nRome (https://rome.dev.java.net/).\n"
+      }
+    ]
+  },
+  {
+    "name": "scala-compiler-2.13.16.jar",
+    "documents": [
+      {
+        "label": "LICENSE",
+        "href": "/licenses/chisel/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+        "text": null
+      },
+      {
+        "label": "NOTICE",
+        "href": "/licenses/chisel/50ce10d50898ba07e632c8913b34098521416d6eed480d44edca93bd92344a45.txt",
+        "text": "Scala\nCopyright (c) 2002-2025 EPFL\nCopyright (c) 2011-2025 Lightbend, Inc. dba Akka\n\nScala includes software developed at\nLAMP/EPFL (https://lamp.epfl.ch/) and\nAkka (https://akka.io/).\n\nLicensed under the Apache License, Version 2.0 (the \"License\").\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n\nThis software includes projects with other licenses -- see `doc/LICENSE.md`.\n"
+      }
+    ]
+  },
+  {
+    "name": "scala-library-2.13.16.jar",
+    "documents": [
+      {
+        "label": "LICENSE",
+        "href": "/licenses/chisel/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+        "text": null
+      },
+      {
+        "label": "NOTICE",
+        "href": "/licenses/chisel/50ce10d50898ba07e632c8913b34098521416d6eed480d44edca93bd92344a45.txt",
+        "text": "Scala\nCopyright (c) 2002-2025 EPFL\nCopyright (c) 2011-2025 Lightbend, Inc. dba Akka\n\nScala includes software developed at\nLAMP/EPFL (https://lamp.epfl.ch/) and\nAkka (https://akka.io/).\n\nLicensed under the Apache License, Version 2.0 (the \"License\").\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n\nThis software includes projects with other licenses -- see `doc/LICENSE.md`.\n"
+      }
+    ]
+  },
+  {
+    "name": "scala-reflect-2.13.16.jar",
+    "documents": [
+      {
+        "label": "LICENSE",
+        "href": "/licenses/chisel/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+        "text": null
+      },
+      {
+        "label": "NOTICE",
+        "href": "/licenses/chisel/50ce10d50898ba07e632c8913b34098521416d6eed480d44edca93bd92344a45.txt",
+        "text": "Scala\nCopyright (c) 2002-2025 EPFL\nCopyright (c) 2011-2025 Lightbend, Inc. dba Akka\n\nScala includes software developed at\nLAMP/EPFL (https://lamp.epfl.ch/) and\nAkka (https://akka.io/).\n\nLicensed under the Apache License, Version 2.0 (the \"License\").\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n\nThis software includes projects with other licenses -- see `doc/LICENSE.md`.\n"
+      }
+    ]
+  },
+  {
+    "name": "xbean-reflect-3.7.jar",
+    "documents": [
+      {
+        "label": "META-INF/LICENSE",
+        "href": "/licenses/chisel/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+        "text": null
+      },
+      {
+        "label": "META-INF/NOTICE",
+        "href": "/licenses/chisel/692188cda7c73e91e1a7ff52a92baa81107190fff71cab77ed8dd316053b5a08.txt",
+        "text": "\nApache XBean :: Reflect\nCopyright 2005-2010 The Apache Software Foundation\n\nThis product includes software developed at\nThe Apache Software Foundation (http://www.apache.org/).\n"
+      }
+    ]
+  }
+]

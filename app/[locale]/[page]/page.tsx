@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import CodeBlock from '@/components/docs/CodeBlock'
 import SiteFooter from '@/components/chrome/SiteFooter'
+import ChiselNotices from '@/components/lab/ChiselNotices'
 import { readSitePage } from '@/lib/site'
 import { localeAlternates } from '@/lib/seo'
 import { LOCALES, UI, asLocale } from '@/lib/i18n'
@@ -75,6 +76,7 @@ export default async function SiteContentPage({ params }: SitePageProps) {
             }}
             components={{ pre: CodeBlock }}
           />
+          {slug === 'licenses' && <ChiselNotices locale={known} />}
         </article>
 
         {dates.length > 0 && (

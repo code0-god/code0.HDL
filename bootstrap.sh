@@ -65,6 +65,10 @@ else
     ( cd "$HERE" && npm ci )
 fi
 
+STAGE="preparing the browser Chisel runtime"
+log "browser Chisel runtime"
+( cd "$HERE" && npm run prepare:chisel )
+
 STAGE="building the docs site"
 log "building the docs site"
 ( cd "$HERE" && PISTON_PUBLIC_URL="$PISTON_PUBLIC_URL" PISTON_GRADING_URL="$PISTON_GRADING_URL" npm run build )

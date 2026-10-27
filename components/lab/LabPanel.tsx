@@ -22,8 +22,9 @@ import {
 } from "@/lib/i18n";
 import { modeForFile } from "@/lib/lab/presets";
 import { executeLab } from "@/lib/lab/client";
-import type { LabBackend, LabExecutionPhase } from "@/lib/lab/execution";
+import type { LabBackend, LabExecutionProgress as LabExecutionPhase } from "@/lib/lab/execution";
 import { usesBrowserExecution } from "@/lib/lab/execution";
+import ChiselRuntimeNote from "./ChiselRuntimeNote";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import { toolchainForRuntime } from "@/lib/lab/runtimes";
 import type { LabFile } from "@/lib/lab/runtimes";
@@ -414,7 +415,7 @@ export default function LabPanel() {
             </span>
 
             {busy && (
-              <span aria-live="polite" className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#00ADB5]">
+              <span aria-live="polite" className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-[#00ADB5]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00ADB5]" />
                 {runningLabel}
               </span>
@@ -445,6 +446,7 @@ export default function LabPanel() {
           </div>
 
           {/* A different example would carry the reader's edits away with it. */}
+          {load?.runtime === "chisel" && <ChiselRuntimeNote locale={locale} />}
           {pending && (
             <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[#4a3a1c] bg-[#251f14] px-4 py-2.5 text-xs">
               <span className={`text-[#d7a65b] ${locale === "ko" ? "text-pretty [word-break:keep-all]" : ""}`}>

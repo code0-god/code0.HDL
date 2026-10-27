@@ -8,13 +8,14 @@ import WaveformView from "@/components/lab/WaveformView";
 import { UI, type Language, type Locale } from "@/lib/i18n";
 import { HDL_CHANGE_EVENT, rememberHdl, type HdlChangeDetail } from "@/lib/hdl-preference";
 import { executeLab } from "@/lib/lab/client";
-import type { LabExecutionPhase } from "@/lib/lab/execution";
+import type { LabExecutionProgress as LabExecutionPhase } from "@/lib/lab/execution";
 import { usesBrowserExecution } from "@/lib/lab/execution";
 import { modeForFile } from "@/lib/lab/presets";
 import { createRunIdentity } from "@/lib/lab/run-identity";
 import type { LabFile } from "@/lib/lab/runtimes";
 import { MONO, SYNTAX } from "@/lib/syntax";
 import { HomeResultTabs, type HomeDemoView } from "./HomeResultTabs";
+import ChiselRuntimeNote from "@/components/lab/ChiselRuntimeNote";
 
 const loadEditor = () => import("@/components/editor/CodeEditor");
 const CodeEditor = dynamic(loadEditor, { ssr: false });
@@ -343,6 +344,7 @@ export default function HomeDemoClient({
 
       {demo && shown ? (
         <>
+          {demo.id === "chisel" && <ChiselRuntimeNote locale={locale} />}
           {/* One header row over both panes. Side by side the left cell names
               the file and the right cell holds the result tabs; as tabs the
               left cell is gone and the file is the first tab. */}

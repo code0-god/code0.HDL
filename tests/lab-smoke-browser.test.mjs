@@ -15,6 +15,19 @@ const page = `<!doctype html><html><body><div data-home-demo><div class="cm-cont
 <script>
 window.addEventListener("code0hdl:load", async ({detail}) => {
   if (detail.command === "upload") await fetch("/api/lab/execute", {method: "POST", body: "source"});
+  if(detail.runtime === "chisel") {
+    const frame=document.createElement("iframe");
+    frame.src="/chisel/frame.html";
+    frame.hidden=true;
+    frame.onload=()=>frame.contentWindow.postMessage({type:"start",id:crypto.randomUUID(),request:detail},location.origin);
+    const receive=(event)=>{
+      if(event.source!==frame.contentWindow||event.data?.type!=="result")return;
+      window.removeEventListener("message",receive);frame.remove();
+    };
+    window.addEventListener("message",receive);
+    document.body.append(frame);
+    return;
+  }
   const worker = new Worker(detail.command === "missing" ? "/missing.js" : "/worker.js");
   worker.addEventListener("message", () => worker.terminate());
   worker.postMessage({type: "run", command: detail.command, files: detail.files});
@@ -26,6 +39,15 @@ const worker = `self.onmessage = ({data}) => {
     stderr: "", compileStderr: "", vcd: data.command === "vcd" ? btoa("$enddefinitions $end") : null
   }});
 };`;
+const framePage = `<!doctype html><script>
+window.addEventListener("message",({data})=>{
+  if(data?.type!=="start")return;
+  parent.postMessage({chisel:data.id,type:"result",result:{
+    stdout:data.request.command==="wrong"?"WRONG":"EXPECTED",stderr:"",compileStderr:"",
+    vcd:null,failed:data.request.command==="failed"
+  }},location.origin);
+});
+</script>`;
 
 function fixture(command, waveform = false) {
   return {
@@ -42,6 +64,9 @@ test("browser smoke checks actual Worker results and rejects regressions", { tim
     if (req.url === "/worker.js") {
       res.setHeader("Content-Type", "text/javascript");
       res.end(worker);
+    } else if (req.url === "/chisel/frame.html") {
+      res.setHeader("Content-Type", "text/html");
+      res.end(framePage);
     } else if (req.url === "/missing.js") {
       res.writeHead(404).end();
     } else {
@@ -69,6 +94,15 @@ test("browser smoke checks actual Worker results and rejects regressions", { tim
 
   await t.test("missing Worker assets fail rather than skip", async () => {
     await assert.rejects(smokeBrowser(origin, [fixture("missing")], 20_000), /worker|script|load/i);
+  });
+
+  await t.test("Chisel iframe smoke checks results, original input, removal and uploads", async () => {
+    const results = await smokeBrowser(origin, ["good", "wrong", "failed", "upload"].map((command) => ({
+      ...fixture(command), language: "chisel",
+    })), 20_000);
+    assert.deepEqual(results.map(({ ok }) => ok), [true, false, false, false]);
+    assert.ok(results.every(({ terminated, originalRequest, sameOrigin }) => terminated && originalRequest && sameOrigin));
+    assert.equal(results[3].executeCalls.length, 1);
   });
 
   await t.test("external origin does not start Next and owns only its browser", async () => {

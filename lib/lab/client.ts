@@ -31,7 +31,7 @@ const failure = (stderr: string): LabExecutionResult => ({
 });
 
 /**
- * Verilog and BSV run only in local Workers. Other toolchains retain the
+ * Public HDLs run only in local browser runtimes. Other toolchains retain the
  * lab-shell API. A local failure never uploads source as a fallback.
  */
 export async function executeLab(
@@ -43,6 +43,10 @@ export async function executeLab(
   if (options.signal?.aborted) return executionFailure("cancelled");
   if (usesBrowserExecution(toolchain)) {
     try {
+      if (toolchain === "chisel") {
+        const { executeChisel } = await import("./chisel-browser.ts");
+        return await executeChisel(command, files, options);
+      }
       if (toolchain === "bsv") {
         const { executeBsv } = await import("./bsv-browser.ts");
         return await executeBsv(command, files, options);

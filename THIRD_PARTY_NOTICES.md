@@ -38,6 +38,38 @@ the public manifest pins compiler provenance, all shipped asset hashes and the
 Worker's runtime source hashes. The full matching compiler/library licence tree,
 including linked runtime notices, ships beside the browser compiler.
 
+## Chisel browser runtime
+
+Public Chisel Run uses CheerpJ 4.3 / Java 17, loaded exclusively from
+`https://cjrtnc.leaningtech.com/4.3/loader.js` under the Community CDN terms.
+Credit: [CheerpJ by Leaning Technologies](https://cheerpj.com).
+CheerpJ runtime files are not mirrored. The operator must continue to satisfy
+the [Community License](https://cheerpj.com/docs/licensing.html).
+
+The complete 81-JAR inventory, licenses, source-release pointers and resolved
+parent POM chains are in `lib/chisel-runtime/licenses.json` and rendered at
+`/en/licenses#chisel-runtime` and `/ko/licenses#chisel-runtime`.
+`lib/chisel-runtime/embedded.json` preserves all embedded Apache NOTICE texts;
+full upstream license texts are shipped under `public/licenses/chisel/`.
+The source and served hashes are in `lib/chisel-runtime/upstream.json` and
+`manifest.json`. JAR bytes are fetched and verified during provisioning, not
+committed.
+
+The only modified upstream JAR is Scala 2.13.16's library: its `Array.copy`
+assignability guard distinguishes primitive from reference arrays through the
+MIT-licensed `ArrayCompatibility` helper. The reproducible patch and launcher
+sources are under `scripts/chisel-runtime/`. All other upstream JARs are
+unmodified. JNA's Apache-2.0 option is elected. The unmodified MPL-2.0
+`directories-26.jar` source is available at
+`https://repo.maven.apache.org/maven2/dev/dirs/directories/26/directories-26-sources.jar`.
+These components are not relicensed under the site's MIT terms.
+
+The ten previously unresolved artifacts were checked on 2026-10-27:
+plexus-classworlds, plexus-io, plexus-archiver, plexus-container-default,
+java-diff-utils and jansi inherit Apache-2.0; slf4j-api inherits MIT;
+jline and antlr4-runtime inherit BSD-3-Clause. zstd-jni declares BSD-2-Clause
+in its own published POM (not an inherited declaration).
+
 ## Installed into the execution sandbox
 
 These run inside the Piston container that executes reader-submitted code. They

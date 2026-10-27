@@ -1,7 +1,7 @@
 ---
 title: code0.HDL 소개
 description: code0.HDL이 다루는 내용과 문서 작성 원칙, 예제 실행 환경을 안내합니다.
-updated: 2026-10-25
+updated: 2026-10-27
 noAds: true
 ---
 
@@ -43,7 +43,15 @@ Verilog와 BSV는 브라우저의 Worker에서 Icarus Verilog와 BSC WebAssembly
 서버로 전송하지 않습니다. 두 언어의 서버 실행은 비활성화되어 있습니다.
 BDPI로 네이티브 C 함수를 연결하는 BSV 예제는 로컬 도구로 실행해야 합니다.
 
-Chisel 실행과 Practice 제출은 자체 호스팅한
+Chisel은 실행할 때마다 새 브라우저 iframe을 만들고
+[CheerpJ 4.3](https://cheerpj.com)의 Java 17로 실행합니다.
+첫 실행에는 Community CDN에서 Java 실행 도구를, 이 사이트에서 Chisel JAR을
+내려받습니다. 여러 탭에서 실행하면 차례로 처리하며, 중지를 누르면 현재 iframe을
+제거합니다. 초기화와 파일 준비는 단계마다 120초, 컴파일과 시뮬레이션은 단계마다
+180초를 넘기면 중지합니다. 응답이 없는 작업은 새 iframe에서 한 번만 다시 시도하며
+서버로 넘기지 않습니다.
+
+Practice 제출은 자체 호스팅한
 [Piston](https://github.com/engineer-man/piston) 샌드박스를 사용합니다.
 Practice의 비공개 테스트는 서버에서만 처리합니다. 제3자 실행 서비스로 코드를
 보내지 않습니다.
@@ -68,9 +76,10 @@ Practice의 비공개 테스트는 서버에서만 처리합니다. 제3자 실�
 한도는 서비스를 안정적으로 운영하기 위해 마련했으며, 운영 상황에 따라 변경할 수
 있습니다.
 
-도구 버전은 고정되어 있습니다. BSV에는 `bsc` 2026.01을 사용하며, Chisel에는
-Chisel 6.7.0과 `firtool` 1.154.0을 사용합니다. 각 언어에서 작성하거나 생성한
-Verilog는 Icarus Verilog로 시뮬레이션합니다.
+서버 도구 버전은 고정되어 있습니다. BSV에는 `bsc` 2026.01을 사용하며, Chisel
+채점에는 Chisel 6.7.0과 `firtool` 1.154.0을 사용합니다. 공개 Chisel 실행은
+Chisel 6.7.0과 chiseltest 6.0.0으로 JVM에서 시뮬레이션합니다. Verilog와 BSV의
+시뮬레이션에는 Icarus Verilog를 사용합니다.
 
 서버 실행이나 Practice 제출 시에는 코드가 서버로 전송됩니다. **비밀번호, API 키, 비공개 소스 코드,
 개인정보를 비롯한 기밀정보는 실행 샌드박스에 입력하지 마세요.** 전송된 코드를

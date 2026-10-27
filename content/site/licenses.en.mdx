@@ -1,7 +1,7 @@
 ---
 title: Licenses and third-party notices
 description: What code0.HDL licenses under MIT, what belongs to other projects, and which trademarks appear here for identification.
-updated: 2026-10-25
+updated: 2026-10-27
 noAds: true
 ---
 
@@ -51,7 +51,7 @@ the project's `THIRD_PARTY_NOTICES.md` file.
 | [Emscripten](https://emscripten.org/) | Browser compiler glue and linked C/C++ runtime | MIT / LLVM exceptions and component notices |
 | [`bsc`](https://github.com/B-Lang-org/bsc) | Browser BSV compilation and server-owned grading compilation | BSD-3-Clause at repository level; component notices retained |
 | [`browser_wasi_shim`](https://github.com/bjorn3/browser_wasi_shim) | Browser BSC filesystem and WASI interface | Apache-2.0 / MIT |
-| [Chisel](https://github.com/chipsalliance/chisel) | Chisel elaboration in the sandbox | Apache-2.0 |
+| [Chisel](https://github.com/chipsalliance/chisel) | Browser elaboration and server-owned grading | Apache-2.0 |
 | [CIRCT `firtool`](https://github.com/llvm/circt) | Lowering FIRRTL to Verilog | Apache-2.0 with LLVM exceptions |
 | [vscode-bsv grammar](https://github.com/mchanphilly/vscode-bsv) | BSV syntax highlighting; vendored under `vendor/bsv-grammar` | MIT, © 2023 Martin Chan |
 | [Next.js](https://github.com/vercel/next.js) · [React](https://github.com/facebook/react) · [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | The site itself | MIT |
@@ -71,9 +71,10 @@ Its [licence text](/wasm/bsc/2026.07.1-stp-1/COPYING) and
 [asset manifest](/wasm/bsc/2026.07.1-stp-1/manifest.json) are available beside
 the compiler. Matching compiler, solver, GHC, WASI and JavaScript dependency
 notices are retained under that asset directory's `LICENSES/`.
-The server toolchains remain installed in Piston containers for Chisel and
-Practice grading. Chisel's JVM toolchain and private grading materials are not
-downloaded into the browser.
+The server toolchains remain installed in Piston containers for Practice grading.
+Chisel public Run downloads its JVM libraries and executes with CheerpJ in the
+browser. The complete JAR inventory and notices appear below; private grading
+materials are never included.
 
 ## Trademarks and affiliation
 

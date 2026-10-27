@@ -193,7 +193,7 @@ test("a browser without Worker support reports unavailability instead of uploadi
   assert.equal(calls(), 0);
 });
 
-test("Chisel keeps the existing server shell payload and waveform normalization", asyncTest, async () => {
+test("C keeps the existing server shell payload and waveform normalization", asyncTest, async () => {
   const requests = [];
   const controller = new AbortController();
   globalThis.fetch = async (url, options) => {
@@ -203,7 +203,7 @@ test("Chisel keeps the existing server shell payload and waveform normalization"
       run: { code: 0, stdout: "hello\n---BEGIN VCD---\neA==\n---END VCD---\n", stderr: "warning\n" },
     });
   };
-  const result = await executeLab(command, files, "chisel", { signal: controller.signal });
+  const result = await executeLab(command, files, "c", { signal: controller.signal });
   assert.deepEqual(result, {
     stdout: "hello", stderr: "warning\n", compileStderr: "compile warning",
     vcd: "eA==", failed: false, message: undefined,
@@ -212,22 +212,17 @@ test("Chisel keeps the existing server shell payload and waveform normalization"
   assert.equal(requests[0].url, "/api/lab/execute");
   assert.equal(requests[0].options.signal, controller.signal);
   assert.deepEqual(JSON.parse(requests[0].options.body), {
-    language: "lab", toolchain: "chisel",
+    language: "lab", toolchain: "c",
     files: [{ name: "main.sh", content: command }, ...files],
   });
 });
 
-test("Chisel remains server-backed by default", asyncTest, async () => {
-  const seen = [];
+test("Chisel rejects unsupported shell commands without uploading source", asyncTest, async () => {
+  const calls = forbidServer();
   let constructions = 0;
   installWorker(() => { constructions++; });
-  globalThis.fetch = async (_url, options) => {
-    seen.push(JSON.parse(options.body).toolchain);
-    return Response.json({ run: { code: 0, stdout: "ok\n", stderr: "" } });
-  };
-  for (const language of ["chisel"]) {
-    assert.equal((await executeLab("echo ok", files, language)).failed, false);
-  }
-  assert.deepEqual(seen, ["chisel"]);
+  const result = await executeLab("echo ok", [{ name: "Main.scala", content: "object Main {}" }], "chisel");
+  assert.equal(result.failure, "unsupported-command");
+  assert.equal(calls(), 0);
   assert.equal(constructions, 0);
 });

@@ -2,8 +2,8 @@
 /**
  * Real-execution smoke against a running site: the candidate a deploy is about
  * to swap in, or production. No site or executor is started or mocked here; the
- * browser-only Runs use the site's native Workers in headless Chrome; Chisel
- * and grading use /api/lab/execute and /api/practice/grade.
+ * browser-only Runs use the site's native Workers and CheerpJ iframes in
+ * headless Chrome; grading uses /api/practice/grade.
  *
  *   node scripts/smoke-live.mjs --origin https://hdl.code0.ai.kr [--sha <commit>] [--grade] [--out <file.json>]
  *
@@ -32,7 +32,7 @@ try {
 }
 const TIMEOUT = Number(args.timeout ?? 120_000);
 process.env.LAB_BASE_URL = origin;
-const { allExamples, combinedOutput, extractWaveform, headers } = await import("../tests/lab-helpers.mjs");
+const { allExamples, headers } = await import("../tests/lab-helpers.mjs");
 
 /** One small, finite example per HDL; its example.yaml carries the expected output. */
 const EXAMPLES = [
@@ -115,30 +115,13 @@ for (const [language, topic, id] of EXAMPLES) {
     headers: headers(),
     body: JSON.stringify({ language: "lab", toolchain: language, files: [{ name: "main.sh", content: example.command }, ...example.files] }),
   });
-  if (language === "verilog" || language === "bsv") {
-    step(`${language} public API requires browser execution`, status === 400 && body?.error === "browser_execution_required", {
-      status, error: body?.error ?? null,
-    });
-    browserCases.push({ language, topic, id, example });
-    continue;
-  }
-  const run = body?.run;
-  const backendError = status !== 200 || !run;
-  const exited = run?.code === 0 && !run?.signal;
-  const stdout = run?.stdout ?? "";
-  const expectedOut = example.expect?.stdout ? new RegExp(example.expect.stdout).test(stdout) : true;
-  const waveformOk = example.waveform ? extractWaveform(stdout)?.toString("utf8").includes("$enddefinitions") === true : true;
-  step(`${language}/${topic}#${id} executes with the expected output`, !backendError && exited && expectedOut && waveformOk, {
-    status,
-    backendError: backendError ? (body?.message ?? body?.error ?? "no run result") : null,
-    exit: run?.code ?? null,
-    expectedOutput: expectedOut,
-    waveform: example.waveform ? waveformOk : "not declared",
-    tail: combinedOutput(run).trim().split("\n").slice(-2),
+  step(`${language} public API requires browser execution`, status === 400 && body?.error === "browser_execution_required", {
+    status, error: body?.error ?? null,
   });
+  browserCases.push({ language, topic, id, example });
 }
 try {
-  for (const result of await smokeBrowser(origin, browserCases, TIMEOUT)) {
+  for (const result of await smokeBrowser(origin, browserCases, Math.max(TIMEOUT, 1_320_000))) {
     step(`${result.language}/${result.topic}#${result.id} executes with the expected output`, result.ok, result);
   }
 } catch (error) {
