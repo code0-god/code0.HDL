@@ -1,0 +1,145 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "f50d8c6a3069548f67b2e9fd4173128466c92ebc1f98781d05cc56141734cb66",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "10000001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00010001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "11010111"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "01111110"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "11111111"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "10101010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 7,
+      "values": [
+        "01000111"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "all-zero frame failed",
+      "signals": [
+        "dut.allZero"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "ready-only parity failed",
+      "signals": [
+        "dut.readyOnly"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "code field parity failed",
+      "signals": [
+        "dut.codeOne"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "sample frame failed",
+      "signals": [
+        "dut.sample"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "body with even parity failed",
+      "signals": [
+        "dut.fieldsWithoutReady"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "all-fields frame failed",
+      "signals": [
+        "dut.allFields"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 6,
+      "message": "alternating frame failed",
+      "signals": [
+        "dut.alternating"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 7,
+      "message": "mixed frame failed",
+      "signals": [
+        "dut.mixed"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

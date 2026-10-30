@@ -1,8 +1,8 @@
 /**
- * Per-IP request budget for the anonymous lab endpoints.
+ * Per-IP request budget for anonymous observation comparisons.
  *
- * ponytail: in-process fixed window, single self-hosted node. Move to Redis
- * only if the lab ever runs more than one instance.
+ * In-process budget for one site instance. Multiple replicas have independent
+ * budgets; enforce a shared limit at the reverse proxy when scaling out.
  */
 const hits = new Map<string, number[]>();
 

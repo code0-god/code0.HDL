@@ -6,6 +6,7 @@ import { allExamples } from "./lab-helpers.mjs";
 import { parseBsvCommand } from "../lib/lab/bsv-command.ts";
 import { PRESETS } from "../lib/lab/presets.ts";
 import { listPracticeProblems } from "../lib/practice.ts";
+import { loadObservationPlan } from "../lib/practice-observation-server.ts";
 
 const files = [{ name: "Main.bsv", content: "package Main; module mkTop(Empty); endmodule endpackage" }];
 const compile = "bsc -verilog -g mkTop Main.bsv";
@@ -77,6 +78,15 @@ test("a complete BSV run links only the requested compiled top", () => {
   assert.deepEqual(parseBsvCommand(
     command.replace("-e mkTop", "-e mkMissing"), files,
   ), { ok: false, failure: "invalid-input" });
+});
+
+test("Practice links a supplied observation top after compiling only the learner DUT", () => {
+  const problem = listPracticeProblems("en", "bsv").find((item) => item.id === "first-steps/intro-counter");
+  const observer = loadObservationPlan("bsv", problem.id);
+  const plan = parseBsvCommand(observer.command, [problem.starter, ...observer.files]);
+  assert.equal(plan.ok, true);
+  assert.equal(plan.simulation.top, "mkTestbench");
+  assert.equal(plan.steps[0].top, observer.top);
 });
 
 for (const input of [

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 import { executeLab } from "@/lib/lab/client";
+import { submitPractice } from "@/lib/practice-submit";
 import type { LabBackend, LabExecutionProgress as LabExecutionPhase } from "@/lib/lab/execution";
 import { usesBrowserExecution } from "@/lib/lab/execution";
 import ChiselRuntimeNote from "@/components/lab/ChiselRuntimeNote";
@@ -90,7 +91,7 @@ export function PracticeWorkspace({
   const browserRun = useRef<AbortController | null>(null);
   const dirty = source !== starter;
   const locked = busy !== "idle";
-  const canStop = busy === "running" && runningBackend === "browser";
+  const canStop = busy !== "idle" && runningBackend === "browser";
   const resultsMaxHeight = Math.min(
     RESULTS_MAX_HEIGHT,
     Math.max(RESULTS_MIN_HEIGHT, workspaceHeight - 320),
@@ -185,6 +186,7 @@ export function PracticeWorkspace({
     setRunningBackend(null);
     setPhase(null);
     setRunOutcome("stopped");
+    if (busy === "submitting") setGradeError(executionCopy.failure.cancelled);
     setLines((current) => [
       ...current,
       { kind: "command", text: runCommand },
@@ -200,21 +202,38 @@ export function PracticeWorkspace({
     setGrade(null);
     setGradeError("");
     setRunOutcome("idle");
-    if (source === starter) {
-      // Nothing to grade yet; say so instead of spending an executor slot on
-      // code the learner has not touched.
-      recordPracticeAttempt(storageId, false);
-      setGrade({ passed: false, stdout: strings.starterUnchanged, stderr: "", compileStderr: "" });
-      setBusy("idle");
-      return;
-    }
     const identity = requestIdentity.current.begin();
+    const controller = new AbortController();
+    browserRun.current = controller;
+    setRunningBackend("browser");
+    setPhase("loading");
     try {
-      const response = await fetch("/api/practice/grade", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId, language, source }),
+      const { response, execution } = await submitPractice({
+        problemId, language, locale, source, starter,
+      }, {
+        signal: controller.signal,
+        onPhase: (nextPhase) => {
+          if (requestIdentity.current.isCurrent(identity)) setPhase(nextPhase);
+        },
       });
+      if (!requestIdentity.current.isCurrent(identity)) return;
+      if (execution) {
+        if (execution.failure) {
+          setGradeError(execution.failure === "invalid-input"
+            ? strings.gradeErrors["invalid practice source"]
+            : executionMessage(execution, locale) ?? strings.submitError);
+          return;
+        }
+        const message = executionMessage(execution, locale);
+        recordPracticeAttempt(storageId, false);
+        setGrade({ passed: false, stdout: execution.stdout, compileStderr: execution.compileStderr,
+          stderr: [execution.stderr, message].filter(Boolean).join("\n") });
+        return;
+      }
+      if (!response) {
+        setGradeError(strings.submitError);
+        return;
+      }
       const payload: unknown = await response.json();
       if (!requestIdentity.current.isCurrent(identity)) return;
       const parsed = GradeResponseSchema.safeParse(payload);
@@ -241,7 +260,12 @@ export function PracticeWorkspace({
       if (!requestIdentity.current.isCurrent(identity)) return;
       setGradeError(strings.requestError);
     } finally {
-      if (requestIdentity.current.isCurrent(identity)) setBusy("idle");
+      if (requestIdentity.current.isCurrent(identity)) {
+        browserRun.current = null;
+        setRunningBackend(null);
+        setPhase(null);
+        setBusy("idle");
+      }
     }
   }
 
@@ -262,7 +286,7 @@ export function PracticeWorkspace({
   }
 
   const status = busy === "running" ? (phase ? executionCopy.phase[phase] : strings.running)
-    : busy === "submitting" ? strings.submitting
+    : busy === "submitting" ? (phase ? executionCopy.phase[phase] : strings.submitting)
       : runOutcome === "stopped" ? executionCopy.stopped
         : gradeError ? strings.unverified
           : runOutcome === "failed" ? strings.runFailed

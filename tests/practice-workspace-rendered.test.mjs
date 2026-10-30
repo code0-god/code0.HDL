@@ -19,7 +19,11 @@ async function detail(id = FIRST, width = 1280) {
 }
 
 async function editSource(text = " ") {
-  await evaluate(`document.querySelector(".cm-content").focus()`);
+  await evaluate(`(() => {
+    const editor = document.querySelector(".cm-content");
+    editor.focus();
+    editor.cmTile.root.view.dispatch({ selection: { anchor: "package Main;".length } });
+  })()`);
   await harness.send("Input.insertText", { text });
   await waitFor(`localStorage.getItem("code0hdl:practice-drafts:v1") !== null`);
 }
@@ -160,7 +164,12 @@ test("result panel owns scrolling and tabs use roving keyboard focus", async () 
   await detail();
   await editSource();
   const longOutput = Array.from({ length: 100 }, (_, index) => `line-${index}`).join("\\n");
-  await evaluate(`window.fetch = async () => ({ ok: true, json: async () => ({ passed: false, stdout: ${JSON.stringify(longOutput)}, stderr: "", compileStderr: "" }) })`);
+  await evaluate(`(() => {
+    const nativeFetch = window.fetch;
+    window.fetch = (input, options) => String(input) === "/api/practice/grade"
+      ? Promise.resolve(Response.json({ passed: false, stdout: ${JSON.stringify(longOutput)}, stderr: "", compileStderr: "" }))
+      : nativeFetch(input, options);
+  })()`);
   await evaluate(`document.querySelector('[data-practice-toolbar]').querySelectorAll('button')[1].click()`);
   await waitFor(`document.querySelector('[data-practice-workspace]').getAttribute('aria-busy') === "false" && document.querySelector('[role="tabpanel"]')?.scrollHeight > document.querySelector('[role="tabpanel"]')?.clientHeight`);
 

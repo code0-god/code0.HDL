@@ -11,18 +11,9 @@ elif [ "$#" -ne 0 ]; then
   exit 2
 fi
 
-# bsc comes from PATH where a developer installed it, and otherwise from the
-# package bootstrap.sh staged for the sandbox under infra/piston/data: the same
-# build the graders run against, with the environment file that package ships.
-# A missing compiler is an error here, never a skipped check.
+# Offline authoring requires native bsc; production never runs this script.
 if ! command -v bsc >/dev/null 2>&1; then
-  staged=$(ls -d "$root"/infra/piston/data/packages/bsv/*/ 2>/dev/null | sort | tail -1)
-  if [ -n "$staged" ] && [ -f "$staged/environment" ] && [ -x "$staged/bin/bsc" ]; then
-    # shellcheck disable=SC1091
-    ( cd "$staged" && . ./environment && cd "$root" && exec bash "$0" "$@" )
-    exit $?
-  fi
-  echo "$0: bsc is not on PATH and no staged bsv package was found under infra/piston/data/packages/bsv; install bsc or run ./bootstrap.sh first" >&2
+  echo "$0: install native bsc and put it on PATH" >&2
   exit 127
 fi
 
@@ -51,7 +42,7 @@ while IFS= read -r grader; do
   generated="$build/mkTestbench.v"
   [ "$(grep -Ec '^[[:space:]]*module[[:space:]]+mkTestbench([[:space:](]|$)' "$generated")" -eq 1 ]
   [ "$(grep -Ec "^[[:space:]]*module[[:space:]]+$top([[:space:](]|$)" "$generated")" -eq 0 ]
-  grep -Eq "[[:space:]]$top[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(" "$generated"
+  grep -Eq "[[:space:]]${top}[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(" "$generated"
 
   normalized="$build/TrustedTestbench.v"
   awk '
@@ -69,3 +60,7 @@ while IFS= read -r grader; do
     cp "$generated" "$target"
   fi
 done < <(find "$root/practice/bsv" -type d -name grader | sort)
+
+# Generate expectation-free browser programs and private reference traces for
+# every HDL from the same authored checker corpus. Never edit these by hand.
+node "$root/scripts/practice-observation/generate.mjs" "$@"

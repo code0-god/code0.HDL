@@ -1,0 +1,43 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "4a61929b11ee52949de283aa9d2f6b22edab1b31652769079bde0ecf2db32a4f",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "01101011"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "11000011"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "wrapper hid the first imported value",
+      "signals": [
+        "dut.read"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "wrapper hid the second imported value",
+      "signals": [
+        "dut.read"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

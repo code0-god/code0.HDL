@@ -1,0 +1,145 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "d8d3979129b34d5cf265097f75db3230d403f0266cd4552468d1064a8e35d980",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "110"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "111"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "110"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 7,
+      "values": [
+        "111"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "fetch advance: expected Decode, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 1,
+      "message": "decode advance: expected Execute, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 2,
+      "message": "execute advance: expected Retire, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 3,
+      "message": "retire wrap: expected Fetch, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 4,
+      "message": "fetch stall: expected Fetch, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 5,
+      "message": "decode stall: expected Decode, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 6,
+      "message": "execute stall: expected Execute, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 7,
+      "message": "retire stall: expected Retire, got %0d",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    }
+  ]
+}

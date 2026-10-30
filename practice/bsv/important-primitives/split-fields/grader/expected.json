@@ -1,0 +1,69 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "239e94fe7eb5f7d83afc2b4552efa16fbcfd78d4c0c3661ed9d86e2903e41bf1",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "1010",
+        "01011100"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "0001",
+        "01111110"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "1111",
+        "00000000"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "first frame was split at the wrong boundary",
+      "signals": [
+        "kindA",
+        "payloadA"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "second frame was split at the wrong boundary",
+      "signals": [
+        "kindB",
+        "payloadB"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "third frame was split at the wrong boundary",
+      "signals": [
+        "kindC",
+        "payloadC"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

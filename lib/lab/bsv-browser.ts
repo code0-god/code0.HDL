@@ -13,7 +13,7 @@ export function executeBsv(
   const parsed = parseBsvCommand(command, files);
   if (!parsed.ok) return Promise.resolve(executionFailure(parsed.failure));
   return executeBrowserWorker(
-    () => new Worker("/wasm/bsc/2026.07.1-stp-1/worker.js", { type: "module" }),
+    () => new Worker("/wasm/bsc/2026.07.1-stp-1/worker.js?observation=1", { type: "module" }),
     { type: "run", command, files: parsed.files }, options,
   );
 }

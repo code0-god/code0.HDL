@@ -45,7 +45,7 @@ export function problemHome(language, problemId) {
   return chaptersFor(language).find((chapter) => (chapter.meta.problems ?? []).includes(problemId)) ?? null;
 }
 
-// The execute route refuses a request with no Origin, so every call declares
+// The grade route refuses a request with no Origin, so every call declares
 // one. BASE is same-origin, which the route allows without an allowlist entry.
 //
 // Each request also claims a distinct client IP so the per-IP rate limit does
@@ -60,29 +60,7 @@ export function headers() {
   };
 }
 
-export async function executeRaw(payload) {
-  const res = await fetch(`${BASE}/api/lab/execute`, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify(payload),
-  });
-  return { status: res.status, body: await res.json() };
-}
-
-export function execute(language, files, stdin = "") {
-  return executeRaw({ language, files, stdin });
-}
-
-/**
- * Chisel's printf lands on stderr, not stdout — firtool lowers it to
- * $fwrite(32'h80000002, ...). Checking only stdout makes a working design look
- * silent, so treat both streams as program output.
- */
-export function combinedOutput(run) {
-  return `${run?.stdout ?? ""}\n${run?.stderr ?? ""}`;
-}
-
-/** Piston returns no files, so `run` base64s dump.vcd onto stdout. */
+/** Decode a framed waveform in historical fixtures; browser jobs return VCD directly. */
 export function extractWaveform(stdout) {
   const match = /---BEGIN VCD---\n([\s\S]*?)\n---END VCD---/.exec(stdout ?? "");
   return match ? Buffer.from(match[1], "base64") : null;
@@ -138,11 +116,3 @@ export function allExamples() {
   );
 }
 
-/**
- * Runs a doc example the way the panel does: through the lab shell, with the
- * doc's command as the entry script. The lab shell is the only runtime that
- * carries both the JVM setup Chisel needs and the VCD marker wrapper.
- */
-export function runDocExample(example) {
-  return execute("lab", [{ name: "main.sh", content: example.command }, ...example.files]);
-}

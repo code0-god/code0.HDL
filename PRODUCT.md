@@ -50,7 +50,7 @@ Learn is one textbook per course, with one table of contents, one reading order 
 
 Each language has its own Practice index grouped by chapter. Every problem provides starter source, Run, Submit, Reset, progressive hints, diagnostics or output, and a waveform when execution produces one. Passing is decided by server-owned hidden checks against a functional contract, never by matching the reference source; a different implementation with the same behaviour passes.
 
-Each language carries two independent-design checkpoints with no finished code in the starter: a selectable combinational operator and a 4-bit counter with a synchronous clear that wins over enable. Problem copy states the contract (ports, widths, select mapping, priority, sampling time, boundary cases), the editable region, and completion conditions a hard-coded sample cannot satisfy. Failed submissions report the first mismatch within the public contract; hidden graders and reference solutions never reach the browser.
+Each language carries two independent-design checkpoints with no finished code in the starter: a selectable combinational operator and a 4-bit counter with a synchronous clear that wins over enable. Problem copy states the contract (ports, widths, select mapping, priority, sampling time, boundary cases), the editable region, and completion conditions a hard-coded sample cannot satisfy. Failed submissions report the first mismatch within the public contract; expected values and reference solutions never reach the browser; test inputs and observation sequences may be visible.
 
 The problem page keeps the loop visible: a link back to the textbook chapter that teaches the problem, previous and next in launch order, draft source and solved state in this browser only. A problem opened from a chapter shows that chapter as its context and returns to it; the same problem opened from the index keeps index navigation. Launch order and reading order are separate on purpose; the link between them is the chapter's `problems` list.
 
@@ -65,8 +65,8 @@ The problem page keeps the loop visible: a link back to the textbook chapter tha
 
 - Reading, running, solving, and submitting require no account. No authentication, database, profiles, ranking, streaks, badges, or social mechanics.
 - Drafts, solved state, chapter check results, and the last-opened chapter per course use localStorage under versioned keys; nothing syncs across devices. Records of the old lessons are carried into their chapters by an idempotent migration that never deletes the old keys; a chapter counts only its own current checks, so a visit or an answer to a check that no longer exists never completes it. Running an example records nothing. Concept checks, example runs, and graded passes are separate records that are never merged into a single "complete".
-- Submitted source is processed temporarily by the server and is not retained.
-- Verilog and BSV Run use dedicated browser Workers with bundled Icarus and BSC WebAssembly. Server execution and automatic upload fallback are disabled for both. BSV native C/BDPI linking is unsupported and reports a local error. Chisel Run uses the same-origin API. Practice Submit always retains server-owned public compilation and hidden grading in separate executor roles.
+- Source stays in the browser for Run and Submit. Submit sends only a versioned observation trace; the server does not retain it.
+- Verilog and BSV use dedicated browser Workers with bundled Icarus and BSC WebAssembly. Chisel uses a fresh CheerpJ iframe per job. Run and Submit never execute code on the server or upload source as a fallback. BSV native C/BDPI linking is unsupported. The server only compares observations with private expected values.
 - Grading rejects realistic wrong answers and explains failures. Adversarial anti-cheat protection is out of scope.
 - No waveform grading, no account, no promise of one grader kind per problem.
 

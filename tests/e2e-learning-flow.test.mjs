@@ -1,17 +1,14 @@
 /**
- * One learner's path through each HDL course in a real browser against a live
- * Piston: choose the course, open its first chapter and run the first example,
+ * One learner's path through each HDL course in a real browser:
+ * choose the course, open its first chapter and run the first example,
  * then in a chapter with a graded problem predict before running, run, change
  * the code and see the result change, answer the follow-up check, open the
  * chapter's Practice problem, get it graded, return to the textbook and move
  * on to the next chapter. Each course is walked on its own; one passing
  * language says nothing about the others.
  *
- * Requires Chrome and Piston (./bootstrap.sh); the harness builds and starts its
- * own app, pointed at PISTON_PUBLIC_URL / PISTON_GRADING_URL (default
- * localhost:2000). Run with `npm run test:e2e`. It is not a lab-* suite on
- * purpose: `npm test` is the production deploy gate, and a browser walk that
- * needs Chrome and an executor on that port does not belong in it.
+ * Requires Chrome and prepared Chisel assets; the harness starts its own app.
+ * Run with `npm run test:e2e`. Browser execution and comparison remain separate.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -20,8 +17,6 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { createRenderedNext } from "./helpers/rendered-next.mjs";
 
-process.env.PISTON_PUBLIC_URL ??= "http://localhost:2000";
-process.env.PISTON_GRADING_URL ??= process.env.PISTON_PUBLIC_URL;
 // Each course is walked by a different learner. Behind one trusted proxy hop
 // the app charges executions to the forwarded address, so the three walks get
 // a budget each instead of sharing the 12-per-minute budget of one client.
@@ -109,7 +104,7 @@ async function runExample(id, pattern) {
 async function replaceInEditor(root, select, text) {
   const at = await harness.evaluate(`(() => {
     const content = document.querySelector(${JSON.stringify(`${root} .cm-content`)});
-    const view = content.cmView?.view ?? content.cmTile?.view;
+    const view = content.cmTile?.root?.view ?? content.cmView?.view;
     const from = view.state.doc.toString().indexOf(${JSON.stringify(select)});
     if (from < 0) return -1;
     view.focus();
@@ -133,12 +128,10 @@ async function answer(check, response) {
   await harness.waitFor(`document.querySelector("${root} [role=status]").textContent.includes("✓")`);
 }
 
-for (const [index, flow] of FLOWS.entries()) {
+for (const flow of FLOWS) {
   test(`${flow.language}: course, first chapter, predict, run, change, check, Practice, grade, back, next`, { timeout: 1_800_000 }, async () => {
     const { language, locale, first, loop } = flow;
     const base = `/learn/${locale}/${language}`;
-    await harness.send("Network.enable");
-    await harness.send("Network.setExtraHTTPHeaders", { headers: { "x-forwarded-for": `10.77.0.${index + 1}` } });
 
     // Choose the course and start it: the first chapter opens, and its first example runs.
     await harness.navigate(base, { width: 1280, locale, ready: `document.querySelector("[data-learn-start], [data-learn-continue]") !== null` });

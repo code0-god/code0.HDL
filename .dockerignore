@@ -1,0 +1,17 @@
+.git
+.github
+.omo
+.omx
+.next*
+node_modules
+.cache
+infra/piston
+infra/wasm
+reports
+tests
+*.log
+.env*
+!.env.example
+.DS_Store
+tsconfig.tsbuildinfo
+.bootstrap-site.*

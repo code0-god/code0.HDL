@@ -1,6 +1,6 @@
 ---
 title: Privacy policy
-description: What code0.HDL processes, how code sent to the execution sandbox is handled, which cookies are used, and the choices available to you.
+description: What code0.HDL processes, how browser execution and observation traces are handled, which cookies are used, and the choices available to you.
 effective: 2026-10-27
 updated: 2026-10-27
 noAds: true
@@ -19,8 +19,7 @@ analytics tool. No page-view statistics are collected through an analytics
 service.
 
 **Running an example.** Verilog, BSV and Chisel Run process source on your device
-without sending it to the execution API. Practice Submit sends
-source to the server. To limit excessive server requests,
+without uploading it. Practice Submit also runs locally and sends only an observation trace to the server. To limit excessive server requests,
 the times of recent requests are held briefly in memory, keyed by IP address.
 Submitted code and execution results are not part of that record.
 
@@ -40,26 +39,16 @@ Chisel runs in a new same-origin iframe using CheerpJ 4.3 / Java 17.
 Java runtime files are fetched from `cjrtnc.leaningtech.com`; that CDN receives
 the network information needed to serve them, including your IP address.
 Chisel JARs come from this site. The site does not upload the learner's source
-to either service for public Run. CheerpJ uses browser storage for its local
+to either service for Run or Submit. CheerpJ uses browser storage for its local
 filesystem. Completed jobs clean their files; files left by Stop or a closed
 tab are cleared before the next Chisel job. Browser caches may retain runtime
 files. Clearing this site's browser data removes its local execution storage.
 
-If you submit a Practice answer, source is
-sent to a self-hosted [Piston](https://github.com/engineer-man/piston) sandbox.
-It is not sent to a third-party execution service. The following points apply
-to server execution:
+Practice Submit sends a versioned record of observed circuit outputs to this site, without the source code. The server compares it with expected values stored privately and returns the first mismatch or a passing result. The server does not execute the submission.
 
-- Submitted code is not stored. The service uses no database.
-- Files created during a run are removed when the job ends, and compile and run
-  results are returned in the response without being stored separately.
-- Submitted code and execution results are not written to logs.
-- Submitted code is not published and is not used as training data.
-
-**Do not submit passwords, API keys, proprietary source code, personal
-information, or other confidential data to server execution or Practice
-grading.** Browser execution does not change the site's existing draft-storage
-or page-loading behavior.
+- Observation traces and comparison results are not stored in a database or written to application logs.
+- Draft source and solved state remain in this browser's localStorage; they do not sync across devices.
+- Browser jobs clean temporary execution files when they finish. Stopped Chisel jobs are cleaned before the next job.
 
 ## Cookies
 
@@ -87,7 +76,7 @@ requires it, and ad personalisation can be managed at
 
 - Information used for rate limiting: held in memory only and discarded shortly
   after.
-- Submitted code and execution results: not retained.
+- Observation traces and comparison results: not retained by the server.
 - Server access logs: kept for as long as operating the service and responding to
   misuse requires, then deleted.
 

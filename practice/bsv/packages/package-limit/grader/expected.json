@@ -1,0 +1,307 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "dc6daa5fbb51cc49513e35e200a8c1fcc8f16a344476db6e5b28e8229eafda3a",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00001100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00000011"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00001001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00000110"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00000110"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00001001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00000011"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00001100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00001100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00001100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 7,
+      "values": [
+        "00001100",
+        "00000100",
+        "1",
+        "00000000"
+      ],
+      "masks": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "meter did not accumulate up to its private budget",
+      "signals": [
+        "meter.total"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "meter reported full before reaching its private budget",
+      "signals": [
+        "meter.full"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "remaining did not track the private budget",
+      "signals": [
+        "meter.remaining"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "meter charged past its private budget",
+      "signals": [
+        "meter.total"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "caller ran after the meter reached its private budget",
+      "signals": [
+        "accepted"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "meter did not report full at its private budget",
+      "signals": [
+        "meter.full"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 6,
+      "message": "remaining did not reach zero at the private budget",
+      "signals": [
+        "meter.remaining"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 7,
+      "message": "meter did not settle at its private budget",
+      "signals": [
+        "meter.total",
+        "accepted",
+        "meter.full",
+        "meter.remaining"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

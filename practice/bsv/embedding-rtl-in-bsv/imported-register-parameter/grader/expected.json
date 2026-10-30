@@ -1,0 +1,43 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "521fad9139106def1611c58b7521de0488591deaaf08d1fcc4a68bb8cdf3e159",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00101010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "01101101"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "wrapper passed the wrong RTL init parameter",
+      "signals": [
+        "dut.read"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "wrapper did not preserve imported writes",
+      "signals": [
+        "dut.read"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

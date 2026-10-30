@@ -1,0 +1,284 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "c9635849be12034719b2cde81da646ff7109e2a6ec829cbfc16e90a8c451e231",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00000001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00000011"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "00000110"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "00001010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 7,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 8,
+      "values": [
+        "00001010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 9,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 10,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 11,
+      "values": [
+        "00001010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 12,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "the collecting phase ended before four values were taken",
+      "signals": [
+        "unit.filling"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "a total was emitted before the collecting phase ended",
+      "signals": [
+        "unit.emitted"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "the first value was not accumulated",
+      "signals": [
+        "unit.total"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "the second value was not accumulated",
+      "signals": [
+        "unit.total"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "the third value was not accumulated",
+      "signals": [
+        "unit.total"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "the collecting phase did not end after four values",
+      "signals": [
+        "unit.filling"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 6,
+      "message": "the fourth value was not accumulated",
+      "signals": [
+        "unit.total"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 7,
+      "message": "the total was emitted while fill still owned the cycle",
+      "signals": [
+        "unit.emitted"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 8,
+      "message": "drain never took its turn after fill finished",
+      "signals": [
+        "unit.emitted"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 9,
+      "message": "drain did not clear the accumulator it consumed",
+      "signals": [
+        "unit.total"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 10,
+      "message": "the collecting phase restarted on its own",
+      "signals": [
+        "unit.filling"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 11,
+      "message": "the emitted total did not remain stable after drain",
+      "signals": [
+        "unit.emitted"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 12,
+      "message": "the drained accumulator did not remain empty",
+      "signals": [
+        "unit.total"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

@@ -11,7 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const source = join(root, "scripts/chisel-runtime");
 const upstream = JSON.parse(await readFile(join(root, "lib/chisel-runtime/upstream.json"), "utf8"));
 const destination = resolve(process.env.CHISEL_RUNTIME_DIR ?? join(root, ".cache/chisel-runtime"));
-const cache = resolve(process.env.CHISEL_JAR_CACHE ?? join(root, "infra/piston/.cache/chisel-jars"));
+const cache = resolve(process.env.CHISEL_JAR_CACHE ?? join(root, ".cache/chisel-jars"));
 const printManifest = process.argv.includes("--print-manifest");
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 const java = (name) => process.env.JAVA_HOME ? join(process.env.JAVA_HOME, "bin", name) : name;
@@ -33,8 +33,10 @@ try {
   assert.match(version, /^javac 17[.\s]/, "Use JDK 17 (JAVA_HOME) for reproducible runtime builds");
   await mkdir(join(scratch, "stock"));
   await mkdir(join(scratch, "served"));
+  await mkdir(cache, { recursive: true });
   for (const jar of upstream.jars) {
     let bytes;
+    let downloaded = false;
     try {
       bytes = await readFile(join(cache, jar.name));
     } catch (error) {
@@ -42,8 +44,10 @@ try {
       const response = await fetch(jar.url, { signal: AbortSignal.timeout(120_000) });
       assert.equal(response.ok, true, `${jar.url}: ${response.status}`);
       bytes = Buffer.from(await response.arrayBuffer());
+      downloaded = true;
     }
     assert.equal(hash(bytes), jar.sha256, `${jar.name}: upstream SHA-256 mismatch`);
+    if (downloaded) await writeFile(join(cache, jar.name), bytes);
     await writeFile(join(scratch, "stock", jar.name), bytes);
     await writeFile(join(scratch, "served", jar.name), bytes);
   }

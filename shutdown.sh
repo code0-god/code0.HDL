@@ -70,4 +70,3 @@ if [ -n "$holder" ]; then
     fi
 fi
 
-docker compose -f "$HERE/infra/piston/docker-compose.yml" down

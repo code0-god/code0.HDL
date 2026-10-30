@@ -1,0 +1,169 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "837ed6c7a455f1a9140c3acda5304f6ecf9cf4015f32d58d7213abeac9d165eb",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "01"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "01"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "10"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "01"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "10"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "10"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "11"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "11"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "10"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "10"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "01"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "10"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "01"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "01"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "case %0d: a=%b b=%b cin=%b expected %0d, got cout=%b sum=%b",
+      "signals": [
+        "{cout, sum}"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 1,
+      "message": "case %0d: a=%b b=%b cin=%b expected %0d, got cout=%b sum=%b",
+      "signals": [
+        "{cout, sum}"
+      ],
+      "revealExpected": true
+    }
+  ]
+}

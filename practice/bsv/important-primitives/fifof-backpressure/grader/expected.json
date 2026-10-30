@@ -1,0 +1,143 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "9aa259e4ce7311f1ed76c479d501755594234c2eae817eac11e65c7ee641fb6e",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "1",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "1",
+        "1"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "0",
+        "1"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "10101010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "1",
+        "1"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "01010101"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "1",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "empty FIFOF reported the wrong availability",
+      "signals": [
+        "dut.canEnq",
+        "dut.canDeq"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "partly occupied FIFOF reported the wrong availability",
+      "signals": [
+        "dut.canEnq",
+        "dut.canDeq"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "full FIFOF reported the wrong availability",
+      "signals": [
+        "dut.canEnq",
+        "dut.canDeq"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "FIFOF changed entry order",
+      "signals": [
+        "value"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "FIFOF did not expose capacity after dequeue",
+      "signals": [
+        "dut.canEnq",
+        "dut.canDeq"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "FIFOF removed the wrong remaining entry",
+      "signals": [
+        "value"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 6,
+      "message": "drained FIFOF reported the wrong availability",
+      "signals": [
+        "dut.canEnq",
+        "dut.canDeq"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

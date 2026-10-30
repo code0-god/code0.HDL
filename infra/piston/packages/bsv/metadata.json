@@ -1,9 +1,0 @@
-{
-  "language": "bsv",
-  "version": "2026.1.0",
-  "aliases": [
-    "bluespec",
-    "bsc"
-  ],
-  "build_platform": "docker-debian"
-}

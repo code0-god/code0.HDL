@@ -44,7 +44,11 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next.staging/types/**/*.ts",
-    ".next.staging/dev/types/**/*.ts"
+    ".next.staging/dev/types/**/*.ts",
+    ".next.piston-removal-dev/types/**/*.ts",
+    ".next.piston-removal-dev/dev/types/**/*.ts",
+    ".next.test.migration-dev/types/**/*.ts",
+    ".next.test.migration-dev/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

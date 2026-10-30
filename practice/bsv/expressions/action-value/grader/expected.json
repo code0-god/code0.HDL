@@ -1,0 +1,111 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "d33b04e5b228d9bdcbbe4b77c47af0fc4c200fbb80af3a1a91c019690ef925d9",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00101000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00101001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00101001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00101010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "00101010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "00101011"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "first call did not return the pre-update ticket",
+      "signals": [
+        "ticket"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "first call did not advance ticket state",
+      "signals": [
+        "dut.nextValue"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "second call did not return the pre-update ticket",
+      "signals": [
+        "ticket"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "second call did not advance ticket state",
+      "signals": [
+        "dut.nextValue"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "third call did not return the pre-update ticket",
+      "signals": [
+        "ticket"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "third call did not advance ticket state",
+      "signals": [
+        "dut.nextValue"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

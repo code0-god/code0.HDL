@@ -1,0 +1,34 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "b81537db3fdc2e26d065e6c60f05a65cbe1a9190872a2e1ebc23f049c46a24b7",
+  "records": [
+    {
+      "id": 1,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "repeat FSM did not complete",
+      "signals": [
+        "cycle"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "repeat FSM used the wrong iteration count",
+      "signals": [
+        "dut.count"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

@@ -3,7 +3,7 @@
  * comment silently orphans its translation — the page keeps rendering, in
  * English, and nothing says why. These checks make that loud.
  *
- * Static only; no server or Piston needed.
+ * Static only; no server needed.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";

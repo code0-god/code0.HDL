@@ -53,38 +53,11 @@ Stop removes the current iframe. Startup and preparation each have a
 120-second watchdog; compilation and simulation each have a 180-second
 watchdog. A stalled job is retried once in a fresh iframe, never on the server.
 
-Practice submissions use a self-hosted
-[Piston](https://github.com/engineer-man/piston) sandbox.
-Practice submissions keep their private tests on the server. Code is not sent
-to a third-party execution service.
+Practice Submit also runs on your device. It uses an observation testbench that contains test inputs and a check sequence, but no expected outputs. Only the resulting observation trace is sent to this site. The server executes no code: it compares that trace with private expected values and reports the first mismatch. Stop cancels the browser job or pending submission. Drafts and solved state stay in this browser.
 
-The following limits apply to server execution and grading. A request that exceeds one is
-refused rather than queued.
+The comparison API allows 12 requests per minute per client IP and accepts at most 1 MiB of JSON. Browser input files remain limited to 12 files and 256 KiB total. Chisel uses Chisel 6.7.0 and chiseltest 6.0.0; Verilog and BSV simulate with Icarus Verilog. Expected values and reference solutions are not downloaded.
 
-| Limit | Value |
-|---|---|
-| Requests | 12 per minute per client IP |
-| Concurrent jobs | 8 |
-| Files per request | 12, each name at most 100 characters |
-| Total payload | 256 KB, plus 16 KB of stdin |
-| Compile | 60 s wall clock, 60 s CPU |
-| Run | 30 s wall clock, 45 s CPU |
-| Memory per job | 256 MiB for Verilog; 512 MiB for BSV; up to 704 MiB for Chisel and other supported or unclassified lab requests |
-| Output | 64 KB per job |
-| Processes / open files | 64 / 2048 |
-| Network access | disabled inside the sandbox |
-
-A language outside the supported list is refused before it reaches the sandbox.
-These values keep the service stable and may change.
-
-Server toolchains are pinned: `bsc` 2026.01 for BSV, and Chisel 6.7.0 with `firtool`
-1.154.0 for Chisel grading. Public Chisel Run uses Chisel 6.7.0 and chiseltest 6.0.0
-to simulate on the JVM; Verilog and BSV use Icarus Verilog.
-
-Server runs and Practice submissions send code to the server. **Do not submit passwords, API keys,
-proprietary source code, personal information, or other confidential data to the
-execution sandbox.** How submitted code is handled is described on the
-[privacy page](/en/privacy).
+These checks help you learn; they do not certify that an untrusted browser executed a particular program. See the [privacy page](/en/privacy) for how observation traces are handled.
 
 ## An independent project
 

@@ -3,10 +3,10 @@ import { join } from "path";
 import { NextResponse } from "next/server";
 
 /**
- * Which commit this build was made from, as infra/deploy/deploy.sh records it
- * into the dist directory before the build goes live. Read per request, so the
+ * Build identity supplied by the Docker build argument and recorded in the
+ * dist directory. Read per request, so the
  * answer is about the files actually serving. `null` means the build was not
- * made by the deploy script (a local dev server, a test build).
+ * made with an identity (a local dev server or test build).
  *
  * This is what scripts/smoke-live.mjs compares against the commit a deploy
  * intended to put up; `git rev-parse HEAD` on the caller's side says nothing

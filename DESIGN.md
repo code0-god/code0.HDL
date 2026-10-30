@@ -139,7 +139,7 @@ The Counter starts with source and a pre-rendered waveform labelled as a behavio
 Home, the persistent lab, and Practice run all three HDLs only in the browser.
 Verilog and BSV use dedicated Workers; Chisel uses a fresh same-origin CheerpJ
 iframe per job. They expose no backend selector or server fallback.
-Practice Submit keeps server-owned grading.
+Practice Submit runs an expectation-free observation program in the same browser runtime. The server compares the trace with private expected values.
 Primary action: Run, replaced by Stop during a browser job. Reading priorities:
 editable source and command, execution state, then diagnostics/output/waveform.
 Keep the existing dark controls and their focus states; add no new badges,
@@ -148,8 +148,7 @@ Layout: Existing wrapped toolbars keep their current source order and scroll
 owners; removing the backend selector leaves Run/Stop with the existing actions.
 Loading, compiling, simulating, and execution failures use shared English/Korean
 copy. Run becomes Stop only for an active browser job. Stopping terminates that
-job; a pending server Run stays disabled, and Submit remains server-owned with
-no Stop. Parking the persistent lab or navigating normally does not stop its job.
+job. Submit uses the same progress and Stop control, including while the trace comparison request is pending. Parking the persistent lab or navigating normally does not stop its job.
 Chisel keeps a quiet, wrapping credit and cold-download/compile-time explanation
 below the existing toolbar. Its phase label distinguishes waiting for another
 tab, Java/JAR loading, compilation, simulation, cleanup and one watchdog retry.
@@ -214,9 +213,9 @@ Desktop uses a readable inventory-derived grouped list, not a dashboard card gri
 7. Result tabs for available diagnostics, output, and waveform.
 8. Previous and next problem navigation.
 
-Reuse lab pane headers, rules, CodeMirror behavior, terminal, and waveform controls. Run checks execution. Submit runs server-owned correctness checks. Waveform is an execution aid only. Never describe it as grading evidence unless a future contract changes that rule.
+Reuse lab pane headers, rules, CodeMirror behavior, terminal, and waveform controls. Run checks execution. Submit runs browser observation checks and sends their trace for server-side comparison. Waveform is an execution aid only. Never describe it as grading evidence unless a future contract changes that rule.
 
-Draft and solved state come from localStorage. Reset requires confirmation only when it would discard a changed draft. Public Run keeps source in the browser for all HDLs; every Submit sends temporary server input. UI must not imply cloud save, profile history, or cross-device progress.
+Draft and solved state come from localStorage. Reset requires confirmation only when it would discard a changed draft. Public Run keeps source in the browser for all HDLs; Submit sends only its temporary observation trace, never the source. UI must not imply cloud save, profile history, or cross-device progress.
 
 ### States
 

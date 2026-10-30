@@ -1,0 +1,60 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "454e250161205c3747bf290a3bbf1ac0b7c57dbcc90ff299b26657fa5435cd80",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "10100101"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "zero payload failed",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "valid payload failed",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "invalid value failed",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

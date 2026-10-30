@@ -141,7 +141,8 @@ export function createRenderedNext(name, options = {}) {
           const next = resolve(ROOT, "node_modules/next/dist/bin/next");
           const nextReady = await lease.launch(
             "next", process.execPath, [next, "dev", state.workspace, "-H", "127.0.0.1", "-p", "0"],
-            { cwd: state.workspace, env: { ...process.env, NEXT_DIST_DIR: state.cache } },
+            { cwd: state.workspace, env: { ...process.env, NEXT_DIST_DIR: state.cache,
+              CHISEL_RUNTIME_DIR: process.env.CHISEL_RUNTIME_DIR ?? resolve(ROOT, ".cache/chisel-runtime") } },
             /http:\/\/127\.0\.0\.1:(\d+)[\s\S]*Ready in/, "Next dev server",
           );
           state.port = Number(nextReady.match[1]);

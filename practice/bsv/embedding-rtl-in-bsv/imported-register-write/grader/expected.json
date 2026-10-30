@@ -1,0 +1,43 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "ab5810c9356c2ba6f45bbfe1751fc9eef473fbf1e30881af13e88d0fcc7800ec",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "01011010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "10100110"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "wrapper did not forward the first write",
+      "signals": [
+        "dut.read"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "wrapper did not forward the second write",
+      "signals": [
+        "dut.read"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

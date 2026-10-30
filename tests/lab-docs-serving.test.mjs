@@ -1,6 +1,6 @@
 /**
  * Verifies the Next.js app actually serves every chapter of the textbook over
- * HTTP, from the same origin as /api/lab/execute, and that the addresses the
+ * HTTP, from the same site as the observation comparison API, and that the addresses the
  * old lesson and reference pages used still lead somewhere. Builds and starts
  * the real server.
  */
@@ -253,7 +253,7 @@ test("invalid locale, course and chapter return 404", async () => {
   for (const response of responses) assert.equal(response.status, 404);
 });
 
-test("the textbook and /api/lab/execute are served from the same origin", async () => {
-  const res = await fetch(`${BASE}/api/lab/execute`, { method: "POST" });
-  assert.notEqual(res.status, 404, "execute route not mounted on the textbook origin");
+test("the textbook and grade comparison API are served from the same origin", async () => {
+  const res = await fetch(`${BASE}/api/practice/grade`, { method: "POST" });
+  assert.equal(res.status, 403, "grade route must enforce its origin boundary");
 });

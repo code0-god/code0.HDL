@@ -1,0 +1,143 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "4d47ba106e17600780634e697c793e0e0a3b8e85eeecad4812f31026faed26a6",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00000001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00000010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00000011"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00000100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00000100",
+        "00000100"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "gate did not admit up to its private capacity",
+      "signals": [
+        "gate.admitted"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "gate admitted past its private capacity",
+      "signals": [
+        "gate.admitted"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "caller ran after the gate reached its private capacity",
+      "signals": [
+        "calls"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "gate did not settle at its private capacity",
+      "signals": [
+        "gate.admitted",
+        "calls"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

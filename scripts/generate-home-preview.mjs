@@ -2,25 +2,25 @@
  * Runs the home demo's three languages once and records what they printed.
  *
  * The home page paints that recording, so a visitor sees code, output and a
- * waveform without the page having called the sandbox at all. Only pressing Run
- * spends a slot. Bots and bounces cost nothing.
+ * waveform before the reader explicitly starts a browser compiler.
  *
  *   node scripts/generate-home-preview.mjs
  *
- * Needs the app and Piston up. tests/lab-home-demo.test.mjs re-runs the same
+ * Needs the app and Chrome. tests/lab-home-demo.test.mjs re-runs the same
  * three and fails when what they print no longer matches what is recorded here,
  * so a toolchain that moves under the demo is caught rather than served.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { smokeBrowser } from "./smoke-browser.mjs";
 
 const BASE = process.env.LAB_BASE_URL ?? "http://localhost:3000";
 const HOME = join(process.cwd(), "content", "home");
 
 const VCD_RE = /---BEGIN VCD---\n([\s\S]*?)\n---END VCD---/;
 
-/** Mirrors splitWaveform in lib/lab/client.ts, which is TypeScript. */
+/** Decode historical marker-framed recordings. New browser jobs return VCD separately. */
 export function splitWaveform(stdout) {
   const match = VCD_RE.exec(stdout ?? "");
   if (!match) return { text: stdout ?? "", vcd: null };
@@ -38,29 +38,12 @@ export function readDemo() {
 }
 
 export async function runDemoLanguage(language) {
-  const res = await fetch(`${BASE}/api/lab/execute`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: BASE,
-      // A distinct client IP per call, so generating three in a row does not
-      // trip the per-IP budget. Same seam the suites use.
-      "x-forwarded-for": `10.8.0.${Math.floor(Math.random() * 250)}`,
-    },
-    body: JSON.stringify({
-      language: "lab",
-      files: [{ name: "main.sh", content: language.command }, ...language.files],
-    }),
-  });
-
-  const body = await res.json();
-  if (!res.ok || body.error) {
-    throw new Error(`${language.id}: ${body.message ?? body.error ?? res.status}`);
-  }
-  if (body.run?.code !== 0) {
-    throw new Error(`${language.id} exited ${body.run?.code}\n${body.run?.stderr ?? ""}`);
-  }
-  return splitWaveform(body.run?.stdout ?? "");
+  const [record] = await smokeBrowser(BASE, [{
+    language: language.id, topic: "home", id: "counter",
+    example: { command: language.command, files: language.files, waveform: true },
+  }], 1_320_000);
+  if (!record.ok) throw new Error(`${language.id}: ${JSON.stringify(record)}`);
+  return { text: record.output.stdout, vcd: record.output.vcd };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

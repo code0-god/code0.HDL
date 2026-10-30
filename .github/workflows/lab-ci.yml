@@ -1,119 +1,24 @@
 name: lab
-
 on:
-  push:
-  pull_request:
   workflow_dispatch:
-
 jobs:
-  lab:
+  checks:
     runs-on: ubuntu-latest
-    # Piston downloads language packages and the bsc/firtool tarballs, and a
-    # Chisel example spends several seconds in the JVM. The default 360 is not
-    # enough for a cold cache.
-    timeout-minutes: 45
-
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      # sbt resolves the Chisel classpath that gets baked into the package (the
-      # sandbox has no network, so nothing can be fetched at run time), and
-      # stage-chisel-jars.sh downloads its own pinned sbt to do it. Only the JDK
-      # underneath is CI's to provide — installing sbt here too would mean a
-      # second version to keep in step with the one the script actually runs.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Cache Piston runtimes and staged jars
-        uses: actions/cache@v4
-        with:
-          path: |
-            infra/piston/data
-            infra/piston/.cache
-          key: piston-${{ hashFiles('infra/piston/**/*.sh', 'infra/piston/docker-compose.yml', 'infra/piston/packages/**') }}
-
-      # The same entry point a clone uses: backend, install, build, serve.
-      # Exercising it here is what keeps the self-hosting path honest.
-      - name: Bootstrap
-        run: ./bootstrap.sh
-
-      - name: Executor bundle isolation
-        run: node --test --test-name-pattern='executor bundle' tests/lab-next-app.test.mjs
-
-      # Named individually rather than globbed so a suite silently disappearing
-      # shows up as a missing step, not a smaller pass count.
-      - name: Doc examples execute against Piston
-        run: node --test tests/lab-doc-examples.test.mjs
-
-      - name: Doc inventory
-        run: node --test tests/lab-doc-inventory.test.mjs
-
-      - name: Comment overlays
-        run: node --test tests/lab-comment-overlays.test.mjs
-
-      - name: No database dependency
-        run: node --test tests/lab-no-database.test.mjs
-
-      - name: Execute API contract
-        run: node --test tests/lab-execute-api.test.mjs
-
-      - name: Docs serving
-        run: node --test tests/lab-docs-serving.test.mjs
-
-      - name: Next app shape
-        run: node --test tests/lab-next-app.test.mjs
-
-      - name: Piston supply chain
-        run: node --test tests/lab-piston-supply-chain.test.mjs
-
-      - name: Next frontend blockers
-        run: node --test tests/frontend-blockers.test.mjs
-
-      - name: Practice content, persistence, and visual contracts
-        run: npm run test:practice
-
-      - name: Lesson paths
-        run: npm run test:learn
-
-      # The rendered suites drive a real Chrome over CDP. The runner image ships
-      # google-chrome; the resolver in tests/helpers/rendered-chrome.mjs finds it
-      # on PATH and fails naming the cause if it is missing, instead of skipping.
-      - name: Browser available for rendered suites
-        run: |
-          node --test tests/rendered-chrome-resolver.test.mjs
-          node -e 'import("./tests/helpers/rendered-chrome.mjs").then(({ resolveChrome }) => { const c = resolveChrome(); console.log(c.source, c.path); })'
-          "$(node -e 'import("./tests/helpers/rendered-chrome.mjs").then(({ resolveChrome }) => console.log(resolveChrome().path))')" --version
-
-      - name: Rendered UI suites in a real browser
-        run: npm run test:ui
-
-      - name: Practice home demo
-        run: node --test tests/lab-home-demo.test.mjs
-
-      - name: Practice graders execute against Piston
-        run: node --test tests/lab-practice-graders.test.mjs
-
-      - name: Practice grade API contract
-        run: node --test tests/lab-practice-grade-api.test.mjs
-
-      - name: Practice pages
-        run: node --test tests/lab-practice-pages.test.mjs
-
-      - name: Learning flow per HDL in a browser against Piston
-        run: npm run test:e2e
-
-      - name: Practice trusted Verilog
-        run: bash scripts/regenerate-practice-trusted-verilog.sh --check
-
-      - name: Dump logs on failure
-        if: failure()
-        run: |
-          echo "--- site ---"; tail -50 .bootstrap-site.log || true
-          echo "--- piston ---"; docker logs --tail 80 piston_api || true
+      - run: npm ci
+      - run: npm run prepare:chisel
+      - run: npm run check
+      - run: npm run build
+      - run: npm run test:ui
+# Optional convenience only. Cloudtype deploys directly from GitHub.
+# Local pre-push validation in infra/deploy/README.md is the publication gate.

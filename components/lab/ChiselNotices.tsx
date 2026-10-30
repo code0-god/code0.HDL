@@ -18,8 +18,8 @@ export default function ChiselNotices({ locale }: Readonly<{ locale: Locale }>) 
       </p>
       <p>
         {ko
-          ? "아래 81개 JAR은 서버 실행 도구와 같은 버전입니다. scala-library-2.13.16.jar에는 기본형 배열과 참조형 배열을 구분하도록 Array.copy의 호환성 검사 한 곳을 수정했습니다. 그 밖의 JAR은 원본 그대로입니다. JNA에는 선택 가능한 Apache-2.0을 적용합니다. directories-26은 수정 없이 제공하며 해당 버전의 소스를 각 항목에서 확인할 수 있습니다. 비공개 채점 자료는 포함하지 않습니다."
-          : "These 81 JARs match the server toolchain versions. The browser copy of scala-library-2.13.16.jar changes one Array.copy assignability guard to distinguish primitive and reference arrays. Other JARs are unmodified. We elect JNA's Apache-2.0 option. Unmodified directories-26 is provided with a link to its exact source release below. Private grading materials are not included."}
+          ? "아래 81개 JAR은 버전과 해시를 고정하여 제공합니다. scala-library-2.13.16.jar에는 기본형 배열과 참조형 배열을 구분하도록 Array.copy의 호환성 검사 한 곳을 수정했습니다. 그 밖의 JAR은 원본 그대로입니다. JNA에는 선택 가능한 Apache-2.0을 적용합니다. directories-26은 수정 없이 제공하며 해당 버전의 소스를 각 항목에서 확인할 수 있습니다. 비공개 기대값과 참고 답안은 포함하지 않습니다."
+          : "These 81 JARs have pinned versions and hashes. The browser copy of scala-library-2.13.16.jar changes one Array.copy assignability guard to distinguish primitive and reference arrays. Other JARs are unmodified. We elect JNA's Apache-2.0 option. Unmodified directories-26 is provided with a link to its exact source release below. Private expected values and reference solutions are not included."}
       </p>
       <p>
         {ko

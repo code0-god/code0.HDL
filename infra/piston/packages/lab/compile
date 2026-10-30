@@ -1,4 +1,0 @@
-#!/bin/bash
-# Nothing to compile ahead of time — the entry script decides what to build,
-# using whichever toolchain it needs. Present because Piston expects the file.
-exit 0

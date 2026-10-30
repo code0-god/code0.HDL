@@ -13,6 +13,8 @@ dist
 .env.local
 .DS_Store
 .cache
+# Legacy local executor data is not source; never include it in an image.
+infra/piston/data/
 *.swp
 *.swo
 *~

@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-const { listPracticeProblems, loadPracticeGrader } = await import("../lib/practice.ts");
+const { listPracticeProblems } = await import("../lib/practice.ts");
+const { loadObservationPlan } = await import("../lib/practice-observation-server.ts");
 const { groupPracticeProblemsByChapter, practiceReturnHref } = await import("../lib/practice-textbook.ts");
 const { chaptersFor } = await import("../lib/learn.ts");
 const { VERILOG_TESTBENCH_MARKER, sanitizeChiselPracticeSource, sanitizeVerilogPracticeSource } =
@@ -317,21 +318,17 @@ test("FIFOF backpressure starter exposes every capacity transition", () => {
   assert.equal((source.match(/queue\.deq/g) ?? []).length, 3);
 });
 
-test("private practice graders contain only trusted Verilog and optional public adapters", () => {
+test("BSV public observation plans contain only the observer and optional adapter", () => {
   for (const id of expectedIds) {
-    const grader = loadPracticeGrader(id);
-
-    assert.deepEqual(Object.keys(grader).sort(), ["adapter", "top", "trustedTestbench"]);
-    assert.equal(Object.isFrozen(grader), true);
-    assert.match(grader.top, /^mk[A-Za-z0-9_]+$/);
-    assert.equal(grader.trustedTestbench.name, "TrustedTestbench.v");
-    assert.match(grader.trustedTestbench.content, /module mkTestbench/);
-    assert.match(grader.trustedTestbench.content, new RegExp(`\\b${grader.top}\\s+[A-Za-z_]`));
-    assert.doesNotMatch(grader.trustedTestbench.content, new RegExp(`module\\s+${grader.top}\\b`));
-    if (grader.adapter) assert.equal(grader.adapter.name, "PracticeDut.bsv");
-    assert.throws(() => {
-      grader.top = "changed";
-    });
+    const plan = loadObservationPlan("bsv", id);
+    assert.equal(plan.version, 1);
+    assert.match(plan.top, /^mk[A-Za-z0-9_]+$/);
+    assert.ok(plan.files.every((file) => ["mkTestbench.v", "PracticeDut.bsv"].includes(file.name)));
+    const observer = plan.files.find((file) => file.name === "mkTestbench.v").content;
+    assert.match(observer, /module mkTestbench/);
+    assert.match(observer, new RegExp(`\\b${plan.top}\\s+[A-Za-z_]`));
+    assert.doesNotMatch(observer, new RegExp(`module\\s+${plan.top}\\b`));
+    assert.doesNotMatch(JSON.stringify(plan), /PRACTICE_PASS|CODE0_PRIVATE_EXPECTED|Reference\.bsv/);
   }
 });
 
@@ -377,12 +374,11 @@ for (const language of NON_BSV) {
 
   test(`${language} graders are hand-written practice_tb benches around the graded top`, () => {
     for (const problem of listPracticeProblems("en", language)) {
-      const grader = loadPracticeGrader(problem.id, language);
-      assert.equal(grader.adapter, undefined);
-      assert.equal(grader.trustedTestbench.name, "TrustedTestbench.v");
-      assert.match(grader.trustedTestbench.content, /^\s*module practice_tb\s*;/m);
-      assert.match(grader.trustedTestbench.content, new RegExp(`\\b${grader.top}\\s+[A-Za-z_]`));
-      assert.equal((grader.trustedTestbench.content.match(/\$display\("PRACTICE_PASS"\)/g) ?? []).length, 1);
+      const plan = loadObservationPlan(language, problem.id);
+      const authored = readFileSync(join("practice", language, problem.id, "grader/TrustedTestbench.v"), "utf8");
+      assert.match(authored, /^\s*module practice_tb\s*;/m);
+      assert.match(authored, new RegExp(`\\b${plan.top}\\s+[A-Za-z_]`));
+      assert.equal((authored.match(/\$display\("PRACTICE_PASS"\)/g) ?? []).length, 1);
       assert.doesNotMatch(problem.source, /PRACTICE_PASS|practice_tb|TrustedTestbench/);
     }
   });
@@ -400,7 +396,7 @@ test("Verilog starters keep the graded design above the read-only public testben
 
 test("Chisel starters declare the graded class and a public chiseltest entry point", () => {
   for (const problem of listPracticeProblems("en", "chisel")) {
-    const grader = loadPracticeGrader(problem.id, "chisel");
+    const grader = loadObservationPlan("chisel", problem.id);
     assert.equal(problem.starter.name, "Main.scala");
     assert.match(problem.starter.content, new RegExp(`class ${grader.top}\\b[^(\\n]*extends`));
     assert.match(problem.starter.content, /object Main extends App/);

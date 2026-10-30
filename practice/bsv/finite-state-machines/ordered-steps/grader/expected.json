@@ -1,0 +1,52 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "79c916429577da7347f3d0a72cdb47903b97bde7f4447f4a18063c4f2ea420c2",
+  "records": [
+    {
+      "id": 1,
+      "values": [
+        "00000111"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "0010"
+      ],
+      "masks": [
+        "1"
+      ],
+      "minimum": 2
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "ordered FSM did not complete",
+      "signals": [
+        "cycle"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "ordered FSM produced the wrong value",
+      "signals": [
+        "dut.value"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "actions did not execute as separate FSM steps",
+      "signals": [
+        "cycle"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

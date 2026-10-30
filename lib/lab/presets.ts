@@ -3,7 +3,7 @@ import type { LabFile } from "./runtimes";
 export interface LabPreset {
   id: string;
   label: string;
-  /** Piston language for a plain compile-and-run. */
+  /** Logical HDL selecting the browser compiler and simulator. */
   runtime: string;
   /** True when the toolchain produces a waveform worth showing. */
   hdl: boolean;

@@ -131,7 +131,9 @@ Practice prose는 정답을 제공하지 않으면서 문제 해결 순서를 �
 
 - 기대 동작과 현재 관찰 가능한 증상을 함께 적는다.
 - 학습자가 수정할 수 있는 영역과 `immutable` 영역을 구분한다.
-- Hidden grader, trusted file, sentinel 등 private grading 세부 사항은 노출하지 않는다.
+- 테스트 입력과 관찰 순서는 공개할 수 있다. 기대값, 비교 마스크, Reference.*는 서버 전용으로 유지한다.
+- Submit은 브라우저에서 관찰 테스트를 실행하고 기록만 서버에 보낸다. 서버는 코드를 실행하지 않고 기대 기록과 비교한다.
+- 검사 프로그램과 기대 기록은 `scripts/regenerate-practice-trusted-verilog.sh`로 생성하며 생성된 파일을 직접 수정하지 않는다.
 
 ### 4.2 해결 단계
 

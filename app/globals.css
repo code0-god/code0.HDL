@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Private authoring data and validation evidence are not UI class sources. */
+@source not "../practice/**/grader";
+@source not "../practice/**/observation";
+@source not "../reports";
 @plugin "@tailwindcss/typography";
 
 /* `dark:` followed the OS setting, which leaves a toggle in the header nothing

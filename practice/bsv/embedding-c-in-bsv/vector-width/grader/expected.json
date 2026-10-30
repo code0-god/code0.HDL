@@ -1,0 +1,111 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "0f557923128c983c20795e9aebe613cba84b6d1b06996fcf454209a47a86a43e",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00000101"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "00000101"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "00010001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00010001"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "00011111"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "00011111"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "adapter did not derive width 5 from the type",
+      "signals": [
+        "dut.width5(5'h00)"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "adapter made width 5 depend on the value",
+      "signals": [
+        "dut.width5(5'h1f)"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "adapter did not derive width 17 from the type",
+      "signals": [
+        "dut.width17(17'h00000)"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "adapter made width 17 depend on the value",
+      "signals": [
+        "dut.width17(17'h1ffff)"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "adapter did not derive width 31 from the type",
+      "signals": [
+        "dut.width31(31'h00000000)"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "adapter made width 31 depend on the value",
+      "signals": [
+        "dut.width31(31'h7fffffff)"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

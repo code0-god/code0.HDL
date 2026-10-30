@@ -60,7 +60,8 @@ export function parseBsvCommand(command: string, files: unknown): BsvCommand {
         (runtime[2] !== undefined && runtime[2] !== "+bscvcd")) {
         return unsupported;
       }
-      if (names.has(output) || !steps.some((step) => step.kind === "compile" && step.top === top)) {
+      if (names.has(output) || (!names.has(`${top}.v`) &&
+        !steps.some((step) => step.kind === "compile" && step.top === top))) {
         return { ok: false, failure: "invalid-input" };
       }
       simulation = { top, output, ...(runtime[2] ? { runtimeArgs: [runtime[2]] } : {}) };

@@ -2,12 +2,13 @@ import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import { parse } from "yaml";
 import { z } from "zod";
-import { LOCALES } from "./i18n.ts";
-import type { Locale } from "./i18n";
-import { PRACTICE_LANGUAGES, type PracticeLanguage } from "./practice-grading.ts";
+import { LOCALES, LANGUAGES } from "./i18n.ts";
+import type { Locale, Language } from "./i18n";
 import { STARTER_FILE, practiceStorageId, type StarterFileName } from "./practice-shared.ts";
 
-export { PRACTICE_LANGUAGES, STARTER_FILE, practiceStorageId, type PracticeLanguage };
+export const PRACTICE_LANGUAGES = LANGUAGES;
+export type PracticeLanguage = Language;
+export { STARTER_FILE, practiceStorageId };
 
 const PRACTICE_ROOT = join(process.cwd(), "practice");
 const LocalizedTextSchema = z.object({ en: z.string().min(1), ko: z.string().min(1) }).strict();
@@ -58,12 +59,6 @@ export type PublicPracticeProblem = Readonly<{
   source: string;
   starter: Readonly<{ name: StarterFileName; content: string }>;
   metadata: PracticeProblemMetadata;
-}>;
-
-export type PracticeGrader = Readonly<{
-  top: string;
-  adapter: Readonly<{ name: "PracticeDut.bsv"; content: string }> | undefined;
-  trustedTestbench: Readonly<{ name: "TrustedTestbench.v"; content: string }>;
 }>;
 
 type PracticeDirectory = Readonly<{
@@ -181,19 +176,3 @@ export function loadPracticeProblem(
   return publicProblem(practiceDirectoryFor(problemId, language), locale);
 }
 
-export function loadPracticeGrader(problemId: string, language: PracticeLanguage = "bsv"): PracticeGrader {
-  const directory = practiceDirectoryFor(problemId, language);
-  return Object.freeze({
-    top: directory.metadata.graderTop,
-    adapter: directory.metadata.graderAdapter
-        ? Object.freeze({
-          name: directory.metadata.graderAdapter,
-          content: readFileSync(join(directory.path, "grader", directory.metadata.graderAdapter), "utf-8"),
-        })
-      : undefined,
-    trustedTestbench: Object.freeze({
-      name: "TrustedTestbench.v",
-      content: readFileSync(join(directory.path, "grader", "TrustedTestbench.v"), "utf-8"),
-    }),
-  });
-}

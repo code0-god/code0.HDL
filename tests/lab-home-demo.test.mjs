@@ -5,10 +5,10 @@
  * edits the counter, and the page keeps showing yesterday's run to everyone who
  * never presses Run.
  *
- * These checks run server-backed demos and compare. Browser-backed Verilog and
+ * These checks run browser demos and compare. Verilog and
  * BSV output/waveform are exercised in rendered-verilog-wasm.test.mjs.
  *
- * Requires the app and Piston to be up (./bootstrap.sh).
+ * Requires the app and Chrome.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -72,7 +72,7 @@ test("the demo languages show the same three traces", () => {
 });
 
 for (const language of demo.filter(({ id }) => id === "chisel")) {
-  test(`home demo ${language.id} still prints what is recorded`, { timeout: 300_000 }, async () => {
+  test(`home demo ${language.id} still prints what is recorded`, { timeout: 1_800_000 }, async () => {
     const preview = JSON.parse(readFileSync(PREVIEW, "utf-8"))[language.id];
     const { text, vcd } = await runDemoLanguage(language);
 

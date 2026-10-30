@@ -1,67 +1,22 @@
 # code0.HDL
 
-Learn digital hardware in BSV, Verilog, or Chisel: three equal courses, each
-one textbook that runs from hardware fundamentals taught on the site through a
-first module to the language's advanced rules, with runnable examples and
-graded Practice problems. Examples execute in a sandbox on the page you read
-them on, with output and waveform where supported.
+Learn digital hardware in three equal tracks: BSV, Verilog and Chisel. Each track combines a bilingual textbook, runnable examples and Practice problems. Editors, output and waveforms stay on the page; drafts and solved state stay in this browser.
 
-The editor and terminal live in a panel that stays with you as you move between
-chapters, so an example you edited on one page is still edited on the next.
-
-Verilog Run defaults to a dedicated browser Worker using the bundled Icarus
-WebAssembly toolchain. Its execution selector can explicitly choose the server
-instead; browser errors never upload source as an automatic fallback. Stop
-terminates a browser run. BSV, Chisel, and all Practice Submit grading remain
-server-backed.
-
-Browser execution accepts the examples' `iverilog -g2012 -o FILE SOURCES... &&
-vvp FILE` command shape, not arbitrary shell commands. Unsupported commands can
-be run by selecting Server. The pinned compiler source, patches, build recipe,
-limits and licences are documented in `infra/wasm/iverilog/README.md`.
+All Run and Submit compilation/simulation happens on the learner's device. Verilog and BSV use WebAssembly Workers; Chisel uses a fresh CheerpJ iframe. Submit uploads only observations. The server compares private expected values and executes no learner code. There is no server selector or upload fallback.
 
 ## Run it yourself
 
+Use Node 22.18+ in the Node 22 line and JDK 17 for asset preparation:
+
 ```sh
-git clone <private-repository-url> code0.HDL
-cd code0.HDL
-./bootstrap.sh
+npm ci
+npm run prepare:chisel
+npm run dev
 ```
 
-That brings up the execution backend, installs and builds the site, and leaves
-both answering on <http://localhost:3000>. It is idempotent, so re-running after
-a partial failure picks up where it left off.
+On Homebrew macOS, set `JAVA_HOME=/opt/homebrew/opt/openjdk@17`. The preparation command verifies pinned upstream JARs and publishes immutable browser assets under `.cache/chisel-runtime`. CheerpJ itself remains on its Community CDN. No Docker daemon or native HDL compiler is required to serve the site.
 
-You need to install, and it checks for all of them before it starts anything:
-
-| | |
-|---|---|
-| **docker** | with the **Compose v2 plugin** — `docker compose version` has to work. The old `docker-compose` v1 script does not, and neither does docker without the plugin. |
-| **node**, **npm** | |
-| **curl**, **python3** | |
-| a **JDK 17 or newer** | first run only, and only if the Chisel jars are not staged yet |
-
-It installs the rest itself. **sbt** in particular is downloaded into
-`infra/piston/.cache/sbt` at a pinned version rather than taken from your PATH:
-the staging build is sbt 1 source, sbt 2 is what a current install gets you, and
-the two disagree about the classpath API. Whatever sbt you have is left alone.
-
-A missing tool is reported before the first container starts, with the command
-that installs it on your system, and every miss is listed at once. If something
-fails later, the message names the step and which of the two services is up.
-
-The first run downloads several GB of language packages and takes a while; after
-that the assembled packages are cached under `infra/piston/data`.
-
-Verified on Linux and on macOS (Apple silicon, where the x86_64 toolchain
-binaries run under Docker's emulation).
-
-`bootstrap.sh` is the development entry point. Production supports an explicit
-single-host setup with two role-specific, loopback-only Piston containers. Three
-hosts, with separate site, public executor, and grading executor boundaries,
-remain the recommended upgrade. The systemd units, migration steps, topology
-opt-in, and push-to-deploy workflow are documented in
-[infra/deploy/README.md](infra/deploy/README.md).
+`./bootstrap.sh` prepares assets, builds and starts the site in the foreground on loopback; Ctrl-C stops it. Production uses the root Dockerfile on Cloudtype. See [infra/deploy/README.md](infra/deploy/README.md) for settings, uncompressed JAR ranges and the local pre-push gate.
 
 ## What the site covers
 
@@ -103,8 +58,7 @@ The old lesson and reference addresses (`/learn/<locale>/<language>/<lesson>`,
 `learn/<course>/legacy.yaml`; `learn/<course>/migration.yaml` records where
 every section of the old lessons and reference chapters went.
 
-Verilog and BSV examples are checked through the real browser Worker suite;
-server-backed examples run against Piston. Declared compiler failures are checked
+Examples are checked through real browser Workers and the CheerpJ iframe. Declared compiler failures are checked
 as diagnostics rather than counted as successful simulations.
 
 English and Korean prose are written independently for each locale, switchable
@@ -114,40 +68,13 @@ running different code.
 
 ## How execution works
 
-Verilog and BSV Run execute only in same-page browser Workers. Verilog uses
-Icarus WebAssembly; BSV uses BSC with real STP, then the same Icarus engine.
-Run becomes Stop while a browser job is active. No server selector or upload
-fallback is available. Native C/BDPI linking in BSV reports an unsupported
-command locally.
+Verilog uses Icarus WebAssembly. BSV compiles with BSC and its real STP solver, then simulates through the same Icarus engine. Native C/BDPI linking remains unsupported in the browser. Chisel uses Java 17, Chisel 6.7.0 and chiseltest 6.0.0 through CDN-hosted CheerpJ 4.3. Each job has its own Worker or iframe, bounded output and a Stop action.
 
-Chisel Run and Practice Submit use self-hosted
-[Piston](https://github.com/engineer-man/piston) containers, not a third-party
-execution service. Public compilation and hidden grading use separate endpoints.
-`POST /api/lab/execute` rejects Verilog/BSV runtimes and their declared lab
-toolchains with `browser_execution_required`; private grading is unchanged.
-For server Run, the language allowlist, filename
-checks, size caps, per-IP rate limit, origin allowlist and the immediate
-reject-when-saturated all live in that one route, so a client that goes around
-it goes around every one of them.
+Practice observers contain inputs and check order, never expected values. The generated public plans are in `practice/**/observation/plan.json`; expected values, comparison masks and `Reference.*` stay in the server-only grader directory. `POST /api/practice/grade` validates a versioned trace and returns the first mismatch or success. Source is not uploaded. The retired execution API no longer exists.
 
-Piston returns no files, so a waveform comes back base64-encoded on stdout
-between `---BEGIN VCD---` markers and is parsed and drawn in the browser.
+Generate observations and reference traces offline with `bash scripts/regenerate-practice-trusted-verilog.sh`; add `--check` to verify reproducibility. Native compilers are authoring tools, not production services. Browser traces are educational feedback, not authenticated proof of execution.
 
-Server Run executes through the `lab` package, a shell carrying every toolchain.
-It narrows `PATH` to its own commands, which is UX scoping and **not** a
-security boundary — `g++`, `cargo` and `java` all run arbitrary code. The
-boundary is the sandbox: no network, read-only outside the job directory, a
-per-job uid, and CPU, memory, process and output ceilings.
-
-Those per-job controls do not give single-host production separate kernels,
-Docker daemons, or storage hosts for its executor roles. A failure or compromise
-can affect the whole machine; the three-host topology is the stronger boundary.
-
-Browser Icarus assets and their source recipe are in `infra/wasm/iverilog/`.
-BSV assets are pinned under `public/wasm/bsc/2026.07.1-stp-1/`, including all
-component notices. Rebuild its Worker from the shipped assets with
-`bun infra/wasm/bsc/product/build-worker.mjs`; the asset regression verifies that
-the emitted Worker matches the recorded runtime source hashes.
+Browser Icarus source, patches and build recipes are in `infra/wasm/iverilog/`. BSC assets and component notices are under `public/wasm/bsc/2026.07.1-stp-1/`. Rebuild its Worker with `bun infra/wasm/bsc/product/build-worker.mjs`; its manifest records the runtime source hashes.
 
 ## Adding a chapter
 
@@ -188,25 +115,19 @@ parts the two share.
 
 ## Tests
 
-The suites are split by what they need, so a failure says which boundary broke:
+Run suites serially. Chrome must be installed; `CODE0_CHROME` can select its executable. Missing runtimes fail rather than skip.
 
 | Command | Checks | Needs |
-|---|---|---|
-| `npm run check` | typecheck, Practice content and storage contracts, textbook graph, doc inventory, comment overlays, deploy-script shape, frontend blockers | nothing running |
-| `npm run test:practice` | Practice content, persistence model, index model, and rendered Practice pages | Chrome (rendered suites) |
-| `npm run test:learn` | circuit models, the textbook's metadata, prose, migration map and progress-storage contracts | nothing running |
-| `npm run test:ui` | rendered header, chapter, home-demo and harness suites in a real Chrome over CDP | Chrome |
-| `npm test` | `lab-*`: execute and grade API contracts against a mock Piston, plus live execution of every example and grader | the app and Piston (`./bootstrap.sh`) |
-| `npm run smoke -- --origin <url> [--sha <commit>] [--grade]` | real executions and gradings through a running site's own API, with evidence JSON | a candidate or production origin |
+| --- | --- | --- |
+| `npm run check` | Strict types, Practice/Learn contracts, editorial structure and deployment shape | Chrome for rendered Practice tests |
+| `npm run test:practice` | Content, storage and rendered Practice behavior | Chrome |
+| `npm run test:learn` | Textbook graph and learning models | Nothing running |
+| `npm run test:ui` | Real rendered UI and browser runtime contracts | Chrome |
+| `npm test` | Serial app/API/assets and actual browser execution/Submit checks | Built site at `LAB_BASE_URL` and Chrome |
+| `npm run smoke -- --origin <url> --grade` | Three browser Runs, six browser Submit cases and grade API boundaries | Running site and Chrome |
+| `node scripts/practice-observation/browser-corpus.mjs --origin=<url>` | All 190 starter/reference browser verdicts against the migration baseline | Local site with `TRUSTED_PROXY_HOPS=1` and Chrome |
 
-`npm test` runs serially because two of its suites shell out to `next build`
-and race over `.next` when run at the same time. The rendered suites find Chrome
-through `tests/helpers/rendered-chrome.mjs`: a `chromePath` option, then the
-`CODE0_CHROME` environment variable, then the platform's usual install
-locations (PATH on Linux). A missing browser fails the suite naming the cause;
-nothing is skipped. `tests/lab-execute-api.test.mjs` uses a mock Piston and is
-an API contract check, not evidence that production executes anything; that is
-what the smoke is for.
+Only one CheerpJ workload runs at a time. The full production-image gate and cleanup commands are in [infra/deploy/README.md](infra/deploy/README.md). GitHub Actions availability is not required for local gating.
 
 ## License
 

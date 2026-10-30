@@ -97,9 +97,8 @@ export function sanitizeVerilogPracticeSource(
 }
 
 /**
- * Chisel source only ever runs on the public executor, and its Verilog is
- * checked after firtool, so the source check is limited to what would break
- * the server-owned elaboration entry point.
+ * Chisel source runs only in a browser iframe. Keep the authoring entry-point
+ * name reserved; the observation runner supplies its own Main object.
  */
 export function sanitizeChiselPracticeSource(submitted: string): Readonly<{ readonly source: string }> | null {
   if (CONTROL_CHARACTERS.test(submitted)) return null;

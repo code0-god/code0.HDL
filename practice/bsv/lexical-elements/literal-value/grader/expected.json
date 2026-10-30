@@ -1,0 +1,77 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "05115fa2d22fea26dbe7227b559c69d18dc68518bf51613cbc090d523d6bcef3",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "0000000000101010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "0000000000101010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "1011111011101111"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "1111111111111111"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "decimal literal: expected 002a, got %h",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 1,
+      "message": "octal literal: expected 002a, got %h",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 2,
+      "message": "hexadecimal literal: expected beef, got %h",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 3,
+      "message": "fill literal: expected ffff, got %h",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    }
+  ]
+}

@@ -77,7 +77,7 @@ for (const [language, runCommand, source] of [
     const fixture = installWorker();
     const pending = executeLab(runCommand, source, language, { backend: "server" });
     const worker = await fixture.posted;
-    if (language === "bsv") assert.equal(worker.url, "/wasm/bsc/2026.07.1-stp-1/worker.js");
+    if (language === "bsv") assert.equal(worker.url, "/wasm/bsc/2026.07.1-stp-1/worker.js?observation=1");
     assert.deepEqual(worker.options, { type: "module" });
     assert.deepEqual(worker.request, { type: "run", command: runCommand, files: source });
     worker.emit({ type: "phase", phase: "compiling" });
@@ -193,28 +193,11 @@ test("a browser without Worker support reports unavailability instead of uploadi
   assert.equal(calls(), 0);
 });
 
-test("C keeps the existing server shell payload and waveform normalization", asyncTest, async () => {
-  const requests = [];
-  const controller = new AbortController();
-  globalThis.fetch = async (url, options) => {
-    requests.push({ url, options });
-    return Response.json({
-      compile: { stderr: "compile warning" },
-      run: { code: 0, stdout: "hello\n---BEGIN VCD---\neA==\n---END VCD---\n", stderr: "warning\n" },
-    });
-  };
-  const result = await executeLab(command, files, "c", { signal: controller.signal });
-  assert.deepEqual(result, {
-    stdout: "hello", stderr: "warning\n", compileStderr: "compile warning",
-    vcd: "eA==", failed: false, message: undefined,
-  });
-  assert.equal(requests.length, 1);
-  assert.equal(requests[0].url, "/api/lab/execute");
-  assert.equal(requests[0].options.signal, controller.signal);
-  assert.deepEqual(JSON.parse(requests[0].options.body), {
-    language: "lab", toolchain: "c",
-    files: [{ name: "main.sh", content: command }, ...files],
-  });
+test("non-HDL commands have no server execution fallback", asyncTest, async () => {
+  const calls = forbidServer();
+  const result = await executeLab(command, files, "c");
+  assert.equal(result.failure, "unsupported-command");
+  assert.equal(calls(), 0);
 });
 
 test("Chisel rejects unsupported shell commands without uploading source", asyncTest, async () => {

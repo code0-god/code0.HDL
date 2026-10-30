@@ -1,8 +1,0 @@
-{
-  "language": "chisel",
-  "version": "6.7.0",
-  "aliases": [
-    "chisel3"
-  ],
-  "build_platform": "docker-debian"
-}

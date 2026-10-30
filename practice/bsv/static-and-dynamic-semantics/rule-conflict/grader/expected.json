@@ -1,0 +1,366 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "8a6fa4b0bf623f647464c7e89c4a2b0d326b4d1b46cd48ee15ae23455b44abd2",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "0000",
+        "0000",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "0000",
+        "0000"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "00011001",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "0001",
+        "0000"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "00101000",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 7,
+      "values": [
+        "0001",
+        "0001"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 8,
+      "values": [
+        "00101000",
+        "1"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 9,
+      "values": [
+        "10010000",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 10,
+      "values": [
+        "0010",
+        "0001"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 11,
+      "values": [
+        "10010000",
+        "1"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 12,
+      "values": [
+        "00000011",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 13,
+      "values": [
+        "0010",
+        "0010"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 14,
+      "values": [
+        "00000000",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 15,
+      "values": [
+        "0011",
+        "0010"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 16,
+      "values": [
+        "00000101",
+        "0"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": 17,
+      "values": [
+        "0011",
+        "0011"
+      ],
+      "masks": [
+        "1",
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "case 0: no rule may fire before a request arrives",
+      "signals": [
+        "dut.boostCount",
+        "dut.offsetCount",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "case 1: the request was not accepted as pending work",
+      "signals": [
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "case 1: no rule may fire in the arrival cycle of a request",
+      "signals": [
+        "dut.boostCount",
+        "dut.offsetCount"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "case 1: a plain request must add the offset, not boost",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "case 1: a plain request must be served by the offset rule alone",
+      "signals": [
+        "dut.offsetCount",
+        "dut.boostCount"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "case 2: the request was not accepted as pending work",
+      "signals": [
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 6,
+      "message": "case 2: a boosted request must double, not add the offset",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 7,
+      "message": "case 2: a boosted request must be served by the boost rule alone",
+      "signals": [
+        "dut.boostCount",
+        "dut.offsetCount"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 8,
+      "message": "case 3: the previous result changed before the new transition",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 9,
+      "message": "case 3: boosting did not wrap in eight bits",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 10,
+      "message": "case 3: a boosted request must be served by the boost rule alone",
+      "signals": [
+        "dut.boostCount",
+        "dut.offsetCount"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 11,
+      "message": "case 4: the previous result changed before the new transition",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 12,
+      "message": "case 4: the offset did not wrap in eight bits",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 13,
+      "message": "case 4: a plain request must be served by the offset rule alone",
+      "signals": [
+        "dut.offsetCount",
+        "dut.boostCount"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 14,
+      "message": "case 5: boosting zero must clear the previous result",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 15,
+      "message": "case 5: a boosted request must be served by the boost rule alone",
+      "signals": [
+        "dut.boostCount",
+        "dut.offsetCount"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 16,
+      "message": "case 6: a plain zero request must still add the offset",
+      "signals": [
+        "dut.result",
+        "dut.busy"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 17,
+      "message": "case 6: a plain request must be served by the offset rule alone",
+      "signals": [
+        "dut.offsetCount",
+        "dut.boostCount"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

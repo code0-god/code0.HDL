@@ -1,5 +1,5 @@
 /**
- * Shape checks on the textbook and the example tree. No server or Piston needed
+ * Shape checks on the textbook and the example tree. No server needed
  * — that an example runs is lab-doc-examples' job; this is about the tree being
  * well formed.
  *

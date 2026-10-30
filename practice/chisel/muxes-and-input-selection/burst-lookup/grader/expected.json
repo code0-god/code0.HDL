@@ -1,0 +1,89 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "625316a33396ca4c63cfd128bb5cfb54e1c80a34ebacaaa91100a2a3f0f6dd83",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "10000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "01000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00100"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 0,
+      "values": [
+        "00001"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "case code %0d: expected %0d beats, got %0d",
+      "signals": [
+        "beats"
+      ],
+      "revealExpected": true
+    }
+  ]
+}

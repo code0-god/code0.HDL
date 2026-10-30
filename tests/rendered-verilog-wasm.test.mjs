@@ -1,6 +1,6 @@
 /**
  * Real Home/Lab/Practice -> executeLab -> native Workers -> shipped BSC/Icarus WASM.
- * No Piston required. The rendered helper owns its disposable Next/Chrome.
+ * Browser-only. The rendered helper owns its disposable Next/Chrome.
  * Run serially with other rendered suites; each job has a fresh native Worker.
  */
 import assert from "node:assert/strict";

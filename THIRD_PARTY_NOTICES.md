@@ -1,7 +1,7 @@
 # Third-party notices
 
 Components this project redistributes, vendors into the repository, or installs
-into the execution sandbox that serves readers. Ordinary build-time npm packages
+for browser execution or offline reference generation. Ordinary build-time npm packages
 that end up in no shipped artefact are not listed individually; `package.json`
 and the lockfile are the complete record of those.
 
@@ -70,16 +70,13 @@ java-diff-utils and jansi inherit Apache-2.0; slf4j-api inherits MIT;
 jline and antlr4-runtime inherit BSD-3-Clause. zstd-jni declares BSD-2-Clause
 in its own published POM (not an inherited declaration).
 
-## Installed into the execution sandbox
+## Offline authoring toolchains
 
-These run inside the Piston container that executes reader-submitted code. They
-are installed by `infra/piston/install-package.sh` and are not bundled into the
-pages the site serves.
+These native tools generate and validate reference observations on a trusted workstation. They are not installed in the production container and do not run reader-submitted code on the server.
 
 | Component | Used for | Licence |
 |---|---|---|
-| [Piston](https://github.com/engineer-man/piston) | The sandbox itself, self-hosted | MIT |
-| [Icarus Verilog](https://github.com/steveicarus/iverilog) | Verilog simulation in every HDL package | GPL-2.0-or-later |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) | Offline reference simulation | GPL-2.0-or-later |
 | [`bsc`](https://github.com/B-Lang-org/bsc) 2026.01 | Compiling BSV | BSD-3-Clause at repository level — see the note below |
 | [Chisel](https://github.com/chipsalliance/chisel) 6.7.0 | Chisel elaboration | Apache-2.0 |
 | [CIRCT `firtool`](https://github.com/llvm/circt) 1.154.0 | Lowering FIRRTL to Verilog | Apache-2.0 with LLVM exceptions |

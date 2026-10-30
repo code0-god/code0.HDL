@@ -1,0 +1,196 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "d9eca8c842d57ada7b89c1bf79dd790bbd058309ec6a56192c986a2ef09f77d5",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "0000000000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "0000001010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "0101110010"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "1111011110"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": [
+        "1111101000"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 5,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 6,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 7,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 8,
+      "values": [
+        "1"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 9,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 10,
+      "values": [
+        "0"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "0 percent conversion failed",
+      "signals": [
+        "dut.basisPoints0"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 1,
+      "message": "1 percent conversion failed",
+      "signals": [
+        "dut.basisPoints1"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 2,
+      "message": "37 percent conversion failed",
+      "signals": [
+        "dut.basisPoints37"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 3,
+      "message": "99 percent conversion failed",
+      "signals": [
+        "dut.basisPoints99"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 4,
+      "message": "100 percent conversion failed",
+      "signals": [
+        "dut.basisPoints100"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 5,
+      "message": "-1 must be outside the literal range",
+      "signals": [
+        "dut.acceptsNeg1"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 6,
+      "message": "0 must be inside the literal range",
+      "signals": [
+        "dut.accepts0"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 7,
+      "message": "73 must be inside the literal range",
+      "signals": [
+        "dut.accepts73"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 8,
+      "message": "100 must be inside the literal range",
+      "signals": [
+        "dut.accepts100"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 9,
+      "message": "101 must be outside the literal range",
+      "signals": [
+        "dut.accepts101"
+      ],
+      "revealExpected": false
+    },
+    {
+      "id": 10,
+      "message": "1023 must be outside the semantic literal range",
+      "signals": [
+        "dut.accepts1023"
+      ],
+      "revealExpected": false
+    }
+  ]
+}

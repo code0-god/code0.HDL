@@ -156,7 +156,7 @@ export const UI: Record<Locale, UiStrings> = {
 
     footerTagline:
       "Learn BSV, Verilog, and Chisel through connected documentation, runnable examples, and focused practice.",
-    footerExecution: "Verilog runs in your browser. Server execution uses a self-hosted Piston sandbox.",
+    footerExecution: "All three HDLs run in your browser. Submit sends only observations for comparison.",
 
     footerAbout: "About",
     footerLicenses: "Licenses & notices",
@@ -242,7 +242,7 @@ export const UI: Record<Locale, UiStrings> = {
 
     footerTagline:
       "문서와 실행 예제, 실습 문제를 이어서 BSV, Verilog, Chisel을 배웁니다.",
-    footerExecution: "Verilog는 브라우저에서 실행합니다. 서버 실행에는 자체 호스팅한 Piston 샌드박스를 사용합니다.",
+    footerExecution: "세 언어 모두 브라우저에서 실행합니다. 제출 시에는 비교할 관찰 기록만 전송합니다.",
 
     footerAbout: "소개",
     footerLicenses: "라이선스 및 고지",

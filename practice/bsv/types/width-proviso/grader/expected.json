@@ -1,0 +1,77 @@
+{
+  "private": "CODE0_PRIVATE_EXPECTED_V1",
+  "version": 1,
+  "revision": "1d209ca25c3dd0834e3ad3278b6f4d8e9863f032f0fe67370933868d0b491457",
+  "records": [
+    {
+      "id": 0,
+      "values": [
+        "00001101"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 1,
+      "values": [
+        "10101101"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 2,
+      "values": [
+        "111101"
+      ],
+      "masks": [
+        "1"
+      ]
+    },
+    {
+      "id": 3,
+      "values": [
+        "11101"
+      ],
+      "masks": [
+        "1"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": 0,
+      "message": "zero nibble: expected 0d, got %h",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 1,
+      "message": "mixed nibble: expected ad, got %h",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 2,
+      "message": "two-bit input: expected 111101, got %b",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    },
+    {
+      "id": 3,
+      "message": "one-bit input: expected 11101, got %b",
+      "signals": [
+        "actual"
+      ],
+      "revealExpected": true
+    }
+  ]
+}
