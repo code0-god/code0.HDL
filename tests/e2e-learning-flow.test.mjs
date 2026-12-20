@@ -7,7 +7,7 @@
  * on to the next chapter. Each course is walked on its own; one passing
  * language says nothing about the others.
  *
- * Requires Chrome and prepared Chisel assets; the harness starts its own app.
+ * Requires Chrome and the static preview server.
  * Run with `npm run test:e2e`. Browser execution and comparison remain separate.
  */
 import assert from "node:assert/strict";
@@ -16,11 +16,6 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { createRenderedNext } from "./helpers/rendered-next.mjs";
-
-// Each course is walked by a different learner. Behind one trusted proxy hop
-// the app charges executions to the forwarded address, so the three walks get
-// a budget each instead of sharing the 12-per-minute budget of one client.
-process.env.TRUSTED_PROXY_HOPS = "1";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SET_VALUE = `(el, value) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, value); el.dispatchEvent(new Event("input", { bubbles: true })); }`;
@@ -87,7 +82,7 @@ const FLOWS = [
   },
 ];
 
-const harness = createRenderedNext("learning-flow", { timeoutMs: 150_000 });
+const harness = createRenderedNext("learning-flow", { origin: process.env.LAB_BASE_URL ?? "http://127.0.0.1:3000", timeoutMs: 150_000 });
 test.before(() => harness.start());
 test.after(() => harness.close());
 

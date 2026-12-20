@@ -57,6 +57,8 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <script dangerouslySetInnerHTML={{ __html: LANG_INIT }} />
+        {/* LANG_INIT precedes paint; hide only the English fallback while Korean hydrates. */}
+        <style>{'html[lang="ko"] [data-home-locale="en"]{visibility:hidden}'}</style>
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8215121812485565"

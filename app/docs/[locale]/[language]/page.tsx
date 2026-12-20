@@ -1,4 +1,5 @@
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import StaticRedirect from '@/components/StaticRedirect'
 import { LANGUAGES, LOCALES, asLanguage, asLocale } from '@/lib/i18n'
 import { courses } from '@/lib/learn'
 
@@ -12,5 +13,5 @@ export default async function DocsCourseRedirect({ params }: { params: Promise<{
   const known = asLocale(locale)
   const hdl = asLanguage(language)
   if (!known || !hdl || !courses().includes(hdl)) notFound()
-  permanentRedirect(`/learn/${known}/${hdl}`)
+  return <StaticRedirect to={`/learn/${known}/${hdl}`} />
 }

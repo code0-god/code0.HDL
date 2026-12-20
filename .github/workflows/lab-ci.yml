@@ -20,5 +20,5 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm run test:ui
-# Optional convenience only. Cloudtype deploys directly from GitHub.
+# Optional checks only. Pages publication runs locally.
 # Local pre-push validation in infra/deploy/README.md is the publication gate.

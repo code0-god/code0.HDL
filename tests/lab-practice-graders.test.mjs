@@ -14,7 +14,7 @@ test("all HDL Submit paths run starters and references in the actual browser", {
         { language, problemId: id, label: "reference", source: referenceSource(problem), expected: true },
       ];
     });
-  const results = await smokeBrowserGrades(BASE, cases, { testClients: true });
+  const results = await smokeBrowserGrades(BASE, cases);
   assert.equal(results.length, 6);
   for (const result of results) assert.equal(result.ok, true, JSON.stringify(result));
 });

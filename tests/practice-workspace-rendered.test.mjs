@@ -166,9 +166,13 @@ test("result panel owns scrolling and tabs use roving keyboard focus", async () 
   const longOutput = Array.from({ length: 100 }, (_, index) => `line-${index}`).join("\\n");
   await evaluate(`(() => {
     const nativeFetch = window.fetch;
-    window.fetch = (input, options) => String(input) === "/api/practice/grade"
-      ? Promise.resolve(Response.json({ passed: false, stdout: ${JSON.stringify(longOutput)}, stderr: "", compileStderr: "" }))
-      : nativeFetch(input, options);
+    window.fetch = async (input, options) => {
+      const response = await nativeFetch(input, options);
+      if (!String(input).endsWith("/expected.json")) return response;
+      const expected = await response.json();
+      for (const feedback of expected.feedback) feedback.message = ${JSON.stringify(longOutput)};
+      return Response.json(expected);
+    };
   })()`);
   await evaluate(`document.querySelector('[data-practice-toolbar]').querySelectorAll('button')[1].click()`);
   await waitFor(`document.querySelector('[data-practice-workspace]').getAttribute('aria-busy') === "false" && document.querySelector('[role="tabpanel"]')?.scrollHeight > document.querySelector('[role="tabpanel"]')?.clientHeight`);

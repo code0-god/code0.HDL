@@ -1,26 +1,16 @@
 import Link from 'next/link'
-import { cookies } from 'next/headers'
+import HomeLocale from '@/components/home/HomeLocale'
 import type { Metadata } from 'next'
 import SiteFooter from '@/components/chrome/SiteFooter'
 import CourseCards from '@/components/docs/CourseCards'
 import HomeDemo from '@/components/home/HomeDemo'
-import { HDL_COOKIE } from '@/lib/hdl-preference'
 import { SITE_URL } from '@/lib/seo'
-import { DEFAULT_LOCALE, LOCALE_COOKIE, UI, asLanguage, asLocale } from '@/lib/i18n'
+import { DEFAULT_LOCALE, UI, type Locale } from '@/lib/i18n'
 
-/** The one page without a locale in its path answers in the cookie's language. */
-async function homeLocale() {
-  const jar = await cookies()
-  return asLocale(jar.get(LOCALE_COOKIE)?.value) ?? DEFAULT_LOCALE
-}
-
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await homeLocale()
+export function generateMetadata(): Metadata {
+  const locale = DEFAULT_LOCALE
   const t = UI[locale]
-  const title =
-    locale === 'ko'
-      ? 'code0.HDL — 코드로 회로를 만들고 파형으로 이해하는 BSV·Verilog·Chisel 학습'
-      : 'code0.HDL — Build circuits in code, understand them through waveforms'
+  const title = 'code0.HDL — Build circuits in code, understand them through waveforms'
   return {
     title: { absolute: title },
     description: t.homeLead,
@@ -29,14 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function Home() {
-  // Reading the reader's choices here rather than after hydration costs this
-  // route its static render and buys the Korean home page arriving in Korean.
-  // The HDL cookie is read only to honour a choice the reader already made;
-  // with no choice the demo opens on none of the three.
-  const jar = await cookies()
-  const locale = asLocale(jar.get(LOCALE_COOKIE)?.value) ?? DEFAULT_LOCALE
-  const hdl = asLanguage(jar.get(HDL_COOKIE)?.value)
+export default function Home() {
+  return <HomeLocale en={<HomeContent locale="en" />} ko={<HomeContent locale="ko" />} />
+}
+
+function HomeContent({ locale }: { locale: Locale }) {
   const t = UI[locale]
   const keepAll = locale === 'ko' ? 'text-pretty [word-break:keep-all]' : ''
 
@@ -80,7 +67,7 @@ export default async function Home() {
           </div>
         </header>
         <div className="mt-8">
-          <HomeDemo locale={locale} initial={hdl} />
+          <HomeDemo locale={locale} />
         </div>
       </div>
 

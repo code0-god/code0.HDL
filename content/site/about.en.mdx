@@ -53,7 +53,7 @@ Stop removes the current iframe. Startup and preparation each have a
 120-second watchdog; compilation and simulation each have a 180-second
 watchdog. A stalled job is retried once in a fresh iframe, never on the server.
 
-Practice Submit also runs on your device. It uses an observation testbench that contains test inputs and a check sequence, but no expected outputs. Only the resulting observation trace is sent to this site. The server executes no code: it compares that trace with private expected values and reports the first mismatch. Stop cancels the browser job or pending submission. Drafts and solved state stay in this browser.
+Practice Submit also runs on your device. The testbench contains inputs and a check sequence, but no expected outputs. After simulation, your browser downloads the public expected values and reports the first mismatch. This is a self-check. Neither your code nor the observations are uploaded. Stop cancels the browser job or pending download. Drafts and solved state stay in this browser.
 
 The comparison API allows 12 requests per minute per client IP and accepts at most 1 MiB of JSON. Browser input files remain limited to 12 files and 256 KiB total. Chisel uses Chisel 6.7.0 and chiseltest 6.0.0; Verilog and BSV simulate with Icarus Verilog. Expected values and reference solutions are not downloaded.
 

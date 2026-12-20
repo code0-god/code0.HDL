@@ -9,26 +9,46 @@ function files(path) {
     entry.isDirectory() ? files(join(path, entry.name)) : [join(path, entry.name)]);
 }
 
-test("production browser assets and rendered HTML contain no private grader data", () => {
-  const dist = process.env.NEXT_DIST_DIR ?? ".next";
-  assert.ok(existsSync(join(dist, "BUILD_ID")), "Build the production app before this contract");
-  const targets = [...files("public"), ...files(join(dist, "static")),
-    ...files(join(dist, "server/app")).filter((path) => /\.(html|rsc|body)$/.test(path))];
+test("Pages publishes a root site with identity, crawler metadata and custom 404", () => {
+  assert.equal(readFileSync("out/CNAME", "utf8").trim(), "hdl.code0.ai.kr");
+  for (const path of [".nojekyll", "404.html", "index.html", "_next/static", "robots.txt", "sitemap.xml"])
+    assert.ok(existsSync(join("out", path)), path);
+  assert.equal(existsSync("out/api"), false);
+  const version = JSON.parse(readFileSync("out/version.json", "utf8"));
+  assert.deepEqual(Object.keys(version), ["deployed"]);
+  assert.ok(version.deployed === null || typeof version.deployed === "string");
+  if (process.env.DEPLOYED_SHA) assert.equal(version.deployed, process.env.DEPLOYED_SHA.trim());
+});
+
+test("only separate Submit data exposes expectations; nothing exports reference sources", () => {
+  const targets = files("out");
+  const allowed = new Set();
   const references = ["bsv", "verilog", "chisel"].flatMap((language) =>
     listPracticeProblems("en", language).map((problem) => {
+      for (const [folder, name] of [["observation", "plan.json"], ["grader", "expected.json"]]) {
+        const dest = join("out/practice-data", language, problem.id, name);
+        allowed.add(dest);
+        assert.deepEqual(JSON.parse(readFileSync(dest, "utf8")),
+          JSON.parse(readFileSync(join("practice", language, problem.id, folder, name), "utf8")), dest);
+      }
       const path = join("practice", language, problem.id, "grader",
         `Reference.${problem.starter.name.split(".").at(-1)}`);
-      return { path, text: readFileSync(path, "utf8").trim() };
+      const text = readFileSync(path, "utf8").trim();
+      return { path, text: Buffer.from(text), escaped: Buffer.from(JSON.stringify(text).slice(1, -1)) };
     }));
+  assert.deepEqual(new Set(files("out/practice-data")), allowed);
   for (const path of targets) {
-    assert.doesNotMatch(basename(path), /^(Reference\.(bsv|v|scala)|expected\.json|TrustedTestbench\.v)$/);
+    assert.doesNotMatch(basename(path), /^(Reference\.|TrustedTestbench\.)/);
+    assert.ok(!path.includes("/grader/"), path);
     const bytes = readFileSync(path);
-    assert.equal(bytes.includes(Buffer.from("CODE0_PRIVATE_EXPECTED_V1")), false, path);
+    if (basename(path) === "expected.json") assert.ok(allowed.has(path), path);
+    else if (/\.(html|txt|json|rsc)$/.test(path))
+      assert.doesNotMatch(bytes.toString(), /CODE0_PRIVATE_EXPECTED_V1|\\?"masks\\?":\[/, path);
     // Check both literal source and JSON-escaped source as it would appear in
     // page props, RSC payloads or a public data asset.
     for (const reference of references) {
-      assert.equal(bytes.includes(Buffer.from(reference.text)), false, `${path}: ${reference.path}`);
-      assert.equal(bytes.includes(Buffer.from(JSON.stringify(reference.text).slice(1, -1))), false, `${path}: escaped ${reference.path}`);
+      assert.equal(bytes.includes(reference.text), false, `${path}: ${reference.path}`);
+      assert.equal(bytes.includes(reference.escaped), false, `${path}: escaped ${reference.path}`);
     }
   }
 });

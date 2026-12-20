@@ -1,8 +1,8 @@
 ---
 title: Privacy policy
 description: What code0.HDL processes, how browser execution and observation traces are handled, which cookies are used, and the choices available to you.
-effective: 2026-10-27
-updated: 2026-10-27
+effective: 2026-12-20
+updated: 2026-12-20
 noAds: true
 ---
 
@@ -19,14 +19,11 @@ analytics tool. No page-view statistics are collected through an analytics
 service.
 
 **Running an example.** Verilog, BSV and Chisel Run process source on your device
-without uploading it. Practice Submit also runs locally and sends only an observation trace to the server. To limit excessive server requests,
-the times of recent requests are held briefly in memory, keyed by IP address.
-Submitted code and execution results are not part of that record.
+without uploading it. Practice Submit also runs locally. Neither the source nor
+the observation trace is uploaded.
 
-**Server access logs.** The web server and container runtime in front of the
-service may produce access logs containing IP address, time, requested URL,
-status code and user agent. This information is used only for operating the
-service and responding to misuse.
+**Access logs.** GitHub Pages may log requests for pages and assets, including
+your IP address, time, requested URL, status code and user agent.
 
 ## Code execution
 
@@ -44,7 +41,9 @@ filesystem. Completed jobs clean their files; files left by Stop or a closed
 tab are cleared before the next Chisel job. Browser caches may retain runtime
 files. Clearing this site's browser data removes its local execution storage.
 
-Practice Submit sends a versioned record of observed circuit outputs to this site, without the source code. The server compares it with expected values stored privately and returns the first mismatch or a passing result. The server does not execute the submission.
+When you choose Submit, your browser downloads the problem's observation plan.
+After simulation it downloads public expected values, compares the outputs
+locally and shows the first mismatch or a passing result.
 
 - Observation traces and comparison results are not stored in a database or written to application logs.
 - Draft source and solved state remain in this browser's localStorage; they do not sync across devices.
@@ -74,11 +73,8 @@ requires it, and ad personalisation can be managed at
 
 ## Retention
 
-- Information used for rate limiting: held in memory only and discarded shortly
-  after.
-- Observation traces and comparison results: not retained by the server.
-- Server access logs: kept for as long as operating the service and responding to
-  misuse requires, then deleted.
+- Observation traces and comparison results stay on your device.
+- GitHub controls retention of hosting access logs.
 
 ## Your choices
 

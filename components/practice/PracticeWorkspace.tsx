@@ -238,9 +238,7 @@ export function PracticeWorkspace({
       if (!requestIdentity.current.isCurrent(identity)) return;
       const parsed = GradeResponseSchema.safeParse(payload);
       if (!response.ok) {
-        // The API answers with a stable `error` token; the explanation and the
-        // next step are written here, in the reader's language. A token this
-        // copy does not know falls back to the server's own message.
+        // The local comparator keeps the existing localized error tokens.
         const failure = ErrorPayloadSchema.safeParse(payload);
         setGradeError(
           (failure.success && strings.gradeErrors[failure.data.error]) ||

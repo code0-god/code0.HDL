@@ -159,11 +159,8 @@ export default function SiteHeader({
     );
 
     // A push rather than a link so the terminal in the root layout stays mounted
-    // with its edits. On a chapter that moves to the same chapter in the other
-    // language; elsewhere it re-renders the page the server now answers in the
-    // chosen one — the home page reads the cookie above.
+    // with its edits. Home listens for the locale event directly.
     if (pathLocale) router.push(replacePathLocale(pathname, code));
-    else router.refresh();
   }
 
   return (

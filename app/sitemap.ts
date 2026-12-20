@@ -5,6 +5,8 @@ import { SITE_PAGES } from '@/lib/i18n-pages'
 import { chaptersFor, courses } from '@/lib/learn'
 import { listPracticeProblems, practiceLanguages } from '@/lib/practice'
 
+export const dynamic = 'force-static'
+
 /**
  * Every chapter of every course in every locale, the Practice pages, every
  * operational page, and the home page. The textbook under /learn is the one

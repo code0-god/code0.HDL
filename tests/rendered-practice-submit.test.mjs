@@ -15,7 +15,7 @@ for (const [language, id] of [["verilog", "basic-syntax/nibble-swap"], ["bsv", "
       const nativeFetch = window.fetch;
       window.__gradeCalls = 0;
       window.fetch = (input, init) => {
-        if (String(input) === "/api/practice/grade") window.__gradeCalls++;
+        if (String(input).endsWith("/expected.json")) window.__gradeCalls++;
         return nativeFetch(input, init);
       };
       window.__workerPosted = new Promise(resolve => { window.__workerReady = resolve; });

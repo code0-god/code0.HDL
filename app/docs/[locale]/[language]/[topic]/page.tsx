@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import StaticRedirect from '@/components/StaticRedirect'
 import SiteFooter from '@/components/chrome/SiteFooter'
 import { LEARN_COPY } from '@/components/learn/copy'
 import { formatCurriculumNumber } from '@/lib/curriculum'
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: DocsTopicProps): Promise<Meta
   return {
     title: `${copy.movedTitle} — ${targets[0].meta.title[known]}`,
     robots: { index: false, follow: true },
-    alternates: { canonical: `${SITE_URL}/learn/${known}/${hdl}/${targets[0].id}` },
+    alternates: targets.length > 1 ? { canonical: `${SITE_URL}/learn/${known}/${hdl}/${targets[0].id}` } : undefined,
   }
 }
 
@@ -57,7 +58,7 @@ export default async function DocsTopicPage({ params }: DocsTopicProps) {
   if (!known || !hdl) notFound()
   const targets = legacyDocsTargets(hdl, topic)
   if (targets.length === 0) notFound()
-  if (targets.length === 1) permanentRedirect(`/learn/${known}/${hdl}/${targets[0].id}`)
+  if (targets.length === 1) return <StaticRedirect to={`/learn/${known}/${hdl}/${targets[0].id}`} />
 
   const copy = LEARN_COPY[known]
   const anchors = legacyDocsAnchors(hdl, topic, known)

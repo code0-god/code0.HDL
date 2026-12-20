@@ -9,4 +9,4 @@ node -e 'if (Number(process.versions.node.split(".")[0]) < 22) throw new Error("
 [ -d node_modules ] || npm ci
 npm run prepare:chisel
 npm run build
-exec npm start -- -H 127.0.0.1
+exec npm start

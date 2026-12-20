@@ -14,13 +14,14 @@ export function observeBrowserExecution() {
   window.fetch = function (...args) {
     const input = args[0];
     const url = new URL(input instanceof Request ? input.url : String(input), location.href);
-    if (url.pathname === "/api/lab/execute") executeCalls.push(url.href);
-    if (url.pathname === "/api/practice/grade") {
-      const record = { request: JSON.parse(args[1]?.body ?? "null"), status: null, response: null };
+    const method = (args[1]?.method ?? input?.method ?? "GET").toUpperCase();
+    if (url.pathname.startsWith("/api/") || !["GET", "HEAD"].includes(method))
+      executeCalls.push(`${method} ${url.href}`);
+    if (url.pathname.startsWith("/practice-data/")) {
+      const record = { path: url.pathname, method, status: null, completed: records.filter(job => job.result).length };
       gradeCalls.push(record);
-      return Reflect.apply(nativeFetch, this, args).then(async (response) => {
+      return Reflect.apply(nativeFetch, this, args).then((response) => {
         record.status = response.status;
-        record.response = await response.clone().json();
         return response;
       });
     }
@@ -176,18 +177,9 @@ export async function smokeBrowserGrades(origin, cases, options = {}) {
         ready: 'document.querySelector("#practice-workspace .cm-content") !== null',
       });
       await harness.waitFor(`document.querySelector("#practice-workspace .cm-content")?.cmTile?.root?.view?.state.doc.toString() === ${JSON.stringify(item.source)}`);
-      // Only the local corpus harness opts into distinct trusted test clients.
-      // Production smoke keeps the site's real per-client rate budget.
-      if (options.testClients) await harness.evaluate(`(() => {
-        const nativeFetch = window.fetch;
-        window.fetch = (input, init) => {
-          if (String(input) !== "/api/practice/grade") return nativeFetch(input, init);
-          return nativeFetch(input, {...init, headers: {...init.headers, "x-forwarded-for": "10.88.${Math.floor(index / 250)}.${index % 250 + 1}"}});
-        };
-      })()`);
       await harness.evaluate(`document.querySelector("#practice-workspace").scrollIntoView({block:"start",behavior:"instant"})`);
       const started = Date.now();
-      await harness.evaluate(`new Promise((resolve, reject) => {
+      const click = button => harness.evaluate(`new Promise((resolve, reject) => {
         const workspace = document.querySelector("#practice-workspace");
         let began = false;
         const read = () => {
@@ -196,10 +188,17 @@ export async function smokeBrowserGrades(origin, cases, options = {}) {
           clearTimeout(timer); observer.disconnect(); resolve(true);
         };
         const observer = new MutationObserver(read);
-        const timer = setTimeout(() => { observer.disconnect(); reject(new Error("Submit timed out")); }, ${timeoutMs});
+        const timer = setTimeout(() => { observer.disconnect(); reject(new Error("Practice action timed out")); }, ${timeoutMs});
         observer.observe(workspace, {subtree:true,attributes:true,childList:true,characterData:true});
-        document.querySelector("[data-practice-toolbar]").querySelectorAll("button")[1].click();
+        document.querySelector("[data-practice-toolbar]").querySelectorAll("button")[${button}].click();
       })`);
+      if (options.runFirst) await click(0);
+      const before = await harness.evaluate(`({
+        jobs: window.__smokeEvidence.records.length,
+        run: window.__smokeEvidence.records.at(-1)?.result,
+        requests: window.__smokeEvidence.gradeCalls.length
+      })`);
+      await click(1);
       const state = await harness.evaluate(`({
         status: document.querySelector('[data-practice-toolbar] [aria-live]').textContent,
         panel: document.querySelector('[role="tabpanel"]')?.textContent,
@@ -208,20 +207,24 @@ export async function smokeBrowserGrades(origin, cases, options = {}) {
         overflow: document.documentElement.scrollWidth > innerWidth
       })`);
       const execution = state.evidence.records.at(-1)?.result;
-      const grade = state.evidence.gradeCalls.at(-1);
-      const originalTrace = execution?.failed || JSON.stringify(grade?.request.records) ===
-        JSON.stringify(observationsFromOutput(execution?.stdout ?? ""));
+      const base = `/practice-data/${item.language}/${item.problemId}`;
+      const calls = state.evidence.gradeCalls;
+      const originalTrace = execution?.failed || !!observationsFromOutput(execution?.stdout ?? "");
+      const dataOk = before.requests === 0 && calls.length === (execution?.failed ? 1 : 2) &&
+        calls[0].path === `${base}/plan.json` && calls.every(call => call.status === 200 && call.method === "GET") &&
+        (execution?.failed || (calls[1].path === `${base}/expected.json` && calls[1].completed > before.jobs));
+      const runOk = !options.runFirst || (before.jobs > 0 && before.run?.failed === false && !before.run.failure);
       const passed = state.status === (locale === "ko" ? "통과" : "Passed");
       const failed = state.status === (locale === "ko" ? "통과하지 못함" : "Not passed");
-      const finished = state.evidence.records.length > 0 &&
+      const finished = state.evidence.records.length > before.jobs &&
         state.evidence.records.every((record) => record.terminated && record.errors.length === 0);
       const result = { language: item.language, problemId: item.problemId, label: item.label,
         locale, theme: item.theme ?? "system", width: item.width ?? 1440, expected: item.expected, passed,
         ok: (passed || failed) && passed === item.expected && finished && originalTrace &&
           !execution?.failure && state.evidence.executeCalls.length === 0 &&
-          (execution?.failed || grade?.status === 200) && !state.overflow &&
+          runOk && dataOk && !state.overflow &&
           state.progress?.attempts >= 1 && (!item.expected || state.progress.status === "solved"),
-        originalTrace,
+        originalTrace, runOk, dataOk,
         elapsedMs: Date.now() - started, ...state };
       results.push(result);
       if (options.screenshotDirectory) {

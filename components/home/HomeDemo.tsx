@@ -1,6 +1,6 @@
 import { readHomeDemo } from "@/lib/home";
 import { grammarFor, highlight } from "@/lib/highlight";
-import { LANGUAGES, LANGUAGE_LABEL, asLanguage, type Language, type Locale } from "@/lib/i18n";
+import { LANGUAGES, LANGUAGE_LABEL, asLanguage, type Locale } from "@/lib/i18n";
 import HomeDemoClient, { type HomeDemoData } from "./HomeDemoClient";
 
 /**
@@ -14,7 +14,7 @@ function stripLineBreaks(html: string): string {
   return html.replace(/<\/span>\n<span class="line">/g, '</span><span class="line">');
 }
 
-export default async function HomeDemo({ locale, initial }: { locale: Locale; initial: Language | null }) {
+export default async function HomeDemo({ locale }: { locale: Locale }) {
   const recorded = readHomeDemo();
   const demos: HomeDemoData[] = await Promise.all(
     LANGUAGES.map(async (id) => {
@@ -38,5 +38,5 @@ export default async function HomeDemo({ locale, initial }: { locale: Locale; in
     })
   );
 
-  return <HomeDemoClient locale={locale} demos={demos} initial={initial} />;
+  return <HomeDemoClient locale={locale} demos={demos} />;
 }

@@ -25,7 +25,7 @@ export type PracticeWorkspaceStrings = Readonly<{
   /** Toolbar status while a submission produced no readable verdict. */
   unverified: string;
   starterUnchanged: string;
-  /** Explanations for the error tokens /api/practice/grade and the lab boundary return. */
+  /** Explanations for local comparison and execution error tokens. */
   gradeErrors: Readonly<Record<string, string>>;
   runSucceeded: string;
   runCompleted: string;
@@ -121,10 +121,6 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
       unverified: "Result not confirmed",
       starterUnchanged: "The starter code is unchanged. Complete the TODO in {file} and submit again.",
       gradeErrors: {
-        origin_not_allowed: "This page may not send submissions to the checker. Reload the page and try again.",
-        rate_limited: "Too many requests in a short time. Wait a moment, then submit again.",
-        "invalid grade request": "This problem's definition does not match the server. Reload the page and submit again.",
-        "unknown practice problem": "This problem's definition does not match the server. Reload the page and submit again.",
         "invalid observation trace": "The observation is incomplete or does not match this problem. Submit again to rerun the checks.",
         "stale observation plan": "This problem's checks have changed. Reload the page and submit again.",
         "invalid practice source": "Only the design part is graded, and the read-only part of {file} no longer matches the starter. Reset, apply your change to the design again, and resubmit.",
@@ -201,10 +197,6 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
       unverified: "결과 미확인",
       starterUnchanged: "시작 코드가 그대로입니다. {file}의 TODO 부분을 완성한 뒤 다시 제출하세요.",
       gradeErrors: {
-        origin_not_allowed: "이 페이지에서는 채점 요청을 보낼 수 없습니다. 페이지를 새로 고친 뒤 다시 시도하세요.",
-        rate_limited: "짧은 시간에 요청이 많았습니다. 잠시 뒤 다시 제출하세요.",
-        "invalid grade request": "문제 정의가 서버와 맞지 않습니다. 페이지를 새로 고친 뒤 다시 제출하세요.",
-        "unknown practice problem": "문제 정의가 서버와 맞지 않습니다. 페이지를 새로 고친 뒤 다시 제출하세요.",
         "invalid observation trace": "관찰 기록이 불완전하거나 문제와 맞지 않습니다. 다시 제출하여 검사를 실행해 주세요.",
         "stale observation plan": "문제의 검사 내용이 변경되었습니다. 페이지를 새로 고친 뒤 다시 제출해 주세요.",
         "invalid practice source": "채점 대상은 설계 코드만이며, {file}의 읽기 전용 구간이 시작 코드와 달라졌습니다. 초기화한 뒤 설계 부분만 다시 수정해 제출하세요.",

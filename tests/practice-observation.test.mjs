@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { listPracticeProblems } from "../lib/practice.ts";
 import { ObservationRequestSchema, observationsFromOutput } from "../lib/practice-observation.ts";
-import { compareObservations, loadObservationPlan } from "../lib/practice-observation-server.ts";
+import { loadObservationPlan } from "../lib/practice-observation-server.ts";
+import { compareObservations as compare } from "../lib/practice-compare.ts";
 
 const problems = ["verilog", "bsv", "chisel"].flatMap((language) => listPracticeProblems("en", language));
 const expectedFor = (problem) => JSON.parse(readFileSync(join("practice", problem.language, problem.id, "grader/expected.json"), "utf8"));
@@ -14,7 +15,9 @@ const requestFor = (problem) => {
     revision: expected.revision, complete: true, records: expected.records.map((row) => [row.id, row.values.join(",")]) };
 };
 
-test("all 95 observation plans have matching private expectations and bounded public inputs", () => {
+const compareObservations = request => compare(request, expectedFor({ language: request.language, id: request.problemId }));
+
+test("all 95 observation plans have matching expectations and bounded public inputs", () => {
   assert.equal(problems.length, 95);
   for (const problem of problems) {
     const plan = loadObservationPlan(problem.language, problem.id);
@@ -22,8 +25,23 @@ test("all 95 observation plans have matching private expectations and bounded pu
     assert.equal(plan.revision, request.revision, problem.id);
     assert.ok(Buffer.byteLength(JSON.stringify(plan.files)) < 256 * 1024, problem.id);
     assert.ok(ObservationRequestSchema.safeParse(request).success, problem.id);
-    assert.equal(compareObservations(request).body.passed, true, problem.id);
+    assert.deepEqual(compareObservations(request), { status: 200, body: {
+      passed: true, stdout: "", stderr: "", compileStderr: "",
+    } }, problem.id);
     assert.doesNotMatch(JSON.stringify(plan), /CODE0_PRIVATE_EXPECTED|Reference\.(bsv|v|scala)|PRACTICE_PASS/);
+  }
+});
+
+test("first mismatch keeps the former grade response in both locales", () => {
+  const request = requestFor({ language: "verilog", id: "basic-syntax/nibble-swap" });
+  request.records[1][1] = "11111111";
+  for (const [locale, stdout] of [
+    ["en", "Check 1, observation 2 (swapped): output differs. Observed 11111111."],
+    ["ko", "검사 1, 관찰 2의 swapped 출력이 다릅니다. 관찰값 11111111."],
+  ]) {
+    assert.deepEqual(compareObservations({ ...request, locale }), {
+      status: 200, body: { passed: false, stdout, stderr: "", compileStderr: "" },
+    });
   }
 });
 
@@ -67,7 +85,8 @@ test("malformed, truncated, reordered and stale traces cannot pass", () => {
   const reordered = structuredClone(valid);
   reordered.records[0][0] = 999;
   assert.equal(compareObservations(reordered).body.passed, false);
-  assert.equal(compareObservations({ ...valid, revision: "0".repeat(64) }).status, 409);
+  assert.deepEqual(compareObservations({ ...valid, revision: "0".repeat(64) }),
+    { status: 409, body: { error: "stale observation plan" } });
 });
 
 test("output framing requires exactly one completion after all observation records", () => {

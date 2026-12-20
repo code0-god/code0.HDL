@@ -1,6 +1,7 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import StaticRedirect from '@/components/StaticRedirect'
 import type { Metadata } from 'next'
 import CodeBlock from '@/components/docs/CodeBlock'
 import SiteFooter from '@/components/chrome/SiteFooter'
@@ -25,7 +26,7 @@ interface SitePageProps {
 }
 
 export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => SITE_PAGES.map((page) => ({ locale, page })))
+  return LOCALES.flatMap((locale) => [...SITE_PAGES, 'fundamentals'].map((page) => ({ locale, page })))
 }
 
 export async function generateMetadata({ params }: SitePageProps): Promise<Metadata> {
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: SitePageProps): Promise<Metad
 export default async function SiteContentPage({ params }: SitePageProps) {
   const { locale, page } = await params
   const known = asLocale(locale)
-  if (known && page === 'fundamentals') permanentRedirect(`/learn/${known}/fundamentals`)
+  if (known && page === 'fundamentals') return <StaticRedirect to={`/learn/${known}/fundamentals`} />
   const slug = asSitePage(page)
   if (!known || !slug) notFound()
 

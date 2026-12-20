@@ -1,14 +1,11 @@
-import { after, before, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { problemHome } from "./lab-helpers.mjs";
+import { BASE, problemHome } from "./lab-helpers.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const PORT = 3500 + Math.floor(Math.random() * 300);
-const BASE = `http://127.0.0.1:${PORT}`;
 const CHAPTER_PROBLEMS = {
   introduction: [
     "first-steps/intro-counter",
@@ -67,33 +64,6 @@ const CHAPTER_PROBLEMS = {
 };
 const IDS = Object.values(CHAPTER_PROBLEMS).flat();
 const PRIVATE_GRADER_DATA = /PRACTICE_PASS|Testbench\.bsv|graderCommand/;
-
-let server;
-
-async function waitForServer(timeoutMs = 90_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(BASE, { signal: AbortSignal.timeout(5_000) });
-      if (response.ok) return;
-    } catch (error) {
-      if (!(error instanceof Error)) throw error;
-    }
-    await new Promise((resolveWait) => setTimeout(resolveWait, 500));
-  }
-  throw new Error(`server did not come up on ${BASE}`);
-}
-
-before(async () => {
-  execFileSync("npx", ["next", "build"], { cwd: ROOT, stdio: "inherit" });
-  server = spawn("npx", ["next", "start", "-p", String(PORT)], {
-    cwd: ROOT,
-    stdio: "ignore",
-  });
-  await waitForServer();
-}, { timeout: 300_000 });
-
-after(() => server?.kill("SIGTERM"));
 
 for (const locale of ["en", "ko"]) {
   test(`practice index renders all canonical rows in ${locale}`, async () => {
@@ -169,11 +139,6 @@ test("practice uses an output-only terminal with no alternate command path", () 
   assert.match(results, /interactive=\{false\}/);
   assert.doesNotMatch(results, /onCommand/);
   assert.doesNotMatch(workspace, /fixedCommandOnly/);
-});
-
-test("practice page server wait narrows caught values", () => {
-  const source = readFileSync(fileURLToPath(import.meta.url), "utf-8");
-  assert.doesNotMatch(source, /catch\s*\{/);
 });
 
 test("every canonical practice detail route is statically served", async () => {

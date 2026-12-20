@@ -2,7 +2,8 @@ import { executeLab } from "./lab/client";
 import { executionFailure } from "./lab/execution.ts";
 import type { LabExecutionOptions, LabExecutionResult } from "./lab/execution.ts";
 import type { Language, Locale } from "./i18n.ts";
-import { ObservationPlanSchema, observationsFromOutput } from "./practice-observation.ts";
+import { ObservationPlanSchema, ObservationRequestSchema, observationsFromOutput } from "./practice-observation.ts";
+import { compareObservations } from "./practice-compare.ts";
 import type { ObservationPlan } from "./practice-observation.ts";
 import { sanitizePracticeSource, sanitizeVerilogPracticeSource, sanitizeChiselPracticeSource } from "./practice-source.ts";
 
@@ -39,8 +40,8 @@ export async function submitPractice(
   submission: Readonly<{ problemId: string; language: Language; locale: Locale; source: string; starter: string }>,
   options: LabExecutionOptions = {},
 ): Promise<Readonly<{ response: Response | null; execution: LabExecutionResult | null }>> {
-  const query = new URLSearchParams({ problemId: submission.problemId, language: submission.language });
-  const definition = await fetch(`/api/practice/observation?${query}`, { signal: options.signal });
+  const base = `/practice-data/${submission.language}/${submission.problemId}`;
+  const definition = await fetch(`${base}/plan.json`, { signal: options.signal });
   if (!definition.ok) return { response: definition, execution: null };
   const plan = ObservationPlanSchema.parse(await definition.json());
   const execution = await observePractice(plan, { submitted: submission.source, starter: submission.starter }, options);
@@ -48,11 +49,13 @@ export async function submitPractice(
   const records = observationsFromOutput(execution.stdout);
   if (!records) return { response: null, execution: { ...execution, failed: true, failure: "engine-error" } };
   options.onPhase?.("finishing");
-  const response = await fetch("/api/practice/grade", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ version: 1, revision: plan.revision, problemId: submission.problemId,
-      language: submission.language, locale: submission.locale, complete: true, records }),
-    signal: options.signal,
+  const trace = ObservationRequestSchema.safeParse({
+    version: 1, revision: plan.revision, problemId: submission.problemId,
+    language: submission.language, locale: submission.locale, complete: true, records,
   });
-  return { response, execution: null };
+  if (!trace.success) return { response: Response.json({ error: "invalid observation trace" }, { status: 400 }), execution: null };
+  const expected = await fetch(`${base}/expected.json`, { signal: options.signal });
+  if (!expected.ok) return { response: expected, execution: null };
+  const { status, body } = compareObservations(trace.data, await expected.json());
+  return { response: Response.json(body, { status }), execution: null };
 }

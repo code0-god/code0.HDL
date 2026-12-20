@@ -1,12 +1,6 @@
-/**
- * Where this site answers from, for the absolute URLs metadata needs. Set
- * NEXT_PUBLIC_SITE_URL in the deployment; the fallback keeps a local build
- * working and is wrong everywhere else, which is the intended failure mode —
- * a canonical pointing at localhost is visible, one pointing at someone else's
- * domain is not.
- */
+/** Canonical origin baked into the static export. */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hdl.code0.ai.kr"
 ).replace(/\/$/, "");
 
 import { LOCALES, type Locale } from "@/lib/i18n";

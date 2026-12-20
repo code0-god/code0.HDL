@@ -6,7 +6,7 @@ import { LAB_LOAD_EVENT, type LabLoad } from "@/components/lab/LabPanel";
 import { EXECUTION_COPY, LAB_COPY, executionMessage } from "@/components/lab/copy";
 import WaveformView from "@/components/lab/WaveformView";
 import { UI, type Language, type Locale } from "@/lib/i18n";
-import { HDL_CHANGE_EVENT, rememberHdl, type HdlChangeDetail } from "@/lib/hdl-preference";
+import { HDL_CHANGE_EVENT, readHdlCookie, rememberHdl, type HdlChangeDetail } from "@/lib/hdl-preference";
 import { executeLab } from "@/lib/lab/client";
 import type { LabExecutionProgress as LabExecutionPhase } from "@/lib/lab/execution";
 import { usesBrowserExecution } from "@/lib/lab/execution";
@@ -56,7 +56,7 @@ const PANES = "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]";
 /**
  * The same counter in three languages behind three equal tabs.
  *
- * `initial` is a choice the reader made earlier, carried in a cookie; with no
+ * The cookie carries a choice the reader made earlier; with no
  * such choice no tab is open. The panel then describes the behaviour the three
  * programs share and waits for the reader to pick a language, rather than
  * opening on one of them as if it were the default.
@@ -64,15 +64,13 @@ const PANES = "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]";
 export default function HomeDemoClient({
   locale,
   demos,
-  initial,
 }: Readonly<{
   locale: Locale;
   demos: readonly HomeDemoData[];
-  initial: Language | null;
 }>) {
   const t = UI[locale];
   const executionCopy = EXECUTION_COPY[locale];
-  const [active, setActive] = useState<Language | null>(initial);
+  const [active, setActive] = useState<Language | null>(null);
   // Each language keeps its own edit and last run, so switching tabs to compare
   // never throws away what the reader typed in another.
   const [states, setStates] = useState<Partial<Record<Language, DemoState>>>({});
@@ -81,7 +79,7 @@ export default function HomeDemoClient({
   // and "code" is not a view, so the effect below moves off it.
   const [view, setView] = useState<HomeDemoView>("code");
   const wide = useRef(false);
-  const activeLanguage = useRef(initial);
+  const activeLanguage = useRef<Language | null>(null);
   const browserRun = useRef<AbortController | null>(null);
   const runIdentity = useRef({
     bsv: createRunIdentity(),
@@ -124,6 +122,8 @@ export default function HomeDemoClient({
   }, [stopBrowserRun]);
 
   useEffect(() => {
+    const remembered = readHdlCookie(document.cookie);
+    if (remembered && !activeLanguage.current) selectLanguage(remembered);
     const onHdl = (event: Event) => selectLanguage((event as CustomEvent<HdlChangeDetail>).detail.language);
     window.addEventListener(HDL_CHANGE_EVENT, onHdl);
     return () => window.removeEventListener(HDL_CHANGE_EVENT, onHdl);

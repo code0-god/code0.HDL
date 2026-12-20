@@ -1,81 +1,23 @@
 /**
  * Verifies the Next.js app actually serves every chapter of the textbook over
- * HTTP, from the same site as the observation comparison API, and that the addresses the
- * old lesson and reference pages used still lead somewhere. Builds and starts
- * the real server.
+ * HTTP, including the old lesson and reference addresses.
  */
-import { test, before, after } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, execFileSync } from "node:child_process";
-import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const NEXT_CLI = resolve(ROOT, "node_modules/next/dist/bin/next");
-const PORT = 10_000 + (process.pid % 40_000);
-const BASE = `http://127.0.0.1:${PORT}`;
+import { BASE, LANGUAGES, LOCALES, DEFAULT_LOCALE, allChapters, chaptersFor, coursesFor, legacyFor } from "./lab-helpers.mjs";
 
-import { LANGUAGES, LOCALES, DEFAULT_LOCALE, allChapters, chaptersFor, coursesFor, legacyFor } from "./lab-helpers.mjs";
-
-let server;
-
-function waitForServer(child, timeoutMs = 90_000) {
-  return new Promise((resolveReady, reject) => {
-    let output = "";
-    const timeout = setTimeout(() => {
-      cleanup();
-      reject(new Error(`server did not become ready on ${BASE}\n${output}`));
-    }, timeoutMs);
-
-    const onOutput = (chunk) => {
-      output += chunk;
-      if (!output.includes("Ready in")) return;
-      cleanup();
-      child.stdout.resume();
-      child.stderr.resume();
-      resolveReady();
-    };
-    const onExit = (code, signal) => {
-      cleanup();
-      reject(new Error(`server exited before readiness (${code ?? signal})\n${output}`));
-    };
-    const cleanup = () => {
-      clearTimeout(timeout);
-      child.stdout.off("data", onOutput);
-      child.stderr.off("data", onOutput);
-      child.off("exit", onExit);
-    };
-
-    child.stdout.on("data", onOutput);
-    child.stderr.on("data", onOutput);
-    child.once("exit", onExit);
-  });
+async function redirects(response, target) {
+  assert.equal(response.status, 200, response.url);
+  const html = await response.text();
+  assert.ok(html.includes(`<meta http-equiv="refresh" content="0;url=${target}"`), response.url);
+  assert.equal(new URL(html.match(/<link rel="canonical" href="([^"]+)"/)[1]).pathname, target);
+  assert.ok(html.includes(`<script>location.replace("${target}"`), response.url);
 }
-
-before(async () => {
-  execFileSync(process.execPath, [NEXT_CLI, "build"], { cwd: ROOT, stdio: "inherit" });
-  server = spawn(process.execPath, [NEXT_CLI, "start", "-p", String(PORT)], {
-    cwd: ROOT,
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  await waitForServer(server);
-}, { timeout: 300_000 });
-
-after(async () => {
-  if (!server || server.exitCode !== null) return;
-
-  const exited = once(server, "exit", { signal: AbortSignal.timeout(5000) });
-  server.kill("SIGTERM");
-  try {
-    await exited;
-  } catch {
-    const killed = once(server, "exit", { signal: AbortSignal.timeout(5000) });
-    server.kill("SIGKILL");
-    await killed;
-  }
-});
 
 // The home page is a way in, not the index. It leads with a running example
 // and gives each language a card naming its first few chapters; the complete
@@ -192,31 +134,27 @@ test("a chapter links its neighbours, and the ends link only inward", async () =
 });
 
 test("old lesson addresses redirect to the chapter that absorbed them", async () => {
-  for (const course of ["bsv", "verilog", "chisel"]) {
+  for (const locale of LOCALES) for (const course of coursesFor()) {
     for (const [lesson, chapter] of Object.entries(legacyFor(course).lessons)) {
-      const res = await fetch(`${BASE}/learn/en/${course}/${lesson}`, { redirect: "manual" });
-      assert.equal(res.status, 308, `/learn/en/${course}/${lesson} -> ${res.status}`);
-      assert.equal(res.headers.get("location"), `/learn/en/${course}/${chapter}`);
+      const res = await fetch(`${BASE}/learn/${locale}/${course}/${lesson}`, { redirect: "manual" });
+      await redirects(res, `/learn/${locale}/${course}/${chapter}`);
     }
   }
 });
 
 test("old reference addresses lead to the chapters that carry them", async () => {
   const chooser = await fetch(`${BASE}/docs/en`, { redirect: "manual" });
-  assert.equal(chooser.status, 308);
-  assert.equal(chooser.headers.get("location"), "/learn/en");
+  await redirects(chooser, "/learn/en");
 
   const course = await fetch(`${BASE}/docs/en/bsv`, { redirect: "manual" });
-  assert.equal(course.status, 308);
-  assert.equal(course.headers.get("location"), "/learn/en/bsv");
+  await redirects(course, "/learn/en/bsv");
 
   for (const language of LANGUAGES) {
     for (const [topic, targets] of Object.entries(legacyFor(language).docs)) {
       const url = `${BASE}/docs/en/${language}/${topic}`;
       const res = await fetch(url, { redirect: "manual" });
       if (targets.length === 1) {
-        assert.equal(res.status, 308, `${url} -> ${res.status}`);
-        assert.equal(res.headers.get("location"), `/learn/en/${language}/${targets[0]}`);
+        await redirects(res, `/learn/en/${language}/${targets[0]}`);
       } else {
         // The server never sees the fragment, so a split chapter gets a page
         // that lists its destinations and is kept out of the index.
@@ -233,8 +171,7 @@ test("old reference addresses lead to the chapters that carry them", async () =>
 
 test("the old fundamentals primer leads into its course", async () => {
   const res = await fetch(`${BASE}/en/fundamentals`, { redirect: "manual" });
-  assert.equal(res.status, 308);
-  assert.equal(res.headers.get("location"), "/learn/en/fundamentals");
+  await redirects(res, "/learn/en/fundamentals");
 });
 
 test("GFM tables in chapters render as tables", async () => {
@@ -251,9 +188,4 @@ test("invalid locale, course and chapter return 404", async () => {
     fetch(`${BASE}/learn/en/verilog/nope`),
   ]);
   for (const response of responses) assert.equal(response.status, 404);
-});
-
-test("the textbook and grade comparison API are served from the same origin", async () => {
-  const res = await fetch(`${BASE}/api/practice/grade`, { method: "POST" });
-  assert.equal(res.status, 403, "grade route must enforce its origin boundary");
 });

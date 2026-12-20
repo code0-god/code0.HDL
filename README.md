@@ -2,7 +2,7 @@
 
 Learn digital hardware in three equal tracks: BSV, Verilog and Chisel. Each track combines a bilingual textbook, runnable examples and Practice problems. Editors, output and waveforms stay on the page; drafts and solved state stay in this browser.
 
-All Run and Submit compilation/simulation happens on the learner's device. Verilog and BSV use WebAssembly Workers; Chisel uses a fresh CheerpJ iframe. Submit uploads only observations. The server compares private expected values and executes no learner code. There is no server selector or upload fallback.
+All Run and Submit compilation/simulation happens on the learner's device. Verilog and BSV use WebAssembly Workers; Chisel uses a fresh CheerpJ iframe. Submit compares observations locally against public expectations. Neither code nor observations are uploaded.
 
 ## Run it yourself
 
@@ -10,13 +10,13 @@ Use Node 22.18+ in the Node 22 line and JDK 17 for asset preparation:
 
 ```sh
 npm ci
-npm run prepare:chisel
-npm run dev
+npm run build:pages
+npm start
 ```
 
 On Homebrew macOS, set `JAVA_HOME=/opt/homebrew/opt/openjdk@17`. The preparation command verifies pinned upstream JARs and publishes immutable browser assets under `.cache/chisel-runtime`. CheerpJ itself remains on its Community CDN. No Docker daemon or native HDL compiler is required to serve the site.
 
-`./bootstrap.sh` prepares assets, builds and starts the site in the foreground on loopback; Ctrl-C stops it. Production uses the root Dockerfile on Cloudtype. See [infra/deploy/README.md](infra/deploy/README.md) for settings, uncompressed JAR ranges and the local pre-push gate.
+`./bootstrap.sh` prepares assets, builds and starts the static site on loopback; Ctrl-C stops it. See [infra/deploy/README.md](infra/deploy/README.md) for GitHub Pages settings, JAR range checks and local publication.
 
 ## What the site covers
 
@@ -70,7 +70,7 @@ running different code.
 
 Verilog uses Icarus WebAssembly. BSV compiles with BSC and its real STP solver, then simulates through the same Icarus engine. Native C/BDPI linking remains unsupported in the browser. Chisel uses Java 17, Chisel 6.7.0 and chiseltest 6.0.0 through CDN-hosted CheerpJ 4.3. Each job has its own Worker or iframe, bounded output and a Stop action.
 
-Practice observers contain inputs and check order, never expected values. The generated public plans are in `practice/**/observation/plan.json`; expected values, comparison masks and `Reference.*` stay in the server-only grader directory. `POST /api/practice/grade` validates a versioned trace and returns the first mismatch or success. Source is not uploaded. The retired execution API no longer exists.
+Practice observers contain inputs and check order, never expected values. Submit fetches `plan.json` and, after simulation, `expected.json` under `/practice-data/<language>/<chapter>/<slug>/`. The browser validates the trace and displays the first mismatch or success. Reference sources and offline checkers are not published.
 
 Generate observations and reference traces offline with `bash scripts/regenerate-practice-trusted-verilog.sh`; add `--check` to verify reproducibility. Native compilers are authoring tools, not production services. Browser traces are educational feedback, not authenticated proof of execution.
 
@@ -123,11 +123,11 @@ Run suites serially. Chrome must be installed; `CODE0_CHROME` can select its exe
 | `npm run test:practice` | Content, storage and rendered Practice behavior | Chrome |
 | `npm run test:learn` | Textbook graph and learning models | Nothing running |
 | `npm run test:ui` | Real rendered UI and browser runtime contracts | Chrome |
-| `npm test` | Serial app/API/assets and actual browser execution/Submit checks | Built site at `LAB_BASE_URL` and Chrome |
-| `npm run smoke -- --origin <url> --grade` | Three browser Runs, six browser Submit cases and grade API boundaries | Running site and Chrome |
-| `node scripts/practice-observation/browser-corpus.mjs --origin=<url>` | All 190 starter/reference browser verdicts against the migration baseline | Local site with `TRUSTED_PROXY_HOPS=1` and Chrome |
+| `npm test` | Serial page/assets and browser execution/Submit checks | Built site at `LAB_BASE_URL` and Chrome |
+| `npm run smoke -- --origin <url> --grade` | Three browser Runs and six Practice Run/Submit pairs | Running site and Chrome |
+| `node scripts/practice-observation/browser-corpus.mjs --origin=<url>` | All 190 starter/reference browser verdicts against the migration baseline | Local site, baseline file and Chrome |
 
-Only one CheerpJ workload runs at a time. The full production-image gate and cleanup commands are in [infra/deploy/README.md](infra/deploy/README.md). GitHub Actions availability is not required for local gating.
+Only one CheerpJ workload runs at a time. See [infra/deploy/README.md](infra/deploy/README.md) for the local publication gate. Deployment does not use GitHub Actions.
 
 ## License
 

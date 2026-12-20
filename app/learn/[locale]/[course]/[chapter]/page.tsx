@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import StaticRedirect from "@/components/StaticRedirect";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import SiteFooter from "@/components/chrome/SiteFooter";
@@ -46,8 +47,12 @@ interface ChapterPageProps {
 }
 
 export function generateStaticParams() {
+  const legacy = legacyLessonsByCourse();
   return LOCALES.flatMap((locale) =>
-    courses().flatMap((course) => chaptersFor(course).map((chapter) => ({ locale, course, chapter: chapter.id })))
+    courses().flatMap((course) => [
+      ...chaptersFor(course).map(({ id }) => id),
+      ...Object.keys(legacy[course]),
+    ].map((chapter) => ({ locale, course, chapter })))
   );
 }
 
@@ -90,7 +95,7 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
   if (!chapters.some((candidate) => candidate.id === chapterId)) {
     // An old lesson address: the chapter that absorbed the lesson.
     const target = legacyLessonTarget(knownCourse, chapterId);
-    if (target) permanentRedirect(`/learn/${known}/${knownCourse}/${target}`);
+    if (target) return <StaticRedirect to={`/learn/${known}/${knownCourse}/${target}`} />;
     notFound();
   }
 

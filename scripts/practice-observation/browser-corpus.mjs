@@ -17,7 +17,7 @@ const cases = (selected ? [selected] : ["verilog", "bsv", "chisel"]).flatMap((la
     { language, problemId: problem.id, label: "reference", source: referenceSource(problem), expected: true },
   ]));
 mkdirSync(dirname(out), { recursive: true });
-const results = await smokeBrowserGrades(origin, cases, { testClients: true,
+const results = await smokeBrowserGrades(origin, cases, {
   onResult(result, records) {
     const old = baseline.find((entry) => entry.language === result.language &&
       entry.problemId === result.problemId && entry.variant === result.label);

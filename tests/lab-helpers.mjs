@@ -45,21 +45,6 @@ export function problemHome(language, problemId) {
   return chaptersFor(language).find((chapter) => (chapter.meta.problems ?? []).includes(problemId)) ?? null;
 }
 
-// The grade route refuses a request with no Origin, so every call declares
-// one. BASE is same-origin, which the route allows without an allowlist entry.
-//
-// Each request also claims a distinct client IP so the per-IP rate limit does
-// not throttle the suite itself. That works because the app trusts
-// x-forwarded-for — see the SECURITY note in lib/lab/rateLimit.ts.
-let ipCounter = 0;
-export function headers() {
-  return {
-    "Content-Type": "application/json",
-    Origin: BASE,
-    "x-forwarded-for": `10.9.${Math.floor(ipCounter / 250) % 250}.${ipCounter++ % 250}`,
-  };
-}
-
 /** Decode a framed waveform in historical fixtures; browser jobs return VCD directly. */
 export function extractWaveform(stdout) {
   const match = /---BEGIN VCD---\n([\s\S]*?)\n---END VCD---/.exec(stdout ?? "");

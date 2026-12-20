@@ -12,8 +12,7 @@ export const DEFAULT_LOCALE: Locale = "en";
 
 /**
  * The reader's choice, for the pages that have no locale in their path — the
- * home page. A cookie rather than localStorage so the server renders that page
- * in the right language on the first paint instead of correcting it after.
+ * home page. The pre-paint script and hydrated home read the same cookie.
  */
 export const LOCALE_COOKIE = "locale";
 export const LOCALE_CHANGE_EVENT = "code0hdl:locale";

@@ -8,8 +8,7 @@ import { chaptersFor, conceptLabel, courses, sectionsOf, type Course } from "./l
 /**
  * Search over the textbook itself: there is no second reference text, so the
  * index is built from the chapters' own prose, one entry per chapter and one
- * per section. A result leads to the exact section. Built on the server per
- * request; a few hundred entries is nothing to read.
+ * per section. A result leads to the exact section. Built once per locale.
  */
 export interface SearchEntry {
   course: Course;
@@ -113,42 +112,4 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
   return entries;
 }
 
-export interface SearchHit {
-  entry: SearchEntry;
-  score: number;
-}
-
-/**
- * Every query word, or one of its aliases, must appear somewhere in the entry;
- * where it appears sets the rank: a heading beats inline code, which beats the
- * running text. Ties keep course and chapter order. Pure, so it is testable
- * without a page.
- */
-export function searchTextbook(index: readonly SearchEntry[], query: string, limit = 40, aliases: SearchAliases = {}): SearchHit[] {
-  const words = query.toLowerCase().split(/\s+/).map((word) => word.trim()).filter((word) => word.length >= 2);
-  if (words.length === 0) return [];
-  // A word matches as itself or as any spelling the alias table gives it; the best place any of them appears counts.
-  const spellings = words.map((word) => [word, ...(aliases[word] ?? [])]);
-  // The strongest place a spelling appears; a section inherits its chapter's title, which must not outrank its own heading.
-  const place = (entry: SearchEntry, spelling: string): number =>
-    Math.max(
-      entry.title.includes(spelling) ? (entry.section ? 3 : 8) : 0,
-      entry.heading.includes(spelling) ? 6 : 0,
-      entry.code.includes(spelling) ? 4 : 0,
-      entry.body.includes(spelling) ? 1 : 0
-    );
-  const hits: SearchHit[] = [];
-  for (const entry of index) {
-    let score = 0;
-    for (const options of spellings) {
-      const best = Math.max(...options.map((spelling) => place(entry, spelling)));
-      if (best === 0) {
-        score = 0;
-        break;
-      }
-      score += best;
-    }
-    if (score > 0) hits.push({ entry, score });
-  }
-  return hits.sort((left, right) => right.score - left.score).slice(0, limit);
-}
+export { searchTextbook } from "./search-model.ts";
