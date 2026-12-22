@@ -6,7 +6,7 @@ guess. Settle one, then edit both the deployment and the page named beside it.
 
 ## Required before advertising is enabled
 
-- [x] **`NEXT_PUBLIC_SITE_URL`.** Set to `https://hdl.code0.ai.kr` in
+- [x] **`NEXT_PUBLIC_SITE_URL`.** Set to `https://code0.ai.kr` in
       `/etc/code0-hdl.env`. It is baked in at build time, so changing it needs a
       deploy rather than a restart. `infra/deploy/deploy.sh` refuses to run
       without it, and refuses a localhost value. (`lib/seo.ts`,

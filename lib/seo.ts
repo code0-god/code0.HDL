@@ -1,6 +1,6 @@
 /** Canonical origin baked into the static export. */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hdl.code0.ai.kr"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://code0.ai.kr"
 ).replace(/\/$/, "");
 
 import { LOCALES, type Locale } from "@/lib/i18n";

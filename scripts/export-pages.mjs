@@ -19,6 +19,6 @@ for (const { name, size, sha256: digest } of assets) {
   assert.equal(sha256(bytes), digest, `${name}: runtime SHA-256 mismatch`);
   await writeFile(join(target, name), bytes);
 }
-await writeFile("out/CNAME", "hdl.code0.ai.kr\n");
+await writeFile("out/CNAME", "code0.ai.kr\n");
 await writeFile("out/.nojekyll", "");
 console.log(`Published ${assets.length} verified JARs to ${target}`);

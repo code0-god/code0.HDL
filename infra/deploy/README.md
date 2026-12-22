@@ -1,6 +1,6 @@
 # GitHub Pages deployment
 
-The published site is `out/` at **https://hdl.code0.ai.kr/**. No base path,
+The published site is `out/` at **https://code0.ai.kr/**. No base path,
 application server, database, deployment workflow or execution service is needed.
 
 ## Build and inspect locally
@@ -40,7 +40,7 @@ npm run smoke -- --origin "$LAB_BASE_URL" --grade
 
 1. Verify the custom domain with GitHub. In repository Settings → Pages choose
    **Deploy from a branch**, `gh-pages`, `/(root)` once the branch exists.
-   Set custom domain `hdl.code0.ai.kr`. Add a DNS CNAME record `hdl` pointing
+   Set custom domain `code0.ai.kr`. Add an apex DNS CNAME record (Cloudflare flattening) pointing
    to `<user>.github.io` (repository owner's host, no path). Enable **Enforce
    HTTPS** when the certificate is ready.
 2. To create or replace the branch, run **`bash scripts/deploy-pages.sh`**.
@@ -52,7 +52,7 @@ npm run smoke -- --origin "$LAB_BASE_URL" --grade
    an old lesson link, a missing URL (`404.html`) and the real browser smoke:
 
    ```sh
-   npm run smoke -- --origin https://hdl.code0.ai.kr --grade --sha "$(git rev-parse HEAD)"
+   npm run smoke -- --origin https://code0.ai.kr --grade --sha "$(git rev-parse HEAD)"
    ```
 
 Pages cannot set custom response headers. There is no guaranteed immutable

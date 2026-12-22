@@ -10,7 +10,7 @@ function files(path) {
 }
 
 test("Pages publishes a root site with identity, crawler metadata and custom 404", () => {
-  assert.equal(readFileSync("out/CNAME", "utf8").trim(), "hdl.code0.ai.kr");
+  assert.equal(readFileSync("out/CNAME", "utf8").trim(), "code0.ai.kr");
   for (const path of [".nojekyll", "404.html", "index.html", "_next/static", "robots.txt", "sitemap.xml"])
     assert.ok(existsSync(join("out", path)), path);
   assert.equal(existsSync("out/api"), false);
