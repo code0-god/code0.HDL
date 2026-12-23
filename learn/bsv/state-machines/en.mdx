@@ -17,7 +17,7 @@ gives `==`; `FShow` lets `fshow(state)` print the label's name. Without explicit
 first label is 0 and each next one adds 1, in the fewest bits that hold the largest code. You
 compare states by label, never by number: `state == Count`, not `state == 1`.
 
-The encoding, the comparison and the width of an enum value are the subject of
+Enum encoding, comparison, and width are covered in
 <Ref docs="bsv/user-defined-types" section="enums">the enum section of user-defined types</Ref>,
 with a runnable example. This chapter uses enums as state labels and takes those rules as read.
 
@@ -78,7 +78,7 @@ local, the single rule keeps every transition in one place.
 
 ## 4. The phase register: ordering what one rule cannot do {#phase-register-pattern}
 
-A state machine is not only for protocols with named modes. It is also the answer when two
+State machines are useful outside protocols with named modes, too. Use one when two
 operations must both happen but cannot share one atomic transition, because
 <Ref docs="bsv/rules-sharing-state">a firing is one transition</Ref> in which every read sees
 the entry state. Keep a register that records the current step, and make exactly one rule
@@ -199,7 +199,7 @@ doubling. Check that the printed result could only come from the required order.
   question="A design prints 26 from value = 10 and increment = 3. Which order of operations does that rule out?"
   options={["Doubling before adding, which would print 23", "Adding before doubling", "Neither: both orders print 26"]}
   answer="Doubling before adding, which would print 23"
-  explanation="10 × 2 + 3 = 23 and (10 + 3) × 2 = 26. One observable number separates the two orders, which is what makes the phase register testable rather than merely plausible."
+  explanation="10 × 2 + 3 = 23 and (10 + 3) × 2 = 26. One observable number separates the two orders, so a single printed line shows which order the phase register enforced."
 />
 
 ## 9. Summary {#summary}

@@ -207,8 +207,8 @@ field plus the whole `Bundle` packed into one `UInt`.
 
 Each `ELABORATE` line appears right before that test's simulation lines. Scala resolves the type
 parameter at compile time; during elaboration, `gen` supplies each instance's hardware shape.
-The two resulting circuits are as different as two hand-written modules. Nothing generic survives into
-simulation.
+The two resulting circuits are as different as two hand-written modules, and the simulator sees
+neither `T` nor `gen`.
 
 **Try it yourself.**
 

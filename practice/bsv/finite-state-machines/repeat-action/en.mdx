@@ -39,8 +39,7 @@ or a direct constant, it has not implemented the requested repeated process.
 
 Completion means all four state transitions have committed and `count` is 4
 when the finish rule observes the controller. The process must neither stop at
-3 nor continue to 5, and it must make forward progress to `done`. These
-conditions distinguish the intended loop from a hard-coded terminal value.
+3 nor continue to 5, and it must make forward progress to `done`.
 
 ## Progressive hints
 
@@ -72,5 +71,4 @@ After the required repair passes, compare fixed work with target-based work.
 In a disposable edit, initialize `count` to 2 and predict the result of the
 fixed repetition. Then consider a `while (count < 4)` process from the same
 initial state. One performs four increments; the other stops at a target.
-Restore the starter structure before grading. This experiment tests which loop
-matches a specification rather than merely changing a number.
+Restore the starter structure before grading.

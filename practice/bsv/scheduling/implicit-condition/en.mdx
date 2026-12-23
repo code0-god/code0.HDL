@@ -50,21 +50,21 @@ method contract.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — identify the contract owner</summary>
+<summary>Hint 1: identify the contract owner</summary>
 
 Ask which declaration should decide whether *any* caller may mutate `count`.
 The restriction belongs with the operation that owns that mutation.
 </details>
 
 <details>
-<summary>Hint 2 — locate the syntax</summary>
+<summary>Hint 2: locate the syntax</summary>
 
 The editable point is the existing `bump` method header, between its empty
 argument list and the terminating semicolon. Its body needs no change.
 </details>
 
 <details>
-<summary>Hint 3 — choose the predicate</summary>
+<summary>Hint 3: choose the predicate</summary>
 
 Use a comparison between the current counter and the exclusive upper bound.
 The condition must still be true at two and become false at three.

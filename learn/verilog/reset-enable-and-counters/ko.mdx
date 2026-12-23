@@ -82,7 +82,7 @@ always</Ref> 장에서는 조합 블록의 빠진 분기가 결함이었습니�
   explanation="연쇄는 reset을 먼저 검사하고 reset이 1이므로 첫 분기가 실행되어 0을 저장합니다. reset이 1인 에지에서는 enable을 보지도 않습니다."
 />
 
-중첩한 판은 이 규칙을 깨면서도 깨끗하게 컴파일됩니다.
+`if`를 중첩한 형태는 이 규칙을 깨면서도 깨끗하게 컴파일됩니다.
 
 ```verilog
 if (enable) begin
@@ -93,7 +93,7 @@ end
 
 <Check
   id="nested"
-  question="중첩한 판에서 어느 에지에 reset이 1, enable이 0입니다. 무슨 일이 일어납니까?"
+  question="중첩한 형태에서 어느 에지에 reset이 1, enable이 0입니다. 무슨 일이 일어납니까?"
   options={["count가 0이 됩니다", "count가 증가합니다", "count가 값을 유지하고 리셋은 무시됩니다", "컴파일 오류"]}
   answer="count가 값을 유지하고 리셋은 무시됩니다"
   explanation="reset은 enable이 지키는 분기 안에서만 검사됩니다. enable이 0이면 안쪽 블록 전체가 건너뛰어져 아무것도 count에 대입하지 않고 레지스터는 유지됩니다. 다른 입력에 의존하는 리셋은 초기화를 보장하지 못합니다."

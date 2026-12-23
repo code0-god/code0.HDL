@@ -1,8 +1,7 @@
 A BSV variable is a name for a value, not a box that keeps the value from one
 clock cycle to the next. Statements give those names their values, and a loop
-over such names describes how much hardware to build. Knowing which statement
-does which job is what keeps a design from silently losing state or doing work in
-the wrong cycle. This chapter covers the declarations, literal context, and loops
+over such names describes how much hardware to build. Telling these jobs apart keeps a design from silently losing state or
+doing work in the wrong cycle. This chapter covers the declarations, literal context, and loops
 of §9 "Variable declarations and statements" of the *BSV Language Reference
 Guide*. The register statements `<-` and `<=` are in
 <Ref docs="bsv/registers-and-one-rule">Registers and one rule</Ref>, `if` and `case`
@@ -163,7 +162,7 @@ domain.
 
 <Check
   id="percent-literal"
-  question="Percent utilization = 37; — what does basisPoints hold afterwards?"
+  question="Given Percent utilization = 37, what does basisPoints hold afterwards?"
   options={["37: the literal is copied into the field", "370: the declared type selected Literal#(Percent), whose fromInteger multiplies by ten", "Nothing: a struct cannot be assigned an integer literal, T0051"]}
   answer="370: the declared type selected Literal#(Percent), whose fromInteger multiplies by ten"
   explanation="The token 37 has no type of its own. The declaration Percent supplies the type, so fromInteger(37) of the Literal#(Percent) instance runs and stores 37 * 10 = 370 in basisPoints."
@@ -176,7 +175,7 @@ domain.
 | Output line | What it shows |
 |---|---|
 | `37%` | the declaration selected `Literal#(Percent)`, and `fromInteger(37)` stored 370 |
-| `100%` | the same conversion stored 1000; the token `37` or `100` does not decide this, the declared type does |
+| `100%` | the same conversion, chosen by the declared type, stored 1000 |
 | `100 valid` | 1: 100 is inside the domain the instance describes |
 | `101 valid` | 0: 101 is outside it, even though the field has room for it |
 

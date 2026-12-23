@@ -48,7 +48,7 @@ order does not.
 <details>
 <summary>Hint 1</summary>
 
-The gap between `Decode = 2` and `Execute = 6` is real. Adding one to the stored
+The encodings jump from `Decode = 2` to `Execute = 6`. Adding one to the stored
 encoding produces a bit pattern that is not a `Stage` at all.
 </details>
 
@@ -56,14 +56,14 @@ encoding produces a bit pattern that is not a `Stage` at all.
 <summary>Hint 2</summary>
 
 A `case` on `current` covers all four labels and names the successor of each one
-directly, with no number in sight.
+directly, without using any encoding.
 </details>
 
 <details>
 <summary>Concept</summary>
 
 An enum is a new type whose values are exactly its labels. The encoding chosen
-by `deriving (Bits)` — or written by hand, as here — is how the label is stored,
+by `deriving (Bits)` (or written by hand, as here) is how the label is stored,
 not what the label means. Successor order is part of your design, so it belongs
 in the source as a decision about labels; the moment you compute on the encoding
 instead, an unrelated change to the numbers silently changes the behavior.

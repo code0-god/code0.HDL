@@ -9,7 +9,7 @@ program that builds the circuit" with "the circuit itself", so this chapter star
 Chisel separates two things that other HDLs mix in one language: the hardware types and operators,
 every one of which describes synthesizable binary logic, and the program that assembles them.
 Simulation-only constructs still exist, as `printf`, `assert` and `stop`, but they are visibly apart
-from the hardware. The full power of Scala — loops, functions, classes, collections — is available for
+from the hardware. All of Scala (loops, functions, classes, collections) is available for
 deciding *which* circuit to build. A Chisel program that produces a family of designs from parameters
 is called a *circuit generator*.
 
@@ -148,8 +148,8 @@ builds on that rule.
 
 ### 2.4 Generator parameters {#generator-parameters}
 
-Because a module is a Scala class, its constructor parameters — the names in parentheses after the
-class name — are ordinary Scala values. They exist only during elaboration, and they decide what
+Because a module is a Scala class, its constructor parameters (the names in parentheses after the
+class name) are ordinary Scala values. They exist only during elaboration, and they decide what
 hardware gets built.
 
 **Syntax**

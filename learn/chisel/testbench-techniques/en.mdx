@@ -25,9 +25,8 @@ step numbers that failure messages report.
 
 ## 2. Reading a failed expectation {#reading-a-failed-expectation}
 
-An `expect` that does not hold is the most useful thing a testbench can
-produce: it says which step, which port, and which two values disagreed. The
-message is worth reading once on purpose.
+When an `expect` does not hold, its message says which step, which port, and
+which two values disagreed.
 
 This example fails on purpose. It uses the same `Acc`. The testbench adds 3
 and then 4 with `en` high, and then expects the running total to be 8.
@@ -112,7 +111,7 @@ dut.clock.setTimeout(0)        // disables the check
 | `peek`, `expect` | None |
 
 A wait loop only peeks, so its steps keep adding up until the limit stops it.
-That is the behavior you want: polling a signal is not progress.
+Polling a signal does not count as progress, so a stuck wait cannot run forever.
 
 ### 3.3 Example: a wait loop that never ends {#example-a-wait-loop-that-never-ends}
 
@@ -185,7 +184,7 @@ clock, so `done` cannot change and the timeout never triggers.
 | Before your code | `test(...)` elaborates the module, starts treadle, pulses reset once, and releases it |
 | `expect` failure | Reports the step number, the port, the actual and expected values, and your message |
 | Step numbering | Counts the steps your code took; the reset cycle belongs to the setup |
-| Wait loop | `while (peek(...)) clock.step(1)` — the `step` is what lets the design move |
+| Wait loop | `while (peek(...)) clock.step(1)`; the `step` is what lets the design move |
 | `setTimeout(n)` | Fails after `n` steps without a poke; default 1000; `0` disables it |
 
 ## 6. Check your understanding {#check-your-understanding}

@@ -216,7 +216,7 @@ does `report` print?
 | 1 | 1 | true | `fill` | Pushes 11; `top` reads 10 |
 | 2 | 2 | false | `report` | `fill` is disabled; `report` prints 11 |
 
-The decisive evidence is that there are only two `pushed` lines. `fill` contains no test of
+Only two `pushed` lines appear. `fill` contains no test of
 `depth`, yet in the cycle where `push` is not ready the whole of `fill` is disabled. The
 `top now` value on each line trails the pushed value by one step because `top` reads the state
 at the start of the cycle.

@@ -17,8 +17,8 @@
 | "0으로 되감깁니다" | `Bit#(4)` 산술. 모듈로 16 |
 
 채점 문제는 채점에 쓰는 인터페이스를 선언합니다. 두 명령을 `Bool` 인자로 받는 `Action method`
-하나 `step(clear, enable)`과 `value method` `value`입니다. 그 인터페이스를 구현하세요. 채점기는 문제가
-이름 붙인 method를 호출하므로 다른 인터페이스를 고안하면 안 됩니다. 별개의 `clear`와 `enable`
+하나 `step(clear, enable)`과 `value method` `value`입니다. 채점기는 문제가
+이름 붙인 method를 호출하므로 이 인터페이스를 그대로 구현하세요. 별개의 `clear`와 `enable`
 `Action method`도 이 문장의 올바른 해석이지만, 그 선택이 무엇을 바꾸는지는 3절의 주의에 있습니다.
 
 ## 2. 레지스터 하나가 상태 전부입니다 {#one-register-is-the-state}
@@ -33,7 +33,7 @@
   id="wrap-15"
   question="q가 15이고 enable이 1, clear가 0입니다. 에지 뒤에 q는 무엇입니까?"
   answer="0"
-  explanation="Bit#(4) 산술은 모듈로 16이므로 15 + 1은 0으로 되감깁니다. 되감기에 추가 회로는 필요하지 않습니다. 레지스터의 폭이 그것을 제공합니다."
+  explanation="Bit#(4) 산술은 모듈로 16이므로 15 + 1은 0으로 되감깁니다. 레지스터 폭만으로 되감기므로 추가 회로는 필요하지 않습니다."
 />
 
 ## 3. 우선순위는 한 동작 안의 배타적 분기입니다 {#priority-as-exclusive-branches}
@@ -65,7 +65,7 @@ else if (second) r <= valueB;   // 첫 명령이 없을 때만 고려
   question="method 본문에 조건 없는 q <= 0; 다음에 조건 없는 q <= q + 1;이 있습니다. 어떻게 됩니까?"
   options={["소프트웨어처럼 두 번째 쓰기가 이깁니다", "컴파일 오류 G0004. 동작이 q에 두 번 씁니다", "두 쓰기가 사이클마다 번갈아 일어납니다"]}
   answer="컴파일 오류 G0004. 동작이 q에 두 번 씁니다"
-  explanation="한 동작 안의 문장은 동시입니다. rule이나 method 하나에서 한 레지스터에 두 번 쓰는 것은 뜻이 없으므로 bsc는 G0004로 멈춥니다. 쓰기를 배타적인 if와 else if 분기에 두어 사이클마다 많아야 하나만 일어나게 하세요."
+  explanation="한 동작 안의 문장은 동시에 일어납니다. rule이나 method 하나에서 한 레지스터에 두 번 쓰는 것은 뜻이 없으므로 bsc는 G0004로 멈춥니다. 쓰기를 배타적인 if와 else if 분기에 두어 사이클마다 많아야 하나만 일어나게 하세요."
 />
 
 **주의.** 인터페이스가 별개의 `Action method` 둘이고 테스트벤치가 한 사이클에 둘을 모두 호출할

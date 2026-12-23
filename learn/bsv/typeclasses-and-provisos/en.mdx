@@ -221,7 +221,7 @@ bits does each line show?
 
 <Check
   id="bitsof-widths"
-  question="UInt#(3) reading = 5; — what does bitsOf(reading) print?"
+  question="Given UInt#(3) reading = 5, what does bitsOf(reading) print?"
   options={["101: t is UInt#(3), so n is 3", "00000101: n stays 8 from a default width", "5: pack returns the number itself"]}
   answer="101: t is UInt#(3), so n is 3"
   explanation="At this call t is settled to UInt#(3), and Bits#(UInt#(3), n) fixes n to 3. The three-bit representation of 5 is 101. The width of the Bool call before it, 1, does not carry over."
@@ -264,7 +264,7 @@ polymorphic function `requestPriority` with a proviso. Read it in this order:
 
 <Check
   id="priority-instance-choice"
-  question="requestPriority(Write) — which instance runs, and what does the line print?"
+  question="For requestPriority(Write), which instance runs, and what does the line print?"
   options={["Priority#(RequestKind), chosen at compile time; it prints 2", "Priority#(Bool), because Write packs to a nonzero value; it prints 3", "A multiplexer selects the instance at runtime from the tag of the argument"]}
   answer="Priority#(RequestKind), chosen at compile time; it prints 2"
   explanation="The argument Write has type RequestKind, so value_type is RequestKind and the requirement Priority#(RequestKind) is matched during type checking. Its priorityOf maps Write to 2. No circuit chooses instances at runtime."
@@ -348,7 +348,7 @@ result does `0101` land?
 
 <Check
   id="pad0101-width"
-  question="Bit#(2) pair = 2'b11; — what are m and the result of pad0101(pair)?"
+  question="Given Bit#(2) pair = 2'b11, what are m and the result of pad0101(pair)?"
   options={["m = 6; the result is 110101", "m = 8; the result is 00110101", "m = 2; the result is 11, because the proviso truncates"]}
   answer="m = 6; the result is 110101"
   explanation="The argument fixes n = 2, and Add#(2, 4, m) fixes m = 6. The argument takes the high bits and 0101 the low four, so the six-bit result is 110101. No proviso pads or truncates."
@@ -389,7 +389,7 @@ then the receiving declaration `Bit#(7) result` in `show`.
 
 <Check
   id="append-tag-result"
-  question="Bit#(7) result = appendTag(3'b101, 4'ha); — what does the tagged line print?"
+  question="Given Bit#(7) result = appendTag(3'b101, 4'ha), what does the tagged line print?"
   options={["5a: 101 above 1010 is 1011010", "a5: the tag goes on top", "Nothing: Add#(3, 4, 7) has no instance, T0031"]}
   answer="5a: 101 above 1010 is 1011010"
   explanation="The first argument fixes n = 3, the receiving declaration fixes m = 7, and Add#(3, 4, 7) holds. The concatenation puts value above tag: 101 followed by 1010 is 1011010, which %h prints as 5a."
@@ -653,7 +653,7 @@ Read the `deriving` list on `Credits` first.
 
 <Check
   id="credits-sum"
-  question="Credits first = 5; Credits second = 7; — what are the type and value of first + second?"
+  question="Given Credits first = 5 and Credits second = 7, what are the type and value of first + second?"
   options={["Credits, holding amount 12: the derived Literal and Arith reuse the UInt#(8) behavior", "UInt#(8), 12: arithmetic unwraps the struct", "A compile error: a struct has no + operator"]}
   answer="Credits, holding amount 12: the derived Literal and Arith reuse the UInt#(8) behavior"
   explanation="deriving (Literal, Arith) on a one-field struct borrows the inner type's instances, so 5 and 7 become Credits values and + adds their amounts. The sum keeps the Credits type; fshow prints the type name, the field name, and 12."

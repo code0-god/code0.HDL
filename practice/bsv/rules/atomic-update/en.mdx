@@ -54,21 +54,21 @@ not enough if the design swaps early, changes only one side, or swaps again.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — state model</summary>
+<summary>Hint 1: state model</summary>
 
 Treat one rule execution as a function from one entry state to one next state.
 List the old pair before writing either right-hand side.
 </details>
 
 <details>
-<summary>Hint 2 — narrow the edit</summary>
+<summary>Hint 2: narrow the edit</summary>
 
 Only the two self-assignments under the `TODO` violate the contract. The
 `started <= False` assignment already makes the operation occur once.
 </details>
 
 <details>
-<summary>Hint 3 — map sources to destinations</summary>
+<summary>Hint 3: map sources to destinations</summary>
 
 Each destination needs the value owned by the other register at rule entry.
 Use each register read once; do not add sequential control to imitate a

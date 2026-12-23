@@ -8,8 +8,8 @@ exactly when to change an input and when to read an output before your testbench
 Delays such as `#5`, system tasks such as `$display`, and an `initial` block that steps through a
 test sequence exist for simulation; synthesis tools ignore or reject them, and which ones they
 accept depends on the tool. `@(posedge clock)` is different: as the sensitivity of an `always` block
-it is the standard way to describe a synthesizable register, which is exactly how the DUTs of this
-course use it. It is only in a testbench, as a wait in the middle of a sequence, that it is a
+it is the standard way to describe a synthesizable register, and the DUTs of this course use it that
+way. It is only in a testbench, as a wait in the middle of a sequence, that it is a
 simulation device. Keep the DUT to the register and combinational idioms, and let the testbench use
 any simulation construct it needs. This chapter runs everything in simulation with Icarus 11;
 nothing here is synthesized.

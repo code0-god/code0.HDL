@@ -33,21 +33,21 @@
 ## 3. 단계별 힌트
 
 <details>
-<summary>힌트 1 — method 종류 확인하기</summary>
+<summary>힌트 1: method 종류 확인하기</summary>
 
 `Action method`는 문장으로 호출합니다. 이 문제의 효과는 반환값이 아니라 예약된 레지스터
 쓰기입니다.
 </details>
 
 <details>
-<summary>힌트 2 — `?`의 의미 확인하기</summary>
+<summary>힌트 2: `?`의 의미 확인하기</summary>
 
 `?`은 임의 비트 패턴을 허용합니다. 다음 상태는 최상위 모듈의 `steps`가 아니라
 `mkCounter`가 소유한 현재 레지스터 상태에서 계산해야 합니다.
 </details>
 
 <details>
-<summary>힌트 3 — 상태 전이 표현하기</summary>
+<summary>힌트 3: 상태 전이 표현하기</summary>
 
 호출 한 번의 계약은 8비트 범위에서 한 번 증가하는 것입니다. 기존 레지스터와 일반 산술
 연산으로 `<=` 오른쪽에 그 관계를 표현하세요.

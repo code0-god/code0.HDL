@@ -65,8 +65,8 @@ the next value is the inverse of the current one; when `t` is 0 the next value e
 <StepLab model="toggle" maxCycles="8" />
 
 **Caution.** Placing the next value on D does not change Q. Q changes only at the edge, so reading Q
-within the same cycle still gives the current value. That one-edge gap is not a bug; it is what a
-register is.
+within the same cycle still gives the current value. This one-edge gap is how every register
+behaves.
 
 <Check
   id="toggle-once"

@@ -132,8 +132,8 @@ procedure that runs first; it is more logic added to the rule's single transitio
 
 The `Counter` in `ActionMethod.bsv` has `bump`, which changes state, and `value`, which reads it.
 While `step < 3`, `rule drive` prints `c.value` and then calls `c.bump` every cycle. When `step`
-is 3, `rule done` prints the final value. Notice that inside `drive` the print comes *before*
-`c.bump`. Whether that order matters is the question this example answers.
+is 3, `rule done` prints the final value. Inside `drive` the print comes *before* `c.bump`,
+and the example shows whether that order matters.
 
 **Predict before you run.** What does `value` print on each of the three firings of `drive`?
 What final value does `done` print?

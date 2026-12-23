@@ -56,21 +56,21 @@ wraparound해야 하며, 억제되거나 실행 불가능한 worker에 대한 �
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1 — 누락된 상태 읽기</summary>
+<summary>힌트 1: 누락된 상태 읽기</summary>
 
 각 guard가 읽는 레지스터를 적어 보세요. `request`가 저장하지만 두 guard에서 사용하지 않는
 Boolean 레지스터가 요청 종류를 나타냅니다.
 </details>
 
 <details>
-<summary>힌트 2 — 수정 위치</summary>
+<summary>힌트 2: 수정 위치</summary>
 
 두 rule header의 `pending`은 남겨 두세요. 요청 종류는 action body가 아니라 두 guard에서
 선택 조건으로 사용합니다.
 </details>
 
 <details>
-<summary>힌트 3 — 배타성 증명</summary>
+<summary>힌트 3: 배타성 증명</summary>
 
 한 guard는 boost인 경우를, 다른 guard는 그 반대인 경우를 나타내야 합니다. Boolean 값 두
 개에 대한 진리표를 작성해, pending일 때 정확히 한 조건만 참인지 확인해 보세요.

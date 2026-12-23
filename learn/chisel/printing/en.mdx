@@ -453,7 +453,7 @@ printf(cf"count=$count\n")   // shows the value before this edge's update
 
 A `printf` reports values just before the edge. A register printed on the same
 edge that updates it shows its old value, so the trace looks one cycle "late".
-This is correct behavior. Read the new value on the next line.
+That is the intended behavior, and the new value appears on the next line.
 
 ### 5.4 Printing hardware with `println` {#printing-hardware-with-println}
 

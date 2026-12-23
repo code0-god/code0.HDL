@@ -29,7 +29,7 @@ happened.
 
 ## Diagnose
 
-The `after-reset` line is the key observation. A reset that clears one
+Start from the `after-reset` line. A reset that clears one
 register and not the other is not a timing problem: reset applies only to
 registers that declare a reset value. Decide which declaration lacks one. The
 `start` line of the starter is not a reliable value either, because a register

@@ -52,21 +52,21 @@ observable `DoubleReady` state and its eight-bit intermediate value.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — classify the defect</summary>
+<summary>Hint 1: classify the defect</summary>
 
 The arithmetic expressions are already correct. Draw the intended phase edges
 and find the edge that currently returns to `Idle` too soon.
 </details>
 
 <details>
-<summary>Hint 2 — use existing state</summary>
+<summary>Hint 2: use existing state</summary>
 
 One enum label is never reached by the starter. It represents completed
 addition with doubling still pending.
 </details>
 
 <details>
-<summary>Hint 3 — separate rule enables</summary>
+<summary>Hint 3: separate rule enables</summary>
 
 The first rule should enter that pending state. The second rule's guard should
 recognize only that state, leaving `AddReady` to the first rule alone.

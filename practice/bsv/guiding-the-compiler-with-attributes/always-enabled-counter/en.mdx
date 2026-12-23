@@ -31,7 +31,7 @@ Declare that `tick` is part of every cycle's module behavior. Change only the
 method declaration in the interface. Do not add a guard, duplicate the call,
 or alter the update expression to imitate the protocol in datapath logic.
 
-The reasoning is short: `tick` is permanently ready, and `drive` requests it on
+`tick` is permanently ready, and `drive` requests it on
 every cycle, so removing the request port accurately describes both callee and
 caller behavior. Remember that this protocol also includes permanent readiness.
 

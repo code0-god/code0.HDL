@@ -44,21 +44,21 @@ explain why the first result and the first committed next state differ by one.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — separate the two products</summary>
+<summary>Hint 1: separate the two products</summary>
 
 Write down the value contract and the state-transition contract independently.
 Only one of them disagrees with the required trace.
 </details>
 
 <details>
-<summary>Hint 2 — identify the observed state</summary>
+<summary>Hint 2: identify the observed state</summary>
 
 A register read after a scheduled write in the same atomic action still sees
 the entry state. Textual order does not expose the pending update.
 </details>
 
 <details>
-<summary>Hint 3 — narrow the edit</summary>
+<summary>Hint 3: narrow the edit</summary>
 
 The existing assignment already computes the next state. The return expression
 should describe the ticket owned by the current call, not recompute that

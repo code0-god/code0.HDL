@@ -2,7 +2,7 @@ Attributes let you write down facts that ordinary BSV types and rule bodies
 cannot express: where generated RTL must keep a module boundary, what the
 generated ports are called, which handshake signals exist, and which rule
 schedules are acceptable. Some attributes are requests the compiler carries
-out; others are claims it must prove, or claims it simply trusts.
+out; others are claims it must prove, or claims it trusts without proof.
 
 You need modules, interfaces, atomic rules, method guards, and implicit
 conditions, and the three compiler phases from
@@ -170,8 +170,7 @@ the behavior; the two files check the boundary.
 1. Remove the child's `synthesize` attribute and drop `-g mkIncrementer` from
    the command so that only `mkTop` is generated. The simulation still prints
    43, but only `mkTop.v` is created. The incrementer's register and logic are
-   now inlined into the parent. The behavior stayed; the implementation
-   boundary disappeared.
+   now inlined into the parent.
 
 ## 3. Port naming and protocol attributes {#port-naming-and-protocol-attributes}
 

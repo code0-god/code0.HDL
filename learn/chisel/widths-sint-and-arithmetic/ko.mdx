@@ -359,7 +359,7 @@ x >> 3            // 5비트: 0xc5 >> 3은 24
 
 ## 8. 실패 예제: 폭이 부족한 리터럴 {#failure-literal-too-narrow}
 
-다음 예제는 **일부러 `elaboration` 오류를 발생시킵니다.** 값 8을 3비트 리터럴로 요구합니다. **실행**을
+다음 예제는 일부러 `elaboration` 오류를 발생시킵니다. 값 8을 3비트 리터럴로 요구합니다. **실행**을
 누르기 전에 Scala 컴파일러와 `elaboration` 가운데 어느 쪽이 오류를 검출할지 정해 보세요.
 
 <Check
@@ -385,7 +385,7 @@ x >> 3            // 5비트: 0xc5 >> 3은 24
 
 ## 9. 실패 예제: 하드웨어 대신 사용한 Chisel 타입 {#failure-bare-chisel-type}
 
-다음 예제도 **일부러 `elaboration` 오류를 발생시킵니다.** `UInt(8.W)`를 Scala `val`에 결합한 뒤
+다음 예제도 일부러 `elaboration` 오류를 발생시킵니다. `UInt(8.W)`를 Scala `val`에 결합한 뒤
 출력에 연결합니다.
 
 <Example id="bare-chisel-type" file="BareType.scala" />

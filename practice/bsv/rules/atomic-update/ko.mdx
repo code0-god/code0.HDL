@@ -48,21 +48,21 @@ Starter는 다음 순서로 읽어 보세요.
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1 — 상태 전이</summary>
+<summary>힌트 1: 상태 전이</summary>
 
 `update` 진입 시점의 값 쌍과 완료 에지 뒤의 값 쌍을 먼저 표로 적어 보세요. 오른쪽 식을
 평가하는 동안에는 레지스터 값이 바뀌지 않습니다.
 </details>
 
 <details>
-<summary>힌트 2 — 수정 위치</summary>
+<summary>힌트 2: 수정 위치</summary>
 
 계약을 위반하는 선언은 `TODO` 아래의 자기 대입 두 개뿐입니다.
 `started <= False`는 한 번만 실행되게 만드는 올바른 대입입니다.
 </details>
 
 <details>
-<summary>힌트 3 — 값의 출처</summary>
+<summary>힌트 3: 값의 출처</summary>
 
 각 목적지는 진입 상태에서 반대편 레지스터가 가진 값을 받아야 합니다. 각 레지스터 읽기를
 한 번씩 사용하고, 순차 제어는 추가하지 마세요.

@@ -356,8 +356,8 @@ chose the width, and the wrapper sent it explicitly.
 1. Change the type of `twelve` to `Bit#(16)`. `valueOf(n)` becomes 16, C keeps
    four digits, and the output is `abcd`. The C code did not change.
 2. Change it to `Bit#(33)`. `Add#(33, spare, 32)` cannot hold, and BSC stops
-   with error `T0031` before any C code runs. The proviso keeps the concrete
-   32-bit boundary honest.
+   with error `T0031` before any C code runs. The proviso rejects any width
+   that does not fit the 32-bit carrier.
 
 ## 6. Return shapes {#return-shapes}
 

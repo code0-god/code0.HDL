@@ -41,21 +41,21 @@ would miss a repair that accidentally removed the state update.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — split the contract</summary>
+<summary>Hint 1: split the contract</summary>
 
 Write down two obligations: what the caller receives now, and what the register
 contains next cycle. Check each line of `take` against only one obligation.
 </details>
 
 <details>
-<summary>Hint 2 — apply atomic register semantics</summary>
+<summary>Hint 2: apply atomic register semantics</summary>
 
 A nonblocking `<=` assignment schedules a future register value. Every read of
 that register in the same atomic action still denotes the pre-update value.
 </details>
 
 <details>
-<summary>Hint 3 — narrow the edit</summary>
+<summary>Hint 3: narrow the edit</summary>
 
 The next-state assignment already advances by one. The return expression should
 select the state being issued in this transaction, without applying the

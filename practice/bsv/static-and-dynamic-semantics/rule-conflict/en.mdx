@@ -53,21 +53,21 @@ suppressed or dead worker rule.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — find the missing information</summary>
+<summary>Hint 1: find the missing information</summary>
 
 List the state read by each rule guard. One register written by `request`
 records the operation but is absent from both lists.
 </details>
 
 <details>
-<summary>Hint 2 — narrow the edit</summary>
+<summary>Hint 2: narrow the edit</summary>
 
 Keep `pending` in both guards. Add the stored operation choice at the two rule
 headers; do not move the choice into either body.
 </details>
 
 <details>
-<summary>Hint 3 — prove exclusivity</summary>
+<summary>Hint 3: prove exclusivity</summary>
 
 One guard needs the Boolean case for boosting and the other needs its logical
 complement. For either stored Boolean value, write a two-row truth table and

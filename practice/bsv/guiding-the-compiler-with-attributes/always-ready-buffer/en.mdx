@@ -31,8 +31,8 @@ only the inaccurate protocol declaration; do not replace `FIFOF`, enlarge it,
 add an explicit fullness test, or rewrite the enqueue method. A Ready signal is
 the intended representation of backpressure here.
 
-The minimal reasoning is: empty permits enqueue, full blocks enqueue, therefore
-readiness is not a constant property. Removing a false promise does not remove
+An empty queue permits enqueue and a full one blocks it, so readiness is not a
+constant property. Removing a false promise does not remove
 functionality; it lets callers observe the condition already present in the
 method implementation.
 

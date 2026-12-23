@@ -78,7 +78,7 @@ check that `rise` is 1 exactly where a 0 line is followed by a 1 line.
 | `rise` | High only in cycles 1 and 5, the two cycles where a 0 is followed by a 1 |
 | Cycles 2 and 3 | `in` is 1 but so is `last`, so `rise` stays 0; a long high stretch produces one pulse |
 
-That is the observable contract of an edge detector: one cycle of output per 0-to-1 transition.
+An edge detector should produce exactly one cycle of output per 0-to-1 transition, and this trace shows that.
 
 ## 4. Change the comparison {#change-the-comparison}
 
@@ -94,7 +94,7 @@ In the lab, change `rise` to `!io.in && last` and run again.
 
 | Edit | What happens |
 |---|---|
-| Change `rise` to `!io.in && last` | It becomes a falling-edge detector, firing in cycles 4 and 6 where a 1 is followed by a 0. Same register, different logic around it |
+| Change `rise` to `!io.in && last` | It becomes a falling-edge detector, firing in cycles 4 and 6 where a 1 is followed by a 0 |
 | Change it to `io.rise := RegNext(io.in && !last, false.B)` | The output gains a register, so the pulses move one cycle later, to cycles 2 and 6 |
 
 **Note.** A registered output, as in the second edit, decouples a module's output timing from the
@@ -197,7 +197,7 @@ test(new Counter, Seq(WriteVcdAnnotation), "run1") { dut =>
 | `Counter` | The top module's name becomes the file name: `Counter.vcd` |
 
 Without a name argument, the directory is `test_run_dir/chisel_test_<milliseconds>/`, which changes
-on every run. Passing a fixed name is what makes the path predictable.
+on every run. With a fixed name, the path is known in advance.
 
 ### 6.2 Handing the file to the lab {#handing-the-file-to-the-lab}
 

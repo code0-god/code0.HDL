@@ -263,8 +263,8 @@ both right-hand sides read the same entry state. As you read, note:
 | Start of cycle 1 | All three land together, `swapped` is true, and `show` becomes enabled |
 
 A line reading `left = 9, right = 1` means the swap happened. You never see the same value
-twice, and you never see a state where only one register changed. Atomicity promises exactly
-that: no observer sees half a firing.
+twice, and you never see a state where only one register changed, because no observer can see
+half a firing.
 
 **Try it yourself.**
 
@@ -348,7 +348,7 @@ The conflict unfolds like this:
 | 5 | In cycle 1 neither competing rule is enabled, and `show` runs |
 
 The winner is deterministic for one compilation, but an unrelated source edit or a compiler
-change may flip it. The winner you see is evidence of the current schedule, nothing more.
+change may flip it. The winner you see tells you only about the current schedule.
 
 **Try it yourself.**
 

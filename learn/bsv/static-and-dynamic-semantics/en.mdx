@@ -1,8 +1,8 @@
 The meaning of a BSV program is settled at three different moments. Compilation
 fixes types and structure, scheduling analysis decides which rules may run in
 the same cycle, and at runtime the current state decides which rules actually
-fire. Keeping those moments apart is what lets you tell a compile error, a
-scheduling warning, and a design that silently stalls from one another.
+fire. Keeping those moments apart lets you distinguish a compile error
+from a scheduling warning or a design that silently stalls.
 
 Earlier chapters met each moment on its own. <Ref docs="bsv/guards-hold-and-stop">Guards: hold and stop</Ref>
 built a rule's enabling condition from its explicit condition and the readiness
@@ -11,8 +11,8 @@ showed atomic updates, conflicts between rules, and the `G0010` and `G0021`
 warnings. <Ref docs="bsv/state-machines">State machines with rules</Ref>
 expressed a required order as phase state. This chapter names the three phases
 those behaviours belong to, and then explains the scheduling relations that
-primitive modules declare between their methods, which is where a conflict
-warning ultimately comes from.
+primitive modules declare between their methods. Conflict warnings
+come from these relations.
 
 ## 1. Three phases of interpretation {#three-phases}
 

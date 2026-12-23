@@ -5,7 +5,7 @@
 The immutable wrapper successfully writes a value into the external register,
 then passes `ImportedReg.read` through the editable `mapRead` function. The
 starter compiles, but the displayed value does not reflect what was loaded.
-This separates a result-mapping defect from a broken RTL port declaration.
+The defect is in how the result is mapped, not in the RTL port declaration.
 
 Keep `mkTop`, both interfaces, the wrapper module, and the BVI declaration
 unchanged. The repair belongs only in the editable function.

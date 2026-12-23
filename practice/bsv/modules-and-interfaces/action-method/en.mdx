@@ -39,14 +39,14 @@ states.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — interpret the method kind</summary>
+<summary>Hint 1: interpret the method kind</summary>
 
 An Action method is called as a statement. Its useful result here is the
 scheduled register write, not a value returned to the caller.
 </details>
 
 <details>
-<summary>Hint 2 — interpret the placeholder</summary>
+<summary>Hint 2: interpret the placeholder</summary>
 
 `?` permits an arbitrary bit pattern. Replace it with a next value derived from
 the register's current value; do not derive it from `steps`, which belongs to
@@ -54,7 +54,7 @@ the test-driving top module.
 </details>
 
 <details>
-<summary>Hint 3 — express one transition</summary>
+<summary>Hint 3: express one transition</summary>
 
 The contract is one modular 8-bit increment per call. Use the existing
 register and the ordinary arithmetic operation that states that relation on

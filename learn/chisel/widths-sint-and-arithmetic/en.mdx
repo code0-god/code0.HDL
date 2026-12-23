@@ -2,8 +2,8 @@
 
 Every port, wire, and register in a Chisel design carries a value of some Chisel data type. The type
 decides how many bits the value occupies and how those bits are read: as an unsigned number, a
-two's-complement number, or a single truth value. Width mistakes rarely produce an error message —
-bits simply disappear — so learning the width rules early saves a lot of debugging later. Every
+two's-complement number, or a single truth value. Width mistakes rarely produce an error message.
+The bits just disappear, so learning the width rules early saves a lot of debugging later. Every
 example in this chapter prints `WIDTH` lines during elaboration and `SIMULATE` lines from the
 testbench; the split between the two phases is the one from
 <Ref docs="chisel/module-io-and-connect" section="elaboration-and-simulation">the first chapter</Ref>.
@@ -63,7 +63,7 @@ fail with `Width of ... is unknown!`, so declare every port width.
 ### 1.3 The same bits, different readings {#same-bits-different-readings}
 
 The bits alone do not say what number they are. The four bits `1101` are 13 as a `UInt` and −3 as an
-`SInt`. The type is what decides. This matters for the rest of the chapter: a *cast* changes only the
+`SInt`; the type decides which. This matters for the rest of the chapter: a *cast* changes only the
 reading, while an *extension* or *truncation* changes the number of bits.
 
 ## 2. Literals {#literals}
@@ -274,7 +274,7 @@ x << 3            // 11 bits: 0xc5 << 3 is 1576
 x >> 3            // 5 bits: 0xc5 >> 3 is 24
 ```
 
-`+` wraps modulo 2<sup>max width</sup>. That is a deliberate choice: a processor's adder is as wide as
+`+` wraps modulo 2<sup>max width</sup>. This matches the hardware: a processor's adder is as wide as
 its datapath and discards the overflow. `+&`, the *expanding* add, keeps the carry in one extra bit.
 `-` and `-&` follow the same pattern. A wider port on the left of `:=` cannot bring the carry back,
 because the operator already produced the narrower result before the connection saw it.

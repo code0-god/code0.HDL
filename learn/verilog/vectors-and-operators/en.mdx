@@ -173,8 +173,8 @@ With `a = 4'b1010` and `b = 4'b0101`: `a & b` is `0000`, because no bit position
 An arithmetic result has no width of its own. It is computed at the width of the widest operand
 **and** the assignment target, and whatever does not fit is dropped, again without a warning. So
 12 + 5 is 17 in a 5-bit target, but in a 4-bit target the carry is lost and 1 remains. Unsigned
-subtraction wraps the same way: 5 - 12 in four bits is not -7 but 16 - 7 = 9. That is not a bug in
-the simulator; it is what a 4-bit subtractor without a borrow output does. If you need the carry or
+subtraction wraps the same way: 5 - 12 in four bits is not -7 but 16 - 7 = 9. A 4-bit subtractor
+without a borrow output gives the same result. If you need the carry or
 the borrow, make the target one bit wider. The full width rules are in <Ref
 docs="verilog/literals-width-and-sign" section="context-and-self-determined">Literals, signed values
 and expression width</Ref>.
@@ -332,9 +332,7 @@ the public testbench prints.
 The second problem, `byte-merge`, is the other side of section 3. Its `assign` lines are right and
 one declared width is wrong, so bits disappear before the final `assign` can combine them. Predict
 all three rows from the declared widths: the first is correct, but the other two lose selected
-upper bits. Both problems ask
-you to complete a small module that works on bytes: you rearrange bits with range selects and
-concatenation, and see for yourself how a vector's width affects the result.
+upper bits.
 
 ## 13. Summary {#summary}
 

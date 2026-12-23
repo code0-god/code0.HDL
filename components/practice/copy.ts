@@ -154,9 +154,9 @@ const PRACTICE_COPY_SOURCE: Record<Locale, PracticeCopySource> = {
   ko: {
     indexTitle: { bsv: "BSV 실습", verilog: "Verilog 실습", chisel: "Chisel 실습" },
     indexLead: {
-      bsv: "짧은 Bluespec 문제로 핵심 개념을 익혀\u00a0보세요. 코드를 수정하고 실행한\u00a0다음 풀이를\u00a0제출해\u00a0보세요.",
-      verilog: "짧은 Verilog 문제로 핵심 개념을 익혀\u00a0보세요. 모듈을 수정하고 테스트벤치를 실행한\u00a0다음 풀이를\u00a0제출해\u00a0보세요.",
-      chisel: "짧은 Chisel 문제로 핵심 개념을 익혀\u00a0보세요. 회로 생성기를 수정하고 chiseltest 테스트벤치를 실행한\u00a0다음 풀이를\u00a0제출해\u00a0보세요.",
+      bsv: "짧은 Bluespec 문제로 개념을 손에 익힙니다. 코드를 수정하고 실행한\u00a0다음 풀이를\u00a0제출해\u00a0보세요.",
+      verilog: "짧은 Verilog 문제로 개념을 손에 익힙니다. 모듈을 수정하고 테스트벤치를 실행한\u00a0다음 풀이를\u00a0제출해\u00a0보세요.",
+      chisel: "짧은 Chisel 문제로 개념을 손에 익힙니다. 회로 생성기를 수정하고 chiseltest 테스트벤치를 실행한\u00a0다음 풀이를\u00a0제출해\u00a0보세요.",
     },
     openProblem: "실습",
     solved: "완료",

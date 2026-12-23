@@ -21,7 +21,7 @@ assign rdata = mem[raddr];  // raddr 번지의 워드 읽기
 | 이름 앞의 `[7:0]` | 워드 하나의 폭입니다. 보통의 벡터와 같습니다 |
 | 이름 뒤의 `[0:3]` | 0번부터 3번까지 워드 네 개입니다 |
 | `mem[2]` | 워드 하나 전체입니다. 주소는 비트가 아니라 워드를 고릅니다 |
-| `mem[raddr]` | 주소에 신호를 쓸 수 있으며, 이렇게 읽는 것은 워드들 위의 멀티플렉서입니다 |
+| `mem[raddr]` | 주소에 신호를 쓸 수 있으며, 이렇게 읽으면 워드 가운데 하나를 고르는 멀티플렉서가 됩니다 |
 
 이 장의 예제는 메모리에 워드 단위로 접근합니다. 한 번도 쓰지 않은 워드를 읽으면 `x`가
 나옵니다. 여기서는 `always @(posedge clock)` 안에서 `<=`로
@@ -108,7 +108,7 @@ FIFO(first in, first out)는 큐로 쓰는 메모리로, 워드가 들어온 순
   무시된 push는 쓰지 못하고 무시된 pop은 포인터를 옮기지 못합니다.
 - `count <= count + do_push - do_pop;` 한 줄이 네 가지 조합을 모두 처리합니다.
 - 포인터는 넘침이 아니라 `DEPTH - 1`과의 비교로 되돌아가므로, `DEPTH`가 2의 거듭제곱이 아니어도
-  16까지는 됩니다. `WIDTH`와 `DEPTH`는 파라미터이며,
+  16 이하라면 어떤 값이든 쓸 수 있습니다. `WIDTH`와 `DEPTH`는 파라미터이며,
   <Ref docs="verilog/instances-hierarchy-and-parameters" section="overriding-a-parameter">인스턴스·계층·parameter</Ref>
   장에서처럼 인스턴스마다 정합니다.
 

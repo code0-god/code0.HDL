@@ -56,7 +56,7 @@ still holds 5 many cycles later; only another rule's write, or a reset, changes 
 
 ### 1.3 Ready and fired {#ready-and-fired}
 
-Two words in this course stay apart: a rule is **ready** when its explicit and implicit conditions are true, and it
+This course keeps two words apart: a rule is **ready** when its explicit and implicit conditions are true, and it
 **fires** when it actually runs in that cycle. In a design with one rule, or with rules whose
 guards are never true together, the two coincide. Readiness is a fact about the current state;
 firing is a decision the scheduler makes among the ready rules. The case where a ready rule does
@@ -80,8 +80,8 @@ first value the rule never fires on.
 | `count < 5` | 0, 1, 2, 3, 4 | 4 | 5 |
 | `count <= 5` | 0, 1, 2, 3, 4, 5 | 5 | 6 |
 
-Choosing `<` or `<=` is the whole difference between stopping at the limit and one step past
-it. Read a guard by asking which values let the body run, then look at what the body stores on
+The choice between `<` and `<=` decides whether the counter stops at the limit or one step
+past it. Read a guard by asking which values let the body run, then look at what the body stores on
 the last of them. The boundary cases of the fundamentals
 (<Ref docs="fundamentals/design-and-verification" section="cases-come-three-kinds-normal">normal, boundary and reset cases</Ref>)
 are exactly the cycles to check: the value just below the limit, the limit, and the reset value.
@@ -207,8 +207,8 @@ columns are evaluated on the start-of-cycle values.
 | `count=3` from `cycle=3` on | `step`'s last firing read 2 and stored 3; with its guard false, `count` holds |
 | `GUARD_GAP: count=3`, and no `FINISH` line | The watchdog ended the run; `finish` never fired, because no transition leads from 3 to 5 |
 
-The cause is not rule order and not a register delay; every firing was correct, and there is
-simply no transition from 3 to 5. Atomicity guarantees that each firing is complete, not that
+The cause is not rule order and not a register delay; every firing was correct, but there is
+no transition from 3 to 5. Atomicity guarantees that each firing is complete, not that
 the design keeps making progress.
 
 ## 5. Change one thing {#change-one-thing}

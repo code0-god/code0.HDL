@@ -181,7 +181,7 @@ val z = table(2)        // 항상 33
 
 표에 빈 키가 있거나 기본값이 필요하면 `MuxLookup`을, 인덱스가 빈틈없는 범위를 덮으면
 `Vec` 인덱싱을 쓰세요. `Vec` 포트, `Vec(n, 타입)`, Scala 인덱스와 하드웨어 인덱스의 전체
-규칙은 <Ref docs="chisel/bundles-and-vecs" section="vec">Bundle과 Vec</Ref> 장에서 다맑니다.
+규칙은 <Ref docs="chisel/bundles-and-vecs" section="vec">Bundle과 Vec</Ref> 장에서 다룹니다.
 
 ## 3. 선택자 벡터로 선택하기 {#selecting-with-a-vector-of-selectors}
 
@@ -233,8 +233,8 @@ val y = Mux1H(grant, values)   // grant: one-hot인 UInt(4.W)
 | `grant` | 참인 선택자 | `y` |
 |---|---|---|
 | `0100` | 2 | 33 |
-| `0000` | 없음 | 문서상 정의되지 않음. 이 UInt 구현은 0을 반환합니다 |
-| `0110` | 1과 2 | 계약상 정의되지 않습니다. 현재 버전은 22 OR 33 = 55를 출력합니다 |
+| `0000` | 없음 | 계약상 정의되지 않습니다. 이 UInt 구현은 0을 반환합니다 |
+| `0110` | 1과 2 | 계약상 정의되지 않습니다. 현재 버전은 22 OR 33 = 55를 반환합니다 |
 
 AND-OR 구조는 선택 경로를 줄일 수 있지만, 최종 면적과 지연은 데이터 형태와 합성 결과에 따라 달라집니다. 그 대가로 전제가 깨지면 어느 입력의 값도
 아닌 값이 출력되며, Chisel과 시뮬레이터 모두 경고하지 않습니다.

@@ -203,7 +203,7 @@ lines that test a single row.
 
 On every increment or wrap line, `prev` and `count` differ. They agree on a hold line or when
 reset writes 0 to a register that was already 0.
-That is the edge itself: the chain reads the old value, and the new value exists only after the
+At the edge, the chain reads the old value, and the new value exists only after the
 nonblocking updates of the time step.
 
 **Change one thing.** In `Tb.v`, replace `$strobe` with `$display` and run again. Predict first.

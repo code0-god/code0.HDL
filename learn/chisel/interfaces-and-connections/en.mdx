@@ -146,7 +146,7 @@ class Pass extends Module {
 | 3 | For each leaf pair, finds which side may be driven: an output of this module or an input of a child |
 | 4 | Records one `:=` per leaf in whichever direction is legal |
 
-Step 3 is why `<>` exists. A ready-valid link has `valid` and the data flowing
+Step 3 is the part `:=` cannot do. A ready-valid link has `valid` and the data flowing
 one way and `ready` flowing back. A plain `:=` always drives left from right,
 so it cannot express that link in one statement; `<>` looks at each leaf and
 drives it from whichever end is its source.
@@ -191,7 +191,7 @@ parity (two ones, so 0), 5 with a wrong parity bit, and 254 with correct parity
 
 | Output line | What it shows |
 |---|---|
-| `FIELDS` | Three names, `parity`, `valid`, `data`: the subclass field plus both inherited ones, which is the observable proof of inheritance |
+| `FIELDS` | Three names, `parity`, `valid`, `data`: the subclass field plus both inherited ones, so inheritance worked |
 | `in=5 parity=0` | Both checks pass; 5 becomes 6, then 7, whose parity is 1: `out=7 parity=1 valid=1` |
 | `in=5 parity=1` | The first stage fails its check and drops `valid`. The second ANDs its own check with the incoming `valid`, so the chain reports `valid=0`; `data` is still 7 |
 | `in=254 parity=1` | The stages produce 255 and then 0. `+` keeps 8 bits, so the sum wraps, and the parity of 0 is 0 |

@@ -33,8 +33,7 @@ update. Do not add `queue.notEmpty` to the rule guard: it can describe equivalen
 control, but it is unnecessary scope and would obscure the lesson that method
 readiness already participates in the rule condition.
 
-The minimal reasoning is: `consume` may fire only when `active` is true **and**
-an entry is available. The rule needs that conjunction rather than an assertion
+`consume` may fire only when `active` is true and an entry is available. The rule needs that conjunction rather than an assertion
 that readiness is constant.
 
 ## Observable completion

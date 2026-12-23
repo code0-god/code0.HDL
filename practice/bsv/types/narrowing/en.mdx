@@ -17,8 +17,7 @@ function signature, `mkTop`, and public observation unchanged.
 
 ## Reason about the minimal repair
 
-The contract does not ask for saturation, a comparison, or a reordered nibble.
-It asks to discard high bits and preserve low bits. Use one explicit width
+The contract is to discard high bits and preserve low bits. Use one explicit width
 operation whose meaning is exactly that policy. The destination type already
 tells BSV how many low bits must remain, so no new local state or control flow is
 needed.

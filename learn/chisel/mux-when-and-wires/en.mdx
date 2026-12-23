@@ -16,8 +16,8 @@ val larger = Mux(io.a > io.b, io.a, io.b)
 val small  = Mux(io.sel, io.x, 1.U(4.W))   // 8-bit x and 4-bit literal: 8 bits
 ```
 
-This is the place to repeat the rule from
-<Ref docs="chisel/module-io-and-connect" section="scala-control-flow-cannot-read-hardware">the first chapter</Ref>.
+The rule from
+<Ref docs="chisel/module-io-and-connect" section="scala-control-flow-cannot-read-hardware">the first chapter</Ref> applies here.
 A Scala `if` needs a Scala `Boolean` that is known while the circuit is being built; it chooses *which
 hardware to build* and leaves no gate behind. A `Mux` or a `when` takes a hardware `Bool` and builds a
 circuit that chooses *while the circuit runs*. `if (io.sel)` does not compile, because `io.sel` has no
@@ -29,7 +29,7 @@ value during elaboration.
 | `Mux(bool, a, b)` | simulation, every moment | a multiplexer |
 | `when (bool) { ... }` | simulation, every moment | a multiplexer in front of each sink connected inside |
 
-Wider choices — a list of conditions, a lookup table, a vector of selectors — are built by the
+Wider choices, such as a list of conditions, a lookup table or a vector of selectors, are built by the
 `chisel3.util` functions in
 <Ref docs="chisel/selection-utilities">Selecting with MuxCase, MuxLookup, PriorityMux and Mux1H</Ref>.
 
@@ -112,7 +112,7 @@ when (io.x > 100.U) {
 ```
 
 For `x = 197`, `bigger` is 197; for `x = 3` or `x = 40`, the `when` does not hold and `bigger` stays 0.
-Priority comes from position in the source, not from how important a condition looks.
+Priority comes only from position in the source.
 
 ## 5. Every path must be driven {#every-path-must-be-driven}
 
@@ -223,7 +223,7 @@ not when `new Gate` is constructed.
 
 The graded Practice problem below is a fan controller: a temperature chain picks a speed, and a `fault`
 input must force speed 3 whatever the temperature. The starter's fault block has no effect. The first
-edit in section 6 is the whole diagnosis; keep in mind that the fix must also hold for a hot reading
+edit in section 6 shows why; keep in mind that the fix must also hold for a hot reading
 with the fault high, a row the public run does not print.
 
 ## 9. Common mistakes {#common-mistakes}

@@ -19,8 +19,7 @@ can command. Observations become value methods; commands become Action methods.
 
 The graded problem declares the interface it grades against: one Action method
 `step(clear, enable)` that takes both commands as `Bool` arguments, and a value method `value`.
-Implement that interface, not a different one, because the grader calls the methods the problem
-names. Separate `clear` and `enable` Action methods would also be a valid reading of the
+Implement exactly that interface, because the grader calls the methods the problem names. Separate `clear` and `enable` Action methods would also be a valid reading of the
 sentence; the caution in section 3 says what that choice changes.
 
 ## 2. One register is the whole state {#one-register-is-the-state}

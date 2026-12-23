@@ -225,7 +225,7 @@ and builds values with `Decoded { valid: True, payload: 8'h11 }`, reading them b
 The contract of such a pair is a protocol: `payload` carries information only while `valid` is
 `True`. When `valid` is `False`, no correct caller reads `payload`, so its value is unobservable
 by agreement, and `?` is the idiomatic thing to put there. A constant such as `8'h00` is equally
-correct; what makes either safe is the flag and the callers that honour it, not the spelling.
+correct. Either is safe only because of the flag and the callers that honour it.
 
 <Check
   id="invalid-code"

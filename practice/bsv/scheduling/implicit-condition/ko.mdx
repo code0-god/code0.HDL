@@ -49,21 +49,21 @@ Method ready condition은 해당 method를 호출하는 모든 `rule`의 합성 
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1 — 계약의 소유자</summary>
+<summary>힌트 1: 계약의 소유자</summary>
 
 `count`를 바꾸는 모든 호출을 제한해야 합니다. 호출자 한 곳이 아니라 상태 변경 연산을
 정의한 선언에 조건을 두세요.
 </details>
 
 <details>
-<summary>힌트 2 — 문법 위치</summary>
+<summary>힌트 2: 문법 위치</summary>
 
 수정 지점은 `bump`의 빈 인자 목록과 method header의 세미콜론 사이입니다. Method body는
 바꾸지 않습니다.
 </details>
 
 <details>
-<summary>힌트 3 — 경계 조건</summary>
+<summary>힌트 3: 경계 조건</summary>
 
 현재 값이 2일 때는 호출을 허용하고 3일 때는 허용하지 않는 비교식을 쓰세요. 상한은
 포함하지 않습니다.

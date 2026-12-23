@@ -38,14 +38,14 @@ satisfy that contract.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — identify the owner of the value</summary>
+<summary>Hint 1: identify the owner of the value</summary>
 
 The `Reg` instance is the only declaration here that retains state across
 cycles. A value method should expose state, not invent another state value.
 </details>
 
 <details>
-<summary>Hint 2 — narrow the repair</summary>
+<summary>Hint 2: narrow the repair</summary>
 
 `set` already schedules the requested value correctly, and `show` runs one
 cycle later. The defect is therefore in the assignment-form definition of
@@ -53,7 +53,7 @@ cycle later. The defect is therefore in the assignment-form definition of
 </details>
 
 <details>
-<summary>Hint 3 — choose the expression by contract</summary>
+<summary>Hint 3: choose the expression by contract</summary>
 
 Ask which in-scope expression denotes the stored 8-bit state itself. Arithmetic
 on that expression would make `value` a transformed view rather than an exact

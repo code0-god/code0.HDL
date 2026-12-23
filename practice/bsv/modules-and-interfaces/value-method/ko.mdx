@@ -31,21 +31,21 @@
 ## 3. 단계별 힌트
 
 <details>
-<summary>힌트 1 — 상태의 소유자 찾기</summary>
+<summary>힌트 1: 상태의 소유자 찾기</summary>
 
 사이클 사이의 카운터 상태를 보존하는 선언은 `Reg` 인스턴스뿐입니다. 지역 계산 결과는
 별도의 상태가 아닙니다.
 </details>
 
 <details>
-<summary>힌트 2 — 수정 위치 좁히기</summary>
+<summary>힌트 2: 수정 위치 좁히기</summary>
 
 `set`은 요청받은 값을 이미 예약하고, `show`는 다음 사이클에 실행됩니다. 잘못된 관찰값은
 `value`의 대입 형식 정의에서 만들어집니다.
 </details>
 
 <details>
-<summary>힌트 3 — 반환 식 판단하기</summary>
+<summary>힌트 3: 반환 식 판단하기</summary>
 
 저장된 8비트 상태 자체를 나타내는 이름을 찾아보세요. 그 이름에 산술 연산을 적용하면
 정확한 관찰이 아니라 변환된 값이 됩니다.

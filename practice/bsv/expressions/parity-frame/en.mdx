@@ -37,21 +37,21 @@ and field layout, and leave the supplied `mkTop` unchanged.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — identify the contract</summary>
+<summary>Hint 1: identify the contract</summary>
 
 Parity is a property of all seven body bits, not of one field and not of the
 partially constructed eight-bit frame.
 </details>
 
 <details>
-<summary>Hint 2 — choose the result shape</summary>
+<summary>Hint 2: choose the result shape</summary>
 
 The missing operand must produce exactly one bit so that concatenating it with
 `Bit#(7)` still satisfies the `Bit#(8)` return type.
 </details>
 
 <details>
-<summary>Hint 3 — choose the BSV tool</summary>
+<summary>Hint 3: choose the BSV tool</summary>
 
 Unary reduction XOR consumes one vector and returns one bit. Apply that tool to
 the existing local value, then keep that result in the low position.

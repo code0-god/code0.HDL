@@ -1,8 +1,8 @@
 ## 1. A requirement answers six questions before you write a line {#six-questions}
 
 Every chapter so far handed you code and asked you to predict it. This one hands you two
-requirements and no code. The skill is not new syntax; it is reading the requirement into the six
-decisions the code will have to make, in this order.
+requirements and no code. There is no new syntax here; the work is reading the requirement into the
+six decisions the code will have to make, in this order.
 
 | Question | What to extract | Where it goes in the code |
 |---|---|---|
@@ -91,7 +91,7 @@ before you run.
 The public testbench prints a few rows. The grader drives more patterns and compares every one, so
 the rows you can see are a start, not a proof. Before you press `Submit`, walk your code by hand through
 the boundary cases from section 1: the largest value, the wrap, both inputs active at once, and the
-first edge after reset. Each should be one line of reasoning, not a guess. If a row disagrees with
+first edge after reset. You should be able to justify each result in one line. If a row disagrees with
 your prediction, decide first whether the design or your reading of the sampling time is wrong; the
 observation table in
 <Ref docs="verilog/register-stages-and-waveforms" section="observation-time-table">Register stages, observation and waveforms</Ref>

@@ -32,7 +32,7 @@ that the design is wrong.
 | `#1` after the edge, or `@(negedge clock)` | the value after the edge | time has moved on; every update of the edge is done |
 | a waveform | every change, with the time it happened | the simulator logs each selected signal as it changes |
 
-The rule: before reading a number, decide which row of this table produced it. The scheduling
+Before reading a number, decide which row of this table produced it. The scheduling
 regions behind the first two rows, active, nonblocking update and postponed, are in
 <Ref docs="verilog/registers-and-nonblocking">Registers and nonblocking assignment</Ref>.
 
@@ -75,7 +75,7 @@ module tb;
 endmodule
 ```
 
-The interesting part of the `dump.vcd` that Icarus writes for it looks like this.
+The main part of the `dump.vcd` that Icarus writes for it looks like this.
 
 ```text
 $timescale

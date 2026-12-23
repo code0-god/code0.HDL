@@ -25,7 +25,7 @@ Press `Run`. The first two lines come from the compiler: `Verilog file created: 
 `bsc` turned the BSV module into a Verilog module, and `Verilog binary file created: sim.out` means
 a simulator was built from it. Only the last line, `Hello, BSV`, comes from the design.
 
-**Structure versus simulation.** Two different things happened. `bsc` built hardware: a module
+**Structure versus simulation.** First, `bsc` built hardware: a module
 `mkTop` whose rule `greet` has an enable signal that is true in every cycle. Then the simulator
 ran that hardware clock by clock. `$display` and `$finish` are simulation-only system tasks; in a
 chip the rule would still fire every cycle, but nothing would print and nothing would stop.
@@ -50,7 +50,7 @@ Now change the program and predict each result before you run it.
   question="Predict without running it: you delete the line $finish(0);. What happens?"
   options={["It prints once and stops", "It prints Hello, BSV in every cycle until the lab stops the run", "Compilation fails: a rule must end the simulation"]}
   answer="It prints Hello, BSV in every cycle until the lab stops the run"
-  explanation="A rule with no condition is ready in every cycle, so it fires again and again. Nothing ends the simulation any more, so the lab's time limit stops it. This is the first thing to know about rules: they are not called once like a function; they fire whenever they are ready."
+  explanation="A rule with no condition is ready in every cycle, so it fires again and again. Nothing ends the simulation any more, so the lab's time limit stops it. Unlike a function, a rule is not called once; it fires whenever it is ready."
 />
 
 ## 2. A BSV file is a package of modules {#package-and-module}
@@ -303,8 +303,7 @@ Compilation distinguishes two moments:
 | Execution | In that fixed hardware, rules become ready and change state cycle by cycle |
 
 `<-` belongs to the first moment: `Counter c <- mkCounter;` and `mkReg(42)` run once, while the
-structure is being built. Firing a rule never creates a module. The structure is settled during
-elaboration.
+structure is being built. Firing a rule never creates a module.
 
 **Note.** Every package automatically imports the Standard Prelude, which supplies basics such
 as `Reg`, `Bool` and `Empty`. FIFOs, vectors, memories and similar components come from `bsc`
@@ -321,7 +320,7 @@ model precise.
 In the Practice problem below, `mkCounter` has a second method, `set`, which writes the
 register, and `value` is defined as `count + 1`. The testbench loads `8'h2a` and reads back 43
 instead of 42. A value method observes without changing state; it may compute a result from that
-state. This problem specifically requires the stored count unchanged. Repair `value` so that every representable count is reported
+state. Here, though, it must return the stored count itself. Repair `value` so that every representable count is reported
 unchanged, then run.
 
 The checkpoint for this chapter is running the example and comparing the printed value with

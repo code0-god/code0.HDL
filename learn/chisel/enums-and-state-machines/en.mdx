@@ -150,8 +150,8 @@ val ready = state.isOneOf(Color.green, Color.blue)
 
 The right-hand side must be the same enum. Comparing with a `UInt` such as
 `state === 2.U` fails at Scala compile time with `type mismatch; found:
-chisel3.UInt, required: chisel3.EnumType`. That error is the point of the feature:
-the number 2 may be `blue` today, but the type system refuses to rely on it.
+chisel3.UInt, required: chisel3.EnumType`. The number 2 may be `blue` today, but
+numbers can change when states are added, so the type check rejects the comparison.
 
 ### 2.3 Branching with `switch` and `is` {#branching-with-switch-and-is}
 
@@ -449,7 +449,7 @@ In the lab, delete the whole `is(State.sDone) { ... }` branch of the timer and r
   question="Without the sDone branch, what happens from cycle 4 on?"
   options={["The run fails before simulation", "The machine returns to sIdle anyway", "The machine stays in sDone and done stays 1", "The machine goes back to sCount"]}
   answer="The machine stays in sDone and done stays 1"
-  explanation="In sDone no branch connects state, so the register keeps its value. Nothing is reported: a missing branch on a register is a hold, not an error. The design is legal and wrong."
+  explanation="In sDone no branch connects state, so the register keeps its value. Nothing is reported: a missing branch on a register is a hold, not an error. The design is legal but does the wrong thing."
 />
 
 Restore the branch, then add two members after `sDone` in the declaration, for example

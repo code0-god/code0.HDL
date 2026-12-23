@@ -15,7 +15,7 @@
 />
 
 `FullAdder.v`는 같은 회로를 `assign` 두 개로 씁니다. 입력은 `a`, `b`, `cin`이고 출력은
-`sum`, `cout`입니다. 이것 네 개를 자리올림으로 이어 붙이면 4비트 덧셈기가 되고, 모듈을 이어
+`sum`, `cout`입니다. 이 회로 네 개를 자리올림으로 이어 붙이면 4비트 덧셈기가 되고, 모듈을 이어
 붙이는 방법이 이 장의 내용입니다.
 
 <Example id="ripple-adder" file="FullAdder.v" note="리플 캐리 덧셈기의 한 단" />
@@ -238,7 +238,7 @@ wire 내부_net;
 
 비교식 `{cout, sum} !== a + b + cin`의 왼쪽은 5비트이므로 오른쪽 덧셈도 5비트로 계산되어
 자리올림을 보존합니다. <Ref docs="verilog/literals-width-and-sign">리터럴·signed·식의 폭</Ref>
-장의 폭 규칙이 이 검사를 올바르게 만듭니다.
+장의 폭 규칙 덕분에 이 검사가 성립합니다.
 
 ### 4.3 하나만 바꿔 보세요: 잘못 연결한 net {#miswired-internal-net}
 

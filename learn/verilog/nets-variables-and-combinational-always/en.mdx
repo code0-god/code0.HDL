@@ -224,7 +224,7 @@ at steps 3 and 4 the block runs again, because an input it reads changed, but no
 **Fix it.** Add `default: y = d;` after the `2'd2` branch and run again. Every `y` now equals
 `full`, `STEP 1` included: no path leaves `y` unassigned, so nothing has to be remembered.
 
-The rule is simple to apply. Either give the `case` a `default` branch, or assign the output once
+To avoid the latch, either give the `case` a `default` branch, or assign the output once
 before the `case` so that every path has a value. The same applies to `if` without `else`.
 
 <Check

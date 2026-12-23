@@ -164,7 +164,7 @@ which prints at the very end of the same time step.
 | 25 | Rising edge, `reset` = 0 | 0 | 1 |
 | 35, 45, 55 | Rising edges | 1, 2, 3 | 2, 3, 4 |
 
-The `EDGE` line shows the value from before the edge for one precise reason: `$display` runs in the
+The `EDGE` line shows the value from before the edge because `$display` runs in the
 active region of the time step, and the counter's `<=` updates in the nonblocking-update region that
 follows. `$strobe` waits for the postponed region, so `AFTER` shows the value the edge produced. A
 `$display` after a `#1` would also show the new value. The `x` on the first line is why reset
@@ -213,7 +213,7 @@ happens after the second swap?
 
 The blocking result is not a simulator quirk. It describes different hardware, a circuit that copies
 `y` into both registers, and a synthesis tool would build exactly that. With `<=` the order of the
-two statements does not matter; with `=` it is the whole design.
+two statements does not matter; with `=` it decides what circuit you get.
 
 ## 6. Change one thing {#change-one-thing}
 
@@ -275,7 +275,7 @@ on the falling edge, as `Tb.v` of the counter trace does with `reset`.
 | `$display` at the edge | shows the value from before the edge |
 | `$strobe`, `$monitor`, `#1`, falling edge | show the value the edge produced; `$monitor` keeps printing whenever an argument changes |
 | `=` in a clocked block | the next statement reads the new value: a different circuit |
-| clocked logic uses `<=`, combinational `always @*` uses `=` | the one rule that makes a testbench reading at the edge trustworthy |
+| clocked logic uses `<=`, combinational `always @*` uses `=` | the rule that makes a testbench reading at the edge trustworthy |
 
 ## 10. Check your understanding {#check-your-understanding}
 

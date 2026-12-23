@@ -2,11 +2,11 @@
 
 Chisel의 모든 포트와 wire는 Chisel 타입의 값을 전달합니다. 이 장에 필요한 타입은 둘입니다. `Bool()`은
 비트 하나이고 리터럴은 `true.B`와 `false.B`입니다. `UInt(n.W)`는 폭이 `n`비트인 부호 없는 수이고
-리터럴은 `5.U`나 `"hc5".U`처럼 씁니다. `Bool`은 1비트 `UInt`이기도 하므로 `UInt` 받는 쪽에 연결할
+리터럴은 `5.U`나 `"hc5".U`처럼 씁니다. `Bool`은 1비트 `UInt`이기도 하므로 `UInt`를 받는 쪽에 연결할
 수 있습니다. 두 타입은 모두 하드웨어 신호를 기술하며, 시뮬레이션에서는 그 신호의 값을 모델링합니다. `elaboration`을
-이끄는 Scala `Boolean`과 `Int`는
-<Ref docs="chisel/module-io-and-connect" section="scala-values-and-chisel-values">첫 장</Ref>에서 본
-대로 다른 것입니다.
+제어하는 Scala `Boolean`, `Int`와 다르다는 점은
+<Ref docs="chisel/module-io-and-connect" section="scala-values-and-chisel-values">첫 장</Ref>에서
+보았습니다.
 
 | 타입 | 폭 | 리터럴 | 용도 |
 |---|---|---|---|
@@ -408,7 +408,7 @@ val oddCount = io.data.xorR   // io.data의 짝수 패리티 비트
   explanation="이제 상위 니블이 첫 인자여서 위에 그대로 있고 하위 니블도 아래에 그대로 있습니다. 원래 순서로 다시 조립되므로 swap은 x와 같습니다."
 />
 
-`Cat`의 인자 순서는 아무것도 검사하지 않습니다. 순서가 뒤집히면 틀린 값으로만 드러납니다. `Cat`은
+`Cat`의 인자 순서를 검사하는 곳은 없습니다. 순서가 뒤집히면 틀린 값으로만 드러납니다. `Cat`은
 이진수를 왼쪽에서 오른쪽으로 읽듯이, 상위 자리를 먼저 읽습니다.
 
 ## 6. 적용: 패리티 비트가 붙은 프레임 {#apply-parity-frame}
@@ -460,7 +460,7 @@ val word = Cat(lo, hi)
 val word = Cat(hi, lo)
 ```
 
-`Cat`은 왼쪽에서 오른쪽으로 쓴 2진수처럼 읽힙니다. 순서는 아무도 검사하지 않으므로 실수는 틀린
+`Cat`은 왼쪽에서 오른쪽으로 쓴 2진수처럼 읽힙니다. 순서를 검사하는 곳이 없으므로 실수는 틀린
 값으로만 드러납니다.
 
 ## 8. 정리 {#summary}

@@ -109,9 +109,8 @@ The type derivation is short:
 2. The declaration requires `Bit#(4)`.
 3. Those types match only if 5 equals 4, so type checking fails.
 
-Whether the value would fit in four bits is irrelevant. `5'b00101` also has type `Bit#(5)` and
-fails the same way. A type error never describes a misbehaving circuit. It says no circuit
-exists.
+`5'b00101` also has type `Bit#(5)` and fails the same way, regardless of whether its value would
+fit in four bits.
 
 **Try it yourself.** If the target were `Bit#(3)`, making the literal's number smaller would not
 help. You would need a 3-bit literal such as `3'b101`, or an explicit `truncate`.
@@ -135,7 +134,7 @@ are in <Ref docs="bsv/lexical-elements">Lexical elements</Ref>.
 
 <Check
   id="unsized-16"
-  question="Bit#(4) x = 16; — what does bsc do?"
+  question="Given Bit#(4) x = 16, what does bsc do?"
   options={["Stores 0, because 16 wraps modulo 16", "Stops with T0051: 16 is not a valid Bit#(4)", "Widens x to five bits"]}
   answer="Stops with T0051: 16 is not a valid Bit#(4)"
   explanation="An unsized literal takes the target width, four bits, and is range-checked against it. 16 needs five bits, so compilation stops. Wrapping happens to arithmetic results at run time, not to literals."

@@ -36,8 +36,7 @@ Then run the starter and compare its `SIMULATE` lines with your predictions.
 ## Decide what the loop must build
 
 Whether a term is added depends only on `factor`, which is fixed before
-simulation starts. That is exactly the kind of decision a Scala `if` can make:
-it does not build a multiplexer, it chooses which hardware gets generated.
+simulation starts, so a Scala `if` can make the decision. That `if` does not build a multiplexer, it chooses which hardware gets generated.
 Testing one bit of a Scala `Int` is ordinary integer arithmetic. If the bit is
 1, rebind `total` to a new adder node fed by the old `total` and the current
 `term`. If the bit is 0, generate nothing.

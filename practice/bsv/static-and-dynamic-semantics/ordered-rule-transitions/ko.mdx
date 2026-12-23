@@ -53,21 +53,21 @@ Seed 10과 increment 3의 완료 과정은 다음과 같습니다.
 ## 4. 단계형 힌트
 
 <details>
-<summary>힌트 1 — 오류 종류</summary>
+<summary>힌트 1: 오류 종류</summary>
 
 산술식은 이미 올바릅니다. 세 phase 사이에 필요한 전이를 그린 뒤, 너무 일찍 `Idle`로
 돌아가는 edge를 찾아보세요.
 </details>
 
 <details>
-<summary>힌트 2 — 사용하지 않는 상태</summary>
+<summary>힌트 2: 사용하지 않는 상태</summary>
 
 Starter에서 도달하지 않는 enum label이 하나 있습니다. 이 label로 덧셈은 끝났고 두 배
 연산은 남은 상태를 나타낼 수 있습니다.
 </details>
 
 <details>
-<summary>힌트 3 — 활성 조건 분리</summary>
+<summary>힌트 3: 활성 조건 분리</summary>
 
 첫 `rule`은 남은 작업을 나타내는 상태로 전이합니다. 둘째 `rule`의 guard는 그 상태만
 인식해야 하며, `AddReady`에서는 첫 `rule`만 활성화되어야 합니다.

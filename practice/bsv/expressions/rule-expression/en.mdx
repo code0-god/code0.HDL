@@ -20,7 +20,7 @@ register write each cycle.
 
 Before editing, predict the public trace: `advance` can print successive cycle
 values, but the empty collection cannot change `count`. Then identify the only
-editable structural gap—the space between `rules` and `endrules`.
+editable structural gap: the space between `rules` and `endrules`.
 
 Add one named rule whose guard distinguishes “below the bound” from “at the
 bound.” Its body should schedule one increment. Avoid adding a second register,
@@ -45,21 +45,21 @@ observations remain exactly four.
 ## Progressive hints
 
 <details>
-<summary>Hint 1 — locate construction versus execution</summary>
+<summary>Hint 1: locate construction versus execution</summary>
 
 The function does not increment the register while elaborating. It must return
 a rule definition that can increment the register later.
 </details>
 
 <details>
-<summary>Hint 2 — reason about the boundary</summary>
+<summary>Hint 2: reason about the boundary</summary>
 
 Evaluate candidate guards when `count` is one below `bound` and when it is
 equal to `bound`. The rule should be enabled only in the first case.
 </details>
 
 <details>
-<summary>Hint 3 — narrow the syntax</summary>
+<summary>Hint 3: narrow the syntax</summary>
 
 Place a rule declaration inside the existing `rules` block. Put the comparison
 in its parenthesized guard and use one scheduled register assignment in its
