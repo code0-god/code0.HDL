@@ -1,0 +1,1 @@
+{"private":"CODE0_PRIVATE_EXPECTED_V1","version":1,"revision":"d4e1611edeaa14d288d0485bda1f9223fc4c709da83f944ed786928d469a39e0","records":[{"id":0,"values":["01011010"],"masks":["1"]}],"feedback":[{"id":0,"message":"buffer changed the accepted value","signals":["value"],"revealExpected":false}]}

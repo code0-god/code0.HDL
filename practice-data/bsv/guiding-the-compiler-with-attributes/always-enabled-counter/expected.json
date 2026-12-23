@@ -1,0 +1,1 @@
+{"private":"CODE0_PRIVATE_EXPECTED_V1","version":1,"revision":"4cfea3d09255770368b84d1edf165bf65849018cb853cae5300110bd94b2f1f6","records":[{"id":0,"values":["00001001"],"masks":["1"]}],"feedback":[{"id":0,"message":"always-enabled method did not run every cycle","signals":["dut.count"],"revealExpected":false}]}
